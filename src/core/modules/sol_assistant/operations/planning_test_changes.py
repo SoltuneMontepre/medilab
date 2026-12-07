@@ -2,17 +2,15 @@
 form the planning board opens for it: marking a test urgent, changing or clearing its internal due date, and planned
 OverTime. The due date is checked by the scheduler, whose refusal is given as it is."""
 
-from odoo import fields
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_CONFIRM, TIER_READ
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.machines import utc_time
 from odoo.addons.sol_assistant.operations.planning import due_date_of
 from odoo.addons.sol_assistant.operations.sample_tests import local_utc
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
-from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import (
@@ -277,32 +275,6 @@ def overtime_values(overtime):
         "end": utc_time(overtime.ends_at),
         "reason": overtime.reason or "",
     }
-
-
-@assistant_operation(
-    "overtime.list",
-    "The planned OverTime the person may read that has not ended, of one tester or of all: the tester, the interval "
-    "and the reason. Returns at most 50 with the count of all.",
-    {
-        "type": "object",
-        "properties": {"person_id": {"type": "integer", "description": "Only this tester, from record.find"}},
-        "additionalProperties": False,
-    },
-    TIER_READ,
-    category=CATEGORY,
-    label=_lt("Reading planned OverTime"),
-    done_label=_lt("Read planned OverTime"),
-    records=lambda env, arguments, data: [listed(env, MODEL_OVERTIME, data["overtime"])],
-)
-def list_overtime(env, arguments):
-    overtimes = env[MODEL_OVERTIME]
-    domain = [("ends_at", ">=", fields.Datetime.now())]
-    if "person_id" in arguments:
-        domain.append(("person_id", "=", arguments["person_id"]))
-    found = overtimes.search(domain, order="starts_at, id", limit=LIST_LIMIT)
-    return localized(
-        env, {"count": overtimes.search_count(domain), "overtime": [overtime_values(item) for item in found]}
-    )
 
 
 def overtime_interval(env, arguments, overtime=None):

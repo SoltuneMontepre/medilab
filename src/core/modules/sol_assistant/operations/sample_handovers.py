@@ -2,10 +2,10 @@
 the Hand Over to a Department dialog and the handover's Receive button. Scanning a label stays on its screen and on
 Medilab Mobile: a lab code typed here is not a receipt."""
 
-from odoo.fields import Command, Domain
+from odoo.fields import Command
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_CONFIRM, TIER_READ
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.machines import utc_time
 from odoo.addons.sol_assistant.operations.samples import CATEGORY, visible
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
@@ -15,13 +15,10 @@ from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
     MODEL_DEPARTMENT_HANDOVER,
-    MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
 )
 from odoo.addons.sol_laboratory.models.sample_collection.sample_handover import HANDOVER_STATUSES
-
-LIST_STATUSES = ("delivering", "received")
 
 _lt = LazyTranslate(__name__)
 
@@ -38,39 +35,6 @@ def handover_row(handover):
         "received_by": visible(lambda: handover.received_by_id.name) or "",
         "can_receive": handover.can_receive,
     }
-
-
-@assistant_operation(
-    "sample_handover.list",
-    "List the handovers of samples to departments the person may read, those still delivering by default: the "
-    "sample, the department, whether it received the sample, when and by whom, and whether the person may record "
-    "the receipt. Optionally only those to the person's own department or to one department.",
-    {
-        "type": "object",
-        "properties": {
-            "status": {"type": "string", "enum": list(LIST_STATUSES)},
-            "my_department": {"type": "boolean", "description": "Only the handovers to the person's department"},
-            "department_id": {"type": "integer", "description": "Only the handovers to this department"},
-        },
-        "additionalProperties": False,
-    },
-    TIER_READ,
-    category=CATEGORY,
-    label=_lt("Reading handovers to departments"),
-    done_label=_lt("Read handovers to departments"),
-    records=lambda env, arguments, data: [env[MODEL_SAMPLE].browse([row["sample_id"] for row in data["handovers"]])],
-)
-def list_handovers(env, arguments):
-    handovers = env[MODEL_SAMPLE_HANDOVER]
-    domain = Domain("status", "=", arguments.get("status", "delivering"))
-    if arguments.get("my_department"):
-        domain &= Domain("department_id", "=", env[MODEL_PERSON]._current().department_id.id)
-    if "department_id" in arguments:
-        domain &= Domain("department_id", "=", arguments["department_id"])
-    found = handovers.search(domain, limit=LIST_LIMIT)
-    return localized(
-        env, {"count": handovers.search_count(domain), "handovers": [handover_row(handover) for handover in found]}
-    )
 
 
 def handing_over(env, arguments):

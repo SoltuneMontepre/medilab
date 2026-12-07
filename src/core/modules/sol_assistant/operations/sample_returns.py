@@ -2,10 +2,9 @@
 testing never used, or a retained sample once its retention period is over. What was returned and to whom are the
 person's words, never filled in for them."""
 
-from odoo.fields import Domain
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_CONFIRM, TIER_READ
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.machines import utc_time
 from odoo.addons.sol_assistant.operations.samples import CATEGORY, sample_of, visible
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
@@ -30,29 +29,6 @@ def return_row(record):
         "returned_by": visible(lambda: record.returned_by_id.name) or "",
         "returned_to": record.returned_to_name or "",
     }
-
-
-@assistant_operation(
-    "sample_return.list",
-    "List what was returned of samples to customers, latest first, optionally of one sample: the sample, whether "
-    "extra samples or the retained sample, what was handed back, when, by whom and to whom. Returns at most 50 with "
-    "the count of all.",
-    {
-        "type": "object",
-        "properties": {"sample_id": {"type": "integer", "description": "Only the returns of this sample"}},
-        "additionalProperties": False,
-    },
-    TIER_READ,
-    category=CATEGORY,
-    label=_lt("Reading sample returns"),
-    done_label=_lt("Read sample returns"),
-    records=lambda env, arguments, data: [env[MODEL_SAMPLE].browse([row["sample_id"] for row in data["returns"]])],
-)
-def list_returns(env, arguments):
-    returns = env[MODEL_SAMPLE_RETURN]
-    domain = Domain("sample_id", "=", arguments["sample_id"]) if "sample_id" in arguments else Domain.TRUE
-    found = returns.search(domain, limit=LIST_LIMIT)
-    return localized(env, {"count": returns.search_count(domain), "returns": [return_row(item) for item in found]})
 
 
 def returning(env, arguments):

@@ -13,7 +13,7 @@ from odoo.addons.sol_assistant.services.operations import assistant_operation, f
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
 from odoo.addons.sol_assistant.services.times import localized
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_SAMPLE_TEST, MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_SAMPLE_TEST
 
 CATEGORY = "requests-samples"
 # What Medilab Mobile's detail of a sample gives that the sample's form shows too.
@@ -213,28 +213,3 @@ def list_samples(env, arguments):
         count = samples.search_count(domain)
     customer_visible = samples._customer_visible()
     return {"count": count, "samples": [sample_row(sample, customer_visible) for sample in found]}
-
-
-@assistant_operation(
-    "test_request.read",
-    "Read one test request by its id: its code, status, request and expected return dates, its samples with their "
-    "tests and statuses, and its reports. The customer is given only to a person who reads every test request.",
-    {
-        "type": "object",
-        "properties": {
-            "test_request_id": {"type": "integer", "description": "The test request's id, from record.find"}
-        },
-        "required": ["test_request_id"],
-        "additionalProperties": False,
-    },
-    TIER_READ,
-    category=CATEGORY,
-    label=_lt("Reading a test request"),
-    done_label=_lt("Read a test request"),
-    records=lambda env, arguments, data: [
-        env[MODEL_TEST_REQUEST].browse(data["id"]),
-        listed(env, MODEL_SAMPLE, data["samples"]),
-    ],
-)
-def read_test_request(env, arguments):
-    return find_readable(env, MODEL_TEST_REQUEST, arguments["test_request_id"])._mobile_detail()

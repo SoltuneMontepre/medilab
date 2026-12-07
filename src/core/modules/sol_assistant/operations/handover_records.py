@@ -4,10 +4,9 @@ by a new one. The customer's signature is never taken here: it stays on the staf
 
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ, TIER_WRITE
+from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_WRITE
 from odoo.addons.sol_assistant.operations.samples import CATEGORY
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
-from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
@@ -18,8 +17,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.models.sample_collection.sample import CONDITIONS, PHYSICAL_STATES
-
-RECORD_STATUSES = ("draft", "signed")
 
 _lt = LazyTranslate(__name__)
 
@@ -53,34 +50,6 @@ def packaging_named(env, name):
             )
         )
     return found
-
-
-@assistant_operation(
-    "handover_record.list",
-    "List the handover records the person may read, drafts by default, optionally only those of one test request: "
-    "the code, the test request, when and by whom the samples were handed over and whether the customer signed. "
-    "Returns at most 50 with the count of all.",
-    {
-        "type": "object",
-        "properties": {
-            "status": {"type": "string", "enum": list(RECORD_STATUSES)},
-            "test_request_id": {"type": "integer", "description": "Only the records of this test request"},
-        },
-        "additionalProperties": False,
-    },
-    TIER_READ,
-    category=CATEGORY,
-    label=_lt("Reading handover records"),
-    done_label=_lt("Read handover records"),
-    records=lambda env, arguments, data: [listed(env, MODEL_HANDOVER_RECORD, data["records"])],
-)
-def list_records(env, arguments):
-    records = env[MODEL_HANDOVER_RECORD]
-    domain = [("status", "=", arguments.get("status", "draft"))]
-    if "test_request_id" in arguments:
-        domain.append(("request_id", "=", arguments["test_request_id"]))
-    found = records.search(domain, limit=LIST_LIMIT)
-    return {"count": records.search_count(domain), "records": found._mobile_values()}
 
 
 @assistant_operation(
