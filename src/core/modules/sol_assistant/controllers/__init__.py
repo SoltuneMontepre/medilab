@@ -1,1 +1,1 @@
-from . import actions, assistant, laboratory_api_assistant
+from . import actions, assistant, laboratory_api_assistant, panel
