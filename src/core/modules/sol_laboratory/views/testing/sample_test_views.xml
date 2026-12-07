@@ -20,7 +20,7 @@
                         string="Outsource"
                         class="btn-success"
                         context="{'default_sample_test_id': id}"
-                        invisible="status not in ('waiting', 'assigned') or not outsourcing_method_ids or not (outsourcing_suggested or tested_by_my_department)"
+                        invisible="not can_outsource"
                         groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
                     />
                     <button
@@ -176,7 +176,7 @@
                             invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids"
                         >
                             <field name="outsourcing_suggested" invisible="1" />
-                            <field name="tested_by_my_department" invisible="1" />
+                            <field name="can_outsource" invisible="1" />
                             <field name="outsourcing_method_ids" string="Subcontracted Ways" widget="many2many_tags" />
                         </group>
                         <group string="Emergency Outsourcing" invisible="not emergency_outsource_reason">
@@ -425,9 +425,10 @@
                     string="Outsource"
                     class="btn-success"
                     context="{'default_sample_test_id': id}"
-                    invisible="not outsourcing_method_ids"
+                    invisible="not can_outsource"
                     groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
                 />
+                <field name="can_outsource" column_invisible="1" />
             </list>
         </field>
     </record>

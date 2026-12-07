@@ -359,7 +359,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 
 - TC-F39-01 Main: The head initiates emergency outsourcing with a reason; a changed accepted way waits for the customer-agreed revised quotation.
 - TC-F39-02 Rule: An emergency proposal does not require a scheduler suggestion, but does require customer agreement before replacing an accepted way.
-- TC-F39-03 Exception: Outsourcing without a reason, or a test already in testing, is refused.
+- TC-F39-03 Exception: Outsourcing without a reason, or a test that has a result, is refused.
 
 ### F-40 Subcontractor results
 

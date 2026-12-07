@@ -22,7 +22,6 @@ else:
     PlanningBoardActionsBase = object
 
 OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
-OUTSOURCE_GROUP = "sol_laboratory.group_permission_subcontract_dispatch_create_all"
 WAY_OUT_ACTIONS = {
     "urgent": "sol_laboratory.action_medilab_sample_test_urgent_mark",
     "due_date": "sol_laboratory.action_medilab_sample_test_due_date_change",
@@ -41,7 +40,9 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
         test = test.with_env(self.env)
         mine = booking.with_env(self.env)
         if booking.status == "in_progress":
-            return ["keep"] if mine._is_overrun() and (mine.can_report_overrun or mine.can_review_overrun) else []
+            ways = ["keep"] if mine._is_overrun() and (mine.can_report_overrun or mine.can_review_overrun) else []
+            # A measurement without a result yet may still go to a subcontractor, which ends it unrecorded.
+            return [*ways, "outsource"] if test.can_outsource else ways
         if booking.status == "scheduled":
             if booking.has_move_request and test.can_change_due_date:
                 return ["due_date"]
@@ -58,12 +59,7 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
             ways.append("urgent")
         if test.can_change_due_date:
             ways.append("due_date")
-        if (
-            test.status in ("waiting", "assigned")
-            and test.sudo().outsourcing_method_ids
-            and (test.outsourcing_suggested or test.tested_by_my_department)
-            and self.env.user.has_group(OUTSOURCE_GROUP)
-        ):
+        if test.can_outsource:
             ways.append("outsource")
         if booking.status == "proposed" and booking.is_pinned and "book" in ways:
             ways.append("return")

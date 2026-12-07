@@ -58,6 +58,7 @@ from . import (
     sample_test_lab_head,
     sample_test_mobile,
     sample_test_outsource,
+    sample_test_outsourcing,
     sample_test_priority,
     sample_test_route,
     sample_test_urgent_mark,

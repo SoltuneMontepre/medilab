@@ -90,6 +90,7 @@ from . import (
     test_job_screens,
     test_joining_runs,
     test_lab_codes,
+    test_lab_head_outsourcing,
     test_label_text,
     test_laboratory_api_devices,
     test_laboratory_api_errors,
