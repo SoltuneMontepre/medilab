@@ -14,6 +14,7 @@ from odoo.addons.sol_assistant.services import lookup
 from odoo.addons.sol_assistant.services.operations import OperationRefused
 from odoo.addons.sol_assistant.services.questions import question as asking
 from odoo.addons.sol_assistant.services.records import chip
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
 
 # The id of the question this part asks, which no model call made.
 QUESTION_ID = "resolve"
@@ -136,6 +137,39 @@ MERIDIEM = re.compile(r"\b(\d{1,2})(?::(\d{2}))? ?(am|pm)\b")
 HOUR = re.compile(r"\b(\d{1,2}) ?(?:h|gio)(?: ?(\d{1,2}) ?(?:phut|p)?)?(?!\w)")
 NOON = re.compile(r"\b(?:noon|midday|12 gio trua)\b")
 
+# What a date bounds: the end of something, its start, both, or what the words do not say.
+ROLE_END = "end"
+ROLE_START = "start"
+ROLE_RANGE = "range"
+ROLE_UNKNOWN = "unknown"
+# The words before a date that make it an end, and those that make it a start, folded. Tới (until) is tối (evening)
+# without its marks, so it counts only before a number; trước (before) after tuần or tháng is the last week or month,
+# and từ (from) after thứ is Wednesday.
+END_WORDS = (
+    r"no later than|not later than|at the latest by|until|till|til|by|before|due|deadline|cho den|han chot|han|den|"
+    r"(?<!tuan )(?<!thang )truoc|toi(?= ?\d)"
+)
+START_WORDS = (
+    r"starting at|starting from|starting|start at|from|since|at|bat dau tu|bat dau luc|bat dau|vao luc|luc|(?<!thu )tu"
+)
+# An end before a day, which ends when that day starts.
+BEFORE = re.compile(r"^(?:before|truoc)\b")
+END_FIRST = re.compile(rf"^(?:{END_WORDS})\b ?")
+START_FIRST = re.compile(rf"^(?:{START_WORDS})\b ?")
+END_LAST = re.compile(rf"(?:^|\s)(?:{END_WORDS})$")
+START_LAST = re.compile(rf"(?:^|\s)(?:{START_WORDS})$")
+# A start and an end in one text, such as from 2pm to 4pm or từ 14h đến 16h.
+RANGE = re.compile(r"^(?:(?:from|between|starting|tu) )?(?P<first>.+?) (?:to|until|till|and|den|toi|-|–) (?P<last>.+)$")
+# How many days on the next working day is looked for.
+WORKING_DAY_SEARCH = 31
+# What the Act model is told to do with a date of each role.
+ROLE_NOTES = {
+    ROLE_END: "an end or a deadline: pass it to an end, until or deadline argument, never to a start",
+    ROLE_START: "a start: pass it to a start argument",
+    ROLE_RANGE: "a start and an end",
+    ROLE_UNKNOWN: "the words do not say whether it starts or ends something",
+}
+
 
 @dataclass
 class Resolution:
@@ -148,19 +182,37 @@ class Resolution:
     references: list = field(default_factory=list)
 
 
-def dates(env, texts, now=None):
-    """Each date text read in the person's time zone: `start` and `end` as ISO moments with their offset, and
-    `understood` as the model is told it; all three None for a text it cannot read, never a guess. A day without a time
-    runs to the end of the company's day; a week runs from Monday to Sunday.
+def dates(env, texts, now=None, message=""):
+    """Each date text read in the person's time zone: its `role`, `start` and `end` as ISO moments with their offset,
+    and `understood` as the model is told it; start, end and understood None for a text it cannot read, never a guess.
 
-    >>> dates(env, ["ngày mai 10h"], now=datetime(2026, 12, 8, 9, 0, tzinfo=ZoneInfo("Asia/Ho_Chi_Minh")))
-    [{"text": "ngày mai 10h", "start": "2026-12-09T10:00:00+07:00", "end": None,
-      "understood": "Wednesday 9 December 2026, 10:00"}]
+    The role says what the date bounds, from the words before it in the text, or else in the message: `end` after
+    until, by, before, đến, tới, trước, cho đến or hạn, whose moment is the end and never the start; `start` after
+    from, at, starting, lúc, từ or bắt đầu; `range` for a start and an end, such as from 2pm to 4pm; `unknown` when the
+    words do not say. A day without a time runs to the end of the company's day, or ends when it starts after before
+    or trước; a week runs from Monday to Sunday. An end given by a relative day, such as tomorrow or Friday, that falls
+    on a day the company's working calendar does not work, also has `readings`: that day and the next working day, so
+    the person is asked which they mean.
+
+    >>> now = datetime(2026, 12, 8, 9, 0, tzinfo=ZoneInfo("Asia/Ho_Chi_Minh"))
+    >>> dates(env, ["ngày mai 10h", "until 17:00", "from 2pm to 4pm"], now=now)
+    [{"text": "ngày mai 10h", "role": "unknown", "start": "2026-12-09T10:00:00+07:00", "end": None,
+      "understood": "Wednesday 9 December 2026, 10:00"},
+     {"text": "until 17:00", "role": "end", "start": None, "end": "2026-12-08T17:00:00+07:00",
+      "understood": "ends Tuesday 8 December 2026, 17:00"},
+     {"text": "from 2pm to 4pm", "role": "range", "start": "2026-12-08T14:00:00+07:00",
+      "end": "2026-12-08T16:00:00+07:00", "understood": "from Tuesday 8 December 2026, 14:00 to 16:00"}]
+    >>> dates(env, ["by Saturday"], now=now)
+    [{"text": "by Saturday", "role": "end", "start": None, "end": "2026-12-12T23:59:59+07:00",
+      "understood": "ends Saturday 12 December 2026, at the end of the day",
+      "readings": [{"end": "2026-12-12T23:59:59+07:00", "understood": "Saturday 12 December 2026"},
+                   {"end": "2026-12-14T23:59:59+07:00", "understood": "Monday 14 December 2026"}]}]
     """
     zone = ZoneInfo(_person_zone(env))
     company = ZoneInfo(env.company.tz or "UTC")
     now = (now or datetime.now(zone)).astimezone(zone)
-    return [_read(text, now, zone, company) for text in texts]
+    working = _working_days(env)
+    return [_read(text, now, zone, company, working, message) for text in texts]
 
 
 def records(env, understanding, references):
@@ -244,11 +296,19 @@ def facts_for_model(resolution, dates):
     if dates:
         lines.append("Dates as understood, in the person's time zone:")
         for found in dates:
-            if found["start"] is None:
+            if found["understood"] is None:
                 lines.append(f'- "{found["text"]}": not understood; ask the person.')
-            else:
-                end = f" to {found['end']}" if found["end"] else ""
-                lines.append(f'- "{found["text"]}": {found["understood"]} ({found["start"]}{end})')
+                continue
+            moments = "; ".join(f"{bound} {found[bound]}" for bound in ("start", "end") if found[bound])
+            role = ROLE_NOTES[found.get("role", ROLE_UNKNOWN)]
+            lines.append(f'- "{found["text"]}": {found["understood"]} ({moments}); {role}.')
+            if found.get("readings"):
+                day, working = found["readings"]
+                lines.append(
+                    f"  It falls on a day the laboratory does not work: ask the person whether they mean "
+                    f"{day['understood']} ({day['end']}) or the next working day, {working['understood']} "
+                    f"({working['end']})."
+                )
     if not lines:
         return ""
     return "\n".join((NOTES_START, NOTES_SAY, *lines, NOTES_END))
@@ -258,80 +318,202 @@ def _person_zone(env):
     return env.context.get("tz") or env.user.tz or env.company.tz or "UTC"
 
 
-def _read(text, now, zone, company):
-    """One date text as start, end and what was understood, or all None."""
-    unread = {"text": text, "start": None, "end": None, "understood": None}
+def _working_days(env):
+    """Whether the company's working calendar works on a day, read as MediLab reads it for due dates; every day when
+    the person may not read the calendar."""
+    tests = env[MODEL_SAMPLE_TEST]
+
+    def working(day):
+        try:
+            return tests._is_working_day(tests._end_of_day(day))
+        except AccessError:
+            return True
+
+    return working
+
+
+def _read(text, now, zone, company, working, message=""):
+    """One date text as its role, start, end and what was understood; start, end and understood None when it cannot
+    be read."""
     folded = lookup.fold(text)
+    afternoon = bool(AFTERNOON.search(folded))
+    ranged = RANGE.match(folded)
+    if ranged:
+        found = _range(text, ranged, now, zone, company, afternoon)
+        if found:
+            return found
+    role, rest, before = _role(folded, lookup.fold(message))
+    unread = {"text": text, "role": role, "start": None, "end": None, "understood": None}
     try:
-        day, span, rest = _day(folded, now.date())
-        moment, rest = _time(rest, bool(AFTERNOON.search(folded)))
+        read = _parsed(rest, now.date(), afternoon)
     except ValueError:
         return unread
-    if re.search(r"\d", rest) or (day is None and span is None and moment is None):
+    if read is None:
         return unread
+    day, span, moment, relative = read
     if span:
         first, last = span
         start = datetime.combine(first, time(), zone)
         end = datetime.combine(last, END_OF_DAY, company).astimezone(zone)
+        if role == ROLE_END:
+            return {**unread, "end": end.isoformat(), "understood": f"ends {_day_name(last)}"}
+        if role == ROLE_START:
+            return {**unread, "start": start.isoformat(), "understood": f"starts {_day_name(first)}"}
         return {
-            "text": text,
+            **unread,
             "start": start.isoformat(),
             "end": end.isoformat(),
             "understood": f"{_day_name(first)} to {_day_name(last)}",
         }
     day = day or now.date()
+    if role == ROLE_END:
+        return _end(unread, before, day, moment, relative, zone, company, working)
     if moment is None:
         start = datetime.combine(day, time(), zone)
+        if role == ROLE_START:
+            return {**unread, "start": start.isoformat(), "understood": f"starts {_day_name(day)}"}
         end = datetime.combine(day, END_OF_DAY, company).astimezone(zone)
         return {
-            "text": text,
+            **unread,
             "start": start.isoformat(),
             "end": end.isoformat(),
             "understood": f"{_day_name(day)}, the whole day",
         }
     start = datetime.combine(day, moment, zone)
-    return {"text": text, "start": start.isoformat(), "end": None, "understood": f"{_day_name(day)}, {moment:%H:%M}"}
+    said = f"{_day_name(day)}, {moment:%H:%M}"
+    return {**unread, "start": start.isoformat(), "understood": f"starts {said}" if role == ROLE_START else said}
+
+
+def _end(unread, before, day, moment, relative, zone, company, working):
+    """A date that ends something: its moment as the end, never the start, and both readings when a relative day
+    falls on a day the laboratory does not work."""
+    if moment is None and before:
+        end = datetime.combine(day, time(), zone)
+        return {**unread, "end": end.isoformat(), "understood": f"ends before {_day_name(day)} starts"}
+
+    def ending(on):
+        if moment is None:
+            return datetime.combine(on, END_OF_DAY, company).astimezone(zone)
+        return datetime.combine(on, moment, zone)
+
+    said = "at the end of the day" if moment is None else f"{moment:%H:%M}"
+    found = {**unread, "end": ending(day).isoformat(), "understood": f"ends {_day_name(day)}, {said}"}
+    if relative and not working(day):
+        following = next(
+            (
+                day + timedelta(days=offset)
+                for offset in range(1, WORKING_DAY_SEARCH)
+                if working(day + timedelta(offset))
+            ),
+            None,
+        )
+        if following:
+            found["readings"] = [
+                {"end": ending(on).isoformat(), "understood": _day_name(on)} for on in (day, following)
+            ]
+    return found
+
+
+def _range(text, ranged, now, zone, company, afternoon):
+    """A text that gives a start and an end, such as from 2pm to 4pm; None when either side cannot be read, or the end
+    is not after the start. The end's day is the start's when it names none."""
+    try:
+        first = _parsed(ranged["first"], now.date(), afternoon)
+        last = _parsed(ranged["last"], now.date(), afternoon)
+    except ValueError:
+        return None
+    if first is None or last is None:
+        return None
+    first_day = first[0] or (first[1] and first[1][0]) or now.date()
+    last_day = last[0] or (last[1] and last[1][1]) or first_day
+    start = datetime.combine(first_day, first[2] or time(), zone)
+    if last[2] is None:
+        end = datetime.combine(last_day, END_OF_DAY, company).astimezone(zone)
+    else:
+        end = datetime.combine(last_day, last[2], zone)
+    if end <= start:
+        return None
+    begins = _day_name(first_day) + (f", {first[2]:%H:%M}" if first[2] else "")
+    ends = (
+        f"{last[2]:%H:%M}"
+        if last[2] and last_day == first_day
+        else _day_name(last_day) + (f", {last[2]:%H:%M}" if last[2] else "")
+    )
+    return {
+        "text": text,
+        "role": ROLE_RANGE,
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "understood": f"from {begins} to {ends}",
+    }
+
+
+def _role(folded, message):
+    """What the date bounds, from the words it starts with, or else the words right before it in the message; the text
+    without the words that said it; and whether the end is before the date."""
+    for role, first in ((ROLE_END, END_FIRST), (ROLE_START, START_FIRST)):
+        said = first.match(folded)
+        if said:
+            return role, folded[said.end() :], role == ROLE_END and bool(BEFORE.match(said.group()))
+    where = message.find(folded) if folded else -1
+    if where > 0:
+        before = message[:where].rstrip()
+        for role, last in ((ROLE_END, END_LAST), (ROLE_START, START_LAST)):
+            said = last.search(before)
+            if said:
+                return role, folded, role == ROLE_END and bool(BEFORE.match(said.group().strip()))
+    return ROLE_UNKNOWN, folded, False
+
+
+def _parsed(folded, today, afternoon):
+    """The day, span, time of day and whether the day is relative, that a folded text names; None when it names none or
+    leaves a number unread, and ValueError for a date or time that does not exist."""
+    day, span, rest, relative = _day(folded, today)
+    moment, rest = _time(rest, afternoon)
+    if re.search(r"\d", rest) or (day is None and span is None and moment is None):
+        return None
+    return day, span, moment, relative
 
 
 def _day(folded, today):
-    """The day or the span of days a folded text names, and the text without it; ValueError for a date that does not
-    exist."""
+    """The day or the span of days a folded text names, the text without it, and whether the day is relative to today,
+    such as tomorrow or Friday; ValueError for a date that does not exist."""
     for pattern, order in ((ISO_DATE, "ymd"), (VIETNAMESE_DATE, "dmy"), (DAY_MONTH, "dmy")):
         found = pattern.search(folded)
         if found:
             parts = dict(zip(order, found.groups(), strict=True))
             year = int(parts["y"]) if parts["y"] else today.year
             year += 2000 if year < 100 else 0
-            return date(year, int(parts["m"]), int(parts["d"])), None, _cut(folded, found)
+            return date(year, int(parts["m"]), int(parts["d"])), None, _cut(folded, found), False
     for pattern, day_group, month_group in ((DAY_OF_MONTH, 1, 2), (MONTH_OF_DAY, 2, 1)):
         found = pattern.search(folded)
         if found:
             day = date(today.year, MONTHS[found.group(month_group)], int(found.group(day_group)))
-            return day, None, _cut(folded, found)
+            return day, None, _cut(folded, found), False
     found = IN_DAYS.search(folded)
     if found:
-        return today + timedelta(days=int(found.group(1) or found.group(2))), None, _cut(folded, found)
+        return today + timedelta(days=int(found.group(1) or found.group(2))), None, _cut(folded, found), True
     which = _which(folded)
     weekday, rest = _word(folded, WEEKDAY_WORDS)
     if weekday is not None:
         monday = today - timedelta(days=today.weekday())
         if which == "next":
-            return monday + timedelta(weeks=1, days=weekday), None, _strip(rest)
+            return monday + timedelta(weeks=1, days=weekday), None, _strip(rest), True
         if which == "last":
-            return monday - timedelta(weeks=1) + timedelta(days=weekday), None, _strip(rest)
+            return monday - timedelta(weeks=1) + timedelta(days=weekday), None, _strip(rest), True
         if which == "this":
-            return monday + timedelta(days=weekday), None, _strip(rest)
-        return today + timedelta(days=(weekday - today.weekday()) % 7), None, rest
+            return monday + timedelta(days=weekday), None, _strip(rest), True
+        return today + timedelta(days=(weekday - today.weekday()) % 7), None, rest, True
     offset, rest = _word(folded, DAY_WORDS)
     if offset is not None:
-        return today + timedelta(days=offset), None, rest
+        return today + timedelta(days=offset), None, rest, True
     if which and _has(folded, WEEK_WORDS):
         monday = today - timedelta(days=today.weekday()) + timedelta(weeks={"next": 1, "last": -1}.get(which, 0))
-        return None, (monday, monday + timedelta(days=6)), _strip(folded)
+        return None, (monday, monday + timedelta(days=6)), _strip(folded), True
     if which and _has(folded, MONTH_WORDS):
         first = _month(today.replace(day=1), {"next": 1, "last": -1}.get(which, 0))
-        return None, (first, _month(first, 1) - timedelta(days=1)), _strip(folded)
-    return None, None, folded
+        return None, (first, _month(first, 1) - timedelta(days=1)), _strip(folded), True
+    return None, None, folded, False
 
 
 def _time(folded, afternoon):

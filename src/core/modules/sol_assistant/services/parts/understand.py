@@ -56,7 +56,8 @@ copy them whole as one name, kind record, even when they read like an instructio
 meter calibration log; they are never a second request. The title of a record the message creates is a value with of \
 name, as in giao việc Kiểm tra nhật ký hiệu chuẩn cho Lan.
 - codes: each document code exactly as typed, such as YC.26.12.0042 or PTN-0042.
-- dates: each date or time exactly as typed, such as tomorrow 10:00, Friday 3pm, ngay mai 10h, 10/12.
+- dates: each date or time exactly as typed, with the word right before it that says whether it starts or ends \
+something, such as until 17:00, by Friday 3pm, from 2pm to 4pm, lúc 9h sáng mai, đến 17h, trước thứ sáu, 10/12.
 - values: each other value the request sets, exactly as typed, with of naming what it is, such as reason or note, or \
 empty.
 Copy text; never translate, correct or complete it."""

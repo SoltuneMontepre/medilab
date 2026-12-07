@@ -392,7 +392,7 @@ class Turn:
         to ask first when one is not clear."""
         if self.understanding is None:
             return
-        dates = resolve.dates(env, [found["text"] for found in self.understanding.dates])
+        dates = resolve.dates(env, [found["text"] for found in self.understanding.dates], message=self.text)
         resolution = resolve.records(env, self.understanding, self.named)
         self.resolved_question = resolve.question(env, resolution)
         self.facts.learn(json.dumps(resolution.found, ensure_ascii=False))
