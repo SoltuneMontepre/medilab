@@ -109,6 +109,8 @@ class DocumentType:
     related: tuple = ()
     # Fields shown only to the people the check allows.
     withheld: dict = field(default_factory=dict)
+    # The fields a text finds one by besides its name and code, such as its certificate's number for a scope line.
+    searched: tuple = ()
     # Which operations it is given: those another file already gives are left out.
     operations: tuple = (LIST, READ)
 
@@ -153,6 +155,7 @@ DOCUMENT_TYPES = (
             ("parameter_id", "parameter_ids", "a parameter it covers"),
             ("sample_type_id", "sample_type_ids", "a sample type it covers"),
         ),
+        searched=("certificate_id.code", "method_id.code", "method_id.name", "parameter_ids.name"),
     ),
     master(
         "chemical",
@@ -789,6 +792,7 @@ DOCUMENT_TYPES = (
         status="status",
         mine=("owner_id", BY_USER),
         related=(("sample_id", "sample_id", "the sample"),),
+        searched=("sample_id.code",),
     ),
     DocumentType(
         "folder_member",

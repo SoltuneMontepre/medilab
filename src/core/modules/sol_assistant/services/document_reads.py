@@ -179,11 +179,24 @@ def read_schema():
     }
 
 
+def text_domain(env, spec, text):
+    """The records of the type a text finds: by their name as the type's own search reads it, their code, and the
+    fields the table names, such as a scope line's certificate number."""
+    model = env[spec.model]
+    names = list(spec.searched)
+    if model._rec_names_search or model._rec_name in model._fields:
+        names.append("display_name")
+    code = model._fields.get("code")
+    if code is not None and code.type == "char":
+        names.append("code")
+    return Domain.OR(Domain(name, "ilike", text) for name in names or ["display_name"])
+
+
 def list_domain(env, spec, arguments):
     model = env[spec.model]
     domain = Domain.TRUE
-    if arguments.get("text"):
-        domain &= Domain("display_name", "ilike", arguments["text"])
+    if text := (arguments.get("text") or "").strip():
+        domain &= text_domain(env, spec, text)
     if arguments.get("status"):
         values = dict(model._fields[spec.status]._description_selection(env))
         if arguments["status"] not in values:
