@@ -111,7 +111,11 @@ def value_of(record, name, with_time):
 
 
 def row(record, names, with_time):
-    return {"id": record.id, "name": record.display_name or "", **{name: value_of(record, name, with_time) for name in names}}
+    return {
+        "id": record.id,
+        "name": record.display_name or "",
+        **{name: value_of(record, name, with_time) for name in names},
+    }
 
 
 def utc_start(env, day):
@@ -148,8 +152,14 @@ def list_schema(spec):
     if spec.status:
         properties["status"] = {"type": "string", "description": f"Only those with this {spec.status} value"}
     if spec.date:
-        properties["date_from"] = {"type": "string", "description": f"Only those whose {spec.date} is on or after this day, YYYY-MM-DD"}
-        properties["date_to"] = {"type": "string", "description": f"Only those whose {spec.date} is on or before this day, YYYY-MM-DD"}
+        properties["date_from"] = {
+            "type": "string",
+            "description": f"Only those whose {spec.date} is on or after this day, YYYY-MM-DD",
+        }
+        properties["date_to"] = {
+            "type": "string",
+            "description": f"Only those whose {spec.date} is on or before this day, YYYY-MM-DD",
+        }
     if spec.mine:
         properties["mine"] = {"type": "boolean", "description": "Only the person's own"}
     if spec.department:

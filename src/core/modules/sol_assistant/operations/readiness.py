@@ -114,12 +114,13 @@ def check(env, way, sample_type, staff):
     "readiness.check",
     "Whether the laboratory can test now, and what is missing, for one of: a test parameter (each of its active ways "
     "of testing), a way of testing, a testing method (each active way that uses it) or an accreditation scope line "
-    "(each of its parameters by its method, on its sample types). Each way is checked on the given sample type, else on "
-    "each it applies to. For each it answers whether it can be performed and why not (no usable machine, nobody "
+    "(each of its parameters by its method, on its sample types). Each way is checked on the given sample type, else "
+    "on each it applies to. For each it answers whether it can be performed and why not (no usable machine, nobody "
     "authorized, no duration, not applicable to the sample type, subcontractor unavailable), whether it is offered on "
     "a quotation, whether it is accredited on the sample type and whether its results print with the accreditation "
     "mark; an in-house way that is accredited but printed without the mark has an expired quality registration. "
-    "Overall it can be performed when every parameter checked has a way that can. Answers come from the same checks as an order's Can be performed.",
+    "Overall it can be performed when every parameter checked has a way that can. Answers come from the same checks "
+    "as an order's Can be performed.",
     {
         "type": "object",
         "properties": {
