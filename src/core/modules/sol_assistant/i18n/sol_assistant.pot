@@ -4503,3 +4503,27 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "A message holds at most %s documents."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is outside the requested regulation comparison, so it takes no conclusion. Enter it without one."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The regulation sets no limit for %s on the sample's type, so it can only be assessed as insufficient basis."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "No test of %s waits for you to claim it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "No test of %s is yours."
+msgstr ""

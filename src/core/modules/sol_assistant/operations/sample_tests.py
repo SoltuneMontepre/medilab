@@ -37,6 +37,8 @@ FOUND_NOTE = (
     "These are the sample tests the person meant. Use their ids for a change; ask with question.ask when a value the "
     "person gave has no clear parameter among them."
 )
+# What a person looks for tests to do: the tests they may claim, or their own.
+PURPOSES = {"claim": "can_claim", "own": "is_mine"}
 # A lab code's parts, such as PTN, 26, 11 and 0001.
 CODE_PARTS = re.compile(r"[\s\-_./]+")
 PUNCTUATION = re.compile(r"[^\w\s]")
@@ -269,6 +271,22 @@ def parameter_question(env, code, text, tests, alike):
     )
 
 
+def for_purpose(env, sample, tests, purpose):
+    """The sample's tests the person may act on for the purpose, so no question offers a test they may not take."""
+    if not purpose:
+        return tests
+    if purpose not in PURPOSES:
+        raise OperationRefused(
+            env._("The argument %(name)s must be one of %(values)s.", name="purpose", values=", ".join(PURPOSES))
+        )
+    kept = tests.filtered(PURPOSES[purpose])
+    if not kept:
+        if purpose == "claim":
+            raise OperationRefused(env._("No test of %s waits for you to claim it.", sample.code))
+        raise OperationRefused(env._("No test of %s is yours.", sample.code))
+    return kept
+
+
 @assistant_operation(
     "sample_test.find",
     "Find sample tests by the lab code of their sample and the names of their parameters, as the person wrote them, "
@@ -282,6 +300,12 @@ def parameter_question(env, code, text, tests, alike):
                 "type": "array",
                 "items": {"type": "string"},
                 "description": "The parameters' names as the person wrote them",
+            },
+            "purpose": {
+                "type": "string",
+                "enum": list(PURPOSES),
+                "description": "claim: only the tests the person may claim; own: only the person's own tests, to "
+                "start, finish or enter a result. Leave it out to read every test of the sample",
             },
         },
         "required": ["lab_code"],
@@ -314,6 +338,7 @@ def find_sample_tests(env, arguments):
             )
         return asked(asking, text=lab_code, tests=[])
     ((sample, tests),) = samples.items()
+    tests = for_purpose(env, sample, tests, arguments.get("purpose"))
     if not arguments.get("parameters"):
         return {"note": FOUND_NOTE, "code": sample.code, "tests": [test_row(test) for test in most_pressing(tests)]}
     found = env[MODEL_SAMPLE_TEST]

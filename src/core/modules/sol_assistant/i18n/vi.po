@@ -4501,3 +4501,27 @@ msgstr "Không tìm thấy hồ sơ nào"
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "A message holds at most %s documents."
 msgstr "Một tin nhắn chứa tối đa %s tài liệu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is outside the requested regulation comparison, so it takes no conclusion. Enter it without one."
+msgstr "%s nằm ngoài phạm vi so sánh quy chuẩn được yêu cầu nên không cần kết luận. Hãy nhập kết quả không kèm kết luận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The regulation sets no limit for %s on the sample's type, so it can only be assessed as insufficient basis."
+msgstr "Quy chuẩn không đặt giới hạn cho %s trên loại mẫu của mẫu, nên chỉ có thể đánh giá là không đủ căn cứ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "No test of %s waits for you to claim it."
+msgstr "Mẫu %s không có chỉ tiêu nào chờ bạn nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "No test of %s is yours."
+msgstr "Mẫu %s không có chỉ tiêu nào của bạn."

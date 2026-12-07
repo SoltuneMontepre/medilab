@@ -273,6 +273,25 @@ def previewed(env, test, draft, values):
     return env[MODEL_TEST_RESULT].new({"sample_test_id": test.id, **values})
 
 
+def check_conclusion(env, result, test):
+    """Refuse a conclusion the result form would refuse on saving, before any card offers it."""
+    if not result.comparison_requested:
+        raise OperationRefused(
+            env._(
+                "%s is outside the requested regulation comparison, so it takes no conclusion. Enter it without one.",
+                test.display_name,
+            )
+        )
+    if result.limit_missing and result.conclusion != "insufficient":
+        raise OperationRefused(
+            env._(
+                "The regulation sets no limit for %s on the sample's type, so it can only be assessed as insufficient "
+                "basis.",
+                test.display_name,
+            )
+        )
+
+
 def warning(text, acknowledge):
     """A warning of a card; the person ticks one to acknowledge before Do it."""
     return {"text": text, "acknowledge": acknowledge}
@@ -306,6 +325,8 @@ def entry_card(env, entry, test):
     draft = draft_of(env, test)
     values = entry_values(env, entry, test, draft)
     result = previewed(env, test, draft, values)
+    if entry.get("conclusion"):
+        check_conclusion(env, result, test)
     if entry.get("below_limit_text"):
         if not result.value_suggestion:
             raise OperationRefused(
