@@ -18,7 +18,8 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ROLE_PERSON,
 )
 from odoo.addons.sol_assistant.services.actions import answer_now
-from odoo.addons.sol_assistant.services.instructions import decided
+from odoo.addons.sol_assistant.services.instructions import decided, named
+from odoo.addons.sol_assistant.services.turn.intake import named_records
 
 CACHE_POINT = {"cache_point": True}
 SHORTENED = {"shortened": "This answer of an earlier turn is no longer given. Call the operation again if you need it."}
@@ -77,6 +78,11 @@ class History:
                 content.append({"text": message.env._("(An earlier image, %s, is no longer shown.)", image.name)})
         if message.text:
             content.append({"text": message.text})
+        if message.references:
+            # The person's own environment: the turn reads the messages with full rights.
+            records = named_records(message.env(su=False), message.references)
+            if records:
+                content.append({"text": named(records)})
         if message.action_id:
             content.append({"text": decided(message.action_id)})
         if message.role == ROLE_ASSISTANT:

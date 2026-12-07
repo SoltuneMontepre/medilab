@@ -68,6 +68,12 @@ msgid "A message holds at most %s images."
 msgstr "Một tin nhắn có tối đa %s ảnh."
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/intake.py:0
+msgid "A message names at most %s records."
+msgstr "Một tin nhắn nêu tối đa %s bản ghi."
+
+#. module: sol_assistant
 #: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_usage_person_day_unique
 msgid "A person's use is counted once a day."
 msgstr "Mức dùng của một nhân sự được tính một lần mỗi ngày."
@@ -317,6 +323,12 @@ msgid "Department"
 msgstr "Phòng Ban"
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+msgid "Did you mean %s?"
+msgstr "Có phải bạn muốn nói %s?"
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -366,6 +378,12 @@ msgstr "Định tuyến HTTP"
 #: code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
 msgid "History"
 msgstr "Lịch sử"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+msgid "I couldn't find %s. Did you mean:"
+msgstr "Tôi không tìm thấy %s. Có phải bạn muốn nói:"
 
 #. module: sol_assistant
 #. odoo-python
@@ -431,6 +449,12 @@ msgid "Log"
 msgstr "Nhật Ký"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/records.py:0
+msgid "Looking up records"
+msgstr "Đang tìm bản ghi"
+
+#. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Makes changes to your own work; asks before others'"
@@ -472,6 +496,12 @@ msgstr "Cuộc trò chuyện mới"
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+msgid "No"
+msgstr "Không"
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "No conversations yet."
 msgstr "Chưa có cuộc trò chuyện nào."
@@ -493,6 +523,12 @@ msgstr "Không tìm thấy người %s."
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "No record %(id)s was found among those you may read."
 msgstr "Không tìm thấy bản ghi %(id)s trong các bản ghi bạn được xem."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+msgid "None of these"
+msgstr "Không phải các mục này"
 
 #. module: sol_assistant
 #. odoo-python
@@ -581,6 +617,11 @@ msgstr "Đọc và giải thích; không thay đổi gì"
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Reason"
 msgstr "Lý do"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__references
+msgid "References"
+msgstr "Bản ghi được nêu"
 
 #. module: sol_assistant
 #. odoo-javascript
@@ -769,6 +810,12 @@ msgstr "Thao tác thất bại, lỗi %s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "There are no such records in this database."
+msgstr "Cơ sở dữ liệu này không có loại bản ghi đó."
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/controllers/assistant.py:0
 msgid "There is no mode %s."
 msgstr "Không có chế độ %s."
@@ -888,6 +935,18 @@ msgstr "Web"
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Write a message first."
 msgstr "Hãy viết tin nhắn trước."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+msgid "Yes"
+msgstr "Có"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "You may not assign tasks."
+msgstr "Bạn không được giao nhiệm vụ."
 
 #. module: sol_assistant
 #. odoo-python

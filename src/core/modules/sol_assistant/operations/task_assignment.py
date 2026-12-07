@@ -18,10 +18,10 @@ ASSIGN_ARGUMENTS = {
     "type": "object",
     "properties": {
         "task_id": {"type": "integer", "description": "The task's id"},
-        "assignee_id": {"type": "integer", "description": "The person's id, from task.assignees"},
+        "assignee_id": {"type": "integer", "description": "The person's id, from record.find of an assignee"},
         "department_id": {
             "type": "integer",
-            "description": "The department's id, from task.assignees, to give the task to its queue",
+            "description": "The department's id, from record.find of an assignee, to give the task to its queue",
         },
         "reason": {"type": "string", "description": "Why the task moves, which a task that moves away asks for"},
     },
@@ -31,7 +31,7 @@ ASSIGN_ARGUMENTS = {
 
 
 def assignee_of(env, arguments):
-    """The person named, among those task.assignees offers the person; another is not found."""
+    """The person named, among those the person may give a task to; another is not found."""
     if not arguments.get("assignee_id"):
         return env[MODEL_PERSON]
     assignee = env[MODEL_TASK]._assignable_people([("id", "=", arguments["assignee_id"])])
@@ -41,7 +41,7 @@ def assignee_of(env, arguments):
 
 
 def department_of(env, arguments):
-    """The department named, among those task.assignees offers the person; another is not found."""
+    """The department named, among those the person may give a task to; another is not found."""
     department = env[MODEL_TASK]._assignable_departments([("id", "=", arguments["department_id"])])
     if not department:
         raise OperationRefused(env._("No department %s was found.", arguments["department_id"]))
@@ -80,7 +80,7 @@ def assign_summary(env, arguments):
 @assistant_operation(
     "task.assign",
     "Assign or reassign a task to a person, or give it to a department's queue, with the reason a task that moves "
-    "away asks for. Find the person or department with task.assignees first.",
+    "away asks for. Find the person or department with record.find first.",
     ASSIGN_ARGUMENTS,
     assign_tier,
     summary=assign_summary,
@@ -103,7 +103,7 @@ CREATE_ARGUMENTS = {
         "name": {"type": "string", "description": "What is to be done"},
         "assignee_id": {
             "type": "integer",
-            "description": "The person's id, from task.assignees; the person themself when left out",
+            "description": "The person's id, from record.find of an assignee; the person themself when left out",
         },
         "deadline": {"type": "string", "description": "YYYY-MM-DD HH:MM in the person's time zone"},
         "note": {"type": "string"},
@@ -143,7 +143,7 @@ def create_summary(env, arguments):
 
 @assistant_operation(
     "task.create",
-    "Create a general task with a deadline, for the person themself or for another person found with task.assignees.",
+    "Create a general task with a deadline, for the person themself or for another person found with record.find.",
     CREATE_ARGUMENTS,
     lambda env, arguments: TIER_WRITE if creating_for(env, arguments) == me(env) else TIER_CONFIRM,
     summary=create_summary,

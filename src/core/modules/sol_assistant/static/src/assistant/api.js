@@ -21,11 +21,13 @@ export const assistantApi = {
   remove: (conversationId) => rpc("/sol_assistant/conversations/delete", { conversation_id: conversationId }),
   waitAction: (actionId) => rpc("/sol_assistant/actions/wait", { action_id: actionId }),
 
-  // Send a message with its images, given as files; the response streams the turn's events.
-  send(conversationId, text, files) {
+  // Send a message with its images, given as files, and the records it names, given as chips; the response streams the
+  // turn's events.
+  send(conversationId, text, files, records = []) {
     const body = new FormData();
     body.append("conversation_id", conversationId);
     body.append("text", text);
+    body.append("references", JSON.stringify(records.map((record) => ({ model: record.model, id: record.id }))));
     for (const file of files) {
       body.append("images", file, file.name);
     }

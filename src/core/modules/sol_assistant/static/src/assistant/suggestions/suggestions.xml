@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantSuggestions">
+    <div class="o_assistant_suggestions" t-on-click="(event) => this.onChip(event)">
+        <p class="o_assistant_suggestions_question" t-out="this.question"/>
+        <div t-if="this.records.length === 1" class="o_assistant_suggestions_answers">
+            <t t-if="this.open">
+                <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.choose(this.records[0])">Yes</button>
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.none()">No</button>
+            </t>
+        </div>
+        <div t-else="" class="o_assistant_suggestions_choices">
+            <t t-foreach="this.records" t-as="record" t-key="record.model + record.id" t-out="this.chip(record)"/>
+            <button t-if="this.open" type="button" class="btn btn-sm btn-link o_assistant_suggestions_none" t-on-click="() => this.none()">None of these</button>
+        </div>
+    </div>
+</t>
+
+</templates>

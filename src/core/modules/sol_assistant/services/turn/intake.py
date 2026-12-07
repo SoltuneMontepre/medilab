@@ -8,6 +8,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     IMAGE_FORMATS,
     IMAGES_PER_MESSAGE,
     MESSAGE_LENGTH,
+    REFERENCES_PER_MESSAGE,
     ROLE_PERSON,
 )
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT
@@ -41,13 +42,45 @@ def checked_images(env, images):
     return checked
 
 
-def keep_message(messages, conversation, text, images):
-    """Keep the person's message and its images in the conversation, which it names while it has no title of its
-    own."""
+def checked_references(env, references):
+    """The records the message names, as model and id, among those the person may read; another is left out."""
+    if not isinstance(references, list) or len(references) > REFERENCES_PER_MESSAGE:
+        raise TurnRefused(env._("A message names at most %s records.", REFERENCES_PER_MESSAGE))
+    kept = []
+    for reference in references:
+        model, record_id = (
+            (reference.get("model"), reference.get("id")) if isinstance(reference, dict) else (None, None)
+        )
+        documents = isinstance(model, str) and model in env and not (env[model]._abstract or env[model]._transient)
+        if documents and isinstance(record_id, int):
+            if env[model].search([("id", "=", record_id)], limit=1) and {"model": model, "id": record_id} not in kept:
+                kept.append({"model": model, "id": record_id})
+    return kept
+
+
+def named_records(env, references):
+    """The records of a stored message's references that the person may still read."""
+    records = []
+    for reference in references or ():
+        if reference["model"] in env:
+            records += env[reference["model"]].browse(reference["id"]).exists()._filtered_access("read")
+    return records
+
+
+def named_ids(env, messages):
+    """The ids of the records the person's stored messages name, which count as records the conversation has read."""
+    return {record.id for message in messages for record in named_records(env, message.references)}
+
+
+def keep_message(messages, conversation, text, images, references=()):
+    """Keep the person's message, its images and the records it names in the conversation, which it names while it
+    has no title of its own."""
     env = messages.env
     conversation._title_from(text or env._("Image"))
     conversation.last_used_at = fields.Datetime.now()
-    message = messages.create({"conversation_id": conversation.id, "role": ROLE_PERSON, "text": text})
+    message = messages.create(
+        {"conversation_id": conversation.id, "role": ROLE_PERSON, "text": text, "references": list(references) or False}
+    )
     if images:
         # sudo: the images are attached to the message, which only the turn writes.
         message.image_ids = (

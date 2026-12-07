@@ -39,7 +39,14 @@ from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
-from odoo.addons.sol_assistant.services.turn.intake import TurnRefused, checked_images, checked_text, keep_message
+from odoo.addons.sol_assistant.services.turn.intake import (
+    TurnRefused,
+    checked_images,
+    checked_references,
+    checked_text,
+    keep_message,
+    named_ids,
+)
 from odoo.addons.sol_assistant.services.turn.stream import stream_round
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS
 
@@ -62,7 +69,9 @@ class Turn:
     """One message of the person and the assistant's answer to it, or the change they made with Do it and the
     assistant going on after it."""
 
-    def __init__(self, registry, uid, context, conversation_id, text, images=(), client=None, action_id=None):
+    def __init__(
+        self, registry, uid, context, conversation_id, text, images=(), client=None, action_id=None, references=()
+    ):
         self.registry = registry
         self.uid = uid
         self.context = dict(context)
@@ -70,6 +79,8 @@ class Turn:
         self.text = text
         # The images added to the message, as (file name, content) pairs.
         self.images = list(images)
+        # The records the message names, as model and id, such as the suggestion the person chose.
+        self.references = list(references)
         self.client = client
         # The action the person made with Do it, which the turn makes and then goes on after.
         self.action_id = action_id
@@ -143,6 +154,7 @@ class Turn:
                 if not text and not self.images:
                     raise TurnRefused(env._("Write a message first."))
                 images = checked_images(env, self.images)
+                references = checked_references(env, self.references)
             self.limits = limits.daily_limits(env)
             if refusal := limits.refusal(env, self.limits):
                 raise TurnRefused(refusal)
@@ -151,7 +163,7 @@ class Turn:
                     raise AssistantUnavailable(REASON_NOT_SET_UP)
                 self.client = BedrockClient(env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("assistant_model"))
             if self.action_id is None:
-                keep_message(self.messages(env), conversation, text, images)
+                keep_message(self.messages(env), conversation, text, images, references)
             self.title = conversation.title
             self.offered = offered_operations(env, conversation.mode)
             self.labels = {name: operation.label_in(env) for name, operation in self.offered.items()}
@@ -162,6 +174,7 @@ class Turn:
             self.scope = CallScope(conversation.id, conversation.mode)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
+            self.scope.known_ids |= named_ids(env, stored)
 
     def left(self):
         return self.deadline - time.monotonic()
@@ -199,7 +212,10 @@ class Turn:
                 if not answered.calls_operations:
                     stopped = False
                     break
-                yield from self.call(answered.calls)
+                # A turn that asks the person which record they mean ends with the question.
+                if (yield from self.call(answered.calls)):
+                    stopped = False
+                    break
         except AssistantUnavailable as error:
             with self.environment(commit=False) as env:
                 _logger.info("The assistant was unavailable: %s", error)
@@ -239,7 +255,8 @@ class Turn:
         return answered
 
     def call(self, calls):
-        """Run the model's calls, each in its own transaction, and keep their answers."""
+        """Run the model's calls, each in its own transaction, and keep their answers; whether one asks the person
+        which record they mean."""
         answers = []
         for call in calls:
             operation = self.offered.get(call["operation"])
@@ -255,3 +272,4 @@ class Turn:
             yield from events.call_answered(operation, call, label, answer, shown)
         self.keep({"role": ROLE_OPERATION, "answers": answers})
         self.history.add(ROLE_OPERATION, [{"answer": answer} for answer in answers])
+        return any(events.choices_of(answer) for answer in answers)

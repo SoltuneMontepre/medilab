@@ -71,10 +71,14 @@ class AssistantController(Controller):
         return True
 
     @route("/sol_assistant/conversations/send", type="http", auth="user", methods=["POST"])
-    def send(self, conversation_id, text="", **_files):
+    def send(self, conversation_id, text="", references="[]", **_files):
         # The turn opens its own transactions, so the answer streams after this request's transaction has ended.
         env = request_env()
         images = [(image.filename or "image", image.read()) for image in request.httprequest.files.getlist("images")]
-        turn = Turn(env.registry, env.uid, env.context, int(conversation_id), text, images=images)
+        try:
+            named = json.loads(references or "[]")
+        except ValueError:
+            named = []
+        turn = Turn(env.registry, env.uid, env.context, int(conversation_id), text, images=images, references=named)
         lines = (json.dumps(event).encode() + b"\n" for event in turn.run())
         return Response(lines, mimetype="application/x-ndjson", direct_passthrough=True)

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:42+0000\n"
-"PO-Revision-Date: 2026-12-07 17:42+0000\n"
+"POT-Creation-Date: 2026-12-07 18:00+0000\n"
+"PO-Revision-Date: 2026-12-07 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -70,6 +70,12 @@ msgstr ""
 #: code:addons/sol_assistant/services/turn/intake.py:0
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "A message holds at most %s images."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/intake.py:0
+msgid "A message names at most %s records."
 msgstr ""
 
 #. module: sol_assistant
@@ -339,6 +345,12 @@ msgid "Department"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+msgid "Did you mean %s?"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name
@@ -397,6 +409,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
 msgid "History"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+msgid "I couldn't find %s. Did you mean:"
 msgstr ""
 
 #. module: sol_assistant
@@ -476,6 +494,12 @@ msgid "Log"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/records.py:0
+msgid "Looking up records"
+msgstr ""
+
+#. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Makes changes to your own work; asks before others'"
@@ -520,6 +544,12 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+msgid "No"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "No conversations yet."
 msgstr ""
@@ -540,6 +570,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "No record %(id)s was found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+msgid "None of these"
 msgstr ""
 
 #. module: sol_assistant
@@ -634,6 +670,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Reason"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__references
+msgid "References"
 msgstr ""
 
 #. module: sol_assistant
@@ -833,6 +874,12 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "There are no such records in this database."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/controllers/assistant.py:0
 msgid "There is no mode %s."
 msgstr ""
@@ -957,6 +1004,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Write a message first."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+msgid "Yes"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "You may not assign tasks."
 msgstr ""
 
 #. module: sol_assistant

@@ -11,7 +11,7 @@
             <span t-attf-class="badge rounded-pill #{this.state.tone}" t-out="this.state.label"/>
         </div>
         <a t-if="summary.document and !action.records?.length" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
-        <dl t-if="summary.changes?.length" class="o_assistant_changes small">
+        <dl t-if="summary.changes?.length" class="o_assistant_changes small" t-on-click="(event) => this.openChip(event)">
             <t t-foreach="summary.changes" t-as="item" t-key="item_index">
                 <dt class="text-muted fw-normal" t-out="item.field"/>
                 <dd>

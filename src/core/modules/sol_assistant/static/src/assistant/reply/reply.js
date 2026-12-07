@@ -3,6 +3,7 @@ import { Component, proxy, t, useProps } from "@odoo/owl";
 import { AssistantAction } from "../action/action";
 import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantPlan } from "../plan/plan";
+import { AssistantSuggestions } from "../suggestions/suggestions";
 import { recordKey } from "../records";
 
 // Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs. A refused step is
@@ -27,7 +28,7 @@ function grouped(steps) {
 // a card shows is not shown again as a chip in the texts after it.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
-  static components = { AssistantAction, AssistantPlan, MarkdownText };
+  static components = { AssistantAction, AssistantPlan, AssistantSuggestions, MarkdownText };
   props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
 
   setup() {
@@ -46,6 +47,8 @@ export class AssistantReply extends Component {
           shown.add(recordKey(record));
         }
         stale = Boolean(part.action.decidedAt);
+      } else if (part.suggest) {
+        blocks.push({ key: index, suggest: part.suggest });
       } else if (part.steps) {
         const steps = grouped(part.steps);
         if (steps.length) {

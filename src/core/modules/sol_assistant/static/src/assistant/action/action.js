@@ -1,9 +1,10 @@
-import { Component, proxy, t, useProps } from "@odoo/owl";
+import { Component, markup, proxy, t, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
-import { openRecord } from "../records";
+import { escape } from "../markdown";
+import { clickedRecord, openRecord, withChips } from "../records";
 import { readableDate } from "../plain";
 import { RecordChip } from "../record_chip/record_chip";
 import { timeOf } from "../times";
@@ -46,9 +47,22 @@ export class AssistantAction extends Component {
     return `${by} · ${timeOf(this.action.decidedAt)}`;
   }
 
-  // A changed value as the person reads it, a date in their language.
+  // A changed value as the person reads it: a date in their language, and a record the conversation knows, such as
+  // the person a task goes to, as its chip.
   readable(value) {
-    return value ? readableDate(String(value)) : value;
+    if (!value) {
+      return value;
+    }
+    const known = Object.values(this.assistant.state.current?.records || {});
+    return markup(withChips(escape(readableDate(String(value))), known));
+  }
+
+  openChip(event) {
+    const record = clickedRecord(event);
+    if (record) {
+      event.preventDefault();
+      openRecord(this.actionService, record);
+    }
   }
 
   get open() {

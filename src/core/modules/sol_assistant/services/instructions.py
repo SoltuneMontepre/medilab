@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from odoo import fields
 
 from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_ASK_FIRST, MODE_READ_ONLY
+from odoo.addons.sol_assistant.services.lookup import described
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
 
@@ -39,14 +40,18 @@ or by its name when it has none, and each person by their name; MediLab shows th
 - Times in the operations' answers are already in the person's time zone. Write dates and times as the person reads \
 them in their language, without seconds, such as 10 Dec 2026, 09:00 or tomorrow at 09:00, never as 2026-12-10 09:00.
 - Take capacity, slots, dates and impacts only from the operations that answer them; never work them out yourself.
-- Ask when a request does not say plainly which record or which value it means. When a person, a record or a value is \
-missing or not found, say so in plain words and ask for what the person would know, such as who a task is for, with \
-the closest matches by name when a read operation finds them. Never ask for an id, and never tell the person which \
-operation to use.
+- Find a person, department, task, sample or other record the person names by its name or code with record_find, \
+passing their words as they wrote them. When it answers found, that is the record meant: name it in passing as \
+MediLab stores it, such as "I'll give it to Nguyễn Văn A.", and go on. When it answers choices, MediLab asks the \
+person which one they mean, which ends the turn, so never list or name the choices yourself. When it answers no \
+choices, say plainly that nothing matched and ask for another name or code.
+- Ask when a request does not say plainly which record or which value it means, for what the person would know, such \
+as who a task is for. Never ask for an id, and never tell the person which operation to use.
 - When an operation refuses, say in plain words what could not be done and what the person can do next. Never repeat \
 a refusal written for you, such as missing arguments or a record not found by its id.
-- Take a record's id only from an operation's answer: find the record with a read operation before you change it, and \
-never guess an id.
+- Take a record's id only from an operation's answer or from the records the person's message names: find the record \
+before you change it, and never guess an id. A choice's suggested_id is a question to the person, not a record they \
+named.
 - Before you call the operation of a change, write at most one short line, and nothing about the change waiting for \
 the person: MediLab shows its state.
 - A list answers a part when its count is more than the rows it gives; say so.
@@ -66,6 +71,12 @@ def decided(action):
         f"I chose Do it on the change of your call {action.key}. {outcome} Confirm it to me in one plain sentence, "
         "naming its records, then go on with what is left of my request."
     )
+
+
+def named(records):
+    """What the model is told of the records the person's message names, such as a suggestion they chose."""
+    shown = [{**described(record), "id": record.id} for record in records]
+    return f"I mean these records: {json.dumps(shown, ensure_ascii=False)}"
 
 
 def turn_context(env, mode):

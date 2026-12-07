@@ -516,3 +516,28 @@ $o-assistant-space-4: 16px;
 .o_assistant_action .o_assistant_chip {
     max-width: 100%;
 }
+
+// The records closest to a name or code the assistant could not tell: the question, then the chips to choose from in
+// a wrapping row, 8px apart, or Yes and No for one.
+.o_assistant_suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+
+    .o_assistant_suggestions_question {
+        margin: 0;
+    }
+
+    .o_assistant_suggestions_choices,
+    .o_assistant_suggestions_answers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $o-assistant-space-2;
+    }
+
+    .o_assistant_suggestions_none {
+        padding: 0;
+        font-size: $font-size-sm;
+    }
+}

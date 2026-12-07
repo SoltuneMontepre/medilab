@@ -43,6 +43,8 @@ class AssistantMessage(models.Model, AssistantMessageBase):
         # The answers of the operations to those calls, each as the call's id, the operation's name, its data with the
         # records it is about as model and id pairs, or why it was refused.
         answers = fields.Json(readonly=True)
+        # The records the person's message names, such as the suggestion they chose, each as its model and id.
+        references = fields.Json(readonly=True)
         # The change the person made with Do it, for their message without text that goes on with the turn after it.
         action_id = fields.Many2one(MODEL_ASSISTANT_ACTION, readonly=True, ondelete="set null")
         # The tokens Bedrock read to write the message, with those it read from or wrote to its prompt cache.

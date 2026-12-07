@@ -9,7 +9,7 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.records import listed
-from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.models.tasks.task_mobile import TASK_LISTS
 
 # How far ahead a deadline counts as coming.
@@ -87,23 +87,3 @@ def task_day(env, arguments):
 )
 def read_task(env, arguments):
     return find_readable(env, MODEL_TASK, arguments["task_id"])._mobile_detail()
-
-
-@assistant_operation(
-    "task.assignees",
-    "Find the people and departments whose name contains a text, to whom the person may give a task.",
-    {
-        "type": "object",
-        "properties": {"query": {"type": "string"}},
-        "required": ["query"],
-        "additionalProperties": False,
-    },
-    TIER_READ,
-    label=_lt("Reading your tasks"),
-    records=lambda env, arguments, data: [
-        listed(env, MODEL_PERSON, data["people"]),
-        listed(env, MODEL_DEPARTMENT, data["departments"]),
-    ],
-)
-def task_assignees(env, arguments):
-    return env[MODEL_TASK]._mobile_assignees(arguments["query"])

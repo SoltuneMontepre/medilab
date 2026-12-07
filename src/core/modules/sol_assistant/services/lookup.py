@@ -1,0 +1,201 @@
+"""Finding a record by the name or code the person wrote, as they may write it: in another case, without Vietnamese
+accents, with the keys of Telex or VNI typing left in, or misspelt. One clear match is taken as the record meant;
+otherwise the closest records are suggested, among those the person may read, or give a task to for an assignee."""
+
+import re
+import unicodedata
+from difflib import SequenceMatcher
+
+from odoo.fields import Domain
+
+from odoo.addons.sol_assistant.constants.lookup import (
+    ASKED_NOTE,
+    CLOSE_SCORE,
+    CODE_LOOKALIKES,
+    LOOKUP_KINDS,
+    LOOKUP_MARGIN,
+    LOOKUP_POOL,
+    NONE_NOTE,
+    SUGGEST_SCORE,
+    SUGGESTIONS,
+    WORD_SCORE,
+    WORDS_SCORE,
+)
+from odoo.addons.sol_assistant.services.operations import OperationRefused
+from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK
+
+# A Telex tone key: after a vowel, or at the end of a word.
+TELEX_TONE = re.compile(r"(?<=[aeiouyw])[sfrxj]|(?<=\w)[sfrxj]$")
+TELEX_DOUBLED = re.compile(r"([aeo])\1")
+TELEX_HORN = re.compile(r"([aou])w")
+# A VNI tone or mark: digits after a vowel or d, or at the end of a word.
+VNI_KEYS = re.compile(r"(?<=[aeiouyd])[1-9]+|(?<=[a-z])[1-9]+(?=\s|$)")
+CODE_SEPARATORS = re.compile(r"[\s\-_./]")
+
+
+def fold(text):
+    """A text in lower case, without accents, đ written d and runs of spaces as one."""
+    text = (text or "").replace("đ", "d").replace("Đ", "D")
+    plain = "".join(char for char in unicodedata.normalize("NFD", text) if unicodedata.category(char) != "Mn")
+    return " ".join(plain.lower().split())
+
+
+def telex_word(word):
+    """A folded word with the keys of Telex typing undone: tone keys, doubled vowels, w after a vowel and dd."""
+    word = TELEX_TONE.sub("", word).replace("dd", "d")
+    return TELEX_HORN.sub(r"\1", TELEX_DOUBLED.sub(r"\1", word))
+
+
+def readings(text):
+    """The ways a text may be meant, folded: as typed, then as Telex, then as VNI typing."""
+    folded = fold(text)
+    found = [folded, " ".join(telex_word(word) for word in folded.split()), VNI_KEYS.sub("", folded)]
+    return list(dict.fromkeys(reading for reading in found if reading))
+
+
+def code_key(text):
+    """A code as it is compared: in upper case, without spaces or separators, O read as 0, and L and I as 1."""
+    return CODE_SEPARATORS.sub("", (text or "").upper()).translate(CODE_LOOKALIKES)
+
+
+def ratio(first, second):
+    return SequenceMatcher(None, first, second).ratio()
+
+
+def name_score(reading, name):
+    """How close a folded reading is to a folded name: 1 when they are the same, WORDS_SCORE when each word of the
+    reading is one of the name's, else the share of its words close to one of the name's, each counted by how close,
+    or how close the whole texts are when they are close, such as a name written without its spaces."""
+    if reading == name:
+        return 1.0
+    words, name_words = reading.split(), name.split()
+    if not words or not name_words:
+        return 0.0
+    if set(words) <= set(name_words):
+        return WORDS_SCORE
+    closest = (max(ratio(word, known) for known in name_words) for word in words)
+    by_words = sum(value for value in closest if value >= WORD_SCORE) / len(words)
+    whole = ratio(reading, name)
+    return max(by_words, whole if whole >= CLOSE_SCORE else 0.0)
+
+
+def score(text, read, code, name):
+    """How close a record of that code and name is to the text, read in each of its readings."""
+    best = max((name_score(reading, fold(name)) for reading in read), default=0.0) if name else 0.0
+    if code:
+        key, known = code_key(text), code_key(code)
+        if key == known:
+            return 1.0
+        # Only a text with a digit is compared with codes as a code, so a name is not suggested a code.
+        if any(char.isdigit() for char in key):
+            best = max(best, ratio(key, known))
+    return best
+
+
+def fields_of(records):
+    """The fields a record is named by: its char code, and the field its name is read from."""
+    code = "code" if records._fields.get("code") and records._fields["code"].type == "char" else None
+    name = records._rec_name if records._rec_name in records._fields else None
+    return code, name if name != code else None
+
+
+def pool(env, model, text):
+    """The records of a model compared with the text, as the person reads them: those whose code or name has a word of
+    it, and the latest."""
+    records = env[model]
+    named_by = [field for field in fields_of(records) if field]
+    words = [word for word in {*text.split(), *fold(text).split()} if len(word) > 1]
+    hinted = records.browse()
+    if named_by and words:
+        hinted = records.search(
+            Domain.OR(Domain(field, "ilike", word) for field in named_by for word in words), limit=LOOKUP_POOL
+        )
+    return hinted | records.search([], limit=LOOKUP_POOL)
+
+
+def scored(env, model, text):
+    """The records of a model with their score, closest first; one that is not close is left out."""
+    records = pool(env, model, text)
+    code_field, name_field = fields_of(records)
+    read = readings(text)
+    found = []
+    for record in records:
+        value = score(text, read, record[code_field] if code_field else "", record[name_field] if name_field else "")
+        if value >= SUGGEST_SCORE:
+            found.append((value, record))
+    return sorted(found, key=lambda pair: -pair[0])
+
+
+def assignable(env, found):
+    """The scored people and departments the person may give a task to."""
+    tasks = env[MODEL_TASK]
+    if not tasks._may_assign() and not tasks._may_create():
+        raise OperationRefused(env._("You may not assign tasks."))
+    kept = []
+    for model, allowed in ((MODEL_PERSON, tasks._assignable_people), (MODEL_DEPARTMENT, tasks._assignable_departments)):
+        ids = [record.id for _value, record in found if record._name == model][: SUGGESTIONS * 4]
+        allowed_ids = set(allowed([("id", "in", ids)]).ids) if ids else set()
+        kept += [(value, record) for value, record in found if record._name == model and record.id in allowed_ids]
+    return sorted(kept, key=lambda pair: -pair[0])
+
+
+def chosen(found):
+    """The record meant, when one is clearly closest: the only one the same, the only one with every word, or one
+    close and closer than every other; else None."""
+    best = closest(found)
+    if not best:
+        return None
+    if best[0][0] >= WORDS_SCORE:
+        return best[0][1] if len(best) == 1 else None
+    top = best[0][0]
+    if top >= CLOSE_SCORE and (len(best) == 1 or best[1][0] <= top - LOOKUP_MARGIN):
+        return best[0][1]
+    return None
+
+
+def closest(found):
+    """The scored records of the closest kind of match: those the same, else those with every word, else all."""
+    for least in (1.0, WORDS_SCORE):
+        best = [(value, record) for value, record in found if value >= least]
+        if best:
+            return best
+    return found
+
+
+def described(record):
+    """A record as the model is told of it, its name and code as they are stored."""
+    # sudo: the name of the document type, which every internal user sees on the screen.
+    kind = record.env["ir.model"].sudo()._get(record._name).name or record._description
+    code_field, _name_field = fields_of(record)
+    return {
+        "type": kind,
+        "model": record._name,
+        "code": (record[code_field] or "") if code_field else "",
+        "name": record.display_name or "",
+    }
+
+
+def find(env, kind, text):
+    """The record the text names, as found, when one matches clearly; otherwise the closest records as choices. A
+    choice's id is given as suggested_id, which does not count as a record the conversation has read: a suggestion is
+    only a question, so a change to one is shown to the person until they choose it."""
+    models = [model for model in LOOKUP_KINDS[kind] if model in env]
+    if not models:
+        raise OperationRefused(env._("There are no such records in this database."))
+    found = sorted((pair for model in models for pair in scored(env, model, text)), key=lambda pair: -pair[0])
+    if kind == "assignee":
+        found = assignable(env, found)
+    record = chosen(found)
+    if record:
+        return {"found": {**described(record), "id": record.id}}
+    choices = [record for _value, record in closest(found)][:SUGGESTIONS]
+    return {
+        "text": text,
+        "choices": [{**described(record), "suggested_id": record.id} for record in choices],
+        "note": ASKED_NOTE if choices else NONE_NOTE,
+    }
+
+
+def suggested(env, data):
+    """The records of an answer's choices."""
+    return [env[choice["model"]].browse(choice["suggested_id"]) for choice in data.get("choices") or ()]

@@ -107,8 +107,9 @@ export const assistantService = {
       state.current.mode = changed.mode;
     }
 
-    // Send the person's text and images, given as { file, url }, and stream the assistant's answer into the panel.
-    async function send(text, images = []) {
+    // Send the person's text and images, given as { file, url }, with the records it names, given as chips, such as
+    // a suggestion they chose, and stream the assistant's answer into the panel.
+    async function send(text, images = [], records = []) {
       if (!state.current) {
         start();
       }
@@ -130,7 +131,8 @@ export const assistantService = {
         assistantApi.send(
           conversation.id,
           text,
-          images.map((image) => image.file)
+          images.map((image) => image.file),
+          records
         )
       );
     }
