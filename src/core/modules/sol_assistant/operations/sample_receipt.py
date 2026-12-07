@@ -1,0 +1,290 @@
+"""The assistant's receipt of samples at the laboratory, through the methods the sample form's buttons call: a sample
+received in good condition, rejected as unusable or put on hold as insufficient, more of a sample on hold received,
+and a sample asked for again by the head of a department that tests it. The number of physical samples, the
+packaging, the condition and the storage place are the person's, never filled in for them."""
+
+from odoo.tools.translate import LazyTranslate
+
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
+from odoo.addons.sol_assistant.operations.handover_records import packaging_named
+from odoo.addons.sol_assistant.operations.samples import CATEGORY, sample_detail, sample_of
+from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
+from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
+from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
+from odoo.addons.sol_assistant.services.times import localized
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
+from odoo.addons.sol_laboratory.models.sample_collection.sample import PHYSICAL_STATES, RECEIPT_STATUS
+
+GOOD = "good"
+UNUSABLE = "unusable"
+INSUFFICIENT = "insufficient"
+
+_lt = LazyTranslate(__name__)
+
+ARRIVAL_PROPERTIES = {
+    "sample_id": {"type": "integer", "description": "The sample's id, from record.find or sample.list"},
+    "count": {"type": "integer", "minimum": 1, "description": "The number of physical samples that arrived"},
+    "packaging": {"type": "string", "description": "The packaging's name, such as bottle, as the person said"},
+    "physical_state": {
+        "type": "string",
+        "enum": [state for state, _label in PHYSICAL_STATES],
+        "description": "Whether it is solid, liquid, gas or semi-solid, when the sample does not say yet",
+    },
+    "storage_location": {"type": "string", "description": "Where it is stored, such as Fridge 2, shelf B"},
+    "condition_note": {"type": "string", "description": "What is wrong with the sample"},
+}
+ARRIVAL_ARGUMENTS = {
+    "type": "object",
+    "properties": ARRIVAL_PROPERTIES,
+    "required": ["sample_id", "count", "packaging"],
+    "additionalProperties": False,
+}
+
+
+def the_sample(env, arguments, data):
+    return [env[MODEL_SAMPLE].browse(data["id"])]
+
+
+def may_record_arrival(env, sample):
+    """Refuse a person who may neither edit samples nor record their intake, as the sample's form does."""
+    if not (sample._has_permission("edit") or sample._has_intake_only_access()):
+        raise OperationRefused(env._("You may not record the arrival of %s.", sample.code))
+
+
+def arrival(env, arguments, condition):
+    """The expected sample, the packaging and the physical state of an arrival in the condition given, refused as
+    the sample's Receive button refuses it: a request not confirmed yet, a sample that is not expected, no physical
+    state, no reason for an unusable one."""
+    sample = sample_of(env, arguments)
+    may_record_arrival(env, sample)
+    if sample.receipt_notice:
+        raise OperationRefused(sample.receipt_notice)
+    if sample.status != "expected":
+        raise OperationRefused(
+            env._(
+                "%(sample)s is %(status)s; only an expected sample is received.",
+                sample=sample.code,
+                status=selection_label(sample, "status", sample.status),
+            )
+        )
+    state = arguments.get("physical_state") or sample.physical_state
+    if not state:
+        raise OperationRefused(env._("Ask the person whether %s is solid, liquid, gas or semi-solid.", sample.code))
+    if condition == UNUSABLE and not (arguments.get("condition_note") or "").strip():
+        raise OperationRefused(env._("Ask the person why %s cannot be tested.", sample.code))
+    return sample, packaging_named(env, arguments["packaging"]), state
+
+
+def arrival_summary(env, arguments, condition, warning=None):
+    sample, packaging, state = arrival(env, arguments, condition)
+    summary = fields_summary(
+        sample,
+        [
+            change(
+                env._("Status"),
+                selection_label(sample, "status", sample.status),
+                selection_label(sample, "status", RECEIPT_STATUS[condition]),
+            ),
+            change(env._("Physical samples"), "", f"{arguments['count']} × {packaging.name}"),
+            state != sample.physical_state
+            and change(env._("Physical state"), "", selection_label(sample, "physical_state", state)),
+            change(env._("Condition"), "", selection_label(sample, "condition", condition)),
+            arguments.get("condition_note") and change(env._("Condition note"), "", arguments["condition_note"]),
+            arguments.get("storage_location") and change(env._("Storage place"), "", arguments["storage_location"]),
+        ],
+    )
+    return with_warnings(summary, [warning] if warning else [])
+
+
+def record_arrival(env, arguments, condition):
+    sample, packaging, state = arrival(env, arguments, condition)
+    if state != sample.physical_state:
+        # The form's intake field, which the receipt asks for first.
+        sample.write({"physical_state": state})
+    sample.action_receive(
+        arguments["count"],
+        packaging,
+        condition,
+        arguments.get("condition_note") or None,
+        arguments.get("storage_location") or None,
+    )
+    return localized(env, sample_detail(sample))
+
+
+@assistant_operation(
+    "sample.receive",
+    "Receive an expected sample that arrived in good condition into the central store: the number of physical "
+    "samples, their packaging by its name and, when named, where it is stored. MediLab refuses a sample of a test "
+    "request that is not confirmed yet, with its reason.",
+    ARRIVAL_ARGUMENTS,
+    TIER_CONFIRM,
+    category=CATEGORY,
+    summary=lambda env, arguments: arrival_summary(env, arguments, GOOD),
+    label=_lt("Receiving a sample"),
+    done_label=_lt("Received a sample"),
+    records=the_sample,
+    confirmation=lambda env, arguments, data: env._("%s is received at the laboratory.", data["code"]),
+)
+def receive_sample(env, arguments):
+    return record_arrival(env, arguments, GOOD)
+
+
+@assistant_operation(
+    "sample.reject",
+    "Reject an expected sample that arrived unusable, with why it cannot be tested: it is not received, its tests "
+    "are cancelled and it gets no testing task.",
+    {**ARRIVAL_ARGUMENTS, "required": ["sample_id", "count", "packaging", "condition_note"]},
+    TIER_CONFIRM,
+    category=CATEGORY,
+    summary=lambda env, arguments: arrival_summary(
+        env,
+        arguments,
+        UNUSABLE,
+        {"text": env._("Its tests are cancelled and it gets no testing task."), "acknowledge": True},
+    ),
+    label=_lt("Rejecting a sample"),
+    done_label=_lt("Rejected a sample"),
+    records=the_sample,
+    confirmation=lambda env, arguments, data: env._(
+        "%s is rejected as unusable; its tests are cancelled.", data["code"]
+    ),
+)
+def reject_sample(env, arguments):
+    return record_arrival(env, arguments, UNUSABLE)
+
+
+@assistant_operation(
+    "sample.put_on_hold",
+    "Put an expected sample that arrived insufficient on hold: it is not received, and the heads of the departments "
+    "that test it are told, so one of them asks for more.",
+    ARRIVAL_ARGUMENTS,
+    TIER_CONFIRM,
+    category=CATEGORY,
+    summary=lambda env, arguments: arrival_summary(
+        env, arguments, INSUFFICIENT, env._("The heads of the departments that test it are told.")
+    ),
+    label=_lt("Putting a sample on hold"),
+    done_label=_lt("Put a sample on hold"),
+    records=the_sample,
+    confirmation=lambda env, arguments, data: env._(
+        "%s is on hold as insufficient; the heads of its departments are told.", data["code"]
+    ),
+)
+def hold_sample(env, arguments):
+    return record_arrival(env, arguments, INSUFFICIENT)
+
+
+def more_of(env, arguments):
+    """The sample on hold and the packaging of what arrived of it now."""
+    sample = sample_of(env, arguments)
+    may_record_arrival(env, sample)
+    if sample.receipt_notice:
+        raise OperationRefused(sample.receipt_notice)
+    if sample.status != "on_hold":
+        raise OperationRefused(env._("%s is not on hold; only a sample on hold receives more sample.", sample.code))
+    return sample, packaging_named(env, arguments["packaging"])
+
+
+def more_summary(env, arguments):
+    sample, packaging = more_of(env, arguments)
+    return fields_summary(
+        sample,
+        [
+            change(
+                env._("Status"),
+                selection_label(sample, "status", sample.status),
+                selection_label(sample, "status", "received"),
+            ),
+            change(env._("Physical samples"), sample._received_text(), f"{arguments['count']} × {packaging.name}"),
+            arguments.get("storage_location")
+            and change(env._("Storage place"), sample.storage_location, arguments["storage_location"]),
+        ],
+    )
+
+
+@assistant_operation(
+    "sample.receive_more",
+    "Receive more of a sample on hold, once enough of it arrived: the number of physical samples it has now, their "
+    "packaging and, when named, where it is stored. The sample is received and its collection task is done.",
+    {
+        "type": "object",
+        "properties": {
+            name: ARRIVAL_PROPERTIES[name] for name in ("sample_id", "count", "packaging", "storage_location")
+        },
+        "required": ["sample_id", "count", "packaging"],
+        "additionalProperties": False,
+    },
+    TIER_CONFIRM,
+    category=CATEGORY,
+    summary=more_summary,
+    label=_lt("Receiving more of a sample"),
+    done_label=_lt("Received more of a sample"),
+    records=the_sample,
+    confirmation=lambda env, arguments, data: env._(
+        "%s is received at the laboratory; it is no longer on hold.", data["code"]
+    ),
+)
+def receive_more(env, arguments):
+    sample, packaging = more_of(env, arguments)
+    if "storage_location" in arguments:
+        sample.action_receive_more(arguments["count"], packaging, arguments["storage_location"])
+    else:
+        sample.action_receive_more(arguments["count"], packaging)
+    return localized(env, sample_detail(sample))
+
+
+def collectable_again(env, arguments):
+    """The sample the person may ask for again: the head of a department that tests it, while it is on hold and not
+    asked for yet, or received after a failed delivery to a subcontractor."""
+    sample = sample_of(env, arguments)
+    if not sample.can_collect_again:
+        raise OperationRefused(
+            env._(
+                "Only the head of a department that tests %s asks for it again, while it is on hold and not asked "
+                "for yet, or after its delivery to a subcontractor failed.",
+                sample.code,
+            )
+        )
+    return sample
+
+
+def recollection_summary(env, arguments):
+    sample = collectable_again(env, arguments)
+    return fields_summary(
+        sample,
+        [
+            change(
+                env._("Status"),
+                selection_label(sample, "status", sample.status),
+                selection_label(sample, "status", "on_hold"),
+            ),
+            change(env._("Collection"), "", env._("A collection task for sample delivery staff")),
+        ],
+    )
+
+
+@assistant_operation(
+    "sample.request_recollection",
+    "Ask for a sample to be collected again, as the head of a department that tests it: an insufficient sample on "
+    "hold, or a received one whose delivery to a subcontractor failed. It keeps its lab code and tests, waits on "
+    "hold, and a collection task goes to the queue of sample delivery staff.",
+    {
+        "type": "object",
+        "properties": {"sample_id": ARRIVAL_PROPERTIES["sample_id"]},
+        "required": ["sample_id"],
+        "additionalProperties": False,
+    },
+    TIER_CONFIRM,
+    category=CATEGORY,
+    summary=recollection_summary,
+    label=_lt("Asking for a sample again"),
+    done_label=_lt("Asked for a sample again"),
+    records=the_sample,
+    confirmation=lambda env, arguments, data: env._(
+        "%s is asked for again; its collection task waits for sample delivery staff.", data["code"]
+    ),
+)
+def request_recollection(env, arguments):
+    sample = collectable_again(env, arguments)
+    sample.action_request_recollection()
+    return localized(env, sample_detail(sample))
