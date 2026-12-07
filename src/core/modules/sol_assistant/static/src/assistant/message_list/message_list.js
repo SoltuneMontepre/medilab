@@ -1,6 +1,10 @@
 import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
 
+import { deserializeDateTime } from "@web/core/l10n/dates";
+
 import { AssistantReply } from "../reply/reply";
+
+const { DateTime } = luxon;
 
 // The messages of the open conversation, kept scrolled to the latest as the reply streams.
 export class AssistantMessageList extends Component {
@@ -19,5 +23,17 @@ export class AssistantMessageList extends Component {
       // The list renders on the next frame; it scrolls on the one after, once the change is on the screen.
       requestAnimationFrame(() => requestAnimationFrame(() => this.end()?.scrollIntoView({ block: "end" })));
     });
+  }
+
+  // When a message was sent: its time today, else its day and time.
+  timeOf(at) {
+    if (!at) {
+      return "";
+    }
+    const moment = deserializeDateTime(at);
+    if (moment.hasSame(DateTime.now(), "day")) {
+      return moment.toLocaleString(DateTime.TIME_SIMPLE);
+    }
+    return moment.toLocaleString({ day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
 }

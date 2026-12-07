@@ -9,14 +9,14 @@ STEP_DONE = "done"
 STEP_REFUSED = "refused"
 
 
-def person(message_id, text, images):
-    """A message of the person, with its images as id and name."""
-    return {"type": "person", "id": message_id, "text": text, "images": images}
+def person(message_id, text, images, at):
+    """A message of the person, with its images as id and name, and when it was sent, in UTC."""
+    return {"type": "person", "id": message_id, "text": text, "images": images, "at": at}
 
 
-def reply(message_id):
-    """The start of the assistant's reply to the person's message."""
-    return {"type": "reply", "id": message_id}
+def reply(message_id, at):
+    """The start of the assistant's reply to the person's message, and when it was written, in UTC."""
+    return {"type": "reply", "id": message_id, "at": at}
 
 
 def text(written):

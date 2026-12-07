@@ -24,8 +24,17 @@
                     </a>
                 </div>
                 <div t-if="message.text" class="o_assistant_text" t-out="message.text"/>
+                <div class="o_assistant_time" t-out="this.timeOf(message.at)"/>
             </t>
-            <AssistantReply t-else="" reply="message"/>
+            <t t-else="">
+                <div class="d-flex gap-2">
+                    <span class="o_assistant_avatar"><t t-call="sol_assistant.Sparkle"/></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <AssistantReply reply="message"/>
+                        <div t-if="!message.phase" class="o_assistant_time" t-out="this.timeOf(message.at)"/>
+                    </div>
+                </div>
+            </t>
         </div>
         <div t-ref="this.end"/>
     </div>

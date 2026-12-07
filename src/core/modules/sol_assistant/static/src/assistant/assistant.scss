@@ -36,21 +36,46 @@ $o-assistant-width: 400px;
     overflow-wrap: anywhere;
 }
 
-// The person's message is a bubble on the right, the assistant's reply a bubble on the left.
-.o_assistant_message_person .o_assistant_text {
-    white-space: pre-wrap;
+// The person's message is a bubble on the right as wide as its words; the assistant's reply is plain text beside its
+// sparkle. Each shows when it was sent below it.
+.o_assistant_message_person {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    .o_assistant_text {
+        max-width: 85%;
+        white-space: pre-wrap;
+        background: rgba($primary, 0.1);
+        border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+        padding: map-get($spacers, 2) 0.85rem;
+    }
+}
+
+.o_assistant_time {
+    margin-top: 2px;
+    font-size: $font-size-sm * 0.85;
+    color: $text-muted;
+}
+
+.o_assistant_avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
     background: $gray-100;
-    border-radius: $border-radius-lg;
-    padding: map-get($spacers, 2) map-get($spacers, 3);
-    margin-left: 15%;
+
+    .o_assistant_sparkle {
+        width: 16px;
+        height: 16px;
+    }
 }
 
 .o_assistant_reply {
-    margin-right: 6%;
-    padding: map-get($spacers, 2) map-get($spacers, 3);
-    border: $border-width solid $border-color;
-    border-radius: $border-radius-lg;
-    background: $white;
+    padding-top: 3px;
 
     > * + * {
         margin-top: map-get($spacers, 2);
@@ -141,9 +166,14 @@ $o-assistant-width: 400px;
     --oi-font-size: 20px;
 }
 
-.o_assistant_send {
+// A round button: the theme's buttons have a minimum height, which would make it an oval.
+.btn.o_assistant_send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 30px;
     height: 30px;
+    min-height: 0;
     padding: 0;
     flex-shrink: 0;
     --oi-font-size: 18px;

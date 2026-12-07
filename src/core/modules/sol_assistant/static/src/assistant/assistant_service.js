@@ -1,5 +1,6 @@
 import { proxy } from "@odoo/owl";
 
+import { serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
@@ -7,6 +8,8 @@ import { session } from "@web/session";
 import { assistantApi } from "./api";
 import { reduce, replay, settle } from "./reducer";
 import { streamedEvents } from "./stream";
+
+const { DateTime } = luxon;
 
 // The modes the assistant works in so far; the others are shown and say they come later.
 export const WORKING_MODES = ["read_only"];
@@ -115,13 +118,15 @@ export const assistantService = {
         Object.assign(conversation, await assistantApi.create());
       }
       const sentAt = Date.now();
+      const at = serializeDateTime(DateTime.now());
       reduce(conversation, {
         type: "person",
         id: `person-${sentAt}`,
         text,
         images: images.map((image) => ({ url: image.url, name: image.file.name })),
+        at,
       });
-      reduce(conversation, { type: "reply", id: `assistant-${sentAt}` });
+      reduce(conversation, { type: "reply", id: `assistant-${sentAt}`, at });
       state.sending = true;
       state.error = "";
       try {

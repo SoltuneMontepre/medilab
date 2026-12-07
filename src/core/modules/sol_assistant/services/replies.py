@@ -28,13 +28,14 @@ def replayed(env, messages):
     for message in messages:
         if message.role == ROLE_PERSON:
             images = [{"id": image.id, "name": image.name} for image in message.image_ids.sorted("id")]
-            replay.append(events.person(message.id, message.text or "", images))
+            at = fields.Datetime.to_string(message.create_date)
+            replay.append(events.person(message.id, message.text or "", images, at))
             replying = False
             continue
         if message.role == ROLE_OPERATION:
             continue
         if not replying:
-            replay.append(events.reply(message.id))
+            replay.append(events.reply(message.id, fields.Datetime.to_string(message.create_date)))
             replying = True
         if message.text:
             replay.append(events.text(message.text))

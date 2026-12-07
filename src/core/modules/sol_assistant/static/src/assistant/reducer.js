@@ -15,10 +15,24 @@ export function reduce(conversation, event) {
   const reply = lastReply(conversation);
   switch (event.type) {
     case "person":
-      conversation.messages.push({ id: event.id, role: "person", text: event.text, images: event.images });
+      conversation.messages.push({
+        id: event.id,
+        role: "person",
+        text: event.text,
+        images: event.images,
+        at: event.at,
+      });
       break;
     case "reply":
-      conversation.messages.push({ id: event.id, role: "assistant", plan: [], parts: [], phase: "thinking", error: "" });
+      conversation.messages.push({
+        id: event.id,
+        role: "assistant",
+        at: event.at,
+        plan: [],
+        parts: [],
+        phase: "thinking",
+        error: "",
+      });
       break;
     case "text": {
       // The words of a later round, after a step, start a new part.
