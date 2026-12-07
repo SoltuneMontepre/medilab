@@ -72,7 +72,7 @@
     {
       "id": "priority-orders",
       "module": "sol_commerce",
-      "description": "Priority requests of orders: whether an earlier date is feasible, its surcharge and the Lab Head's review.",
+      "description": "Orders and feasibility: the unclaimed queue, creating, changing, claiming, confirming or cancelling orders, and priority requests.",
       "default_for": [
         "lab-head",
         "sales"
@@ -81,7 +81,7 @@
     {
       "id": "quotations-invoices",
       "module": "sol_commerce",
-      "description": "Orders, quotations, payments, invoices, cancellations and support requests of customers.",
+      "description": "Quotations, payments and invoices: sending quotations, recording, confirming or rejecting payments, what is owed, cancellation and support requests.",
       "default_for": [
         "sales",
         "accountant"

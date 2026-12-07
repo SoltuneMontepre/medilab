@@ -54,7 +54,7 @@ Every rule of this document belongs to one stage:
 
 The assistant is built on top of the other modules and is wholly in `sol_assistant`: the registry of operations and every operation, the conversations, messages and actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only, and no other module holds any of its code or knows about it.
 
-The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. An operation of an E-commerce feature is in `operations/commerce.py` and is declared available only where `sol_commerce` is installed, so the assistant installs without E-commerce. There is no operation for Inventory while it is [out of scope](../business/module-boundaries.md#menus).
+The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. The E-commerce operations are in `operations/orders.py`, `order_changes.py` and `payments.py`, and each is declared available only where `sol_commerce` is installed and the person may read its documents, so the assistant installs without E-commerce. There is no operation for Inventory while it is [out of scope](../business/module-boundaries.md#menus).
 
 ### Operations
 
@@ -349,7 +349,9 @@ A change to a document that a topic or a part of the guide was written from chan
 | Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
 | Machines and workload | [Machine status](scheduling.md#machine-status-and-lab-workload), the lab workload by machine, tester or department, a machine's coming runs and service | Report an overrun, accept an estimate, reschedule a missed booking |
 | Planning | The [planning board](scheduling.md#planning-board)'s queue and what needs attention, the due date check of a sample test, a plan revision with its moves | Book a slot, approve a booking or a move request, assign the suggested testers, mark urgent, change a due date, record OverTime, return a booking to the plan, ask for a push-back, approve or reject the moves of a plan revision |
-| Priority and orders | The order's feasibility answers, the priority request check, a priority review | Check a priority request again, ask for a review, approve or refuse a priority review |
+| Orders | Orders: the unclaimed queue, the person's own or all, by status, customer or period; an order with its lines, dates, quotation, the laboratory's two answers and what is owed; quotations; the catalog; what waits for the person in Sales | Create and change a draft order, claim, revise and send a quotation, record the customer's agreement, confirm, change the expected return date, start a sample collection, cancel with a reason, check feasibility again |
+| Priority | The order's feasibility answers, the priority request check, a priority review | Check a priority request again, ask for a review, accept or decline it, offer the earliest date, approve or refuse a priority review |
+| Payments and invoices | Payments waiting for the accountant or all, by order or period; a payment; an invoice or an order's invoices with what is still owed | Confirm or reject a payment, as the accountant; record cash or a transfer received for an order, as Sales |
 | Signing | What waits for the person's signature | Open the signing dialog of a result, a report, a change request or a quotation |
 
 `plan.update`, `record.find`, `question.ask`, `guide.read`, `help.find` and `tools.more` are of the `always` category, given on every turn and in every mode.
