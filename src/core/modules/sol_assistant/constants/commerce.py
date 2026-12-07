@@ -1,0 +1,37 @@
+"""The E-commerce documents the assistant reads and changes, named by their models since the assistant does not depend
+on E-commerce."""
+
+MODULE_COMMERCE = "sol_commerce"
+
+MODEL_ORDER = "sale.order"
+MODEL_ORDER_LINE = "sale.order.line"
+MODEL_QUOTATION = "medilab.quotation"
+MODEL_QUOTATION_SEND = "medilab.quotation.send"
+MODEL_COLLECTION_START = "medilab.sample.collection.start"
+MODEL_CANCELLATION_REQUEST = "medilab.cancellation.request"
+MODEL_SUPPORT_REQUEST = "medilab.support.request"
+MODEL_PAYMENT_REQUEST = "medilab.payment.request"
+MODEL_PAYMENT_REJECT = "medilab.payment.reject"
+MODEL_PAYMENT = "account.payment"
+MODEL_INVOICE = "account.move"
+MODEL_PRODUCT = "product.template"
+
+# An order's statuses and where its latest quotation stands, as the order keeps them.
+ORDER_STATUSES = ("draft", "submitted", "claimed", "confirmed", "completed", "cancelled")
+QUOTATION_FOLLOW_UPS = ("unpaid", "paid", "accepted", "declined", "expired", "revising")
+QUOTATION_STATUSES = ("sent", "accepted", "declined", "expired", "replaced")
+# How a customer pays, how much in advance and when the balance is due, as the Send quotation dialog asks.
+PAYMENT_METHODS = ("online", "bank_transfer", "cash")
+ADVANCE_MODES = ("none", "full", "percentage", "fixed")
+BALANCE_DUE = ("at_collection", "before_report")
+# The accountant's group, whose members confirm and reject payments, and the administrator's.
+BILLING_GROUPS = ("account.group_account_invoice", "base.group_system")
+# How Sales receives a payment it records; online payments come from PayOS.
+RECORDED_METHODS = ("bank_transfer", "cash")
+# The periods an order list is narrowed to, and the date it is narrowed by.
+PERIODS = ("today", "this_week", "this_month")
+PERIOD_DATES = {"created": "create_date", "confirmed": "confirmed_at"}
+# How many records of each kind of waiting work are listed.
+WAITING_LIMIT = 10
+# How many confirmed orders of the person are looked at for a sample collection still to start.
+COLLECTION_POOL = 200
