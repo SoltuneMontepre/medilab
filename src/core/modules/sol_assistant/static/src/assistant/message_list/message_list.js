@@ -1,4 +1,4 @@
-import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, signal, t, useEffect, useProps } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 
@@ -7,29 +7,59 @@ import { chipMarkup, clickedRecord, openRecord } from "../records";
 import { AssistantReply, showsAnything } from "../reply/reply";
 import { timeOf } from "../times";
 
+// How near the end of the list, in pixels, the person reads the latest message.
+const NEAR_END = 32;
+
 function holdsAction(reply, actionId) {
   return Boolean(reply?.parts?.some((part) => part.action?.id === actionId));
 }
 
-// The messages of the open conversation, kept scrolled to the latest as the reply streams.
+// The messages of the open conversation, scrolled to the latest when a message is added, and kept there as the reply
+// streams and its cards, steps and images grow, unless the person scrolled up to read.
 export class AssistantMessageList extends Component {
   static template = "sol_assistant.AssistantMessageList";
   static components = { AssistantReply, FileChip };
   props = useProps({ conversation: t.object().optional(), loading: t.boolean().optional(false) });
 
   end = signal.ref();
+  list = signal.ref();
   timeOf = timeOf;
 
   setup() {
     this.actionService = useService("action");
+    // Whether the person reads the end of the list, which it then keeps in view.
+    this.atEnd = true;
     useEffect(() => {
-      const last = this.props.conversation?.messages?.at(-1);
-      const part = last?.parts?.at(-1);
-      // Read so the list scrolls again when a message, a part, a step or a word is added.
-      void [this.props.conversation?.messages?.length, last?.parts?.length, part?.text?.length, part?.steps?.length];
-      // The list renders on the next frame; it scrolls on the one after, once the change is on the screen.
-      requestAnimationFrame(() => requestAnimationFrame(() => this.end()?.scrollIntoView({ block: "end" })));
+      // Read so the list scrolls to its end when a message is added or another conversation opens.
+      void [this.props.conversation?.id, this.props.conversation?.messages?.length];
+      this.atEnd = true;
+      this.scrollToEnd();
     });
+    // Anything drawn or loaded in the list, such as a card, a step, a word or an image, keeps its end in view.
+    const grown = () => {
+      if (this.atEnd) {
+        this.scrollToEnd();
+      }
+    };
+    const observer = new MutationObserver(grown);
+    onMounted(() => {
+      observer.observe(this.list(), { childList: true, subtree: true, characterData: true });
+      this.list().addEventListener("load", grown, true);
+    });
+    onWillUnmount(() => {
+      observer.disconnect();
+      this.list()?.removeEventListener("load", grown, true);
+    });
+  }
+
+  // The list renders on the next frame; it scrolls on the one after, once the change is on the screen.
+  scrollToEnd() {
+    requestAnimationFrame(() => requestAnimationFrame(() => this.end()?.scrollIntoView({ block: "end" })));
+  }
+
+  onScroll() {
+    const list = this.list();
+    this.atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_END;
   }
 
   // A person's text, unless it only names the one record it carries, as a record chosen in a question does.

@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="sol_assistant.AssistantMessageList">
-    <div class="o_assistant_messages flex-grow-1 overflow-auto px-3 py-2">
+    <div class="o_assistant_messages flex-grow-1 overflow-auto px-3 py-2" t-ref="this.list" t-on-scroll="() => this.onScroll()">
         <div t-if="this.props.loading" class="placeholder-glow o_assistant_skeleton">
             <div class="d-flex justify-content-end mb-3"><span class="placeholder col-7 rounded-3 o_assistant_skeleton_bubble"/></div>
             <span class="placeholder col-11 rounded mb-2"/>
