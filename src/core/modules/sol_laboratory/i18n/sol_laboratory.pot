@@ -24632,6 +24632,11 @@ msgid "What Was Returned"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "What keeps this test from finishing by its due date:"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
 msgid "What to change, such as the value or the conclusion"
 msgstr ""

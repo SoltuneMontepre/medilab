@@ -21754,6 +21754,11 @@ msgid "What Was Returned"
 msgstr "Nội Dung Trả"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "What keeps this test from finishing by its due date:"
+msgstr "Điều khiến chỉ tiêu này không hoàn thành kịp hạn:"
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_ir_attachment_device_idempotency_key_unique
 msgid "This phone already sent a photo with this Idempotency-Key."
 msgstr "Điện thoại này đã gửi một ảnh với Idempotency-Key này."
