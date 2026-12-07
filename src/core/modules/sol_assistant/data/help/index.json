@@ -179,6 +179,8 @@
         "@",
         "conversation history",
         "daily limit",
+        "ask for more",
+        "limit request",
         "assistant log",
         "trợ lý",
         "trợ lý AI",
@@ -186,7 +188,9 @@
         "chỉ đọc",
         "hỏi trước",
         "thực hiện",
-        "cuộc trò chuyện với trợ lý"
+        "cuộc trò chuyện với trợ lý",
+        "hạn mức trợ lý",
+        "xin thêm hạn mức"
       ],
       "sources": [
         "docs/functional/shared.md",

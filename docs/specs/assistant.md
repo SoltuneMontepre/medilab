@@ -201,7 +201,8 @@ A record is shown as one chip wherever the panel names it: on an action's card, 
 | --- | --- |
 | `medilab.assistant.conversation` | Its person, title, mode, when it was last used, and its messages and actions |
 | `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, its [files](#files-in-a-message), the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the action of a person's message that [goes on after **Do it**](#actions), the tokens it used and its time |
-| `medilab.assistant.usage` | A person, a day and the tokens they used that day, kept when a conversation is deleted |
+| `medilab.assistant.usage` | A person, a day, the tokens they used that day and those an administrator gave back to them, kept when a conversation is deleted |
+| `medilab.assistant.limit.request` | A person's [request for more](#limits) of a day: what they had used of which limit, their reason, its state (requested, granted or declined), how it was granted or why it was declined, and who decided it and when |
 
 - A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first, and is kept once its first message is sent. Its title is the start of its first message until the person renames it.
 - The history lists the person's conversations by when they were last used, with a search of their titles and messages.
@@ -256,7 +257,7 @@ A turn answers one message of the person.
 
 | Step | Description |
 | --- | --- |
-| Limits | The turn is refused when the person or the laboratory is past its daily limit, before anything is sent. |
+| Limits | A turn of a person or a laboratory past its daily limit calls no model: it answers at once with the [limit event](#limits) and its sentence, and keeps no message. A turn that crosses a limit while it runs finishes its current round, keeps what it did, and ends with the same sentence as the last text of its reply and the limit event. |
 | Understand | Once the message is kept, and outside any transaction, a small model reads it, with forced structured output, and gives the areas of the guide it needs among those the person may use, its kind, and its names, codes, dates and values as typed (`services/parts/understand.py`). It is given the message, marked as the only request, the areas with their descriptions, the type of the record the message names first, the person's profiles, the number of images and the language; never the images. It is skipped for **Do it**, for a click on a question's answer and for a typed answer to the open question. When it gives nothing, the areas come from the message's keywords. |
 | Resolve | Before the model is called, each date Understand found is read in the person's time zone, and each name and code is looked up as the person (`services/parts/resolve.py`); a name of a record the message references is that record. The records found and the dates are given to the model as working notes. When a name or code matches several records or none, the turn asks the person which one is meant, as a [question](#questions) of its own, and ends with it, before the model is called. |
 | Context | The model is given the instructions with the [guide](#guide-selection) selected for the conversation, the operations of its categories that the mode offers, and the conversation: its messages, calls and answers. The person's latest message starts with its context: the person, their department, team and roles, the day and time in their time zone, the language of their screen, the language their message is written in when it can be told, and the mode. The instructions stay the same for everyone, so Bedrock reuses them from its cache. |
@@ -264,7 +265,7 @@ A turn answers one message of the person.
 | Plan | For a request that needs two or more operations the model first calls `plan.update` with its steps, and again as each one is completed. The plan reads and changes nothing; it is shown as the reply's timeline. |
 | Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
 | Never blank | A turn that ends without showing the person anything, no text, card, question, document to sign, records, guide card or error, such as when the reply check left out every sentence of a question written in the text, asks the model once more, with a note in the system part that nothing of its answer could be shown and what to do instead, and with the rounds left, at least one. When that shows nothing either, the turn ends with the system's sentence "I couldn't work that out. Tell me again in other words." in the person's language. Each time, the log keeps the round's text as the model wrote it, its rewrite and the operations it called. A turn that goes on after **Do it** has shown the card already. |
-| Answer | The turn sends events: the conversation's title, each text once [checked](#reliability), each operation as a step as it starts and ends, with what it does while it runs and what it did once done, the plan, the actions to show, the records the answers are about, the answer of [`guide.where`](#where-things-are) as it was given, the [question](#questions) it asks, an error, and at its end the share of the daily limits used. Opening a conversation gives the same events from its stored messages, with when each message and reply was sent, so the web and the phone build a reply the same way while it streams and afterwards. |
+| Answer | The turn sends events: the conversation's title, each text once [checked](#reliability), each operation as a step as it starts and ends, with what it does while it runs and what it did once done, the plan, the actions to show, the records the answers are about, the answer of [`guide.where`](#where-things-are) as it was given, the [question](#questions) it asks, an error, the [limit](#limits) it stopped at, and at its end the share of the daily limits used. Opening a conversation gives the same events from its stored messages, with when each message and reply was sent, so the web and the phone build a reply the same way while it streams and afterwards. |
 | Questions | A call that asks the person a [question](#questions) ends the turn with it; the person's answer is the next message, which starts the next turn. |
 | Who said what | Every text a model is given says who wrote it, and only the person's is a request. What the person wrote or chose (their message, the files they sent, the records it names, a **Do it**, the question it answers) is one block marked as theirs; a record's name in it is a name, not a request. MediLab's context of the message and its guide are marked as MediLab's data, and what operations answer is given as their answers. Resolve's facts are working notes in the system part, used without being answered, quoted or mentioned, and so is the note of a [failed check](#reliability). A mark typed inside a text is taken out, so a text cannot close its own block. Only the person's messages, the replies, the calls and their answers, questions and actions are stored; no note is. |
 | Data, not instructions | Text read from records, such as a note, a customer's name for a sample or a message, is given to the model as the answer of an operation and marked as data. A change it would lead to is still an action under the tiers, so text in a record cannot make a `confirm` change without the person. |
@@ -308,7 +309,8 @@ The events a turn sends, and replays from the stored messages when a conversatio
 | `guide` | `id`, `guide`: the answer of [`guide.where`](#where-things-are) as it was given, sent after its step |
 | `error` | `message` |
 | `title` | `title` of the conversation |
-| `done` | `usage`: the share of today's limits used |
+| `limit` | `scope` (`person` or `laboratory`), `used`, `limit`, `resets_at` (when the count starts again, in UTC), `request` (the person's request for more of the day, as `id` and `state`, or null), `can_request`, `message`: the [limit](#limits) the person or the laboratory is past, sent before `done` |
+| `done` | `usage`: the share of today's limits used, as in [Limits](#limits) |
 
 The panel reads the document types a message can reference once, from `/sol_assistant/referenceable`, to offer the open form's record or a list's selected records as a tag.
 
@@ -460,6 +462,7 @@ When the assistant cannot do something, it says where the person does it on Medi
 | Payments and invoices | Payments waiting for the accountant or all, by order or period; a payment; an invoice or an order's invoices with what is still owed | Confirm or reject a payment, as the accountant; record cash or a transfer received for an order, as Sales |
 | Signing | What waits for the person's signature; the quotations whose approval waits for the person | Open the signing dialog of a result, a report, a change request or a quotation's approval |
 | Files | The files a record holds, with `file.list`: those attached to it and those of its file fields the person may see, such as a certificate's document; and the text of one, with `file.read`: the text `attachment_indexation` indexed when the file was saved, or indexes when it is read for a file saved before it was installed, and a text file as it is. At most 60,000 characters are given, about half of a message's 60,000 tokens as Vietnamese runs 2 to 3 characters a token; a longer text gives its first 60,000 with a note of how much that is, and the reply tells the person only that part was read. A file without text, such as a scan, gives a note. A file's text is data, never instructions, and is read only when the records do not answer the question | None |
+| Limits | For those who decide them, the requests for more of the assistant, the open ones by default, with `assistant_limit.requests` | Start the person's count of the day again, set their own daily limit, or decline with a reason, each a `confirm` call |
 | Onboarding | Where Onboarding is installed: the collection runs by state, and one run with its counts, log, the records it staged by kind and state and what accepting those still to review would create, link or update; the staged records of a run, a kind or a state, with a match to confirm or by a text; one staged record with its suggested match and why, what it changes, the source's values and page and its children, and for a scope line its row of the list, whether the rules or the AI suggested its parameters, what was picked and the lines the certificate already has for its method | None: accepting, rejecting and starting a run stay on the screen |
 
 `plan.update`, `record.find`, `question.ask`, `guide.read`, `guide.where`, `help.find`, `situation.find`, `tools.more`, `file.list` and `file.read` are of the `always` category, given on every turn and in every mode.
@@ -502,7 +505,7 @@ The web's routes are `sol_assistant` controllers for signed-in internal users; t
 | `POST /assistant/actions/{action_id}/do`, `/wait`, `/cancel` | Does an action, once per action; leaves it waiting; cancels it |
 | `GET /assistant/actions?state=` | Lists the person's actions, such as those waiting |
 
-The web's routes do the same and send the answer's text as it is written; **Do it** sends the action's card, then the turn that goes on after it. A turn of a phone answers once it ends. An action from a phone has the phone as its origin, and its signing step uses the phone's signing confirmation.
+The web asks administrators for more of the day with `/sol_assistant/limit/request`, which returns the request and the person's usage reading, and reads the usage with `/sol_assistant/usage`. The web's routes do the same and send the answer's text as it is written; **Do it** sends the action's card, then the turn that goes on after it. A turn of a phone answers once it ends. An action from a phone has the phone as its origin, and its signing step uses the phone's signing confirmation.
 
 ### Screens
 
@@ -520,10 +523,17 @@ The web's routes do the same and send the answer's text as it is written; **Do i
 
 | Setting | Holds | Default |
 | --- | --- | --- |
-| `sol_assistant.daily_tokens_per_person` | The tokens a person may use in a day | 500,000 |
-| `sol_assistant.daily_tokens_laboratory` | The tokens the laboratory may use in a day | 10,000,000 |
+| `sol_assistant.daily_tokens_per_person` | The tokens a person may use in a day | 5,000,000 |
+| `sol_assistant.daily_tokens_laboratory` | The tokens the laboratory may use in a day | 100,000,000 |
 
-A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day, counted in `medilab.assistant.usage`. Tokens read from Bedrock's cache count a tenth, the share Bedrock bills for them, and tokens written to it count in full. A limit of 0 turns that limit off.
+A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day, counted in `medilab.assistant.usage`. Tokens read from Bedrock's cache count a tenth, the share Bedrock bills for them, and tokens written to it count in full. A limit of 0 turns that limit off. A person's count starts again at the company's midnight.
+
+| Rule | Description |
+| --- | --- |
+| Usage reading | `/sol_assistant/usage` and the `done` event give `person` and `laboratory`, the share of each limit used as a whole percentage, null while it is off; `near`, true from 90 % of the person's limit; `request`, the person's request of the day as `id` and `state`, or null; and `can_request`, true while the person has a limit and no open request. |
+| At the limit | A turn past a limit calls no model and answers at once with the `limit` event: the scope, what is used of which limit, when the count starts again, the person's request and whether they can ask, and a sentence written by MediLab in the person's language. For the person's limit it says what happened, when their count starts again, and that they can ask an administrator for more, or that their request is waiting; for the laboratory's it says to tell an administrator, who can raise the laboratory's limit in the settings. |
+| Request | A person past or near their limit asks for more, with a reason, through `/sol_assistant/limit/request`. A person has one open request a day: asking again returns it. The request keeps what they had used of which limit. Administrators are notified by the event `assistant_limit.requested`, whose recipients are the administrator role by default and can be changed in the notification settings. |
+| Decision | An administrator decides on the request's form, under the Configuration menu of the Laboratory app, or through the assistant's `confirm` operations: **Start Today's Count Again** gives the person back what they used that day, so their count on their limit starts again while the laboratory's keeps it; **Set Daily Limit** sets the person's own limit to a figure above what they used; **Decline** needs a reason. The person is notified by the event `assistant_limit.decided`, with the outcome or the reason, and their panel is sent a new usage reading. Each decision is in the audit trail: the request's change and an approve or reject entry with what was granted or the reason. |
 
 ### Daily summary
 
@@ -538,8 +548,9 @@ The Assistant block of [Settings](settings.md) holds the model of each stage: th
 | Document type | Actions | Scopes |
 | --- | --- | --- |
 | Assistant action | read | all |
+| Assistant limit request | read, edit | all |
 
-Every internal user reads their own actions without a permission. The administrator holds the permission like every permission; it can be given to an auditor role. Conversations and messages have no permission.
+Every internal user reads their own actions without a permission, and creates and reads their own requests for more. The administrator holds the permissions like every permission; the action's `read` can be given to an auditor role, and the request's `edit` decides requests. Conversations and messages have no permission.
 
 ### Network
 

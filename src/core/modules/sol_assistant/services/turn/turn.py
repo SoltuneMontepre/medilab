@@ -61,6 +61,7 @@ from odoo.addons.sol_assistant.services.turn import events, stages
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch, refused
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
+    LimitReached,
     TurnRefused,
     checked_documents,
     checked_images,
@@ -192,6 +193,8 @@ class Turn:
         # written, which is logged when nothing of it could be shown.
         self.shown = False
         self.rounds_used = 0
+        # The daily limit a round of the turn crossed, as limits.reached() gives it.
+        self.limit_reached = None
         self.raw = None
         self.deadline = time.monotonic() + TURN_SECONDS
 
@@ -320,8 +323,8 @@ class Turn:
                 if self.answered and text and not self.references:
                     self.answered_event = events.answered(open_answer["id"], chips(env, kept_records(env, references)))
             self.limits = limits.daily_limits(env)
-            if refusal := limits.refusal(env, self.limits):
-                raise TurnRefused(refusal)
+            if reached := limits.reached(env, self.limits):
+                raise LimitReached(reached)
             if self.client is None:
                 if not BedrockClient.configured():
                     raise AssistantUnavailable(REASON_NOT_SET_UP)
@@ -455,6 +458,11 @@ class Turn:
             self.shown = True
         try:
             self.start()
+        except LimitReached as reached:
+            yield events.limit(reached.event)
+            with self.environment(commit=False) as env:
+                yield events.done(limits.usage(env, self.limits))
+            return
         except TurnRefused as refused:
             yield events.error(str(refused))
             return
@@ -472,7 +480,7 @@ class Turn:
             return
         try:
             stopped = yield from self.watched(self.rounds(TURN_ROUNDS))
-            if not stopped and not self.shown and self.left() > 1:
+            if not stopped and not self.shown and not self.limit_reached and self.left() > 1:
                 _logger.warning("The assistant's answer showed nothing, asking once more: %s", self.raw)
                 self.extra_notes = [NOTHING_NOTE]
                 stopped = yield from self.watched(self.rounds(max(1, TURN_ROUNDS - self.rounds_used)))
@@ -482,7 +490,11 @@ class Turn:
                 _logger.info("The assistant was unavailable: %s", error)
                 yield events.error(unavailable_message(env, error))
             return
-        if stopped or not self.shown:
+        if reached := self.limit_reached or self.reached():
+            self.keep({"role": ROLE_ASSISTANT, "text": reached["message"]})
+            yield events.text(f"\n\n{reached['message']}" if self.shown else reached["message"])
+            yield events.limit(reached)
+        elif stopped or not self.shown:
             with self.environment(commit=False) as env:
                 if stopped:
                     note = env._("I stopped here, because the answer took too long. Ask me to go on.")
@@ -509,6 +521,10 @@ class Turn:
             # A turn that asks the person a question ends with it.
             if (yield from self.call(answered.calls)):
                 return False
+            # A turn that crossed a daily limit ends after the round it crossed it in, keeping what it did.
+            self.limit_reached = self.reached()
+            if self.limit_reached:
+                return False
         return True
 
     def watched(self, steps):
@@ -522,6 +538,11 @@ class Turn:
             if event["type"] in SHOWING or (event["type"] == "text" and event["text"].strip()):
                 self.shown = True
             yield event
+
+    def reached(self):
+        """The daily limit the person or the laboratory is past, as limits.reached() gives it, or None."""
+        with self.environment(commit=False) as env:
+            return limits.reached(env, self.limits)
 
     def answer(self, messages, notes=()):
         """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown.

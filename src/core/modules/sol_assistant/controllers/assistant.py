@@ -4,7 +4,7 @@ from odoo.exceptions import UserError
 from odoo.http import Controller, Response, request, route
 
 from odoo.addons.sol_assistant.constants.assistant import MODES, TITLE_LENGTH
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION, MODEL_ASSISTANT_LIMIT_REQUEST
 from odoo.addons.sol_assistant.services import limits
 from odoo.addons.sol_assistant.services.replies import conversation_read, conversation_values
 from odoo.addons.sol_assistant.services.turn import Turn
@@ -47,6 +47,12 @@ class AssistantController(Controller):
     @route("/sol_assistant/usage", type="jsonrpc", auth="user", readonly=True)
     def usage(self):
         return limits.usage(request_env())
+
+    @route("/sol_assistant/limit/request", type="jsonrpc", auth="user")
+    def limit_request(self, reason=None):
+        """Ask administrators for more of today's assistant; a second call the same day returns the open request."""
+        env = request_env()
+        return {"request": env[MODEL_ASSISTANT_LIMIT_REQUEST]._request(reason)._values(), "usage": limits.usage(env)}
 
     @route("/sol_assistant/conversations/rename", type="jsonrpc", auth="user")
     def rename(self, conversation_id, title):

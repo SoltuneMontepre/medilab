@@ -974,12 +974,6 @@ msgid "The deadline must be written as YYYY-MM-DD HH:MM."
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/services/limits.py:0
-msgid "The laboratory reached its daily limit of the assistant. It answers again tomorrow."
-msgstr ""
-
-#. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "The laboratory used %s of its daily limit of the assistant."
@@ -1255,12 +1249,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "You may not make this change."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/services/limits.py:0
-msgid "You reached your daily limit of the assistant. It answers again tomorrow."
 msgstr ""
 
 #. module: sol_assistant
@@ -8295,4 +8283,328 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Reload"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/limits.py:0
+msgid "The laboratory reached its daily limit of the assistant. The count starts again at %(again)s. If the laboratory needs more today, tell an administrator, who can raise its limit in the settings."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/limits.py:0
+msgid "You reached your daily limit of the assistant. Your count starts again at %(again)s. Your request for more is waiting for an administrator."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/limits.py:0
+msgid "You reached your daily limit of the assistant. Your count starts again at %(again)s. If you need more today, you can ask an administrator for more."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "%(person)s reached their daily limit of the assistant and asks for more: %(reason)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "no reason given"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+#: model:mail.message.subtype,name:sol_assistant.event_assistant_limit_requested
+msgid "More of the assistant asked for"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "This request was already decided."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "Your request for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "An administrator declined your request for more of the assistant: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "An administrator granted your request: your daily limit of the assistant is now %s tokens."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "An administrator granted your request: your count of the assistant for today starts again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "Today's count of the assistant started again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "Set a new daily limit above what the person used today."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "%s has no person, so no own limit can be set."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "Own daily limit set to %s tokens."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "Write why the request is declined."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+msgid "A person has one open request for more of the assistant a day."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "%s's request was already decided."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Today's count"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Set a daily limit above the %s tokens the person used today."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Own daily limit"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Give the reason the request is declined; the person is told it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "%s's count of the assistant for today started again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "%(person)s's own daily limit of the assistant is now %(tokens)s tokens."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "%s's request for more of the assistant was declined."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Reading the requests for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Read the requests for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Starting a person's count of the assistant again"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Started a person's count of the assistant again"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Setting a person's daily limit of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Set a person's daily limit of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Declining a request for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+msgid "Declined a request for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_limit_request
+msgid "Assistant Limit Request"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.actions.act_window,name:sol_assistant.action_medilab_assistant_limit_request
+#: model:ir.ui.menu,name:sol_assistant.menu_assistant_limit_request
+msgid "Assistant Limit Requests"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__used_tokens
+msgid "Used"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__limit_tokens
+msgid "Daily Limit"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__decision
+msgid "Decision"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__granted_limit
+msgid "New Daily Limit"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__decline_reason
+msgid "Decline Reason"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__decided_by_id
+msgid "Decided By"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__decided_at
+msgid "Decided At"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_limit_request__state__requested
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
+msgid "Requested"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_limit_request__state__granted
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__granted
+msgid "Granted"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_limit_request__state__declined
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
+msgid "Declined"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_limit_request__decision__reset
+msgid "Today's count started again"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_limit_request__decision__own_limit
+msgid "Own daily limit set"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_form
+msgid "Start Today's Count Again"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_form
+msgid "Set Daily Limit"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_form
+msgid "Decline"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_form
+msgid "Start this person's count of the assistant for today again?"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_form
+msgid "Set this person's own daily limit to the new daily limit?"
+msgstr ""
+
+#. module: sol_assistant
+#: model:mail.message.subtype,description:sol_assistant.event_assistant_limit_requested
+msgid "A person reached their daily limit of the assistant and asks for more"
+msgstr ""
+
+#. module: sol_assistant
+#: model:mail.message.subtype,name:sol_assistant.event_assistant_limit_decided
+msgid "Request for more of the assistant decided"
+msgstr ""
+
+#. module: sol_assistant
+#: model:mail.message.subtype,description:sol_assistant.event_assistant_limit_decided
+msgid "An administrator granted or declined your request for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_limit_request_read_all
+msgid "Read requests for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_limit_request_edit_all
+msgid "Decide requests for more of the assistant"
 msgstr ""

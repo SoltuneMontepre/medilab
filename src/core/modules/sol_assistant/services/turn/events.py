@@ -129,6 +129,12 @@ def error(message):
     return {"type": "error", "message": message}
 
 
+def limit(reached):
+    """The person or the laboratory is past its daily limit, as limits.reached() gives it: the turn called no model,
+    or stopped after its current round."""
+    return {"type": "limit", **reached}
+
+
 def title(conversation_title):
     return {"type": "title", "title": conversation_title}
 

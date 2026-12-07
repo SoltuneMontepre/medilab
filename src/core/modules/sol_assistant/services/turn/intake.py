@@ -22,7 +22,16 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MOD
 
 
 class TurnRefused(Exception):
-    """A message the turn does not send, such as one past a daily limit; the message is in the person's language."""
+    """A message the turn does not send, such as an empty one; the message is in the person's language."""
+
+
+class LimitReached(TurnRefused):
+    """A message the turn does not send because the person or the laboratory is past its daily limit, with the limit
+    event the person is answered with."""
+
+    def __init__(self, event):
+        super().__init__(event["message"])
+        self.event = event
 
 
 def checked_text(env, text):

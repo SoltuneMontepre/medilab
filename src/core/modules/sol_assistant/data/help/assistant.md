@@ -1,5 +1,5 @@
 # What is the assistant and what can it do?
-Keywords: assistant, modes, read only, ask first, act, do it, wait, tag, @, conversation history, daily limit, assistant log, trợ lý, trợ lý AI, chế độ, chỉ đọc, hỏi trước, thực hiện, cuộc trò chuyện với trợ lý
+Keywords: assistant, modes, read only, ask first, act, do it, wait, tag, @, conversation history, daily limit, ask for more, limit request, assistant log, trợ lý, trợ lý AI, chế độ, chỉ đọc, hỏi trước, thực hiện, cuộc trò chuyện với trợ lý, hạn mức trợ lý, xin thêm hạn mức
 The assistant is a panel beside every screen of the application, on the web and on Medilab Mobile. Every person of the laboratory with an internal user can ask it about their work and have it act for them.
 
 **It acts as you.** It reads and acts with your permissions, departments and teams, never more. What the system refuses you, it refuses the assistant.
@@ -22,6 +22,8 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **Conversations.** Your history lists your conversations newest first, to open, continue, rename or delete. Only you read them. They are removed after 90 days by default.
 
-**Record and limits.** Every action is in the audit trail under your name, marked as taken through the assistant, and in the assistant log, where you read your own: open your history in the panel and choose **My assistant log** at its foot. An administrator sets a daily usage limit; past it, the assistant answers again the next day.
+**Record and limits.** Every action is in the audit trail under your name, marked as taken through the assistant, and in the assistant log, where you read your own: open your history in the panel and choose **My assistant log** at its foot. An administrator sets a daily usage limit, 5,000,000 tokens a person and 100,000,000 for the laboratory by default. Past your limit the assistant says so at once and when your count starts again, at midnight. From 90 % of it, and once you reach it, the panel offers to ask an administrator for more, with your reason; you have one open request a day, and you are notified when it is granted or declined. Past the laboratory's limit, tell an administrator.
+
+**Deciding requests for more.** Administrators are notified of each request and decide it under **Laboratory > Configuration > Assistant Limit Requests**, or by asking the assistant: **Start Today's Count Again** gives the person their whole daily limit again until midnight, **Set Daily Limit** sets their own limit to a figure above what they used, and **Decline** needs a reason the person is told.
 
 Source: docs/functional/shared.md, docs/specs/assistant.md

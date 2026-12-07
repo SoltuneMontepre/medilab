@@ -456,7 +456,7 @@ Acceptance criteria:
 - A tagged person receives no notification from the tag.
 - A person starts a second conversation, and the first stays in their history with its messages.
 - A person cannot open another person's conversation, an administrator included.
-- A person past their daily limit is told so and nothing more is sent to the model that day.
+- A person past their daily limit is told so at once, with when their count starts again, and nothing more is sent to the model until then. They can ask an administrator for more, with a reason, once a day; the administrator starts their count of the day again, sets their own limit, or declines with a reason, and the person is notified. A turn that crosses the limit while it runs ends after its current step, keeping what it did.
 - A head of department receives the daily summary without turning it on; a tester receives it only after turning it on.
 - Asking the assistant to sign a report opens the report's signing dialog in every mode and signs nothing until the person signs there, also within the person's signing confirmation window.
 - An action taken through the assistant has an audit entry under the person that names the assistant as its source.

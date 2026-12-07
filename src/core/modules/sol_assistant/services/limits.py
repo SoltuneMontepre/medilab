@@ -2,12 +2,15 @@
 
 import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from odoo import fields
+from odoo.tools import format_datetime
 
 from odoo.addons.sol_assistant.constants.assistant import CACHE_READ_SHARE
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_USAGE
+from odoo.addons.sol_assistant.constants.limits import NEAR_SHARE, REQUEST_REQUESTED, SCOPE_LABORATORY, SCOPE_PERSON
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_LIMIT_REQUEST, MODEL_ASSISTANT_USAGE
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_RES_CONFIG_SETTINGS, MODEL_RES_USERS
 
 
@@ -44,21 +47,79 @@ def share(used, limit):
     return min(100, used * 100 // limit) if limit else None
 
 
+def resets_at(env, day):
+    """When the count of a company day starts again: the company's next midnight, in UTC."""
+    midnight = datetime.combine(day + timedelta(days=1), time.min, tzinfo=ZoneInfo(env.company.tz or "UTC"))
+    return midnight.astimezone(UTC).replace(tzinfo=None)
+
+
+def todays_request(env, day):
+    """The person's latest request for more of the day, or an empty recordset."""
+    return env[MODEL_ASSISTANT_LIMIT_REQUEST].search([("user_id", "=", env.uid), ("day", "=", day)], limit=1)
+
+
+def request_values(request):
+    """A request for more as the panel is given it, or None without one."""
+    return {"id": request.id, "state": request.state} if request else None
+
+
 def usage(env, limits: DailyLimits | None = None):
-    """How much of today's limits is used: the person's own and the laboratory's, as percentages."""
+    """How much of today's limits is used, the person's own and the laboratory's, as percentages; whether the person
+    is near their limit, their request for more of the day and whether they can ask for more."""
     limits = limits or daily_limits(env)
     person, laboratory = env[MODEL_ASSISTANT_USAGE]._used(limits.day, env.uid)
-    return {"person": share(person, limits.person), "laboratory": share(laboratory, limits.laboratory)}
+    person_share = share(person, limits.person)
+    request = todays_request(env, limits.day)
+    return {
+        "person": person_share,
+        "laboratory": share(laboratory, limits.laboratory),
+        "near": person_share is not None and person_share >= NEAR_SHARE,
+        "request": request_values(request),
+        "can_request": bool(limits.person) and request.state != REQUEST_REQUESTED,
+    }
 
 
-def refusal(env, limits: DailyLimits):
-    """Why the person may not use the assistant today, or None while both limits leave room."""
+def reached(env, limits: DailyLimits):
+    """The limit the person or the laboratory is past, what is used of it, when its count starts again, the person's
+    request for more of the day and whether they can ask for more, with the sentence they are answered with; None
+    while both limits leave room."""
     person, laboratory = env[MODEL_ASSISTANT_USAGE]._used(limits.day, env.uid)
     if limits.person and person >= limits.person:
-        return env._("You reached your daily limit of the assistant. It answers again tomorrow.")
-    if limits.laboratory and laboratory >= limits.laboratory:
-        return env._("The laboratory reached its daily limit of the assistant. It answers again tomorrow.")
-    return None
+        scope, used, limit = SCOPE_PERSON, person, limits.person
+    elif limits.laboratory and laboratory >= limits.laboratory:
+        scope, used, limit = SCOPE_LABORATORY, laboratory, limits.laboratory
+    else:
+        return None
+    request = todays_request(env, limits.day)
+    resets = resets_at(env, limits.day)
+    again = format_datetime(env, resets, tz=env.user.tz, dt_format="short")
+    if scope == SCOPE_LABORATORY:
+        message = env._(
+            "The laboratory reached its daily limit of the assistant. The count starts again at %(again)s. If the "
+            "laboratory needs more today, tell an administrator, who can raise its limit in the settings.",
+            again=again,
+        )
+    elif request.state == REQUEST_REQUESTED:
+        message = env._(
+            "You reached your daily limit of the assistant. Your count starts again at %(again)s. Your request for "
+            "more is waiting for an administrator.",
+            again=again,
+        )
+    else:
+        message = env._(
+            "You reached your daily limit of the assistant. Your count starts again at %(again)s. If you need more "
+            "today, you can ask an administrator for more.",
+            again=again,
+        )
+    return {
+        "scope": scope,
+        "used": used,
+        "limit": limit,
+        "resets_at": fields.Datetime.to_string(resets),
+        "request": request_values(request),
+        "can_request": scope == SCOPE_PERSON and request.state != REQUEST_REQUESTED,
+        "message": message,
+    }
 
 
 def counted(usage_of_call):
