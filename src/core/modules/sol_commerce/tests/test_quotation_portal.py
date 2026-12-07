@@ -47,9 +47,11 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         response = self.url_open(f"/vi/orders/{self.order.id}/quotation")
         page = assert_instance(html.fromstring(response.text), html.HtmlElement)
 
-        form = page.xpath("//form[contains(@action, '/quotation/decline')]")
-        self.assertEqual([element.get("data-confirm") for element in form], ["Từ chối báo giá này?"])
-        self.assertEqual(form[0].get("onsubmit"), "return confirm(this.dataset.confirm);")
+        dialog = page.xpath("//*[@id='quotation_decline_dialog']")
+        self.assertEqual(len(dialog), 1)
+        self.assertIn(self.quotation.code, dialog[0].text_content())
+        self.assertIn("Nhân viên kinh doanh sẽ được thông báo và đơn hàng vẫn mở.", dialog[0].text_content())
+        self.assertIn("Yêu cầu thanh toán tạm ứng sẽ được thay thế.", dialog[0].text_content())
 
     def test_customer_opens_the_quotation(self):
         response = self.page()

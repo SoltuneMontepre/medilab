@@ -19,4 +19,66 @@
     <record id="iap.iap_account_action" model="ir.actions.act_window">
         <field name="group_ids" eval="[Command.set([ref('base.group_erp_manager'), ref('base.group_system')])]" />
     </record>
+
+    <!-- Master Data and Laboratory screens whose models every internal user can read open only for laboratory roles. -->
+    <record id="action_medilab_test_parameter" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_parameter_authorization" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_parameter_group" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_sample_type" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_packaging_type" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_testing_method" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_testing_field" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_measurement_unit" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_unit_category" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_regulation" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_quality_registration" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_accreditation_certificate" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_machine" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_chemical" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_location" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_subcontractor" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_change_request" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_sample_scan" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_machine_booking" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
+    <record id="action_medilab_subcontract_dispatch_carry" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
+    </record>
 </odoo>

@@ -306,7 +306,7 @@ class Sample(models.Model, SampleBase):
                 )
             )
         agreed = AGREED_SAMPLE_FIELDS & set(vals)
-        if agreed and not self.env.su and any(sample.request_id.from_order for sample in self):
+        if agreed and not self.env.su and any(sample.request_id.from_order for sample in self.sudo()):
             raise UserError(
                 self.env._(
                     "The customer agreed this sample's type, regulation and tests on the order; change them with a "

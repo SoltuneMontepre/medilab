@@ -136,6 +136,12 @@ Odoo reads a window action with full rights when the interface loads it, from a 
 
 A screen whose menu has groups carries the same groups when someone can read its records without holding them, such as Invoices, Parameter Prices, the Audit Trail or Reports to Sign, so its address does not open a screen whose menu is hidden. A screen whose menus are archived, such as those of Inventory and Purchase, keeps opening from its address. Odoo's Settings screens for users, companies, apps, devices, sessions and IAP accounts carry the groups of their Settings menus. Email Templates stays open to every internal user, because Odoo's email composer opens it for them to manage their own templates.
 
+Two menu-only work groups separate areas whose models every internal user or read-only role can read:
+
+- `Laboratory work` (`sol_laboratory.group_laboratory_work`), implied by laboratory permissions (test requests, samples, results, test reports, catalog create/edit, dispatches, machine bookings and change-request approval) and by the administrator role, gates the Laboratory and Master Data apps and their screens.
+- `Sales work` (`sol_commerce.group_sales_work`), implied by order create and edit permissions and by the administrator role, gates the Sales app, its screens and Sales Reports, while keeping read-only order links on invoices working for accountants.
+- In the Reports app, Overview and the Finance section require `Laboratory work` or `Sales work`, so accountants keep finance reports under Accounting > Reporting without seeing the Reports app.
+
 ### Field access
 
 This design uses the permissions an administrator assigns to a role or person; it has no separate administrator-managed rule per role and field. A field or view part with a permission group is shown only to a person who has that permission, directly or through a role. Editing a field also requires the applicable record-level `edit` permission and the record to be inside its scope. A permission group on a view controls that view element; it does not create a field-level API, export, report or e-mail restriction. Those paths continue to use the record-level permissions described above. A requirement to restrict a field across all those paths needs a separate design.
