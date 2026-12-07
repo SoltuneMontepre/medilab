@@ -186,11 +186,11 @@ class AccountingOverview(models.AbstractModel, AccountingOverviewBase):
                 "id": payment.id,
                 "date": format_date(self.env, payment.date),
                 "customer": payment.partner_id.display_name or "",
-                "method": methods[payment.method],
+                "method": methods.get(payment.method or "", ""),
                 "amount": payment.amount_company_currency_signed,
-                "status": states[payment.state],
+                "status": states.get(payment.state or "", ""),
                 "tone": PAYMENT_TONES.get(
-                    payment.state, TONE_SUCCESS if payment.state in CONFIRMED_STATES else TONE_MUTED
+                    payment.state or "", TONE_SUCCESS if payment.state in CONFIRMED_STATES else TONE_MUTED
                 ),
             }
             for payment in payments
