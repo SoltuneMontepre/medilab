@@ -109,7 +109,7 @@
                         string="Cancel"
                         class="btn-danger"
                         invisible="status not in ('draft', 'confirmed', 'sample_received', 'testing')"
-                        confirm="Cancel this test request with its samples and sample tests?"
+                        confirm="Cancel this test request? All its samples and sample tests will be cancelled."
                         groups="sol_laboratory.group_permission_test_request_edit_all"
                     />
                     <field
@@ -161,12 +161,12 @@
                                 invisible="status != 'draft' and not report_recipient_id"
                             />
                         </group>
-                        <group string="Sample Collection" invisible="not collection_task_count">
-                            <field name="collection_appointment_display" readonly="1" />
-                            <field name="collection_place" readonly="1" invisible="not collection_place" />
-                            <field name="collection_assignee_id" readonly="1" invisible="not collection_assignee_id" />
-                            <field name="customer_contact_display" readonly="1" invisible="not customer_contact_display" />
-                        </group>
+                    </group>
+                    <group string="Sample Collection" invisible="not collection_task_count">
+                        <field name="collection_appointment_display" readonly="1" />
+                        <field name="collection_place" readonly="1" invisible="not collection_place" />
+                        <field name="collection_assignee_id" readonly="1" invisible="not collection_assignee_id" />
+                        <field name="customer_contact_display" readonly="1" invisible="not customer_contact_display" />
                     </group>
                     <notebook>
                         <page string="Samples" name="samples">
@@ -178,10 +178,9 @@
                                 <list>
                                     <field name="code" required="0" />
                                     <field name="customer_sample_name" />
-                                    <field name="sample_type_id" />
+                                    <field name="sample_type_id" readonly="parent.status != 'draft'" />
                                     <field name="physical_state" />
                                     <field name="regulation_id" />
-                                    <field name="test_ids" widget="many2many_tags" string="Parameters" />
                                     <field name="status" widget="badge" />
                                     <field name="missing_count" decoration-warning="missing_count" invisible="not missing_count" />
                                 </list>

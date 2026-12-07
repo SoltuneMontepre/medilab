@@ -217,6 +217,17 @@ class TestCollectionTrip(RequestCase):
         self.assertEqual(self.task.status, "done")
         self.assertEqual(self.task._trip_record(), record)
 
+    def test_arrival_preview_shows_samples_received_and_left_expected(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+        arrival = self.env[MODEL_SAMPLE_ARRIVAL].with_user(self.staff.user_id).create({"task_id": self.task.id})
+
+        self.assertIn("receiving_sample_ids", arrival._fields)
+        self.assertIn("uncollected_sample_ids", arrival._fields)
+        self.assertEqual(arrival.receiving_sample_ids, self.sample)
+        self.assertEqual(arrival.uncollected_sample_ids, self.second)
+
     def test_the_last_sample_received_finishes_the_collection_task(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
