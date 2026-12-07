@@ -1,8 +1,13 @@
+from typing import TYPE_CHECKING, Literal
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .statistics_case import StatisticsCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TESTING_STATISTIC
+
+if TYPE_CHECKING:
+    from odoo.orm.identifiers import IdType
 
 OCTOBER = ("2026-10-01", "2026-10-31")
 
@@ -11,11 +16,12 @@ OCTOBER = ("2026-10-01", "2026-10-31")
 class TestTestingDashboard(StatisticsCase):
     """The fixture of StatisticsCase, read through the testing dashboard."""
 
-    def dashboard(self, period=OCTOBER, person=None, department=False):
+    def dashboard(self, period: tuple[str, str] = OCTOBER, person=None, department: "IdType | Literal[False]" = False):
         model = self.env[MODEL_TESTING_STATISTIC]
         if person:
             model = model.with_user(person.user_id)
-        return model.get_dashboard_data(*period, department)
+        date_from, date_to = period
+        return model.get_dashboard_data(date_from, date_to, department)
 
     def rows(self, data):
         return {row["id"]: row for row in data["tests"]}

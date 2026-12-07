@@ -104,14 +104,16 @@ A title carries a path ID from [Business flows](../../../../docs/functional/busi
 | Title starts with | Spec | What the browser proves |
 | --- | --- | --- |
 | `TC-WF03-M partial` | `testing-scheduling.cy.js` | The head assigns the test, which notifies the tester. The tester sees the proposed booking but cannot reserve it; the head approves it with Approve Booking, which books the recommended machine and slot, notifies the tester and shows in Machine Schedule, the calendar and the task's planned times. |
-| `TC-WF03-A1 partial` | `testing-scheduling.cy.js` | A tester claims an unassigned task of their department and finds it in My Tasks; claiming notifies nobody. |
+| `TC-WF03-A1 partial` | `claim-queued-test.cy.js`, `testing-scheduling.cy.js` | A tester claims an unassigned task of their department and finds it in My Tasks; claiming notifies nobody. |
 | `TC-WF03-A2 partial` | `testing-scheduling.cy.js` | Approve Booking reserves the machine and the step room together; the room events show in the Room Bookings tab and the tester's calendar, and cannot be removed apart from the machine booking. |
 | `TC-WF03-E1 partial` | `testing-scheduling.cy.js`, `reassignment-handover.cy.js` | The head moves a task to another person, then another department, with a reason. The receiving person is told of the task and of the booking the head approves, finds the task in My Tasks and the booking in Machine Schedule; the previous person finds neither. |
 | `TC-WF03-E2 partial` | `unhappy-paths.cy.js` | A test no machine can finish before its due date shows the outsourcing warning, goes to the head's review, has no Approve Booking button, refuses approval over RPC and creates no booking or event. |
+| `TC-SF10-M partial` | `deadline-risk.cy.js` | The tester and head each see the deadline-risk warning on an at-risk test. |
+| `TC-SF10-A1 partial` | `urgency.cy.js` | The assigned tester marks a test urgent with a reason, then removes the mark. An empty reason and another tester's mark are refused. |
 | `TC-SF10-A2 partial` | `testing-scheduling.cy.js`, `booking-rescheduling.cy.js` | The tester cancels a booking. The head moves a booking to a free slot through the form and by dragging it in the calendar, and every reservation of the booking moves by the same time; a drop onto another booking's slot is refused; the head cancels a booking and the test stays assigned and open to Schedule. |
-| `TC-SF10-A3 partial` | `sample-test-cancellation.cy.js` | The head cancels a booked test with a reason, which cancels its task, booking and events and leaves the sample's other test and another booked test unchanged; a tester has no Cancel Test button and RPC refuses it. |
+| `TC-SF10-A3 partial` | `cancel-queued-test.cy.js`, `sample-test-cancellation.cy.js` | The head cancels a queued or booked test with a reason and leaves the sample's other test assigned. A booked test's task, booking and events end; a tester has no Cancel Test button and RPC refuses it. |
 
-WF-03-A3 and SF-10-A1, A4 and E1 through E4 depend on the features listed in the test plan. SF-10-A5 covers early machine release and is outside [#154](https://github.com/SoltuneMontepre/medilab/issues/154).
+SF-10-A1 remains partial. SF-10-A5 covers early machine release and is outside [#154](https://github.com/SoltuneMontepre/medilab/issues/154).
 
 Issue [#318](https://github.com/SoltuneMontepre/medilab/issues/318) tracks `TC-WF03-A2 partial`, formerly `TC-WF03-A5`. It requires a passing rerun on the same database, unchanged recommendations in the other WF-03 tests and a green `e2e` job.
 

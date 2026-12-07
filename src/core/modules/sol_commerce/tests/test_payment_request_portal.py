@@ -24,5 +24,7 @@ class TestPaymentRequestPortal(PortalCase):
         self.assertIn("Requested amount", labels)
         self.assertIn("Still needed", labels)
         self.assertNotIn("Already applied to the order", labels)
+        self.assertNotIn("Verified payments", labels)
+        self.assertNotIn("Collection method", labels)
         self.assertIn(f"{int(balance.amount):,}", card.text_content())
         self.assertNotIn(f"{int(advance):,}", card.text_content())

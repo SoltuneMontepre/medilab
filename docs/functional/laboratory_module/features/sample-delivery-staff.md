@@ -131,7 +131,7 @@ Acceptance criteria:
 
 - A dispatch assigned to sample delivery staff appears in their list of dispatches to carry, with the subcontractor and the date sent.
 - Only people holding the role named in the Laboratory settings are offered to take a dispatch, and choosing anyone else is refused; with no role named, nobody is.
-- Only the sample delivery staff of a draft dispatch see the action to hand it over; handing it to a delivery service without a tracking number is refused.
+- Only the sample delivery staff of a draft dispatch see the action to hand it over, once nothing but its carrier stops it being sent; handing it to a delivery service without a tracking number is refused.
 - Recording a failed delivery without a reason is refused; the dispatch is cancelled and its sample tests stay outsourced.
 
 ### 4. Delivering reports (US-SD14, US-SD20)

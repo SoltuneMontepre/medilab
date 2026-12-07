@@ -25,7 +25,13 @@ class SubcontractDispatchDelivery(models.Model, SubcontractDispatchBase):
     _inherit = MODEL_SUBCONTRACT_DISPATCH
 
     if not TYPE_CHECKING:
-        # True when the current user may take the draft dispatch to the subcontractor: its sample delivery staff.
+        # Why the dispatch cannot be sent now, such as no carrier entered yet; empty when it can be sent.
+        send_refusal = fields.Char(compute="_compute_send_refusal")
+        # True when the draft dispatch can be sent now: its sample tests, subcontractor, carrier and expected date allow
+        # it.
+        can_send = fields.Boolean(compute="_compute_send_refusal")
+        # True when the current user may take the draft dispatch to the subcontractor: its sample delivery staff, once
+        # nothing but the carrier stops it being sent.
         can_hand_over = fields.Boolean(compute="_compute_carrier_actions")
         # True when the current user may record that the delivery of the sent dispatch failed: its sample delivery
         # staff, or a person who edits dispatches.
@@ -34,12 +40,41 @@ class SubcontractDispatchDelivery(models.Model, SubcontractDispatchBase):
         contact_person_archived = fields.Boolean(compute="_compute_contact_person_archived")
 
     @api.depends_context("uid")
-    @api.depends("status", "courier_id")
+    @api.depends(
+        "status",
+        "courier_id",
+        "subcontractor_id",
+        "sample_test_ids",
+        "sent_date",
+        "expected_date",
+        "sample_test_ids.parameter_method_id.turnaround_days",
+    )
     def _compute_carrier_actions(self):
         editor = self._has_permission("edit")
         for dispatch in self:
-            dispatch.can_hand_over = dispatch.status == "draft" and dispatch.carried_by_me
+            dispatch.can_hand_over = (
+                dispatch.status == "draft" and dispatch.carried_by_me and not dispatch._send_refusal(carrier=False)
+            )
             dispatch.can_report_failure = dispatch.status == "sent" and (editor or dispatch.carried_by_me)
+
+    @api.depends(
+        "status",
+        "code",
+        "subcontractor_id",
+        "sample_test_ids",
+        "courier_id",
+        "delivery_service",
+        "tracking_number",
+        "sent_date",
+        "expected_date",
+        "sample_test_ids.parameter_method_id.turnaround_days",
+    )
+    def _compute_send_refusal(self):
+        for dispatch in self:
+            # A new dispatch is sent once it is saved with its code.
+            saved = dispatch.status == "draft" and bool(dispatch.code)
+            dispatch.send_refusal = (saved and dispatch._send_refusal()) or False
+            dispatch.can_send = saved and not dispatch.send_refusal
 
     @api.depends("subcontractor_id")
     def _compute_contact_person_archived(self):
@@ -53,24 +88,44 @@ class SubcontractDispatchDelivery(models.Model, SubcontractDispatchBase):
         days = [day or 0 for day in self.sudo().sample_test_ids.parameter_method_id.mapped("turnaround_days")]
         return sent_date + timedelta(days=max(days)) if any(days) else None
 
-    def _check_contact_person(self):
-        for dispatch in self:
-            if dispatch.contact_person_archived:
-                raise UserError(
-                    self.env._(
-                        "The default contact person of %(subcontractor)s is archived. Choose another before sending "
-                        "%(dispatch)s.",
-                        subcontractor=dispatch.subcontractor_id.display_name,
-                        dispatch=dispatch.code,
-                    )
-                )
+    def _send_refusal(self, carrier=True) -> str:
+        """Why the dispatch cannot be sent now; empty when it can. Without the carrier, what the sample delivery staff
+        enter when they hand it over is not checked."""
+        self.ensure_one()
+        # With full rights: sample delivery staff see what stops the dispatch they carry.
+        dispatch = self.sudo()
+        code = dispatch.code
+        if dispatch.status != "draft":
+            return self.env._("Only a draft dispatch can be sent: %s", code)
+        if not dispatch.sample_test_ids:
+            return self.env._("Add the sample tests to %s before sending it.", code)
+        if not dispatch.subcontractor_id._can_be_chosen():
+            return self.env._("%s cannot be chosen: it is archived.", dispatch.subcontractor_id.display_name)
+        if dispatch.contact_person_archived:
+            return self.env._(
+                "The default contact person of %(subcontractor)s is archived. Choose another before sending "
+                "%(dispatch)s.",
+                subcontractor=dispatch.subcontractor_id.display_name,
+                dispatch=code,
+            )
+        if carrier and not dispatch.courier_id and not dispatch.delivery_service:
+            return self.env._("Enter the sample delivery staff or the delivery service taking %s.", code)
+        if carrier and dispatch.delivery_service and not dispatch.tracking_number:
+            return self.env._("Enter the tracking number the delivery service gave %s.", code)
+        sent_date = dispatch.sent_date or fields.Date.context_today(self)
+        expected_date = dispatch.expected_date or dispatch._turnaround_date(sent_date)
+        if not expected_date or expected_date < sent_date:
+            return self.env._("Enter when the results of %s are expected back, not before it is sent.", code)
+        return ""
 
     def _hand_over(self, delivery_service: str | bool = False, tracking_number: str | bool = False):
         """The dispatch's sample delivery staff take it, or hand it to a delivery service with its tracking number;
         it is sent from then on."""
         self.ensure_one()
-        if not self.can_hand_over:
+        if self.status != "draft" or not self.carried_by_me:
             raise UserError(self.env._("Only the sample delivery staff taking %s can hand it over.", self.code))
+        if refusal := self._send_refusal(carrier=False):
+            raise UserError(refusal)
         dispatch = self.sudo()
         dispatch.write({"delivery_service": delivery_service or False, "tracking_number": tracking_number or False})
         dispatch.action_send()

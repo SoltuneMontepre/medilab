@@ -48,6 +48,7 @@
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
             <t t-set="quotation_classes" t-value="{'sent': 'text-bg-warning', 'accepted': 'text-bg-success', 'declined': 'text-bg-danger', 'expired': 'text-bg-danger', 'replaced': 'text-bg-light border'}" />
             <t t-set="show_discount" t-value="any(lines.mapped('discount'))" />
+            <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
             <div class="container py-4 o_medilab_order_page">
                 <a t-att-href="'/orders/%s' % order.id" class="d-inline-flex align-items-center text-decoration-none small mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to the order</a>
                 <div t-if="error" class="alert alert-danger" role="alert" t-out="error" />
@@ -57,6 +58,7 @@
                 <div t-if="revising" class="alert alert-warning" role="alert">
                     This quotation is being revised. Its items are shown again when the new revision is sent.
                 </div>
+                <div t-if="verifying" class="alert alert-info mb-4" role="status">We are verifying your payment.</div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <h1 class="mb-0">Quotation <t t-out="quotation.code" /></h1>
@@ -143,8 +145,6 @@
                         <div t-if="quotation.decline_reason" class="alert alert-danger mb-4" role="status">
                             <p class="mb-0">Reason for declining: <t t-out="quotation.decline_reason" /></p>
                         </div>
-                        <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
-                        <div t-if="verifying" class="alert alert-info mb-4" role="status">We are verifying your payment.</div>
                         <section t-if="quotation.status == 'sent' and not verifying" class="card mb-4" aria-labelledby="medilab_quotation_decline_title">
                             <div class="card-header bg-transparent">
                                 <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>

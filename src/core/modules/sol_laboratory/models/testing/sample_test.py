@@ -538,6 +538,13 @@ class SampleTest(models.Model, SampleTestBase):
             "context": {"default_sample_test_id": self.id},
         }
 
+    def action_open_outsource(self):
+        """Open Outsource the Test from a row of the sample's tests."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_sample_test_outsource")
+        action["context"] = {"default_sample_test_id": self.id}
+        return action
+
     def _accept_outsourcing(self, way):
         """Send a test suggested for outsourcing to the subcontractor of the way of testing."""
         self.ensure_one()
