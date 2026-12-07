@@ -7876,9 +7876,32 @@ msgstr "Số mẫu sẽ nhận"
 msgid "Not attempted"
 msgstr "Chưa thực hiện"
 
-
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 msgid "Making the changes"
 msgstr "Đang thực hiện các thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Advance (%)"
+msgstr "Tạm ứng (%)"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Advance amount"
+msgstr "Số tiền tạm ứng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "The advance amount must be above 0."
+msgstr "Số tiền tạm ứng phải lớn hơn 0."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "The advance percentage must be above 0 and at most 100."
+msgstr "Tỷ lệ tạm ứng phải lớn hơn 0 và không quá 100."

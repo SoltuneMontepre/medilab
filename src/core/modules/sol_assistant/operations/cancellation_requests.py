@@ -4,7 +4,7 @@ refund is offered or computed: a paid advance is settled with the customer outsi
 
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.sol_assistant.constants.commerce import MODEL_CANCELLATION_REQUEST, MODULE_COMMERCE
+from odoo.addons.sol_assistant.constants.commerce import MODEL_CANCELLATION_REQUEST, MODEL_ORDER, MODULE_COMMERCE
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_READ
 from odoo.addons.sol_assistant.operations.orders import day, label, order_row
 from odoo.addons.sol_assistant.services.operations import (
@@ -17,6 +17,24 @@ from odoo.addons.sol_assistant.services.parts.chips import chip_name
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label, warning
 
 _lt = LazyTranslate(__name__)
+
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_CANCELLATION_REQUEST, "order_id"),
+    (MODEL_CANCELLATION_REQUEST, "reason"),
+    (MODEL_CANCELLATION_REQUEST, "status"),
+    (MODEL_CANCELLATION_REQUEST, "requested_by_id"),
+    (MODEL_CANCELLATION_REQUEST, "decided_by_id"),
+    (MODEL_CANCELLATION_REQUEST, "decided_at"),
+    (MODEL_CANCELLATION_REQUEST, "reply"),
+    (MODEL_CANCELLATION_REQUEST, "_has_permission"),
+    (MODEL_CANCELLATION_REQUEST, "action_accept"),
+    (MODEL_CANCELLATION_REQUEST, "action_decline"),
+    (MODEL_ORDER, "order_status"),
+    (MODEL_ORDER, "locked"),
+    (MODEL_ORDER, "_cancellation_block_message"),
+    (MODEL_ORDER, "_check_no_pending_collection"),
+]
 
 # The status of a request Sales has not decided yet.
 REQUESTED = "requested"

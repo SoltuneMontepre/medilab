@@ -987,14 +987,28 @@
         "nhân viên kinh doanh",
         "nhan vien kinh doanh",
         "trưởng phòng kinh doanh",
-        "truong phong kinh doanh"
+        "truong phong kinh doanh",
+        "payment method",
+        "bank transfer",
+        "balance due",
+        "pickup day",
+        "chuyển khoản",
+        "chuyen khoan",
+        "tiền mặt",
+        "tien mat",
+        "khi thu mẫu",
+        "khi thu mau",
+        "trước khi trả kết quả",
+        "truoc khi tra ket qua",
+        "ngày lấy mẫu dự kiến",
+        "ngay lay mau du kien"
       ],
       "roles": [
         "sales",
         "head of sales",
         "customer"
       ],
-      "tokens": 910
+      "tokens": 1012
     },
     {
       "id": "invoices-and-payments",
@@ -1265,7 +1279,7 @@
         "yeu cau ho tro",
         "support request"
       ],
-      "tokens": 392
+      "tokens": 412
     },
     {
       "id": "role-accountant",

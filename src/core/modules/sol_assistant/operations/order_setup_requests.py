@@ -5,13 +5,25 @@ machine or a tester."""
 from odoo.tools import format_list
 from odoo.tools.translate import LazyTranslate
 
+from odoo.addons.sol_assistant.constants.commerce import MODEL_ORDER
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.order_changes import ORDER_ARGUMENTS, done, the_order
 from odoo.addons.sol_assistant.operations.orders import order_detail, order_of, works_with_orders
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
+from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD
 
 _lt = LazyTranslate(__name__)
+
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_ORDER, "way_setup_needed"),
+    (MODEL_ORDER, "way_setup_waiting"),
+    (MODEL_ORDER, "_ways_to_set_up"),
+    (MODEL_ORDER, "action_ask_way_setup"),
+    (MODEL_PARAMETER_METHOD, "department_id"),
+    (MODEL_PARAMETER_METHOD, "_setup_asked"),
+]
 
 
 def departments(env, ways):

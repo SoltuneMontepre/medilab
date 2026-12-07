@@ -5,7 +5,12 @@ when the schedule changed since the review was asked for, nothing is approved an
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_CONFIRM
-from odoo.addons.sol_assistant.operations.priority import MODEL_PRIORITY_REVIEW, review_values, reviews_open
+from odoo.addons.sol_assistant.operations.priority import (
+    MODEL_PRIORITY_REVIEW,
+    MODEL_PRIORITY_REVIEW_MOVE,
+    review_values,
+    reviews_open,
+)
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.summaries import (
@@ -20,6 +25,24 @@ from odoo.addons.sol_assistant.services.summaries import (
 from odoo.addons.sol_assistant.services.times import localized
 
 _lt = LazyTranslate(__name__)
+
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_PRIORITY_REVIEW, "status"),
+    (MODEL_PRIORITY_REVIEW, "can_decide"),
+    (MODEL_PRIORITY_REVIEW, "at_risk_count"),
+    (MODEL_PRIORITY_REVIEW, "move_ids"),
+    (MODEL_PRIORITY_REVIEW, "decision_note"),
+    (MODEL_PRIORITY_REVIEW, "action_approve"),
+    (MODEL_PRIORITY_REVIEW, "action_refuse"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "kind"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "label"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "machine_id"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "starts_at"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "previous_machine_id"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "previous_starts_at"),
+    (MODEL_PRIORITY_REVIEW_MOVE, "due_date"),
+]
 
 # The statuses of a review the Head of Laboratory decides.
 PENDING = "pending"

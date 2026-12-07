@@ -14,6 +14,8 @@ from odoo.addons.sol_assistant.constants.commerce import (
     ADVANCE_MODES,
     BALANCE_DUE,
     COLLECTION_METHODS,
+    COLLECTION_PICKUP,
+    COLLECTION_TIMES,
     MODEL_COLLECTION_START,
     MODEL_ORDER,
     MODEL_ORDER_DISCOUNT,
@@ -75,10 +77,37 @@ DETAILS = {
     "collect_samples_at": {
         "type": "string",
         "enum": list(COLLECTION_METHODS),
-        "description": "drop_off: the customer brings the samples to the laboratory; pickup: they are picked up",
+        "description": "drop_off: the customer brings the samples to the laboratory; pickup: they are picked up at the "
+        "customer's",
     },
     "pickup_address": {"type": "string", "description": "Where the samples are picked up, for a pickup"},
-    "pickup_day": {"type": "string", "description": "YYYY-MM-DD, the day agreed for the samples to be picked up"},
+    "pickup_day": {
+        "type": "string",
+        "description": "YYYY-MM-DD, the day agreed for the samples to be picked up or brought in; the expected return "
+        "date counts from it",
+    },
+    "collection_time": {
+        "type": "string",
+        "enum": list(COLLECTION_TIMES),
+        "description": "The part of the day the customer prefers for the pickup or the drop-off",
+    },
+    "collection_note": {"type": "string", "description": "What the customer tells collection staff"},
+}
+PAYMENT_ARGUMENTS = {
+    "payment_method": {"type": "string", "enum": list(PAYMENT_METHODS)},
+    "advance": {"type": "string", "enum": list(ADVANCE_MODES), "description": "How much is paid in advance"},
+    "advance_value": {
+        "type": "number",
+        "description": "The percentage, such as 50, or the fixed amount of the advance, for those two",
+    },
+    "balance_due": {"type": "string", "enum": list(BALANCE_DUE), "description": "When the rest is due"},
+}
+# The order's payment fields the Send quotation dialog sets, by argument.
+PAYMENT_FIELDS = {
+    "payment_method": "payment_method",
+    "advance": "advance_mode",
+    "advance_value": "advance_value",
+    "balance_due": "balance_due",
 }
 NOT_GUESSED = (
     " Ask the person for the customer, each item's sample type and quantity, how the samples reach the laboratory, "
@@ -135,6 +164,10 @@ def details_of(env, arguments):
         values["collection_address"] = arguments["pickup_address"].strip()
     if "pickup_day" in arguments:
         values["expected_collection_date"] = date_of(env, arguments["pickup_day"], "pickup_day")
+    if "collection_time" in arguments:
+        values["collection_time"] = arguments["collection_time"]
+    if "collection_note" in arguments:
+        values["collection_note"] = arguments["collection_note"].strip() or False
     return values
 
 
@@ -164,7 +197,65 @@ def details_summary(env, order, arguments):
             spoken_day(env, order.expected_collection_date),
             spoken_day(env, values["expected_collection_date"]),
         ),
+        "collection_time" in values
+        and change(
+            order_field(env, "collection_time"),
+            label(order, "collection_time"),
+            selection_label(env[MODEL_ORDER], "collection_time", values["collection_time"]),
+        ),
+        "collection_note" in values
+        and change(order_field(env, "collection_note"), order.collection_note or "", values["collection_note"] or ""),
     ]
+
+
+def payment_values(env, order, arguments):
+    """The payment fields the arguments set, as the Send quotation dialog writes them on the order, refused as it
+    refuses them."""
+    values = {name: arguments[key] for key, name in PAYMENT_FIELDS.items() if key in arguments}
+    mode = values.get("advance_mode", order.advance_mode)
+    value = values.get("advance_value", order.advance_value)
+    if values.keys() & {"advance_mode", "advance_value"}:
+        if mode == "percentage" and not 0 < value <= 100:
+            raise OperationRefused(env._("The advance percentage must be above 0 and at most 100."))
+        if mode == "fixed" and value <= 0:
+            raise OperationRefused(env._("The advance amount must be above 0."))
+    return values
+
+
+def advance_text(order, mode, value):
+    """The advance's percentage or amount as the person says it."""
+    if mode == "percentage":
+        return f"{value:g}%"
+    if mode == "fixed":
+        return money(order, value)
+    return ""
+
+
+def payment_change(env, order, name, value, values):
+    """A payment field of the order the change sets, as its label and values read."""
+    if name == "advance_value":
+        mode = values.get("advance_mode", order.advance_mode)
+        return change(
+            env._("Advance amount") if mode == "fixed" else env._("Advance (%)"),
+            advance_text(order, order.advance_mode, order.advance_value),
+            advance_text(order, mode, value),
+        )
+    return change(order_field(env, name), label(order, name), selection_label(order, name, value))
+
+
+def payment_summary(env, order, arguments):
+    values = payment_values(env, order, arguments)
+    return [payment_change(env, order, name, value, values) for name, value in values.items()]
+
+
+def pickup_address_summary(env, order, arguments):
+    """The customer's address a pickup starts at, when the change names no address and the order has none."""
+    if arguments.get("collect_samples_at") != COLLECTION_PICKUP or "pickup_address" in arguments:
+        return []
+    if order.collection_address or not order.customer_id:
+        return []
+    address = order.customer_id._display_address(without_name=True)
+    return [address and change(order_field(env, "collection_address"), "", address)]
 
 
 def item_of(env, line):
@@ -368,7 +459,11 @@ def update_values(env, order, arguments):
     commands += [
         Command.delete(order_line.id) for order_line in lines_of(env, order, arguments.get("remove_line_ids", []))
     ]
-    values = details_of(env, arguments)
+    values = {**details_of(env, arguments), **payment_values(env, order, arguments)}
+    if values.get("collection_method") == COLLECTION_PICKUP and "collection_address" not in values:
+        if not order.collection_address:
+            # A pickup at the customer's starts at their address, as a portal order does.
+            values["collection_address"] = order._prefilled_address(order.browse())
     if commands:
         values["order_line"] = commands
     if not values and "discount" not in arguments:
@@ -437,6 +532,8 @@ def update_summary(env, arguments):
         order,
         [
             *details_summary(env, order, arguments),
+            *pickup_address_summary(env, order, arguments),
+            *payment_summary(env, order, arguments),
             "discount" in arguments and change(env._("Discount"), "", discount_text(env, arguments["discount"])),
             after["total"] != total and change(env._("Total"), money(order, total), money(order, after["total"])),
         ],
@@ -454,12 +551,17 @@ def update_summary(env, arguments):
 
 @assistant_operation(
     "order.update",
-    "Change a draft order, or a claimed order whose quotation is being revised: add parameters and packages found with "
-    "catalog.find, change a line's quantity, sample type or way of testing, choose the way of testing of a package's "
-    "parameter by its line_id, remove lines, give a discount on every line or on the whole quotation, or set the "
-    "requested date, how the samples reach the laboratory, the pickup address or the pickup day. Lines and the ways to "
-    "choose are named by the ids order.read gives; a way of testing is chosen only when the person names it. A sent "
-    "quotation is revised first with order.revise." + NOT_GUESSED,
+    "Change a draft order, or a claimed order whose quotation is being revised, with every change the person asks of "
+    "it in ONE call: add parameters and packages found with catalog.find, change a line's quantity, sample type or way "
+    "of testing, choose the way of testing of a package's parameter by its line_id, remove lines, give a discount on "
+    "every line or on the whole quotation, set the requested date, how the samples reach the laboratory, the pickup "
+    "address, the pickup or drop-off day, the preferred part of the day and the note for collection staff, and how the "
+    "customer pays, the advance as a percentage or an amount, and when the rest is due. A date the customer agrees to "
+    "for the results, such as 'fine, 24 December', is the requested date; the expected return date is MediLab's, "
+    "counted from the pickup day, and is never set. A pickup with no address given starts at the customer's address. "
+    "Lines and the ways to choose are named by the ids order.read gives; a way of testing is chosen only when the "
+    "person names it. Sending the quotation is quotation.send, called after this in the same round. A sent quotation "
+    "is revised first with order.revise." + NOT_GUESSED,
     {
         "type": "object",
         "properties": {
@@ -479,6 +581,7 @@ def update_summary(env, arguments):
                 },
             },
             "remove_line_ids": {"type": "array", "items": {"type": "integer"}},
+            **PAYMENT_ARGUMENTS,
             "discount": {
                 "type": "object",
                 "properties": {
@@ -590,31 +693,18 @@ SEND_ARGUMENTS = {
     "type": "object",
     "properties": {
         "order_id": {"type": "integer"},
-        "payment_method": {"type": "string", "enum": list(PAYMENT_METHODS)},
-        "advance": {"type": "string", "enum": list(ADVANCE_MODES), "description": "How much is paid in advance"},
-        "advance_value": {
-            "type": "number",
-            "description": "The percentage or the fixed amount of the advance, for those two",
-        },
-        "balance_due": {"type": "string", "enum": list(BALANCE_DUE), "description": "When the rest is due"},
+        **PAYMENT_ARGUMENTS,
         "payment_deadline": {"type": "string", "description": "YYYY-MM-DD; the default is kept when left out"},
     },
     "required": ["order_id"],
     "additionalProperties": False,
-}
-# The order's payment fields the Send quotation dialog sets, by argument.
-PAYMENT_FIELDS = {
-    "payment_method": "payment_method",
-    "advance": "advance_mode",
-    "advance_value": "advance_value",
-    "balance_due": "balance_due",
 }
 
 
 def payment_choices(env, order, arguments):
     """The payment the quotation asks, from the arguments or else as the order has it; a choice neither gives is
     asked, never filled in."""
-    values = {name: arguments[key] for key, name in PAYMENT_FIELDS.items() if key in arguments}
+    values = payment_values(env, order, arguments)
     method = values.get("payment_method", order.payment_method)
     advance = values.get("advance_mode", order.advance_mode)
     if not method or not advance:
@@ -637,14 +727,6 @@ def deadline_of(env, order, arguments):
     return datetime.combine(day, time(23, 59), tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
 
 
-def payment_change(env, order, name, value):
-    """A payment field of the order the quotation changes, as its label and values read."""
-    title = order._fields[name].get_description(env)["string"]
-    if name == "advance_value":
-        return change(title, str(order.advance_value), str(value))
-    return change(title, label(order, name), selection_label(order, name, value))
-
-
 def send_summary(env, arguments):
     order = order_of(env, arguments)
     values = payment_choices(env, order, arguments)
@@ -655,7 +737,7 @@ def send_summary(env, arguments):
         [
             change(env._("Send to"), "", order.partner_id.email or order.partner_id.display_name),
             change(env._("Total"), "", money(order, order.amount_total)),
-            *(payment_change(env, order, name, value) for name, value in values.items()),
+            *(payment_change(env, order, name, value, values) for name, value in values.items()),
             deadline
             and change(
                 env._("Payment deadline"),
@@ -682,7 +764,8 @@ def sent(env, arguments, data):
     "quotation.send",
     "Send the quotation of a claimed order to its customer, as the Send quotation dialog does: how the customer pays, "
     "how much in advance and when the rest is due are kept as the order has them unless the person gives them; ask for "
-    "any the order lacks. A quotation above the approval thresholds is refused until it is approved.",
+    "any the order lacks. When the person also changes the order, order.update makes those changes first, in the same "
+    "round. A quotation above the approval thresholds is refused until it is approved.",
     SEND_ARGUMENTS,
     TIER_CONFIRM,
     summary=send_summary,
