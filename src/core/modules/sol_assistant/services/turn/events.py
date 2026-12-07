@@ -4,6 +4,9 @@ conversation is opened: the panel builds each reply from them the same way."""
 from odoo.addons.sol_assistant.constants.operations import SHOWN_PLAN, SHOWN_QUESTION
 from odoo.addons.sol_assistant.services.questions import question_of
 
+# The operation whose answer is shown as the card of where the person does what the assistant cannot.
+GUIDE_WHERE = "guide.where"
+
 # A step's state.
 STEP_RUNNING = "running"
 STEP_DONE = "done"
@@ -78,6 +81,11 @@ def question(call_id, asked, shown):
     }
 
 
+def guide(call_id, found):
+    """Where on MediLab's screens the person does what the assistant cannot do for them, as guide.where answered it."""
+    return {"type": "guide", "id": call_id, "guide": found}
+
+
 def error(message):
     return {"type": "error", "message": message}
 
@@ -100,7 +108,8 @@ def call_started(operation, call, labels):
 
 
 def call_answered(operation, call, labels, answer, shown=()):
-    """The events of a call once it has its answer: its action, the step done or refused, or the plan it answered,
+    """The events of a call once it has its answer: its action, the step done or refused and the card of guide.where
+    after its step, or the plan it answered,
     then the chips `shown` of the records it is about and the question it asks."""
     if "action" in answer:
         return [action(answer["action"])]
@@ -111,6 +120,8 @@ def call_answered(operation, call, labels, answer, shown=()):
         answered = [] if refused else [plan(answer["data"]["steps"])]
     else:
         answered = [step(call["id"], labels, STEP_REFUSED if refused else STEP_DONE)]
+        if call["operation"] == GUIDE_WHERE and not refused:
+            answered.append(guide(call["id"], answer["data"]))
     asked = question_of(answer)
     return [
         *answered,

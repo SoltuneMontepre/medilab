@@ -114,6 +114,8 @@ class Turn:
         self.more_given = False
         # Whether the turn read the guide or found a help topic already, which it does once.
         self.looked_up = False
+        # The answer written again after the reply check that calls operations, which the turn goes on with.
+        self.recalled = None
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -313,7 +315,9 @@ class Turn:
     def checked(self, text, calls):
         """The text the person is shown, and the tokens a second call used. A text that breaks a rule of the reply
         check is written again once, when the round called nothing and leaving its sentences out would lose what the
-        person needs; what still breaks one is left out. An em dash joining two clauses becomes two sentences."""
+        person needs; what still breaks one is left out. An em dash joining two clauses becomes two sentences. When the
+        answer written again calls operations, such as guide_where instead of saying it cannot, the turn goes on with
+        it."""
         text = verify.undashed(text)
         broken, kept = verify.checked(text, self.facts)
         if not broken:
@@ -331,6 +335,9 @@ class Turn:
         broken, kept_again = verify.checked(verify.undashed(rewritten), self.facts)
         if broken:
             verify.log_failure(broken, 2)
+        if again.calls and again.stop is not None:
+            self.recalled = again
+            return kept_again, again.usage
         return (kept_again if rewritten.strip() else kept), again.usage
 
     def ask(self):
@@ -349,6 +356,11 @@ class Turn:
         if text:
             text, again = yield from self.checked(text, answered.calls_operations)
             usage = {key: usage[key] + again[key] for key in usage}
+            if self.recalled is not None:
+                answered, self.recalled = self.recalled, None
+                calls = answered.calls
+                if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
+                    text = ""
             if text:
                 yield events.text(text)
         with self.environment() as env:

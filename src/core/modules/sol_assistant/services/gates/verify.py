@@ -25,6 +25,7 @@ RULE_BUILT = "how_medilab_is_built"
 RULE_TERM = "word_corrected"
 RULE_LONG = "too_long"
 RULE_HEADING = "heading"
+RULE_DEAD_END = "cannot_without_way"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -42,10 +43,16 @@ RULE_NOTES = {
     RULE_LONG: f"It is too long: answer in two or three sentences, at most {HELP_WORDS} words, with at most "
     f"{LIST_ITEMS} list items of one line, and offer the rest with question_ask.",
     RULE_HEADING: "It has a heading.",
+    RULE_DEAD_END: "It says you cannot do something without showing where the person does it: call guide_where.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
 DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_HEADING}
 RETRY_NOTE = "Your last reply broke these rules, so it was not shown:\n{rules}\nWrite it again without them."
+# What the model is told instead of writing again when it said it cannot do something.
+DEAD_END_NOTE = (
+    "Your last reply said you cannot do what I asked, so it was not shown. Do not write it again: call guide_where now "
+    "with the document type, the record when there is one, and my words, and write nothing."
+)
 
 CHANGE_WORDS = (
     "created|assigned|reassigned|changed|updated|claimed|started|finished|completed|cancell?ed|booked|approved|signed"
@@ -83,6 +90,14 @@ TERM = re.compile(
     r"|khong phai (?:la )?(?:thuat ngu|tu ngu|ten goi)(?: cua| trong)? medilab"
 )
 HEADING = re.compile(r"^\s*#{1,6}\s")
+# The assistant saying it cannot do something, compared without accents.
+CANNOT = re.compile(
+    r"\b(?:i|we)(?: really)? (?:can[’']?t|cannot|am not able to|am unable to)\b|\bi[’']?m (?:not able|unable) to\b"
+    r"|\b(?:has|have) no (?:feature|function|way|option) to\b|\bdoes(?:n[’']?t| not) (?:support|allow)\b"
+    r"|\b(?:toi|minh|em|tro ly) (?:khong|chua) (?:the|co quyen)\b|\bkhong co (?:tinh nang|chuc nang|cach)\b"
+)
+# The operation whose guide block shows where the person does what the assistant cannot.
+GUIDE_WHERE = "guide.where"
 # A request for detail or steps, compared without accents, which a help answer may be longer for.
 DETAIL = re.compile(
     r"\b(?:steps?|details?|detailed|explain|in full|how (?:do|can) i|chi tiet|cac buoc|tung buoc|giai thich"
@@ -232,7 +247,8 @@ def sentences(text):
 
 def checked(text, facts):
     """The rules the text breaks, and the text without the sentences that break one. A text in another language than
-    the person's message, or too long, breaks a rule as a whole, and is kept whole."""
+    the person's message, too long, or saying the assistant cannot do something without the turn showing where the
+    person does it, breaks a rule as a whole, and is kept whole."""
     lines = sentences(text)
     items = sum(1 for mark, _parts in lines if mark)
     said = [sentence for _mark, parts in lines for sentence in parts]
@@ -252,6 +268,8 @@ def checked(text, facts):
         broken.add(RULE_LANGUAGE)
     if items > LIST_ITEMS or (facts.short and len(WORDS.findall(text)) > HELP_WORDS):
         broken.add(RULE_LONG)
+    if GUIDE_WHERE not in facts.called and CANNOT.search(fold(text)):
+        broken.add(RULE_DEAD_END)
     return sorted(broken), "\n".join(kept_lines).strip()
 
 
@@ -266,7 +284,9 @@ def undashed(text):
 
 
 def retry_note(rules, language=None):
-    """What the model is told when its text is sent back."""
+    """What the model is told when its text is sent back: to call guide_where when it said it cannot do something."""
+    if RULE_DEAD_END in rules:
+        return DEAD_END_NOTE
     notes = [RULE_NOTES[rule].format(language=LANGUAGE_NAMES.get(language, "")) for rule in rules]
     return RETRY_NOTE.format(rules="\n".join(f"- {note}" for note in notes))
 

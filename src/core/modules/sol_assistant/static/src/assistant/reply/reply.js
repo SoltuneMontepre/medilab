@@ -35,10 +35,24 @@ function summarized(labels) {
 }
 
 // A line the assistant writes before it looks something up, such as what it is about to do, which the steps show, or
-// before it asks, ending with the question its block asks again.
+// before it asks, ending with the question its block asks again, or before the card of where it is done.
 function isPreamble(part, next) {
   const text = part.text.trim();
-  return !text.includes("\n") && (Boolean(next?.steps) || (Boolean(next?.question) && text.endsWith("?")));
+  return (
+    !text.includes("\n") &&
+    (Boolean(next?.steps) || Boolean(next?.guide) || (Boolean(next?.question) && text.endsWith("?")))
+  );
+}
+
+// A text without its last line when that line leads in to what comes after it, ending with a colon.
+function withoutLeadIn(text) {
+  const lines = text.trimEnd().split("\n");
+  return lines.length > 1 && lines.at(-1).trim().endsWith(":") ? lines.slice(0, -1).join("\n") : text;
+}
+
+// A line the assistant writes just after the card of where it is done, which says again what the card shows.
+function isGuideEcho(part, previous) {
+  return Boolean(previous?.guide) && !part.text.trim().includes("\n");
 }
 
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
@@ -90,11 +104,13 @@ export class AssistantReply extends Component {
           });
         }
         stale = false;
-      } else if (!stale && !isPreamble(part, parts[index + 1])) {
+      } else if (!stale && !isPreamble(part, parts[index + 1]) && !isGuideEcho(part, parts[index - 1])) {
         const records = shown.size
           ? this.props.records.filter((record) => !shown.has(recordKey(record)))
           : this.props.records;
-        blocks.push({ key: index, text: part.text, last: index === parts.length - 1, records });
+        const next = parts[index + 1];
+        const text = next?.guide || next?.steps ? withoutLeadIn(part.text) : part.text;
+        blocks.push({ key: index, text, last: index === parts.length - 1, records });
       }
     });
     const last = blocks.at(-1);
