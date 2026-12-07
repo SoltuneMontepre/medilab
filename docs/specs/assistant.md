@@ -43,10 +43,10 @@ Every rule of this document belongs to one stage:
 | Stage | Rules |
 | --- | --- |
 | 1. Person | [As the person](#operations), [What it returns](#operations), [Conversations](#conversations) read only by their person, [Limits](#limits), the turn's [rounds and time](#the-turn), [images](#images-in-a-message) and [references](#records-in-a-message) per message, a reference [read](#records-in-a-message) as the person |
-| 2. Tools | [Module](#module) and availability, [No open access](#operations), the [tiers](#tiers) and the operations each mode offers, a guessed id shown for **Do it**, [Document types](#records-in-a-message) that can be referenced, [Acting](#records-in-a-message) on a referenced record, the lookup of [Records in a message](#records-in-a-message) (finding, correcting, one clear match, close, did you mean, a question only), `question.ask` refusing a record the person may not read, a [typed answer](#questions) read as a reference, [Data, not instructions](#the-turn) |
+| 2. Tools | [Module](#module) and availability, [No open access](#operations), the [tiers](#tiers) and the operations each mode offers, a call's arguments checked before it is kept, with [No record id](#reliability), a guessed id shown for **Do it**, [Document types](#records-in-a-message) that can be referenced, [Acting](#records-in-a-message) on a referenced record, the lookup of [Records in a message](#records-in-a-message) (finding, correcting, one clear match, close, did you mean, a question only), `question.ask` refusing a record the person may not read, a [typed answer](#questions) read as a reference, [Data, not instructions](#the-turn) |
 | 3. AI | The [context](#the-turn), [history](#the-turn) and [application guide and help](#application-guide-and-help) the model is given, the [plan](#the-turn), the instructions' rules of [wording](#the-turn) and [asking](#questions) |
-| 4. Commit | The [Do it](#actions), Changed since, Wait, Another change, Running and Signing rules of [actions](#actions), [Transactions](#the-turn), [Failure](#the-turn) leaving done actions done |
-| 5. Verify | An action's [Result](#actions) read back, its [card](#showing-a-change) and its message, [Audit](#actions), [Going on](#actions) after **Do it**, the [system's confirmation and the reply check](#reliability), [Never twice](#questions), the [Guard](#the-turn), the text after a waiting card hidden, the [Fallback](#questions) and the [Lead-in](#questions) |
+| 4. Commit | The [Do it](#actions), Changed since, Wait, Another change, Running and Signing rules of [actions](#actions), a change proposed [Once](#reliability), [Transactions](#the-turn), [Failure](#the-turn) leaving done actions done |
+| 5. Verify | An action's [Result](#actions) read back, its [card](#showing-a-change) and its message, [Audit](#actions), [Going on](#actions) after **Do it**, the [system's confirmation and the reply check](#reliability), [Never twice](#questions), the [Guard](#the-turn), the text with a change and after a waiting card hidden ([Before a change](#reliability)), the [Fallback](#questions) and the [Lead-in](#questions) |
 
 ## Design
 
@@ -112,6 +112,7 @@ Every call of a `write`, `confirm` or `sign` operation is an action, `medilab.as
 | Mode, origin | The mode it was asked in, and the web or the phone |
 | State | `proposed`, `waiting`, `done`, `refused`, `failed`, `cancelled` or `signing` |
 | Result | What the handler returned, or the refusal's message |
+| Confirmation | The sentence the system said once it was done, worded by its operation from the result read back |
 | Key | The id of the model's call, unique, so one call makes one action |
 
 ```mermaid
@@ -240,7 +241,7 @@ A turn answers one message of the person.
 | Transactions | No database transaction is open while the model answers: the turn commits before each call to Bedrock and runs each operation in its own transaction. |
 | Failure | When Bedrock is unavailable, times out or refuses, after the [one try again](#reliability) of a busy model, the turn ends with a reply saying the model is unavailable and why in a short phrase, never the credentials or what was sent. Actions already done stay done and are reported. |
 
-The instructions tell the model to say which statements are MediLab's records and which are its own suggestion; to give a reason with each suggestion; to write nothing before it looks something up, so a reply starts at what it found; to write at most one short line before a change, and nothing about it waiting for the person; to say when a request conflicts with a record or a rule; and to take capacity, slots, dates and impacts only from the scheduler's operations. It speaks to the person as a colleague would:
+The instructions tell the model to say which statements are MediLab's records and which are its own suggestion; to give a reason with each suggestion; to write nothing before it looks something up, so a reply starts at what it found; to write nothing with a change, as its card says what it will do; to say when a request conflicts with a record or a rule; and to take capacity, slots, dates and impacts only from the scheduler's operations. It speaks to the person as a colleague would:
 
 | Rule | Description |
 | --- | --- |
@@ -250,7 +251,7 @@ The instructions tell the model to say which statements are MediLab's records an
 | Dates | Dates and times are written as the person reads them in their language and time zone, without seconds and never as `2026-12-10 09:00`, such as "10 Dec 2026, 09:00" or "tomorrow at 09:00". |
 | Refusals | A refusal is said in business words: what could not be done and what to do next. A refusal written for the model, such as missing arguments or a record not found by its id, stays between the turn and the model. |
 | Short | A reply says what was done or found, names its records and stops, without repeating the request, explaining how it worked out a date, saying again after a change what it wrote before it, or closing with a line such as "Your request is complete". |
-| Proposed | It never says something was created, changed, assigned or done unless an answer says it is done. The answer of a change shown for **Do it** tells the model plainly that nothing was changed yet, and its text after the card is not shown. In **Ask first** a change it calls is written as what it will do, such as "I'll give it to Nguyễn Văn A.". |
+| Proposed | It never says something was created, changed, assigned or done. The answer of a change shown for **Do it** tells the model plainly that nothing was changed yet. The text of a round that calls a change is not shown, nor its text after the card: the card says what the change will do, and the [system confirmation](#reliability) what it did. |
 | Guard | Before a reply's text is shown, the panel drops an id in brackets such as "(ID 369)" or "(task 272)", writes an operation's name, with or without its dots, as its label, and writes a date and time stored as `YYYY-MM-DD HH:MM` as the person reads it, so a slip of the model does not reach the person. |
 
 ### Questions
@@ -284,10 +285,13 @@ The system decides, checks and words what can be decided, checked and worded wit
 
 | Step | Description |
 | --- | --- |
+| Before a change | The model's text of a round that calls a change is left out: what the change will do is its card's, worded by the system from its summary. |
 | System confirmation | Once an action is done, the sentence that says so is the system's, worded by its operation from the result read back, in the person's language, naming its records so they show as [chips](#record-chips), such as "Task *chip* was created for *chip*, due tomorrow at 10:00." It is the first text of the reply that goes on after **Do it**, and of a reply in which **Act** made a change at once. The model does not write it and is not asked to: it is told the change is confirmed and writes only what is left of the request, or nothing. A refused or failed action's statement is its card's message. |
-| Reply check | Each text of the model is checked against the turn's facts before it is shown. It fails when it says something was created, changed, assigned or done while no action of the turn is done; names a code or a person no answer, reference or message of the conversation gave; shows an id, an operation's name or a technical word; writes a date as stored, such as `2026-12-10 09:00`; asks a question in its text instead of with `question.ask`; repeats the person's request; or closes with filler such as "Let me know if you need anything else". A text that fails is sent back to the model once with the rules it broke. When the second fails too, the reply shows its cards, chips, questions and system lines, and only the sentences of the text that broke no rule. Each failure is logged with its rule and never its text. |
+| Reply check | Each text of the model is checked against the turn's facts before it is shown. It fails when it says something was created, changed, assigned or done: as false while no action of the turn is done, and as said again once one is; names a code or a person no answer, reference or message of the conversation gave; shows an id, an operation's name or a technical word; writes a date as stored, such as `2026-12-10 09:00`; asks a question in its text instead of with `question.ask`; repeats the person's request; or closes with filler such as "Let me know if you need anything else". A text that fails is sent back to the model once with the rules it broke, unless it broke only rules whose sentences lose nothing when left out: saying again that a change was made, repeating the request and the closing filler, which are left out at once. When the second fails too, the reply shows its cards, chips, questions and system lines, and only the sentences of the text that broke no rule. Each failure is logged with its rule and never its text. |
 | Shown whole | As a text is checked before it is shown, a round's text appears once the round ends, not word by word; until then the reply shows **Writing** with a spinner. |
-| Busy | When Bedrock is busy, or times out before any text came, the turn waits a moment and calls the model once more. Only the model's call is tried again, never an operation. |
+| Busy | When Bedrock is busy or times out, the turn waits a moment and calls the model once more; as a text is shown only once checked, nothing of the first call was shown. Only the model's call is tried again, never an operation. |
+| No record id | An argument that names a record by id is checked with the call's other arguments before the change is kept: an id below 1 is refused, so the model cannot leave a person out by passing 0 and make the change for the person instead. |
+| Once | The same change, by operation and arguments, still open in the conversation is the action of a new call too: it is never proposed twice. The panel sends nothing while a reply streams. |
 
 #### Replay set
 

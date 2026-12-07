@@ -41,8 +41,9 @@ function isPreamble(part, next) {
 
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
 // state while it streams. A text written after a change is left out while the change waits, as the card speaks for it,
-// and once the person made it, as the reply after Do it says how it went from its result. A record a card shows is not
-// shown again as a chip in the texts after it. A question ends the turn, so it ends the reply, after the steps run beside
+// and once the person made it. A done change is confirmed under its card by the system's sentence, worded from its
+// result, which names its records as chips; a record a card shows is not shown again as a chip in the model's texts
+// after it. A question ends the turn, so it ends the reply, after the steps run beside
 // it. A reply that ends with a question in its text, asked without its answers, is given Yes and
 // No, so a reply never stops at a question the person cannot answer with a click.
 export class AssistantReply extends Component {
@@ -63,6 +64,9 @@ export class AssistantReply extends Component {
     parts.forEach((part, index) => {
       if (part.action) {
         blocks.push({ key: index, action: part.action });
+        if (part.action.state === "done" && part.action.confirmation) {
+          blocks.push({ key: `${index}-confirmed`, text: part.action.confirmation, records: this.props.records });
+        }
         for (const record of part.action.records || []) {
           shown.add(recordKey(record));
         }

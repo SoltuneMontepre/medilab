@@ -66,5 +66,7 @@ class AssistantAction(models.Model, AssistantActionBase):
         )
         # What the handler returned, or the refusal the model is told and the message the person is shown.
         result = fields.Json(readonly=True)
+        # The sentence the system said once it was done, worded from the result read back in the person's language.
+        confirmation = fields.Text(readonly=True)
         # The id of the model's call that asked for it.
         key = fields.Char(required=True, readonly=True)

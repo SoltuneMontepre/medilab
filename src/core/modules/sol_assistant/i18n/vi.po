@@ -14,6 +14,12 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/confirmations.py:0
+msgid "%(day)s at %(time)s"
+msgstr "%(day)s lúc %(time)s"
+
+#. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
@@ -298,6 +304,11 @@ msgstr "Đã xong"
 #: model:ir.model,name:sol_assistant.model_res_config_settings
 msgid "Config Settings"
 msgstr "Cài đặt cấu hình"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__confirmation
+msgid "Confirmation"
+msgstr "Xác nhận"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
@@ -841,6 +852,54 @@ msgid "Task"
 msgstr "Nhiệm Vụ"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Task %(task)s was created for %(person)s, due %(when)s."
+msgstr "Đã tạo công việc %(task)s cho %(person)s, hạn %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Task %(task)s was created for %(person)s."
+msgstr "Đã tạo công việc %(task)s cho %(person)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Task %(task)s was created for you, due %(when)s."
+msgstr "Đã tạo công việc %(task)s cho bạn, hạn %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Task %(task)s was given to %(to)s."
+msgstr "Đã giao công việc %(task)s cho %(to)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s is done."
+msgstr "Công việc %s đã hoàn thành."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s is now yours."
+msgstr "Công việc %s giờ là của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s was cancelled."
+msgstr "Công việc %s đã bị hủy."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s was started."
+msgstr "Công việc %s đã bắt đầu."
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__text
 msgid "Text"
 msgstr "Nội Dung"
@@ -849,6 +908,12 @@ msgstr "Nội Dung"
 #: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_model
 msgid "The Amazon Bedrock inference profile of the model that answers."
 msgstr "Inference profile trên Amazon Bedrock của mô hình trả lời."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "The argument %(name)s is not a record's id: find the record first, or leave it out."
+msgstr "Tham số %(name)s không phải mã của một bản ghi: hãy tìm bản ghi trước, hoặc bỏ trống."
 
 #. module: sol_assistant
 #. odoo-python
@@ -1076,6 +1141,12 @@ msgstr "Hãy viết tin nhắn trước."
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
+msgid "Writing"
+msgstr "Đang viết"
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
 msgstr "Có"
@@ -1115,3 +1186,15 @@ msgstr "thành"
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "it is not set up"
 msgstr "trợ lý chưa được thiết lập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/confirmations.py:0
+msgid "today at %s"
+msgstr "hôm nay lúc %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/confirmations.py:0
+msgid "tomorrow at %s"
+msgstr "ngày mai lúc %s"

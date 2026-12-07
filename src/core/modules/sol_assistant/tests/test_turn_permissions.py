@@ -49,7 +49,12 @@ class TurnPermissionsTest(AssistantCase):
 
         with patch.dict(operations._OPERATIONS):
             assistant_operation(
-                "test.change", "Assign.", {"type": "object", "properties": {}}, TIER_WRITE, summary=assign
+                "test.change",
+                "Assign.",
+                {"type": "object", "properties": {}},
+                TIER_WRITE,
+                summary=assign,
+                confirmation=lambda *_: "Done.",
             )(assign)
             try:
                 client = StubClient(calling(("test.change", {})))

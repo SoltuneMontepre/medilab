@@ -1,6 +1,7 @@
 """A turn answers one message of the person: it gives the model the conversation and the operations of the mode, runs
 the operations the model calls and streams the answer. No database transaction is open while the model answers."""
 
+import json
 import logging
 import time
 from collections.abc import Iterator
@@ -9,8 +10,10 @@ from contextlib import contextmanager
 from odoo import api, fields
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_DONE,
     ACTION_OPEN_STATES,
     CALL_SECONDS,
+    RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
     ROLE_PERSON,
@@ -33,7 +36,9 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
     REASON_UNREACHABLE,
     AssistantUnavailable,
     BedrockClient,
+    tool_name,
 )
+from odoo.addons.sol_assistant.services.gates import verify
 from odoo.addons.sol_assistant.services.instructions import RULES, turn_context
 from odoo.addons.sol_assistant.services.operations import offered_operations
 from odoo.addons.sol_assistant.services.questions import question_of
@@ -49,10 +54,13 @@ from odoo.addons.sol_assistant.services.turn.intake import (
     keep_message,
     named_ids,
 )
-from odoo.addons.sol_assistant.services.turn.stream import stream_round
+from odoo.addons.sol_assistant.services.turn.stream import NO_USAGE, stream_round
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS
 
 _logger = logging.getLogger(__name__)
+
+# The reasons Bedrock did not answer after which the turn asks it once more.
+RETRIED = (REASON_BUSY, REASON_TIMED_OUT)
 
 
 def unavailable_message(env, error):
@@ -90,6 +98,8 @@ class Turn:
         self.client = client
         # The action the person made with Do it, which the turn makes and then goes on after.
         self.action_id = action_id
+        # What the model's texts are checked against.
+        self.facts = verify.Facts(request=text or "")
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -184,6 +194,10 @@ class Turn:
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
             self.scope.known_ids |= named_ids(env, stored)
+            self.facts.operations = {name for operation in self.offered for name in (operation, tool_name(operation))}
+            for message in self.history.messages:
+                for block in message["content"]:
+                    self.facts.learn(block.get("text") or json.dumps(block.get("answer"), ensure_ascii=False))
 
     def left(self):
         return self.deadline - time.monotonic()
@@ -200,6 +214,7 @@ class Turn:
             yield from decided
             if not going_on:
                 return
+            self.facts.changed = True
         try:
             self.start()
         except TurnRefused as refused:
@@ -238,16 +253,59 @@ class Turn:
         with self.environment(commit=False) as env:
             yield events.done(limits.usage(env, self.limits))
 
+    def answer(self, messages):
+        """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown."""
+        for attempt in range(2):
+            timeout = max(1, min(CALL_SECONDS, int(self.left())))
+            try:
+                return (
+                    yield from stream_round(
+                        self.client, RULES, messages, list(self.offered.values()), timeout, self.deadline
+                    )
+                )
+            except AssistantUnavailable as error:
+                if attempt or error.reason not in RETRIED or self.left() <= RETRY_PAUSE_SECONDS + 1:
+                    raise
+                _logger.info("Bedrock did not answer (%s), asking it once more", error.reason)
+                time.sleep(RETRY_PAUSE_SECONDS)
+
+    def checked(self, text, calls):
+        """The text the person is shown, and the tokens a second call used. A text that breaks a rule of the reply
+        check is written again once, when the round called nothing and leaving its sentences out would lose what the
+        person needs; what still breaks one is left out."""
+        broken, kept = verify.checked(text, self.facts)
+        if not broken:
+            return text, NO_USAGE
+        verify.log_failure(broken, 1)
+        if calls or set(broken) <= verify.DROPPED or self.left() <= 1:
+            return kept, NO_USAGE
+        messages = [
+            *self.history.for_call(),
+            {"role": ROLE_ASSISTANT, "content": [{"text": text}]},
+            {"role": ROLE_PERSON, "content": [{"text": verify.retry_note(broken)}]},
+        ]
+        again = yield from self.answer(messages)
+        rewritten = "".join(again.text)
+        broken, kept_again = verify.checked(rewritten, self.facts)
+        if broken:
+            verify.log_failure(broken, 2)
+        return (kept_again if rewritten.strip() else kept), again.usage
+
     def ask(self):
-        """One call of the model, streamed; keeps its message and counts the tokens it used. Calls it made after the
-        turn's time ran out are not kept, as they do not run."""
-        timeout = max(1, min(CALL_SECONDS, int(self.left())))
-        answered = yield from stream_round(
-            self.client, RULES, self.history.for_call(), list(self.offered.values()), timeout, self.deadline
-        )
+        """One call of the model; shows its text once it is checked, keeps its message and counts the tokens it used.
+        Calls it made after the turn's time ran out are not kept, as they do not run. The text of a call that proposes a
+        change is left out: the change's card says what it will do, and MediLab says what it did."""
+        answered = yield from self.answer(self.history.for_call())
         calls = answered.calls if answered.stop is not None else []
         text = "".join(answered.text)
         usage = answered.usage
+        if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
+            text = ""
+        if text:
+            text, again = yield from self.checked(text, answered.calls_operations)
+            usage = {key: usage[key] + again[key] for key in usage}
+            if text:
+                yield events.text(text)
         with self.environment() as env:
             self.messages(env).create(
                 {
@@ -277,11 +335,14 @@ class Turn:
                     answer = settled(env, answer, self.named)
             answer = repeated(answer, self.answered)
             self.scope.learn(answer)
+            self.facts.learn(json.dumps(answer, ensure_ascii=False))
+            self.facts.changed |= answer.get("action", {}).get("state") == ACTION_DONE
             answers.append(answer)
             shown = []
             if answer.get("records"):
                 with self.environment(commit=False) as env:
                     shown = chips(env, kept_records(env, answer["records"]))
+                self.facts.learn(json.dumps(shown, ensure_ascii=False))
             yield from events.call_answered(operation, call, labels, answer, shown)
         self.keep({"role": ROLE_OPERATION, "answers": answers})
         self.history.add(ROLE_OPERATION, [{"answer": answer} for answer in answers])

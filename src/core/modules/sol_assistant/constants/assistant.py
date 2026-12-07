@@ -32,6 +32,8 @@ TURN_ROUNDS = 8
 TURN_SECONDS = 90
 # The longest a single call to Bedrock waits.
 CALL_SECONDS = 60
+# How long the turn waits before it asks Bedrock again, once, after Bedrock was busy or took too long.
+RETRY_PAUSE_SECONDS = 2
 # How long connecting to Bedrock may take.
 CONNECT_SECONDS = 10
 # The longest answer the model writes in one call.

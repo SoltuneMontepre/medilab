@@ -30,7 +30,13 @@ def reply(message_id, at):
     return {"type": "reply", "id": message_id, "at": at}
 
 
+def writing():
+    """The model writes a text, which is shown once it is checked."""
+    return {"type": "writing"}
+
+
 def text(written):
+    """A text of the reply, whole."""
     return {"type": "text", "text": written}
 
 

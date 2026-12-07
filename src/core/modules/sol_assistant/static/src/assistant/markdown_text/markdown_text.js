@@ -11,7 +11,7 @@ import { clickedRecord, openRecord, recordKey, withChips } from "../records";
 // HTML again only when its text or the records changed, so a streamed word renders only the part it is added to.
 export class MarkdownText extends Component {
   static template = "sol_assistant.MarkdownText";
-  props = useProps({ text: t.string(), streaming: t.boolean().optional(false), records: t.array().optional([]) });
+  props = useProps({ text: t.string(), records: t.array().optional([]) });
 
   setup() {
     this.actionService = useService("action");

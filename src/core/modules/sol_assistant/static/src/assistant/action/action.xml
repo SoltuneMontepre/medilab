@@ -21,7 +21,7 @@
                 </dd>
             </t>
         </dl>
-        <div t-if="action.records?.length" class="o_assistant_chips">
+        <div t-if="action.records?.length and !action.confirmation" class="o_assistant_chips">
             <RecordChip t-foreach="action.records" t-as="record" t-key="record.model + record.id" record="record"/>
         </div>
         <div t-if="action.result?.refused" class="small text-danger" t-out="action.result.message or action.result.refused"/>

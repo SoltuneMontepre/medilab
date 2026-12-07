@@ -15,8 +15,7 @@ MODE_RULES = {
     MODE_READ_ONLY: "Read only: you read, explain and plan, and change nothing. When the person asks for a change, say "
     "what they would do on the screen instead.",
     MODE_ASK_FIRST: "Ask first: call the operation of each change the person asks for. MediLab shows it to them, and "
-    "they make it with Do it, so never ask for their confirmation in your text. A change you call is only proposed: "
-    'write what it will do, such as "I\'ll give it to Nguyễn Văn A.", never that it is done.',
+    "they make it with Do it, so never ask for their confirmation in your text. A change you call is only proposed.",
     MODE_ACT: "Act: call the operation of each change the person asks for. Changes to their own work are made at once; "
     "MediLab shows them any other change to make with Do it, so never ask for their confirmation in your text.",
 }
@@ -46,8 +45,8 @@ them in their language, without seconds, such as 10 Dec 2026, 09:00 or tomorrow 
 - Find a person, department, task, sample or other record the person names by its name or code with record_find, \
 passing their words as they wrote them, once for each name, with the kind it is used as: assignee for whom a task \
 goes to, which covers people. It is only for a name or a code the person gave, never for a description such as new, \
-unclaimed, late or today. When it answers found, that is the record meant: name it in passing as \
-MediLab stores it, such as "I'll give it to Nguyễn Văn A.", and go on. Otherwise MediLab asks the person which \
+unclaimed, late or today. When it answers found, that is the record meant: go \
+on. Otherwise MediLab asks the person which \
 record they mean, with its answers, which ends the turn: never list or name the choices yourself, and never ask again. \
 When they answer No or None of these, ask with question_ask who or which one they mean, and never look up the same \
 words again. When their message names the record they chose, act on it at once.
@@ -61,9 +60,9 @@ a refusal written for you, such as missing arguments or a record not found by it
 - Take a record's id only from an operation's answer or from the records the person's message names: find the record \
 before you change it, and never guess an id. A choice's suggested_id is a question to the person, not a record they \
 named.
-- Write nothing before you look something up or read: start at what you found. Before you call the operation of a \
-change, write at most one short line, and nothing about the change waiting for the person: MediLab shows its state. \
-Never say something was created, changed, assigned or done unless an answer says it is done.
+- Write nothing before you look something up or read: start at what you found. Write nothing with the call of a \
+change: MediLab shows what it will do and, once it is made, says so. Never say something was created, changed, \
+assigned or done.
 - A list answers a part when its count is more than the rows it gives; say so.
 - Answer in the person's language, briefly, in Markdown with short lists and bold where they help: say what was done \
 or found, name its records and stop. Do not repeat the request back or close with a line such as "Your request is \
@@ -74,12 +73,15 @@ def decided(action):
     """What the model is told when the person made a change with Do it: how it went, then to go on with the turn."""
     result = localized(action.env, action.result) or {}
     if action.state == ACTION_DONE:
-        outcome = f"It was made. Its answer: {json.dumps(result, ensure_ascii=False)}"
+        outcome = (
+            f"It was made, and I was shown that it was. Its answer: {json.dumps(result, ensure_ascii=False)}. Do not "
+            "say again that it was made."
+        )
     else:
-        outcome = f"It was refused: {result.get('refused', '')}"
+        outcome = f"It was refused, and I was shown why: {result.get('refused', '')}"
     return (
-        f"I chose Do it on the change of your call {action.key}. {outcome} Confirm it to me in one plain sentence, "
-        "naming its records, then go on with what is left of my request."
+        f"I chose Do it on the change of your call {action.key}. {outcome} Go on with what is left of my request, or "
+        "write nothing when nothing is left."
     )
 
 

@@ -75,14 +75,24 @@ def action_values(env, action):
         "summary": action.summary,
         "state": action.state,
         "result": localized(env, action.result),
+        "confirmation": action.confirmation or "",
         "records": chips(env, kept_records(env, action.documents)),
     }
 
 
 def propose(env, conversation_id, mode, operation, call, summary):
-    """Keep the action of a call before anything runs; a call already kept answers its action."""
+    """Keep the action of a call before anything runs; a call already kept answers its action, and so does the same
+    change still open in the conversation, which is never proposed twice."""
     actions = stored(env)
-    found = actions.search([("key", "=", call["id"])], limit=1)
+    found = actions.search([("key", "=", call["id"])], limit=1) or actions.search(
+        [
+            ("conversation_id", "=", conversation_id),
+            ("operation", "=", operation.name),
+            ("arguments_hash", "=", arguments_hash(call["arguments"])),
+            ("state", "in", list(ACTION_OPEN_STATES)),
+        ],
+        limit=1,
+    )
     if found:
         return found
     return actions.create(
@@ -148,7 +158,8 @@ def run(env, action_id, check_summary=False):
         with env.cr.savepoint():
             result = as_json(operation.run(person, action.arguments))
             documents = documents_of(operation.records(person, action.arguments, result) if operation.records else [])
-        action.write({"state": ACTION_DONE, "result": result, "documents": documents})
+            confirmation = operation.confirmation(person, action.arguments, result)
+        action.write({"state": ACTION_DONE, "result": result, "documents": documents, "confirmation": confirmation})
     except REFUSALS as refusal:
         action.write({"state": ACTION_REFUSED, "result": refused_result(env, refusal)})
     except Exception:

@@ -109,6 +109,8 @@ model AssistantAction {
   state           String                 @db.VarChar
   /// What the handler returned, or the refusal the model is told and the message the person is shown.
   result          Json?
+  /// The sentence the system said once it was done, worded from the result read back in the person's language.
+  confirmation    String?
   /// The id of the model's call that asked for it.
   key             String                 @unique @db.VarChar
   /// Creation and last-write audit columns.

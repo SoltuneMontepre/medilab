@@ -7,7 +7,8 @@ from zoneinfo import ZoneInfo
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
-from odoo.addons.sol_assistant.operations.task_changes import detail, me, task_of, the_task
+from odoo.addons.sol_assistant.operations.task_changes import changed_task, detail, me, task_of, the_task
+from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_TASK
@@ -77,6 +78,29 @@ def assign_summary(env, arguments):
     )
 
 
+def assigned(env, arguments, data):
+    """Whom the task went to, as MediLab holds it now."""
+    task = changed_task(env, data)
+    to = task.assignee_id.name or task.department_id.name
+    return env._("Task %(task)s was given to %(to)s.", task=task.name, to=to)
+
+
+def created(env, arguments, data):
+    """The task created, for whom and when it is due, as MediLab holds it now."""
+    task = changed_task(env, data)
+    if not task.deadline:
+        return env._("Task %(task)s was created for %(person)s.", task=task.name, person=task.assignee_id.name)
+    when = spoken_time(env, task.deadline)
+    if task.assignee_id == me(env):
+        return env._("Task %(task)s was created for you, due %(when)s.", task=task.name, when=when)
+    return env._(
+        "Task %(task)s was created for %(person)s, due %(when)s.",
+        task=task.name,
+        person=task.assignee_id.name,
+        when=when,
+    )
+
+
 @assistant_operation(
     "task.assign",
     "Assign or reassign a task to a person, or give it to a department's queue, with the reason a task that moves "
@@ -90,6 +114,7 @@ def assign_summary(env, arguments):
         *the_task(env, arguments, data),
         env[MODEL_TASK].browse(data["id"]).department_id,
     ],
+    confirmation=assigned,
 )
 def assign_task(env, arguments):
     targets(env, arguments)
@@ -151,6 +176,7 @@ def create_summary(env, arguments):
     label=_lt("Creating a task"),
     done_label=_lt("Created a task"),
     records=the_task,
+    confirmation=created,
 )
 def create_task(env, arguments):
     task = env[MODEL_TASK]._create_by_hand(

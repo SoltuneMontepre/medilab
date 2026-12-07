@@ -60,6 +60,11 @@ def the_task(env, arguments, data):
     return [task, task.assignee_id]
 
 
+def changed_task(env, data):
+    """The task a change answers, read back as the person."""
+    return env[MODEL_TASK].browse(data["id"])
+
+
 @assistant_operation(
     "task.claim",
     "Claim an open task of a queue the person belongs to, so it becomes theirs.",
@@ -69,6 +74,7 @@ def the_task(env, arguments, data):
     label=_lt("Claiming a task"),
     done_label=_lt("Claimed a task"),
     records=the_task,
+    confirmation=lambda env, arguments, data: env._("Task %s is now yours.", changed_task(env, data).name),
 )
 def claim_task(env, arguments):
     task_of(env, arguments).action_claim()
@@ -84,6 +90,7 @@ def claim_task(env, arguments):
     label=_lt("Starting a task"),
     done_label=_lt("Started a task"),
     records=the_task,
+    confirmation=lambda env, arguments, data: env._("Task %s was started.", changed_task(env, data).name),
 )
 def start_task(env, arguments):
     task_of(env, arguments).action_start()
@@ -99,6 +106,7 @@ def start_task(env, arguments):
     label=_lt("Finishing a task"),
     done_label=_lt("Finished a task"),
     records=the_task,
+    confirmation=lambda env, arguments, data: env._("Task %s is done.", changed_task(env, data).name),
 )
 def finish_task(env, arguments):
     task_of(env, arguments).action_done()
@@ -114,6 +122,7 @@ def finish_task(env, arguments):
     label=_lt("Cancelling a task"),
     done_label=_lt("Cancelled a task"),
     records=the_task,
+    confirmation=lambda env, arguments, data: env._("Task %s was cancelled.", changed_task(env, data).name),
 )
 def cancel_task(env, arguments):
     task_of(env, arguments).action_cancel()

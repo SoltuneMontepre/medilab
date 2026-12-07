@@ -304,24 +304,6 @@ $o-assistant-space-4: 16px;
     }
 }
 
-// A caret follows the answer while it is written.
-.o_assistant_streaming > :last-child::after {
-    content: "";
-    display: inline-block;
-    width: 0.5em;
-    height: 1em;
-    margin-left: 2px;
-    vertical-align: text-bottom;
-    background: currentColor;
-    animation: o_assistant_caret 1s steps(2, start) infinite;
-}
-
-@keyframes o_assistant_caret {
-    to {
-        visibility: hidden;
-    }
-}
-
 .o_assistant_skeleton .placeholder {
     display: block;
     min-height: 0.9em;
@@ -332,8 +314,7 @@ $o-assistant-space-4: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .o_assistant_shimmer,
-    .o_assistant_streaming > :last-child::after {
+    .o_assistant_shimmer {
         animation: none;
     }
 

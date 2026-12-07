@@ -73,7 +73,9 @@ class OperationRegistryTest(TransactionCase):
             return {}
 
         with patch.dict(operations._OPERATIONS):
-            assistant_operation("test.change", "Assign.", SCHEMA, TIER_WRITE, summary=assign)(assign)
+            assistant_operation(
+                "test.change", "Assign.", SCHEMA, TIER_WRITE, summary=assign, confirmation=lambda *_: "Done."
+            )(assign)
             try:
                 self.assertNotIn("test.change", operations.offered_operations(self.env, "read_only"))
                 self.assertIn("test.change", operations.offered_operations(self.env, "act"))

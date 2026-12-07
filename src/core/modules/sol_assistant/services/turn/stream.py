@@ -1,5 +1,5 @@
-"""One call of the model, streamed: its text is passed on as it is written, and its calls, why it stopped and the
-tokens it used are collected."""
+"""One call of the model, streamed: its text, its calls, why it stopped and the tokens it used are collected. The text
+is not passed on as it is written: the turn checks it first."""
 
 import time
 from dataclasses import dataclass, field
@@ -25,12 +25,13 @@ class Round:
 
 
 def stream_round(client, system, messages, operations, timeout, deadline):
-    """Yield the text events of one call of the model and return its Round."""
+    """Yield that the model writes, once it starts to, and return its Round."""
     answered = Round()
     for event in client.converse_stream(system, messages, operations, timeout):
         if "text" in event:
+            if not answered.text:
+                yield events.writing()
             answered.text.append(event["text"])
-            yield events.text(event["text"])
         elif "call" in event:
             answered.calls.append(event["call"])
         elif "stop" in event:

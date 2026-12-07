@@ -25,6 +25,7 @@ Handler = Callable[[Environment, dict], Any]
 Tier = str | Callable[[Environment, dict], str]
 Availability = Callable[[Environment], bool]
 Records = Callable[[Environment, dict, Any], list]
+Confirmation = Callable[[Environment, dict, Any], str]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
 JSON_TYPES = {
@@ -56,6 +57,7 @@ class AssistantOperation:
     done_label: Any
     available: Availability | None
     records: Records | None
+    confirmation: Confirmation | None
 
     @property
     def changes(self) -> bool:
@@ -112,17 +114,22 @@ def assistant_operation(
     done_label: Any = None,
     available: Availability | None = None,
     records: Records | None = None,
+    confirmation: Confirmation | None = None,
 ) -> Callable[[Handler], Handler]:
     """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls, and
-    `label` and `done_label`, lazy translations, what a step of it does in words while it runs and once it is done; `available` says whether it exists in a database,
-    such as installed(), and leaves it out of the others; `records` gives, from the arguments and the answer, the
-    records the answer is about, which the panel shows as chips."""
+    `label` and `done_label`, lazy translations, what a step of it does in words while it runs and once it is done;
+    `available` says whether it exists in a database, such as installed(), and leaves it out of the others; `records`
+    gives, from the arguments and the answer, the records the answer is about, which the panel shows as chips;
+    `confirmation`, for an operation that changes something, the sentence that says it was done, worded from the
+    arguments and the result in the person's language."""
     if not NAME.fullmatch(name):
         raise ValueError(f"Operation name {name!r} is not <document type>.<verb>.")
     if not (callable(tier) or tier in TIERS):
         raise ValueError(f"Operation {name} has no tier.")
     if tier != TIER_READ and summary is None:
         raise ValueError(f"Operation {name} changes something and has no summary.")
+    if tier != TIER_READ and confirmation is None:
+        raise ValueError(f"Operation {name} changes something and has no confirmation.")
     if input_schema.get("type") != "object":
         raise ValueError(f"Operation {name} takes an object of arguments.")
     if bool(label) != bool(done_label):
@@ -138,7 +145,18 @@ def assistant_operation(
         ):
             raise ValueError(f"Operation {name} is declared twice.")
         _OPERATIONS[name] = AssistantOperation(
-            name, description, input_schema, tier, handler, summary, shown, label, done_label, available, records
+            name,
+            description,
+            input_schema,
+            tier,
+            handler,
+            summary,
+            shown,
+            label,
+            done_label,
+            available,
+            records,
+            confirmation,
         )
         declared_operations.cache_clear()
         return handler
@@ -169,7 +187,7 @@ def offered_operations(env: Environment, mode: str) -> dict[str, AssistantOperat
 
 def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
     """Refuse arguments that do not match an operation's schema: its required properties, their types and choices,
-    and no property it does not name."""
+    no property it does not name, and no record id below 1."""
     if not isinstance(arguments, dict):
         raise OperationRefused(env._("The arguments must be an object."))
     properties = schema.get("properties", {})
@@ -191,6 +209,11 @@ def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
             )
         if kind is int and value < expected.get("minimum", value):
             raise OperationRefused(env._("The argument %(name)s is too small.", name=name))
+        # A record's id is never 0 or less: such a value would read as no record, such as the person themselves.
+        if kind is int and name.endswith("_id") and value < 1:
+            raise OperationRefused(
+                env._("The argument %(name)s is not a record's id: find the record first, or leave it out.", name=name)
+            )
 
 
 def find_readable(env: Environment, model: str, record_id: int):

@@ -108,8 +108,11 @@ export const assistantService = {
     }
 
     // Send the person's text and images, given as { file, url }, with the records it names, given as chips, such as
-    // a suggestion they chose, and stream the assistant's answer into the panel.
+    // a suggestion they chose, and stream the assistant's answer into the panel. Nothing is sent while a reply streams.
     async function send(text, images = [], records = []) {
+      if (state.sending) {
+        return;
+      }
       if (!state.current) {
         start();
       }

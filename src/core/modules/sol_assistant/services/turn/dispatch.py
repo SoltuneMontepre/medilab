@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT,
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
+from odoo.addons.sol_assistant.services.operations import check_arguments
 from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
 
@@ -22,6 +23,8 @@ SHOWN_NOTE = (
     "Wait. Never say it was created, changed, assigned or done, and say nothing of it waiting: MediLab shows its state. "
     "Your text after it is not shown; you are told how it went when the person makes it."
 )
+# What the model is told of a change made at once, which MediLab confirms to the person itself.
+CONFIRMED_NOTE = "It was made, and the person was shown that it was. Do not say again that it was made."
 
 
 @dataclass
@@ -71,6 +74,7 @@ def dispatch(environment, offered, call, scope):
         if operation is None:
             return refused(call, env._("There is no operation %s.", call["operation"]))
         try:
+            check_arguments(env, operation.input_schema, call["arguments"])
             tier = operation.tier_for(env, call["arguments"])
             if tier == TIER_READ:
                 data = localized(env, as_json(operation.run(env, call["arguments"])))
@@ -100,6 +104,7 @@ def dispatch(environment, offered, call, scope):
     answer = {"id": call["id"], "operation": operation.name, "action": values}
     if values["state"] == ACTION_DONE:
         answer["data"] = values["result"]
+        answer["note"] = CONFIRMED_NOTE
     elif at_once:
         answer["refused"] = values["result"]["refused"]
     else:

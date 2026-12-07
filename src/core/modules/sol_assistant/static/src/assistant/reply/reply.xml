@@ -34,11 +34,15 @@
             </div>
             <AssistantAction t-elif="block.action" action="block.action"/>
             <AssistantQuestion t-elif="block.question" question="block.question" reply="reply"/>
-            <MarkdownText t-else="" text="block.text" streaming="reply.phase === 'writing' and block.last" records="block.records"/>
+            <MarkdownText t-else="" text="block.text" records="block.records"/>
         </t>
         <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Thinking"/>
             <span class="o_assistant_shimmer">Thinking</span>
+        </div>
+        <div t-elif="reply.phase === 'writing'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
+            <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Writing"/>
+            <span class="o_assistant_shimmer">Writing</span>
         </div>
         <div t-if="reply.error" class="o_assistant_failed d-flex gap-1 text-muted">
             <i class="oi text-warning" data-icon="error" role="img" aria-label="Unavailable"/>
