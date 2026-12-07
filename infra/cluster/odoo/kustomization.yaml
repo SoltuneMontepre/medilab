@@ -8,6 +8,7 @@ resources:
   - payos.yaml
   - firebase.yaml
   - brevo.yaml
+  - bedrock.yaml
   - release-catalog.yaml
   - pre-sync-backup.yaml
   - upgrade-job.yaml
