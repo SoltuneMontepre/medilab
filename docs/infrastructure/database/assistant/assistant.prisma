@@ -33,7 +33,7 @@ model AssistantConversation {
   @@map("medilab_assistant_conversation")
 }
 
-/// A message of a conversation (Tin Nhắn Của Cuộc Trò Chuyện): the person's, the assistant's, or the answers of the operations it called.
+/// A message of a conversation (Tin Nhắn Của Cuộc Trò Chuyện): the person's, the assistant's, or the answers of the operations it called. A trigram index on text serves the history's search.
 model AssistantMessage {
   /// Row identifier.
   id              Int                   @id @default(autoincrement())
@@ -43,11 +43,11 @@ model AssistantMessage {
   role            String                @db.VarChar
   /// What the person or the assistant wrote.
   text            String?
-  /// The operations the assistant called in the message, as Bedrock's tool use blocks.
+  /// The operations the assistant called in the message, each as its call's id, the operation's name and the arguments.
   calls           Json?
-  /// The answers of the operations to those calls, as Bedrock's tool result blocks.
+  /// The answers of the operations to those calls, each as the call's id, the operation's name and its data or why it was refused.
   answers         Json?
-  /// The tokens Bedrock read to write the message.
+  /// The tokens Bedrock read to write the message, with those it read from or wrote to its prompt cache.
   input_tokens    Int?
   /// The tokens Bedrock wrote in the message.
   output_tokens   Int?

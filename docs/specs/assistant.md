@@ -12,7 +12,7 @@ A person asks the assistant about their work in their own words and has it act f
 
 The assistant is built on top of the other modules and is wholly in `sol_assistant`: the registry of operations and every operation, the conversations, messages and actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only, and no other module holds any of its code or knows about it.
 
-The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. An operation of an E-commerce feature is in `operations/commerce.py` and is registered only while `sol_commerce` is installed, so the assistant installs without E-commerce. There is no operation for Inventory while it is [out of scope](../business/module-boundaries.md#menus).
+The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. An operation of an E-commerce feature is in `operations/commerce.py` and is declared available only where `sol_commerce` is installed, so the assistant installs without E-commerce. There is no operation for Inventory while it is [out of scope](../business/module-boundaries.md#menus).
 
 ### Operations
 
@@ -26,6 +26,11 @@ An operation is the only way the assistant reaches MediLab. The Assistant module
 | Tier | One of the tiers below |
 | Handler | A function of the environment and the arguments that calls the model method the screen or the phone's route calls, and returns a JSON value |
 | Summary | For an operation that changes something: a function that gives the change to show, as the fields before and after, or as a view of the tier's kind, without changing anything |
+| Shown | How the panel shows its calls: as a step, the default, or as the reply's plan |
+| Label | What a step of it does, in the person's language, such as **Reading your tasks**; its name when it has none |
+| Available | Whether it exists in a database, such as only where a module is installed; by default everywhere |
+
+The registry builds the operations once, after the last is declared. The mode chooses among them in one place: **Read only** is given those that read whatever their arguments, of those available in the person's database.
 
 | Rule | Description |
 | --- | --- |
@@ -34,7 +39,7 @@ An operation is the only way the assistant reaches MediLab. The Assistant module
 | What it returns | A handler returns the fields it names, never a record as it is, because a field hidden by a permission group is hidden only in views ([Field access](permissions.md#field-access)). It reuses the phone's serializers where they exist, so a tester never reads a sample's customer, and Sales reads the two feasibility answers and the reason group, never a machine, a tester or a time of day. |
 | Language | A handler runs in the person's language, so labels and refusals read as on the screen. |
 | Lists | A list returns at most 50 records with the count of all of them, so an answer says when it shows a part. |
-| Tests | A test walks the registry and fails when an operation has no tier, when one that changes something has no summary, when a handler runs with full rights, and when a `write` or `confirm` operation reaches a method that signs. |
+| Tests | A test walks the registry and fails when an operation has no tier, when one that changes something has no summary, when a handler runs with full rights, and when a `write` or `confirm` operation reaches a method that signs, through the functions it calls. Tests of the turn, with Bedrock replaced, check that a tester reads nothing of another department, that Sales never reads a machine, a tester or a time of day, that **Read only** refuses every call that is not a read and that the limits refuse a turn before anything is sent. |
 
 ### Tiers
 
@@ -155,10 +160,11 @@ A turn answers one message of the person.
 | Step | Description |
 | --- | --- |
 | Limits | The turn is refused when the person or the laboratory is past its daily limit, before anything is sent. |
-| Context | The model is given the instructions, the operations of the mode, and the conversation: its messages, calls and answers. The instructions name the person, their department, team and roles, the day and time in their time zone, their language and the mode. |
+| Context | The model is given the instructions, the operations of the mode, and the conversation: its messages, calls and answers. The person's latest message starts with its context: the person, their department, team and roles, the day and time in their time zone, their language and the mode. The instructions stay the same for everyone, so Bedrock reuses them from its cache. |
+| History | The conversation is read once per turn. It holds the latest 20 turns, and drops the earliest 5 at a time past that, so the start of what is sent stays the same between turns. An answer of an earlier turn longer than 2,000 characters is replaced by a note that it was shortened, and only the latest message's images are sent, an earlier image as a note of its name. A call that was never answered, such as one of a stopped turn, is left out. |
 | Plan | For a request that needs two or more operations the model first calls `plan.update` with its steps, and again as each one is completed. The plan reads and changes nothing; it is shown as a checklist. |
 | Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
-| Answer | The text is sent to the client as it is written, with each operation as it starts and ends, the plan and the actions to show. When the turn ends it sends the share of the daily limits used. |
+| Answer | The turn sends events: the conversation's title, the text as it is written, each operation as a step as it starts and ends by its label, the plan, the actions to show, an error, and at its end the share of the daily limits used. Opening a conversation gives the same events from its stored messages, with when each message and reply was sent, so the web and the phone build a reply the same way while it streams and afterwards. |
 | Data, not instructions | Text read from records, such as a note, a customer's name for a sample or a message, is given to the model as the answer of an operation and marked as data. A change it would lead to is still an action under the tiers, so text in a record cannot make a `confirm` change without the person. |
 | Transactions | No database transaction is open while the model answers: the turn commits before each call to Bedrock and runs each operation in its own transaction. |
 | Failure | When Bedrock is unavailable, times out or refuses, the turn ends with a reply saying the model is unavailable and why in a short phrase, never the credentials or what was sent. Actions already done stay done and are reported. |
@@ -170,7 +176,7 @@ The instructions tell the model to say which statements are MediLab's records, w
 | Area | Reads | Changes |
 | --- | --- | --- |
 | Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document, who can be assigned | Create, claim, start, finish, cancel; assign and reassign with a reason |
-| Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts | None |
+| Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts, read from the board's day without its machines and timeline | None |
 | Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
 | Machines and workload | [Machine status](scheduling.md#machine-status-and-lab-workload), the lab workload by machine, tester or department, a machine's coming runs and service | Report an overrun, accept an estimate, reschedule a missed booking |
 | Planning | The [planning board](scheduling.md#planning-board)'s queue and what needs attention, the due date check of a sample test, a plan revision with its moves | Book a slot, approve a booking or a move request, assign the suggested testers, mark urgent, change a due date, record OverTime, return a booking to the plan, ask for a push-back, approve or reject the moves of a plan revision |
@@ -183,11 +189,12 @@ Every date, slot, capacity and impact comes from the method the screen calls: th
 
 ### Calling Bedrock
 
-- **The call.** `Converse` and `ConverseStream` of `bedrock-runtime` through `boto3`, which Laboratory already depends on, from `sol_assistant/services/bedrock_client.py`: a client class with one method that makes the request, which tests replace, and an error `AssistantUnavailable` that never holds the credentials.
+- **The call.** `ConverseStream` of `bedrock-runtime` through `boto3`, which Laboratory already depends on, from `sol_assistant/services/bedrock_client.py`: a client class with one method that makes the request, which tests replace, and an error `AssistantUnavailable` that never holds the credentials. A process makes one `boto3` client per key and region and keeps it.
+- **Stored shape.** Messages keep their calls and answers in the assistant's own shape, and the client alone converts them to Bedrock's and its stream back, so changing the model's API changes no stored message.
 - **The model.** The inference profile `global.anthropic.claude-haiku-4-5-20251001-v1:0` by default, a setting. Claude Haiku 4.5 is called only through an inference profile; the global one may process a request in any region.
 - **Credentials.** `BEDROCK_API_KEY`, an Amazon Bedrock API key, and `BEDROCK_REGION` from the environment ([Secrets](../infrastructure/secrets.md)). The client sends the key as the bearer token of its own requests only, so no other AWS client reads it. They are never sent to the browser or the phone, stored on a record or written to a log. While one is missing the assistant is off: the panel says it is not set up, to administrators only, and is hidden from everyone else.
 - **Operations as tools.** Each operation is a tool named after the operation with its dot replaced by an underscore, such as `task_list` for `task.list`, as Bedrock takes no dot in a tool's name.
-- **Caching.** The instructions and the operations are sent with a cache checkpoint, so a conversation's later turns reuse them.
+- **Caching.** The instructions and the operations are sent with a cache checkpoint, and the conversation with one at the end of its earlier turns and one at its end, so a turn's later rounds and the next turn reuse what was sent. Bedrock caches a prompt only from about 4,096 tokens for Claude Haiku 4.5, so a short conversation is not cached.
 - **Timeouts.** 60 seconds for a call, or what is left of the turn's 90 seconds when that is less.
 - **Audit.** A turn writes no integration entry of its own; the tokens it used are kept on its messages, and each action it took is audited.
 
@@ -209,7 +216,7 @@ The web's routes do the same and send the answer's text as it is written. A turn
 ### Screens
 
 - **Panel.** A button in the systray, a two-star sparkle in blue and purple, opens the assistant beside the current screen: the conversation, a new conversation and the history. It stays open while the person moves between screens. A record the assistant names opens in the main screen.
-- **Conversation.** The person's messages are bubbles on the right. A turn's reply is one bubble on the left with, in order, its plan, its steps and its text in Markdown. The plan is a checklist: completed steps with a check, the current one with a spinner while the turn runs, the others with a dashed circle. Each operation is a step with a spinner while it runs, then a check, or a stop sign when it was refused. Until the first words come, and between rounds, the reply shows **Thinking** with a spinner; while it is written a caret follows the text. Placeholders stand for the messages and the history while they load. A turn that fails says so in the reply.
+- **Conversation.** The person's messages are bubbles on the right, as wide as their words up to 85% of the panel. A turn's reply is text without a bubble beside the sparkle with, in order, its plan, its steps and its text in Markdown. Under each message is when it was sent: its time today, else its day and time. The plan is a checklist: completed steps with a check, the current one with a spinner while the turn runs, the others with a dashed circle. Each operation is a step with a spinner while it runs, then a check, or a stop sign when it was refused. Until the first words come, and between rounds, the reply shows **Thinking** with a spinner; while it is written a caret follows the text. Placeholders stand for the messages and the history while they load. A turn that fails says so in the reply.
 - **Message box.** One box: the message on top, which grows with its text, and under it **+** to add images, the mode, a ring of the share of today's limit used and the send button. Enter sends and Shift+Enter starts a new line. The ring shows the person's share, or the laboratory's when that is larger, and says which on hover.
 - **Changes.** An action shows as a card with its summary and **Do it** and **Wait**; once decided the card shows its state and result. The waiting actions of every conversation are listed in the panel.
 - **Assistant log.** Under the Audit Trail app, the list of actions with their person, conversation title, time, operation, summary, state, result and documents, searched by person, period, operation and state, each opening its audit entries. A person opens their own log from the panel.
@@ -221,7 +228,7 @@ The web's routes do the same and send the answer's text as it is written. A turn
 | `sol_assistant.daily_tokens_per_person` | The tokens a person may use in a day | 500,000 |
 | `sol_assistant.daily_tokens_laboratory` | The tokens the laboratory may use in a day | 10,000,000 |
 
-A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day, counted in `medilab.assistant.usage`. A limit of 0 turns that limit off.
+A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day, counted in `medilab.assistant.usage`. Tokens read from Bedrock's cache count a tenth, the share Bedrock bills for them, and tokens written to it count in full. A limit of 0 turns that limit off.
 
 ### Daily summary
 
