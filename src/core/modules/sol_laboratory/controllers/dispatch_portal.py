@@ -79,6 +79,38 @@ class MedilabDispatchPortal(CustomerPortal):
             request.session[ERROR_KEY] = str(error)
         return request.redirect(f"{DISPATCHES_PAGE}/{dispatch_id}")
 
+    @http.route(
+        f"{DISPATCHES_PAGE}/<int:dispatch_id>/files", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE
+    )
+    def portal_upload_files(self, dispatch_id, sample_id="", **kwargs):
+        dispatch = self._dispatches(dispatch_id)
+        if not dispatch:
+            return request.redirect(DISPATCHES_PAGE)
+        try:
+            # Each file is stored on its own, so a refused file leaves the ones before it uploaded.
+            for upload in request.httprequest.files.getlist("files"):
+                with request_env().cr.savepoint():
+                    dispatch._portal_upload(
+                        int(sample_id) if sample_id.isdigit() else 0, upload.filename, upload.read()
+                    )
+        except UserError as error:
+            request.session[ERROR_KEY] = str(error)
+        return request.redirect(f"{DISPATCHES_PAGE}/{dispatch_id}#files")
+
+    @http.route(
+        f"{DISPATCHES_PAGE}/<int:dispatch_id>/files/<int:version_id>", type="http", auth="user", **FRONTEND_PAGE
+    )
+    def portal_open_file(self, dispatch_id, version_id, **kwargs):
+        dispatch = self._dispatches(dispatch_id)
+        if not dispatch:
+            return request.redirect(DISPATCHES_PAGE)
+        try:
+            address = dispatch._portal_file_address(version_id)
+        except UserError as error:
+            request.session[ERROR_KEY] = str(error)
+            return request.redirect(f"{DISPATCHES_PAGE}/{dispatch_id}#files")
+        return request.redirect(address, local=False)
+
     def _render_dispatch(self, dispatch, error=None):
         results = dispatch.sample_test_ids.result_ids.filtered(
             lambda result: result.is_reported and not result.is_replaced
@@ -88,6 +120,7 @@ class MedilabDispatchPortal(CustomerPortal):
             page_name="dispatch",
             dispatch=dispatch,
             results={result.sample_test_id.id: result for result in results},
+            files=dispatch._portal_files(),
             rejections={
                 result.sample_test_id.id: result._approval_rejection_reason()
                 for result in results.filtered(lambda result: result.status == "rejected")
