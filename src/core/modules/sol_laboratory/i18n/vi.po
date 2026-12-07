@@ -22719,7 +22719,6 @@ msgstr "Xem thống kê"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Show fewer"
 msgstr "Thu gọn"
 
@@ -30004,24 +30003,6 @@ msgstr "Đơn hàng thử nghiệm"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Workload & Deadlines"
 msgstr "Khối lượng công việc và thời hạn"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Show %s more"
-msgstr "Xem thêm %s mục"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Show %s more machines"
-msgstr "Xem thêm %s máy"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Show %s more orders"
-msgstr "Xem thêm %s đơn"
 
 #. module: sol_laboratory
 #. odoo-javascript
