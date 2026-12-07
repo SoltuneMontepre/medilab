@@ -177,13 +177,17 @@ class TestSubcontractDispatchTasks(DispatchCase):
     def test_naming_the_delivery_role_routes_the_carry_task_type(self):
         administrators = self.env.ref("sol_laboratory.role_administrator")
         self.dispatch_task_type.write({"role_id": administrators.id})
+        reception_task_type = self.env.ref("sol_laboratory.task_type_sample_reception")
+        reception_task_type.write({"route": "role", "role_id": administrators.id})
         carriers = self.env[MODEL_ROLE].create({"code": "carriers", "name": "Carriers"})
 
         self.env[MODEL_RES_CONFIG_SETTINGS].create({"sample_delivery_role_id": carriers.id}).execute()
         self.assertEqual(self.dispatch_task_type.role_id, carriers)
+        self.assertEqual(reception_task_type.role_id, carriers)
 
         self.env[MODEL_RES_CONFIG_SETTINGS].create({"sample_delivery_role_id": self.delivery_role.id}).execute()
         self.assertEqual(self.dispatch_task_type.role_id, self.delivery_role)
+        self.assertEqual(reception_task_type.role_id, self.delivery_role)
 
         others = self.env[MODEL_ROLE].create({"code": "others", "name": "Others"})
         self.dispatch_task_type.write({"role_id": others.id})

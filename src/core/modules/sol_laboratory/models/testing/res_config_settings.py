@@ -69,8 +69,8 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             MODEL_ROLE,
             string="Sample Delivery Staff Role",
             config_parameter=SAMPLE_DELIVERY_ROLE_PARAMETER,
-            help="Only people holding this role can carry a dispatch to a subcontractor. Their carry tasks go to "
-            "this role unless the administrator routed the task type elsewhere.",
+            help="Only people holding this role can carry a dispatch to a subcontractor. Carry and sample reception "
+            "tasks go to this role unless the administrator routed their task type elsewhere.",
         )
         # Hours before its due date when a sample test becomes urgent and is scheduled before the others.
         urgency_hours = fields.Integer(

@@ -13,7 +13,10 @@ START_DELIVERY_ACTION = "start_delivery"
 POST_ACTION = "post"
 CARRY_ACTION = "carry"
 # Task types that follow the sample delivery staff role named in the Laboratory settings.
-SAMPLE_DELIVERY_TASK_TYPES = ("sol_laboratory.task_type_subcontract_dispatch",)
+SAMPLE_DELIVERY_TASK_TYPES = (
+    "sol_laboratory.task_type_subcontract_dispatch",
+    "sol_laboratory.task_type_sample_reception",
+)
 # The ways Sales starts the delivery of an issued report: the request's other way is agreed as one of them.
 START_DELIVERY_METHODS = ("email", "in_person", "post")
 SAMPLE_COLLECTION_CODE = "sample_collection"
