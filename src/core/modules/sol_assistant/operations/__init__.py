@@ -1,6 +1,7 @@
 from . import (
     attachments,
     bookings,
+    documents,
     guide,
     howto,
     machines,
