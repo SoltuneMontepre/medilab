@@ -391,6 +391,10 @@ Re-entry after the editor configuration/presigned URL lifetime obtains fresh cre
 
 Opening is the creation of the session and every change of its status an edit, recorded in the [audit trail](audit-trail.md) under its file. Joining is an edit entry naming the person, a save's entry names every editor, and an error records why. The token is masked, and activity times are not recorded.
 
+#### Viewing a PDF
+
+A PDF preview, such as the quotation's in the Send Quotation dialog, opens `/medilab/pdf-viewer/reports/<report>/<record>` in a new tab, for an internal user who may read the record. The page prints the report now, stores the PDF as [stored content](#stored-content) and opens it in the editing service's viewer, read-only, with the editor page's script, headers and messages: the configuration has `mode` `view`, no callback and no edit or download permission, and is signed for the file address lifetime, as the editor's is. While the editing service has no secret, does not answer its health check or the bucket is unavailable, the page redirects to Odoo's `/report/pdf` address instead, which the browser shows in its own viewer and the audit trail records as a download.
+
 ### Laboratory files API
 
 The API is Odoo HTTP controllers in `sol_laboratory` under `/medilab/api/v1`. The versioned OpenAPI 3.1 document `sol_laboratory/api/openapi.yaml` describes every route, its request and answer, the computers' key and every refusal; CI lints it and tests the routes against it.

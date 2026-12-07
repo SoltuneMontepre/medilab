@@ -14,6 +14,7 @@ from odoo.addons.sol_commerce.constants.orders import (
 from odoo.addons.sol_commerce.constants.settings import DEFAULT_PAYMENT_DEADLINE_DAYS, PAYMENT_DEADLINE_PARAMETER
 from odoo.addons.sol_commerce.constants.xml_ids import ALL_ORDERS_GROUP, QUOTATION_REPORT
 from odoo.addons.sol_commerce.models.orders.sale_order import QUOTATION_DIALOG
+from odoo.addons.sol_laboratory.services.pdf_viewer_page import viewer_action
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_quotation_send as QuotationSendBase
@@ -161,9 +162,9 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
         return values
 
     def action_preview(self):
-        """The quotation PDF as the customer would receive it now."""
+        """The quotation PDF as the customer would receive it now, in the viewer."""
         self.ensure_one()
-        return self.env.ref(QUOTATION_REPORT).report_action(self.order_id)
+        return viewer_action(self.env.ref(QUOTATION_REPORT), self.order_id)
 
     def action_send(self):
         self.ensure_one()

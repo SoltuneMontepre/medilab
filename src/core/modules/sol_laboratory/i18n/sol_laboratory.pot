@@ -3164,6 +3164,16 @@ msgid "Administrator"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Connecting to the viewer..."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "JavaScript is required to open the viewer."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_laboratory_work
 msgid "Laboratory work"
 msgstr ""
@@ -12733,6 +12743,11 @@ msgid "Loading the schedule…"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Loading viewer..."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_location
@@ -14477,6 +14492,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/conversations/mail_thread_tracking.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "None"
 msgstr ""
@@ -15944,6 +15961,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__candidate_id
 msgid "PDF to Sign"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "PDF viewer"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20354,6 +20376,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
 msgid "Reopen editor"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Reopen viewer"
 msgstr ""
 
 #. module: sol_laboratory
@@ -25299,6 +25326,21 @@ msgid "The verification address of a test report must be unique."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "The viewer could not connect or reported an error."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "The viewer is taking longer to connect. You can wait or reopen it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "The viewer needs a fresh configuration. Reopen it."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_parameter_method_sample_type_way_sample_type_unique
 msgid "The way of testing already applies to this sample type."
 msgstr ""
@@ -26730,6 +26772,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
 msgid "View in the customer portal"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Viewer ready."
 msgstr ""
 
 #. module: sol_laboratory

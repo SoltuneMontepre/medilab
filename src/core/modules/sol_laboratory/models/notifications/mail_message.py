@@ -157,6 +157,22 @@ class MailMessage(models.Model, MailMessageBase):
                 values["reader_subject"] = message._in_every_language(subject, reader)
             message.write(values)
 
+    def _store_extra_fields(self, res, *, format_reply):
+        """The chatter and the inbox show the text and subject the system kept in every language in their reader's
+        language, whoever's language they were written in."""
+        super()._store_extra_fields(res, format_reply=format_reply)
+        language = self.env.lang if res.is_for_current_user() else res.target_user().lang or self.env.lang
+        res.attr(
+            "body",
+            value=lambda message: message.sudo().with_context(lang=language).reader_body,
+            predicate=lambda message: bool(message.sudo().reader_body),
+        )
+        res.attr(
+            "subject",
+            value=lambda message: message.sudo().with_context(lang=language).reader_subject,
+            predicate=lambda message: bool(message.sudo().reader_subject),
+        )
+
     def _deliver(self, event, partners, notice=None):
         self.ensure_one()
         for partner in partners:

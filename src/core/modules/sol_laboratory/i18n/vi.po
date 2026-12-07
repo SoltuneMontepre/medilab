@@ -3385,6 +3385,16 @@ msgid "Administrator"
 msgstr "Quản Trị Viên"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Connecting to the viewer..."
+msgstr "Đang kết nối đến trình xem..."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "JavaScript is required to open the viewer."
+msgstr "Cần bật JavaScript để mở trình xem."
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_laboratory_work
 msgid "Laboratory work"
 msgstr "Công việc phòng thí nghiệm"
@@ -13101,6 +13111,11 @@ msgid "Loading the schedule…"
 msgstr "Đang tải lịch…"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Loading viewer..."
+msgstr "Đang tải trình xem..."
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_location
@@ -14889,6 +14904,8 @@ msgstr "Không có ai tại địa điểm; mẫu chưa sẵn sàng."
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/conversations/mail_thread_tracking.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "None"
 msgstr "Không có"
@@ -16428,6 +16445,11 @@ msgstr "PDF Chờ Duyệt"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__candidate_id
 msgid "PDF to Sign"
 msgstr "Bản PDF Cần Ký"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "PDF viewer"
+msgstr "Trình xem PDF"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__pin
@@ -20862,6 +20884,11 @@ msgstr "Đổi tên nhiệm vụ"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
 msgid "Reopen editor"
 msgstr "Mở lại trình chỉnh sửa"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Reopen viewer"
+msgstr "Mở lại trình xem"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_service__kind__repair
@@ -26040,6 +26067,21 @@ msgid "The verification address of a test report must be unique."
 msgstr "Địa chỉ xác minh của phiếu kết quả phải là duy nhất."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "The viewer could not connect or reported an error."
+msgstr "Trình xem không kết nối được hoặc đã báo lỗi."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "The viewer is taking longer to connect. You can wait or reopen it."
+msgstr "Trình xem kết nối lâu hơn dự kiến. Bạn có thể chờ hoặc mở lại."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "The viewer needs a fresh configuration. Reopen it."
+msgstr "Trình xem cần cấu hình mới. Hãy mở lại."
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_parameter_method_sample_type_way_sample_type_unique
 msgid "The way of testing already applies to this sample type."
 msgstr "Cách thử đã áp dụng cho loại mẫu này."
@@ -27517,6 +27559,11 @@ msgstr "Loại giao diện"
 #: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
 msgid "View in the customer portal"
 msgstr "Xem trên cổng thông tin khách hàng"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Viewer ready."
+msgstr "Trình xem đã sẵn sàng."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__visa_expire
