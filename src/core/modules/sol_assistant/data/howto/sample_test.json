@@ -967,7 +967,7 @@
             "en": "A test of a sample is never deleted: the head of department or the Lab Head cancels it with a reason, and the report leaves it out.",
             "vi": "Chỉ tiêu của mẫu không bao giờ bị xoá: trưởng bộ phận hoặc Trưởng phòng thí nghiệm huỷ chỉ tiêu kèm lý do, và phiếu kết quả bỏ qua chỉ tiêu đó."
           },
-          "operation": "",
+          "operation": "sample_test.cancel",
           "target": {
             "kind": "button",
             "name": "%(action_medilab_sample_test_cancel)d"

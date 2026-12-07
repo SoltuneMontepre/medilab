@@ -805,7 +805,7 @@
             "en": "A dispatch is not deleted: one without results is cancelled, and its tests stay outsourced for another dispatch.",
             "vi": "Phiếu gửi thầu phụ không bị xoá: phiếu chưa có kết quả được huỷ, và các chỉ tiêu vẫn chờ gửi bằng phiếu khác."
           },
-          "operation": "",
+          "operation": "subcontract_dispatch.cancel",
           "target": {
             "kind": "button",
             "name": "action_cancel"

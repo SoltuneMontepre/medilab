@@ -535,7 +535,7 @@
             "en": "Sales closes a support request once the customer's question is settled.",
             "vi": "Kinh doanh đóng yêu cầu hỗ trợ khi câu hỏi của khách đã được giải quyết."
           },
-          "operation": "",
+          "operation": "support_request.close",
           "target": {
             "kind": "button",
             "name": "action_close"
