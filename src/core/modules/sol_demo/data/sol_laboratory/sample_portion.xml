@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <!-- The samples two departments test are split into a portion for each, as printing their labels does. -->
-    <function
-        model="medilab.sample.portion"
-        name="_split_samples"
-        eval="[[ref('demo_sample_reception_good'), ref('demo_sample_label_scan')]]"
-    />
-</odoo>

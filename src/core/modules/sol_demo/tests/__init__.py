@@ -25,6 +25,7 @@ from . import (
     test_demo_request_orders,
     test_demo_role_permissions,
     test_demo_sample_names_migration,
+    test_demo_sample_portions,
     test_demo_sampling_requirements,
     test_demo_testing_tasks,
     test_demo_turnaround_migration,

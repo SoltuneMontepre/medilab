@@ -66,6 +66,7 @@ def seed_demo(env):
     from .demo_reports import seed_reports
     from .demo_result_files import seed_result_files
     from .demo_results import seed_assessments, seed_results, seed_warned_result
+    from .demo_sample_portions import seed_sample_portions
     from .demo_signatures import close_signing_windows, seed_signatures
     from .demo_signing import seed_signing
     from .demo_signing_levels import seed_signing_levels
@@ -79,6 +80,7 @@ def seed_demo(env):
         env["account.chart.template"].try_loading("vn", env.company)
     seed_signatures(env)
     seed_handover_signatures(env)
+    seed_sample_portions(env)
     seed_orders(env)
     seed_order_templates(env)
     seed_quotations(env)
