@@ -219,8 +219,8 @@ class Turn:
                 documents = checked_documents(env, self.documents)
                 open_answer = asking(self.messages(env).search([("conversation_id", "=", conversation.id)]))
                 self.answered = question_of(open_answer) if open_answer else None
-                references = self.named = checked_references(env, self.references) or checked_references(
-                    env, typed_references(env, self.answered, text)
+                references = self.named = checked_references(env, self.references, self.answered) or checked_references(
+                    env, typed_references(env, self.answered, text), self.answered
                 )
                 if self.answered and text and not self.references:
                     self.answered_event = events.answered(open_answer["id"], chips(env, kept_records(env, references)))

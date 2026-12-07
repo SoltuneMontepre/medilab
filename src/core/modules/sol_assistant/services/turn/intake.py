@@ -17,6 +17,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ROLE_PERSON,
     UPLOAD_BYTES,
 )
+from odoo.addons.sol_assistant.services.parts import tagging
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MODEL_IR_CONFIG_PARAMETER
 
 
@@ -65,19 +66,29 @@ def checked_documents(env, documents):
     return checked
 
 
-def checked_references(env, references):
-    """The records the message names, as model and id, among those the person may read; another is left out."""
+def offered(env, model, record_id):
+    """Whether a record the open question offers is one the person may read."""
+    documents = model in env and not (env[model]._abstract or env[model]._transient)
+    return documents and bool(env[model].search([("id", "=", record_id)], limit=1))
+
+
+def checked_references(env, references, asked=None):
+    """The records the message names, as model and id: each a record of a type the person tags and may read, as
+    the tagging reads it, or one the open question `asked` offers; another is left out."""
     if not isinstance(references, list) or len(references) > REFERENCES_PER_MESSAGE:
         raise TurnRefused(env._("A message names at most %s records.", REFERENCES_PER_MESSAGE))
+    choices = {(record["model"], record["suggested_id"]) for record in (asked or {}).get("records") or ()}
     kept = []
     for reference in references:
         model, record_id = (
             (reference.get("model"), reference.get("id")) if isinstance(reference, dict) else (None, None)
         )
-        documents = isinstance(model, str) and model in env and not (env[model]._abstract or env[model]._transient)
-        if documents and isinstance(record_id, int):
-            if env[model].search([("id", "=", record_id)], limit=1) and {"model": model, "id": record_id} not in kept:
-                kept.append({"model": model, "id": record_id})
+        if not isinstance(model, str) or not isinstance(record_id, int) or {"model": model, "id": record_id} in kept:
+            continue
+        if tagging.reference(env, model, record_id) or (
+            (model, record_id) in choices and offered(env, model, record_id)
+        ):
+            kept.append({"model": model, "id": record_id})
     return kept
 
 

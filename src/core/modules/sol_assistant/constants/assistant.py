@@ -57,7 +57,7 @@ IMAGE_FORMATS = {"image/png": "png", "image/jpeg": "jpeg", "image/gif": "gif", "
 # How many images one message holds, and the largest image Bedrock reads.
 IMAGES_PER_MESSAGE = 4
 # The most records a message names, such as the suggestion the person chose.
-REFERENCES_PER_MESSAGE = 10
+REFERENCES_PER_MESSAGE = 20
 IMAGE_BYTES = 3_750_000
 # How many of the conversation's latest images the model is given; older ones are named, not sent again.
 IMAGES_PER_TURN = 8
