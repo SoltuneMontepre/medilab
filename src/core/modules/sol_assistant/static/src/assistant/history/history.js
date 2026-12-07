@@ -4,6 +4,9 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
+// The waiting changes listed before the rest are shown on request.
+const WAITING_SHOWN = 5;
+
 // The person's conversations, with search, rename and delete.
 export class AssistantHistory extends Component {
   static template = "sol_assistant.AssistantHistory";
@@ -12,7 +15,14 @@ export class AssistantHistory extends Component {
     this.assistant = useService("sol_assistant");
     this.dialog = useService("dialog");
     this.action = useService("action");
-    this.local = proxy({ renaming: null, title: "" });
+    this.local = proxy({ renaming: null, title: "", allWaiting: false });
+  }
+
+  get waiting() {
+    const items = this.state.waiting;
+    const shown = this.local.allWaiting ? items : items.slice(0, WAITING_SHOWN);
+    const more = items.length - shown.length;
+    return { shown, more: more ? _t("Show %s more", more) : "" };
   }
 
   get state() {

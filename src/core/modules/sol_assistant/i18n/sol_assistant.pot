@@ -5163,3 +5163,9 @@ msgstr ""
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Its tests are cancelled and it gets no testing task."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
+msgid "Show %s more"
+msgstr ""

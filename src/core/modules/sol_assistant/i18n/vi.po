@@ -5161,3 +5161,9 @@ msgstr "Một công việc lấy mẫu cho nhân viên giao nhận mẫu"
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Its tests are cancelled and it gets no testing task."
 msgstr "Các chỉ tiêu của mẫu bị hủy và mẫu không có công việc thử nghiệm."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
+msgid "Show %s more"
+msgstr "Hiện thêm %s"

@@ -569,7 +569,7 @@ $o-assistant-space-4: 16px;
 
     .o_assistant_action_head {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: $o-assistant-space-2;
         min-width: 0;
         --oi-font-size: 18px;
@@ -586,9 +586,7 @@ $o-assistant-space-4: 16px;
 
     .o_assistant_action_label {
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
         font-weight: $font-weight-semibold;
     }
 
@@ -886,6 +884,21 @@ $o-assistant-status-tones: (
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+
+        > .o_assistant_waiting_label {
+            display: -webkit-box;
+            white-space: normal;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+    }
+
+    .o_assistant_waiting_more {
+        align-self: flex-start;
+        padding: 0;
+        font-size: $font-size-sm;
     }
 
     .o_assistant_waiting_conversation {
@@ -907,7 +920,7 @@ $o-assistant-status-tones: (
 
     .o_assistant_sign_head {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: $o-assistant-space-2;
         min-width: 0;
         font-weight: 600;
@@ -920,8 +933,7 @@ $o-assistant-status-tones: (
 
     .o_assistant_sign_title {
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
     }
 
     .o_assistant_sign_blocked {
@@ -1061,18 +1073,18 @@ $o-assistant-status-tones: (
         min-width: 0;
     }
 
-    .o_assistant_choice_name {
+    .o_assistant_choice_name,
+    .o_assistant_choice_detail {
+        display: -webkit-box;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     .o_assistant_choice_detail {
-        overflow: hidden;
         color: $ml-text-muted;
         font-size: $font-size-sm;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .o_assistant_choice_open {

@@ -12,7 +12,7 @@
                             t-att-disabled="!this.open" t-on-click="() => this.choose(answer)">
                         <i t-attf-class="oi #{chosen ? 'oi-filled text-primary' : ''}" t-att-data-icon="chosen ? 'radio_button_checked' : 'radio_button_unchecked'" aria-hidden="true"/>
                         <span class="o_assistant_choice_text">
-                            <span class="o_assistant_choice_name" t-out="answer.label"/>
+                            <span class="o_assistant_choice_name" t-att-title="answer.label" t-out="answer.label"/>
                             <span t-if="answer.detail" class="o_assistant_choice_detail" t-out="answer.detail"/>
                         </span>
                     </button>
