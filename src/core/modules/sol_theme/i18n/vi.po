@@ -318,5 +318,11 @@ msgstr ""
 #. module: sol_theme
 #. odoo-javascript
 #: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Insert Canned Response"
+msgstr "Chèn phản hồi mẫu"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
 msgid "Missing required fields"
 msgstr "Thiếu các trường bắt buộc"
