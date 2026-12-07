@@ -23,6 +23,11 @@ export const assistantApi = {
   // The person's own actions in a state, of every conversation, each with its conversation's id and title.
   actions: (state) => rpc("/sol_assistant/actions", { state }),
   cancelAction: (actionId) => rpc("/sol_assistant/actions/cancel", { action_id: actionId }),
+  // The document types the person can tag, and the records of a text typed after @, each as a chip.
+  referenceable: () => rpc("/sol_assistant/referenceable", {}),
+  records: (query) => rpc("/sol_assistant/records", { query }),
+  // The records given as references, each as a chip when the person may read it and its type can be tagged.
+  references: (references) => rpc("/sol_assistant/records/references", { references }),
 
   // Send a message with its images, given as files, the records it names, given as chips, and the documents kept to
   // attach, given as files; the response streams the turn's events.

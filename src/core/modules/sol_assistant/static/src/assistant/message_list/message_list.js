@@ -32,6 +32,13 @@ export class AssistantMessageList extends Component {
     });
   }
 
+  // A person's text, unless it only names the one record it carries, as a record chosen in a question does.
+  textOf(message) {
+    const [record, other] = message.records || [];
+    const named = record && !other && [record.name, record.code].includes(message.text);
+    return named ? "" : message.text;
+  }
+
   chip(record) {
     return chipMarkup(record);
   }

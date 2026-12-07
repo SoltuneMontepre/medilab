@@ -320,6 +320,111 @@ $o-assistant-space-4: 16px;
     }
 }
 
+// The records a message is about, as tags above its text: each the record's chip with a button that takes it off.
+.o_assistant_tags,
+.o_assistant_sent_tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-1;
+}
+
+.o_assistant_sent_tags {
+    justify-content: flex-end;
+    margin-bottom: $o-assistant-space-1;
+}
+
+.o_assistant_tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+
+    .o_assistant_untag {
+        flex-shrink: 0;
+        padding: 0 0 0 2px;
+        color: $ml-text-muted;
+        line-height: 1;
+        --oi-font-size: 14px;
+
+        &:hover {
+            color: $body-color;
+        }
+    }
+}
+
+// The records found for the text typed after @, above the message box: each with its type's icon, its code or name, a
+// muted detail and its type; the one the arrow keys are on is lit.
+.o_assistant_mention {
+    position: absolute;
+    right: $o-assistant-space-2;
+    bottom: 100%;
+    left: $o-assistant-space-2;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: $o-assistant-space-1;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+
+    .o_assistant_mention_note {
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        color: $ml-text-muted;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_mention_item {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        border: 0;
+        border-radius: $ml-radius-control;
+        background: transparent;
+        color: $body-color;
+        text-align: left;
+        --oi-font-size: 18px;
+
+        > .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+
+        &:hover,
+        &.o_assistant_mention_active {
+            background: $ml-primary-light;
+        }
+    }
+
+    .o_assistant_mention_text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_assistant_mention_label,
+    .o_assistant_mention_detail {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_mention_detail,
+    .o_assistant_mention_type {
+        color: $ml-text-muted;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_mention_type {
+        flex-shrink: 0;
+    }
+}
+
 // The files of a message or a change: thumbnails and file chips in one wrapping row.
 .o_assistant_files {
     display: flex;

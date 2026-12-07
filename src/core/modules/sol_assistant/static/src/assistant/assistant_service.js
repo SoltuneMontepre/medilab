@@ -6,6 +6,7 @@ import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 
 import { assistantApi } from "./api";
+import { recordKey } from "./records";
 import { reduce, replay, settle } from "./reducer";
 import { streamedEvents } from "./stream";
 
@@ -30,7 +31,81 @@ export const assistantService = {
       loadingHistory: false,
       error: "",
       usage: null,
+      // What the main screen shows, as its document type and record ids, the chips of those the person can tag, and
+      // those they took off, which stay off until the screen shows other records.
+      page: null,
+      pageTags: [],
+      pageRemoved: [],
     });
+    // The component that last told what the main screen shows, and the types the person can tag, read once.
+    let pageOwner = null;
+    let referenceable = null;
+
+    function pageKey(page) {
+      return page ? `${page.model}:${page.ids.join(",")}` : "";
+    }
+
+    async function canTag(model) {
+      referenceable ||= assistantApi.referenceable().then(
+        (types) => new Set(types.map((type) => type.model)),
+        () => {
+          referenceable = null;
+          return new Set();
+        }
+      );
+      return (await referenceable).has(model);
+    }
+
+    // The main screen shows other records: the tag follows them, and a tag taken off comes back.
+    function showPage(owner, page) {
+      if (!page && owner !== pageOwner) {
+        return;
+      }
+      pageOwner = page ? owner : null;
+      if (pageKey(page) === pageKey(state.page)) {
+        return;
+      }
+      state.page = page;
+      state.pageTags = [];
+      state.pageRemoved = [];
+      if (state.open) {
+        loadPageTags();
+      }
+    }
+
+    async function loadPageTags() {
+      const page = state.page;
+      if (!state.available || !page?.ids.length || !(await canTag(page.model))) {
+        return;
+      }
+      let chips = [];
+      try {
+        chips = await assistantApi.references(page.ids.map((id) => ({ model: page.model, id })));
+      } catch {
+        chips = [];
+      }
+      if (pageKey(page) === pageKey(state.page)) {
+        state.pageTags = chips;
+      }
+    }
+
+    // The page's tags the next message carries.
+    function pageTags() {
+      return state.pageTags.filter((chip) => !state.pageRemoved.includes(recordKey(chip)));
+    }
+
+    function removePageTag(chip) {
+      state.pageRemoved.push(recordKey(chip));
+    }
+
+    // The records of a text typed after @; none when they cannot be read.
+    async function searchRecords(query) {
+      try {
+        return await assistantApi.records(query);
+      } catch {
+        return [];
+      }
+    }
 
     async function loadUsage() {
       state.usage = await assistantApi.usage();
@@ -99,6 +174,7 @@ export const assistantService = {
       state.open = !state.open;
       document.body.classList.toggle("o_assistant_open", state.open);
       if (state.open && state.available) {
+        loadPageTags();
         await loadUsage();
       }
       if (state.open && state.available && !state.current) {
@@ -216,6 +292,10 @@ export const assistantService = {
       loadWaiting,
       doWaiting,
       cancelWaiting,
+      showPage,
+      pageTags,
+      removePageTag,
+      searchRecords,
       open,
       start,
       toggle,

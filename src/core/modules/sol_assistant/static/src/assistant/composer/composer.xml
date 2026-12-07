@@ -2,8 +2,32 @@
 <templates xml:space="preserve">
 
 <t t-name="sol_assistant.AssistantComposer">
-    <footer class="o_assistant_composer p-2" t-on-dragover.prevent="" t-on-drop.prevent="(ev) => this.addFiles(ev.dataTransfer.files)">
+    <footer class="o_assistant_composer position-relative p-2" t-on-dragover.prevent="" t-on-drop.prevent="(ev) => this.addFiles(ev.dataTransfer.files)">
+        <div t-if="this.local.mention" class="o_assistant_mention" role="listbox" aria-label="Records">
+            <div t-if="!this.local.mention.query" class="o_assistant_mention_note">Type a code or a name</div>
+            <div t-elif="this.local.mention.searching and !this.local.mention.results.length" class="o_assistant_mention_note">Searching…</div>
+            <div t-elif="!this.local.mention.results.length" class="o_assistant_mention_note">No record found</div>
+            <button t-foreach="this.local.mention.results" t-as="chip" t-key="chip.model + chip.id" type="button" role="option"
+                    t-attf-class="o_assistant_mention_item #{chip_index === this.local.mention.active ? 'o_assistant_mention_active' : ''}"
+                    t-att-aria-selected="chip_index === this.local.mention.active ? 'true' : 'false'"
+                    t-on-mousedown.prevent="" t-on-click="() => this.pick(chip)">
+                <i class="oi" t-att-data-icon="chip.icon or 'description'" aria-hidden="true"/>
+                <span class="o_assistant_mention_text">
+                    <span class="o_assistant_mention_label" t-out="chip.code or chip.name"/>
+                    <span class="o_assistant_mention_detail" t-out="[chip.code and chip.name !== chip.code ? chip.name : '', chip.detail].filter(Boolean).join(' · ')"/>
+                </span>
+                <span class="o_assistant_mention_type" t-out="chip.type"/>
+            </button>
+        </div>
         <div class="o_assistant_box border rounded-4 bg-view px-2 pt-2 pb-1">
+            <div t-if="this.tags.length" class="o_assistant_tags mb-1">
+                <span t-foreach="this.tags" t-as="chip" t-key="chip.model + chip.id" class="o_assistant_tag">
+                    <RecordChip record="chip"/>
+                    <button type="button" class="btn btn-link o_assistant_untag" title="Remove" t-on-click="() => this.untag(chip)">
+                        <i class="oi" data-icon="close" role="img" aria-label="Remove"/>
+                    </button>
+                </span>
+            </div>
             <div t-if="this.local.images.length or this.local.files.length" class="o_assistant_attached d-flex flex-wrap align-items-center gap-2 mb-1">
                 <div t-foreach="this.local.images" t-as="image" t-key="image.url" class="o_assistant_attached_image position-relative">
                     <img class="rounded border" t-att-src="image.url" t-att-alt="image.file.name" t-att-title="image.file.name"/>
@@ -13,7 +37,7 @@
                 </div>
                 <FileChip t-foreach="this.local.files" t-as="file" t-key="file_index" file="file" title="this.keptOnly" remove="() => this.removeFile(file)"/>
             </div>
-            <textarea class="form-control border-0 shadow-none bg-transparent px-1 o_assistant_input" rows="1" t-att-placeholder="this.placeholder" t-ref="this.input" t-att-value="this.local.draft" t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKey(ev)" t-on-paste="(ev) => this.onPaste(ev)" t-att-disabled="this.state.sending"/>
+            <textarea class="form-control border-0 shadow-none bg-transparent px-1 o_assistant_input" rows="1" t-att-placeholder="this.placeholder" t-ref="this.input" t-att-value="this.local.draft" t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKey(ev)" t-on-click="(ev) => this.findMention(ev.target)" t-on-blur="() => this.local.mention = null" t-on-paste="(ev) => this.onPaste(ev)" t-att-disabled="this.state.sending"/>
             <div class="d-flex align-items-center gap-1">
                 <button type="button" class="btn btn-sm btn-link text-reset o_assistant_attach" title="Add files" t-att-disabled="this.state.sending" t-on-click="() => this.fileInput().click()">
                     <i class="oi" data-icon="add" role="img" aria-label="Add files"/>

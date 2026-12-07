@@ -5,28 +5,40 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { humanSize } from "@web/core/utils/binary";
 import { useService } from "@web/core/utils/hooks";
+import { useDebounced } from "@web/core/utils/timing";
 
 import { FileChip } from "../file_chip/file_chip";
 import { ACCEPTED, isDocument, isImage, uploadLimit } from "../files";
+import { PAGE_RECORDS } from "../page/page";
+import { RecordChip } from "../record_chip/record_chip";
+import { recordKey } from "../records";
 
 // The images a message holds, as the server checks them too.
 const IMAGES_PER_MESSAGE = 4;
 const IMAGE_BYTES = 3_750_000;
 // The tallest the message box grows, in pixels, before it scrolls.
 const INPUT_HEIGHT = 160;
+// The text typed after @ up to the caret, at the start of the text or after a space.
+const MENTION = /(?:^|\s)@([^\s@]{0,40})$/u;
+// How long the typing pauses before the records are searched, in milliseconds.
+const SEARCH_DELAY = 200;
 
-// The message box: the text, its files by button, paste or drop, the mode, today's use and the send button. Images
-// show as thumbnails and are read by the assistant; documents show as chips and are only kept to attach to a record.
+// The message box: the records it is about as tags, the text, its files by button, paste or drop, the mode, today's use
+// and the send button. Images show as thumbnails and are read by the assistant; documents show as chips and are only
+// kept to attach to a record. The tags are the records the main screen shows, and those chosen after typing @.
 export class AssistantComposer extends Component {
   static template = "sol_assistant.AssistantComposer";
-  static components = { Dropdown, DropdownItem, FileChip };
+  static components = { Dropdown, DropdownItem, FileChip, RecordChip };
 
   fileInput = signal.ref();
   input = signal.ref();
 
   setup() {
     this.assistant = useService("sol_assistant");
-    this.local = proxy({ draft: "", images: [], files: [] });
+    // The records tagged with @, and the open search: the text typed after @, where the @ is, the records found and
+    // the one the arrow keys are on.
+    this.local = proxy({ draft: "", images: [], files: [], tagged: [], mention: null });
+    this.search = useDebounced((query) => this.searchRecords(query), SEARCH_DELAY);
     this.accepted = ACCEPTED;
     this.keptOnly = _t("Kept to attach to a record: the assistant does not read it.");
     this.modes = [
@@ -45,6 +57,95 @@ export class AssistantComposer extends Component {
     const last = this.state.current?.messages?.at(-1);
     const asked = !last?.phase && last?.parts?.findLast((part) => part.question)?.question;
     return (asked?.kind === "value" && asked.placeholder) || _t("Ask the assistant");
+  }
+
+  // The records the next message carries: the main screen's, then those tagged with @, each once.
+  get tags() {
+    const tags = [];
+    const keys = new Set();
+    for (const chip of [...this.assistant.pageTags(), ...this.local.tagged]) {
+      if (!keys.has(recordKey(chip)) && tags.length < PAGE_RECORDS) {
+        keys.add(recordKey(chip));
+        tags.push(chip);
+      }
+    }
+    return tags;
+  }
+
+  untag(chip) {
+    const key = recordKey(chip);
+    if (this.local.tagged.some((found) => recordKey(found) === key)) {
+      this.local.tagged = this.local.tagged.filter((found) => recordKey(found) !== key);
+    } else {
+      this.assistant.removePageTag(chip);
+    }
+  }
+
+  // Open the search when the text before the caret ends with @ and what follows it, close it otherwise.
+  findMention(input) {
+    const typed = input.value.slice(0, input.selectionStart).match(MENTION);
+    if (!typed) {
+      this.local.mention = null;
+      return;
+    }
+    const query = typed[1];
+    const start = input.selectionStart - query.length - 1;
+    if (this.local.mention?.query === query && this.local.mention.start === start) {
+      return;
+    }
+    this.local.mention = { query, start, results: this.local.mention?.results || [], active: 0, searching: Boolean(query) };
+    if (query) {
+      this.search(query);
+    }
+  }
+
+  async searchRecords(query) {
+    const results = await this.assistant.searchRecords(query);
+    if (this.local.mention?.query === query) {
+      Object.assign(this.local.mention, { results, active: 0, searching: false });
+    }
+  }
+
+  // Tag the record chosen in the search, and take @ and the text after it out of the message.
+  pick(chip) {
+    const { start, query } = this.local.mention;
+    const end = start + query.length + 1;
+    this.local.draft = this.local.draft.slice(0, start) + this.local.draft.slice(end);
+    if (!this.tags.some((found) => recordKey(found) === recordKey(chip))) {
+      this.local.tagged.push(chip);
+    }
+    this.local.mention = null;
+    const input = this.input();
+    if (input) {
+      input.value = this.local.draft;
+      input.focus();
+      input.setSelectionRange(start, start);
+    }
+  }
+
+  // The keys of the search while it shows records: the arrows move, Enter or Tab tags, Escape closes.
+  onMentionKey(event) {
+    const mention = this.local.mention;
+    if (!mention) {
+      return false;
+    }
+    if (event.key === "Escape") {
+      this.local.mention = null;
+      return true;
+    }
+    const count = mention.results.length;
+    if (!count) {
+      return false;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      mention.active = (mention.active + (event.key === "ArrowDown" ? 1 : count - 1)) % count;
+      return true;
+    }
+    if (event.key === "Enter" || event.key === "Tab") {
+      this.pick(mention.results[mention.active]);
+      return true;
+    }
+    return false;
   }
 
   get canSend() {
@@ -120,6 +221,7 @@ export class AssistantComposer extends Component {
   onInput(event) {
     this.local.draft = event.target.value;
     this.fit(event.target);
+    this.findMention(event.target);
   }
 
   // The message box grows with its text, up to a few lines.
@@ -138,16 +240,23 @@ export class AssistantComposer extends Component {
       return;
     }
     const { images, files } = this.local;
+    const tags = this.tags;
     this.local.draft = "";
     this.local.images = [];
     this.local.files = [];
+    this.local.tagged = [];
+    this.local.mention = null;
     if (this.input()) {
       this.input().style.height = "";
     }
-    await this.assistant.send(text, images, [], files);
+    await this.assistant.send(text, images, tags, files);
   }
 
   onKey(event) {
+    if (this.onMentionKey(event)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       this.send();

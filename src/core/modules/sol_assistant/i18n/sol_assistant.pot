@@ -4468,3 +4468,27 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
 msgid "Add files"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Type a code or a name"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Searching…"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "No record found"
+msgstr ""

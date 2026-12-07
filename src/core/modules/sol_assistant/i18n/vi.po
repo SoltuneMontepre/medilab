@@ -4466,3 +4466,27 @@ msgstr "%(name)s lớn hơn %(size)sB."
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
 msgid "Add files"
 msgstr "Thêm tệp"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Records"
+msgstr "Hồ sơ"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Type a code or a name"
+msgstr "Nhập mã hoặc tên"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Searching…"
+msgstr "Đang tìm…"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "No record found"
+msgstr "Không tìm thấy hồ sơ nào"
