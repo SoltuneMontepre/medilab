@@ -64,8 +64,9 @@ def request_values(request):
 
 
 def usage(env, limits: DailyLimits | None = None):
-    """How much of today's limits is used, the person's own and the laboratory's, as percentages; whether the person
-    is near their limit, their request for more of the day and whether they can ask for more."""
+    """How much of today's limits is used, the person's own and the laboratory's, as percentages; the person's tokens
+    of the day, their limit, None while it is off, and when the count starts again, in UTC; whether the person is near
+    their limit, their request for more of the day and whether they can ask for more."""
     limits = limits or daily_limits(env)
     person, laboratory = env[MODEL_ASSISTANT_USAGE]._used(limits.day, env.uid)
     person_share = share(person, limits.person)
@@ -73,6 +74,9 @@ def usage(env, limits: DailyLimits | None = None):
     return {
         "person": person_share,
         "laboratory": share(laboratory, limits.laboratory),
+        "used": person,
+        "limit": limits.person or None,
+        "resets_at": fields.Datetime.to_string(resets_at(env, limits.day)),
         "near": person_share is not None and person_share >= NEAR_SHARE,
         "request": request_values(request),
         "can_request": bool(limits.person) and request.state != REQUEST_REQUESTED,
