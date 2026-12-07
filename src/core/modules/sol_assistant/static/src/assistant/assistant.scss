@@ -541,8 +541,9 @@ $o-assistant-status-tones: (
     max-width: 100%;
 }
 
-// The records closest to a name or code the assistant could not tell: the question, then the chips to choose from in
-// a wrapping row, 8px apart, or Yes and No for one.
+// A question, then its answers right under it: Yes and No or values as buttons in a wrapping row, or the records to
+// choose from as full-width rows, each with a radio mark, its name, a muted detail and an icon that opens it, then
+// None of these.
 .o_assistant_question {
     display: flex;
     flex-direction: column;
@@ -564,19 +565,92 @@ $o-assistant-status-tones: (
         font-size: $font-size-sm;
     }
 
+    .o_assistant_choices {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+    }
+
+    .o_assistant_choice {
+        display: flex;
+        align-items: center;
+        border: $border-width solid $ml-border-control;
+        border-radius: $ml-radius-control;
+        background: $white;
+
+        &:has(.o_assistant_choice_pick:not(:disabled):hover) {
+            border-color: $primary;
+            background: $ml-primary-light;
+        }
+
+        &.o_assistant_question_chosen {
+            border-color: $primary;
+        }
+    }
+
+    .o_assistant_choice_pick {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        border: 0;
+        background: transparent;
+        color: $body-color;
+        text-align: left;
+        --oi-font-size: 18px;
+
+        &:disabled {
+            cursor: default;
+        }
+
+        .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+    }
+
+    .o_assistant_choice_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_assistant_choice_name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_choice_detail {
+        overflow: hidden;
+        color: $ml-text-muted;
+        font-size: $font-size-sm;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_choice_open {
+        flex-shrink: 0;
+        margin-right: $o-assistant-space-1;
+        padding: $o-assistant-space-1 $o-assistant-space-2;
+        color: $ml-text-muted;
+
+        &:hover {
+            color: $primary;
+        }
+    }
+
     // Answers are off while the reply streams, at full strength; once answered, all but the chosen one fade.
     .btn:disabled {
         opacity: 1;
     }
 
     &.o_assistant_question_answered {
-        .btn:not(.o_assistant_question_chosen),
-        .o_assistant_question_record:not(.o_assistant_question_chosen) {
+        .o_assistant_question_answers .btn:not(.o_assistant_question_chosen),
+        .o_assistant_choice:not(.o_assistant_question_chosen) .o_assistant_choice_pick {
             opacity: 0.5;
         }
-    }
-
-    .o_assistant_question_chosen .o_assistant_chip {
-        box-shadow: 0 0 0 2px $primary;
     }
 }

@@ -2866,3 +2866,9 @@ msgstr ""
 #: code:addons/sol_assistant/operations/situations.py:0
 msgid "Pass the person's words or a situation."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Open"
+msgstr ""

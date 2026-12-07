@@ -2864,3 +2864,9 @@ msgstr "Tình huống này không thuộc công việc của bạn."
 #: code:addons/sol_assistant/operations/situations.py:0
 msgid "Pass the person's words or a situation."
 msgstr "Hãy truyền lời của người dùng hoặc một tình huống."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Open"
+msgstr "Mở"

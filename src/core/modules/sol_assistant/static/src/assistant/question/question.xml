@@ -4,10 +4,28 @@
 <t t-name="sol_assistant.AssistantQuestion">
     <div t-attf-class="o_assistant_question #{this.answer ? 'o_assistant_question_answered' : ''}" t-on-click="(event) => this.onChip(event)">
         <p t-if="this.text" class="o_assistant_question_text" t-out="this.text"/>
-        <div t-if="this.answers.length" class="o_assistant_question_answers">
+        <div t-if="this.question.kind === 'records'" class="o_assistant_choices" role="radiogroup" t-att-aria-label="this.question.text">
             <t t-foreach="this.answers" t-as="answer" t-key="answer.key">
-                <span t-if="answer.record" t-attf-class="o_assistant_question_record #{this.chosen(answer) ? 'o_assistant_question_chosen' : ''}" t-out="this.chip(answer.record)"/>
-                <button t-else="" type="button"
+                <t t-set="chosen" t-value="this.chosen(answer)"/>
+                <div t-attf-class="o_assistant_choice #{chosen ? 'o_assistant_question_chosen' : ''}">
+                    <button type="button" class="o_assistant_choice_pick" role="radio" t-att-aria-checked="chosen ? 'true' : 'false'"
+                            t-att-disabled="!this.open" t-on-click="() => this.choose(answer)">
+                        <i t-attf-class="oi #{chosen ? 'oi-filled text-primary' : ''}" t-att-data-icon="chosen ? 'radio_button_checked' : 'radio_button_unchecked'" aria-hidden="true"/>
+                        <span class="o_assistant_choice_text">
+                            <span class="o_assistant_choice_name" t-out="answer.label"/>
+                            <span t-if="answer.detail" class="o_assistant_choice_detail" t-out="answer.detail"/>
+                        </span>
+                    </button>
+                    <button t-if="answer.record" type="button" class="btn btn-link o_assistant_choice_open"
+                            t-att-title="this.openLabel" t-att-aria-label="this.openLabel" t-on-click="(event) => this.openChoice(event, answer.record)">
+                        <i class="oi" data-icon="open_in_new" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+        </div>
+        <div t-elif="this.answers.length" class="o_assistant_question_answers">
+            <t t-foreach="this.answers" t-as="answer" t-key="answer.key">
+                <button type="button"
                         t-attf-class="btn btn-sm #{answer.link ? 'btn-link o_assistant_question_other' : answer.primary ? 'btn-primary' : 'btn-secondary'} #{this.chosen(answer) ? 'o_assistant_question_chosen' : ''}"
                         t-att-disabled="!this.open" t-on-click="() => this.choose(answer)" t-out="answer.label"/>
             </t>

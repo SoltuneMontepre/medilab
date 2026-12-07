@@ -4,7 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 import { escape } from "../markdown";
-import { chipMarkup, clickedRecord, openRecord, recordKey, withChips } from "../records";
+import { clickedRecord, openRecord, recordKey, withChips } from "../records";
 
 const { DateTime } = luxon;
 
@@ -22,10 +22,21 @@ function datePicks() {
   ].map(([label, day]) => ({ key: label, label, text: `${label} (${day.toLocaleString(DateTime.DATE_MED)})` }));
 }
 
+// The detail that tells a record apart from the others of a choice: the one the server gave, else its code when its name
+// does not show it.
+function choiceDetail(record) {
+  if (record.detail) {
+    return record.detail;
+  }
+  return record.code && record.name && !record.name.includes(record.code) ? record.code : "";
+}
+
 // A question the assistant asks, with its answers: Yes and No, the records to choose from with None of these, the
 // values with Something else, or, for a value to write, the message box focused and quick picks of a date. A click sends
-// the answer as the person's next message and the turn goes on. The question is answered once: its answers turn off once
-// the person answered or wrote something else, the one they chose marked, and then its chips open their records.
+// the answer as the person's next message and the turn goes on. The records to choose from are rows with a radio mark,
+// the record's name and a muted detail, and an icon that opens the record without choosing it: a chip always opens. The
+// question is answered once: its answers turn off once the person answered or wrote something else, the one they chose
+// marked.
 export class AssistantQuestion extends Component {
   static template = "sol_assistant.AssistantQuestion";
   props = useProps({ question: t.object(), reply: t.object() });
@@ -78,8 +89,15 @@ export class AssistantQuestion extends Component {
     }
     if (kind === "records") {
       return [
-        ...records.map((record) => ({ key: recordKey(record), record, text: record.name || record.code, records: [record] })),
-        { key: "none", label: _t("None of these"), text: _t("None of these"), link: true },
+        ...records.map((record) => ({
+          key: recordKey(record),
+          record,
+          label: record.name || record.code,
+          detail: choiceDetail(record),
+          text: record.name || record.code,
+          records: [record],
+        })),
+        { key: "none", label: _t("None of these"), text: _t("None of these") },
       ];
     }
     if (kind === "values") {
@@ -103,8 +121,8 @@ export class AssistantQuestion extends Component {
     return Boolean(answer.text) && !answer.records?.length && given.text === answer.text;
   }
 
-  chip(record) {
-    return chipMarkup(record);
+  get openLabel() {
+    return _t("Open");
   }
 
   choose(answer) {
@@ -118,18 +136,18 @@ export class AssistantQuestion extends Component {
     this.assistant.send(answer.text, [], answer.records || []);
   }
 
-  // A chip answers while the question is open, and opens its record afterwards.
+  // A chip of the question's text opens its record.
   onChip(event) {
     const clicked = clickedRecord(event);
-    if (!clicked) {
-      return;
-    }
-    event.preventDefault();
-    const answer = this.answers.find((found) => found.record && recordKey(found.record) === recordKey(clicked));
-    if (this.open && answer) {
-      this.choose(answer);
-    } else {
+    if (clicked) {
+      event.preventDefault();
       openRecord(this.actionService, clicked);
     }
+  }
+
+  // The icon of a choice opens its record without choosing it.
+  openChoice(event, record) {
+    event.stopPropagation();
+    openRecord(this.actionService, record);
   }
 }
