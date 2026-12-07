@@ -21,8 +21,9 @@
                 </dd>
             </t>
         </dl>
-        <div t-if="action.records?.length and !action.confirmation" class="o_assistant_chips">
-            <RecordChip t-foreach="action.records" t-as="record" t-key="record.model + record.id" record="record"/>
+        <t t-set="listed" t-value="action.confirmation ? [] : this.listedRecords"/>
+        <div t-if="listed.length" class="o_assistant_chips">
+            <RecordChip t-foreach="listed" t-as="record" t-key="record.model + record.id" record="record"/>
         </div>
         <div t-if="action.result?.refused" class="small text-danger" t-out="action.result.message or action.result.refused"/>
         <div t-if="this.open and this.local.busy" class="d-flex align-items-center gap-2 small">

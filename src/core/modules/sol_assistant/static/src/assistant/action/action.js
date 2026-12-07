@@ -4,7 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 import { escape } from "../markdown";
-import { clickedRecord, openRecord, withChips } from "../records";
+import { clickedRecord, openRecord, recordKey, withChips } from "../records";
 import { readableDate } from "../plain";
 import { RecordChip } from "../record_chip/record_chip";
 import { timeOf } from "../times";
@@ -55,6 +55,22 @@ export class AssistantAction extends Component {
     }
     const known = Object.values(this.assistant.state.current?.records || {});
     return markup(withChips(escape(readableDate(String(value))), known));
+  }
+
+  // The records the action created or changed that its changed values do not already show as chips, so the card names
+  // each record once.
+  get listedRecords() {
+    const named = new Set();
+    for (const item of this.action.summary?.changes || []) {
+      for (const value of [item.before, item.after]) {
+        const holder = document.createElement("div");
+        holder.innerHTML = String(this.readable(value) || "");
+        for (const chip of holder.querySelectorAll(".o_assistant_chip")) {
+          named.add(`${chip.dataset.model}:${chip.dataset.id}`);
+        }
+      }
+    }
+    return (this.action.records || []).filter((record) => !named.has(recordKey(record)));
   }
 
   openChip(event) {
