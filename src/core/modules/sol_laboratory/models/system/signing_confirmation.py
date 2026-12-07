@@ -94,6 +94,9 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
                 # Shown on the step again rather than raised, so the count of wrong codes is kept.
                 self.write({"code": False, "error": error.args[0]})
                 return self._action()
+        return self._confirm_document()
+
+    def _confirm_document(self):
         if not self.document_model:
             return {"type": "ir.actions.act_window_close"}
         if not self.document_id:

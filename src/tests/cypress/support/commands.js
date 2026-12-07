@@ -14,6 +14,17 @@ function clickAction(name) {
     .click();
 }
 
+function confirmSigningDialog(beforeConfirm) {
+  beforeConfirm?.();
+  return cy.get('.modal:visible button[name="action_confirm"]').last().should("be.visible").then((button) => {
+    if (button.closest(".modal").find('[name="code"] input:visible').length) {
+      return cy.enterSigningCode();
+    }
+    cy.wrap(button).click();
+    return cy.get('.modal:visible button[name="action_confirm"]').should("not.exist");
+  });
+}
+
 // Shows as one line with the login; the role's check shows only when it fails.
 Cypress.Commands.add("signInAs", (role) => {
   if (!/^[a-z][a-z0-9_]*$/.test(role)) expect(role, "demo role").to.match(/^[a-z][a-z0-9_]*$/);
@@ -54,15 +65,8 @@ Cypress.Commands.add("signRecord", (action = "action_request_sign", { confirm = 
   clickAction(action);
   if (confirm) cy.get(".modal-footer .btn-primary").click();
   return cy.wait(`@${alias}`).then(({ response }) => {
-    if (response.body?.result?.res_model !== SIGNING_CONFIRMATION) return;
-    beforeConfirm?.();
-    cy.get('.modal:visible button[name="action_confirm"]').last().should("be.visible").then((button) => {
-      if (button.closest(".modal").find('[name="code"] input:visible').length) {
-        return cy.enterSigningCode();
-      }
-      cy.wrap(button).click();
-      return cy.get('.modal:visible button[name="action_confirm"]').should("not.exist");
-    });
+    if (response.body?.result?.res_model !== SIGNING_CONFIRMATION) return undefined;
+    return confirmSigningDialog(beforeConfirm);
   });
 });
 Cypress.Commands.add("sendRecord", (action = "action_send") => clickAction(action));

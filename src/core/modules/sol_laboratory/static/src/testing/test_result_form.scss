@@ -60,7 +60,7 @@
 
         &::before {
             content: "translate";
-            font: normal 1rem "Material Symbols Outlined";
+            font: normal 1rem "Material Symbols Outlined", sans-serif;
             font-feature-settings: "liga";
         }
     }
