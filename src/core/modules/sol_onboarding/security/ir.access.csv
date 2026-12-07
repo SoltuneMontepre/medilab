@@ -3,3 +3,5 @@ access_medilab_onboarding_sector_user,medilab.onboarding.sector user,medilab.onb
 access_medilab_onboarding_organisation_user,medilab.onboarding.organisation user,medilab.onboarding.organisation,base.group_user,r,
 access_medilab_onboarding_reject_user,medilab.onboarding.reject user,medilab.onboarding.reject,base.group_user,crud,
 access_medilab_onboarding_accept_user,medilab.onboarding.accept user,medilab.onboarding.accept,base.group_user,crud,
+access_medilab_onboarding_staged_limit_user,medilab.onboarding.staged.limit user,medilab.onboarding.staged.limit,base.group_user,r,
+access_medilab_onboarding_staged_limit_edit,medilab.onboarding.staged.limit edit,medilab.onboarding.staged.limit,sol_laboratory.group_permission_onboarding_staged_record_edit_all,crud,
