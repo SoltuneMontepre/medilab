@@ -107,6 +107,20 @@ export const assistantService = {
       }
     }
 
+    // The record a pasted address opens, as a chip when the person may tag it; null otherwise.
+    async function recordAt(address) {
+      try {
+        const model = address.model || (await assistantApi.actionModel(address.action));
+        if (!model || !(await canTag(model))) {
+          return null;
+        }
+        const [chip] = await assistantApi.references([{ model, id: address.id }]);
+        return chip || null;
+      } catch {
+        return null;
+      }
+    }
+
     async function loadUsage() {
       state.usage = await assistantApi.usage();
     }
@@ -296,6 +310,7 @@ export const assistantService = {
       pageTags,
       removePageTag,
       searchRecords,
+      recordAt,
       open,
       start,
       toggle,

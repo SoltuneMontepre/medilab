@@ -9,6 +9,39 @@ export function recordKey(record) {
   return `${record.model}:${record.id}`;
 }
 
+// The record an address of this server opens, as the web client's router reads it: the model, or the action that
+// shows it, and the id of its last record, such as /odoo/action-sol_laboratory.action_sample/42; null for other text.
+export function recordAddress(text, origin) {
+  const address = text.trim();
+  let url;
+  try {
+    url = new URL(address);
+  } catch {
+    return null;
+  }
+  if (/\s/u.test(address) || url.origin !== origin) {
+    return null;
+  }
+  if (url.pathname === "/web") {
+    const hash = new URLSearchParams(url.hash.slice(1));
+    const id = Number(hash.get("id"));
+    return hash.get("model") && Number.isInteger(id) && id > 0 ? { model: hash.get("model"), id } : null;
+  }
+  const [prefix, ...parts] = url.pathname.split("/").filter(Boolean);
+  const id = Number(parts.at(-1));
+  const shown = parts.at(-2);
+  if (!["odoo", "scoped_app"].includes(prefix) || !Number.isInteger(id) || id < 1 || !shown || /^\d+$/u.test(shown)) {
+    return null;
+  }
+  if (shown.startsWith("m-")) {
+    return { model: shown.slice(2), id };
+  }
+  if (shown.startsWith("action-")) {
+    return { action: shown.slice(7), id };
+  }
+  return shown.includes(".") ? { model: shown, id } : { action: shown, id };
+}
+
 // The meanings a status is drawn in, as the screens draw them; a status the server gave no meaning is grey.
 const TONES = new Set(["warning", "info", "success", "danger", "muted"]);
 

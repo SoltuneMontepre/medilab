@@ -18,7 +18,7 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **Files.** Add images, such as a photo of a label, for it to read, and PDF or office files for it to attach to a record; it does not read those. It shows where the files go and attaches them once you choose **Do it**.
 
-**Context.** The record you have open is attached to your next message as a tag; you can remove it. On a list, up to 20 selected records are attached. Type `@` and a code or a name to tag a record or a person: pick it from the list with the arrow keys and Enter, or with a click.
+**Context.** The record you have open is attached to your next message as a tag; you can remove it. On a list, up to 20 selected records are attached. Type `@` and a code or a name to tag a record or a person: pick it from the list with the arrow keys and Enter, or with a click. Pasting a record's address from the browser tags that record too.
 
 **Conversations.** Your history lists your conversations newest first, to open, continue, rename or delete. Only you read them. They are removed after 90 days by default.
 

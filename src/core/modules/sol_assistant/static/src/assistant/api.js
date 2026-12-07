@@ -30,6 +30,8 @@ export const assistantApi = {
   records: (query) => rpc("/sol_assistant/records", { query }),
   // The records given as references, each as a chip when the person may read it and its type can be tagged.
   references: (references) => rpc("/sol_assistant/records/references", { references }),
+  // The model an action shows, given as its id, XML id or path.
+  actionModel: (action) => rpc("/web/action/load", { action_id: action }).then((loaded) => loaded?.res_model || null),
 
   // Send a message with its images, given as files, the records it names, given as chips, and the documents kept to
   // attach, given as files; the response streams the turn's events.

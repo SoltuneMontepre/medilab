@@ -1,5 +1,6 @@
 import { Component, proxy, signal } from "@odoo/owl";
 
+import { browser } from "@web/core/browser/browser";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
@@ -11,7 +12,7 @@ import { FileChip } from "../file_chip/file_chip";
 import { ACCEPTED, isDocument, isImage, uploadLimit } from "../files";
 import { PAGE_RECORDS } from "../page/page";
 import { RecordChip } from "../record_chip/record_chip";
-import { recordKey } from "../records";
+import { recordAddress, recordKey } from "../records";
 
 // The images a message holds, as the server checks them too.
 const IMAGES_PER_MESSAGE = 4;
@@ -210,6 +211,34 @@ export class AssistantComposer extends Component {
     if (files.length) {
       event.preventDefault();
       this.addFiles(files);
+      return;
+    }
+    const pasted = (event.clipboardData?.getData("text/plain") || "").trim();
+    const address = recordAddress(pasted, browser.location.origin);
+    if (address) {
+      this.tagAddress(pasted, address);
+    }
+  }
+
+  // A pasted address stays as text until its record is known; a record the person may tag then becomes a tag and its
+  // address leaves the message.
+  async tagAddress(pasted, address) {
+    const chip = await this.assistant.recordAt(address);
+    const at = this.local.draft.indexOf(pasted);
+    if (!chip || at < 0) {
+      return;
+    }
+    this.local.draft = this.local.draft.slice(0, at) + this.local.draft.slice(at + pasted.length);
+    if (!this.tags.some((found) => recordKey(found) === recordKey(chip))) {
+      this.local.tagged.push(chip);
+    }
+    const input = this.input();
+    if (input) {
+      input.value = this.local.draft;
+      this.fit(input);
+      if (document.activeElement === input) {
+        input.setSelectionRange(at, at);
+      }
     }
   }
 
