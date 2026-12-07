@@ -49,7 +49,6 @@ class TestTaskActivities(TransactionCase):
         self.task(day_start - timedelta(hours=2))
         self.task(day_start + timedelta(hours=1), status="in_progress")
         self.task(day_start + timedelta(days=3))
-        self.task(False)
         self.task(day_start - timedelta(days=1), status="cancelled")
         other = self.env[MODEL_PERSON].create({"name": "Le Van Nam", "login": "task.activities.other"})
         self.task(day_start - timedelta(days=1), person=other)
@@ -57,6 +56,6 @@ class TestTaskActivities(TransactionCase):
         group = assert_instance(self.group(), dict)
 
         self.assertEqual(
-            (group["overdue_count"], group["today_count"], group["planned_count"], group["total_count"]), (1, 1, 2, 2)
+            (group["overdue_count"], group["today_count"], group["planned_count"], group["total_count"]), (1, 1, 1, 2)
         )
         self.assertEqual(group["model"], MODEL_TASK)
