@@ -48,6 +48,18 @@ msgid "%(booking)s has no room at %(time)s."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "Mark all as read"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "See all"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid "The booking of %(booking)s is approved: it starts at %(start)s."
@@ -650,6 +662,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "%s cannot be chosen: it is archived."
 msgstr ""
 
@@ -2750,7 +2763,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Add the sample tests to %s before sending it."
 msgstr ""
 
@@ -4493,6 +4506,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__can_hand_over
 msgid "Can Hand Over"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__can_send
+msgid "Can Send"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__send_refusal
+msgid "Send Refusal"
 msgstr ""
 
 #. module: sol_laboratory
@@ -6580,7 +6603,9 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Deadline"
 msgstr ""
 
@@ -8644,19 +8669,19 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter the sample delivery staff or the delivery service taking %s."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter the tracking number the delivery service gave %s."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter when the results of %s are expected back, not before it is sent."
 msgstr ""
 
@@ -9298,6 +9323,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Free now"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "You have no notifications."
 msgstr ""
 
 #. module: sol_laboratory
@@ -12281,7 +12312,9 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Missed"
 msgstr ""
 
@@ -13228,8 +13261,10 @@ msgid "Notification reminders"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Notifications"
 msgstr ""
 
@@ -13442,7 +13477,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Only a draft dispatch can be sent: %s"
 msgstr ""
 
@@ -14163,6 +14198,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
@@ -22961,13 +22997,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
-msgid ""
-"The subcontractor's default contact person is archived: choose another on "
-"the subcontractor before sending the dispatch."
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 msgid "The subcontractor's report is kept; attach another file to replace it."
@@ -23378,6 +23407,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification belongs to someone else."
 msgstr ""
 
@@ -23389,6 +23419,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification is no longer in your inbox."
 msgstr ""
 
@@ -23976,8 +24007,10 @@ msgid "Unlock"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Unread"
 msgstr ""
 

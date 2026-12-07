@@ -272,6 +272,29 @@
                                         invisible="not can_enter_result"
                                         groups="sol_laboratory.group_permission_test_result_create_all"
                                     />
+                                    <field
+                                        name="outsourcing_method_ids"
+                                        column_invisible="1"
+                                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                    />
+                                    <field
+                                        name="outsourcing_suggested"
+                                        column_invisible="1"
+                                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                    />
+                                    <field
+                                        name="tested_by_my_department"
+                                        column_invisible="1"
+                                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                    />
+                                    <button
+                                        name="action_open_outsource"
+                                        type="object"
+                                        string="Outsource"
+                                        class="btn-success"
+                                        invisible="status not in ('waiting', 'assigned') or not outsourcing_method_ids or not (outsourcing_suggested or tested_by_my_department)"
+                                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                    />
                                 </list>
                             </field>
                         </page>
