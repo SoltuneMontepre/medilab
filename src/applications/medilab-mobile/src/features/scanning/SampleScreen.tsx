@@ -17,6 +17,7 @@ import { Button } from "../shared/Button";
 import { Facts, type Fact } from "../shared/Facts";
 import { Icon } from "../shared/Icon";
 import { RecordHead } from "../shared/RecordHead";
+import { AskAssistant } from "../assistant/AskAssistant";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { formatMoment } from "../tasks/taskText";
@@ -75,7 +76,10 @@ export function SampleScreen() {
 
   const sample = load.state === "ready" ? load.value : null;
   return (
-    <Screen title={sample?.code ?? t("scan.title")}>
+    <Screen
+      title={sample?.code ?? t("scan.title")}
+      actions={sample && <AskAssistant document={{ model: "medilab.sample", id: sample.id, name: sample.code }} />}
+    >
       <LoadNotice load={load} gone={t("sample.gone")} onRetry={reload} />
       {sample && (
         <>
