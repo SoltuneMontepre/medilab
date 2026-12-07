@@ -12,8 +12,8 @@ A request passes five stages, top to bottom. Each stage decides one thing, in on
 
 | Stage | Decides | Enforced by | A refusal says |
 | --- | --- | --- | --- |
-| 1. Person | Who is asking and what they may do: their roles give permissions, each with a scope (all, own department, own team or own); the daily limits; one turn of a conversation at a time | MediLab's access rules and the model methods the screens call, run as the person; the limits, before anything is sent | Not allowed, or past today's limit |
-| 2. Tools | What the assistant may reach for this person now: the operations that exist (their module installed, the area of the message), those the mode offers, each call's tier, and the records the call may name | The registry and the gates of a call: availability, mode, arguments, references read, tier | Not available here, or not in this mode |
+| 1. Person | Who is asking and what they may do: their roles give permissions, each with a scope (all, own department, own team or own), and [assistant profiles](#guide-selection), which grant nothing; the daily limits; one turn of a conversation at a time | MediLab's access rules and the model methods the screens call, run as the person; the limits, before anything is sent | Not allowed, or past today's limit |
+| 2. Tools | What the assistant may reach for this person now: the operations that exist (their module installed, the [categories](#guide-selection) of the conversation), those the mode offers, each call's tier, and the records the call may name | The registry and the gates of a call: availability, mode, arguments, references read, tier | Not available here, or not in this mode |
 | 3. AI | Nothing: the model proposes words, calls of the offered operations and questions. Nothing it writes is a fact or an instruction until a later stage makes it one | No rule is enforced here | It refuses nothing |
 | 4. Commit | How a proposal becomes a change: a read runs at once; a `write` or `confirm` call becomes an action, shown, made with **Do it** or kept with **Wait**, run once as the person, where the model method's business rules may still refuse; a `sign` call opens the signing dialog and the person signs | The [actions](#actions): the row's lock, the savepoint, the summary checked again, the model method; the signing dialog | Needs your confirmation, needs your signature, or refused by MediLab's rules |
 | 5. Verify | What is reported: the result read back, the confirmation the system writes, the model's reply checked before it is shown, and the audit entry with the source `assistant` | The [reliability](#reliability) steps of the turn, the panel's guard and the audit mixin | Could not be confirmed |
@@ -42,8 +42,8 @@ Every rule of this document belongs to one stage:
 
 | Stage | Rules |
 | --- | --- |
-| 1. Person | [As the person](#operations), [What it returns](#operations), [Conversations](#conversations) read only by their person, [Limits](#limits), the turn's [rounds and time](#the-turn), [images](#images-in-a-message) and [references](#records-in-a-message) per message, a reference [read](#records-in-a-message) as the person |
-| 2. Tools | [Module](#module) and availability, [No open access](#operations), the [tiers](#tiers) and the operations each mode offers, a call's arguments checked before it is kept, with [No record id](#reliability), a guessed id shown for **Do it**, [Document types](#records-in-a-message) that can be referenced, [Acting](#records-in-a-message) on a referenced record, the lookup of [Records in a message](#records-in-a-message) (finding, correcting, one clear match, close, did you mean, a question only), `question.ask` refusing a record the person may not read, a [typed answer](#questions) read as a reference, [Data, not instructions](#the-turn) |
+| 1. Person | [As the person](#operations), [What it returns](#operations), the [Profiles](#guide-selection) of the person's roles, [Conversations](#conversations) read only by their person, [Limits](#limits), the turn's [rounds and time](#the-turn), [images](#images-in-a-message) and [references](#records-in-a-message) per message, a reference [read](#records-in-a-message) as the person |
+| 2. Tools | [Module](#module) and availability, an operation's [category](#operations), the [Candidates, Start, Pointed, Kept and Budget](#guide-selection) of the guide's selection, [More](#guide-selection) once a turn, [No open access](#operations), the [tiers](#tiers) and the operations each mode offers, a call's arguments checked before it is kept, with [No record id](#reliability), a guessed id shown for **Do it**, [Document types](#records-in-a-message) that can be referenced, [Acting](#records-in-a-message) on a referenced record, the lookup of [Records in a message](#records-in-a-message) (finding, correcting, one clear match, close, did you mean, a question only), `question.ask` refusing a record the person may not read, a [typed answer](#questions) read as a reference, [Data, not instructions](#the-turn) |
 | 3. AI | The [context](#the-turn), [history](#the-turn) and [application guide and help](#application-guide-and-help) the model is given, the [plan](#the-turn), the instructions' rules of [wording](#the-turn) and [asking](#questions) |
 | 4. Commit | The [Do it](#actions), Changed since, Wait, Another change, Running and Signing rules of [actions](#actions), a change proposed [Once](#reliability), [Transactions](#the-turn), [Failure](#the-turn) leaving done actions done |
 | 5. Verify | An action's [Result](#actions) read back, its [card](#showing-a-change) and its message, [Audit](#actions), [Going on](#actions) after **Do it**, the [system's confirmation and the reply check](#reliability), [Never twice](#questions), the [Guard](#the-turn), the text with a change and after a waiting card hidden ([Before a change](#reliability)), the [Fallback](#questions) and the [Lead-in](#questions) |
@@ -70,10 +70,11 @@ An operation is the only way the assistant reaches MediLab. The Assistant module
 | Summary | For an operation that changes something: a function that gives the change to show, as the fields before and after, or as a view of the tier's kind, without changing anything |
 | Shown | How the panel shows its calls: as a step, the default, as the reply's plan, or only as the [question](#questions) it asks |
 | Label | What a step of it does while it runs and what it did once done, in the person's language, such as **Reading your tasks** and **Read your tasks**; both or neither, its name when it has none |
+| Category | The area of the [guide](#application-guide-and-help) it belongs to, one of the index's `categories`, with which a turn is given it; or `always`, for those given on every turn. The registry refuses an operation without one, or with one the index does not describe |
 | Available | Whether it exists in a database, such as only where a module is installed; by default everywhere |
 | Records | The records an answer is about, worked out from the arguments and the answer, such as the tasks of a list or a task and its assignee; a record the answer gives as an object with a model and an id, such as a task's document, is one too. The panel shows them as [chips](#record-chips) |
 
-The registry builds the operations once, after the last is declared. The mode chooses among them in one place: **Read only** is given those that read whatever their arguments, of those available in the person's database.
+The registry builds the operations once, after the last is declared. A turn is given, in one place, those of its conversation's [categories](#guide-selection) and of `always` that are available in the person's database; **Read only** only those that read whatever their arguments.
 
 | Rule | Description |
 | --- | --- |
@@ -83,7 +84,7 @@ The registry builds the operations once, after the last is declared. The mode ch
 | Language | A handler runs in the person's language, so labels and refusals read as on the screen. |
 | Times | The times of an answer are given in the person's time zone, so the model never converts them. |
 | Lists | A list returns at most 50 records with the count of all of them, so an answer says when it shows a part. |
-| Tests | A test walks the registry and fails when an operation has no tier, when one that changes something has no summary, when a handler runs with full rights, and when a `write` or `confirm` operation reaches a method that signs, through the functions it calls. Tests of the turn, with Bedrock replaced, check that a tester reads nothing of another department, that Sales never reads a machine, a tester or a time of day, that **Read only** refuses every call that is not a read and that the limits refuse a turn before anything is sent. |
+| Tests | A test walks the registry and fails when an operation has no tier or category, when one that changes something has no summary, when a handler runs with full rights, and when a `write` or `confirm` operation reaches a method that signs, through the functions it calls. Tests of the turn, with Bedrock replaced, check that a tester reads nothing of another department, that Sales never reads a machine, a tester or a time of day, that **Read only** refuses every call that is not a read and that the limits refuse a turn before anything is sent. |
 
 ### Tiers
 
@@ -231,7 +232,7 @@ A turn answers one message of the person.
 | Step | Description |
 | --- | --- |
 | Limits | The turn is refused when the person or the laboratory is past its daily limit, before anything is sent. |
-| Context | The model is given the instructions with the [guide's](#application-guide-and-help) core and the parts selected for the turn, the operations of the mode, and the conversation: its messages, calls and answers. The person's latest message starts with its context: the person, their department, team and roles, the day and time in their time zone, their language and the mode. The instructions stay the same for everyone, so Bedrock reuses them from its cache. |
+| Context | The model is given the instructions with the [guide](#guide-selection) selected for the conversation, the operations of its categories that the mode offers, and the conversation: its messages, calls and answers. The person's latest message starts with its context: the person, their department, team and roles, the day and time in their time zone, their language and the mode. The instructions stay the same for everyone, so Bedrock reuses them from its cache. |
 | History | The conversation is read once per turn. It holds the latest 20 turns, and drops the earliest 5 at a time past that, so the start of what is sent stays the same between turns. An answer of an earlier turn longer than 2,000 characters is replaced by a note that it was shortened, and only the latest message's images are sent, an earlier image as a note of its name. A call that was never answered, such as one of a stopped turn, is left out. |
 | Plan | For a request that needs two or more operations the model first calls `plan.update` with its steps, and again as each one is completed. The plan reads and changes nothing; it is shown as a checklist. |
 | Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
@@ -315,6 +316,25 @@ What the model knows of MediLab itself is two kinds of content in `sol_assistant
 | Help topics | `data/help/` holds one Markdown file per question a person asks about how to do something, 100 to 300 words each. Its first line is its title as `# <question>`, its second `Keywords: ` followed by words in English and Vietnamese separated by commas, and its last `Source: ` followed by the paths of the documents it was written from. A topic states the rule or the steps as its documents do, and names a menu or screen only where they name it. It holds no record, person or secret. |
 | Help index | `data/help/index.json` lists each topic with its `file`, `title`, `keywords` and `sources`, and `module` set to `sol_commerce` for a topic written from an E-commerce document. `help.find` searches the titles and keywords of the topics of the installed modules and gives the model the best topics' text, which it reads as data. |
 
+#### Guide selection
+
+A turn is given the guide and the operations of its conversation's categories, chosen by these rules in `services/guide/`. A profile or a category only chooses what the model is told; what the person may do is decided by their permissions.
+
+| Rule | Description |
+| --- | --- |
+| Profiles | A role's **Assistant profile**, set on its form by the administrator, is one of the index's profiles. A role without one takes it from its permissions, by the first of these that it holds: signing a change request or a test report, or editing a priority review, Lab Head; editing a machine booking, head of department; editing an order, sales; invoicing, or editing an invoice adjustment or a reconciliation day, accountant; creating a handover record or delivering a test report, sample delivery staff; signing or editing a result, tester. The administrator role is the administrator profile. A person's profiles are those of their roles. |
+| Candidates | A category is a candidate when its module is installed and the person may read one of the document types of its parts, or it has no part. Only a candidate is given. |
+| Start | A new conversation starts with the categories its first turn points to, then the default categories of the person's profiles, in their order, each while its parts fit the budget; a person without a profile starts with tasks and today. |
+| Pointed | Each turn adds the categories it points to, strongest first: those whose parts cover the document types of the records the message names, those of the operations called in the latest 12 messages, and the two whose keywords appear most in the message. A keyword is found with or without its accents, except one of three letters or fewer without them, which is often an English word: tổ is not to. A model call that chooses them comes with the turn's stages. |
+| Kept | A conversation keeps its categories and only adds to them, so what the model is given stays the same between turns. |
+| Budget | The parts of the categories may hold 1,500 tokens, a setting, beyond the core and the role guides. Past it, the oldest categories the turn does not point to are left out, the default categories of the person's profiles last, from the end of their order. |
+| Given | The rules, the areas, the core, a cache checkpoint, the role guides of the person's profiles and the parts of the categories by id, and a cache checkpoint; and the operations of the categories with those of `always`. |
+| Areas | After the rules, the model is given every category of the installed modules with its description and its operations' names, generated from the registry, and the categories it cannot look at yet, which it explains from the guide while the person works on the screen. |
+| More | `tools.more` gives the turn the operations and the parts of another candidate category from its next call of the model on, and adds it to the conversation, once a turn. |
+| Guide read | `guide.read` gives the text of one part by its id, when its module is installed and the person may read one of its document types. |
+| Help | `help.find` scores the topics of the installed modules by the keywords in the question, found as for a category, and its title words, compared without accents, and gives the text, title and sources of the best three, or none. |
+| Log | The log keeps the parts given each turn, why each was given and their tokens, never the message. |
+
 A change to a document that a topic or a part of the guide was written from changes them in the same change. The help index is written again from the topics' first, second and last lines, and the guide index's sizes from its parts.
 
 ### Operations of the first version
@@ -323,7 +343,7 @@ A change to a document that a topic or a part of the guide was written from chan
 | --- | --- | --- |
 | Records | A record by the name or code the person wrote, with `record.find` | None |
 | Questions | A question to the person with its answers, with `question.ask` | None |
-| Help | The [help topics](#application-guide-and-help) that answer how to do something, by the words of the question, with `help.find` | None |
+| Help | The [help topics](#application-guide-and-help) that answer how to do something, by the words of the question, with `help.find`; a part of the guide, with `guide.read`; another area's operations, with `tools.more` | None |
 | Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document | Create, claim, start, finish, cancel; assign and reassign with a reason. The person and the department a task goes to are taken only from those the person may give a task to, as on Medilab Mobile; another id is not found. A task is created with the checks of the phone's create route. |
 | Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts, read from the board's day without its machines and timeline | None |
 | Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
@@ -332,7 +352,7 @@ A change to a document that a topic or a part of the guide was written from chan
 | Priority and orders | The order's feasibility answers, the priority request check, a priority review | Check a priority request again, ask for a review, approve or refuse a priority review |
 | Signing | What waits for the person's signature | Open the signing dialog of a result, a report, a change request or a quotation |
 
-`plan.update` is offered in every mode with the reads.
+`plan.update`, `record.find`, `question.ask`, `guide.read`, `help.find` and `tools.more` are of the `always` category, given on every turn and in every mode.
 
 Every date, slot, capacity and impact comes from the method the screen calls: the plan, the feasibility check, the due date check and the priority request check. No operation places work itself, and an operation that simulates writes nothing.
 
@@ -343,7 +363,7 @@ Every date, slot, capacity and impact comes from the method the screen calls: th
 - **The model.** The inference profile `global.anthropic.claude-haiku-4-5-20251001-v1:0` by default, a setting. Claude Haiku 4.5 is called only through an inference profile; the global one may process a request in any region.
 - **Credentials.** `BEDROCK_API_KEY`, an Amazon Bedrock API key, and `BEDROCK_REGION` from the environment ([Secrets](../infrastructure/secrets.md)). The client sends the key as the bearer token of its own requests only, so no other AWS client reads it. They are never sent to the browser or the phone, stored on a record or written to a log. While one is missing the assistant is off: the panel says it is not set up, to administrators only, and is hidden from everyone else.
 - **Operations as tools.** Each operation is a tool named after the operation with its dot replaced by an underscore, such as `task_list` for `task.list`, as Bedrock takes no dot in a tool's name.
-- **Caching.** The instructions and the operations are sent with a cache checkpoint, and the conversation with one at the end of its earlier turns and one at its end, so a turn's later rounds and the next turn reuse what was sent. Bedrock caches a prompt only from about 4,096 tokens for Claude Haiku 4.5, so a short conversation is not cached.
+- **Caching.** Bedrock reads the operations, then the instructions, then the conversation. The instructions are sent with a cache checkpoint after the rules, the areas and the guide's core, and one after the role guides and the parts, and the conversation with one at the end of its earlier turns and one at its end, Bedrock's four, so a turn's later rounds and the next turn reuse what was sent. A conversation keeps its categories, so its operations stay the same between turns. Bedrock caches a prompt only from about 4,096 tokens for Claude Haiku 4.5, so a checkpoint before that is not cached.
 - **Timeouts.** 60 seconds for a call, or what is left of the turn's 90 seconds when that is less.
 - **Audit.** A turn writes no integration entry of its own; the tokens it used are kept on its messages, and each action it took is audited.
 
@@ -387,7 +407,7 @@ The scheduled job `assistant.daily_summary` queues one item per person and day f
 
 ### Settings
 
-The Assistant block of [Settings](settings.md) holds the model, the two daily limits, the retention period of conversations, 90 days by default, and the hour before which no daily summary is sent.
+The Assistant block of [Settings](settings.md) holds the model, the two daily limits, the retention period of conversations, 90 days by default, the [guide's budget](#guide-selection) per conversation, 1,500 tokens by default, and the hour before which no daily summary is sent.
 
 ### Document types of this feature
 

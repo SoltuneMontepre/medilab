@@ -24,16 +24,14 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/services/turn/intake.py:0
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+#: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "%(name)s is larger than %(size)s MB."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/services/turn/intake.py:0
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+#: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "%s is not a PNG, JPEG, GIF or WebP image."
 msgstr ""
 
@@ -91,8 +89,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/services/turn/intake.py:0
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+#: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "A message holds at most %s images."
 msgstr ""
 
@@ -115,9 +112,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__act
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__act
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__act model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__act
 msgid "Act"
 msgstr ""
 
@@ -155,8 +150,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
-msgid ""
-"Ask about your tasks and your day, such as “What should I do first today?”"
+msgid "Ask about your tasks and your day, such as “What should I do first today?”"
 msgstr ""
 
 #. module: sol_assistant
@@ -166,9 +160,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__ask_first
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__ask_first
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__ask_first model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__ask_first
 msgid "Ask first"
 msgstr ""
 
@@ -186,8 +178,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/task_assignment.py:0
-#: code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Assignee"
 msgstr ""
 
@@ -199,9 +190,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__assistant
-#: model_terms:ir.ui.view,arch_db:sol_assistant.res_config_settings_view_form_assistant
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__assistant model_terms:ir.ui.view,arch_db:sol_assistant.res_config_settings_view_form_assistant
 msgid "Assistant"
 msgstr ""
 
@@ -267,8 +256,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__cancelled
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__cancelled
 msgid "Cancelled"
 msgstr ""
 
@@ -325,8 +313,7 @@ msgid "Confirmation"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
 msgid "Conversation"
 msgstr ""
 
@@ -337,18 +324,12 @@ msgid "Created a task"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
 msgid "Created on"
 msgstr ""
 
@@ -386,8 +367,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
-#: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+#: code:addons/sol_assistant/static/src/assistant/history/history.js:0 code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Delete"
 msgstr ""
 
@@ -410,14 +390,7 @@ msgid "Did you mean %s?"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name
-#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -434,9 +407,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
 msgid "Done"
 msgstr ""
 
@@ -448,8 +419,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
 msgid "Failed"
 msgstr ""
 
@@ -507,14 +477,7 @@ msgid "I stopped here, because the answer took too long. Ask me to go on."
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id
-#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
 msgid "ID"
 msgstr ""
 
@@ -557,18 +520,12 @@ msgid "Key"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -623,17 +580,14 @@ msgid "Missing arguments: %s."
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__mode
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__mode
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__mode model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__mode
 msgid "Mode"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/controllers/assistant.py:0
-#: code:addons/sol_assistant/static/src/assistant/assistant_service.js:0
-#: code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
+#: code:addons/sol_assistant/controllers/assistant.py:0 code:addons/sol_assistant/replay/adapter.py:0 code:addons/sol_assistant/static/src/assistant/assistant_service.js:0 code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
 msgid "New conversation"
 msgstr ""
 
@@ -692,8 +646,7 @@ msgid "Offer only records taken from answers, which the person may read."
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__operation
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__operation
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__operation model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__operation
 msgid "Operation"
 msgstr ""
 
@@ -719,10 +672,7 @@ msgid "Pending"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model,name:sol_assistant.model_medilab_person
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
+#: model:ir.model,name:sol_assistant.model_medilab_person model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
 msgid "Person"
 msgstr ""
 
@@ -749,9 +699,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__read_only
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__read_only
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__read_only model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__read_only
 msgid "Read only"
 msgstr ""
 
@@ -798,8 +746,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
 msgid "Refused"
 msgstr ""
 
@@ -821,14 +768,13 @@ msgid "Result"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+#: model:ir.model,name:sol_assistant.model_medilab_role model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
 msgid "Role"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
-#: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 msgid "Running"
 msgstr ""
 
@@ -875,9 +821,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
-msgid ""
-"Something went wrong and the change was not made. If it happens again, give "
-"support the code %s."
+msgid "Something went wrong and the change was not made. If it happens again, give support the code %s."
 msgstr ""
 
 #. module: sol_assistant
@@ -894,8 +838,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/task_changes.py:0
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
+#: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
 msgid "Status"
 msgstr ""
 
@@ -971,9 +914,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/operations.py:0
-msgid ""
-"The argument %(name)s is not a record's id: find the record first, or leave "
-"it out."
+msgid "The argument %(name)s is not a record's id: find the record first, or leave it out."
 msgstr ""
 
 #. module: sol_assistant
@@ -1003,9 +944,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
-msgid ""
-"The assistant is not set up. Set BEDROCK_API_KEY and BEDROCK_REGION in the "
-"environment of Odoo to turn it on."
+msgid "The assistant is not set up. Set BEDROCK_API_KEY and BEDROCK_REGION in the environment of Odoo to turn it on."
 msgstr ""
 
 #. module: sol_assistant
@@ -1029,9 +968,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/limits.py:0
-msgid ""
-"The laboratory reached its daily limit of the assistant. It answers again "
-"tomorrow."
+msgid "The laboratory reached its daily limit of the assistant. It answers again tomorrow."
 msgstr ""
 
 #. module: sol_assistant
@@ -1049,8 +986,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/assistant_service.js:0
-msgid ""
-"The model is unavailable: the assistant could not be reached. Try again."
+msgid "The model is unavailable: the assistant could not be reached. Try again."
 msgstr ""
 
 #. module: sol_assistant
@@ -1098,9 +1034,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
-msgid ""
-"This change could not be made: something it names was not found or has "
-"changed. Ask me again."
+msgid "This change could not be made: something it names was not found or has changed. Ask me again."
 msgstr ""
 
 #. module: sol_assistant
@@ -1111,9 +1045,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/controllers/actions.py:0
-#: code:addons/sol_assistant/services/actions.py:0
-#: code:addons/sol_assistant/services/turn/turn.py:0
+#: code:addons/sol_assistant/controllers/actions.py:0 code:addons/sol_assistant/services/actions.py:0 code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This change was not found."
 msgstr ""
 
@@ -1125,8 +1057,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/controllers/assistant.py:0
-#: code:addons/sol_assistant/services/turn/turn.py:0
+#: code:addons/sol_assistant/controllers/assistant.py:0 code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This conversation was not found."
 msgstr ""
 
@@ -1195,8 +1126,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__waiting
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__waiting
 msgid "Waiting"
 msgstr ""
 
@@ -1238,8 +1168,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/limits.py:0
-msgid ""
-"You reached your daily limit of the assistant. It answers again tomorrow."
+msgid "You reached your daily limit of the assistant. It answers again tomorrow."
 msgstr ""
 
 #. module: sol_assistant
@@ -1270,4 +1199,118 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/confirmations.py:0
 msgid "tomorrow at %s"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__accountant
+msgid "Accountant"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__administrator
+msgid "Administrator"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "Another area was opened in this turn already: go on with what you have."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile
+msgid "Assistant Profile"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__guide_categories
+msgid "Guide Categories"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_guide_tokens
+msgid "Guide Tokens per Conversation"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__head-of-department
+msgid "Head of Department"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_guide_tokens
+msgid "How much of the application guide a conversation may be given beyond its core and the role guides."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__lab-head
+msgid "Lab Head"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "Looked up how MediLab works"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "Looking up how MediLab works"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "Opened another area"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "Opening another area"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "Read the guide"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "Reading the guide"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sales
+msgid "Sales"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sample-delivery-staff
+msgid "Sample Delivery Staff"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__tester
+msgid "Tester"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_medilab_role__assistant_profile
+msgid "The areas the assistant starts a conversation with for the people with this role. It grants nothing. Empty, it is found from the role's permissions."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "This area is not one you work on, or it is not installed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/guide.py:0
+msgid "This part of the guide is about something you do not work on."
 msgstr ""

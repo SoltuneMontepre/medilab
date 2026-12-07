@@ -17,6 +17,8 @@ model AssistantConversation {
   mode         String             @db.VarChar
   /// When the person last sent a message in it.
   last_used_at DateTime           @db.Timestamp(6)
+  /// The ids of the guide's categories the conversation is given, oldest first.
+  guide_categories Json?
   /// Creation and last-write audit columns.
   create_uid   Int?
   create_date  DateTime?          @db.Timestamp(6)
@@ -160,6 +162,14 @@ model medilab_person {
   assistant_own_limit    Boolean?
   /// The tokens the person may use in a day when they have their own limit; 0 turns it off.
   assistant_daily_tokens Int?
+}
+
+/// Laboratory's role, with the column this module adds.
+model medilab_role {
+  /// Row identifier.
+  id                Int     @id @default(autoincrement())
+  /// The assistant profile of the people with the role: tester, head-of-department, lab-head, sales, accountant, sample-delivery-staff or administrator; empty, it is found from the role's permissions.
+  assistant_profile String? @db.VarChar
 }
 
 /// Odoo's users, with the columns this module uses.
