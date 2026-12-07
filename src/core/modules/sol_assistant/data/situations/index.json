@@ -4191,20 +4191,13 @@
       ],
       "ways_out": [
         {
-          "id": "cancel-before-confirmation-customer",
+          "id": "cancel-before-confirmation",
           "label": "Cancel before confirmation",
           "roles": [
-            "customer"
-          ],
-          "who": "The customer"
-        },
-        {
-          "id": "cancel-before-confirmation-sales",
-          "label": "Cancel before confirmation",
-          "roles": [
+            "customer",
             "sales"
           ],
-          "who": "Sales"
+          "who": "The customer; Sales"
         },
         {
           "id": "accept-whole-order",
@@ -4325,20 +4318,13 @@
       ],
       "ways_out": [
         {
-          "id": "create-adjustment-invoice-accountant",
+          "id": "create-adjustment-invoice",
           "label": "Create an adjustment invoice",
           "roles": [
-            "accountant"
-          ],
-          "who": "Accountant"
-        },
-        {
-          "id": "create-adjustment-invoice-administrator",
-          "label": "Create an adjustment invoice",
-          "roles": [
+            "accountant",
             "administrator"
           ],
-          "who": "Administrator"
+          "who": "Accountant; Administrator"
         }
       ],
       "sources": [
@@ -4462,20 +4448,13 @@
           "who": "Sales"
         },
         {
-          "id": "replace-template-head-of-sales",
+          "id": "replace-template",
           "label": "Replace a mismatched template",
           "roles": [
-            "sales"
-          ],
-          "who": "Head of Sales"
-        },
-        {
-          "id": "replace-template-administrator",
-          "label": "Replace a mismatched template",
-          "roles": [
+            "sales",
             "administrator"
           ],
-          "who": "Administrator"
+          "who": "Head of Sales; Administrator"
         }
       ],
       "sources": [
@@ -4665,20 +4644,13 @@
           "who": "The customer, on the portal"
         },
         {
-          "id": "make-waiting-change-sales",
+          "id": "make-waiting-change",
           "label": "Make the change that waited",
           "roles": [
-            "sales"
-          ],
-          "who": "Sales"
-        },
-        {
-          "id": "make-waiting-change-customer",
-          "label": "Make the change that waited",
-          "roles": [
+            "sales",
             "customer"
           ],
-          "who": "The customer, for declining"
+          "who": "Sales; The customer, for declining"
         }
       ],
       "sources": [
@@ -4867,20 +4839,13 @@
           "who": "The order's salesperson"
         },
         {
-          "id": "cancel-order-customer",
+          "id": "cancel-order",
           "label": "Cancel the order",
           "roles": [
-            "customer"
-          ],
-          "who": "The customer"
-        },
-        {
-          "id": "cancel-order-sales",
-          "label": "Cancel the order",
-          "roles": [
+            "customer",
             "sales"
           ],
-          "who": "Sales, before the samples are collected"
+          "who": "The customer; Sales, before the samples are collected"
         }
       ],
       "sources": [
@@ -4937,20 +4902,13 @@
           "who": "Sales"
         },
         {
-          "id": "cancel-order-sales",
+          "id": "cancel-order",
           "label": "Cancel the order",
           "roles": [
-            "sales"
-          ],
-          "who": "Sales"
-        },
-        {
-          "id": "cancel-order-customer",
-          "label": "Cancel the order",
-          "roles": [
+            "sales",
             "customer"
           ],
-          "who": "The customer"
+          "who": "Sales; The customer"
         }
       ],
       "sources": [
