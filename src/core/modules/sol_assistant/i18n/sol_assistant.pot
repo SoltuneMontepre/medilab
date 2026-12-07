@@ -8650,3 +8650,27 @@ msgstr ""
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Order"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s is already yours; there is nothing to claim."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %(task)s is already assigned to %(person)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %(task)s is %(status)s, so it cannot be claimed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s waits in a queue you do not belong to."
+msgstr ""

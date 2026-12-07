@@ -8716,3 +8716,27 @@ msgstr "Đã thực hiện %s thay đổi"
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Order"
 msgstr "Đơn hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s is already yours; there is nothing to claim."
+msgstr "Công việc %s đã là của bạn; không cần nhận nữa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %(task)s is already assigned to %(person)s."
+msgstr "Công việc %(task)s đã được giao cho %(person)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %(task)s is %(status)s, so it cannot be claimed."
+msgstr "Công việc %(task)s đang ở trạng thái %(status)s nên không nhận được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Task %s waits in a queue you do not belong to."
+msgstr "Công việc %s đang chờ trong hàng đợi mà bạn không thuộc về."
