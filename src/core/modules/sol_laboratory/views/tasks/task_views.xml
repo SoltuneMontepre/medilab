@@ -230,24 +230,24 @@
         <field name="priority">20</field>
         <field name="arch" type="xml">
             <list action="action_open_document" type="object" create="0" duplicate="0">
-                <field name="name" />
+                <field name="name" width="[240]" />
                 <field name="type_id" optional="show" />
                 <field name="deadline" widget="relative_date" />
-                <field name="location_display" optional="show" options="{'hide_when_empty': True}" />
+                <field name="location_display" optional="hide" options="{'hide_when_empty': True}" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <!-- The slot the plan proposes, worked out again for whoever claims the task. -->
-                <field name="proposed_start" string="Proposed Start" optional="show" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
-                <field name="proposed_end" string="Proposed End" optional="show" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
-                <field name="proposed_machine_id" string="Proposed Machine" optional="show" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_start" string="Proposed Start" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_end" string="Proposed End" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_machine_id" string="Proposed Machine" optional="hide" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
                 <field
                     name="proposed_run_size"
                     string="Samples in the Run"
-                    optional="show"
+                    optional="hide"
                     invisible="not proposed_machine_id"
                     decoration-info="proposed_start"
                     options="{'hide_when_empty': True}"
                 />
-                <field name="proposed_previous_start" string="Moved From" optional="show" width="130" decoration-warning="proposed_previous_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_previous_start" string="Moved From" optional="hide" width="130" decoration-warning="proposed_previous_start" options="{'hide_when_empty': True}" />
                 <button name="action_claim" type="object" string="Claim" class="btn-primary btn-sm" />
             </list>
         </field>
@@ -643,17 +643,12 @@
             <field name="booked_machine_id" position="attributes">
                 <attribute name="optional">hide</attribute>
             </field>
-            <field name="proposed_start" position="attributes">
-                <attribute name="optional">show</attribute>
+            <field name="location_display" position="attributes">
+                <attribute name="optional">hide</attribute>
             </field>
-            <field name="proposed_end" position="attributes">
-                <attribute name="optional">show</attribute>
-            </field>
-            <field name="proposed_machine_id" position="attributes">
-                <attribute name="optional">show</attribute>
-            </field>
-            <field name="proposed_run_size" position="attributes">
-                <attribute name="optional">show</attribute>
+            <!-- The task's name already says what it is; its type makes room for Claim. -->
+            <field name="type_id" position="attributes">
+                <attribute name="optional">hide</attribute>
             </field>
         </field>
     </record>

@@ -90,7 +90,7 @@
                     <button
                         name="action_withdraw"
                         type="object"
-                        string="Retract"
+                        string="Withdraw"
                         class="btn-secondary"
                         invisible="not approval_can_withdraw or status != 'requested'"
                         confirm="Take this result back to draft?"

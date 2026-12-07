@@ -163,12 +163,69 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             raise UserError(self.env._("A handover record is signed only by having the customer sign it."))
         return super().write(vals)
 
+    @api.model
+    def _default_handed_over_by(self, request):
+        request = request.sudo()
+        contact = request.report_recipient_id or request.customer_id.partner_id
+        return contact.name or request.customer_id.display_name or False
+
+    @api.model
+    def _sample_line_vals(self, sample):
+        """Values for a handover record line, pre-filling receipt details when the sample was already received and no
+        signed record handed any of it over yet; a later handover starts from what is still missing."""
+        vals = {"sample_id": sample.id}
+        if sample._signed_handover_lines():
+            return vals
+        if sample.received_count:
+            vals["actual_count"] = sample.received_count
+        if sample.physical_state:
+            vals["physical_state"] = sample.physical_state
+        if sample.packaging_type_id:
+            vals["packaging_type_id"] = sample.packaging_type_id.id
+        if sample.condition:
+            vals["condition"] = sample.condition
+        if sample.condition_note:
+            vals["condition_note"] = sample.condition_note
+        return vals
+
     # Lists the request's samples still to be handed over, so staff only fill in what they received. A sample a signed
     # record handed over short stays listed for the next collection, even once received.
     @api.onchange("request_id")
     def _onchange_request_id(self):
+        if self.request_id:
+            if not self.handed_over_by_name:
+                self.handed_over_by_name = self._default_handed_over_by(self.request_id)
+            if not self.received_by_id:
+                self.received_by_id = self.env[MODEL_PERSON]._current()
         samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
-        self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
+        self.sample_ids = [Command.clear()] + [Command.create(self._sample_line_vals(sample)) for sample in samples]
+
+    @api.model
+    def _ensure_counter_handover(self, request, samples, receiver=None):
+        """Ensure a draft handover record lists counter-received unsigned samples, pre-filled with their receipt
+        details so staff can immediately have the customer sign it. A sample another draft already lists is updated
+        there; the others go on the receiver's own draft."""
+        if not samples:
+            return self.browse()
+        drafts = self.search([("request_id", "=", request.id), ("status", "=", "draft")], order="id desc")
+        listed = {line.sample_id.id: line for line in drafts.sample_ids}
+        for sample in samples.filtered(lambda sample: sample.id in listed):
+            listed[sample.id]._fill_receipt(self._sample_line_vals(sample))
+        unlisted = samples.filtered(lambda sample: sample.id not in listed)
+        if not unlisted:
+            return drafts.filtered(lambda draft: draft.sample_ids.sample_id & samples)
+        person = receiver or self.env[MODEL_PERSON]._current()
+        if not person:
+            return self.browse()
+        draft = drafts.filtered(lambda draft: draft.received_by_id == person)[:1] or self.create(
+            {
+                "request_id": request.id,
+                "handed_over_by_name": self._default_handed_over_by(request) or request.code,
+                "received_by_id": person.id,
+            }
+        )
+        draft.write({"sample_ids": [Command.create(self._sample_line_vals(sample)) for sample in unlisted]})
+        return draft
 
     def _list_samples(self, samples):
         """Add a line for each of the samples the draft record does not list yet, for staff to record at the

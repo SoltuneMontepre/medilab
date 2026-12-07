@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
@@ -176,6 +176,21 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
             "views": [[False, "form"]],
             "target": "new",
             "context": {"default_test_id": int(test_id)},
+        }
+
+    @api.model
+    def action_plan_overtime(self, person_id=None):
+        """Open the planned OverTime form from the Planning Board, pre-filling the tester when one is given."""
+        if not self.env[MODEL_OVERTIME]._has_permission("create"):
+            raise AccessError(self.env._("You may not record planned OverTime."))
+        context = {"default_person_id": int(person_id)} if person_id else {}
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Plan OverTime"),
+            "res_model": MODEL_OVERTIME,
+            "views": [(False, "form")],
+            "target": "new",
+            "context": context,
         }
 
     @api.model

@@ -47,7 +47,7 @@ class SampleHandoverShortfall(models.Model, SampleShortfallBase):
         handover, or a signed record handed it over short, and no other draft record hands over all of it."""
         self.ensure_one()
         waiting = bool(self.missing_count) or (
-            self.status in AWAITING_HANDOVER_STATUSES and not self._signed_handover_lines()
+            self.status in (*AWAITING_HANDOVER_STATUSES, "received") and not self._signed_handover_lines()
         )
         other = record._origin
         return waiting and not self.sudo().handover_line_ids.filtered(
