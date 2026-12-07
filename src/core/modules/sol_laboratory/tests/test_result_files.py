@@ -138,6 +138,5 @@ class TestResultFiles(ResultCase):
         with self.assertRaises(LaboratoryFileError):
             result.prepare_file_upload(self.result_folder.id, "AAS/denied.csv", len(payload), digest)
 
-        other_result = self.enter(person=self.other_tester)
         with self.assertRaises(LaboratoryFileError):
-            other_result.file_upload_status(prepared["id"])
+            result.with_user(self.other_tester.user_id).file_upload_status(prepared["id"])
