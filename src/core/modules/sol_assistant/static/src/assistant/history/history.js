@@ -11,6 +11,7 @@ export class AssistantHistory extends Component {
   setup() {
     this.assistant = useService("sol_assistant");
     this.dialog = useService("dialog");
+    this.action = useService("action");
     this.local = proxy({ renaming: null, title: "" });
   }
 
@@ -47,6 +48,13 @@ export class AssistantHistory extends Component {
       confirmLabel: _t("Delete"),
       confirm: () => this.assistant.remove(conversation),
       cancel: () => {},
+    });
+  }
+
+  // The log of what the assistant did for the person, in the main screen beside the panel.
+  openLog() {
+    return this.action.doAction("sol_assistant.action_medilab_assistant_action", {
+      additionalContext: { search_default_my_actions: 1 },
     });
   }
 }

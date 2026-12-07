@@ -22,6 +22,12 @@
                 </button>
             </div>
         </div>
+        <div class="mt-auto position-sticky bottom-0 bg-view border-top p-2 o_assistant_my_log">
+            <button class="btn btn-link btn-sm d-flex align-items-center gap-2 p-0" t-on-click="() => this.openLog()">
+                <i class="oi" data-icon="receipt_long" aria-hidden="true"/>
+                <span>My assistant log</span>
+            </button>
+        </div>
     </div>
 </t>
 

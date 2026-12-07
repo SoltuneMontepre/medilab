@@ -18,6 +18,6 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **Conversations.** Your history lists your conversations newest first, to open, continue, rename or delete. Only you read them. They are removed after 90 days by default.
 
-**Record and limits.** Every action is in the audit trail under your name, marked as taken through the assistant, and in the assistant log, where you read your own. An administrator sets a daily usage limit; past it, the assistant answers again the next day.
+**Record and limits.** Every action is in the audit trail under your name, marked as taken through the assistant, and in the assistant log, where you read your own: open your history in the panel and choose **My assistant log** at its foot. An administrator sets a daily usage limit; past it, the assistant answers again the next day.
 
 Source: docs/functional/shared.md
