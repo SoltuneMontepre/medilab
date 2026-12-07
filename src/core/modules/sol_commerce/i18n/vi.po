@@ -2303,6 +2303,7 @@ msgstr "Bỏ bộ lọc"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Close"
 msgstr "Đóng"
 
@@ -3927,6 +3928,7 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__id
 msgid "ID"
 msgstr "ID"
 

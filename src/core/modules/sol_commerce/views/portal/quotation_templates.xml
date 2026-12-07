@@ -161,7 +161,7 @@
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
                                             </div>
                                             <div class="modal-body">
-                                                <p><span>Quotation</span> <t t-out="quotation.code" /></p>
+                                                <p t-out="quotation.code" />
                                                 <p>Sales will be notified and the order stays open.</p>
                                                 <p t-if="advance">The advance payment request will be superseded.</p>
                                                 <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
