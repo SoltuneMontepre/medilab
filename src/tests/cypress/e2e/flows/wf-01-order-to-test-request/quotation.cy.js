@@ -23,6 +23,29 @@ function expectSampling(container, expected) {
 }
 
 describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
+  it("shows a reported bank transfer as awaiting verification on its advance request", () => {
+    orderAt("sent").then((order) => {
+      cy.signInAs("customer");
+      cy.visit(`/orders/${order.id}/quotation`);
+      cy.get("#payment_request_remaining").invoke("text").then((amount) => {
+        cy.get("#medilab_payment_request").within(() => {
+          cy.contains("button", "Bank transfer").click();
+          cy.contains("button", "I have transferred it").click();
+        });
+        cy.contains("We are verifying your payment.").should("be.visible");
+        cy.get("#medilab_payment_request").within(() => {
+          cy.get("#payment_request_pending").should("have.text", amount);
+          cy.get("#payment_request_remaining").should("have.text", amount);
+          cy.get("#payment_request_verified").should("not.exist");
+          cy.contains("Collection method").should("not.exist");
+          cy.contains("Your payment has been submitted and is awaiting verification.").should("not.exist");
+        });
+      });
+      cy.visit(`/vi/orders/${order.id}/quotation`);
+      cy.contains("Chúng tôi đang xác minh khoản thanh toán của bạn.").should("be.visible");
+    });
+  });
+
   it("TC-F06-01 lets sales give a line and the whole quotation a discount before sending it", () => {
     orderAt("claimed").then((order) => {
       cy.signInAs("sales");

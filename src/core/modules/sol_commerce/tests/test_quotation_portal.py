@@ -85,6 +85,13 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         first = report_transfer(1000, "FT1212")
         self.assertEqual(first.status_code, 303)
         self.assertNotIn("error=", first.headers["Location"])
+        confirmation = self.url_open(first.headers["Location"]).text
+        self.assertIn("We are verifying your payment.", confirmation)
+        self.assertIn('id="payment_request_pending"', confirmation)
+        self.assertIn('id="payment_request_remaining"', confirmation)
+        self.assertNotIn("Your payment has been submitted and is awaiting verification.", confirmation)
+        self.assertNotIn("Collection method", confirmation)
+        self.assertNotIn('name="method" value="bank_transfer"', confirmation)
 
         second = report_transfer(2000, "FT3434")
         self.assertEqual(second.status_code, 303)

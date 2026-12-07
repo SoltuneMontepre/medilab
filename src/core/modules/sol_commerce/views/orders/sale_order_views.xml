@@ -325,7 +325,7 @@
                         <i class="oi" data-icon="flash_on" title="Priority Order" aria-hidden="true" />
                         <field name="priority_badge" readonly="1" />
                     </div>
-                    <div class="d-flex align-items-center gap-2" invisible="not id">
+                    <div class="d-flex align-items-center gap-2" invisible="not id or not customer_status">
                         <span class="text-muted">Customer sees</span>
                         <field
                             name="customer_status"
