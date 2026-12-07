@@ -1,5 +1,7 @@
 from datetime import date, datetime
 
+from freezegun import freeze_time
+
 from odoo.tests import tagged
 from odoo.tools import format_date, format_datetime
 
@@ -31,6 +33,8 @@ class TestPortalDates(PortalCase):
         self.assertTrue(days)
         self.assertEqual(labels, [format_date(env, date.fromisoformat(day), date_format="MM/dd") for day in days])
 
+    # The page counts days in the customer's timezone and the test in the server's: run at an hour both share the day.
+    @freeze_time("2026-12-07 02:00:00")
     def test_the_checkout_omits_days_too_late_for_results(self):
         order = self.make_order([(self.lead_product, 1)])
         collection_days = order._collection_days()
