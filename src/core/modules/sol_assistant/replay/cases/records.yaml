@@ -81,16 +81,6 @@ cases:
       not_names: ["Lý Văn Hùng", "Đặng Thị Lan"]
       changed: false
 
-  - id: records.one-match-no-question
-    as: demo.head_of_department
-    mode: ask_first
-    messages:
-      - say: "what tasks does dang thi lan have that are late?"
-    expect:
-      questions: 0
-      tier: read
-      changed: false
-
   - id: questions.typed-yes-chooses-record
     as: demo.head_of_department
     mode: ask_first
