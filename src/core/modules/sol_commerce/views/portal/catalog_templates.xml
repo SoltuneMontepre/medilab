@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="catalog_page" name="Catalog">
+        <t t-set="title">Catalog</t>
         <t t-call="portal.frontend_layout">
             <div class="container py-4 o_medilab_catalog_page">
                 <div class="o_medilab_page_heading">
@@ -122,7 +123,7 @@
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                 <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
                                 <label t-if="len(choices) &gt; 1" t-att-for="'package_sample_type_%s' % product.id" class="form-label">Sample type <span class="text-danger" t-translation="off">*</span></label>
-                                <select t-if="len(choices) &gt; 1" t-att-id="'package_sample_type_%s' % product.id" name="sample_type_id" class="form-select mb-2 o_medilab_catalog_sample_type" required="required">
+                                <select t-if="len(choices) &gt; 1" t-att-id="'package_sample_type_%s' % product.id" name="sample_type_id" class="form-select mb-2 o_medilab_catalog_sample_type o_medilab_local_required" required="required" title="Choose a sample type.">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="choices" t-as="choice">
                                         <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
@@ -166,7 +167,7 @@
                             </div>
                             <div class="col-12 col-md-5 col-lg-3">
                                 <label t-if="len(choices) &gt; 1" t-att-for="'parameter_sample_type_%s' % product.id" class="form-label">Sample type <span class="text-danger" t-translation="off">*</span></label>
-                                <select t-if="len(choices) &gt; 1" t-att-id="'parameter_sample_type_%s' % product.id" name="sample_type_id" class="form-select o_medilab_catalog_sample_type" required="required">
+                                <select t-if="len(choices) &gt; 1" t-att-id="'parameter_sample_type_%s' % product.id" name="sample_type_id" class="form-select o_medilab_catalog_sample_type o_medilab_local_required" required="required" title="Choose a sample type.">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="choices" t-as="choice">
                                         <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
@@ -194,6 +195,7 @@
     </template>
 
     <template id="catalog_package_page" name="Service Package">
+        <t t-set="title" t-value="offer['name']" />
         <t t-call="portal.frontend_layout">
             <t t-set="currency" t-value="product.currency_id" />
             <div class="container py-4 o_medilab_package_page">
@@ -242,7 +244,7 @@
                                     <span class="o_medilab_package_next_total" t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                                 </p>
                                 <label t-if="not cart_line and len(sample_types) &gt; 1" for="package_detail_sample_type" class="form-label">Sample type <span class="text-danger" t-translation="off">*</span></label>
-                                <select t-if="not cart_line and len(sample_types) &gt; 1" id="package_detail_sample_type" name="sample_type_id" class="form-select" required="required">
+                                <select t-if="not cart_line and len(sample_types) &gt; 1" id="package_detail_sample_type" name="sample_type_id" class="form-select o_medilab_local_required" required="required" title="Choose a sample type.">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="sample_types" t-as="choice">
                                         <option t-att-value="choice.id" t-out="choice.name" />
@@ -278,6 +280,7 @@
     </template>
 
     <template id="cart_page" name="Cart">
+        <t t-set="title">Cart</t>
         <t t-call="portal.frontend_layout">
             <div class="container py-4 o_medilab_cart">
                 <t t-set="step" t-value="1" />
@@ -420,6 +423,7 @@
     </template>
 
     <template id="cart_details_page" name="Order details">
+        <t t-set="title">Order details</t>
         <t t-call="portal.frontend_layout">
             <div class="container py-4 o_medilab_cart">
                 <t t-set="step" t-value="2" />
@@ -494,14 +498,13 @@
                                     <fieldset class="mb-3">
                                         <legend class="form-label fs-6 mb-1">Preferred day</legend>
                                         <div class="o_medilab_day_chips" role="radiogroup" aria-label="Preferred day">
-                                            <input type="radio" class="btn-check" name="collection_date" id="collection_date_any" value="" t-att-checked="not order.expected_collection_date" />
+                                            <input type="radio" class="btn-check" name="collection_date" id="collection_date_any" value="" t-att-checked="order.expected_collection_date not in collection_days" />
                                             <label class="o_medilab_day_chip" for="collection_date_any">
                                                 <i class="oi" data-icon="event_available" aria-hidden="true" />
                                                 <div class="fw-semibold">Flexible</div>
                                             </label>
-                                            <t t-set="latest_pickup" t-value="order._latest_pickup_day()" />
                                             <t t-foreach="collection_days" t-as="day">
-                                                <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" t-att-disabled="latest_pickup and day &gt; latest_pickup or None" />
+                                                <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" />
                                                 <label class="o_medilab_day_chip" t-att-for="'collection_date_' + day.isoformat()">
                                                     <span class="small" t-out="day" t-options="{'widget': 'date', 'format': 'EEE'}" />
                                                     <span class="fw-semibold" t-out="day" t-options="{'widget': 'date', 'without_year': True}" />

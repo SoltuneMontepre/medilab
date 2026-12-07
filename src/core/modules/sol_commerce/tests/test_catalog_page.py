@@ -9,7 +9,7 @@ class TestCatalogPage(HttpCase):
         response = self.url_open("/catalog")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Catalog", response.text)
+        self.assertIn("<title>Catalog</title>", response.text)
         self.assertIn("Cart", response.text)
 
     def test_catalog_never_shows_an_error_from_the_address(self):

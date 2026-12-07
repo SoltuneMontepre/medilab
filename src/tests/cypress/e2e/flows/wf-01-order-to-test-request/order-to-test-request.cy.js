@@ -36,7 +36,10 @@ describe("WF-01 Order to confirmed test request", () => {
     step("Customer fills a cart from the catalog");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    cy.contains("form h3", "Lead (Pb)").closest("form").within(() => {
+      cy.get("select[name=sample_type_id]").select("Bottled water");
+      cy.get("button[type=submit]").click();
+    });
     cy.location("pathname").should("eq", "/cart");
     step("Customer submits the order; sales and the laboratory choose the sample type and way of testing");
     cy.get("select[name=sample_type_id]").should("not.exist");
@@ -118,6 +121,8 @@ describe("WF-01 Order to confirmed test request", () => {
         cy.openRecord(order);
         cy.intercept("POST", "**/web/dataset/call_button/sale.order/action_confirm_order*").as("confirmOrder");
         cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+        cy.contains(".modal-body", "Xác nhận đơn hàng từ báo giá này?").should("be.visible");
+        cy.get(".modal-footer .btn-primary").click();
         cy.wait("@confirmOrder").its("response.body").should("not.have.property", "error");
         currentRequest(order).should("include", { kind: "balance", state: "open" });
         cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
@@ -164,7 +169,10 @@ describe("WF-01 Order to confirmed test request", () => {
     const email = `visitor.${Date.now()}@example.com`;
     step("A visitor who is not signed in adds Lead (Pb) to a cart");
     becomeVisitor();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    cy.contains("form h3", "Lead (Pb)").closest("form").within(() => {
+      cy.get("select[name=sample_type_id]").select("Bottled water");
+      cy.get("button[type=submit]").click();
+    });
     step("The visitor gives a name and an e-mail address and submits the cart");
     continueToDetails();
     cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
@@ -308,6 +316,7 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("sales");
       cy.openRecord(order);
       cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+      cy.get(".modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
       cy.readRecord(order, ["payment_status", "test_request_id"]).then(({ payment_status, test_request_id: [id] }) => {
         expect(payment_status).to.equal("not_paid");
