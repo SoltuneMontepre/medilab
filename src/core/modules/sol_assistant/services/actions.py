@@ -1,0 +1,149 @@
+"""The actions of the assistant: each call of an operation that changes something, kept before anything runs, then
+made at once or on the person's Do it. An action runs once: its row is locked and its state checked first."""
+
+import hashlib
+import json
+import logging
+import uuid
+
+from psycopg2.errors import LockNotAvailable
+
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import SQL
+
+from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_CONTEXT,
+    ACTION_DONE,
+    ACTION_FAILED,
+    ACTION_OPEN_STATES,
+    ACTION_PROPOSED,
+    ACTION_REFUSED,
+    ACTION_WAITING,
+    ORIGIN_WEB,
+)
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
+from odoo.addons.sol_assistant.services.operations import OperationRefused, declared_operations
+from odoo.addons.sol_assistant.services.times import localized
+
+_logger = logging.getLogger(__name__)
+
+REFUSALS = (OperationRefused, UserError, AccessError, ValidationError)
+
+
+def as_json(value):
+    """A value as plain JSON, with dates and other values as text."""
+    return json.loads(json.dumps(value, default=str))
+
+
+def arguments_hash(arguments):
+    return hashlib.sha256(json.dumps(arguments, sort_keys=True).encode()).hexdigest()
+
+
+def stored(env):
+    # sudo: a person reads their actions, but only the assistant writes them, after it checked they are theirs.
+    return env[MODEL_ASSISTANT_ACTION].sudo()
+
+
+def action_values(env, action):
+    """An action as the panel shows it, its operation named by its label and its result's times in the person's
+    time zone."""
+    operation = declared_operations().get(action.operation)
+    return {
+        "id": action.id,
+        "operation": action.operation,
+        "label": operation.label_in(env) if operation else action.operation,
+        "summary": action.summary,
+        "state": action.state,
+        "result": localized(env, action.result),
+    }
+
+
+def propose(env, conversation_id, mode, operation, call, summary):
+    """Keep the action of a call before anything runs; a call already kept answers its action."""
+    actions = stored(env)
+    found = actions.search([("key", "=", call["id"])], limit=1)
+    if found:
+        return found
+    return actions.create(
+        {
+            "conversation_id": conversation_id,
+            "user_id": env.uid,
+            "operation": operation.name,
+            "arguments": call["arguments"],
+            "arguments_hash": arguments_hash(call["arguments"]),
+            "summary": summary,
+            "mode": mode,
+            "origin": ORIGIN_WEB,
+            "key": call["id"],
+        }
+    )
+
+
+def locked(env, action_id):
+    """The action, its row locked until the transaction ends; refused while another request holds it."""
+    action = stored(env).browse(action_id)
+    try:
+        env.cr.execute(
+            SQL("SELECT id FROM %s WHERE id = %s FOR UPDATE NOWAIT", SQL.identifier(action._table), action.id)
+        )
+    except LockNotAvailable as error:
+        raise UserError(env._("This change is being made.")) from error
+    return action
+
+
+def run(env, action_id, check_summary=False):
+    """Make the action, once: one that is no longer open is left as it is. With `check_summary`, a change whose
+    summary differs from the one shown, such as after someone else changed the record, is shown again instead."""
+    action = locked(env, action_id)
+    if action.state not in ACTION_OPEN_STATES:
+        return action
+    operation = declared_operations().get(action.operation)
+    if operation is None:
+        action.write({"state": ACTION_REFUSED, "result": {"refused": env._("This operation no longer exists.")}})
+        return action
+    person = env(context={**env.context, ACTION_CONTEXT: action.id})
+    if check_summary:
+        summary = as_json(operation.summary(person, action.arguments))
+        if summary != action.summary:
+            action.write({"summary": summary, "state": ACTION_PROPOSED})
+            return action
+    try:
+        with env.cr.savepoint():
+            result = operation.run(person, action.arguments)
+        action.write({"state": ACTION_DONE, "result": as_json(result)})
+    except REFUSALS as refusal:
+        action.write(
+            {"state": ACTION_REFUSED, "result": {"refused": str(refusal.args[0] if refusal.args else refusal)}}
+        )
+    except Exception:
+        error_id = uuid.uuid4().hex[:8]
+        _logger.exception("Assistant action %s failed, error %s", action.id, error_id)
+        action.write({"state": ACTION_FAILED, "result": {"refused": env._("The change failed, error %s.", error_id)}})
+    return action
+
+
+def wait(env, action_id):
+    """Keep a proposed action for later."""
+    action = locked(env, action_id)
+    if action.state == ACTION_PROPOSED:
+        action.state = ACTION_WAITING
+    return action
+
+
+def current(env, answers):
+    """The actions the answers name, by id, as they are now."""
+    ids = [answer["action"]["id"] for answer in answers if "action" in answer]
+    return {action.id: action_values(env, action) for action in stored(env).browse(ids).exists()}
+
+
+def answer_now(answer, actions):
+    """An answer with its action as it is now: the model learns of a change the person made or refused since."""
+    if "action" not in answer or answer["action"]["id"] not in actions:
+        return answer
+    action = actions[answer["action"]["id"]]
+    now = {"id": answer["id"], "operation": answer["operation"], "action": action}
+    if action["state"] == ACTION_DONE:
+        return {**now, "data": action["result"]}
+    if action["state"] in (ACTION_REFUSED, ACTION_FAILED):
+        return {**now, "refused": action["result"]["refused"]}
+    return {**answer, "action": action}

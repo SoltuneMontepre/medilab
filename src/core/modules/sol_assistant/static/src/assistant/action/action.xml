@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantAction">
+    <t t-set="action" t-value="this.action"/>
+    <t t-set="summary" t-value="action.summary or {}"/>
+    <div t-attf-class="o_assistant_action o_assistant_action_#{action.state}">
+        <div class="d-flex align-items-center gap-2">
+            <i class="oi text-primary" data-icon="edit_note" role="img" aria-label="Change"/>
+            <span class="fw-semibold text-truncate" t-out="action.label"/>
+            <span t-attf-class="badge rounded-pill ms-auto #{this.state.tone}" t-out="this.state.label"/>
+        </div>
+        <a t-if="summary.document" href="#" class="d-block small text-truncate mt-1" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
+        <dl t-if="summary.changes?.length" class="o_assistant_changes small mb-0 mt-2">
+            <t t-foreach="summary.changes" t-as="item" t-key="item_index">
+                <dt class="text-muted fw-normal" t-out="item.field"/>
+                <dd class="mb-0">
+                    <span t-if="item.before" class="o_assistant_before text-muted" t-out="item.before"/>
+                    <i t-if="item.before" class="oi mx-1 text-muted" data-icon="arrow_forward" role="img" aria-label="becomes"/>
+                    <span class="fw-semibold" t-out="item.after or '—'"/>
+                </dd>
+            </t>
+        </dl>
+        <div t-if="action.result?.refused" class="small text-danger mt-2" t-out="action.result.refused"/>
+        <div t-if="this.open" class="d-flex gap-2 mt-2">
+            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.local.busy" t-on-click="() => this.decide('do')">Do it</button>
+            <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-att-disabled="this.local.busy" t-on-click="() => this.decide('wait')">Wait</button>
+        </div>
+    </div>
+</t>
+
+</templates>

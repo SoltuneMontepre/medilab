@@ -8,7 +8,6 @@ from odoo.addons.sol_assistant.constants.assistant import (
     MODE_ASK_FIRST,
     MODE_READ_ONLY,
     TITLE_LENGTH,
-    WORKING_MODES,
 )
 from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_ACTION,
@@ -56,11 +55,9 @@ class AssistantConversation(models.Model, AssistantConversationBase):
 
     @api.model
     def _default_mode(self):
-        """The mode of the person's last conversation, Ask first for their first, or Read only while that mode does not
-        work yet."""
+        """The mode of the person's last conversation, Ask first for their first."""
         last = self.search([("user_id", "=", self.env.uid)], limit=1)
-        mode = last.mode if last else MODE_ASK_FIRST
-        return mode if mode in WORKING_MODES else MODE_READ_ONLY
+        return last.mode if last else MODE_ASK_FIRST
 
     def write(self, vals):
         if "user_id" in vals and not self.env.su:

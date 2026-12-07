@@ -3,7 +3,7 @@ import json
 from odoo.exceptions import UserError
 from odoo.http import Controller, Response, request, route
 
-from odoo.addons.sol_assistant.constants.assistant import TITLE_LENGTH, WORKING_MODES
+from odoo.addons.sol_assistant.constants.assistant import MODES, TITLE_LENGTH
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION
 from odoo.addons.sol_assistant.services import limits
 from odoo.addons.sol_assistant.services.replies import conversation_read, conversation_values
@@ -33,9 +33,12 @@ class AssistantController(Controller):
         return [conversation_values(found) for found in conversations.search(domain, limit=HISTORY_LIMIT)]
 
     @route("/sol_assistant/conversations/create", type="jsonrpc", auth="user")
-    def create(self):
+    def create(self, mode=None):
         env = request_env()
-        return conversation_values(env[MODEL_ASSISTANT_CONVERSATION].create({"title": env._("New conversation")}))
+        values = {"title": env._("New conversation")}
+        if mode in MODES:
+            values["mode"] = mode
+        return conversation_values(env[MODEL_ASSISTANT_CONVERSATION].create(values))
 
     @route("/sol_assistant/conversations/read", type="jsonrpc", auth="user", readonly=True)
     def read(self, conversation_id):
@@ -57,10 +60,8 @@ class AssistantController(Controller):
     def mode(self, conversation_id, mode):
         env = request_env()
         conversation = self._conversation(conversation_id)
-        if mode not in WORKING_MODES:
-            raise UserError(
-                env._("This mode comes in a later version of the assistant. It works in Read only for now.")
-            )
+        if mode not in MODES:
+            raise UserError(env._("There is no mode %s.", mode))
         conversation.mode = mode
         return conversation_values(conversation)
 

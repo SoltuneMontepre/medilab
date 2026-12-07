@@ -1,6 +1,6 @@
 // The panel builds a conversation's messages from the server's events, the same way while a turn streams and when a
-// conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts
-// and lists of steps in order. Its phase, while it streams, is thinking until words or a step come, reading while a
+// conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts,
+// lists of steps and actions in order. Its phase, while it streams, is thinking until words or a step come, reading while a
 // step runs, then writing.
 
 function lastReply(conversation) {
@@ -59,6 +59,17 @@ export function reduce(conversation, event) {
         }
       }
       reply.phase = event.state === "running" ? "reading" : "thinking";
+      break;
+    }
+    case "action": {
+      // A later event of the same action changes its card.
+      const known = reply.parts.find((part) => part.action?.id === event.action.id);
+      if (known) {
+        Object.assign(known.action, event.action);
+      } else {
+        reply.parts.push({ action: { ...event.action } });
+      }
+      reply.phase = "thinking";
       break;
     }
     case "plan":

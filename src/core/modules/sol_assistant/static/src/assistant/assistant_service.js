@@ -11,9 +11,6 @@ import { streamedEvents } from "./stream";
 
 const { DateTime } = luxon;
 
-// The modes the assistant works in so far; the others are shown and say they come later.
-export const WORKING_MODES = ["read_only"];
-
 // The assistant's panel state, shared by the systray button and the panel, so the panel stays open across screens.
 export const assistantService = {
   start() {
@@ -59,8 +56,10 @@ export const assistantService = {
     }
 
     // A new conversation is kept only once its first message is sent, so the history holds no empty ones.
+    // A new conversation starts in the mode of the person's last one, Ask first for their first.
     function start() {
-      state.current = { id: null, title: _t("New conversation"), mode: "read_only", messages: [] };
+      const mode = state.current?.mode || state.conversations[0]?.mode || "ask_first";
+      state.current = { id: null, title: _t("New conversation"), mode, messages: [] };
       state.showHistory = false;
       state.error = "";
     }
@@ -96,12 +95,12 @@ export const assistantService = {
     }
 
     async function setMode(mode) {
-      if (!WORKING_MODES.includes(mode)) {
-        state.error = _t("This mode comes in a later version of the assistant. It works in Read only for now.");
-        return;
-      }
       state.error = "";
-      if (!state.current?.id) {
+      if (!state.current) {
+        start();
+      }
+      state.current.mode = mode;
+      if (!state.current.id) {
         return;
       }
       const changed = await assistantApi.setMode(state.current.id, mode);
@@ -115,7 +114,7 @@ export const assistantService = {
       }
       const conversation = state.current;
       if (!conversation.id) {
-        Object.assign(conversation, await assistantApi.create());
+        Object.assign(conversation, await assistantApi.create(conversation.mode));
       }
       const sentAt = Date.now();
       const at = serializeDateTime(DateTime.now());
@@ -153,7 +152,13 @@ export const assistantService = {
       }
     }
 
-    return { state, loadUsage, loadConversations, open, start, toggle, rename, remove, setMode, send };
+    // Make an action with Do it, or keep it for later with Wait; the card shows its new state.
+    async function decide(action, verb) {
+      const decided = verb === "do" ? await assistantApi.doAction(action.id) : await assistantApi.waitAction(action.id);
+      Object.assign(action, decided);
+    }
+
+    return { state, loadUsage, loadConversations, open, start, toggle, rename, remove, setMode, send, decide };
   },
 };
 

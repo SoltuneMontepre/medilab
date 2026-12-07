@@ -16,7 +16,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     TURN_SECONDS,
 )
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION, MODEL_ASSISTANT_MESSAGE
-from odoo.addons.sol_assistant.services import limits
+from odoo.addons.sol_assistant.services import actions, limits
 from odoo.addons.sol_assistant.services.bedrock_client import (
     REASON_BUSY,
     REASON_NOT_SET_UP,
@@ -29,7 +29,7 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
 from odoo.addons.sol_assistant.services.instructions import RULES, turn_context
 from odoo.addons.sol_assistant.services.operations import offered_operations
 from odoo.addons.sol_assistant.services.turn import events
-from odoo.addons.sol_assistant.services.turn.dispatch import dispatch
+from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import TurnRefused, checked_images, checked_text, keep_message
 from odoo.addons.sol_assistant.services.turn.stream import stream_round
@@ -110,7 +110,12 @@ class Turn:
             self.offered = offered_operations(env, conversation.mode)
             self.labels = {name: operation.label_in(env) for name, operation in self.offered.items()}
             stored = self.messages(env).search([("conversation_id", "=", conversation.id)])
-            self.history = History(stored, turn_context(env, conversation.mode))
+            answers = [answer for message in stored for answer in message.answers or ()]
+            now = actions.current(env, answers)
+            self.history = History(stored, turn_context(env, conversation.mode), now)
+            self.scope = CallScope(conversation.id, conversation.mode)
+            for answer in answers:
+                self.scope.learn(actions.answer_now(answer, now))
 
     def left(self):
         return self.deadline - time.monotonic()
@@ -185,7 +190,8 @@ class Turn:
             operation = self.offered.get(call["operation"])
             label = self.labels.get(call["operation"], call["operation"])
             yield from events.call_started(operation, call, label)
-            answer = dispatch(self.environment, self.offered, call)
+            answer = dispatch(self.environment, self.offered, call, self.scope)
+            self.scope.learn(answer)
             answers.append(answer)
             yield from events.call_answered(operation, call, label, answer)
         self.keep({"role": ROLE_OPERATION, "answers": answers})

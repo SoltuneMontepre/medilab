@@ -271,6 +271,31 @@ $o-assistant-width: 400px;
     }
 }
 
+// A change the assistant proposes or made, as a card with what it changes.
+.o_assistant_action {
+    padding: map-get($spacers, 2) map-get($spacers, 3);
+    border: $border-width solid $border-color;
+    border-radius: $border-radius-lg;
+    background: $white;
+    --oi-font-size: 18px;
+
+    &.o_assistant_action_proposed {
+        border-color: rgba($warning, 0.6);
+    }
+
+    .o_assistant_changes {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: map-get($spacers, 3);
+        row-gap: 2px;
+        --oi-font-size: 14px;
+    }
+
+    .o_assistant_before {
+        text-decoration: line-through;
+    }
+}
+
 // The assistant's plan: completed steps grey with a check, the current one marked, the others with a dashed circle.
 .o_assistant_plan {
     padding: map-get($spacers, 2) map-get($spacers, 3);

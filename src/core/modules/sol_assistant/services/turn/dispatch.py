@@ -1,54 +1,102 @@
-"""A call of the model run by its operation's tier. Only reads run for now: a read runs in a transaction that is rolled
-back, so it writes nothing whatever it does. Changes, with Ask first, Act and the signing dialog, are added here by
-their tier."""
+"""A call of the model run by its operation's tier and the conversation's mode. A read runs in a transaction that is
+rolled back, so it writes nothing whatever it does. A change is kept as an action first: it is made at once only in Act,
+when it is the person's own work and names only records the conversation has read; otherwise it is shown to the person
+to decide."""
 
-import json
 import logging
 import uuid
+from dataclasses import dataclass, field
 
-from odoo.exceptions import AccessError, UserError, ValidationError
-
-from odoo.addons.sol_assistant.constants.operations import TIER_READ
-from odoo.addons.sol_assistant.services.operations import OperationRefused
+from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_READ_ONLY
+from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
+from odoo.addons.sol_assistant.services import actions
+from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json
+from odoo.addons.sol_assistant.services.times import localized
 
 _logger = logging.getLogger(__name__)
 
+# What the model is told of a change shown to the person.
+SHOWN_NOTE = (
+    "Not made yet. The change is shown to the person, who makes it with Do it or keeps it for later with Wait. Tell "
+    "them it waits for them; never say it is done."
+)
 
-def as_json(value):
-    """A handler's answer as plain JSON, with dates and other values as text."""
-    return json.loads(json.dumps(value, default=str))
+
+@dataclass
+class CallScope:
+    """What a call runs within: the conversation, its mode and the ids of the records its answers gave."""
+
+    conversation_id: int
+    mode: str
+    known_ids: set = field(default_factory=set)
+
+    def learn(self, answer):
+        """Remember the ids of the records an answer gave."""
+        self.known_ids |= ids_in(answer.get("data"))
+
+
+def ids_in(value):
+    """The ids of the records in an answer's data: every integer under a key named id."""
+    found = set()
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key == "id" and isinstance(item, int):
+                found.add(item)
+            else:
+                found |= ids_in(item)
+    elif isinstance(value, list):
+        for item in value:
+            found |= ids_in(item)
+    return found
+
+
+def explicit(arguments, scope):
+    """Whether every record the arguments name by id is one the conversation has read."""
+    named = {value for key, value in arguments.items() if key.endswith("_id") and isinstance(value, int)}
+    return named <= scope.known_ids
 
 
 def refused(call, message):
     return {"id": call["id"], "operation": call["operation"], "refused": message}
 
 
-def run_read(env, environment, operation, call):
-    return {"id": call["id"], "operation": operation.name, "data": as_json(operation.run(env, call["arguments"]))}
-
-
-def refuse_change(env, environment, operation, call):
-    return refused(call, env._("This conversation is in Read only, so nothing is changed."))
-
-
-# How a call runs, by its operation's tier: given the person's environment, whose transaction is rolled back, and
-# `environment`, which opens one that is committed.
-BY_TIER = {TIER_READ: run_read}
-
-
-def dispatch(environment, offered, call):
-    """The answer of a call: the operation's data, or why it was refused. `environment` opens the person's
+def dispatch(environment, offered, call, scope):
+    """The answer of a call: the operation's data, its action, or why it was refused. `environment` opens the person's
     environment in a transaction of its own; `offered` are the operations the model was given."""
     with environment(commit=False) as env:
         operation = offered.get(call["operation"])
         if operation is None:
             return refused(call, env._("There is no operation %s.", call["operation"]))
         try:
-            run = BY_TIER.get(operation.tier_for(env, call["arguments"]), refuse_change)
-            return run(env, environment, operation, call)
-        except (OperationRefused, UserError, AccessError, ValidationError) as refusal:
+            tier = operation.tier_for(env, call["arguments"])
+            if tier == TIER_READ:
+                return {
+                    "id": call["id"],
+                    "operation": operation.name,
+                    "data": localized(env, as_json(operation.run(env, call["arguments"]))),
+                }
+            if scope.mode == MODE_READ_ONLY:
+                return refused(call, env._("This conversation is in Read only, so nothing is changed."))
+            if tier == TIER_SIGN:
+                return refused(call, env._("Signing is done on the document, by the person."))
+            summary = as_json(operation.summary(env, call["arguments"]))
+        except REFUSALS as refusal:
             return refused(call, str(refusal.args[0] if refusal.args else refusal))
         except Exception:
             error_id = uuid.uuid4().hex[:8]
             _logger.exception("Assistant operation %s failed, error %s", operation.name, error_id)
             return refused(call, env._("The operation failed, error %s.", error_id))
+    at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope)
+    with environment() as env:
+        action = actions.propose(env, scope.conversation_id, scope.mode, operation, call, summary)
+        if at_once:
+            action = actions.run(env, action.id)
+        values = actions.action_values(env, action)
+    answer = {"id": call["id"], "operation": operation.name, "action": values}
+    if values["state"] == ACTION_DONE:
+        answer["data"] = values["result"]
+    elif at_once:
+        answer["refused"] = values["result"]["refused"]
+    else:
+        answer["note"] = SHOWN_NOTE
+    return answer

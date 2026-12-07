@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 16:38+0000\n"
-"PO-Revision-Date: 2026-12-07 16:38+0000\n"
+"POT-Creation-Date: 2026-12-07 17:01+0000\n"
+"PO-Revision-Date: 2026-12-07 17:01+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -138,6 +138,19 @@ msgid "Ask the assistant"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Assignee"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Assigning a task"
+msgstr ""
+
+#. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__assistant
@@ -206,8 +219,28 @@ msgid "Calls"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__cancelled
 msgid "Cancelled"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Cancelling a task"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Change"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Claiming a task"
 msgstr ""
 
 #. module: sol_assistant
@@ -250,6 +283,12 @@ msgid "Created on"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Creating a task"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_daily_tokens
 msgid "Daily Assistant Tokens"
 msgstr ""
@@ -270,6 +309,12 @@ msgid "Day"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Deadline"
+msgstr ""
+
+#. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.js:0
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
@@ -280,6 +325,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.js:0
 msgid "Delete the conversation “%s”? It cannot be brought back."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Department"
 msgstr ""
 
 #. module: sol_assistant
@@ -295,20 +346,35 @@ msgid "Display Name"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Do it"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__documents
 msgid "Documents"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
 msgid "Done"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
 msgid "Failed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Finishing a task"
 msgstr ""
 
 #. module: sol_assistant
@@ -399,6 +465,12 @@ msgid "Log"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "Makes changes to your own work; asks before others'"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.module.module,shortdesc:base.module_sol_assistant
 msgid "Medilab - Assistant"
 msgstr ""
@@ -415,8 +487,6 @@ msgid "Missing arguments: %s."
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__mode
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__mode
 msgid "Mode"
@@ -439,8 +509,20 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "No person %s was found."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "No record %(id)s was found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Note"
 msgstr ""
 
 #. module: sol_assistant
@@ -521,6 +603,19 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "Reads and explains; changes nothing"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Reason"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
 msgid "Refused"
@@ -572,11 +667,31 @@ msgid "Send"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "Shows every change for you to confirm"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__signing
 msgid "Signing"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/dispatch.py:0
+msgid "Signing is done on the document, by the person."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Starting a task"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
 msgid "Status"
 msgstr ""
@@ -584,6 +699,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__summary
 msgid "Summary"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Task"
 msgstr ""
 
 #. module: sol_assistant
@@ -636,6 +757,18 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "The change failed, error %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "The deadline must be written as YYYY-MM-DD HH:MM."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/limits.py:0
 msgid ""
 "The laboratory reached its daily limit of the assistant. It answers again "
@@ -669,6 +802,12 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/controllers/assistant.py:0
+msgid "There is no mode %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/turn/dispatch.py:0
 msgid "There is no operation %s."
 msgstr ""
@@ -677,6 +816,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 msgid "Thinking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "This change is being made."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/actions.py:0
+msgid "This change was not found."
 msgstr ""
 
 #. module: sol_assistant
@@ -693,18 +844,20 @@ msgid "This conversation was not found."
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/controllers/assistant.py:0
-#: code:addons/sol_assistant/static/src/assistant/assistant_service.js:0
-msgid ""
-"This mode comes in a later version of the assistant. It works in Read only "
-"for now."
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "This operation no longer exists."
 msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__title
 msgid "Title"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "To confirm"
 msgstr ""
 
 #. module: sol_assistant
@@ -730,6 +883,14 @@ msgid "User"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Wait"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__waiting
 msgid "Waiting"
 msgstr ""
@@ -747,6 +908,12 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "You may not create tasks."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/limits.py:0
 msgid ""
 "You reached your daily limit of the assistant. It answers again tomorrow."
@@ -756,6 +923,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "You used %s of your daily limit of the assistant."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "becomes"
 msgstr ""
 
 #. module: sol_assistant

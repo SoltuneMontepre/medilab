@@ -33,6 +33,11 @@ def plan(steps):
     return {"type": "plan", "steps": steps}
 
 
+def action(values):
+    """A change the assistant proposes or made, shown as a card; a later event of the same id changes it."""
+    return {"type": "action", "action": values}
+
+
 def error(message):
     return {"type": "error", "message": message}
 
@@ -48,14 +53,16 @@ def done(usage):
 
 def call_started(operation, call, label):
     """The events of a call the model made, before it runs: a step by its label, unless its operation is shown
-    otherwise."""
-    if operation is not None and operation.shown == SHOWN_PLAN:
+    otherwise or changes something, which shows as its action once it is kept."""
+    if operation is not None and (operation.shown == SHOWN_PLAN or operation.changes):
         return []
     return [step(call["id"], label, STEP_RUNNING)]
 
 
 def call_answered(operation, call, label, answer):
-    """The events of a call once it has its answer: the step done or refused, or the plan it answered."""
+    """The events of a call once it has its answer: its action, the step done or refused, or the plan it answered."""
+    if "action" in answer:
+        return [action(answer["action"])]
     refused = "refused" in answer
     if operation is not None and operation.shown == SHOWN_PLAN:
         return [] if refused else [plan(answer["data"]["steps"])]

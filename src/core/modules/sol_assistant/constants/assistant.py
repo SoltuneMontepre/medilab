@@ -4,8 +4,19 @@
 MODE_READ_ONLY = "read_only"
 MODE_ASK_FIRST = "ask_first"
 MODE_ACT = "act"
-# The modes the assistant works in so far; the others are shown and refused.
-WORKING_MODES = (MODE_READ_ONLY,)
+MODES = (MODE_READ_ONLY, MODE_ASK_FIRST, MODE_ACT)
+
+# An action's state: shown to the person, kept for later, made, refused by MediLab, failed, or cancelled.
+ACTION_PROPOSED = "proposed"
+ACTION_WAITING = "waiting"
+ACTION_DONE = "done"
+ACTION_REFUSED = "refused"
+ACTION_FAILED = "failed"
+ACTION_CANCELLED = "cancelled"
+# The states in which the person still decides an action.
+ACTION_OPEN_STATES = (ACTION_PROPOSED, ACTION_WAITING)
+# The context key holding the action a handler runs for, so what it changes is traced to it.
+ACTION_CONTEXT = "assistant_action_id"
 
 # Who wrote a message of a conversation.
 ROLE_PERSON = "person"

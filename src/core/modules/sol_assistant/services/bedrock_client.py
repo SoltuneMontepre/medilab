@@ -7,7 +7,8 @@ gets back its own events:
 - A message is {"role": "person" | "assistant" | "operation", "content": [block, ...]}, and a block is one of
   {"text": str}, {"image": {"format": str, "bytes": bytes}}, {"call": call}, {"answer": answer} or
   {"cache_point": True}.
-- A call is {"id", "operation", "arguments"}; an answer is {"id", "operation"} with "data" or "refused".
+- A call is {"id", "operation", "arguments"}; an answer is {"id", "operation"} with "data" or "refused", and a
+  "note" for the model when the change it asked for is shown to the person instead of made.
 - The stream's events are {"text": str}, {"call": call}, {"stop": STOP_CALLS or another reason} and
   {"usage": {"input", "cache_read", "cache_write", "output"}}."""
 
@@ -148,7 +149,7 @@ def bedrock_block(block):
     if "answer" in block:
         answer = block["answer"]
         refused = "refused" in answer
-        content = {"refused": answer["refused"]} if refused else {"data": answer.get("data")}
+        content = {key: answer[key] for key in ("refused", "data", "note") if key in answer}
         return {
             "toolResult": {
                 "toolUseId": answer["id"],

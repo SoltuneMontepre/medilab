@@ -17,6 +17,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ROLE_OPERATION,
     ROLE_PERSON,
 )
+from odoo.addons.sol_assistant.services.actions import answer_now
 
 CACHE_POINT = {"cache_point": True}
 SHORTENED = {"shortened": "This answer of an earlier turn is no longer given. Call the operation again if you need it."}
@@ -42,9 +43,9 @@ def shortened(answer):
 class History:
     """The messages the model is given in a turn, in the assistant's own shape."""
 
-    def __init__(self, messages, context):
+    def __init__(self, messages, context, actions=None):
         """Read the conversation's messages, the latest being the person's message of this turn, which starts with
-        the turn's context."""
+        the turn's context. An answer that kept an action is given with the action as it is now, `actions` by id."""
         roles = [message.role for message in messages]
         kept = messages[kept_from(roles) :].with_prefetch()
         # Only the latest images are given again; an older one is named instead.
@@ -53,7 +54,7 @@ class History:
         self.messages = []
         for message in kept:
             current = message == kept[-1]
-            content = self.content(message, sent, answered)
+            content = self.content(message, sent, answered, actions or {})
             if current:
                 content.insert(0, {"text": context})
             if content:
@@ -62,11 +63,11 @@ class History:
         self.earlier = len(self.messages) - 1
 
     @staticmethod
-    def content(message, sent, answered):
+    def content(message, sent, answered, actions):
         """A stored message's blocks: its images and text, the calls that were answered, or the answers, which are of
         an earlier turn."""
         if message.role == ROLE_OPERATION:
-            return [{"answer": shortened(answer)} for answer in message.answers or ()]
+            return [{"answer": shortened(answer_now(answer, actions))} for answer in message.answers or ()]
         content = []
         for image in message.image_ids.sorted("id"):
             if image.id in sent:

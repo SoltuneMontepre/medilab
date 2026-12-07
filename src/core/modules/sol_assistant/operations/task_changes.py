@@ -1,0 +1,106 @@
+"""The assistant's changes to tasks, made by the same methods as the task form's buttons and Medilab Mobile's task
+routes. A change to the person's own work is a write; one that gives work to someone else asks them first."""
+
+from odoo.tools.translate import LazyTranslate
+
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
+from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_TASK
+
+_lt = LazyTranslate(__name__)
+
+TASK_ARGUMENTS = {
+    "type": "object",
+    "properties": {"task_id": {"type": "integer", "description": "The task's id"}},
+    "required": ["task_id"],
+    "additionalProperties": False,
+}
+
+
+def task_of(env, arguments):
+    return find_readable(env, MODEL_TASK, arguments["task_id"])
+
+
+def me(env):
+    return env[MODEL_PERSON]._current()
+
+
+def status_change(env, arguments, status):
+    task = task_of(env, arguments)
+    label = env._("Status")
+    return fields_summary(
+        task, [change(label, selection_label(task, "status", task.status), selection_label(task, "status", status))]
+    )
+
+
+def claim_summary(env, arguments):
+    task = task_of(env, arguments)
+    return fields_summary(
+        task,
+        [
+            change(env._("Assignee"), task.assignee_id.name, me(env).name),
+            change(
+                env._("Status"),
+                selection_label(task, "status", task.status),
+                selection_label(task, "status", "assigned"),
+            ),
+        ],
+    )
+
+
+def detail(env, arguments):
+    """The task as it is after the change."""
+    return task_of(env, arguments)._mobile_detail()
+
+
+@assistant_operation(
+    "task.claim",
+    "Claim an open task of a queue the person belongs to, so it becomes theirs.",
+    TASK_ARGUMENTS,
+    TIER_WRITE,
+    summary=claim_summary,
+    label=_lt("Claiming a task"),
+)
+def claim_task(env, arguments):
+    task_of(env, arguments).action_claim()
+    return detail(env, arguments)
+
+
+@assistant_operation(
+    "task.start",
+    "Start one of the person's assigned tasks.",
+    TASK_ARGUMENTS,
+    TIER_WRITE,
+    summary=lambda env, arguments: status_change(env, arguments, "in_progress"),
+    label=_lt("Starting a task"),
+)
+def start_task(env, arguments):
+    task_of(env, arguments).action_start()
+    return detail(env, arguments)
+
+
+@assistant_operation(
+    "task.finish",
+    "Mark one of the person's assigned or started tasks done. A task the system closes once its work is done cannot.",
+    TASK_ARGUMENTS,
+    TIER_WRITE,
+    summary=lambda env, arguments: status_change(env, arguments, "done"),
+    label=_lt("Finishing a task"),
+)
+def finish_task(env, arguments):
+    task_of(env, arguments).action_done()
+    return detail(env, arguments)
+
+
+@assistant_operation(
+    "task.cancel",
+    "Cancel a task that is not finished. A task the system cancels with its work cannot.",
+    TASK_ARGUMENTS,
+    lambda env, arguments: TIER_WRITE if task_of(env, arguments).is_mine else TIER_CONFIRM,
+    summary=lambda env, arguments: status_change(env, arguments, "cancelled"),
+    label=_lt("Cancelling a task"),
+)
+def cancel_task(env, arguments):
+    task_of(env, arguments).action_cancel()
+    return detail(env, arguments)

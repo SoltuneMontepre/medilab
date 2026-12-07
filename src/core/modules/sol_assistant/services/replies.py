@@ -5,6 +5,7 @@ from odoo import fields
 
 from odoo.addons.sol_assistant.constants.assistant import ROLE_OPERATION, ROLE_PERSON
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_MESSAGE
+from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.operations import declared_operations
 from odoo.addons.sol_assistant.services.turn import events
 
@@ -23,7 +24,9 @@ def replayed(env, messages):
     call that was never answered, such as one of a stopped turn, is left out."""
     operations = declared_operations()
     labels = {}
-    answers = {answer["id"]: answer for message in messages for answer in message.answers or ()}
+    stored = [answer for message in messages for answer in message.answers or ()]
+    now = actions.current(env, stored)
+    answers = {answer["id"]: actions.answer_now(answer, now) for answer in stored}
     replay, replying = [], False
     for message in messages:
         if message.role == ROLE_PERSON:
