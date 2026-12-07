@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_WORKFLOW_CONFIRMATION,
 )
 from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -82,10 +83,11 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         for result in self:
             result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
 
-    def _review_measurement(self):
+    def _review_measurement(self) -> str:
         self.ensure_one()
+        name = self.display_name or ""
         value = self.value_text or (self._shown_value() if self.value is not False else "")
-        return f"{self.display_name}\n{value}" if value else self.display_name
+        return f"{name}\n{value}" if value else name
 
     def action_request_sign(self):
         if not self.env.context.get("review_signature"):
@@ -112,7 +114,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         return self.env[MODEL_WORKFLOW_CONFIRMATION]._open(
             self.env._("Retract"),
             f"{self._review_measurement()}\n\n{effect}",
-            result_id=self.id,
+            result_id=persisted_id(self),
             warning=self.check_warning,
         )
 

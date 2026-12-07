@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -56,7 +56,7 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
         return step._action()
 
     @api.model
-    def _open_review(self, document, summary, warning=False):
+    def _open_review(self, document, summary: str, warning: str | Literal[False] = False):
         document._approval_check_actor()
         self.env[MODEL_PERSON]._current()._signing_check_ready()
         step = self.create(
@@ -65,7 +65,7 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
                 "document_id": document.id,
                 "review_summary": summary,
                 "review_warning": warning,
-                "reviewed_write_date": str(document.write_date),
+                "reviewed_write_date": str(document["write_date"]),
             }
         )
         return step._action()
@@ -108,6 +108,6 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
             document = model_as(self.env, self.document_model, self.env[MODEL_APPROVAL_MIXIN]).browse(self.document_id)
         except (KeyError, TypeError):
             raise UserError(self.env._("This action does not sign.")) from None
-        if self.review_summary and str(document.write_date) != self.reviewed_write_date:
+        if self.review_summary and str(document["write_date"]) != self.reviewed_write_date:
             raise UserError(self.env._("This record changed. Open the confirmation again to review it."))
         return document.action_sign() or {"type": "ir.actions.act_window_close"}

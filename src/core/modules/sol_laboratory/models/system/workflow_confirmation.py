@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -28,7 +28,15 @@ class WorkflowConfirmation(models.TransientModel, WorkflowConfirmationBase):
         warning = fields.Text(readonly=True)
 
     @api.model
-    def _open(self, title, summary, *, result_id=False, sample_id=False, warning=False):
+    def _open(
+        self,
+        title: str,
+        summary: str,
+        *,
+        result_id: int | Literal[False] = False,
+        sample_id: int | Literal[False] = False,
+        warning: str | Literal[False] = False,
+    ):
         step = self.create(
             {
                 "result_id": result_id,

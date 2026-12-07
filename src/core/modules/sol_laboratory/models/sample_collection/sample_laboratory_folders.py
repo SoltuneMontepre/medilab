@@ -21,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_WORKFLOW_CONFIRMATION,
 )
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -102,7 +103,7 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
                 "Create the missing Raw Data and Results folders for %(sample)s. You will own the new folders.",
                 sample=self.display_name,
             ),
-            sample_id=self.id,
+            sample_id=persisted_id(self),
         )
 
     def action_open_laboratory_folders(self):
