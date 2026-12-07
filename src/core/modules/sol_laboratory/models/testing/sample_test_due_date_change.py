@@ -19,10 +19,14 @@ class SampleTestDueDateChange(models.TransientModel, SampleTestDueDateChangeBase
     if not TYPE_CHECKING:
         # The sample test whose due date changes.
         sample_test_id = fields.Many2one(MODEL_SAMPLE_TEST, required=True, ondelete="cascade")
+        # The test's due date before the change.
+        current_due_date = fields.Datetime(related="sample_test_id.due_date", string="Current Due Date")
         # The new due date.
-        due_date = fields.Datetime(required=True)
-        # Why the due date changes.
-        reason = fields.Text(required=True)
+        due_date = fields.Datetime(string="New Due Date", required=True)
+        # Why the due date changes; Use Automatic Due Date needs none.
+        reason = fields.Text()
+        # True when the dialog puts back the automatic due date instead of setting one by hand.
+        use_automatic = fields.Boolean()
         # True when the company's working calendar has no working time on the day of the new due date.
         due_on_non_working_day = fields.Boolean(compute="_compute_due_on_non_working_day")
         # What the due date check finds: a free slot, a slot that moving scheduled bookings makes free, or none.
@@ -61,6 +65,11 @@ class SampleTestDueDateChange(models.TransientModel, SampleTestDueDateChangeBase
     def action_change(self):
         self.ensure_one()
         self.sample_test_id._change_due_date(self.due_date, self.reason)
+        return {"type": "ir.actions.act_window_close"}
+
+    def action_use_automatic(self):
+        self.ensure_one()
+        self.sample_test_id.action_clear_due_date()
         return {"type": "ir.actions.act_window_close"}
 
     def action_keep_at_risk(self):
