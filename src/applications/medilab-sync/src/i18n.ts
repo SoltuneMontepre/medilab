@@ -188,6 +188,7 @@ const messages = {
   "source.restore": { vi: "Khôi phục", en: "Restore" },
   "source.restoreFrom": { vi: "Khôi phục từ v{version}", en: "Restored from v{version}" },
   "source.office": { vi: "Chỉnh sửa trực tuyến", en: "Edited online" },
+  "source.browser": { vi: "Tải lên từ trình duyệt", en: "Uploaded in the browser" },
   "source.device": { vi: "Đồng bộ từ máy {device}", en: "Synced from {device}" },
   "source.desktop": { vi: "Đồng bộ từ máy", en: "Synced from this PC" },
   "object.gone": { vi: "Không còn", en: "Unavailable" },

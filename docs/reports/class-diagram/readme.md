@@ -553,7 +553,7 @@ classDiagram
     LaboratoryFile "1" *-- "1..*" LaboratoryFileVersion : kept as
     LaboratoryFile "1" *-- "0..*" LaboratoryFileLock : locked by
     LaboratoryFileVersion "0..*" --> "1" LaboratoryContent : stored as
-    LaboratoryUpload "0..*" --> "1" LaboratoryDevice : sent from
+    LaboratoryUpload "0..*" --> "0..1" LaboratoryDevice : sent from
 ```
 
 ## Figure 4.3.9.1 Outsourced testing and subcontract dispatches

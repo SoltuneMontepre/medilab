@@ -46,6 +46,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T27** As a tester, I want to lock a working or result file that is not an Office document while I edit it, so that nobody changes it meanwhile.
 - **US-T28** As a tester, I want to share a folder I own with colleagues, so that we work on the same files.
 - **US-T29** As a tester, I want to browse and download the files of my samples in the back office, so that I can reach them from any computer.
+- **US-T35** As a tester, I want a result's form to list its sample's raw-data, working and result files, upload one from the browser and link the versions the result rests on, so that a result and its instrument files are kept together.
 
 ### Mobile
 
@@ -145,7 +146,7 @@ Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 | Result links | The result's Booking tab shows the machine booking it was measured in: machine, who ran it, start and end. Once approved, the result links to its test request and the request's latest report. A rejected result shows who its retest is assigned to. |
 | Retracting a result | While a result awaits approval, its tester retracts it with **Retract**: their signature is withdrawn, the result is a draft again and their testing task reopens. Once approved, the result is changed only through its approvers withdrawing their signatures or a change request. |
 | Sanity check | Before a numeric result is sent for approval, it is compared with past approved results and the regulation limit. On the web the result shows its usual range, the mean of the approved results of its way of testing on its sample type plus or minus the allowed standard deviations, and its regulation limit. The value is red outside the limit, yellow outside the usual range only and green within the limit; the head of department judges it. Medilab Mobile shows the reason as a warning. The tester may still send the value, and the reason found when it is sent stays on the result. Values are compared with the limit to 12 decimals, so a value exactly on the margin warns. |
-| Claimed first | Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test; anyone else, the head of department included, claims or is assigned the task first. A rejected result's new testing task goes back to the same tester, who does not claim it again. |
+| Claimed first | Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test; anyone else, the head of department included, claims or is assigned the task first. The Lab Head enters the result of any in-house sample test without claiming its task. A rejected result's new testing task goes back to the same tester, who does not claim it again. |
 | Task done   | The testing task is done when the tester submits the result; approving it is the head's work at the result approval level. A rejected result keeps its record and review, and opens a new testing task for the same sample test, assigned to the same tester, for a correction or a new measurement. |
 | Telling the head | Submitting a result tells the head of the department that tested it, unless the head submitted it, through the mandatory `test_result.sent` notification. A result submitted again after its tester withdrew it tells the head again. |
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
@@ -210,7 +211,7 @@ Acceptance criteria:
 - An old signing task cannot sign a report whose results are being corrected.
 - An approved change request on a result creates a new version linked to the old one, which stays readable and is marked as replaced.
 
-### 5. Laboratory files (US-T23 to US-T29)
+### 5. Laboratory files (US-T23 to US-T29, US-T35)
 
 Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](../applications/medilab-sync.md).
 
@@ -223,6 +224,7 @@ Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](.
 | Conflicts   | A conflict keeps both versions; the tester keeps their own file or takes the server's in Medilab Sync. |
 | Editing     | Office result and working files open in the browser editor; raw-data files never do. |
 | Sharing     | The owner of a folder adds and removes its members; a member cannot leave a folder, only stop syncing it on their computer. |
+| Result files | A result's form has a Files section that browses its sample's raw-data, working and result folders like a drive: the folders, then the subfolders and files inside, in a grid or a list with the file's type, size, who saved it and when, and a search. A member previews an image or a PDF, downloads a file, opens an Office result file in the browser editor, and uploads files chosen or dropped into the open folder, which adds a version uploaded in the browser. A new subfolder opens empty and exists once a file is uploaded into it. While the result is a draft, whoever may change it links a file's current version to the result and removes a link; a sent result keeps its links. |
 
 Acceptance criteria:
 
@@ -239,6 +241,10 @@ Acceptance criteria:
 - Uploading a file someone else has locked is refused.
 - A tester who is not a member of a folder, or cannot see its sample, gets nothing from it.
 - Removing a member stops their uploads to the folder at once, and the files on their computer stay.
+- A result's form lists the files of its sample's raw-data, working and result folders, and no file of another sample.
+- Uploading a file from a result's form adds a version marked as uploaded in the browser, with no computer, whose bytes go straight to the bucket.
+- Linking a file on a draft result links its current version; a later version of the file leaves the link on the version linked.
+- The links of a result that is not a draft cannot be changed.
 
 ### 6. Mobile (US-T30)
 

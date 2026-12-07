@@ -81,6 +81,7 @@ from . import (
     test_result_book_machine,
     test_result_check,
     test_result_conclusion,
+    test_result_files,
     test_result_interruption,
     test_result_machine,
     test_result_mobile,

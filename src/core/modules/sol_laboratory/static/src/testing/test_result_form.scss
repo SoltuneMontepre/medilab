@@ -188,3 +188,252 @@
         }
     }
 }
+
+.o_result_drive {
+    position: relative;
+    min-height: 9rem;
+
+    &.o_drive_dragging {
+        outline: 2px dashed $ml-focus-ring;
+        outline-offset: 0.25rem;
+        background: $ml-secondary-light;
+    }
+
+    .o_drive_bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .o_drive_crumbs {
+        display: flex;
+        align-items: center;
+        flex: 1 1 12rem;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .o_drive_crumb {
+        border: 0;
+        background: none;
+        padding: 0.15rem 0.35rem;
+        border-radius: $ml-radius-control;
+        color: $ml-text-secondary;
+
+        &:hover:not(:disabled) {
+            background: $ml-secondary-light;
+        }
+
+        &.o_drive_crumb_last {
+            color: inherit;
+            font-weight: 600;
+        }
+    }
+
+    .o_drive_search.o_drive_search,
+    .o_drive_folder_name.o_drive_folder_name {
+        width: 14rem;
+        max-width: 14rem;
+        flex: 0 0 auto;
+    }
+
+    .o_drive_progress {
+        font-size: $ml-font-size-sm;
+        margin-bottom: 0.5rem;
+    }
+
+    .o_drive_empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1.5rem 0;
+        color: $ml-text-muted;
+
+        > .oi {
+            font-size: 2.5rem;
+        }
+    }
+
+    .o_drive_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+        gap: 0.75rem;
+    }
+
+    .o_drive_folder {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-control;
+        background: $ml-secondary-light;
+        text-align: left;
+
+        &:hover {
+            border-color: $ml-focus-ring;
+        }
+
+        > .oi {
+            font-size: 1.5rem;
+            color: $ml-warning;
+        }
+
+        .o_drive_name {
+            flex: 1 1 auto;
+        }
+    }
+
+    .o_drive_card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-control;
+        overflow: hidden;
+
+        &:hover,
+        &:focus-within {
+            border-color: $ml-focus-ring;
+
+            .o_drive_actions {
+                opacity: 1;
+            }
+        }
+
+        &.o_drive_linked {
+            border-color: $ml-success;
+        }
+
+        .o_drive_name,
+        .o_drive_meta {
+            padding: 0 0.6rem;
+        }
+
+        .o_drive_name {
+            padding-top: 0.4rem;
+        }
+
+        .o_drive_actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 0.25rem 0.25rem;
+            opacity: 0.35;
+        }
+    }
+
+    .o_drive_thumb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 5.5rem;
+        border: 0;
+        background: $ml-secondary-light;
+
+        > .oi {
+            font-size: 2.5rem;
+        }
+    }
+
+    [data-kind="image"] > .oi,
+    .oi[data-kind="image"] {
+        color: $ml-success;
+    }
+
+    [data-kind="pdf"] > .oi,
+    .oi[data-kind="pdf"] {
+        color: $ml-danger;
+    }
+
+    [data-kind="sheet"] > .oi,
+    .oi[data-kind="sheet"] {
+        color: $ml-success;
+    }
+
+    [data-kind="document"] > .oi,
+    .oi[data-kind="document"] {
+        color: $ml-focus-ring;
+    }
+
+    .o_drive_name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+    }
+
+    .o_drive_meta {
+        font-size: $ml-font-size-xs;
+        color: $ml-text-muted;
+    }
+
+    .o_drive_badge {
+        position: absolute;
+        top: 0.35rem;
+        right: 0.35rem;
+        display: inline-flex;
+        padding: 0.1rem 0.3rem;
+        border-radius: $ml-radius-pill;
+        background: $ml-success-soft;
+        color: $ml-success;
+    }
+
+    .o_drive_list {
+        margin-bottom: 0;
+
+        .o_drive_row {
+            cursor: pointer;
+
+            &.o_drive_linked {
+                background: $ml-success-soft;
+            }
+        }
+
+        .o_drive_linked_icon {
+            color: $ml-success;
+        }
+    }
+
+    .o_drive_preview {
+        position: fixed;
+        inset: 0;
+        z-index: 1080;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 1rem;
+
+        .o_drive_preview_bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            color: #fff;
+
+            .o_drive_name {
+                flex: 1 1 auto;
+            }
+
+            .btn-link {
+                color: #fff;
+            }
+        }
+
+        img {
+            max-width: 100%;
+            max-height: calc(100% - 3rem);
+            object-fit: contain;
+        }
+
+        iframe {
+            flex: 1 1 auto;
+            width: 100%;
+            border: 0;
+            background: #fff;
+        }
+    }
+}

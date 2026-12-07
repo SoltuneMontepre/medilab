@@ -150,6 +150,7 @@
                             </span>
                         </div>
                     </div>
+                    <div class="o_test_result_cards">
                     <div class="o_test_result_card o_test_result_entry">
                         <h2 class="o_test_result_card_title">Result</h2>
                         <div class="o_test_result_inputs">
@@ -245,7 +246,6 @@
                             />
                         </div>
                     </div>
-                    <div class="o_test_result_cards">
                         <div class="o_test_result_card">
                             <h2 class="o_test_result_card_title">Measurement</h2>
                             <group>
@@ -281,6 +281,16 @@
                                 </div>
                             </group>
                         </div>
+                    </div>
+                    <div
+                        class="o_test_result_card"
+                        groups="sol_laboratory.group_permission_laboratory_folder_create_all"
+                    >
+                        <h2 class="o_test_result_card_title">Files</h2>
+                        <widget name="result_file_upload" />
+                        <field name="file_version_ids" invisible="1" />
+                        <field name="can_create_sample_folders" invisible="1" />
+                        <field name="can_join_sample_folders" invisible="1" />
                     </div>
                     <field name="comparison_requested" invisible="1" />
                     <field name="limit_min_set" invisible="1" />
