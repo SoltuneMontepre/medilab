@@ -7454,26 +7454,6 @@ msgstr "Tệp này không có nội dung đọc được; có thể là bản qu
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "This server does not read the text of PDF, Word, Excel or OpenDocument files."
-msgstr "Máy chủ này không đọc nội dung của tệp PDF, Word, Excel hay OpenDocument."
-msgid "The file is a scan without text, so it has no readable text."
-msgstr "Tệp là bản quét không có lớp chữ nên không có nội dung đọc được."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "Only PDF and plain-text files can be read; this one is %s."
-msgstr "Chỉ đọc được tệp PDF và tệp văn bản thuần; tệp này là %s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The PDF could not be read; it may be damaged or protected."
-msgstr "Không đọc được tệp PDF; tệp có thể bị hỏng hoặc được bảo vệ."
-
-#. module: sol_assistant
-#. odoo-python
 #: code:addons/sol_assistant/operations/next_steps.py:0
 msgid "%(role)s of %(department)s"
 msgstr "%(role)s của %(department)s"
@@ -7790,3 +7770,9 @@ msgstr "Đã phê duyệt xét duyệt ưu tiên của đơn hàng %s; Kinh doan
 #: code:addons/sol_assistant/operations/priority_review_changes.py:0
 msgid "The priority review of order %s is refused; Sales has your note."
 msgstr "Đã từ chối xét duyệt ưu tiên của đơn hàng %s; Kinh doanh đã nhận ghi chú của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The file is longer than this text: only its first %(given)s of %(total)s characters are given."
+msgstr "Tệp dài hơn đoạn văn bản này: chỉ %(given)s ký tự đầu trong tổng số %(total)s ký tự được đưa ra."

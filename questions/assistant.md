@@ -19,8 +19,8 @@
 - **A change left waiting.** Decided: it stays as long as its conversation, so at most the retention period.
 - **Onboarding.** Decided: Onboarding asks the assistant's model for its suggested parameters where the Assistant is installed, without depending on it, and has no key of its own; the assistant reads Onboarding's runs and staged records and changes none.
 - **Schedule changes on a phone.** Decided: the phone's list of each booking's slot before and after is enough to confirm the moves of a plan revision.
-- **Indexing files.** Open: the assistant reads the text Odoo indexed for a file, and no MediLab module installs Odoo's `attachment_indexation`, which indexes PDF, Word, Excel, PowerPoint and OpenDocument files. Should the Assistant depend on it, so that these files can be read wherever the Assistant is installed?
-- **Length of a file's text.** Open: the assistant gives a file's whole indexed text, which Odoo does not shorten, so a long document can be more than the model reads in one turn. Should there be a longest text, and how long?
+- **Indexing files.** Decided: the Assistant depends on Odoo's `attachment_indexation`, so the text of PDF, Word, Excel, PowerPoint and OpenDocument files can be read wherever the Assistant is installed.
+- **Length of a file's text.** Decided: at most 60,000 characters of a file's text are given, about half of a message's 60,000 tokens; a longer file gives its first part, and the reply says only that part was read.
 
 ## Related documents
 

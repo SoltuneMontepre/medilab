@@ -16,7 +16,7 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **What it cannot do.** When it cannot do something for you, it shows where you do it: what applies to the record in its status, such as rejecting a draft payment rather than deleting it, the steps on the screen and a button named for the record, such as **Open the payment**, or **Show me** when there is no record or the place is on another screen, which opens the screen and points to the place.
 
-**Files.** Add images, such as a photo of a label, for it to read, and PDF or office files for it to attach to a record; it does not read those. It shows where the files go and attaches them once you choose **Do it**.
+**Files.** Add images, such as a photo of a label, for it to read, and PDF or office files for it to attach to a record; it does not read those. It shows where the files go and attaches them once you choose **Do it**. It can read the text of a file a record already holds that you may open, such as a certificate's document, when the records do not answer your question; of a very long file it reads the first part only and tells you so. A scanned file has no text for it to read.
 
 **Context.** The record you have open is attached to your next message as a tag; you can remove it. On a list, up to 20 selected records are attached. Type `@` and a code or a name to tag a record or a person: pick it from the list with the arrow keys and Enter, or with a click. Pasting a record's address from the browser tags that record too.
 
@@ -24,4 +24,4 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **Record and limits.** Every action is in the audit trail under your name, marked as taken through the assistant, and in the assistant log, where you read your own: open your history in the panel and choose **My assistant log** at its foot. An administrator sets a daily usage limit; past it, the assistant answers again the next day.
 
-Source: docs/functional/shared.md
+Source: docs/functional/shared.md, docs/specs/assistant.md

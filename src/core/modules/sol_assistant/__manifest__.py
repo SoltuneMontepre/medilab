@@ -6,8 +6,8 @@
     "icon": "/sol_assistant/static/description/icon.svg",
     "author": "Soltune Montepre",
     "license": "LGPL-3",
-    "depends": ["sol_laboratory"],
-    "external_dependencies": {"python": ["boto3"]},
+    "depends": ["sol_laboratory", "attachment_indexation"],
+    "external_dependencies": {"python": ["boto3", "pdfminer.six"]},
     "data": [
         "data/permission_data.xml",
         "security/ir.access.csv",

@@ -7388,12 +7388,6 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "This server does not read the text of PDF, Word, Excel or OpenDocument files."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
 #: code:addons/sol_assistant/operations/next_steps.py:0
 msgid "%(role)s of %(department)s"
 msgstr ""
@@ -7709,4 +7703,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/priority_review_changes.py:0
 msgid "The priority review of order %s is refused; Sales has your note."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The file is longer than this text: only its first %(given)s of %(total)s characters are given."
 msgstr ""

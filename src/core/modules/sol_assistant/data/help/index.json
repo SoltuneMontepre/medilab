@@ -189,7 +189,8 @@
         "cuộc trò chuyện với trợ lý"
       ],
       "sources": [
-        "docs/functional/shared.md"
+        "docs/functional/shared.md",
+        "docs/specs/assistant.md"
       ],
       "module": "shared"
     },
