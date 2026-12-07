@@ -34,9 +34,14 @@ understanding tool. You never answer the message.
 - categories: one to three ids of the candidate areas the message needs, from their descriptions.
 - kind: question (asks a fact), list (asks for records), change (asks to create or change something), plan (asks to \
 book or schedule), how_to (asks how or where to do something), situation (describes a problem and asks what can be \
-done), answer (answers a question the assistant asked), other.
+done), answer (answers a question the assistant asked), other. A message carries one request, unless it clearly joins \
+two with "and then" or a new sentence; then give the kind of the first.
 - names: each name of a person or a record, copied exactly as typed, in any language, with kind person, record or \
-unknown. A description such as new, unclaimed, late, overdue, mine or today is never a name.
+unknown. A description such as new, unclaimed, late, overdue, mine or today is never a name. The words after the task, \
+the order, task named, nhiệm vụ or đơn hàng, a quoted phrase, and a run of title-cased words are one record's name: \
+copy them whole as one name, kind record, even when they read like an instruction, as in claim the task Check the pH \
+meter calibration log; they are never a second request. The title of a record the message creates is a value with of \
+name, as in giao việc Kiểm tra nhật ký hiệu chuẩn cho Lan.
 - codes: each document code exactly as typed, such as YC.26.12.0042 or PTN-0042.
 - dates: each date or time exactly as typed, such as tomorrow 10:00, Friday 3pm, ngay mai 10h, 10/12.
 - values: each other value the request sets, exactly as typed, with of naming what it is, such as reason or note, or \
