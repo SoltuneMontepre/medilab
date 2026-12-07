@@ -100,16 +100,7 @@ export class PlanningBoard extends Component {
       return;
     }
     for (const item of [...data.bookings, ...data.others, ...data.queue, ...data.unrouted]) {
-      item.startAt = parse(item.start);
-      item.endAt = parse(item.end);
-      item.dueAt = parse(item.due);
-      // A measurement past its end holds the machine only when its tester or head asked for it: until the end they
-      // gave, or open-ended when they gave none. Otherwise the machine is free at the end of its slot.
-      const estimated = parse(item.estimated_end);
-      // A measurement finished early frees its machine from when it finished.
-      item.finishedAt = parse(item.finished);
-      const freed = item.finishedAt && item.finishedAt < item.endAt ? item.finishedAt : item.endAt;
-      item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : freed;
+      this._hydrateItem(item);
     }
     for (const item of data.queue) {
       item.previousAt = parse(item.previous_start);
@@ -122,6 +113,19 @@ export class PlanningBoard extends Component {
     }
     this.state.departmentId = data.department.id;
     this.state.data = data;
+  }
+
+  _hydrateItem(item) {
+    item.startAt = parse(item.start);
+    item.endAt = parse(item.end);
+    item.dueAt = parse(item.due);
+    // A measurement past its end holds the machine only when its tester or head asked for it: until the end they
+    // gave, or open-ended when they gave none. Otherwise the machine is free at the end of its slot.
+    const estimated = parse(item.estimated_end);
+    // A measurement finished early frees its machine from when it finished.
+    item.finishedAt = parse(item.finished);
+    const freed = item.finishedAt && item.finishedAt < item.endAt ? item.finishedAt : item.endAt;
+    item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : freed;
   }
 
   get data() {
