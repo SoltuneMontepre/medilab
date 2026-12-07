@@ -101,6 +101,7 @@ def overview_counts(env):
     "overview's counts by deadline and status. Use it to suggest what to do today.",
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
+    category="today",
     label=_lt("Reading your day"),
     done_label=_lt("Read your day"),
     records=lambda env, arguments, data: [

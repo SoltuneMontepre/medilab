@@ -12,6 +12,7 @@ from odoo.api import Environment
 from odoo.exceptions import AccessError
 
 from odoo.addons.sol_assistant.constants.assistant import MODE_READ_ONLY
+from odoo.addons.sol_assistant.constants.guide import CATEGORY_ALWAYS
 from odoo.addons.sol_assistant.constants.operations import (
     OPERATION_NAME_PATTERN,
     SHOWN,
@@ -19,6 +20,7 @@ from odoo.addons.sol_assistant.constants.operations import (
     TIER_READ,
     TIERS,
 )
+from odoo.addons.sol_assistant.services.guide.index import categories
 from odoo.addons.sol_assistant.services.records import records_in
 
 Handler = Callable[[Environment, dict], Any]
@@ -58,6 +60,7 @@ class AssistantOperation:
     available: Availability | None
     records: Records | None
     confirmation: Confirmation | None
+    category: str
 
     @property
     def changes(self) -> bool:
@@ -108,6 +111,7 @@ def assistant_operation(
     description: str,
     input_schema: dict,
     tier: Tier,
+    category: str | None = None,
     summary: Handler | None = None,
     shown: str = SHOWN_STEP,
     label: Any = None,
@@ -116,7 +120,8 @@ def assistant_operation(
     records: Records | None = None,
     confirmation: Confirmation | None = None,
 ) -> Callable[[Handler], Handler]:
-    """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls, and
+    """Declare the decorated function as the handler of an operation. `category` is the area of the guide it belongs
+    to, which a turn is given its operations with, or always for those every turn is given. `shown` says how the panel shows its calls, and
     `label` and `done_label`, lazy translations, what a step of it does in words while it runs and once it is done;
     `available` says whether it exists in a database, such as installed(), and leaves it out of the others; `records`
     gives, from the arguments and the answer, the records the answer is about, which the panel shows as chips;
@@ -126,6 +131,10 @@ def assistant_operation(
         raise ValueError(f"Operation name {name!r} is not <document type>.<verb>.")
     if not (callable(tier) or tier in TIERS):
         raise ValueError(f"Operation {name} has no tier.")
+    if category is None:
+        raise ValueError(f"Operation {name} has no category.")
+    if category != CATEGORY_ALWAYS and category not in categories():
+        raise ValueError(f"Operation {name} has the category {category!r}, which the guide's index does not describe.")
     if tier != TIER_READ and summary is None:
         raise ValueError(f"Operation {name} changes something and has no summary.")
     if tier != TIER_READ and confirmation is None:
@@ -157,6 +166,7 @@ def assistant_operation(
             available,
             records,
             confirmation,
+            category,
         )
         declared_operations.cache_clear()
         return handler
@@ -175,13 +185,16 @@ def declared_operations() -> Mapping[str, AssistantOperation]:
     return MappingProxyType(dict(sorted(_OPERATIONS.items())))
 
 
-def offered_operations(env: Environment, mode: str) -> dict[str, AssistantOperation]:
+def offered_operations(env: Environment, mode: str, chosen: Any = None) -> dict[str, AssistantOperation]:
     """The operations the model is given in a mode, of those that exist in the person's database: in Read only, only
-    those that read whatever their arguments. This is the only place the mode chooses operations."""
+    those that read whatever their arguments; with `chosen` categories, only theirs and those of always. This is the
+    only place the mode chooses operations."""
     return {
         name: operation
         for name, operation in declared_operations().items()
-        if operation.available_in(env) and (mode != MODE_READ_ONLY or not operation.changes)
+        if operation.available_in(env)
+        and (mode != MODE_READ_ONLY or not operation.changes)
+        and (chosen is None or operation.category in chosen or operation.category == CATEGORY_ALWAYS)
     }
 
 

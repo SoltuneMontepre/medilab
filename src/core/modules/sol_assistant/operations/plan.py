@@ -41,6 +41,7 @@ PLAN_STEPS = 10
         "additionalProperties": False,
     },
     TIER_READ,
+    category="always",
     shown=SHOWN_PLAN,
 )
 def update_plan(env, arguments):

@@ -41,6 +41,7 @@ RECORD_KINDS = [kind for kind, models in LOOKUP_KINDS.items() if len(models) == 
         "additionalProperties": False,
     },
     TIER_READ,
+    category="always",
     shown=SHOWN_QUESTION,
     records=lambda env, arguments, data: question_records(env, data),
 )

@@ -28,6 +28,7 @@ _lt = LazyTranslate(__name__)
         "additionalProperties": False,
     },
     TIER_READ,
+    category="always",
     label=_lt("Looking up records"),
     done_label=_lt("Looked up records"),
     records=lambda env, arguments, data: question_records(env, data),

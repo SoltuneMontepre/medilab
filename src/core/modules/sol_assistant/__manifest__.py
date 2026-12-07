@@ -13,6 +13,7 @@
         "security/ir.access.csv",
         "views/system/res_config_settings_views.xml",
         "views/system/person_views.xml",
+        "views/system/role_views.xml",
     ],
     "assets": {
         "web.assets_backend": ["sol_assistant/static/src/**/*"],

@@ -53,6 +53,7 @@ class TurnPermissionsTest(AssistantCase):
                 "Assign.",
                 {"type": "object", "properties": {}},
                 TIER_WRITE,
+                category="tasks",
                 summary=assign,
                 confirmation=lambda *_: "Done.",
             )(assign)

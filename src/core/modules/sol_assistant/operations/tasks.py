@@ -46,6 +46,7 @@ def due_domain(env, due):
         "additionalProperties": False,
     },
     TIER_READ,
+    category="tasks",
     label=_lt("Reading your tasks"),
     done_label=_lt("Read your tasks"),
     records=lambda env, arguments, data: [listed(env, MODEL_TASK, data["tasks"])],
@@ -64,6 +65,7 @@ def list_tasks(env, arguments):
     "tasks to do next, those planned today and those they can claim.",
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
+    category="today",
     label=_lt("Reading your tasks"),
     done_label=_lt("Read your tasks"),
     records=lambda env, arguments, data: [
@@ -84,6 +86,7 @@ def task_day(env, arguments):
         "additionalProperties": False,
     },
     TIER_READ,
+    category="tasks",
     label=_lt("Reading your tasks"),
     done_label=_lt("Read your tasks"),
     records=lambda env, arguments, data: [env[MODEL_TASK].browse(data["id"])],
