@@ -1,0 +1,1102 @@
+// The testing dashboard: a period bar, headline figures, charts and the tests behind them, with details in a drawer.
+$ml-dash-tones: (
+    primary: (
+        $o-action,
+        rgba($o-action, 0.1),
+    ),
+    info: (
+        $info,
+        rgba($info, 0.12),
+    ),
+    success: (
+        $o-success,
+        rgba($o-success, 0.12),
+    ),
+    warning: (
+        $o-warning,
+        rgba($o-warning, 0.14),
+    ),
+    danger: (
+        $o-danger,
+        rgba($o-danger, 0.1),
+    ),
+    muted: (
+        $o-gray-600,
+        $o-gray-200,
+    ),
+);
+
+.o_ml_dash {
+    position: relative;
+    background: $o-gray-100;
+    color: $o-main-text-color;
+
+    @each $name, $pair in $ml-dash-tones {
+        .o_ml_tone_#{$name} {
+            color: nth($pair, 1);
+            background: nth($pair, 2);
+        }
+
+        .o_ml_text_#{$name} {
+            color: nth($pair, 1);
+        }
+    }
+
+    h1,
+    h2,
+    h3 {
+        color: $o-main-headings-color;
+        letter-spacing: -0.01em;
+    }
+}
+
+.o_ml_dash_inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 96rem;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 2.5rem;
+    transition: opacity $transition-base;
+}
+
+.o_ml_dash_busy .o_ml_dash_inner {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+// Title, period and tools.
+.o_ml_dash_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+
+    h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.625rem;
+        font-weight: 700;
+    }
+}
+
+.o_ml_dash_period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-weight: 600;
+    color: $o-action;
+}
+
+.o_ml_dash_vs {
+    font-weight: 400;
+    color: $o-gray-600;
+}
+
+.o_ml_dash_tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_ml_select {
+    width: auto;
+    min-width: 10rem;
+}
+
+.o_ml_icon_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+}
+
+// Cards.
+.o_ml_card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.125rem 1.25rem;
+    background: $o-view-background-color;
+    border: 1px solid $border-color;
+    border-radius: $o-border-radius-lg;
+    box-shadow: 0 1px 2px rgba($o-gray-900, 0.04);
+
+    h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+}
+
+.o_ml_card_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    p {
+        margin: 0.15rem 0 0;
+        font-size: 0.8125rem;
+        color: $o-gray-600;
+    }
+}
+
+.o_ml_subtitle,
+.o_ml_subhead h3 {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $o-gray-600;
+}
+
+.o_ml_subhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0;
+    }
+}
+
+// Period bar.
+.o_ml_period {
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+}
+
+.o_ml_presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.o_ml_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: $o-gray-700;
+    background: $o-view-background-color;
+    border: 1px solid $o-gray-400;
+    border-radius: 999px;
+    transition:
+        background-color $transition-base,
+        color $transition-base,
+        border-color $transition-base;
+
+    &:hover {
+        border-color: $o-action;
+        color: $o-action;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $o-action;
+        outline-offset: 2px;
+    }
+}
+
+.o_ml_pill_active,
+.o_ml_pill_active:hover {
+    color: $o-view-background-color;
+    background: $o-action;
+    border-color: $o-action;
+}
+
+.o_ml_custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid $border-color;
+}
+
+.o_ml_field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $o-gray-600;
+
+    .form-control {
+        min-width: 10rem;
+    }
+}
+
+.o_ml_field_inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+
+    .form-control {
+        min-width: 0;
+        width: 9.5rem;
+    }
+}
+
+.o_ml_custom_actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.o_ml_custom_error {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    color: $o-danger;
+}
+
+// Headline figures.
+.o_ml_dash_kpis {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.875rem;
+}
+
+.o_ml_kpi {
+    gap: 0.35rem;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        box-shadow $transition-base,
+        border-color $transition-base,
+        transform $transition-base;
+
+    &:hover {
+        border-color: rgba($o-action, 0.5);
+        box-shadow: 0 6px 18px rgba($o-gray-900, 0.08);
+        transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $o-action;
+        outline-offset: 2px;
+    }
+}
+
+.o_ml_kpi_danger {
+    border-color: rgba($o-danger, 0.45);
+
+    .o_ml_kpi_value {
+        color: $o-danger;
+    }
+}
+
+.o_ml_kpi_head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_ml_kpi_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: $o-border-radius-lg;
+}
+
+.o_ml_kpi_label {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $o-gray-700;
+}
+
+.o_ml_info {
+    display: inline-flex;
+    color: $o-gray-500;
+    cursor: help;
+
+    &:hover {
+        color: $o-action;
+    }
+}
+
+.o_ml_kpi_value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: $o-main-headings-color;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+// Each line of a card keeps its height when empty, so every period gives the cards the same height.
+.o_ml_kpi_detail {
+    min-height: 1.125rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+    color: $o-gray-600;
+}
+
+.o_ml_kpi_basis {
+    display: -webkit-box;
+    min-height: 2.25rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    color: $o-gray-600;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.o_ml_kpi_foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    min-height: 2.25rem;
+}
+
+.o_ml_change {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.o_ml_text_muted {
+    color: $o-gray-600;
+}
+
+.o_ml_spark {
+    flex: none;
+    width: 4.5rem;
+    height: 2rem;
+}
+
+// Charts.
+.o_ml_chart {
+    position: relative;
+    min-width: 0;
+
+    canvas {
+        max-width: 100%;
+    }
+}
+
+// A section keeps its height whether it has data or not, so changing the period does not move the page.
+.o_ml_box {
+    position: relative;
+    flex: none;
+    min-width: 0;
+}
+
+.o_ml_box_empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 1rem;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: $o-gray-600;
+    background: rgba($o-view-background-color, 0.85);
+}
+
+.o_ml_chart_fill {
+    height: 100%;
+}
+
+.o_ml_box_status {
+    display: flex;
+    flex-direction: column;
+    height: 22rem;
+
+    .o_ml_legend {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+.o_ml_box_list {
+    height: 13.5rem;
+}
+
+.o_ml_box_people {
+    height: 13.5rem;
+    overflow-y: auto;
+}
+
+.o_ml_as_of {
+    font-weight: 600;
+}
+
+.o_ml_tat_summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.25rem;
+    font-size: 0.8125rem;
+    color: $o-gray-700;
+
+    strong {
+        font-size: 1rem;
+        color: $o-main-headings-color;
+    }
+}
+
+.o_ml_chart_lg {
+    height: 22rem;
+}
+
+.o_ml_chart_md {
+    height: 14rem;
+}
+
+.o_ml_chart_sm {
+    height: 9rem;
+}
+
+.o_ml_chart_bar {
+    height: 12rem;
+}
+
+.o_ml_dash_row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.o_ml_dash_row_even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.o_ml_span_2 {
+    grid-column: span 2;
+}
+
+// Status donut and its legend.
+.o_ml_donut {
+    position: relative;
+}
+
+.o_ml_chart_donut {
+    height: 9rem;
+}
+
+.o_ml_donut_center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    strong {
+        font-size: 1.5rem;
+        line-height: 1.1;
+        color: $o-main-headings-color;
+    }
+
+    span {
+        font-size: 0.75rem;
+        color: $o-gray-600;
+    }
+}
+
+.o_ml_legend_row,
+.o_ml_list_row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: $o-border-radius-sm;
+
+    &:hover,
+    &:focus-visible {
+        background: $o-gray-100;
+    }
+}
+
+.o_ml_dot {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+}
+
+.o_ml_legend_label {
+    flex: 1;
+    font-size: 0.8125rem;
+}
+
+.o_ml_legend_share {
+    width: 3.5rem;
+    font-size: 0.75rem;
+    text-align: right;
+    color: $o-gray-600;
+}
+
+// Lists of tests and people.
+.o_ml_list li + li {
+    border-top: 1px solid $o-gray-200;
+}
+
+.o_ml_list_main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    font-size: 0.8125rem;
+
+    span {
+        color: $o-gray-600;
+    }
+}
+
+.o_ml_list_meta {
+    font-size: 0.75rem;
+    color: $o-gray-600;
+    white-space: nowrap;
+}
+
+.o_ml_people {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    li {
+        display: grid;
+        grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 4rem;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 0.8125rem;
+    }
+}
+
+.o_ml_people_value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: $o-gray-700;
+}
+
+.o_ml_bar {
+    position: relative;
+    display: block;
+    height: 0.5rem;
+    overflow: hidden;
+    background: $o-gray-200;
+    border-radius: 999px;
+
+    i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        background: $o-action;
+        border-radius: 999px;
+    }
+}
+
+.o_ml_bar_success i {
+    background: $o-success;
+}
+
+// Tables.
+.o_ml_table {
+    font-size: 0.8125rem;
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: $o-gray-600;
+        white-space: nowrap;
+        background: $o-gray-100;
+        border-bottom: 1px solid $border-color;
+    }
+
+    td,
+    th {
+        padding: 0.55rem 0.75rem;
+        vertical-align: middle;
+    }
+
+    tbody th {
+        font-weight: 600;
+    }
+}
+
+.o_ml_row_link {
+    cursor: pointer;
+    transition: background-color $transition-base;
+
+    &:hover > *,
+    &:focus-visible > * {
+        background: rgba($o-action, 0.05);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $o-action;
+        outline-offset: -2px;
+    }
+}
+
+.o_ml_row_overdue > td:first-child {
+    box-shadow: inset 3px 0 0 $o-danger;
+}
+
+.o_ml_records_table td {
+    white-space: nowrap;
+}
+
+.o_ml_records_table td.o_ml_cell_wrap {
+    min-width: 11rem;
+    max-width: 18rem;
+    white-space: normal;
+}
+
+.o_ml_cell_code {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.o_ml_col_bar {
+    min-width: 10rem;
+
+    .o_ml_bar {
+        display: inline-block;
+        width: calc(100% - 3.5rem);
+        vertical-align: middle;
+    }
+}
+
+.o_ml_bar_value {
+    display: inline-block;
+    width: 3.25rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_ml_sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+
+    .oi {
+        font-size: 0.875rem;
+        opacity: 0.45;
+        transition: transform $transition-base;
+    }
+
+    &:hover .oi {
+        opacity: 1;
+    }
+}
+
+.o_ml_sort_active {
+    color: $o-main-headings-color;
+
+    .oi {
+        opacity: 1;
+    }
+}
+
+.o_ml_sort_up .oi {
+    transform: rotate(180deg);
+}
+
+.o_ml_badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: 999px;
+}
+
+.o_ml_breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.o_ml_breakdown_row {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 4rem;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: $o-border-radius-sm;
+
+    &:hover,
+    &:focus-visible {
+        background: $o-gray-100;
+    }
+}
+
+.o_ml_breakdown_active,
+.o_ml_breakdown_active:hover {
+    background: rgba($o-action, 0.08);
+    border-color: rgba($o-action, 0.4);
+}
+
+// Records.
+.o_ml_records {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.o_ml_filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_ml_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $o-action;
+    white-space: nowrap;
+    background: rgba($o-action, 0.08);
+    border-radius: 999px;
+}
+
+.o_ml_search {
+    position: relative;
+    flex: 1 1 16rem;
+    margin: 0;
+
+    .oi {
+        position: absolute;
+        top: 50%;
+        left: 0.65rem;
+        color: $o-gray-500;
+        transform: translateY(-50%);
+    }
+
+    .form-control {
+        padding-left: 2.1rem;
+    }
+}
+
+.o_ml_pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+    color: $o-gray-600;
+}
+
+// Empty, error and loading states.
+.o_ml_empty {
+    margin: 0;
+    padding: 1.25rem 0.5rem;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: $o-gray-600;
+}
+
+.o_ml_empty_table {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+
+    .oi {
+        font-size: 1.5rem;
+        color: $o-gray-500;
+    }
+}
+
+.o_ml_state {
+    align-items: center;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+
+    > .oi {
+        font-size: 2rem;
+        color: $o-gray-500;
+    }
+
+    p {
+        max-width: 34rem;
+        margin: 0;
+        color: $o-gray-600;
+    }
+}
+
+.o_ml_state_error > .oi {
+    color: $o-danger;
+}
+
+.o_ml_skeleton {
+    display: block;
+    background: linear-gradient(90deg, $o-gray-200 25%, $o-gray-100 50%, $o-gray-200 75%);
+    background-size: 200% 100%;
+    border-radius: $o-border-radius-sm;
+    animation: o_ml_shimmer 1.4s ease-in-out infinite;
+}
+
+.o_ml_skeleton_card {
+    cursor: default;
+
+    &:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+.o_ml_skeleton_line {
+    height: 0.75rem;
+}
+
+.o_ml_skeleton_value {
+    width: 40%;
+    height: 1.75rem;
+}
+
+.o_ml_skeleton_chart {
+    height: 16rem;
+}
+
+@keyframes o_ml_shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_ml_skeleton {
+        animation: none;
+    }
+
+    .o_ml_kpi,
+    .o_ml_drawer {
+        transition: none;
+        animation: none;
+    }
+}
+
+// Details drawer.
+.o_ml_backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba($o-gray-900, 0.28);
+    animation: o_ml_fade 0.16s ease-out;
+}
+
+.o_ml_drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1041;
+    display: flex;
+    flex-direction: column;
+    width: 68vw;
+    min-width: 48rem;
+    max-width: 100vw;
+    background: $o-view-background-color;
+    box-shadow: -12px 0 32px rgba($o-gray-900, 0.16);
+    animation: o_ml_slide 0.2s ease-out;
+}
+
+.o_ml_drawer_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 1.5rem;
+    border-bottom: 1px solid $border-color;
+
+    h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0.2rem 0 0;
+        font-size: 0.8125rem;
+        color: $o-gray-600;
+    }
+}
+
+.o_ml_drawer_body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.125rem 1.5rem 1.5rem;
+    overflow-y: auto;
+}
+
+.o_ml_drawer_figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+
+    strong {
+        font-size: 2rem;
+        line-height: 1.1;
+        color: $o-main-headings-color;
+
+        &.o_ml_text_danger {
+            color: $o-danger;
+        }
+    }
+}
+
+.o_ml_drawer_help {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+    color: $o-gray-700;
+    background: $o-gray-100;
+    border-radius: $o-border-radius-lg;
+}
+
+.o_ml_summary {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.o_ml_summary_item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.75rem;
+    color: $o-gray-600;
+    border: 1px solid $border-color;
+    border-radius: $o-border-radius-lg;
+
+    strong {
+        font-size: 1.125rem;
+        color: $o-main-headings-color;
+    }
+
+    &.o_ml_text_danger strong {
+        color: $o-danger;
+    }
+}
+
+@keyframes o_ml_fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes o_ml_slide {
+    from {
+        transform: translateX(2rem);
+        opacity: 0;
+    }
+}
+
+// Narrower windows.
+@media (max-width: 1399.98px) {
+    .o_ml_dash_kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .o_ml_dash_inner {
+        padding: 1rem;
+    }
+
+    .o_ml_dash_row,
+    .o_ml_dash_row_even {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .o_ml_span_2 {
+        grid-column: auto;
+    }
+
+    .o_ml_summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .o_ml_drawer {
+        width: 100vw;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .o_ml_dash_kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .o_ml_kpi_value {
+        font-size: 1.375rem;
+    }
+
+    .o_ml_spark {
+        display: none;
+    }
+
+    .o_ml_summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .o_ml_drawer_head,
+    .o_ml_drawer_body {
+        padding-inline: 1rem;
+    }
+}

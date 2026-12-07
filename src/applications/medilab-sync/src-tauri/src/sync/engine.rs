@@ -27,7 +27,8 @@ use crate::sync::sample_folders::{bind_sample_folders, drop_withdrawn_sample_fol
 use crate::sync::status_events::{
     run_status_coalescer, StatusEventHub, DEFAULT_STATUS_COALESCE_INTERVAL,
 };
-use notify::{Config, EventKind, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher};
+use crate::sync::watcher::{consume_events, reconcile_watches};
+use notify::{Config, PollWatcher, RecommendedWatcher, Watcher};
 use rusqlite::OptionalExtension;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -450,8 +451,9 @@ impl EngineHandle {
         let (tx, rx) = std::sync::mpsc::channel();
         let mut watcher = RecommendedWatcher::new(tx, Config::default())
             .map_err(|err| AppError::Message(err.to_string()))?;
-        self.watch_folders(&mut watcher, true)?;
-        self.consume_events(&mut watcher, rx);
+        let mut active = HashSet::new();
+        self.refresh_watches(&mut watcher, &mut active, true)?;
+        self.consume_events(&mut watcher, &mut active, rx);
         Ok(())
     }
 
@@ -464,36 +466,36 @@ impl EngineHandle {
             Config::default().with_poll_interval(Duration::from_secs(5)),
         )
         .map_err(|err| AppError::Message(err.to_string()))?;
-        self.watch_folders(&mut watcher, true)?;
+        let mut active = HashSet::new();
+        self.refresh_watches(&mut watcher, &mut active, false)?;
         self.degraded.store(true, Ordering::SeqCst);
         self.emit_status();
-        self.consume_events(&mut watcher, rx);
+        self.consume_events(&mut watcher, &mut active, rx);
         Ok(())
     }
 
-    /// Đăng ký watch cho mọi folder được phép đồng bộ; `strict` quyết định lỗi watch có làm
-    /// dừng hẳn hay chỉ log.
-    fn watch_folders<W: Watcher>(&self, watcher: &mut W, strict: bool) -> AppResult<()> {
-        for folder in self.db.list_folders()? {
-            if Self::folder_sync_allowed(&folder) {
-                if let Err(err) =
-                    watcher.watch(Path::new(&folder.local_path), RecursiveMode::Recursive)
-                {
-                    if strict {
-                        return Err(AppError::Message(err.to_string()));
-                    }
-                    tracing::debug!("watch {}: {err}", folder.local_path);
-                }
-            }
-        }
-        Ok(())
+    fn refresh_watches<W: Watcher>(
+        &self,
+        watcher: &mut W,
+        active: &mut HashSet<PathBuf>,
+        strict: bool,
+    ) -> AppResult<()> {
+        let desired = self
+            .db
+            .list_folders()?
+            .into_iter()
+            .filter(Self::folder_sync_allowed)
+            .map(|folder| PathBuf::from(folder.local_path))
+            .collect();
+        reconcile_watches(watcher, active, desired, strict)
+            .map_err(|err| AppError::Message(err.to_string()))
     }
 
-    /// Vòng lặp chính của watcher: gộp (debounce) sự kiện theo đường dẫn, định kỳ đăng ký lại
-    /// watch cho folder mới, rồi xử lý từng đường dẫn đã ổn định.
+    /// Đối chiếu thư mục đang theo dõi và xử lý từng đường dẫn sau khi hết debounce.
     fn consume_events<W: Watcher>(
         &self,
         watcher: &mut W,
+        active: &mut HashSet<PathBuf>,
         rx: std::sync::mpsc::Receiver<Result<notify::Event, notify::Error>>,
     ) {
         let debounce = Duration::from_millis(
@@ -503,38 +505,20 @@ impl EngineHandle {
                 .debounce_ms
                 .clamp(500, 2000),
         );
-        let mut pending: HashMap<PathBuf, Instant> = HashMap::new();
-        loop {
-            match rx.recv_timeout(debounce) {
-                Ok(Ok(event)) => {
-                    if matches!(
-                        event.kind,
-                        EventKind::Create(_) | EventKind::Modify(_) | EventKind::Remove(_)
-                    ) {
-                        for path in event.paths {
-                            pending.insert(path, Instant::now());
-                        }
-                    }
+        consume_events(
+            rx,
+            debounce,
+            || {
+                if let Err(err) = self.refresh_watches(watcher, active, false) {
+                    tracing::warn!("failed to refresh watched folders: {err}");
                 }
-                Ok(Err(err)) => tracing::warn!("watcher error: {err}"),
-                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
-                    let _ = self.watch_folders(watcher, false);
-                }
-                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
-            }
-            let now = Instant::now();
-            let ready: Vec<_> = pending
-                .iter()
-                .filter(|(_, seen)| now.duration_since(**seen) >= debounce)
-                .map(|(path, _)| path.clone())
-                .collect();
-            for path in ready {
-                pending.remove(&path);
-                if let Err(err) = self.handle_path(&path) {
+            },
+            |path| {
+                if let Err(err) = self.handle_path(path) {
                     tracing::warn!("failed handling {}: {err}", path.display());
                 }
-            }
-        }
+            },
+        );
     }
 
     /// Vòng lặp định kỳ: quét lại toàn bộ folder cục bộ và đối soát danh sách tệp trên server.

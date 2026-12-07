@@ -611,6 +611,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "%s bookings"
 msgstr ""
 
@@ -729,6 +730,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "%s h"
 msgstr ""
 
@@ -2871,6 +2873,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "All departments"
 msgstr ""
 
@@ -2885,7 +2888,9 @@ msgid "All records"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "All statuses"
 msgstr ""
 
@@ -5164,6 +5169,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Clear filters"
 msgstr ""
 
@@ -5184,6 +5190,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Close"
 msgstr ""
 
@@ -5431,6 +5438,7 @@ msgid "Complete Name"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__completed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_document_lock__release_reason__completed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_upload__status__completed
@@ -5438,6 +5446,9 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__status__completed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__completed
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Completed"
 msgstr ""
 
@@ -6333,12 +6344,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__customer_id
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Customer"
 msgstr ""
 
@@ -6946,6 +6959,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Department"
 msgstr ""
 
@@ -7696,6 +7711,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Due"
 msgstr ""
 
@@ -9319,8 +9335,10 @@ msgid "Fridge 2, shelf B"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__date_from
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__date_from
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "From"
 msgstr ""
 
@@ -10263,8 +10281,12 @@ msgid "In maintenance"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__in_progress
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task__status__in_progress
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "In progress"
 msgstr ""
 
@@ -12704,6 +12726,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
 msgid "No department"
 msgstr ""
 
@@ -14211,6 +14234,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/controllers/dispatch_portal.py:0
 #: code:addons/sol_laboratory/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__overdue
@@ -14218,6 +14242,9 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__overdue
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Overdue"
 msgstr ""
 
@@ -14321,6 +14348,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__parameter_id
@@ -14335,6 +14363,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_authorization_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Parameter"
 msgstr ""
 
@@ -14618,6 +14647,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_report_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Period"
 msgstr ""
 
@@ -17880,11 +17910,15 @@ msgid "Receive More"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_handover__status__received
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__received
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Received"
 msgstr ""
 
@@ -18063,6 +18097,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Refresh"
 msgstr ""
 
@@ -18622,7 +18657,9 @@ msgid "Reserved At"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Reset"
 msgstr ""
 
@@ -18883,9 +18920,11 @@ msgid "Retired"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Retry"
 msgstr ""
 
@@ -19273,6 +19312,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample
@@ -19285,6 +19325,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Sample"
 msgstr ""
 
@@ -20756,6 +20797,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Status"
 msgstr ""
 
@@ -21418,10 +21461,12 @@ msgid "Testing Statistics Period"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Tests"
 msgstr ""
 
@@ -22443,8 +22488,10 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_audit_report_period_check
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_testing_statistic_period_period_check
+#: code:addons/sol_laboratory/models/testing/testing_statistic_dashboard.py:0
 msgid "The period must end on or after its first day."
 msgstr ""
 
@@ -23596,8 +23643,10 @@ msgid "Title"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__date_to
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__date_to
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "To"
 msgstr ""
 
@@ -23638,6 +23687,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
 msgid "Today"
 msgstr ""
 
@@ -24379,6 +24429,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
 msgid "W%(week)s"
 msgstr ""
 
@@ -26223,6 +26274,697 @@ msgid "Way of testing setup"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "%(from)s–%(to)s of %(total)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(sign)s%(amount)s vs previous period"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(tat)s of %(target)s days"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%s days"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%s pts"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "+%s days"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Actual TAT"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "All figures"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Apply"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Average TAT"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Avg TAT (days)"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Backlog over the period"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Backlog: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Booked hours per person"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "By department"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "By first approval"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "By sample receipt"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Click a department for its figures, volume and tests."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Completed in %s after their target turnaround"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Completion rate"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Current status of the tests received in the period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Custom range"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Daily"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Days"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "Days overdue"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Department performance"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Every test completed in the period met its target."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Export CSV"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Figure"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Figures"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Group by"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "In progress at the end of %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "Lab code"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last month"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last quarter"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last week"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last year"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Monthly"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Next page"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No bookings start in this period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No change"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No comparison"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No test matches these filters."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests to show for this period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests were received in this period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "On time"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Over target"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Over target TAT"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Previous page"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Received in %(period)s · %(count)s tests, %(share)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Reporting period"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Search lab code, sample or parameter"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "See all"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "TAT (days)"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Target TAT"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+#: model:ir.actions.client,name:sol_laboratory.action_medilab_testing_dashboard
+#: model:ir.ui.menu,name:sol_laboratory.menu_reports_testing_dashboard
+#: model:ir.ui.menu,name:sol_laboratory.menu_testing_dashboard
+msgid "Testing Dashboard"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests received, completed or in progress"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "The end date must be on or after the start date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "The figures could not be loaded"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "The figures could not be read."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This month"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This quarter"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This week"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This year"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Turnaround time"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Week %(week)s: %(from)s – %(to)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Weekly"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Workload and backlog"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Yesterday"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/testing_statistic_dashboard.py:0
+msgid "You cannot read the statistics of this department."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/testing_statistic_dashboard.py:0
+msgid "You cannot read the testing statistics."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "compared with"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "to"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(completed)s of %(total)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(count)s of %(total)s tests"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(current)s: %(value)s · Previous period %(previous)s: %(before)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(hours)s h in %(bookings)s bookings"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Actual"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "As of %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "As of now"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid ""
+"Average days from receipt to first approval, by approval date, against the "
+"target set by each due date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Average days from the sample's receipt to the test's first approval, over "
+"the tests completed during the period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Completed among the tests completed or still in progress."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "During the period · %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Every test the period counts. Click a row to see it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "Met"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No completed tests to compare."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests are in progress."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No tests were completed during the previous period, %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No tests were completed during this period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests were completed in this period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests were received or completed in this period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "On track"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Received within the period from"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Sample tests first approved during the period. Sending a result back or "
+"correcting it later does not move it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Sample tests that had reached their department and were neither approved nor"
+" cancelled at the end of the period, or now while it lasts."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Sample tests whose sample the laboratory received during the period."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Share of the tests completed during the period that were first approved by "
+"their internal due date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Target"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Test records"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Test volume"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests completed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests in progress"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Tests in progress at the end of the period, or now, whose internal due date "
+"had passed. They are part of the tests in progress."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid ""
+"Tests in progress by department, overdue ones included. Click a bar for its "
+"tests."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests overdue"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests received"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Tests received and completed. Click a bar to see its tests."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "from %s samples"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "of %s in progress"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "over %s completed tests"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "tests"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
 msgid "A confirmed test request awaits sample drop-off at the laboratory"
 msgstr ""
@@ -26240,6 +26982,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+#, python-format
 msgid "Report %(report)s of %(customer)s is ready to post."
 msgstr ""
 
@@ -26256,6 +26999,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+#, python-format
 msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
 msgstr ""
 
