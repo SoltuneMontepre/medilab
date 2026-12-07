@@ -68,7 +68,7 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
             units.setdefault(unit_key(unit.name), unit)
         rows = self.env[MODEL_ONBOARDING_STAGED_LIMIT].with_context(onboarding_rebuild=True)
         for line in self.filtered(lambda record: record.kind == KIND_SCOPE_LINE):
-            edited = {row.parameter_name.lower() for row in line.limit_ids if row.edited}
+            edited = {(row.parameter_name or "").lower() for row in line.limit_ids if row.edited}
             line.limit_ids.filtered(lambda row: not row.edited).with_context(onboarding_rebuild=True).unlink()
             segments = read_limit(line._effective_values().get("limit") or "")
             materials = line._material_names()
@@ -99,15 +99,15 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
             row["unit_text"] = row["unit_text"] or segment.unit
             if segment.kind in (LOD, LOQ) and row[segment.kind] is False:
                 row[segment.kind] = segment.value
-        row["unit_id"] = units.get(unit_key(row["unit_text"] or ""), self.env[MODEL_MEASUREMENT_UNIT]).id
+        row["unit_id"] = units.get(unit_key(row["unit_text"]), self.env[MODEL_MEASUREMENT_UNIT]).id
         return row
 
     def _carry_edited_limits(self, old) -> None:
         """Give the scope line that supersedes the old ones their edited limit rows, one per parameter."""
-        names = {row.parameter_name.lower() for row in self.limit_ids}
+        names = {(row.parameter_name or "").lower() for row in self.limit_ids}
         for row in old.limit_ids.filtered("edited"):
-            if row.parameter_name.lower() not in names:
-                names.add(row.parameter_name.lower())
+            if (row.parameter_name or "").lower() not in names:
+                names.add((row.parameter_name or "").lower())
                 row.copy({"line_id": self.id})
 
     def _in_house_way(self, parameter, method):
@@ -135,7 +135,7 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
     def _misses_way_values(self) -> bool:
         """True when a scope line misses the department, or a parameter misses its unit with the line having none."""
         self.ensure_one()
-        rows = {row.parameter_name.lower(): row for row in self.limit_ids}
+        rows = {(row.parameter_name or "").lower(): row for row in self.limit_ids}
         unitless = not self.unit_id and any(
             not (rows.get(name_en.lower()) and rows[name_en.lower()].unit_id)
             for name_en, _name_vi in self._line_parameter_names()
@@ -145,8 +145,8 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
     def _parameter_rows(self, parameters) -> dict:
         """The limit row of each Laboratory parameter of an accepted scope line, by the name it was staged or picked
         with; a parameter without one is left out."""
-        rows = {row.parameter_name.lower(): row for row in self.limit_ids}
-        names = {
+        rows = {(row.parameter_name or "").lower(): row for row in self.limit_ids}
+        names: dict[int | bool, str] = {
             record.record_id: record._effective_values().get("name") or "" for record in self._live_parameter_records()
         }
         for parameter in self.extra_parameter_ids:

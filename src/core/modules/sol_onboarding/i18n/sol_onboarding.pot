@@ -23,6 +23,7 @@ msgid "%(record)s needs these values first: %(values)s."
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid "%(score)s%% similar to \"%(name)s\""
 msgstr ""
@@ -40,6 +41,7 @@ msgid "%s need a parameter and a sample type"
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "%s need a unit or a department"
 msgstr ""
@@ -911,6 +913,7 @@ msgid "Pharmaceuticals"
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_limits.py:0
 msgid "Pick the unit of %(parameter)s on %(line)s."
 msgstr ""

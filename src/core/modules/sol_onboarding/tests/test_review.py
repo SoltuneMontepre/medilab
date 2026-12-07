@@ -253,9 +253,8 @@ class TestReview(OnboardingCase):
 
     def petrol(self, name="Petrol x"):
         """A staged sample type whose name only suggests the Laboratory sample type Petrol."""
-        self.env[MODEL_SAMPLE_TYPE].search([("name", "=", "Petrol")]) or self.env[MODEL_SAMPLE_TYPE].create(
-            {"name": "Petrol"}
-        )
+        if not self.env[MODEL_SAMPLE_TYPE].search([("name", "=", "Petrol")]):
+            self.env[MODEL_SAMPLE_TYPE].create({"name": "Petrol"})
         return self.sample(name)
 
     def line_of(self, sample_type):

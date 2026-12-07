@@ -2,7 +2,6 @@ from datetime import datetime
 from pathlib import Path
 
 from odoo.exceptions import AccessError
-from odoo.fields import Command
 from odoo.modules.module import load_script
 from odoo.tests import tagged
 
@@ -132,7 +131,7 @@ class TestScopeLimits(OnboardingCase):
         line = self.stage(LABELLED)
         magnesium, calcium = (line.parameter_record_ids.filtered(lambda p, n=n: p.name == n) for n, *_ in PARAMETERS)
         self.rows(line)["Magnesium"].loq = 0.25
-        line.parameter_record_ids = [Command.unlink(magnesium.id), Command.unlink(calcium.id)]
+        line.parameter_record_ids -= magnesium | calcium
         self.assertEqual(set(self.rows(line)), {"Magnesium"})
 
     def test_a_superseding_line_gets_the_edited_rows(self):

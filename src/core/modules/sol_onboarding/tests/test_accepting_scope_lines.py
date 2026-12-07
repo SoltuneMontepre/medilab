@@ -514,7 +514,7 @@ class TestAcceptingScopeLines(OnboardingCase):
         self.accept_certificate(certificate)
 
         self.assertEqual(lines.state, "to_review")
-        self.assertIn("LOD cannot be greater than LOQ.", lines.error)
+        self.assertIn("LOD cannot be greater than LOQ.", lines.error or "")
         self.assertFalse(self.env[MODEL_TEST_PARAMETER].search([("name", "=", "Freezing point")]))
         self.assertFalse(self.env[MODEL_PARAMETER_METHOD].search([("method_id.code", "=", "ZZ 9821-1")]))
 

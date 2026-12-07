@@ -63,7 +63,7 @@ def read_limit(text: str) -> list[LimitSegment]:
         if segments and EACH.search(label):
             segments[-1] = _each(segments[-1])
             label = EACH.sub(" ", label)
-        start = unit.end() if unit_text else value.end()
+        start = unit.end() if unit and unit_text else value.end()
         if detection:
             label, label_unit = _detection_label(label)
             shared_unit = unit_text or label_unit or shared_unit
@@ -132,9 +132,9 @@ def _number(text: str) -> float | None:
         return None
 
 
-def unit_key(text: str) -> str:
+def unit_key(text: str | bool) -> str:
     """The unit folded for comparing: compatibility forms, case, spaces and the micro sign; oC and 0C are °C, and %wt is %."""
-    key = "".join(unicodedata.normalize("NFKC", text).lower().split()).replace("μ", "u")
+    key = "".join(unicodedata.normalize("NFKC", text or "").lower().split()).replace("μ", "u")
     if key in ("oc", "0c"):
         return "°c"
     if key in ("%wt", "%khốilượng"):

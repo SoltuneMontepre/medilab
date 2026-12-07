@@ -24,6 +24,7 @@ msgid "%(record)s needs these values first: %(values)s."
 msgstr "%(record)s cần nhập trước các giá trị: %(values)s."
 
 #. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid "%(score)s%% similar to \"%(name)s\""
 msgstr "Giống \"%(name)s\" %(score)s%%"
@@ -41,6 +42,7 @@ msgid "%s need a parameter and a sample type"
 msgstr "%s dòng cần có chỉ tiêu và loại mẫu"
 
 #. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "%s need a unit or a department"
 msgstr "%s dòng cần đơn vị hoặc phòng ban"
@@ -915,6 +917,7 @@ msgid "Pharmaceuticals"
 msgstr "Dược phẩm"
 
 #. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_limits.py:0
 msgid "Pick the unit of %(parameter)s on %(line)s."
 msgstr "Chọn đơn vị của %(parameter)s trên %(line)s."
