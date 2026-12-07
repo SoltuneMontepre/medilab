@@ -7,7 +7,7 @@
             <form>
                 <field name="summary" nolabel="1" />
                 <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" invisible="not warning">
-                    <i class="fa fa-exclamation-triangle mt-1" aria-hidden="true" />
+                    <i class="oi mt-1" data-icon="warning" aria-hidden="true" />
                     <field name="warning" nolabel="1" />
                 </div>
                 <footer>

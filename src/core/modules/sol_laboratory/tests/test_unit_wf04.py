@@ -92,6 +92,9 @@ class TestUnitWf04(ResultCase):
 
         self.assertEqual(entry.document_name, result.display_name)
         self.assertEqual(entry.change_ids.display_name, "Value: — → 0.5")
+        arch = etree.fromstring(entry.get_view(view_type="form")["arch"])
+        self.assertTrue(arch.xpath("//field[@name='document_name']"))
+        self.assertFalse(arch.xpath("//field[@name='document_id' or @name='document_model' or @name='parent_id']"))
 
     def cancel_test_shown(self, test):
         """Whether the head's sample test form shows Cancel Test for the test."""

@@ -87,14 +87,14 @@ class TestStoredSignatures(ResultCase):
         self.assertEqual(self.rows(second).signer_id, self.tester)
 
     def test_result_review_shows_the_measurement_and_warning_before_signing(self):
-        result = self.enter(value=0.009)
+        result = self.enter(value=0.0095)
         as_tester = self.as_person(result, self.tester).with_context(review_signature=True)
 
         action = as_tester.action_request_sign()
         step = as_tester.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
 
         self.assertIn(self.parameter.name, assert_instance(step.review_summary, str))
-        self.assertIn("0.009 mg/g", assert_instance(step.review_summary, str))
+        self.assertIn("0.0095 mg/g", assert_instance(step.review_summary, str))
         self.assertEqual(step.review_warning, as_tester.check_preview)
         self.assertTrue(step.review_needs_code)
         self.assertEqual(result.status, "none")

@@ -59,8 +59,9 @@
         font-size: 0;
 
         &::before {
-            content: "\f1ab";
-            font: normal 1rem FontAwesome;
+            content: "translate";
+            font: normal 1rem "Material Symbols Outlined";
+            font-feature-settings: "liga";
         }
     }
 

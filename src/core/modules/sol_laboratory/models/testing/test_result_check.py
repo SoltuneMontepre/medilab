@@ -43,6 +43,8 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         check_warning = fields.Text(string="Sent With Warning", readonly=True, copy=False, translate=True)
         # Why the sanity check finds the value unusual now, shown to the tester before sending; empty once it is sent.
         check_preview = fields.Text(string="Warning", compute="_compute_check_preview")
+        # The recorded measurement at its original precision, with its unit when numeric.
+        measurement_display = fields.Char(string="Result", compute="_compute_measurement_display")
         # The copied regulation limit and its unit on one line; empty without a limit.
         limit_display = fields.Char(string="Regulation Limit", compute="_compute_limit_display")
         # The mean of approved results for the way and sample type plus or minus the allowed standard deviations.
@@ -83,10 +85,21 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         for result in self:
             result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
 
+    @api.depends("value", "value_text", "value_decimals", "unit_id")
+    @api.depends_context("lang")
+    def _compute_measurement_display(self):
+        for result in self:
+            if result.value_text:
+                result.measurement_display = result.value_text
+            elif result.value is not False:
+                result.measurement_display = result._shown_value()
+            else:
+                result.measurement_display = False
+
     def _review_measurement(self) -> str:
         self.ensure_one()
         name = self.display_name or ""
-        value = self.value_text or (self._shown_value() if self.value is not False else "")
+        value = self.measurement_display
         return f"{name}\n{value}" if value else name
 
     def action_request_sign(self):
