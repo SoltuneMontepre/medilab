@@ -276,6 +276,77 @@ $o-assistant-space-4: 16px;
     --oi-font-size: 20px;
 }
 
+// A file that is not an image, as a chip of the record chip's height: its type's icon, its name, cut when long, and
+// its size, and a button that takes it off a message not sent yet.
+.o_assistant_file {
+    display: inline-flex;
+    align-items: center;
+    gap: $o-assistant-space-1;
+    max-width: 100%;
+    padding: 2px $o-assistant-space-2;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-control;
+    background: $white;
+    font-size: $font-size-sm;
+    --oi-font-size: 16px;
+
+    > .oi {
+        flex-shrink: 0;
+        color: $ml-text-muted;
+    }
+
+    .o_assistant_file_name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_file_size {
+        flex-shrink: 0;
+        color: $ml-text-muted;
+    }
+
+    .o_assistant_file_remove {
+        flex-shrink: 0;
+        padding: 0;
+        color: $ml-text-muted;
+        line-height: 1;
+        --oi-font-size: 14px;
+
+        &:hover {
+            color: $body-color;
+        }
+    }
+}
+
+// The files of a message or a change: thumbnails and file chips in one wrapping row.
+.o_assistant_files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-2;
+
+    &.o_assistant_sent_files {
+        justify-content: flex-end;
+        margin-bottom: $o-assistant-space-1;
+    }
+
+    .o_assistant_file_image {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+    }
+}
+
+// Where a change attaches its files: the record as its chip and the place's label.
+.o_assistant_files_to {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-2;
+}
+
 // A round button: the theme's buttons have a minimum height, which would make it an oval.
 .btn.o_assistant_send {
     display: inline-flex;

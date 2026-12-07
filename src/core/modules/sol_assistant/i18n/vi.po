@@ -29,7 +29,7 @@ msgstr "%(name)s lớn hơn %(size)s MB."
 #. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+#: code:addons/sol_assistant/services/turn/intake.py:0
 msgid "%s is not a PNG, JPEG, GIF or WebP image."
 msgstr "%s không phải là ảnh PNG, JPEG, GIF hay WebP."
 
@@ -123,12 +123,6 @@ msgstr "Thao Tác"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__action_ids
 msgid "Actions"
 msgstr "Thao Tác"
-
-#. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
-msgid "Add images"
-msgstr "Thêm ảnh"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__answers
@@ -766,6 +760,7 @@ msgstr "Bị Từ Chối"
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+#: code:addons/sol_assistant/static/src/assistant/file_chip/file_chip.xml:0
 msgid "Remove"
 msgstr "Xoá"
 
@@ -4710,3 +4705,27 @@ msgstr "Trạng thái phải là một trong %s."
 #: code:addons/sol_assistant/services/document_reads.py:0
 msgid "You belong to no department."
 msgstr "Bạn không thuộc phòng ban nào."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "Kept to attach to a record: the assistant does not read it."
+msgstr "Được giữ để đính kèm vào một hồ sơ: trợ lý không đọc tệp này."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "%s is not an image, a PDF or an office document."
+msgstr "%s không phải là ảnh, tệp PDF hay tài liệu văn phòng."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "%(name)s is larger than %(size)sB."
+msgstr "%(name)s lớn hơn %(size)sB."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Add files"
+msgstr "Thêm tệp"

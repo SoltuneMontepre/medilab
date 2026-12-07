@@ -2,22 +2,23 @@
 <templates xml:space="preserve">
 
 <t t-name="sol_assistant.AssistantComposer">
-    <footer class="o_assistant_composer p-2" t-on-dragover.prevent="" t-on-drop.prevent="(ev) => this.addImages(ev.dataTransfer.files)">
+    <footer class="o_assistant_composer p-2" t-on-dragover.prevent="" t-on-drop.prevent="(ev) => this.addFiles(ev.dataTransfer.files)">
         <div class="o_assistant_box border rounded-4 bg-view px-2 pt-2 pb-1">
-            <div t-if="this.local.images.length" class="o_assistant_attached d-flex flex-wrap gap-2 mb-1">
+            <div t-if="this.local.images.length or this.local.files.length" class="o_assistant_attached d-flex flex-wrap align-items-center gap-2 mb-1">
                 <div t-foreach="this.local.images" t-as="image" t-key="image.url" class="o_assistant_attached_image position-relative">
                     <img class="rounded border" t-att-src="image.url" t-att-alt="image.file.name" t-att-title="image.file.name"/>
                     <button type="button" class="btn btn-sm o_assistant_unattach" title="Remove" t-on-click="() => this.removeImage(image)">
                         <i class="oi" data-icon="close" role="img" aria-label="Remove"/>
                     </button>
                 </div>
+                <FileChip t-foreach="this.local.files" t-as="file" t-key="file_index" file="file" title="this.keptOnly" remove="() => this.removeFile(file)"/>
             </div>
             <textarea class="form-control border-0 shadow-none bg-transparent px-1 o_assistant_input" rows="1" t-att-placeholder="this.placeholder" t-ref="this.input" t-att-value="this.local.draft" t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKey(ev)" t-on-paste="(ev) => this.onPaste(ev)" t-att-disabled="this.state.sending"/>
             <div class="d-flex align-items-center gap-1">
-                <button type="button" class="btn btn-sm btn-link text-reset o_assistant_attach" title="Add images" t-att-disabled="this.state.sending" t-on-click="() => this.fileInput().click()">
-                    <i class="oi" data-icon="add" role="img" aria-label="Add images"/>
+                <button type="button" class="btn btn-sm btn-link text-reset o_assistant_attach" title="Add files" t-att-disabled="this.state.sending" t-on-click="() => this.fileInput().click()">
+                    <i class="oi" data-icon="add" role="img" aria-label="Add files"/>
                 </button>
-                <input type="file" class="d-none" accept="image/png,image/jpeg,image/gif,image/webp" multiple="multiple" t-ref="this.fileInput" t-on-change="(ev) => this.onFiles(ev)"/>
+                <input type="file" class="d-none" t-att-accept="this.accepted" multiple="multiple" t-ref="this.fileInput" t-on-change="(ev) => this.onFiles(ev)"/>
                 <Dropdown position="'top-start'" menuClass="'o_assistant_modes'" bottomSheet="false">
                     <button type="button" class="btn btn-sm btn-link text-reset text-decoration-none d-flex align-items-center gap-1 o_assistant_mode" t-att-title="this.mode.help">
                         <i class="oi" t-att-data-icon="this.mode.icon" aria-hidden="true"/>

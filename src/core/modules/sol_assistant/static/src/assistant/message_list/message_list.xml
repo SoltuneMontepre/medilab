@@ -24,6 +24,9 @@
                         <img class="o_assistant_image rounded border" t-att-src="image.url or ('/web/image/' + image.id)" t-att-alt="image.name"/>
                     </a>
                 </div>
+                <div t-if="message.files?.length" class="o_assistant_files o_assistant_sent_files">
+                    <FileChip t-foreach="message.files" t-as="file" t-key="file.id or file_index" file="file"/>
+                </div>
                 <div t-if="message.records?.length" class="o_assistant_text o_assistant_named" t-on-click="(event) => this.onChip(event)">
                     <t t-foreach="message.records" t-as="record" t-key="record.model + record.id" t-out="this.chip(record)"/>
                 </div>

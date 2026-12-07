@@ -16,6 +16,8 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **What it cannot do.** When it cannot do something for you, it shows where you do it: the steps on the screen and **Show me**, which opens the screen and points to the place.
 
+**Files.** Add images, such as a photo of a label, for it to read, and PDF or office files for it to attach to a record; it does not read those. It shows where the files go and attaches them once you choose **Do it**.
+
 **Context.** The record you have open is attached to your next message as a tag; you can remove it. On a list, up to 20 selected records are attached. Type `@` to tag a record or a person.
 
 **Conversations.** Your history lists your conversations newest first, to open, continue, rename or delete. Only you read them. They are removed after 90 days by default.

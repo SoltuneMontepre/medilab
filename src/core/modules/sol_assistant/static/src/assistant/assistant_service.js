@@ -139,8 +139,9 @@ export const assistantService = {
     }
 
     // Send the person's text and images, given as { file, url }, with the records it names, given as chips, such as
-    // a suggestion they chose, and stream the assistant's answer into the panel. Nothing is sent while a reply streams.
-    async function send(text, images = [], records = []) {
+    // a suggestion they chose, and the documents kept to attach, given as { file, name, size, mimetype }, and stream
+    // the assistant's answer into the panel. Nothing is sent while a reply streams.
+    async function send(text, images = [], records = [], files = []) {
       if (state.sending) {
         return;
       }
@@ -158,6 +159,7 @@ export const assistantService = {
         id: `person-${sentAt}`,
         text,
         images: images.map((image) => ({ url: image.url, name: image.file.name })),
+        files: files.map(({ name, size, mimetype }) => ({ name, size, mimetype })),
         records,
         at,
       });
@@ -167,7 +169,8 @@ export const assistantService = {
           conversation.id,
           text,
           images.map((image) => image.file),
-          records
+          records,
+          files.map((file) => file.file)
         )
       );
     }

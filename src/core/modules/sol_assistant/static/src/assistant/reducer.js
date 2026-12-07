@@ -45,6 +45,7 @@ export function reduce(conversation, event) {
         role: "person",
         text: event.text,
         images: event.images,
+        files: event.files || [],
         records: event.records || [],
         at: event.at,
         action: event.action || false,

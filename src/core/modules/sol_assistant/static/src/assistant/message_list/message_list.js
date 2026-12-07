@@ -2,6 +2,7 @@ import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 
+import { FileChip } from "../file_chip/file_chip";
 import { chipMarkup, clickedRecord, openRecord } from "../records";
 import { AssistantReply } from "../reply/reply";
 import { timeOf } from "../times";
@@ -13,7 +14,7 @@ function holdsAction(reply, actionId) {
 // The messages of the open conversation, kept scrolled to the latest as the reply streams.
 export class AssistantMessageList extends Component {
   static template = "sol_assistant.AssistantMessageList";
-  static components = { AssistantReply };
+  static components = { AssistantReply, FileChip };
   props = useProps({ conversation: t.object().optional(), loading: t.boolean().optional(false) });
 
   end = signal.ref();

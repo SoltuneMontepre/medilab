@@ -24,15 +24,18 @@ export const assistantApi = {
   actions: (state) => rpc("/sol_assistant/actions", { state }),
   cancelAction: (actionId) => rpc("/sol_assistant/actions/cancel", { action_id: actionId }),
 
-  // Send a message with its images, given as files, and the records it names, given as chips; the response streams the
-  // turn's events.
-  send(conversationId, text, files, records = []) {
+  // Send a message with its images, given as files, the records it names, given as chips, and the documents kept to
+  // attach, given as files; the response streams the turn's events.
+  send(conversationId, text, images, records = [], documents = []) {
     const body = new FormData();
     body.append("conversation_id", conversationId);
     body.append("text", text);
     body.append("references", JSON.stringify(records.map((record) => ({ model: record.model, id: record.id }))));
-    for (const file of files) {
+    for (const file of images) {
       body.append("images", file, file.name);
+    }
+    for (const file of documents) {
+      body.append("files", file, file.name);
     }
     return streamed("/sol_assistant/conversations/send", body);
   },
