@@ -411,6 +411,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Done"
 msgstr ""
 
@@ -8753,4 +8754,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
 msgid "Note: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Show the change"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Hide the change"
 msgstr ""

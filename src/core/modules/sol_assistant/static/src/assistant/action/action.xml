@@ -4,12 +4,35 @@
 <t t-name="sol_assistant.AssistantAction">
     <t t-set="action" t-value="this.action"/>
     <t t-set="summary" t-value="action.summary or {}"/>
-    <div t-attf-class="o_assistant_action o_assistant_action_#{action.state} #{this.props.foot ? 'o_assistant_action_foot_only' : ''}">
+    <div t-if="this.collapsed" class="o_assistant_action_row">
+        <div class="o_assistant_action_row_head">
+            <button type="button" class="o_assistant_tl_head" aria-expanded="false" t-on-click="() => this.toggle()">
+                <span class="o_assistant_tl_dot o_assistant_tl_dot_done">
+                    <i class="oi oi-filled" data-icon="check_circle" role="img" aria-label="Done" title="Done"/>
+                </span>
+                <span class="o_assistant_tl_title" t-out="action.done_label or action.label"/>
+            </button>
+            <RecordChip t-foreach="action.records or []" t-as="record" t-key="record.model + record.id" record="record"/>
+            <button type="button" class="o_assistant_tl_head o_assistant_action_row_more" aria-expanded="false"
+                    aria-label="Show the change" title="Show the change" t-on-click="() => this.toggle()">
+                <i class="oi" data-icon="chevron_right" aria-hidden="true"/>
+            </button>
+        </div>
+        <div t-if="action.unsavedPage" class="o_assistant_action_unsaved small">
+            <span>This page has changes you haven't saved; reload it to see the new state.</span>
+            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.assistant.reloadPage()">Reload</button>
+        </div>
+    </div>
+    <div t-else="" t-attf-class="o_assistant_action o_assistant_action_#{action.state} #{this.props.foot ? 'o_assistant_action_foot_only' : ''}">
         <t t-if="!this.props.foot">
             <div class="o_assistant_action_head">
                 <i class="oi text-primary" data-icon="edit_note" role="img" aria-label="Change"/>
                 <span class="o_assistant_action_label" t-out="action.state === 'done' and action.done_label or action.label"/>
                 <span t-attf-class="badge rounded-pill #{this.state.tone}" t-out="this.state.label"/>
+                <button t-if="this.collapses" type="button" class="o_assistant_tl_head o_assistant_action_row_more" aria-expanded="true"
+                        aria-label="Hide the change" title="Hide the change" t-on-click="() => this.toggle()">
+                    <i class="oi" data-icon="expand_less" aria-hidden="true"/>
+                </button>
             </div>
             <a t-if="summary.document and !action.records?.length and !action.actions?.length and !['schedule', 'files'].includes(summary.kind)" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
             <dl t-if="summary.changes?.length" class="o_assistant_changes small" t-on-click="(event) => this.openChip(event)">

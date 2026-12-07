@@ -17,7 +17,8 @@ const LISTED = 10;
 
 // A change the assistant proposes or made: what it changes, as fields, an order's lines or a schedule's moves, its
 // state, the warnings the person ticks before Do it, Do it and Wait while the person decides, a spinner while it is made,
-// then the records it created or changed as chips and when the person made it. A plan card holds several changes made
+// then the records it created or changed as chips and when the person made it. Once made it folds to one row with a tick,
+// what it did and its records, which opens it. A plan card holds several changes made
 // in order with one Do it: its timeline draws them, and the card draws only its warnings, its buttons, its progress and
 // its confirmation under it.
 export class AssistantAction extends Component {
@@ -57,6 +58,22 @@ export class AssistantAction extends Component {
 
   get state() {
     return this.states[this.action.state] || { label: this.action.state, tone: "text-bg-light" };
+  }
+
+  // Whether the card folds to one row: a change made, on its own card. A plan card's timeline folds instead.
+  get collapses() {
+    return !this.props.foot && this.action.state === "done";
+  }
+
+  // A change made shows as one row with a tick, what it did and its records, until the person opens it, as a
+  // timeline closes once all is done; the reply keeps how they left it while the page is open.
+  get collapsed() {
+    return this.collapses && !this.assistant.state.timelines[`action:${this.action.id}`];
+  }
+
+  toggle() {
+    const key = `action:${this.action.id}`;
+    this.assistant.state.timelines[key] = !this.assistant.state.timelines[key];
   }
 
   // What the card shows while it is made: the running change's label, else the card's own.

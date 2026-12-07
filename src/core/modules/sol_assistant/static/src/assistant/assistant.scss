@@ -1285,3 +1285,33 @@ $o-assistant-status-tones: (
         box-shadow: $ml-focus-ring;
     }
 }
+
+// A change made, folded to one quiet row: a tick, what it did, its records and a chevron that opens the card.
+.o_assistant_action_row {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    font-size: $ml-font-size-sm;
+}
+
+.o_assistant_action_row_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-2;
+    min-width: 0;
+
+    > .o_assistant_tl_head {
+        width: auto;
+        min-width: 0;
+    }
+}
+
+.o_assistant_action_row_more.o_assistant_tl_head {
+    width: auto;
+    margin-left: auto;
+}
+
+.o_assistant_action_head .o_assistant_action_row_more.o_assistant_tl_head {
+    margin-left: 0;
+}
