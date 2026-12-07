@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLING_REQUIREMENT,
     MODEL_SAMPLING_SNAPSHOT_MIXIN,
+    MODEL_TEST_PARAMETER,
 )
 
 if TYPE_CHECKING:
@@ -41,8 +42,15 @@ class SamplePortion(models.Model, SamplePortionBase):
         test_ids = fields.Many2many(
             MODEL_SAMPLE_TEST, string="Tests", readonly=True, domain=[("status", "!=", "cancelled")]
         )
+        # The parameters of the tests the portion is for, which name them where the sample is known.
+        parameter_ids = fields.Many2many(MODEL_TEST_PARAMETER, string="Parameters", compute="_compute_parameter_ids")
 
     _code_unique = models.Constraint("UNIQUE(code)", "A sample portion's code must be unique.")
+
+    @api.depends("test_ids.parameter_id", "test_ids.status")
+    def _compute_parameter_ids(self):
+        for portion in self:
+            portion.parameter_ids = portion.test_ids.parameter_id
 
     @api.model
     def _split_samples(self, sample_ids):

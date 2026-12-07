@@ -4998,7 +4998,9 @@ components:
           description: The person who recorded the receipt; empty while it is on its way.
           type: string
         can_receive:
-          description: Whether the person may record the receipt now, the handover being not received yet.
+          description: >-
+            Whether the person may record the receipt now, the handover being not received yet and the scanned label
+            being the sample's or a portion of the person's department.
           type: boolean
     SampleLabel:
       type: object

@@ -28,7 +28,7 @@
     </record>
 
     <!-- The label never shows the customer or the customer's name for the sample. A split sample's label is followed by
-    the label of each of its portions, with the portion's code and department. -->
+    the label of each of its portions, with the portion's code and department, shortened to whole words to fit. -->
     <template id="report_sample_label">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="sample">
@@ -40,7 +40,7 @@
                 <t t-foreach="portions[sample.id]" t-as="portion">
                     <t t-set="code" t-value="portion.code" />
                     <t t-set="due" t-value="portion.test_ids.sorted('due_date')[:1].due_date" />
-                    <t t-set="department" t-value="portion.department_id.name" />
+                    <t t-set="department" t-value="department_label(portion.department_id.name)" />
                     <t t-set="first" t-value="False" />
                     <t t-call="sol_laboratory.report_sample_label_page" />
                 </t>
@@ -51,7 +51,7 @@
     <template id="report_sample_label_page">
         <div
             class="article page"
-            t-attf-style="font-family: sans-serif; font-size: 8pt; {{ '' if first else 'page-break-before: always' }}"
+            t-attf-style="font-family: sans-serif; font-size: 8pt; line-height: 1.15; {{ '' if first else 'page-break-before: always' }}"
         >
             <div style="font-size: 12pt; font-weight: bold; white-space: nowrap; line-height: 6mm" t-out="code" />
             <table style="width: 100%; border-collapse: collapse; table-layout: fixed">
@@ -62,7 +62,7 @@
                             t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width: 18mm; height: 18mm'}"
                         />
                     </td>
-                    <td style="width: 27mm; vertical-align: middle; padding: 0 0 0 1mm; white-space: nowrap; overflow: hidden">
+                    <td style="width: 22mm; vertical-align: middle; padding: 0 0 0 1mm; white-space: nowrap; overflow: hidden">
                         <div t-field="sample.request_id.code" />
                         <div style="margin-top: 1mm">Due</div>
                         <div
@@ -70,11 +70,14 @@
                             t-out="due"
                             t-options="{'widget': 'datetime', 'date_only': True}"
                         />
-                        <div
-                            t-if="department"
-                            style="max-width: 26mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
-                            t-out="department"
-                        />
+                        <!-- The PDF renderer keeps a minimum font size, so the department is laid out larger and scaled down
+                        to two lines. -->
+                        <div t-if="department" style="height: 13.8pt; overflow: hidden; white-space: normal">
+                            <div
+                                style="width: 133%; -webkit-transform: scale(0.75); -webkit-transform-origin: 0 0"
+                                t-out="department"
+                            />
+                        </div>
                     </td>
                 </tr>
             </table>

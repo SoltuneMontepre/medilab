@@ -4,7 +4,12 @@ from .mobile_phones import PhoneCalls, phone_person
 from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
-from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PARAMETER_METHOD, MODEL_SAMPLE_TEST
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT,
+    MODEL_PARAMETER_METHOD,
+    MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_TEST,
+)
 
 # What sample delivery staff may do in the central store, as the demo staff may.
 STAFF_PERMISSIONS = (
@@ -14,6 +19,8 @@ STAFF_PERMISSIONS = (
     "sample_handover_create_all",
     "sample_handover_edit_all",
 )
+# What a person of a department that receives samples may do, as the demo head of department may.
+SCANNER_PERMISSIONS = ("sample_read_all", "sample_handover_read_own_department", "sample_handover_edit_own_department")
 
 
 @tagged("post_install", "-at_install")
@@ -142,3 +149,25 @@ class TestMedilabMobileDepartmentHandover(PhoneCalls, RequestCase):
         self.assertApiRefused(ACTION_REFUSED, unknown)
         self.assertApiRefused(INVALID_REQUEST, both)
         self.assertFalse((self.sample | self.other).handover_ids)
+
+    def test_a_department_records_its_receipt_only_by_its_own_portion(self):
+        microbiology, lead, coliforms = self.split()
+        self.env[MODEL_SAMPLE_HANDOVER].hand_over(self.sample.ids, self.department.id)
+        chemist = phone_person(self.env, "Le Thi Hoa", "hoa.mobile", self.department, SCANNER_PERMISSIONS)
+
+        elsewhere = self.answered(self.on_phone(chemist, "GET", f"/samples/lookup?code={coliforms.code}"))
+        refused = self.on_phone(chemist, "POST", "/samples/receive", {"code": coliforms.code})
+        own = self.answered(self.on_phone(chemist, "GET", f"/samples/lookup?code={lead.code}"))
+
+        self.assertEqual(elsewhere["portion"]["department"], {"id": microbiology.id, "name": microbiology.name})
+        self.assertFalse(elsewhere["handover"]["can_receive"])
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        self.assertIn(f"{coliforms.code} is the portion of {microbiology.name}.", refused.json()["error"]["message"])
+        self.assertFalse(self.sample.handover_ids.received_at)
+        self.assertTrue(own["handover"]["can_receive"])
+
+        received = self.answered(self.on_phone(chemist, "POST", "/samples/receive", {"code": lead.code}))
+
+        self.assertEqual(received["portion"]["code"], lead.code)
+        self.assertTrue(received["handover"]["received_at"])
+        self.assertEqual(self.sample.handover_ids.status, "received")

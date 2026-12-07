@@ -248,7 +248,12 @@ const messages = {
     vi: "Bàn giao {count} mẫu cho {department}. Mỗi mẫu ở trạng thái đang giao cho tới khi phòng ban quét tem.",
     en: "Hand {count} samples over to {department}. Each stays delivering until the department scans its label.",
   },
+  "handOver.confirmTextOne": {
+    vi: "Bàn giao 1 mẫu cho {department}. Mẫu ở trạng thái đang giao cho tới khi phòng ban quét tem.",
+    en: "Hand 1 sample over to {department}. It stays delivering until the department scans its label.",
+  },
   "handOver.done": { vi: "Đã bàn giao {count} mẫu cho {department}.", en: "{count} samples handed over to {department}." },
+  "handOver.doneOne": { vi: "Đã bàn giao 1 mẫu cho {department}.", en: "1 sample handed over to {department}." },
   "handOver.finished": {
     vi: "Không còn phòng ban nào để bàn giao {codes}.",
     en: "No department is left to hand {codes} over to.",
@@ -290,6 +295,12 @@ const messages = {
   },
   "sample.notReceived": { vi: "{department} chưa nhận mẫu.", en: "{department} has not received it yet." },
   "sample.receive": { vi: "Ghi nhận đã nhận mẫu", en: "Record the receipt" },
+  "sample.portion": { vi: "Phần mẫu đã quét", en: "Scanned portion" },
+  "sample.portionOf": { vi: "{code} · {department}", en: "{code} · {department}" },
+  "sample.portionElsewhere": {
+    vi: "Phần mẫu này thuộc {department}. Phòng ban của bạn ghi nhận đã nhận mẫu bằng tem của mẫu hoặc tem phần mẫu của mình.",
+    en: "This portion belongs to {department}. Your department records its receipt with the sample's label or its own portion's.",
+  },
   "sample.tasks": { vi: "Nhiệm vụ kiểm nghiệm chờ nhận", en: "Testing tasks to claim" },
   "sample.noTasks": {
     vi: "Phòng ban của bạn không còn nhiệm vụ kiểm nghiệm nào chờ nhận trên mẫu này.",

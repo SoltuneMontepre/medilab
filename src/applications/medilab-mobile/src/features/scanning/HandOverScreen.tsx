@@ -120,6 +120,7 @@ export function HandOverScreen() {
 
   const groups = byDepartment(items);
   const chosen = groups.find((group) => group.department.id === confirming) ?? null;
+  const chosenCount = chosen ? sampleCount(chosen.items) : 0;
 
   function handOver({ department, items: handed }: Group) {
     setConfirming(null);
@@ -132,7 +133,8 @@ export function HandOverScreen() {
       const codes = new Set(handed.map((item) => item.code));
       const finished = handed.filter((item) => !item.sample.portion && !handedOver(item, department.id, answered));
       setItems((current) => current.flatMap((item) => (codes.has(item.code) ? (handedOver(item, department.id, answered) ?? []) : [item])));
-      const done = t("handOver.done", { count: sampleCount(handed), department: department.name });
+      const count = sampleCount(handed);
+      const done = t(count === 1 ? "handOver.doneOne" : "handOver.done", { count, department: department.name });
       setNotice(finished.length ? `${done} ${t("handOver.finished", { codes: finished.map((item) => item.code).join(", ") })}` : done);
       scanned.current = null;
     });
@@ -225,7 +227,10 @@ export function HandOverScreen() {
       </Sheet>
       <BottomSheet visible={!!chosen} title={t("handOver.confirm")} onClose={() => setConfirming(null)}>
         <Text style={shared.text}>
-          {t("handOver.confirmText", { count: chosen ? sampleCount(chosen.items) : 0, department: chosen?.department.name ?? "" })}
+          {t(chosenCount === 1 ? "handOver.confirmTextOne" : "handOver.confirmText", {
+            count: chosenCount,
+            department: chosen?.department.name ?? "",
+          })}
         </Text>
         <Button
           label={t("handOver.confirm")}

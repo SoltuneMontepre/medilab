@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT_HANDOVER,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_SAMPLE,
     MODEL_SAMPLE_PORTION,
@@ -64,6 +65,10 @@ class SamplePortions(models.Model, SamplePortionsBase):
             )
             for test in self.test_ids
         }
+
+    def action_open_department_handover(self):
+        """Hand the selected samples over to a department they can all still go to."""
+        return self.env[MODEL_DEPARTMENT_HANDOVER]._open_for(self)
 
     def _departments_to_hand_over(self):
         """The departments that test the sample and have no handover of it yet."""

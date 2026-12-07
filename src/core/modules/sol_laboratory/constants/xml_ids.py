@@ -54,6 +54,8 @@ TEST_REPORT_REPORT = "sol_laboratory.action_report_test_report"
 REPORT_TEMPLATES_FOLDER = "sol_laboratory.laboratory_folder_report_templates"
 REPORT_DRAFTS_FOLDER = "sol_laboratory.laboratory_folder_report_drafts"
 DEPARTMENTS_MENU = "hr.menu_hr_department_kanban"
+# The wizard handing the samples selected on the web over to a department.
+DEPARTMENT_HANDOVER_ACTION = "sol_laboratory.action_medilab_department_handover"
 # The lists the overview counts and opens.
 SAMPLE_ACTION = "sol_laboratory.action_medilab_sample"
 SAMPLE_HANDOVER_ACTION = "sol_laboratory.action_medilab_sample_handover"

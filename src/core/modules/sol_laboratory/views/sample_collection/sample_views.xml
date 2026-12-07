@@ -7,8 +7,8 @@
             <list duplicate="0" decoration-muted="status in ('cancelled', 'disposed', 'returned')">
                 <header>
                     <button
-                        name="%(action_medilab_department_handover)d"
-                        type="action"
+                        name="action_open_department_handover"
+                        type="object"
                         string="Hand Over"
                         class="btn-primary"
                         groups="sol_laboratory.group_permission_sample_handover_create_all"
@@ -80,11 +80,10 @@
                         invisible="not label_ready or label_printed_at or status != 'received'"
                     />
                     <button
-                        name="%(action_medilab_department_handover)d"
-                        type="action"
+                        name="action_open_department_handover"
+                        type="object"
                         string="Hand Over"
                         class="btn-primary"
-                        context="{'active_model': 'medilab.sample', 'active_ids': [id]}"
                         invisible="not label_printed_at or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
                         groups="sol_laboratory.group_permission_sample_handover_create_all"
                     />
@@ -431,7 +430,7 @@
                                 <list>
                                     <field name="code" />
                                     <field name="department_id" />
-                                    <field name="test_ids" widget="many2many_tags" />
+                                    <field name="parameter_ids" string="Tests" widget="many2many_tags" />
                                     <field name="container_type" />
                                     <field name="preservation" />
                                     <field name="amount" invisible="not unit_id" />

@@ -70,7 +70,7 @@ class SampleMobile(models.Model, SampleMobileBase):
             "note": sample.note or "",
             "customer": (sample.sudo().request_id.customer_id.display_name or "") if customer_visible else None,
             "customer_sample_name": (sample.sudo().customer_sample_name or "") if customer_visible else None,
-            "handover": sample._mobile_handover(),
+            "handover": sample._mobile_handover(portion),
             "label_printed": bool(sample.label_printed_at),
             "portion": sample._mobile_portion(portion),
             "handover_departments": sample._mobile_handover_departments(portion),
@@ -138,8 +138,9 @@ class SampleMobile(models.Model, SampleMobileBase):
             )
         self.action_request_recollection()
 
-    def _mobile_handover(self):
-        """The sample's handover to the person's department, as they may read it; None when there is none."""
+    def _mobile_handover(self, portion=None):
+        """The sample's handover to the person's department, as they may read it; None when there is none. A scanned
+        portion of another department records no receipt, as receive_by_label() refuses it."""
         self.ensure_one()
         department = self.env[MODEL_PERSON]._current().department_id
         if not department:
@@ -155,7 +156,9 @@ class SampleMobile(models.Model, SampleMobileBase):
             # The person who received it is read with full rights, as the web's handover list shows it.
             "received_by": handover.sudo().received_by_id.name or "",
             # Recording the receipt needs the permission to edit the handover, which receive_by_label() checks.
-            "can_receive": not handover.received_at and bool(handover._filtered_access("write")),
+            "can_receive": not handover.received_at
+            and (not portion or portion.sudo().department_id == department)
+            and bool(handover._filtered_access("write")),
         }
 
     def _mobile_portion(self, portion):

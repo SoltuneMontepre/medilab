@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION,
     MODEL_PERSON,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_LABEL,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLING_REQUIREMENT,
     MODEL_SUBCONTRACTOR,
@@ -138,12 +139,29 @@ class TestSamplePortions(RequestCase):
             (coliforms.department_id, coliforms.test_ids, coliforms.amount, coliforms.preservation),
             (self.microbiology, self.coliform_test, 250, "Cooled to 4 °C"),
         )
+        self.assertEqual(lead.parameter_ids, self.lead_test.parameter_id)
         for portion in portions:
             self.assertIn(portion.code, html)
         self.assertIn("Microbiology", html)
 
         self.env["ir.actions.report"]._render_qweb_html(SAMPLE_LABEL_REPORT, self.sample.ids)
         self.assertEqual(self.sample.portion_ids, portions)
+
+    def test_a_long_department_is_shortened_to_whole_words_on_its_portions_label(self):
+        self.microbiology.name = "Pesticide residues and heavy metals analysis"
+        labels = self.env[MODEL_SAMPLE_LABEL]
+
+        html = self.print_label()
+
+        self.assertIn("Pesticide residues and heavy metals…", html)
+        self.assertNotIn("heavy metals analysis", html)
+        self.assertEqual(labels._department_label("Microbiology"), "Microbiology")
+        self.assertEqual(labels._department_label("Dư lượng thuốc bảo vệ thực vật"), "Dư lượng thuốc bảo vệ thực vật")
+        self.assertEqual(
+            labels._department_label("Phòng phân tích dư lượng thuốc bảo vệ thực vật và kim loại nặng trong thực phẩm"),
+            "Phòng phân tích dư lượng thuốc bảo…",
+        )
+        self.assertEqual(labels._department_label("QUALITY CONTROL AND MICROBIOLOGY WORKS"), "QUALITY CONTROL AND…")
 
     def test_a_method_without_a_sampling_requirement_gives_a_portion_without_an_amount(self):
         self.coliform_requirement.unlink()
@@ -279,6 +297,7 @@ class TestSamplePortions(RequestCase):
         self.coliform_test._cancel()
 
         self.assertFalse(coliforms.test_ids)
+        self.assertFalse(coliforms.parameter_ids)
         self.assertEqual(assert_instance(self.sample._mobile_portion(coliforms), dict)["tests"], [])
 
     def test_a_head_of_department_reads_only_their_departments_portions(self):

@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION,
     MODEL_PERSON,
+    MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
@@ -189,6 +190,26 @@ class TestDepartmentHandover(RequestCase):
         self.assertEqual(opened.save().department_ids, self.microbiology)
         chosen.save().action_confirm()
         self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
+
+    def test_hand_over_is_refused_up_front_for_samples_with_no_department_left(self):
+        sample = self.receive()
+        other = self.create_request().sample_ids
+        other.request_id.action_confirm()
+        self.receive(other)
+        (sample | other)._mark_labels_printed()
+        self.hand_over_as_staff(sample, self.department)
+        samples = self.env[MODEL_SAMPLE].with_user(self.staff.user_id)
+
+        opened = samples.browse(sample.id).action_open_department_handover()
+        self.assertEqual(opened["res_model"], MODEL_DEPARTMENT_HANDOVER)
+        self.assertEqual(opened["context"], {"active_model": MODEL_SAMPLE, "active_ids": sample.ids})
+        with self.assertRaisesRegex(UserError, f"{sample.code} and {other.code} have no department left in common"):
+            samples.browse((sample | other).ids).action_open_department_handover()
+
+        self.hand_over_as_staff(sample, self.microbiology)
+        self.assertFalse(sample.awaiting_handover)
+        with self.assertRaisesRegex(UserError, f"No department is left to hand {sample.code} over to."):
+            samples.browse((sample | other).ids).action_open_department_handover()
 
     def test_a_person_who_may_not_hand_samples_over_is_refused(self):
         sample = self.receive()

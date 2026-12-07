@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
@@ -8,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
 )
+from odoo.addons.sol_laboratory.constants.xml_ids import DEPARTMENT_HANDOVER_ACTION
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_department_handover as DepartmentHandoverBase
@@ -53,6 +56,26 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
                 wizard.department_id = wizard.department_ids
             elif wizard.department_id not in wizard.department_ids:
                 wizard.department_id = False
+
+    @api.model
+    def _open_for(self, samples):
+        """The handover of the samples selected on the web to a department, refused before a department is chosen
+        when a sample has no department left to hand it over to, or the samples have none left in common."""
+        finished = samples.filtered(lambda sample: not sample._departments_to_hand_over())
+        if finished:
+            raise UserError(
+                self.env._("No department is left to hand %s over to.", format_list(self.env, finished.mapped("code")))
+            )
+        if not self.new({"sample_ids": [fields.Command.set(samples.ids)]}).department_ids:
+            raise UserError(
+                self.env._(
+                    "%s have no department left in common to hand them over to.",
+                    format_list(self.env, samples.mapped("code")),
+                )
+            )
+        action = self.env["ir.actions.act_window"]._for_xml_id(DEPARTMENT_HANDOVER_ACTION)
+        action["context"] = {"active_model": MODEL_SAMPLE, "active_ids": samples.ids}
+        return action
 
     @api.model
     def default_get(self, fields_list):
