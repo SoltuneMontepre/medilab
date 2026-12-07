@@ -1,5 +1,11 @@
 version: "3"
 
+vars:
+  LOG: tools/scripts/log.sh
+  CHECK_DB: medilab_assistant_check
+  CHECK_MODULES:
+    sh: 'out=; while IFS= read -r m || [ -n "$m" ]; do m=${m%$''\r''}; [ -z "$m" ] || [ "$m" = base ] || [ "$m" = sol_demo ] || out=${out:+$out,}$m; done < src/core/modules.txt; echo "$out"'
+
 tasks:
   assistant:replay:
     desc: "Replay the assistant's cases against Bedrock on the local demo database; options after --: --case <id>, --area <area>, --model [stage=]<model>, --verbose"
@@ -12,3 +18,27 @@ tasks:
     silent: true
     cmds:
       - python tools/scripts/assistant_replay.py --dry-run {{.CLI_ARGS}}
+
+  assistant:check:
+    desc: "Check that the assistant's operations, reads, how-to catalogue and indexes still match the modules of the local database, one line per finding; options after --: --database <name>, --files"
+    silent: true
+    cmds:
+      - python tools/scripts/assistant_check.py {{.CLI_ARGS}}
+
+  assistant:check:install:
+    desc: "Install the modules of src/core/modules.txt but sol_demo on a throwaway database and run assistant:check on it"
+    silent: true
+    env:
+      COMPOSE_FILE: tools/infrastructure/docker-compose.yml
+      TEST_DB: "{{.CHECK_DB}}"
+      TEST_RUN_DIR: /var/lib/odoo/{{.CHECK_DB}}-run
+      SHARD_NUMBERS: "1"
+      MODULES: "{{.CHECK_MODULES}}"
+    cmds:
+      - python tools/scripts/local_compose.py up -d --wait postgres
+      - python tools/scripts/core_test_guard.py prepare
+      - defer: python tools/scripts/core_test_guard.py clean
+      - python tools/scripts/local_compose.py run --rm -T garage-setup
+      - . {{.LOG}} && log_step "Installing $MODULES"
+      - python tools/scripts/local_compose.py run --rm -T --user root -e "TEST_DB=$TEST_DB" -e "TEST_RUN_DIR=$TEST_RUN_DIR" -e "MODULES=$MODULES" --entrypoint bash odoo /opt/medilab/scripts/assistant_check_install.sh
+      - python tools/scripts/assistant_check.py --database "$TEST_DB"

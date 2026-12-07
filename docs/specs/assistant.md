@@ -354,6 +354,34 @@ Real requests, with what must happen, are replayed against Bedrock on the demo d
 - **Runner.** `task assistant:replay` starts an Odoo shell with the Bedrock key from Doppler. Each case opens a fresh conversation as its person and runs the same turn the routes run; every transaction the turn opens is a savepoint of the shell's, rolled back after the case, so cases do not affect each other and the database keeps nothing. It prints a table of each case's result, the first expectation it failed, its seconds and tokens, and a total, never a message's text unless `--verbose` asks for the conversation, and writes the same as JSON to `.local/assistant-replay/`. `--case`, `--area` and `--model` choose what runs; `task assistant:replay:check` only checks the case files.
 - **By hand.** It calls Bedrock, so it runs by hand and not in the pipeline, and is not part of the module's tests.
 
+### Keeping the assistant in step
+
+The assistant calls MediLab's model methods and reads its fields, views, actions and menus by name, so a change to MediLab's code can break it without failing a test of the changed module. The self-check, `services/parts/selfcheck.py`, finds what no longer matches. It changes nothing, and reads with full rights only to inspect the models, views, actions and menus. Each finding names the file of the assistant that has to follow the change.
+
+| Check | Fails when |
+| --- | --- |
+| Uses | An operations file has no `USES`, or a model, field or method its `USES` names does not exist |
+| Reads | A model or a field of a [document type](#document-types-of-this-feature) of `services/read_specs.py` does not exist: its lists, reads, filters, order, related filters, withheld or searched fields |
+| How-to | The model of a how-to entry does not exist; or its field, button, tab, line, action or Actions menu entry, or those of its states, is not on the model's forms or among the actions; or a board's action, menu path or button does not exist |
+| Indexes | An entry of the guide, help or situation index names a file that does not exist, or a category, profile or role the guide's index does not define |
+| Declarations | An operation name is declared twice, or an operation that changes something has no summary or no confirmation |
+
+- **USES.** Each operations file names, at its top, the model methods and fields it calls, as pairs of a model and a field, a method, or a dotted path of relational fields that ends in one:
+
+  ```python
+  # The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+  USES = [
+      (MODEL_INVOICE, "amount_residual"),
+      (MODEL_INVOICE, "partner_id.email_bounced"),
+      (MODEL_INVOICE, "action_post"),
+  ]
+  ```
+
+  A change to an operation that calls another method or field adds it to `USES` in the same change.
+- **Task.** `task assistant:check` runs it in an Odoo shell on the local database and prints one line per finding, `[<check>] <file>: <name>: <problem>`, and fails when there is any; `--database` names another database. It first checks the declarations and the indexes from the files, without Odoo: a duplicate name or a change without a summary or confirmation keeps Odoo from loading the module, so it stops there. `--files` runs only these. `task assistant:check:install` installs the modules on a throwaway database first, as the pipeline does.
+- **Pipeline.** `assistant` in [ci-core](../infrastructure/pipelines.md#ci-core) runs it on a pull request that changes `sol_laboratory`, `sol_commerce`, `sol_onboarding` or `sol_assistant`, and `assistant-content` checks that a pull request which changes a document the assistant's help topics or situations were written from changes them too, or says why not ([Assistant content](../conventions/documentation.md#assistant-content)).
+- **Tests.** The module's tests check the self-check itself on made-up files and on the base models.
+
 ### Application guide and help
 
 What the model knows of MediLab itself is three kinds of content in `sol_assistant/data/`, written in English from the [functional documents](../functional/index.md), the [business documents](../business/readme.md), the [glossary](../glossaries.md) and, for the situation guides, the [specs](readme.md) and [decisions](../decisions/readme.md), and from nothing else. They state what the documents state and name no operation.
