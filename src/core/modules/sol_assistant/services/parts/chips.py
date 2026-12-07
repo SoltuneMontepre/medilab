@@ -87,28 +87,25 @@ MODEL_TONES = {
 }
 
 
-def tone_of(model, status, overdue=False):
-    """The tone of a status of a document type; an open record past its deadline is in danger.
+def tone_of(model, status):
+    """The tone of a status of a document type, by what the status means alone. Whether a record is overdue is not
+    its status: the panel colours every mention of a status by its tone, so a late task must not turn "Assigned" red.
 
+    tone_of("medilab.task", "open")  # "warning"
     tone_of("medilab.task", "assigned")  # "info"
-    tone_of("medilab.task", "assigned", overdue=True)  # "danger"
     tone_of("medilab.change.request", "approved")  # "info", as its list shows it until it is applied
     """
-    tone = MODEL_TONES.get(model, {}).get(status) or TONE_OF.get(status, TONE_MUTED)
-    return TONE_DANGER if overdue and tone in (TONE_WARNING, TONE_INFO) else tone
+    return MODEL_TONES.get(model, {}).get(status) or TONE_OF.get(status, TONE_MUTED)
 
 
 def status_tone(record):
     """The tone of the record's status as its chip shows it: warning while it waits, info while the work moves,
-    success once done, danger when it stopped or is overdue, muted otherwise or when it has no status.
+    success once done, danger when it stopped, muted otherwise or when it has no status.
 
-    status_tone(task)  # "warning" for an open task in a queue
+    status_tone(task)  # "warning" for an open task in a queue, "info" for an assigned one
     """
     name = next((name for name in STATUS_FIELDS if name in record._fields), None)
-    if not name:
-        return TONE_MUTED
-    deadline = record._name == MODEL_TASK and record.deadline
-    return tone_of(record._name, record[name], overdue=bool(deadline and deadline < fields.Datetime.now()))
+    return tone_of(record._name, record[name]) if name else TONE_MUTED
 
 
 def detail_of(env, record):
