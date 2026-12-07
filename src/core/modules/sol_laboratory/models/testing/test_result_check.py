@@ -102,6 +102,15 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         value = self.measurement_display
         return f"{name}\n{value}" if value else name
 
+    def web_save(self, vals, specification, next_id=None):
+        results = self or self.new(self.default_get(["value", "value_text"]))
+        for result in results:
+            value = vals.get("value", result.value)
+            value_text = vals.get("value_text", result.value_text)
+            if (value is False or value is None) and not (value_text or "").strip():
+                raise UserError(self.env._("Enter the result as a number or as a text."))
+        return super().web_save(vals, specification, next_id=next_id)
+
     def action_request_sign(self):
         if not self.env.context.get("review_signature"):
             return super().action_request_sign()

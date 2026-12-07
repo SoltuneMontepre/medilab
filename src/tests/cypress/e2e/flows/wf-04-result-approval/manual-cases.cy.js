@@ -213,6 +213,12 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.signRecord("action_enter_result");
       cy.contains("Enter the result as a number or as a text.").should("be.visible");
       cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
+      cy.expectRefusal({
+        action: () => cy.get(".o_form_button_save").click(),
+        message: "Enter the result as a number or as a text.",
+        read: () => results(test),
+      });
+      cy.get(".o_error_dialog .btn-close").click();
       cy.get(".o_field_widget[name=value] input").clear().type("0.010").blur();
       cy.get(".o_field_widget[name=conclusion]").contains("label", "Pass").click();
       save();
