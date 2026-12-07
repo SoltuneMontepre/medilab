@@ -2,6 +2,7 @@
 what was handed over of each sample recorded as Medilab Mobile records it at the site, and a signed record corrected
 by a new one. The customer's signature is never taken here: it stays on the staff member's screen or phone."""
 
+from odoo.exceptions import AccessError
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_WRITE
@@ -57,6 +58,25 @@ def the_record(env, arguments, data):
 def record_detail(record):
     """The record as Medilab Mobile reads it, with why the customer may not sign it yet."""
     return {**record._mobile_detail(), "cannot_be_signed_yet": record.signing_notice or ""}
+
+
+def unsigned_records(env, sample):
+    """The draft handover records that list the sample, among those the person may read: the customer has not signed
+    for it yet."""
+    lines = env[MODEL_HANDOVER_RECORD_SAMPLE]
+    if not lines._has_permission("read"):
+        return env[MODEL_HANDOVER_RECORD]
+    return lines.search([("sample_id", "=", sample.id), ("record_id.status", "=", "draft")]).record_id
+
+
+def sample_name(sample):
+    """The sample as the person tells it apart from the others of its request: its code with, for a person who
+    reads it, the customer's name for it, or else its sample type."""
+    try:
+        name = sample.customer_sample_name
+    except AccessError:
+        name = sample.sample_type_id.display_name
+    return f"{sample.code} · {name}" if name else sample.code
 
 
 def packaging_named(env, name):
@@ -212,7 +232,7 @@ def record_sample_summary(env, arguments):
     return fields_summary(
         record,
         [
-            change(env._("Sample"), "", sample.code),
+            change(env._("Sample"), "", sample_name(sample)),
             change(env._("Physical samples"), line.condition and str(line.actual_count), str(values["actual_count"])),
             change(env._("Packaging"), line.packaging_type_id.name, packaging.name),
             values["physical_state"]
@@ -257,14 +277,23 @@ def sample_recorded(env, arguments, data):
     "container or amount than the expected sampling names; it is required when the sample is not good. More or "
     "fewer physical samples than expected are recorded as they are: no test is added and no order changes. A "
     "handover record keeps no transport condition, such as a cold box: tell the person it is not recorded. Never "
-    "fill in a value the person did not give, and never leave out one they gave without saying so.",
+    "fill in a value the person did not give, never leave out one they gave without saying so, and never ask again "
+    "for one they gave: 3 bottles names the packaging. Match what the person said to a sample by the customer's name "
+    "for it and its sample type on the record, never by the order of the samples; ask which sample is meant when "
+    "that does not settle it. The sample is received only after the customer signed the record.",
     {
         "type": "object",
         "properties": {
             "record_id": RECORD_ARGUMENT,
-            "sample_id": {"type": "integer", "description": "The sample's id, from the record or the test request"},
+            "sample_id": {
+                "type": "integer",
+                "description": "The id of the sample whose customer's name or type matches what the person said",
+            },
             "actual_count": {"type": "integer", "minimum": 1, "description": "Physical samples handed over"},
-            "packaging": {"type": "string", "description": "The packaging's name, such as bottle, as the person said"},
+            "packaging": {
+                "type": "string",
+                "description": "The packaging's name as the person said it, such as bottle",
+            },
             "physical_state": {"type": "string", "enum": [state for state, _label in PHYSICAL_STATES]},
             "condition": {"type": "string", "enum": [condition for condition, _label in CONDITIONS]},
             "condition_note": {

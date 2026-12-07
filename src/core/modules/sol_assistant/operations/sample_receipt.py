@@ -6,7 +6,7 @@ packaging, the condition and the storage place are the person's, never filled in
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
-from odoo.addons.sol_assistant.operations.handover_records import packaging_named
+from odoo.addons.sol_assistant.operations.handover_records import packaging_named, unsigned_records
 from odoo.addons.sol_assistant.operations.samples import (
     CATEGORY,
     handed_on,
@@ -50,7 +50,11 @@ USES = [
 ARRIVAL_PROPERTIES = {
     "sample_id": {"type": "integer", "description": "The sample's id, from record.find or sample.list"},
     "count": {"type": "integer", "minimum": 1, "description": "The number of physical samples that arrived"},
-    "packaging": {"type": "string", "description": "The packaging's name, such as bottle, as the person said"},
+    "packaging": {
+        "type": "string",
+        "description": "The packaging's name as the person said it, such as bottle for 3 bottles; never ask again "
+        "for a packaging the person named",
+    },
     "physical_state": {
         "type": "string",
         "enum": [state for state, _label in PHYSICAL_STATES],
@@ -128,6 +132,20 @@ def intake_changes(env, sample, arguments):
     ]
 
 
+def unsigned_warning(env, sample):
+    """The warning of a sample whose handover record the customer has not signed yet, to acknowledge before its
+    receipt; nothing when it is on no draft record."""
+    records = unsigned_records(env, sample)
+    if not records:
+        return []
+    text = env._(
+        "%(sample)s is on handover record %(records)s, which the customer has not signed yet.",
+        sample=sample.code,
+        records=", ".join(records.mapped("code")),
+    )
+    return [{"text": text, "acknowledge": True}]
+
+
 def arrival_summary(env, arguments, condition, warning=None):
     sample, packaging, state = arrival(env, arguments, condition)
     summary = fields_summary(
@@ -147,7 +165,7 @@ def arrival_summary(env, arguments, condition, warning=None):
             arguments.get("storage_location") and change(env._("Storage place"), "", arguments["storage_location"]),
         ],
     )
-    return with_warnings(summary, [warning] if warning else [])
+    return with_warnings(summary, [*unsigned_warning(env, sample), *([warning] if warning else [])])
 
 
 def record_arrival(env, arguments, condition):
@@ -172,7 +190,9 @@ def record_arrival(env, arguments, condition):
     "Receive an expected sample that arrived in good condition into the central store: the number of physical "
     "samples, their packaging by its name and, when named, the container and form it actually came in and where it "
     "is stored. A container other than the one the request expected is recorded as the container it came in. "
-    "MediLab keeps no transport condition, such as a cold box: tell the person it is not recorded. MediLab refuses a sample of a test "
+    "MediLab keeps no transport condition, such as a cold box: tell the person it is not recorded. A sample "
+    "being handed over on a handover record is received after the customer signed that record: while the record is "
+    "a draft, record the sample on it and do not propose its receipt. MediLab refuses a sample of a test "
     "request that is not confirmed yet, with its reason.",
     ARRIVAL_ARGUMENTS,
     TIER_CONFIRM,
@@ -282,7 +302,7 @@ def arrivals(env, arguments):
 def arrivals_summary(env, arguments):
     """One line per sample that can be received, and a warning for each that cannot, with the reason; refused when
     none can."""
-    shown, refused = [], []
+    shown, refused, unsigned = [], [], []
     for item in arrivals(env, arguments):
         try:
             sample, packaging, _state = arrival(env, item, GOOD)
@@ -300,10 +320,11 @@ def arrivals_summary(env, arguments):
             item.get("storage_location") and change(env._("Storage place"), "", item["storage_location"]),
         ]
         shown.append({"state": "changed", "label": sample.code, "changes": changes})
+        unsigned += unsigned_warning(env, sample)
     if not shown:
         raise OperationRefused(" ".join(refused))
     summary = lines(None, shown, [change(env._("Samples to receive"), "", str(len(shown)))])
-    return with_warnings(summary, refused)
+    return with_warnings(summary, [*unsigned, *refused])
 
 
 @assistant_operation(

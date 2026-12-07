@@ -8767,3 +8767,9 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Hide the change"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%(sample)s is on handover record %(records)s, which the customer has not signed yet."
+msgstr ""
