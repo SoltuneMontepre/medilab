@@ -4,6 +4,7 @@ person's started collection task."""
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
+from odoo.addons.sol_assistant.operations.samples import handed_on, latest_task
 from odoo.addons.sol_assistant.operations.task_changes import task_of, the_task
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
@@ -86,10 +87,11 @@ def arrival_summary(env, arguments):
 )
 def confirm_arrival(env, arguments):
     task, _dialog = arrived(env, arguments)
+    latest = latest_task(env)
     env[MODEL_SAMPLE_ARRIVAL].create(
         {"task_id": task.id, "storage_location": arguments.get("storage_location") or False}
     ).action_confirm()
-    return task._mobile_detail()
+    return {**task._mobile_detail(), "next": handed_on(env, latest)}
 
 
 def failed(env, arguments):

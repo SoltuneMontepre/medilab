@@ -13,7 +13,7 @@ from odoo.addons.sol_assistant.services.operations import assistant_operation, f
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
 from odoo.addons.sol_assistant.services.times import localized
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_SAMPLE_TEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_SAMPLE_TEST, MODEL_TASK
 
 CATEGORY = "requests-samples"
 # What Medilab Mobile's detail of a sample gives that the sample's form shows too.
@@ -50,6 +50,27 @@ SAMPLE_LISTS = {
 NARROWED_POOL = 500
 
 _lt = LazyTranslate(__name__)
+
+
+def latest_task(env):
+    """The id of the latest task the person may read, taken before a change so that the tasks the change creates
+    are told from it."""
+    return env[MODEL_TASK].search([], order="id desc", limit=1).id or 0
+
+
+def handed_on(env, latest):
+    """What a change handed on, read back after it: each open task the system created since, among those the person
+    may read, with whom it waits for, its assignee or else its queue. Nothing is inferred: a change that created no
+    task the person reads gives none."""
+    tasks = env[MODEL_TASK].search([("id", ">", latest), ("status", "in", ("open", "assigned"))], order="id")
+    return [
+        {
+            "label": task.name,
+            "who": task.assignee_id.name or task.queue_name or "",
+            "record": {"model": MODEL_TASK, "id": task.id, "name": task.name},
+        }
+        for task in tasks[:LIST_LIMIT]
+    ]
 
 
 def visible(read):

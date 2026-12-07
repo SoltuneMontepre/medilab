@@ -7,9 +7,10 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.machines import utc_time
-from odoo.addons.sol_assistant.operations.samples import CATEGORY, visible
+from odoo.addons.sol_assistant.operations.samples import CATEGORY, handed_on, latest_task, visible
+from odoo.addons.sol_assistant.services.actions import REFUSALS, refusal_text
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
-from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
+from odoo.addons.sol_assistant.services.parts.summaries import lines, with_warnings
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import (
@@ -19,6 +20,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_HANDOVER,
 )
 from odoo.addons.sol_laboratory.models.sample_collection.sample_handover import HANDOVER_STATUSES
+
+MANY_LIMIT = 20
 
 _lt = LazyTranslate(__name__)
 
@@ -45,6 +48,8 @@ def handing_over(env, arguments):
     handovers = env[MODEL_SAMPLE_HANDOVER]
     if not handovers._has_permission("create"):
         raise OperationRefused(env._("You may not hand samples over to a department."))
+    if len(arguments["sample_ids"]) > MANY_LIMIT:
+        raise OperationRefused(env._("At most %s samples are handed over at once.", MANY_LIMIT))
     samples = env[MODEL_SAMPLE].search([("id", "in", arguments["sample_ids"])])
     if not samples or len(samples) != len(set(arguments["sample_ids"])):
         raise OperationRefused(env._("A sample named was not found among those you may read."))
@@ -60,35 +65,58 @@ def handing_over(env, arguments):
                 ", ".join(offered.mapped("name")) or env._("no department tests all of these samples"),
             )
         )
-    for sample in samples:
-        if sample.status not in HANDOVER_STATUSES:
-            raise OperationRefused(
-                env._("%s is not received yet; only a received sample is handed over to a department.", sample.code)
-            )
-        handovers._check_handover(sample, department)
     return samples, department
 
 
+def handover_refusal(env, sample, department):
+    """Why the sample cannot be handed over to the department now, as the dialog refuses it; None when it can."""
+    if sample.status not in HANDOVER_STATUSES:
+        return env._("%s is not received yet; only a received sample is handed over to a department.", sample.code)
+    try:
+        env[MODEL_SAMPLE_HANDOVER]._check_handover(sample, department)
+    except REFUSALS as refusal:
+        return refusal_text(refusal)
+    return None
+
+
 def hand_over_summary(env, arguments):
+    """One line per sample that can be handed over, and a warning for each that cannot, with the reason; refused
+    when none can."""
     samples, department = handing_over(env, arguments)
-    return fields_summary(
-        samples if len(samples) == 1 else samples.browse(),
-        [
-            change(env._("Samples"), "", ", ".join(code or "" for code in samples.mapped("code"))),
-            change(env._("Handed over to"), "", department.name),
-        ],
-    )
+    shown, refused = [], []
+    for sample in samples:
+        refusal = handover_refusal(env, sample, department)
+        if refusal:
+            refused.append(refusal)
+        else:
+            shown.append(
+                {
+                    "state": "changed",
+                    "label": sample.code,
+                    "changes": [change(env._("Handed over to"), "", department.name)],
+                }
+            )
+    if not shown:
+        raise OperationRefused(" ".join(refused))
+    summary = lines(None, shown, [change(env._("Handed over to"), "", department.name)])
+    return with_warnings(summary, refused)
 
 
 @assistant_operation(
     "sample.hand_over",
     "Hand labelled, received samples over to a department that tests them, as Hand Over to a Department does: one "
     "handover each, delivering until the department records its receipt. A sample two departments test is handed "
-    "over once to each. Name the department when several test the samples.",
+    "over once to each. Name the department when several test the samples. At most 20 samples at once; each is "
+    "handed over on its own, so one that MediLab refuses is told with its reason and the others still go.",
     {
         "type": "object",
         "properties": {
-            "sample_ids": {"type": "array", "items": {"type": "integer"}, "description": "The samples' ids"},
+            "sample_ids": {
+                "type": "array",
+                "items": {"type": "integer"},
+                "maxItems": MANY_LIMIT,
+                "description": "The samples' ids, at most 20",
+            },
             "department_id": {"type": "integer", "description": "The department's id, from record.find"},
         },
         "required": ["sample_ids"],
@@ -100,25 +128,38 @@ def hand_over_summary(env, arguments):
     label=_lt("Handing samples over to a department"),
     done_label=_lt("Handed samples over to a department"),
     records=lambda env, arguments, data: [
-        env[MODEL_SAMPLE].browse(data["sample_ids"]),
+        env[MODEL_SAMPLE].browse([line["record"]["id"] for line in data["lines"]]),
         env[MODEL_DEPARTMENT].browse(data["department_id"]),
     ],
     confirmation=lambda env, arguments, data: env._(
-        "%(samples)s handed over to %(department)s; it is delivering until the department records its receipt.",
-        samples=", ".join(data["samples"]),
+        "%(done)s of %(all)s samples handed over to %(department)s; they are delivering until it records its receipt.",
+        done=data["done"],
+        all=len(data["lines"]),
         department=data["department"],
     ),
 )
 def hand_over(env, arguments):
     samples, department = handing_over(env, arguments)
-    env[MODEL_DEPARTMENT_HANDOVER].create(
-        {"sample_ids": [Command.set(samples.ids)], "department_id": department.id}
-    ).action_confirm()
+    latest = latest_task(env)
+    outcomes = []
+    for sample in samples:
+        record = {"model": MODEL_SAMPLE, "id": sample.id, "name": sample.code or ""}
+        try:
+            # Each sample on its own, through the dialog's own call: a refusal undoes only that handover.
+            with env.cr.savepoint():
+                env[MODEL_DEPARTMENT_HANDOVER].create(
+                    {"sample_ids": [Command.set(sample.ids)], "department_id": department.id}
+                ).action_confirm()
+            outcomes.append({"record": record, "done": True})
+        except REFUSALS as refusal:
+            outcomes.append({"record": record, "done": False, "refused": refusal_text(refusal)})
     return {
-        "sample_ids": samples.ids,
-        "samples": [code or "" for code in samples.mapped("code")],
         "department_id": department.id,
         "department": department.name,
+        "lines": outcomes,
+        "done": sum(outcome["done"] for outcome in outcomes),
+        "refused": sum(not outcome["done"] for outcome in outcomes),
+        "next": handed_on(env, latest),
     }
 
 
@@ -185,5 +226,6 @@ def receipt_summary(env, arguments):
 )
 def receive_in_department(env, arguments):
     handover = receivable(env, arguments)
+    latest = latest_task(env)
     handover.action_receive()
-    return localized(env, handover_row(handover))
+    return localized(env, {**handover_row(handover), "next": handed_on(env, latest)})

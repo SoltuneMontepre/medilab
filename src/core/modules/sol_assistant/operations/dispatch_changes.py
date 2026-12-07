@@ -71,7 +71,21 @@ def status_change(env, dispatch, status):
 
 
 def answer(env, dispatch):
-    return localized(env, dispatch_detail(dispatch))
+    return localized(env, {**dispatch_detail(dispatch), "next": waiting_on(env, dispatch)})
+
+
+def waiting_on(env, dispatch):
+    """Whom the dispatch waits for now, read from its status: a sent one waits for its subcontractor to confirm the
+    samples' receipt; any other waits for nobody."""
+    if dispatch.status != "sent":
+        return []
+    return [
+        {
+            "label": env._("Receipt of the samples to confirm"),
+            "who": dispatch.subcontractor_id.display_name or "",
+            "record": {"model": dispatch._name, "id": dispatch.id, "name": dispatch.code or ""},
+        }
+    ]
 
 
 def draft_values(env, arguments):

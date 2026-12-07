@@ -7,9 +7,16 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.handover_records import packaging_named
-from odoo.addons.sol_assistant.operations.samples import CATEGORY, sample_detail, sample_of
+from odoo.addons.sol_assistant.operations.samples import (
+    CATEGORY,
+    handed_on,
+    latest_task,
+    sample_detail,
+    sample_of,
+)
+from odoo.addons.sol_assistant.services.actions import REFUSALS, refusal_text
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
-from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
+from odoo.addons.sol_assistant.services.parts.summaries import lines, with_warnings
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
@@ -98,6 +105,7 @@ def arrival_summary(env, arguments, condition, warning=None):
 
 def record_arrival(env, arguments, condition):
     sample, packaging, state = arrival(env, arguments, condition)
+    latest = latest_task(env)
     if state != sample.physical_state:
         # The form's intake field, which the receipt asks for first.
         sample.write({"physical_state": state})
@@ -108,7 +116,7 @@ def record_arrival(env, arguments, condition):
         arguments.get("condition_note") or None,
         arguments.get("storage_location") or None,
     )
-    return localized(env, sample_detail(sample))
+    return localized(env, {**sample_detail(sample), "next": handed_on(env, latest)})
 
 
 @assistant_operation(
@@ -174,6 +182,107 @@ def hold_sample(env, arguments):
     return record_arrival(env, arguments, INSUFFICIENT)
 
 
+MANY_LIMIT = 20
+ARRIVALS_ARGUMENTS = {
+    "type": "object",
+    "properties": {
+        "samples": {
+            "type": "array",
+            "maxItems": MANY_LIMIT,
+            "description": "Each sample that arrived in good condition, at most 20",
+            "items": {
+                "type": "object",
+                "properties": {
+                    name: ARRIVAL_PROPERTIES[name]
+                    for name in ("sample_id", "count", "packaging", "physical_state", "storage_location")
+                },
+                "required": ["sample_id", "count", "packaging"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["samples"],
+    "additionalProperties": False,
+}
+
+
+def arrivals(env, arguments):
+    """The arrivals named, each a sample with what came of it, at most MANY_LIMIT, each sample once."""
+    items = arguments["samples"]
+    wrong = [
+        item for item in items if not isinstance(item, dict) or not {"sample_id", "count", "packaging"} <= set(item)
+    ]
+    if not items or wrong:
+        raise OperationRefused(env._("Give each sample with its id, its number of physical samples and its packaging."))
+    if len(items) > MANY_LIMIT:
+        raise OperationRefused(env._("At most %s samples are received at once.", MANY_LIMIT))
+    if len({item["sample_id"] for item in items}) != len(items):
+        raise OperationRefused(env._("A sample is named twice."))
+    return items
+
+
+def arrivals_summary(env, arguments):
+    """One line per sample that can be received, and a warning for each that cannot, with the reason; refused when
+    none can."""
+    shown, refused = [], []
+    for item in arrivals(env, arguments):
+        try:
+            sample, packaging, _state = arrival(env, item, GOOD)
+        except REFUSALS as refusal:
+            refused.append(refusal_text(refusal))
+            continue
+        changes = [
+            change(
+                env._("Status"),
+                selection_label(sample, "status", sample.status),
+                selection_label(sample, "status", RECEIPT_STATUS[GOOD]),
+            ),
+            change(env._("Physical samples"), "", f"{item['count']} × {packaging.name}"),
+            item.get("storage_location") and change(env._("Storage place"), "", item["storage_location"]),
+        ]
+        shown.append({"state": "changed", "label": sample.code, "changes": changes})
+    if not shown:
+        raise OperationRefused(" ".join(refused))
+    summary = lines(None, shown, [change(env._("Samples to receive"), "", str(len(shown)))])
+    return with_warnings(summary, refused)
+
+
+@assistant_operation(
+    "sample.receive_many",
+    "Receive several expected samples that arrived in good condition at once, at most 20: for each its number of "
+    "physical samples, its packaging by its name and, when named, where it is stored. Each sample is received on "
+    "its own: one that MediLab refuses is told with its reason and the others are still received.",
+    ARRIVALS_ARGUMENTS,
+    TIER_CONFIRM,
+    category=CATEGORY,
+    summary=arrivals_summary,
+    label=_lt("Receiving samples"),
+    done_label=_lt("Received samples"),
+    records=lambda env, arguments, data: [env[MODEL_SAMPLE].browse([line["record"]["id"] for line in data["lines"]])],
+    confirmation=lambda env, arguments, data: env._(
+        "%(done)s of %(all)s samples are received at the laboratory.", done=data["done"], all=len(data["lines"])
+    ),
+)
+def receive_samples(env, arguments):
+    latest = latest_task(env)
+    outcomes = []
+    for item in arrivals(env, arguments):
+        record = {"model": MODEL_SAMPLE, "id": item["sample_id"], "name": ""}
+        try:
+            # Each sample on its own: a refusal undoes only that sample's receipt.
+            with env.cr.savepoint():
+                record["name"] = record_arrival(env, item, GOOD)["code"]
+            outcomes.append({"record": record, "done": True})
+        except REFUSALS as refusal:
+            outcomes.append({"record": record, "done": False, "refused": refusal_text(refusal)})
+    return {
+        "lines": outcomes,
+        "done": sum(outcome["done"] for outcome in outcomes),
+        "refused": sum(not outcome["done"] for outcome in outcomes),
+        "next": handed_on(env, latest),
+    }
+
+
 def more_of(env, arguments):
     """The sample on hold and the packaging of what arrived of it now."""
     sample = sample_of(env, arguments)
@@ -226,11 +335,12 @@ def more_summary(env, arguments):
 )
 def receive_more(env, arguments):
     sample, packaging = more_of(env, arguments)
+    latest = latest_task(env)
     if "storage_location" in arguments:
         sample.action_receive_more(arguments["count"], packaging, arguments["storage_location"])
     else:
         sample.action_receive_more(arguments["count"], packaging)
-    return localized(env, sample_detail(sample))
+    return localized(env, {**sample_detail(sample), "next": handed_on(env, latest)})
 
 
 def collectable_again(env, arguments):
@@ -286,5 +396,6 @@ def recollection_summary(env, arguments):
 )
 def request_recollection(env, arguments):
     sample = collectable_again(env, arguments)
+    latest = latest_task(env)
     sample.action_request_recollection()
-    return localized(env, sample_detail(sample))
+    return localized(env, {**sample_detail(sample), "next": handed_on(env, latest)})
