@@ -21,9 +21,10 @@ class PdfViewer(http.Controller):
         if not env.user._is_internal():
             raise NotFound()
         report = env[MODEL_IR_ACTIONS_REPORT].browse(report_id).exists()
-        if not report or report.report_type != "qweb-pdf" or report.model not in env:
+        model = report.model
+        if not report or report.report_type != "qweb-pdf" or not model or model not in env:
             raise NotFound()
-        record = env[report.model].browse(res_id).exists()
+        record = env[model].browse(res_id).exists()
         if not record:
             raise NotFound()
         record.check_access("read")

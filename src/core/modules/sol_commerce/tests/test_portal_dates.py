@@ -33,7 +33,8 @@ class TestPortalDates(PortalCase):
 
     def test_the_checkout_omits_days_too_late_for_results(self):
         order = self.make_order([(self.lead_product, 1)])
-        collection_days = order._collection_days()
+        # The days start tomorrow in the customer's time zone, as the page counts them.
+        collection_days = order.with_context(tz=self.portal.tz or "UTC")._collection_days()
         order.write({"requested_date": collection_days[3], "expected_collection_date": collection_days[4]})
 
         tree = self.tree("/cart/details")

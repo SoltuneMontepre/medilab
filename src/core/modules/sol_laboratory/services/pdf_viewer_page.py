@@ -2,10 +2,9 @@
 answer, the browser's own viewer shows the report."""
 
 import json
-import time
 
 from odoo.http import request
-from odoo.tools.safe_eval import safe_eval
+from odoo.tools.safe_eval import safe_eval, time
 
 from odoo.addons.sol_laboratory.constants.laboratory_editing import EDITING_UNAVAILABLE
 from odoo.addons.sol_laboratory.constants.models import (

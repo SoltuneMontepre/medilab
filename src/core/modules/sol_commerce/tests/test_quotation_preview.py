@@ -52,7 +52,7 @@ class TestQuotationPreview(HttpCase, OrderCase):
 
         self.assertEqual(response.status_code, 200, response.text[:200])
         config = json.loads(
-            html.fromstring(response.content).get_element_by_id("laboratory-editor").get("data-editor-config")
+            html.fromstring(response.content).xpath("//*[@id='laboratory-editor']")[0].get("data-editor-config")
         )
         self.assertEqual(config["documentType"], "pdf")
         self.assertEqual(config["editorConfig"]["mode"], "view")
