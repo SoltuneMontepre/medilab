@@ -22,15 +22,6 @@ function datePicks() {
   ].map(([label, day]) => ({ key: label, label, text: `${label} (${day.toLocaleString(DateTime.DATE_MED)})` }));
 }
 
-// The detail that tells a record apart from the others of a choice: the one the server gave, else its code when its name
-// does not show it.
-function choiceDetail(record) {
-  if (record.detail) {
-    return record.detail;
-  }
-  return record.code && record.name && !record.name.includes(record.code) ? record.code : "";
-}
-
 // A question the assistant asks, with its answers: Yes and No, the records to choose from with None of these, the
 // values with Something else, or, for a value to write, the message box focused and quick picks of a date. A click sends
 // the answer as the person's next message and the turn goes on. The records to choose from are rows with a radio mark,
@@ -93,7 +84,8 @@ export class AssistantQuestion extends Component {
           key: recordKey(record),
           record,
           label: record.name || record.code,
-          detail: choiceDetail(record),
+          // What tells the record apart from the others, as the server gave it for the person.
+          detail: record.detail || "",
           text: record.name || record.code,
           records: [record],
         })),

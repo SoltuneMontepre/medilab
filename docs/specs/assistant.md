@@ -268,7 +268,7 @@ Every question the assistant asks comes with its answers, so the person answers 
 | Kind | Answers |
 | --- | --- |
 | Yes or no | **Yes** and **No**, such as "Did you mean *chip*?" or "Shall I also…?", the record named in the sentence as its chip. A yes about a record answers with the record. |
-| Records | Each record as a choice, at most 5, then **None of these**: a row with a radio mark, the record's full name and one muted detail that tells it apart, such as a person's department or a task's due date, and an icon that opens the record without choosing it. A choice is not a chip, as a chip always opens its record. The records are taken from answers, and `question.ask` refuses one the person may not read. |
+| Records | Each record as a choice, at most 5, then **None of these**: a row with a radio mark, the record's full name and one muted detail that tells it apart, as the answer gives it for the person, such as a person's department or a task's due date, and none when it gives none, and an icon that opens the record without choosing it. A choice is not a chip, as a chip always opens its record. The records are taken from answers, and `question.ask` refuses one the person may not read. |
 | Values | Each value as a button, 2 to 5, such as a mode, a priority or a date offered, then **Something else**, which puts the cursor in the message box. |
 | A value | A value to write, such as a reason, a deadline or a name: the message box takes the cursor and its placeholder says what is asked. A date offers **Today**, **Tomorrow** and **Next Monday**. |
 
