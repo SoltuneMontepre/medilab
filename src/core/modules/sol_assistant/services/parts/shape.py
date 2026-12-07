@@ -64,9 +64,9 @@ RULE_NOTES = {
     "{language}.",
     RULE_GLOSS: "It adds a translation in brackets after a term: write each term once, in the reply's language.",
     RULE_CODE: "It wraps a code or a term in backticks: write it as plain text.",
-    RULE_CANNOT: "It says you cannot do something without showing where the person does it: call guide.where.",
+    RULE_CANNOT: "It says you cannot do something without showing where the person does it: call guide_where.",
     RULE_NEXT_STEP: "The person does not know how, and it ends without a next step: end with the first thing they do, "
-    "ask with question_ask, or show where with guide.where.",
+    "ask with question_ask, or show where with guide_where.",
     RULE_DASH: "It joins two clauses with a dash: write them as two sentences.",
     RULE_META: 'It answers a note or talks about the exchange itself, such as "You\'re right" or "Here is the '
     'corrected version": say only what answers the person.',

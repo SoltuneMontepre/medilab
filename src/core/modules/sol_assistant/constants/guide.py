@@ -62,6 +62,10 @@ PROFILE_PERMISSIONS = (
 ADMINISTRATOR_ROLE = "administrator"
 # The operation that gives a turn the operations and the guide of another area.
 TOOLS_MORE = "tools.more"
+# The operations whose answers are shown as the card of where the person does what the assistant cannot, and as a
+# question.
+GUIDE_WHERE = "guide.where"
+QUESTION_ASK = "question.ask"
 # The look-ups of the guide and of help, which a turn makes once when one answers.
 LOOKUPS = frozenset({"guide.read", "help.find"})
 # The operations of a turn that answers from the guide: a reply after only these, or after none, is a help answer.

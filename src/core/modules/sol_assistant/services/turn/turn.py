@@ -21,9 +21,11 @@ from odoo.addons.sol_assistant.constants.assistant import (
     TURN_SECONDS,
 )
 from odoo.addons.sol_assistant.constants.guide import (
+    GUIDE_WHERE,
     HELP_OPERATIONS,
     LOOKUPS,
     PROFILE_ADMINISTRATOR,
+    QUESTION_ASK,
     RECENT_MESSAGES,
     TOOLS_MORE,
 )
@@ -49,9 +51,9 @@ from odoo.addons.sol_assistant.services.gates import verify
 from odoo.addons.sol_assistant.services.guide import selection as guide_selection
 from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
-from odoo.addons.sol_assistant.services.language import language_of
+from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
 from odoo.addons.sol_assistant.services.operations import offered_operations
-from odoo.addons.sol_assistant.services.parts import signing
+from odoo.addons.sol_assistant.services.parts import shape, signing
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
@@ -146,6 +148,8 @@ class Turn:
         self.looked_up = False
         # The answer written again after the reply check that calls operations, which the turn goes on with.
         self.recalled = None
+        # Whether the turn showed a change's card, which is the person's next step.
+        self.proposed = False
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -247,6 +251,7 @@ class Turn:
                 self.text if self.action_id is None else "",
             )
             self.facts.language = language_of(self.text)
+            self.facts.interface_language = VIETNAMESE if (env.lang or "").startswith(VIETNAMESE) else ENGLISH
             self.facts.administrator = PROFILE_ADMINISTRATOR in self.guide.profiles
             self.load(env, conversation)
             now = actions.current(env, answers)
@@ -336,14 +341,16 @@ class Turn:
         with self.environment(commit=False) as env:
             yield events.done(limits.usage(env, self.limits))
 
-    def answer(self, messages):
-        """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown."""
+    def answer(self, messages, notes=()):
+        """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown.
+        `notes` are MediLab's notes for this call only, given in the system part and never kept."""
+        system = [*self.system, *({"text": note} for note in notes)]
         for attempt in range(2):
             timeout = max(1, min(CALL_SECONDS, int(self.left())))
             try:
                 return (
                     yield from stream_round(
-                        self.client, self.system, messages, list(self.offered.values()), timeout, self.deadline
+                        self.client, system, messages, list(self.offered.values()), timeout, self.deadline
                     )
                 )
             except AssistantUnavailable as error:
@@ -352,33 +359,56 @@ class Turn:
                 _logger.info("Bedrock did not answer (%s), asking it once more", error.reason)
                 time.sleep(RETRY_PAUSE_SECONDS)
 
-    def checked(self, text, calls):
-        """The text the person is shown, and the tokens a second call used. A text that breaks a rule of the reply
-        check is written again once, when the round called nothing and leaving its sentences out would lose what the
-        person needs; what still breaks one is left out. An em dash joining two clauses becomes two sentences. When the
-        answer written again calls operations, such as guide_where instead of saying it cannot, the turn goes on with
-        it."""
-        text = verify.undashed(text)
+    def shape_facts(self, text, called):
+        """What the reply's shape is held to: the person's request and language, and what the turn shows beside
+        the text, with the operations of the round that wrote it."""
+        called = self.facts.called | set(called)
+        lines = [line for line in shape.lines_of(text) if line.body.strip()]
+        return shape.Facts(
+            language=self.facts.language,
+            interface_language=self.facts.interface_language,
+            asked_detail=self.facts.asked_detail,
+            asked_steps=self.facts.asked_steps,
+            help_answer=called <= HELP_OPERATIONS,
+            has_guide_block=GUIDE_WHERE in called,
+            has_question_block=QUESTION_ASK in called,
+            has_next_step=self.proposed or bool(lines and lines[-1].item),
+            administrator=self.facts.administrator,
+        )
+
+    def reply_checked(self, text, called, attempt):
+        """The text without the sentences that break a rule of the reply check, with the shape's safe repairs made,
+        and the faults left for the model; each fault is logged with its rule, never the text."""
         broken, kept = verify.checked(text, self.facts)
-        if not broken:
-            return text, NO_USAGE
-        verify.log_failure(broken, 1)
-        if calls or set(broken) <= verify.DROPPED or self.left() <= 1:
-            return kept, NO_USAGE
-        messages = [
-            *self.history.for_call(),
-            {"role": ROLE_ASSISTANT, "content": [{"text": text}]},
-            {"role": ROLE_PERSON, "content": [{"text": verify.retry_note(broken, self.facts.language)}]},
+        facts = self.shape_facts(kept, called)
+        repaired = shape.repair(kept, shape.check(kept, facts))
+        failures = [
+            *shape.check(repaired, facts),
+            *(shape.Failure(rule, "", verify.RULE_NOTES[rule]) for rule in broken if rule not in verify.DROPPED),
         ]
-        again = yield from self.answer(messages)
+        rules = sorted({*broken, *(failure.rule for failure in failures)})
+        if rules:
+            verify.log_failure(rules, attempt)
+        return repaired, failures, facts
+
+    def checked(self, text, called):
+        """The text the person is shown, and the tokens a second call used. The sentences that break a rule of the
+        reply check are left out and the shape's safe repairs made; a text with faults left is written again once,
+        when the round called nothing, with MediLab's note in the system part. The failed text and the note are not
+        kept. When the answer written again calls operations, such as guide_where instead of saying it cannot, the turn
+        goes on with it."""
+        repaired, failures, facts = self.reply_checked(text, called, 1)
+        if not failures or called or self.left() <= 1:
+            return repaired, NO_USAGE
+        again = yield from self.answer(self.history.for_call(), [shape.note_for_model(failures, facts)])
         rewritten = "".join(again.text)
-        broken, kept_again = verify.checked(verify.undashed(rewritten), self.facts)
-        if broken:
-            verify.log_failure(broken, 2)
+        repaired_again, _failures, _facts = self.reply_checked(
+            rewritten, [call["operation"] for call in again.calls], 2
+        )
         if again.calls and again.stop is not None:
             self.recalled = again
-            return kept_again, again.usage
-        return (kept_again if rewritten.strip() else kept), again.usage
+            return repaired_again, again.usage
+        return (repaired_again if rewritten.strip() else repaired), again.usage
 
     def ask(self):
         """One call of the model; shows its text once it is checked, keeps its message and counts the tokens it used.
@@ -394,7 +424,7 @@ class Turn:
         if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
             text = ""
         if text:
-            text, again = yield from self.checked(text, answered.calls_operations)
+            text, again = yield from self.checked(text, [call["operation"] for call in calls])
             usage = {key: usage[key] + again[key] for key in usage}
             if self.recalled is not None:
                 answered, self.recalled = self.recalled, None
@@ -447,6 +477,7 @@ class Turn:
             self.facts.called.add(call["operation"])
             self.facts.learn(json.dumps(answer, ensure_ascii=False))
             self.facts.changed |= answer.get("action", {}).get("state") == ACTION_DONE
+            self.proposed |= answer.get("action", {}).get("state") in ACTION_OPEN_STATES
             answers.append(answer)
             shown = []
             if answer.get("records"):

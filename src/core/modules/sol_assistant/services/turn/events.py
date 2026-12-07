@@ -2,12 +2,10 @@
 conversation is opened: the panel builds each reply from them the same way."""
 
 from odoo.addons.sol_assistant.constants.assistant import SUMMARY_SIGN
+from odoo.addons.sol_assistant.constants.guide import GUIDE_WHERE
 from odoo.addons.sol_assistant.constants.operations import SHOWN_PLAN, SHOWN_QUESTION
 from odoo.addons.sol_assistant.services.parts.signing import dialog_event
 from odoo.addons.sol_assistant.services.questions import question_of
-
-# The operation whose answer is shown as the card of where the person does what the assistant cannot.
-GUIDE_WHERE = "guide.where"
 
 # A step's state.
 STEP_RUNNING = "running"
