@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <list create="0" delete="0" decoration-muted="withdrawn_at">
                 <field name="signer_name" string="Signer" />
-                <field name="signer_role" string="Role" />
+                <field name="signer_role" string="Role" optional="hide" />
                 <field name="level_name" string="Level" />
                 <field
                     name="decision"

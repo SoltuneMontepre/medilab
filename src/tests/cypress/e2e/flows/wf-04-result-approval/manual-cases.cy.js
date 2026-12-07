@@ -197,12 +197,19 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.get(".o_field_widget[name=booking_ids] .o_data_row button[name=action_done]").should("be.visible");
       step("The tester enters 0.010 as Pass, and the warning box shows before sending");
       cy.signRecord("action_enter_result");
+      cy.contains("Enter the result as a number or as a text.").should("be.visible");
+      cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
       cy.get(".o_field_widget[name=value] input").clear().type("0.010").blur();
       cy.get(".o_field_widget[name=conclusion]").contains("label", "Pass").click();
       save();
       cy.contains(".o_form_view .alert-warning", PREVIEW).should("be.visible").and("contain", warning);
       step("The tester sends the result for approval");
-      cy.signRecord();
+      cy.signRecord("action_request_sign", {
+        beforeConfirm: () => {
+          cy.get(".modal:visible [name=review_summary]").should("contain", sample.code).and("contain", "0.010 mg/L");
+          cy.get(".modal:visible [name=review_warning]").should("contain", warning);
+        },
+      });
       cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
       results(test).then(([result]) => {
         cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: "pass" });

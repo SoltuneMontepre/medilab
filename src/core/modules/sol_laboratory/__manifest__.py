@@ -141,6 +141,7 @@
         "views/system/resource_calendar_leaves_views.xml",
         "views/signing/res_config_settings_views.xml",
         "views/system/signing_confirmation_views.xml",
+        "views/system/workflow_confirmation_views.xml",
         "views/system/my_signature_views.xml",
         "views/laboratory_files/res_config_settings_views.xml",
         "views/laboratory_files/laboratory_file_lock_settings_views.xml",

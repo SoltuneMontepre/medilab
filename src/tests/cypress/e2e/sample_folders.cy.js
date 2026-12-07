@@ -29,6 +29,8 @@ describe("Sample folders and signing file versions", () => {
 
       cy.contains(".o_data_row", sample.code).should("contain", "Received").click();
       cy.get("button[name=action_create_laboratory_folders]").click();
+      cy.get(".modal:visible [name=summary]").should("contain", sample.code).and("contain", "Raw Data and Results");
+      cy.get(".modal:visible button[name=action_confirm]").click();
 
       cy.get(".o_data_row").should("have.length", 2);
       cy.contains(".o_data_row", "Raw Data").should("be.visible");
@@ -42,7 +44,9 @@ describe("Sample folders and signing file versions", () => {
     cy.contains(".o_data_row", RESULT_FILE).should("contain", "Not Signed");
 
     openCurrentResultVersion();
-    cy.signRecord("action_request_sign", { confirm: true });
+    cy.signRecord("action_request_sign", {
+      beforeConfirm: () => cy.get(".modal:visible [name=review_summary]").should("contain", RESULT_FILE),
+    });
 
     cy.get(".o_form_view .o_field_badge").should("contain", "Signed");
     cy.get("button[name=action_request_sign]").should("not.exist");

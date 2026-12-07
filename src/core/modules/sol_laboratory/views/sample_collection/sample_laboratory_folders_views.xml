@@ -13,7 +13,7 @@
                     type="object"
                     string="Create Folders"
                     class="btn-secondary"
-                    confirm="Create the Raw Data and Results folders for this sample?"
+                    context="{'review_laboratory_folders': True}"
                     invisible="not can_create_laboratory_folders"
                     groups="sol_laboratory.group_permission_laboratory_folder_create_all"
                 />

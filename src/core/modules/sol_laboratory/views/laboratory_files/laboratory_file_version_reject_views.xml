@@ -5,6 +5,7 @@
         <field name="model">medilab.laboratory.file.version.reject</field>
         <field name="arch" type="xml">
             <form>
+                <p>This version stays in the file history and the tester who saved it is notified.</p>
                 <group>
                     <field name="version_id" readonly="1" options="{'no_open': True}" />
                     <field name="reason" />
