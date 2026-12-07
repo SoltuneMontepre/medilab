@@ -11,6 +11,10 @@ from odoo.addons.sol_assistant.services.questions import question_of
 STEP_RUNNING = "running"
 STEP_DONE = "done"
 STEP_REFUSED = "refused"
+STEP_FAILED = "failed"
+STEP_SKIPPED = "skipped"
+# A step of a plan card's line: something code does, not a call of the model.
+KIND_WORK = "work"
 
 
 def person(message_id, text, images, at, action_id=False, named=(), files=()):
@@ -48,6 +52,21 @@ def step(call_id, labels, state):
     """A call the assistant runs, shown by what it does while it runs and once it is done; a later event of the same
     id changes its state."""
     return {"type": "step", "id": call_id, "label": labels[0], "done_label": labels[1], "state": state}
+
+
+def plan_step(action_id, index, labels, state):
+    """A line of a plan card as Do it makes it: running, then done, failed, or skipped after an earlier line failed.
+    It ticks the card's line, and is not drawn in the reply's own steps."""
+    return {
+        "type": "step",
+        "id": f"plan-{action_id}-{index}",
+        "kind": KIND_WORK,
+        "label": labels[0],
+        "done_label": labels[1],
+        "state": state,
+        "action": action_id,
+        "index": index,
+    }
 
 
 def plan(steps):
@@ -132,6 +151,9 @@ def call_answered(operation, call, labels, answer, shown=()):
     after its step, or the plan it answered,
     then the chips `shown` of the records it is about and the question it asks."""
     if "action" in answer:
+        # An action of a plan other than its first is a line of the first's card.
+        if answer["action"].get("plan"):
+            return []
         return [sign(answer["action"]) if is_signing(answer["action"]) else action(answer["action"])]
     refused = "refused" in answer
     if operation is not None and operation.shown == SHOWN_QUESTION:

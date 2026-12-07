@@ -15,6 +15,7 @@ ACTION_REFUSED = "refused"
 ACTION_FAILED = "failed"
 ACTION_CANCELLED = "cancelled"
 ACTION_SIGNING = "signing"
+ACTION_SKIPPED = "skipped"
 # The states in which the person still decides an action.
 ACTION_OPEN_STATES = (ACTION_PROPOSED, ACTION_WAITING)
 # The context key holding the action a handler runs for, so what it changes is traced to it.

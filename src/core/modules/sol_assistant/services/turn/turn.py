@@ -53,7 +53,7 @@ from odoo.addons.sol_assistant.services.guide.index import categories
 from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
-from odoo.addons.sol_assistant.services.operations import offered_operations
+from odoo.addons.sol_assistant.services.operations import declared_operations, offered_operations
 from odoo.addons.sol_assistant.services.parts import resolve, shape, signing, understand
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
@@ -76,6 +76,20 @@ _logger = logging.getLogger(__name__)
 # The reasons Bedrock did not answer after which the turn asks it once more.
 RETRIED = (REASON_BUSY, REASON_TIMED_OUT)
 
+# How much of the model's text is logged when nothing of it could be shown.
+RAW_LOGGED = 2000
+
+# The events that show the person something besides a text: a turn that shows none of them and no text is blank.
+SHOWING = {"action", "sign", "question", "guide", "records", "error"}
+
+# MediLab's note for the one call of the model after an answer of which nothing could be shown.
+NOTHING_NOTE = (
+    "This note is from MediLab, not from the person. Nothing of your last answer could be shown to the person: a "
+    "question written in the text is left out, and so is text that breaks a rule. Answer the person's request now: "
+    "call the operations it needs, ask what you need to know with question_ask, or say in plain sentences what you "
+    "found or could not do."
+)
+
 
 def unavailable_message(env, error):
     """Why the assistant did not answer, in a short phrase of the person's language."""
@@ -87,6 +101,19 @@ def unavailable_message(env, error):
         REASON_REFUSED: env._("Bedrock refused the request"),
     }
     return env._("The model is unavailable: %s.", reasons.get(error.reason, env._("Bedrock failed")))
+
+
+def line_labels(env, action):
+    """What a plan's line does while it runs and once it is done, in the person's language."""
+    operation = declared_operations().get(action.operation)
+    return operation.labels_in(env) if operation else (action.operation, action.operation)
+
+
+def in_plan(answer):
+    """Whether a call's answer is a change that goes on a plan's card: one proposed, not one made at once, refused
+    or to sign."""
+    action = answer.get("action")
+    return bool(action) and action["state"] in ACTION_OPEN_STATES and not events.is_signing(action)
 
 
 def marked(steps):
@@ -159,6 +186,13 @@ class Turn:
         self.understanding = None
         self.resolved_question = None
         self.notes = []
+        # MediLab's notes for the calls of the model of the turn's last rounds only, such as after a blank answer.
+        self.extra_notes = []
+        # Whether the turn showed the person anything, the rounds it used and what the model last answered as it was
+        # written, which is logged when nothing of it could be shown.
+        self.shown = False
+        self.rounds_used = 0
+        self.raw = None
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -187,9 +221,10 @@ class Turn:
             self.messages(env).create({"conversation_id": self.conversation(env).id, **values})
 
     def decide(self):
-        """Make the action with Do it, once: its card's events, then, when this call made it, the person's message
-        that goes on with the turn and the start of the reply, kept in the same transaction. An action already made,
-        or one shown again because its change differs now, does not go on."""
+        """Make the action with Do it, once, and yield its events; whether the turn goes on. A single action is made
+        in one transaction; a plan's actions each in their own, in order. When this call made it, the person's message
+        that goes on with the turn and the start of the reply follow its card. An action already made, or one shown
+        again because its change differs now, does not go on."""
         with self.environment() as env:
             conversation = self.conversation(env)
             found = env[MODEL_ASSISTANT_ACTION].search(
@@ -199,25 +234,63 @@ class Turn:
             if not found:
                 raise TurnRefused(env._("This change was not found."))
             try:
-                action = actions.locked(env, found.id)
-                made = action.state in ACTION_OPEN_STATES
-                if made:
-                    action = actions.run(env, action.id, check_summary=True, acknowledged=self.acknowledged)
+                lead = actions.locked(env, (found.plan_id or found).id)
+                made = lead.state in ACTION_OPEN_STATES
+                lines = [(member.id, line_labels(env, member)) for member in actions.plan_of(lead)]
+                if made and len(lines) < 2:
+                    lead = actions.run(env, lead.id, check_summary=True, acknowledged=self.acknowledged)
+                elif made:
+                    first = actions.run_in_plan(env, lead.id, self.acknowledged).state
             except REFUSALS as refusal:
                 raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
-            decided = [events.action(actions.action_values(env, action))]
-            if not made or action.state in ACTION_OPEN_STATES:
-                return decided, False
-            conversation.last_used_at = fields.Datetime.now()
-            message = self.messages(env).create(
-                {"conversation_id": conversation.id, "role": ROLE_PERSON, "action_id": action.id}
-            )
-            at = fields.Datetime.to_string(message.create_date)
-            return [
-                *decided,
-                events.person(message.id, "", [], at, action.id),
-                events.reply(f"reply-{message.id}", at),
-            ], True
+            card = events.action(actions.action_values(env, lead))
+            going_on = made and lead.state not in ACTION_OPEN_STATES
+            if going_on and len(lines) < 2:
+                started = self.went_on(env, conversation, lead.id)
+        if not made or len(lines) < 2:
+            yield card
+            if going_on:
+                yield from started
+            return going_on
+        yield from self.run_plan(lead.id, lines, first)
+        with self.environment() as env:
+            card = events.action(actions.action_values(env, actions.stored(env).browse(lead.id)))
+            started = self.went_on(env, self.conversation(env), lead.id)
+        yield card
+        yield from started
+        return True
+
+    def went_on(self, env, conversation, action_id):
+        """Keep the person's message that goes on after Do it; its event and the start of the reply."""
+        conversation.last_used_at = fields.Datetime.now()
+        message = self.messages(env).create(
+            {"conversation_id": conversation.id, "role": ROLE_PERSON, "action_id": action_id}
+        )
+        at = fields.Datetime.to_string(message.create_date)
+        return [events.person(message.id, "", [], at, action_id), events.reply(f"reply-{message.id}", at)]
+
+    def run_plan(self, lead_id, lines, first):
+        """Make a plan's actions in order, each in a transaction of its own, with a step on its card's line as it
+        runs and once it is made or not. After the first one that is not made, the rest are not attempted. The first
+        line, in state `first`, was made in the transaction that found the plan open, so a second Do it finds it made
+        or being made; the ticks the person gave are its own."""
+        stopped = first != ACTION_DONE
+        yield events.plan_step(lead_id, 0, lines[0][1], events.STEP_RUNNING)
+        yield events.plan_step(lead_id, 0, lines[0][1], events.STEP_FAILED if stopped else events.STEP_DONE)
+        for index, (action_id, labels) in enumerate(lines[1:], start=1):
+            if stopped:
+                with self.environment() as env:
+                    actions.skip(env, action_id)
+                yield events.plan_step(lead_id, index, labels, events.STEP_SKIPPED)
+                continue
+            yield events.plan_step(lead_id, index, labels, events.STEP_RUNNING)
+            with self.environment() as env:
+                try:
+                    state = actions.run_in_plan(env, action_id).state
+                except REFUSALS as refusal:
+                    raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
+            stopped = state != ACTION_DONE
+            yield events.plan_step(lead_id, index, labels, events.STEP_FAILED if stopped else events.STEP_DONE)
 
     def start(self):
         """Check the message and the limits and keep the message, before anything is sent; then have Understand read
@@ -372,14 +445,14 @@ class Turn:
         end. A turn after Do it starts with the action's card, and goes on only when it made the action."""
         if self.action_id is not None:
             try:
-                decided, going_on = self.decide()
+                going_on = yield from self.decide()
             except TurnRefused as refused:
                 yield events.error(str(refused))
                 return
-            yield from decided
             if not going_on:
                 return
             self.facts.changed = True
+            self.shown = True
         try:
             self.start()
         except TurnRefused as refused:
@@ -397,33 +470,58 @@ class Turn:
             with self.environment(commit=False) as env:
                 yield events.done(limits.usage(env, self.limits))
             return
-        stopped = True
         try:
-            for _round in range(TURN_ROUNDS):
-                if self.left() <= 0:
-                    break
-                answered = yield from self.ask()
-                if answered.stop is None:
-                    break
-                if not answered.calls_operations:
-                    stopped = False
-                    break
-                # A turn that asks the person a question ends with it.
-                if (yield from self.call(answered.calls)):
-                    stopped = False
-                    break
+            stopped = yield from self.watched(self.rounds(TURN_ROUNDS))
+            if not stopped and not self.shown and self.left() > 1:
+                _logger.warning("The assistant's answer showed nothing, asking once more: %s", self.raw)
+                self.extra_notes = [NOTHING_NOTE]
+                stopped = yield from self.watched(self.rounds(max(1, TURN_ROUNDS - self.rounds_used)))
+                self.extra_notes = []
         except AssistantUnavailable as error:
             with self.environment(commit=False) as env:
                 _logger.info("The assistant was unavailable: %s", error)
                 yield events.error(unavailable_message(env, error))
             return
-        if stopped:
+        if stopped or not self.shown:
             with self.environment(commit=False) as env:
-                note = env._("I stopped here, because the answer took too long. Ask me to go on.")
+                if stopped:
+                    note = env._("I stopped here, because the answer took too long. Ask me to go on.")
+                else:
+                    _logger.warning("The assistant's answer showed nothing again: %s", self.raw)
+                    note = env._("I couldn't work that out. Tell me again in other words.")
             self.keep({"role": ROLE_ASSISTANT, "text": note})
-            yield events.text(f"\n\n{note}")
+            yield events.text(f"\n\n{note}" if self.shown else note)
         with self.environment(commit=False) as env:
             yield events.done(limits.usage(env, self.limits))
+
+    def rounds(self, count):
+        """At most `count` calls of the model, each with the operations it calls run; whether the turn stopped before
+        its answer was done, because its time ran out or it used every round."""
+        for _round in range(count):
+            if self.left() <= 0:
+                return True
+            self.rounds_used += 1
+            answered = yield from self.ask()
+            if answered.stop is None:
+                return True
+            if not answered.calls_operations:
+                return False
+            # A turn that asks the person a question ends with it.
+            if (yield from self.call(answered.calls)):
+                return False
+        return True
+
+    def watched(self, steps):
+        """The events of `steps`, noting whether one shows the person something: a text, a card, a question, a
+        document to sign, the records, the guide's card or an error. Its value is the value of `steps`."""
+        while True:
+            try:
+                event = next(steps)
+            except StopIteration as end:
+                return end.value
+            if event["type"] in SHOWING or (event["type"] == "text" and event["text"].strip()):
+                self.shown = True
+            yield event
 
     def answer(self, messages, notes=()):
         """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown.
@@ -488,6 +586,7 @@ class Turn:
             return repaired, NO_USAGE
         again = yield from self.answer(self.history.for_call(), [shape.note_for_model(failures, facts)])
         rewritten = "".join(again.text)
+        self.raw["rewritten"] = rewritten[:RAW_LOGGED]
         repaired_again, _failures, _facts = self.reply_checked(
             rewritten, [call["operation"] for call in again.calls], 2
         )
@@ -516,9 +615,10 @@ class Turn:
         """One call of the model; shows its text once it is checked, keeps its message and counts the tokens it used.
         Calls it made after the turn's time ran out are not kept, as they do not run. The text of a call that proposes a
         change is left out: the change's card says what it will do, and MediLab says what it did."""
-        answered = yield from self.answer(self.history.for_call())
+        answered = yield from self.answer(self.history.for_call(), self.extra_notes)
         calls = answered.calls if answered.stop is not None else []
         text = "".join(answered.text)
+        self.raw = {"text": text[:RAW_LOGGED], "calls": [call["operation"] for call in answered.calls]}
         usage = answered.usage
         if calls and {call["operation"] for call in calls} <= HELP_OPERATIONS and verify.answers_already(text):
             _logger.info("The model answered from the guide and looked it up too: the look-up is not run")
@@ -553,8 +653,12 @@ class Turn:
 
     def call(self, calls):
         """Run the model's calls, each in its own transaction, and keep their answers; whether one asks the person a
-        question."""
+        question. The changes of a round of two or more changes are one plan: one card, which Do it makes in order."""
         answers = []
+        planned = sum(
+            1 for call in calls if call["operation"] in self.offered and self.offered[call["operation"]].changes
+        )
+        held = []
         for call in calls:
             operation = self.offered.get(call["operation"])
             labels = self.labels.get(call["operation"], (call["operation"], call["operation"]))
@@ -587,7 +691,14 @@ class Turn:
                 with self.environment(commit=False) as env:
                     shown = chips(env, kept_records(env, answer["records"]))
                 self.facts.learn(json.dumps(shown, ensure_ascii=False))
+            if planned > 1 and in_plan(answer):
+                held.append(answer["action"]["id"])
+                continue
             yield from events.call_answered(operation, call, labels, answer, shown)
         self.keep({"role": ROLE_OPERATION, "answers": answers})
         self.history.add(ROLE_OPERATION, [{"answer": answer} for answer in answers])
+        if held:
+            with self.environment() as env:
+                card = actions.action_values(env, actions.linked(env, held))
+            yield events.action(card)
         return any(question_of(answer) for answer in answers)

@@ -683,6 +683,11 @@ msgid "Phone"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__plan_id
+msgid "Plan"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__proposed
 msgid "Proposed"
 msgstr ""
@@ -1093,6 +1098,34 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/switched_off.py:0
 msgid "Read what is switched off"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Making %s changes"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "This change differs now from the one shown. Ask me again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "I couldn't work that out. Tell me again in other words."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__skipped
+msgid "Skipped"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__plan_index
+msgid "Plan Index"
 msgstr ""
 
 #. module: sol_assistant

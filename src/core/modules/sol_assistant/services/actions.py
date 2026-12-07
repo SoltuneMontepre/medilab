@@ -20,10 +20,12 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_PROPOSED,
     ACTION_REFUSED,
     ACTION_SIGNING,
+    ACTION_SKIPPED,
     ACTION_WAITING,
     ORIGIN_WEB,
 )
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIERS
 from odoo.addons.sol_assistant.services.operations import OperationRefused, declared_operations
 from odoo.addons.sol_assistant.services.parts import summaries
 from odoo.addons.sol_assistant.services.records import chips, documents_of, kept_records
@@ -71,12 +73,14 @@ def stored(env):
 
 def action_values(env, action):
     """An action as the panel shows it: its operation named by its label, its result's times in the person's time
-    zone and the records it created or changed as chips."""
+    zone and the records it created or changed as chips. A plan's first action is its card, with each action of the
+    plan as a line; any other action of a plan names its first, as it is drawn on that card."""
     operation = declared_operations().get(action.operation)
-    return {
+    values = {
         "id": action.id,
         "operation": action.operation,
         "label": operation.label_in(env) if operation else action.operation,
+        "running_label": operation.label_in(env) if operation else action.operation,
         "summary": action.summary,
         "acknowledged": action.acknowledged or [],
         "state": action.state,
@@ -84,6 +88,113 @@ def action_values(env, action):
         "confirmation": action.confirmation or "",
         "records": chips(env, kept_records(env, action.documents)),
     }
+    if action.plan_id:
+        return {**values, "plan": action.plan_id.id}
+    plan = plan_of(action)
+    if len(plan) < 2:
+        return values
+    lines = [line_values(env, member) for member in plan]
+    return {
+        **values,
+        "label": env._("Making %s changes", len(plan)),
+        "running_label": env._("Making %s changes", len(plan)),
+        "summary": None,
+        "tier": max((line["tier"] for line in lines), key=TIERS.index),
+        "state": plan_state(plan),
+        "confirmation": "\n".join(line["confirmation"] for line in lines if line["confirmation"]),
+        "records": [],
+        "actions": lines,
+    }
+
+
+def plan_of(action):
+    """The actions of the plan whose first action is `action`, in the order they run; the action alone when it leads
+    no plan."""
+    return action | stored(action.env).search([("plan_id", "=", action.id)], order="plan_index, id")
+
+
+def tier_of(env, action, operation):
+    """The tier an action runs at; confirm when its operation works it out and cannot now."""
+    try:
+        return operation.tier_for(env, action.arguments)
+    except Exception:
+        return TIER_CONFIRM
+
+
+def line_values(env, action):
+    """One action of a plan as its card's line."""
+    operation = declared_operations().get(action.operation)
+    labels = operation.labels_in(env) if operation else (action.operation, action.operation)
+    return {
+        "id": action.id,
+        "operation": action.operation,
+        "label": labels[0],
+        "running_label": labels[0],
+        "done_label": labels[1],
+        "summary": action.summary,
+        "tier": tier_of(env, action, operation) if operation else TIER_CONFIRM,
+        "state": action.state,
+        "confirmation": action.confirmation or "",
+        "records": chips(env, kept_records(env, action.documents)),
+        "message": (action.result or {}).get("message", "") if action.state in (ACTION_REFUSED, ACTION_FAILED) else "",
+    }
+
+
+def plan_state(plan):
+    """The state of a plan's card: the first action's while none has run, done when every one is made, and the
+    state of the first that was not made otherwise."""
+    states = plan.mapped("state")
+    if all(state == ACTION_DONE for state in states):
+        return ACTION_DONE
+    stopped = next((state for state in states if state in (ACTION_REFUSED, ACTION_FAILED)), None)
+    if stopped:
+        return stopped
+    if all(state in (ACTION_CANCELLED, ACTION_SKIPPED) for state in states):
+        return ACTION_CANCELLED
+    return plan[:1].state
+
+
+def linked(env, action_ids):
+    """The plan of the actions of one round, in the order the model called them: the first is its card, the others
+    are its lines. An action already in another plan stays there."""
+    actions = stored(env).browse(list(dict.fromkeys(action_ids))).filtered(lambda action: not action.plan_id)
+    lead = actions[:1]
+    for index, member in enumerate(actions[1:], start=1):
+        if not plan_of(member)[1:]:
+            member.write({"plan_id": lead.id, "plan_index": index})
+    return lead
+
+
+def run_in_plan(env, action_id, acknowledged=None):
+    """Make one action of a plan: one that cannot be made, whose change differs now from the one shown, or that
+    waits for a tick, is refused with the reason, so the plan stops there. One another request is making is refused
+    as a whole."""
+    locked(env, action_id)
+    try:
+        action = run(env, action_id, check_summary=True, acknowledged=acknowledged)
+    except REFUSALS as refusal:
+        action = stored(env).browse(action_id)
+        action.write({"state": ACTION_REFUSED, "result": refused_result(env, refusal)})
+        return action
+    if action.state in ACTION_OPEN_STATES:
+        action.write(
+            {
+                "state": ACTION_REFUSED,
+                "result": {
+                    "refused": "The record changed since this change was shown.",
+                    "message": env._("This change differs now from the one shown. Ask me again."),
+                },
+            }
+        )
+    return action
+
+
+def skip(env, action_id):
+    """Leave an action of a plan unmade after an earlier one of the plan was not made."""
+    action = locked(env, action_id)
+    if action.state in ACTION_OPEN_STATES:
+        action.state = ACTION_SKIPPED
+    return action
 
 
 def propose(env, conversation_id, mode, operation, call, summary):
@@ -243,10 +354,11 @@ def end_signing(env, action_id):
 
 
 def wait(env, action_id):
-    """Keep a proposed action for later."""
+    """Keep a proposed action for later, with every action of the plan it leads."""
     action = locked(env, action_id)
-    if action.state == ACTION_PROPOSED:
-        action.state = ACTION_WAITING
+    for member in plan_of(action):
+        if member.state == ACTION_PROPOSED:
+            member.state = ACTION_WAITING
     return action
 
 
@@ -266,4 +378,6 @@ def answer_now(answer, actions):
         return {**now, "data": action["result"]}
     if action["state"] in (ACTION_REFUSED, ACTION_FAILED):
         return {**now, "refused": action["result"]["refused"]}
+    if action["state"] == ACTION_SKIPPED:
+        return {**now, "refused": "It was not attempted, because an earlier change of its plan was not made."}
     return {**answer, "action": action}

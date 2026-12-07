@@ -681,6 +681,11 @@ msgid "Phone"
 msgstr "Điện thoại"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__plan_id
+msgid "Plan"
+msgstr "Kế hoạch"
+
+#. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__proposed
 msgid "Proposed"
 msgstr "Đã Đề Xuất"
@@ -1092,6 +1097,34 @@ msgstr "Đang đọc những gì đang bị tắt"
 #: code:addons/sol_assistant/operations/switched_off.py:0
 msgid "Read what is switched off"
 msgstr "Đã đọc những gì đang bị tắt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Making %s changes"
+msgstr "Thực hiện %s thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "This change differs now from the one shown. Ask me again."
+msgstr "Thay đổi này giờ đã khác với thay đổi đã hiển thị. Hãy hỏi lại tôi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "I couldn't work that out. Tell me again in other words."
+msgstr "Tôi chưa hiểu được yêu cầu này. Hãy nói lại bằng cách khác."
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__skipped
+msgid "Skipped"
+msgstr "Bỏ qua"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__plan_index
+msgid "Plan Index"
+msgstr "Thứ tự trong kế hoạch"
 
 #. module: sol_assistant
 #. odoo-python

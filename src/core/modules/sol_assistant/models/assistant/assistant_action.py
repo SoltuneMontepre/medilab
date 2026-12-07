@@ -49,7 +49,13 @@ class AssistantAction(models.Model, AssistantActionBase):
         origin = fields.Selection(
             [(ORIGIN_WEB, "Web"), (ORIGIN_PHONE, "Phone")], required=True, readonly=True, default=ORIGIN_WEB
         )
-        # proposed, waiting, done, refused, failed, cancelled or signing.
+        # The first action of the plan it belongs to, whose card shows every action of the plan; empty for an action
+        # on its own and for a plan's first.
+        plan_id = fields.Many2one(MODEL_ASSISTANT_ACTION, string="Plan", readonly=True, ondelete="cascade", index=True)
+        # Its place in its plan, from 0 for the first; the plan's actions run in this order.
+        plan_index = fields.Integer(readonly=True)
+        # proposed, waiting, done, refused, failed, cancelled, signing, or skipped after an earlier action of its plan
+        # was not made.
         state = fields.Selection(
             [
                 ("proposed", "Proposed"),
@@ -59,6 +65,7 @@ class AssistantAction(models.Model, AssistantActionBase):
                 ("failed", "Failed"),
                 ("cancelled", "Cancelled"),
                 ("signing", "Signing"),
+                ("skipped", "Skipped"),
             ],
             string="Status",
             required=True,

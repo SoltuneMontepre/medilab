@@ -7,7 +7,14 @@ from zoneinfo import ZoneInfo
 
 from odoo import fields
 
-from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_ASK_FIRST, MODE_READ_ONLY
+from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_DONE,
+    ACTION_FAILED,
+    ACTION_REFUSED,
+    MODE_ACT,
+    MODE_ASK_FIRST,
+    MODE_READ_ONLY,
+)
 from odoo.addons.sol_assistant.services.language import LANGUAGE_NAMES
 from odoo.addons.sol_assistant.services.lookup import described
 from odoo.addons.sol_assistant.services.times import localized
@@ -77,6 +84,9 @@ a refusal written for you, such as missing arguments or a record not found by it
 - Take a record's id only from an operation's answer or from the records the person's message names: find the record \
 before you change it, and never guess an id. A choice's suggested_id is a question to the person, not a record they \
 named.
+- When the person asks for several changes, call the operation of each in the same answer, in the order they are \
+made: MediLab shows them as one plan, which the person makes with one Do it. Changes to the fields of one record are \
+one call of its update operation.
 - Write nothing before you look something up or read: start at what you found. Write nothing with the call of a \
 change: MediLab shows what it will do and, once it is made, says so. Never say something was created, changed, \
 assigned or done.
@@ -112,6 +122,9 @@ def marked(marks, texts):
 
 def decided(action):
     """What the model is told when the person made a change with Do it: how it went, then to go on with the turn."""
+    plan = action | action.search([("plan_id", "=", action.id)], order="plan_index, id")
+    if len(plan) > 1:
+        return planned(plan)
     result = localized(action.env, action.result) or {}
     if action.state == ACTION_DONE:
         outcome = (
@@ -123,6 +136,27 @@ def decided(action):
     return (
         f"I chose Do it on the change of your call {action.key}. {outcome} Go on with what is left of my request, or "
         "write nothing when nothing is left."
+    )
+
+
+def planned(plan):
+    """What the model is told when the person made a plan of changes with Do it: how each of its calls went."""
+    outcomes = []
+    for action in plan:
+        result = localized(action.env, action.result) or {}
+        if action.state == ACTION_DONE:
+            outcome = f"made; its answer: {json.dumps(result, ensure_ascii=False)}"
+        elif action.state in (ACTION_REFUSED, ACTION_FAILED):
+            outcome = f"refused: {result.get('refused', '')}"
+        else:
+            outcome = "not attempted, because an earlier change was not made"
+        outcomes.append(f"- your call {action.key}: {outcome}")
+    lines = "\n".join(outcomes)
+    return (
+        f"I chose Do it on the plan of your calls, which MediLab made in order and stopped at the first change it could "
+        f"not make. I was shown how each went:\n{lines}\nDo not say again what was made. When a change was not made, "
+        "say in one or two sentences what could not be done and what I can do next. Go on with what is left of my "
+        "request, or write nothing when nothing is left."
     )
 
 
