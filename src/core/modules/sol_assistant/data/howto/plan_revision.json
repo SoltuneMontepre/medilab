@@ -2,6 +2,10 @@
   "document_type": "plan_revision",
   "model": "medilab.plan.revision",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "plan revision",
+    "vi": "phương án xếp lại lịch"
+  },
   "screen": null,
   "entries": [
     {

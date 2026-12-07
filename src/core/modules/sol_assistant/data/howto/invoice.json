@@ -2,6 +2,10 @@
   "document_type": "invoice",
   "model": "account.move",
   "module": "sol_commerce",
+  "subject": {
+    "en": "invoice",
+    "vi": "hóa đơn"
+  },
   "screen": null,
   "entries": [
     {
@@ -578,13 +582,22 @@
         "en": [
           "attach a file to the invoice",
           "upload a document to the invoice",
-          "add the signed invoice"
+          "add the signed invoice",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
         ],
         "vi": [
           "đính kèm tệp vào hóa đơn",
           "dinh kem tep vao hoa don",
           "tải tài liệu lên hóa đơn",
-          "tai tai lieu len hoa don"
+          "tai tai lieu len hoa don",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
         ]
       },
       "target": {

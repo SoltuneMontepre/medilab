@@ -2,6 +2,10 @@
   "document_type": "payment",
   "model": "account.payment",
   "module": "sol_commerce",
+  "subject": {
+    "en": "payment",
+    "vi": "khoản thanh toán"
+  },
   "screen": null,
   "entries": [
     {
@@ -837,13 +841,24 @@
         "en": [
           "attach the bank slip",
           "upload proof of payment",
-          "add a photo of the transfer"
+          "add a photo of the transfer",
+          "attach the bank slip photo",
+          "attach a file to the payment",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
         ],
         "vi": [
           "đính kèm ủy nhiệm chi",
           "dinh kem uy nhiem chi",
           "tải chứng từ chuyển khoản lên",
-          "tai chung tu chuyen khoan len"
+          "tai chung tu chuyen khoan len",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
         ]
       },
       "target": {

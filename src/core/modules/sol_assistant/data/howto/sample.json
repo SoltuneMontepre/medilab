@@ -2,6 +2,10 @@
   "document_type": "sample",
   "model": "medilab.sample",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "sample",
+    "vi": "mẫu"
+  },
   "screen": null,
   "entries": [
     {
@@ -990,18 +994,30 @@
         "en": [
           "add a photo of the sample",
           "attach a picture of the sample",
-          "see the sample photos"
+          "see the sample photos",
+          "attach a file to the sample",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
         ],
         "vi": [
           "thêm ảnh mẫu",
           "them anh mau",
           "chụp ảnh mẫu",
-          "chup anh mau"
+          "chup anh mau",
+          "đính kèm ảnh mẫu",
+          "dinh kem anh mau",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
         ]
       },
       "target": {
-        "kind": "tab",
-        "name": "photos"
+        "kind": "field",
+        "name": "photo_ids"
       },
       "conditions": {
         "states": [],

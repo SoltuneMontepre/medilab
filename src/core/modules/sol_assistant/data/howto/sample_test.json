@@ -2,6 +2,10 @@
   "document_type": "sample_test",
   "model": "medilab.sample.test",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "sample test",
+    "vi": "chỉ tiêu của mẫu"
+  },
   "screen": null,
   "entries": [
     {

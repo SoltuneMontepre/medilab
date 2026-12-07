@@ -3900,7 +3900,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0 code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
 msgid "Open the %s"
 msgstr ""
 

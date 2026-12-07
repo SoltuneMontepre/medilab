@@ -2,6 +2,10 @@
   "document_type": "quotation",
   "model": "sale.order",
   "module": "sol_commerce",
+  "subject": {
+    "en": "quotation",
+    "vi": "báo giá"
+  },
   "screen": null,
   "entries": [
     {
@@ -2120,13 +2124,22 @@
         "en": [
           "attach a file to the quotation",
           "upload the customer's document",
-          "add an attachment to the order"
+          "add an attachment to the order",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
         ],
         "vi": [
           "đính kèm tệp vào báo giá",
           "dinh kem tep vao bao gia",
           "tải tài liệu của khách lên đơn hàng",
-          "tai tai lieu cua khach len don hang"
+          "tai tai lieu cua khach len don hang",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
         ]
       },
       "target": {

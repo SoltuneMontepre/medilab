@@ -2,6 +2,7 @@
   "document_type": "task",
   "model": "medilab.task",
   "module": "sol_laboratory",
+  "subject": {"en": "task", "vi": "nhiệm vụ"},
   "screen": null,
   "entries": [
     {
@@ -520,8 +521,8 @@
     {
       "id": "task.attach_file",
       "phrasings": {
-        "en": ["attach a file to the task", "add a photo to my task", "upload a document on the task"],
-        "vi": ["đính kèm tệp vào nhiệm vụ", "thêm ảnh cho nhiệm vụ", "dinh kem tep vao nhiem vu", "them anh cho nhiem vu"]
+        "en": ["attach a file to the task", "add a photo to my task", "upload a document on the task", "attach a file", "attach a photo", "add an attachment"],
+        "vi": ["đính kèm tệp vào nhiệm vụ", "thêm ảnh cho nhiệm vụ", "dinh kem tep vao nhiem vu", "them anh cho nhiem vu", "đính kèm tệp", "dinh kem tep", "đính kèm ảnh", "dinh kem anh", "thêm tệp đính kèm", "them tep dinh kem"]
       },
       "target": {"kind": "chatter", "name": "attachment"},
       "conditions": {

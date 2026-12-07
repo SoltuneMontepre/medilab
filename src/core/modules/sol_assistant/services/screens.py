@@ -59,6 +59,7 @@ from odoo.addons.sol_assistant.constants.screens import (
     TARGET_SCREEN,
     TARGET_TAB,
 )
+from odoo.addons.sol_laboratory.services.document_code import document_code
 
 WINDOW_ACTION = "ir.actions.act_window"
 # The parsed forms of each registry, by model, view, language and architecture; a module upgrade builds a new registry.
@@ -164,11 +165,15 @@ def layout_of(env, model, record=None):
     return layout
 
 
-def locate(env, model, target, record=None):
+def locate(env, model, target, record=None, subject=""):
     """The steps that take the person to a place of the document type's screens, each a short label in their language
     with its kind and the technical name the web side brings into view, and what the web client needs to open it.
     `target` is a field, button or tab name, or an object with its `kind` and `name` as the how-to catalogue writes
-    it. `reachable` is False with a `reason` when the person cannot get there now; the steps still say where it is."""
+    it. `subject` names the document type in plain words, such as "payment", for the step that opens a record without
+    a code. `reachable` is False with a `reason` when the person cannot get there now; the steps still say where it is.
+
+    Example: locate(env, "account.payment", {"kind": "chatter", "name": "attachment"}, payment, "payment") gives the
+    steps Open Accounting > Payments, Open the payment and Click Attach files."""
     if isinstance(target, str):
         target = {"name": target}
     screen = screen_of(env, model)
@@ -195,7 +200,7 @@ def locate(env, model, target, record=None):
         ]
         return _located(steps, screen, None, reason="" if env[model].has_access("read") else REASON_HIDDEN)
 
-    steps.append(_open_step(env, model, record))
+    steps.append(_open_step(env, model, record, subject))
     layout = layout_of(env, model, record)
     if kind == TARGET_ACTION_MENU:
         return _in_action_menu(env, model, target.get("name", ""), record, layout, screen, steps)
@@ -336,10 +341,14 @@ def _menu_step(env, screen):
     return _step(STEP_MENU, env._("Open %s", MENU_SEPARATOR.join(screen["menu"])), screen["action"])
 
 
-def _open_step(env, model, record):
+def _open_step(env, model, record, subject):
+    """The record by its code, or by its document type in plain words, never by its display name."""
+    noun = subject or _type_name(env, model)
     if record:
-        return _step(STEP_OPEN, env._("Open %s", record.display_name), str(record.id))
-    return _step(STEP_OPEN, env._("Open the %s you mean", _type_name(env, model)), "")
+        code = document_code(record)
+        label = env._("Open %s", code) if code else env._("Open the %s", noun)
+        return _step(STEP_OPEN, label, str(record.id))
+    return _step(STEP_OPEN, env._("Open the %s you mean", noun), "")
 
 
 def _tab_step(env, layout, key):

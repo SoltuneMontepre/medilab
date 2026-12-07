@@ -2,6 +2,10 @@
   "document_type": "subcontract_dispatch",
   "model": "medilab.subcontract.dispatch",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "subcontract dispatch",
+    "vi": "phiếu gửi thầu phụ"
+  },
   "screen": null,
   "entries": [
     {
@@ -567,13 +571,25 @@
         "en": [
           "attach the subcontractor's report",
           "upload the subcontractor's results file",
-          "replace the subcontractor's report"
+          "replace the subcontractor's report",
+          "attach a file to the dispatch",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
         ],
         "vi": [
           "đính kèm báo cáo của thầu phụ",
           "dinh kem bao cao cua thau phu",
           "tải lên kết quả của thầu phụ",
-          "tai len ket qua cua thau phu"
+          "tai len ket qua cua thau phu",
+          "đính kèm tệp vào phiếu gửi",
+          "dinh kem tep vao phieu gui",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
         ]
       },
       "target": {

@@ -2,6 +2,10 @@
   "document_type": "support_request",
   "model": "medilab.support.request",
   "module": "sol_commerce",
+  "subject": {
+    "en": "support request",
+    "vi": "yêu cầu hỗ trợ"
+  },
   "screen": null,
   "entries": [
     {
@@ -304,13 +308,22 @@
         "en": [
           "attach a file to the support request",
           "send the customer a document",
-          "upload a photo to the request"
+          "upload a photo to the request",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
         ],
         "vi": [
           "đính kèm tệp vào yêu cầu hỗ trợ",
           "dinh kem tep vao yeu cau ho tro",
           "gửi tài liệu cho khách",
-          "gui tai lieu cho khach"
+          "gui tai lieu cho khach",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
         ]
       },
       "target": {

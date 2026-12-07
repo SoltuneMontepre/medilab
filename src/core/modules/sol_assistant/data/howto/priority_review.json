@@ -2,6 +2,10 @@
   "document_type": "priority_review",
   "model": "medilab.priority.review",
   "module": "sol_commerce",
+  "subject": {
+    "en": "priority review",
+    "vi": "xét duyệt đơn ưu tiên"
+  },
   "screen": null,
   "entries": [
     {

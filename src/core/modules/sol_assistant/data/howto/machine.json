@@ -2,6 +2,10 @@
   "document_type": "machine",
   "model": "medilab.machine",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "machine",
+    "vi": "máy"
+  },
   "screen": null,
   "entries": [
     {

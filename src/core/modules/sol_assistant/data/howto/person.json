@@ -2,6 +2,10 @@
   "document_type": "person",
   "model": "medilab.person",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "person",
+    "vi": "nhân sự"
+  },
   "screen": null,
   "entries": [
     {

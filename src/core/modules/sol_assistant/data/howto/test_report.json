@@ -2,6 +2,7 @@
   "document_type": "test_report",
   "model": "medilab.test.report",
   "module": "sol_laboratory",
+  "subject": {"en": "test report", "vi": "phiếu kết quả"},
   "screen": null,
   "entries": [
     {

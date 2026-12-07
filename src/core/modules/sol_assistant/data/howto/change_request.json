@@ -2,6 +2,7 @@
   "document_type": "change_request",
   "model": "medilab.change.request",
   "module": "sol_laboratory",
+  "subject": {"en": "change request", "vi": "yêu cầu thay đổi"},
   "screen": null,
   "entries": [
     {

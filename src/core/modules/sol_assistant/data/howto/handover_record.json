@@ -2,6 +2,10 @@
   "document_type": "handover_record",
   "model": "medilab.handover.record",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "handover record",
+    "vi": "biên bản giao nhận mẫu"
+  },
   "screen": null,
   "entries": [
     {

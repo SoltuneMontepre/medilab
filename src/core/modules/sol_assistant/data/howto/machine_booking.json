@@ -2,6 +2,10 @@
   "document_type": "machine_booking",
   "model": "medilab.machine.booking",
   "module": "sol_laboratory",
+  "subject": {
+    "en": "machine booking",
+    "vi": "lịch đặt máy"
+  },
   "screen": null,
   "entries": [
     {

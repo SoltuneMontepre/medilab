@@ -10,6 +10,7 @@ from odoo.addons.sol_assistant.constants.operations import TIER_READ
 from odoo.addons.sol_assistant.constants.screens import GUIDE_STEPS, REASON_NO_SCREEN, STEP_MENU
 from odoo.addons.sol_assistant.services import howto, screens
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.records import chip
 
 _lt = LazyTranslate(__name__)
 _logger = logging.getLogger(__name__)
@@ -48,19 +49,20 @@ def where(env, arguments):
         if not model:
             raise OperationRefused(env._("A board has no record: leave the record out."))
         record = find_readable(env, model, arguments["record_id"])
+    noun = _noun(env, found)
     entry, words = howto.match(found, arguments["words"])
     if entry is None:
         _logger.info("Assistant how-to not found for %s, words: %s", document_type, ", ".join(words))
-        return _screen_only(env, found, record)
+        return _screen_only(env, found, record, noun)
     target = entry["target"]
     if model:
-        located = screens.locate(env, model, target, record)
+        located = screens.locate(env, model, target, record, noun)
     else:
         located = screens.locate_screen(env, target.get("action") or found["screen"]["action"], target.get("name", ""))
-    return _guide(env, entry, located, record)
+    return _guide(env, entry, located, record, noun)
 
 
-def _guide(env, entry, located, record):
+def _guide(env, entry, located, record, noun):
     focus = located["focus"]
     steps = located["steps"]
     if len(steps) > GUIDE_STEPS:
@@ -75,7 +77,7 @@ def _guide(env, entry, located, record):
         "reason": located["reason"],
         "action": focus["action"],
         "url": focus["url"],
-        "record": _record(record),
+        "record": _record(record, noun),
         "tab": focus["tab"],
         "field": focus["field"],
         "button": focus["button"],
@@ -84,7 +86,7 @@ def _guide(env, entry, located, record):
     }
 
 
-def _screen_only(env, found, record):
+def _screen_only(env, found, record, noun):
     """The screen of the record or of the document type, without steps, when no how-to matches."""
     if found["model"]:
         screen = screens.screen_of(env, found["model"])
@@ -103,7 +105,7 @@ def _screen_only(env, found, record):
         "reason": "" if screen else REASON_NO_SCREEN,
         "action": screen["action"] if screen else "",
         "url": url,
-        "record": _record(record),
+        "record": _record(record, noun),
         "tab": None,
         "field": None,
         "button": None,
@@ -112,11 +114,28 @@ def _screen_only(env, found, record):
     }
 
 
+def _language(env):
+    return "vi" if (env.lang or "").startswith("vi") else "en"
+
+
 def _subject(env, entry):
     """What the person wants to do, as the entry's first phrasing in their language."""
-    language = "vi" if (env.lang or "").startswith("vi") else "en"
-    return entry["phrasings"][language][0]
+    return entry["phrasings"][_language(env)][0]
 
 
-def _record(record):
-    return {"model": record._name, "id": record.id, "name": record.display_name} if record else None
+def _noun(env, found):
+    """The document type in plain words in the person's language, such as "payment", or empty for a board."""
+    return (found.get("subject") or {}).get(_language(env), "")
+
+
+def _record(record, noun):
+    """The record as its chip, its type in the catalogue's plain words when it has them, so the panel's button reads
+    Open the payment and never the record's display name.
+
+    Example: a draft payment gives {"model": "account.payment", "id": 7, "type": "Payment", "code": "", ...}."""
+    if not record:
+        return None
+    shown = chip(record)
+    if noun:
+        shown["type"] = noun[:1].upper() + noun[1:]
+    return shown

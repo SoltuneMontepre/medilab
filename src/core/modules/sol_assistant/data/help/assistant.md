@@ -14,7 +14,7 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **It never signs.** For signing or approving, it shows the document with **Sign**, which opens its signing dialog, where you sign yourself. When something stops the signature, such as a missing signature image, it says what to set up first, with **Open My Signature**. Rejecting and withdrawing stay with you on the document.
 
-**What it cannot do.** When it cannot do something for you, it shows where you do it: the steps on the screen and **Show me**, which opens the screen and points to the place.
+**What it cannot do.** When it cannot do something for you, it shows where you do it: the steps on the screen and a button named for the record, such as **Open the payment**, or **Show me** when there is no record, which opens the screen and points to the place.
 
 **Files.** Add images, such as a photo of a label, for it to read, and PDF or office files for it to attach to a record; it does not read those. It shows where the files go and attaches them once you choose **Do it**.
 
