@@ -12,11 +12,14 @@ else:
     SampleReturnBase = object
 
 # The handover records the customer signed on the sample delivery staff's phone, by the end of their xml id, with how
-# long ago they signed.
+# long ago they signed. The records of a trip not yet arrived are signed now, after its collection task was created, so
+# the task opens them.
 SIGNED_AGO = {
     "fewer": timedelta(hours=3),
     "excess": timedelta(days=40),
     "collected": timedelta(hours=21),
+    "corrected": timedelta(),
+    "correction": timedelta(),
 }
 
 
@@ -26,7 +29,7 @@ class SampleReturn(models.Model, SampleReturnBase):
 
     @api.model
     def _seed_signatures_demo(self):
-        """Sign the handover records of fewer and of excess samples with their signature, as returning extras needs a
+        """Sign the handover records of fewer and of extra samples with their signature, as returning extras needs a
         signed record. An upgrade skips a data file's change to a record it created, so signing runs here. Safe to run
         again."""
         now = fields.Datetime.now()

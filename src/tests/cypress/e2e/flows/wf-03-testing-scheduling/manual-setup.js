@@ -1,5 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
-import { receiveInDepartments } from "../../../support/reception";
+import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 import { ADMINISTRATOR, HEAD, PARAMETERS, PEOPLE, WATERS, ownTests, testingTasks } from "./setup";
 
@@ -75,7 +75,7 @@ export const assignedSample = helper("assignedSample", function assignedSample({
         code: read.code,
         name: read.customer_sample_name,
       });
-      callAs(RECEPTION, "medilab.sample", "action_receive", [[read.id], "1 chai", "good"]);
+      receiveAs(RECEPTION, [read.id]);
       receiveInDepartments(sample);
       sample.tests = read.test_ids.map((id) => ({ model: "medilab.sample.test", id, code: read.code }));
       ownTests(read.test_ids);

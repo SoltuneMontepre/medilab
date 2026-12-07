@@ -72,7 +72,7 @@ class TestSampleCollection(RequestCase):
         )
         self.request.action_confirm()
         sample = self.sample.with_user(self.staff.user_id)
-        sample.action_receive("50 mL", "insufficient")
+        sample.action_receive(1, self.env.ref("sol_laboratory.packaging_type_bottle"), "insufficient")
 
         sample.with_user(self.head_of(self.department).user_id).action_request_recollection()
         task = self.env[MODEL_TASK].search(

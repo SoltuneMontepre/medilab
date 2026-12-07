@@ -249,7 +249,9 @@ class SchedulingCommittedCase(TransactionCase):
         self.owned.setdefault(MODEL_SAMPLE_TEST, []).extend(tests.ids)
         administrator = env.ref(ADMINISTRATOR_PERSON).user_id
         request.with_user(administrator).action_confirm()
-        request.sample_ids.with_user(administrator).action_receive("1 vial", "good")
+        request.sample_ids.with_user(administrator).action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         # Staff hand the samples over to the departments that test them, which have received them.
         request.sample_ids._mark_labels_printed()
         env[MODEL_SAMPLE_HANDOVER].create(

@@ -15,11 +15,13 @@ class HandoverRecordSampleMobile(models.Model, HandoverRecordSampleMobileBase):
     _name = MODEL_HANDOVER_RECORD_SAMPLE
     _inherit = MODEL_HANDOVER_RECORD_SAMPLE
 
-    def _mobile_values(self, customer_visible, conditions, states):
-        """The line as the record's screen lists it, with the values staff entered at the site; the sample is named as
-        the web's form names it."""
+    def _mobile_values(self, customer_visible, conditions, states, sampling_visible):
+        """The line as the record's screen lists it, with the values staff entered at the site and, for a person who
+        reads expected sampling, the containers and amounts its sample's groups need; the sample is named as the web's
+        form names it."""
         self.ensure_one()
         sample = self.sample_id.sudo()
+        packaging = self.sudo().packaging_type_id
         return {
             "sample_id": sample.id,
             "code": sample.code or "",
@@ -27,10 +29,11 @@ class HandoverRecordSampleMobile(models.Model, HandoverRecordSampleMobileBase):
             "customer_sample_name": (sample.customer_sample_name or "") if customer_visible else None,
             "expected_count": self.expected_count,
             "actual_count": self.actual_count,
+            "expected_sampling": sample.expected_sampling_ids._groups() if sampling_visible else [],
             "physical_state": states.get(self.physical_state or "", ""),
             "physical_state_code": self.physical_state or None,
-            "quantity": self.quantity or "",
-            "excess_material": self.excess_material or "",
+            "packaging_type": packaging.name or "",
+            "packaging_type_id": packaging.id or None,
             "condition": conditions.get(self.condition or "", ""),
             "condition_code": self.condition or None,
             "condition_note": self.condition_note or "",

@@ -79,8 +79,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
                 "sample": env._("Sample"),
                 "expected": env._("Expected Samples"),
                 "actual": env._("Actual Samples"),
-                "amount": env._("Amount"),
-                "excess": env._("Excess Material"),
+                "packaging": env._("Packaging"),
                 "condition": env._("Condition"),
                 "note": env._("Note"),
             }
@@ -106,8 +105,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
                 "sample": line.sample_id.code or "",
                 "expected": str(line.expected_count) if line.expected_count else "",
                 "actual": str(line.actual_count),
-                "amount": line.quantity or "",
-                "excess": line.excess_material or "",
+                "packaging": _side_by_side(line.packaging_type_id.with_context(lang=lang).name or "" for lang in langs),
                 "condition": _side_by_side(names.get(line.condition or "", "") for names in conditions),
                 "note": " ".join((line.condition_note or "").split()),
             }
@@ -158,8 +156,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
                 "sample": "PTN.26.01.0001",
                 "expected": "2",
                 "actual": "2",
-                "amount": example._("2 bottles of 500 mL"),
-                "excess": "",
+                "packaging": _side_by_side(self.with_context(lang=lang).env._("Bottle") for lang in langs),
                 "condition": example._("Good"),
                 "note": "",
             }
