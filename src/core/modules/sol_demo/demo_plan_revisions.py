@@ -5,6 +5,7 @@ from odoo.fields import Command
 
 from .demo_orders import _xml_id
 from .demo_results import hand_over
+from .demo_signatures import seed_signatures
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_METHOD,
@@ -26,7 +27,8 @@ RUN = timedelta(hours=4)
 URGENT_REASON = "Khách hàng cần kết quả để thông quan lô hàng."
 DUE_REASON = "Khách hàng đã xác nhận ngày cần kết quả với bộ phận kinh doanh."
 OVERTIME_REASON = "Kết quả khẩn không được làm chậm các mẫu đã nhận trước."
-# (machine number, parameter, method code and name, tester, samples of Z, Y and X, OverTime recorded, Z placed by hand)
+# (machine number, parameter, method code and name, tester, samples of Z, Y and X, Z and Y due an interval after X,
+# OverTime recorded in it, Z placed by hand)
 SCENARIOS = (
     (
         2,
@@ -37,6 +39,7 @@ SCENARIOS = (
         ("Bắp cải VinEco 1 kg, lô 2101", "Bắp cải VinEco 1 kg, lô 2102", "Bắp cải VinEco 1 kg, lô 2103"),
         False,
         False,
+        False,
     ),
     (
         3,
@@ -45,6 +48,7 @@ SCENARIOS = (
         "Foods of plant origin — Determination of malathion residues by gas chromatography",
         "Bùi Văn Nam",
         ("Bắp cải VinEco 1 kg, lô 2201", "Bắp cải VinEco 1 kg, lô 2202", "Bắp cải VinEco 1 kg, lô 2203"),
+        True,
         True,
         False,
     ),
@@ -57,17 +61,31 @@ SCENARIOS = (
         ("Bắp cải VinEco 1 kg, lô 2301", "Bắp cải VinEco 1 kg, lô 2302", "Bắp cải VinEco 1 kg, lô 2303"),
         True,
         True,
+        True,
+    ),
+    (
+        6,
+        "Phenthoate",
+        "LAB-GC-06",
+        "Foods of plant origin — Determination of phenthoate residues by gas chromatography",
+        "Tạ Văn Khải",
+        ("Bắp cải VinEco 1 kg, lô 2601", "Bắp cải VinEco 1 kg, lô 2602", "Bắp cải VinEco 1 kg, lô 2603"),
+        True,
+        False,
+        False,
     ),
 )
 
 
 def seed_plan_revisions(env):
     """The GC-01 example of the scheduling spec on two gas chromatographs, each run by a tester of its own. Z and Y are
-    normal tests booked in the first two 4-hour intervals, all three tests have the same internal due date, and urgent X
-    needs Z's interval. On GC-02 the plan revision holds back the moves of Z and Y, which would pass their due dates,
-    until Sales records the customers' agreement; on GC-03 the head recorded OverTime, so the revision puts X, Z and Y
-    before the due date and waits for the head's approval; on GC-04 the head placed Z by hand as well, so the revision
-    reports the move of Z as a conflict."""
+    normal tests booked in the first two 4-hour intervals, and urgent X, due when Y's interval ends, needs Z's interval.
+    On GC-02 Z and Y are due then too, so the plan revision holds back their moves, which would pass their due dates,
+    until Sales records the customers' agreement; on GC-03 Z and Y are due an interval later and the head recorded
+    OverTime in it, so the revision puts X, Z and Y before their due dates and waits for the head's approval; on GC-04
+    the head placed Z by hand as well, so the revision reports the move of Z as a conflict; on GC-06 nobody recorded
+    the OverTime yet, so X has no slot before its due date until the head plans it or the Lab Head preempts a booking,
+    and its tester signs in as demo.gc_tester."""
     for scenario in SCENARIOS:
         if not env.ref(f"sol_demo.demo_machine_gc_{scenario[0]}", raise_if_not_found=False):
             _seed_scenario(env, *scenario)
@@ -98,7 +116,9 @@ def seed_machine_maintenance(env):
     )
 
 
-def _seed_scenario(env, number, parameter_name, method_code, method_name, tester_name, samples, overtime, pinned):
+def _seed_scenario(
+    env, number, parameter_name, method_code, method_name, tester_name, samples, due_later, overtime, pinned
+):
     chemistry = env.ref("sol_demo.demo_hr_department_chemistry")
     head = env.ref("sol_demo.demo_res_users_head_of_department")
     today = fields.Date.today()
@@ -148,9 +168,13 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
         }
     )
     env[MODEL_MACHINE_METHOD].create({"machine_id": machine.id, "method_id": method.id, "duration_minutes": 240})
+    # A tester whose login the data files hold signs in to act on the tests.
+    user = env.ref(f"sol_demo.demo_res_users_gc_{number}_tester", raise_if_not_found=False) or env["res.users"]
     tester = env[MODEL_PERSON].create(
         {
             "name": tester_name,
+            "user_id": user.id,
+            "work_contact_id": user.partner_id.id,
             "tz": env.company.tz,
             "department_id": chemistry.id,
             "team_id": env.ref("sol_demo.demo_hr_department_pesticide_residues").id,
@@ -158,6 +182,8 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
         }
     )
     env[MODEL_PARAMETER_AUTHORIZATION].create({"person_id": tester.id, "parameter_id": parameter.id})
+    if user:
+        seed_signatures(env)
 
     names_z, names_y, names_x = samples
     z_test = _received_test(env, parameter, names_z, tester, today + timedelta(days=10))
@@ -170,10 +196,11 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
     if pinned:
         z = z_test.booking_ids.filtered(lambda booking: booking.status == "scheduled")
         z.with_user(head)._move(value_as(z.starts_at, datetime))
-    # Every test of the example is due when Y's interval ends; with OverTime, when the OverTime ends.
-    due_date = value_as(y.ends_at, datetime) + (RUN if overtime else timedelta())
-    x_test = _received_test(env, parameter, names_x, tester, today + timedelta(days=10))
-    for test in (z_test, y_test, x_test):
+    # X is due when Y's interval ends; Z and Y then too, or an interval later, which leaves them room in OverTime.
+    urgent_due = value_as(y.ends_at, datetime)
+    due_date = urgent_due + (RUN if due_later else timedelta())
+    x_test = _received_test(env, parameter, names_x, tester, today + timedelta(days=10), urgent_due)
+    for test in (z_test, y_test):
         test.write({"due_date": due_date, "due_date_reason": DUE_REASON})
     if overtime:
         env[MODEL_OVERTIME].with_user(head).create(
@@ -189,9 +216,10 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
         _xml_id(env, f"demo_sample_test_{key}_{name}", test)
 
 
-def _received_test(env, parameter, sample_name, tester, expected_date):
+def _received_test(env, parameter, sample_name, tester, expected_date, due_date=None):
     """A confirmed request of one cabbage sample tested for the parameter, received in good condition and by the
-    chemistry head, with its testing task assigned to the tester."""
+    chemistry head, with its testing task assigned to the tester. A due date given is the test's before its task has
+    a tester, so the plan reserves it no slot that ends later."""
     head = env.ref("sol_demo.demo_res_users_head_of_department")
     request = env[MODEL_TEST_REQUEST].create(
         {
@@ -216,6 +244,8 @@ def _received_test(env, parameter, sample_name, tester, expected_date):
     hand_over(env, request.sample_ids)
     env[MODEL_SAMPLE_HANDOVER].with_user(head).receive_by_label(request.sample_ids.code)
     test = request.sample_ids.test_ids
+    if due_date:
+        test.write({"due_date": due_date, "due_date_reason": DUE_REASON})
     env[MODEL_TASK].search([("document_model", "=", test._name), ("document_id", "=", test.id)]).write(
         {
             "assignee_id": tester.id,
