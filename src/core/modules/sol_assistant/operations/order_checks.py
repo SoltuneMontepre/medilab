@@ -53,9 +53,11 @@ def may_revise(env, order):
 
 def may_send(env, order, values, deadline):
     """What the Send quotation button and its dialog refuse, with the dialog's payment choices and deadline set on the
-    order."""
+    order; the total the quotation is sent with, once the button dated it for that day's prices."""
     if not deadline or deadline <= fields.Datetime.now():
         raise OperationRefused(env._("Give a payment deadline that is still to come."))
+
+    sent = {}
 
     def steps():
         order.with_context(**{QUOTATION_DIALOG: True}).action_send_quotation()
@@ -63,15 +65,20 @@ def may_send(env, order, values, deadline):
         order._check_no_pending_collection()
         order._assign_samples()
         order._check_quotation_can_be_sent()
+        sent["total"] = order.amount_total
 
     rehearse(env, steps)
+    return sent["total"]
 
 
 def may_record_agreement(env, order, reference):
     order.check_access("write")
     if not order.can_record_agreement:
         raise OperationRefused(
-            env._("A customer's written agreement is recorded only for a sent revision that previous payments cover.")
+            env._(
+                "A customer's written agreement is recorded only for a sent revision whose advance earlier payments "
+                "cover. A first quotation is accepted when its advance is paid: record the payment instead."
+            )
         )
     if not reference.strip():
         raise OperationRefused(env._("Ask the person where the customer agreed."))

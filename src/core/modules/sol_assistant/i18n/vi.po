@@ -4063,12 +4063,6 @@ msgstr "Chọn hạn thanh toán trong tương lai."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_checks.py:0
-msgid "A customer's written agreement is recorded only for a sent revision that previous payments cover."
-msgstr "Chỉ ghi nhận văn bản chấp thuận của khách hàng cho bản sửa đổi đã gửi được các khoản thanh toán trước bù đủ."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_checks.py:0
 msgid "Ask the person where the customer agreed."
 msgstr "Hãy hỏi người dùng khách hàng đã đồng ý ở đâu."
 
@@ -8674,3 +8668,21 @@ msgstr "Đọc yêu cầu thêm giới hạn trợ lý"
 #: model:medilab.permission,name:sol_assistant.permission_assistant_limit_request_edit_all
 msgid "Decide requests for more of the assistant"
 msgstr "Quyết định yêu cầu thêm giới hạn trợ lý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "The quotation is dated today, so its lines take today's catalog prices."
+msgstr "Báo giá được lập theo ngày hôm nay, nên các dòng lấy giá trong danh mục của hôm nay."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Ask the person for the collection appointment's day and time."
+msgstr "Hãy hỏi người dùng ngày và giờ của lịch hẹn lấy mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "A customer's written agreement is recorded only for a sent revision whose advance earlier payments cover. A first quotation is accepted when its advance is paid: record the payment instead."
+msgstr "Chỉ ghi nhận văn bản chấp thuận của khách hàng cho bản sửa đổi đã gửi có khoản tạm ứng được các khoản thanh toán trước bù đủ. Báo giá đầu tiên được chấp nhận khi khoản tạm ứng được thanh toán: hãy ghi nhận khoản thanh toán."

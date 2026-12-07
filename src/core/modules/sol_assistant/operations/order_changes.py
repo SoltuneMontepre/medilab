@@ -56,6 +56,8 @@ from odoo.addons.sol_laboratory.constants.models import (
 
 _lt = LazyTranslate(__name__)
 
+USES = [(MODEL_COLLECTION_START, "_pickup_appointment")]
+
 ORDER_ARGUMENTS = {
     "type": "object",
     "properties": {"order_id": {"type": "integer", "description": "The order's id"}},
@@ -94,14 +96,30 @@ DETAILS = {
     "collection_note": {"type": "string", "description": "What the customer tells collection staff"},
 }
 PAYMENT_ARGUMENTS = {
-    "payment_method": {"type": "string", "enum": list(PAYMENT_METHODS)},
-    "advance": {"type": "string", "enum": list(ADVANCE_MODES), "description": "How much is paid in advance"},
+    "payment_method": {
+        "type": "string",
+        "enum": list(PAYMENT_METHODS),
+        "description": "How the customer pays, only when the person says it",
+    },
+    "advance": {
+        "type": "string",
+        "enum": list(ADVANCE_MODES),
+        "description": "How much is paid in advance, only when the person says it",
+    },
     "advance_value": {
         "type": "number",
         "description": "The percentage, such as 50, or the fixed amount of the advance, for those two",
     },
-    "balance_due": {"type": "string", "enum": list(BALANCE_DUE), "description": "When the rest is due"},
+    "balance_due": {
+        "type": "string",
+        "enum": list(BALANCE_DUE),
+        "description": "When the rest is due, only when the person says it",
+    },
 }
+PAYMENT_NOT_GUESSED = (
+    " Pass only the payment terms the person gives, such as 50% in advance by transfer; one they did not say, such as "
+    "when the rest is due, is left out and stays as the order has it."
+)
 # The order's payment fields the Send quotation dialog sets, by argument.
 PAYMENT_FIELDS = {
     "payment_method": "payment_method",
@@ -147,6 +165,22 @@ def moment_of(env, text):
         raise OperationRefused(env._("A time must be written as YYYY-MM-DD HH:MM.")) from error
     zone = ZoneInfo(env.user.tz or env.company.tz or "UTC")
     return local.replace(tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
+
+
+def appointment_of(env, order, arguments):
+    """The collection appointment the person gave; for a day alone, or none, the first working time of that day, or of
+    the pickup day, in the part of the day the customer prefers, as the Start sample collection dialog proposes it."""
+    text = arguments.get("appointment")
+    starts = env[MODEL_COLLECTION_START].with_context(default_order_id=order.id)
+    if text and ":" in text:
+        return moment_of(env, text)
+    if text:
+        appointment = starts._pickup_appointment(date_of(env, text, "appointment"), order.sudo().collection_time)
+    else:
+        appointment = starts.default_get(["order_id", "appointment"]).get("appointment")
+    if not appointment:
+        raise OperationRefused(env._("Ask the person for the collection appointment's day and time."))
+    return fields.Datetime.to_datetime(appointment)
 
 
 def spoken_day(env, value):
@@ -209,9 +243,15 @@ def details_summary(env, order, arguments):
 
 
 def payment_values(env, order, arguments):
-    """The payment fields the arguments set, as the Send quotation dialog writes them on the order, refused as it
-    refuses them."""
-    values = {name: arguments[key] for key, name in PAYMENT_FIELDS.items() if key in arguments}
+    """The payment fields the arguments change, as the Send quotation dialog writes them on the order, refused as it
+    refuses them; a value the order already has is left out, and an advance's value goes with its new kind."""
+    values = {
+        name: arguments[key]
+        for key, name in PAYMENT_FIELDS.items()
+        if key in arguments and arguments[key] != order[name]
+    }
+    if "advance_mode" in values and "advance_value" in arguments:
+        values["advance_value"] = arguments["advance_value"]
     mode = values.get("advance_mode", order.advance_mode)
     value = values.get("advance_value", order.advance_value)
     if values.keys() & {"advance_mode", "advance_value"}:
@@ -561,7 +601,7 @@ def update_summary(env, arguments):
     "counted from the pickup day, and is never set. A pickup with no address given starts at the customer's address. "
     "Lines and the ways to choose are named by the ids order.read gives; a way of testing is chosen only when the "
     "person names it. Sending the quotation is quotation.send, called after this in the same round. A sent quotation "
-    "is revised first with order.revise." + NOT_GUESSED,
+    "is revised first with order.revise." + NOT_GUESSED + PAYMENT_NOT_GUESSED,
     {
         "type": "object",
         "properties": {
@@ -731,12 +771,13 @@ def send_summary(env, arguments):
     order = order_of(env, arguments)
     values = payment_choices(env, order, arguments)
     deadline = deadline_of(env, order, arguments)
-    order_checks.may_send(env, order, values, deadline)
+    total = order.amount_total
+    sent_total = order_checks.may_send(env, order, values, deadline)
     return fields_summary(
         order,
         [
             change(env._("Send to"), "", order.partner_id.email or order.partner_id.display_name),
-            change(env._("Total"), "", money(order, order.amount_total)),
+            change(env._("Total"), money(order, total) if sent_total != total else "", money(order, sent_total)),
             *(payment_change(env, order, name, value, values) for name, value in values.items()),
             deadline
             and change(
@@ -745,6 +786,9 @@ def send_summary(env, arguments):
                 spoken_day(env, fields.Datetime.context_timestamp(order, deadline).date()),
             ),
         ],
+        warnings=[warning(env._("The quotation is dated today, so its lines take today's catalog prices."))]
+        if sent_total != total
+        else [],
     )
 
 
@@ -765,7 +809,8 @@ def sent(env, arguments, data):
     "Send the quotation of a claimed order to its customer, as the Send quotation dialog does: how the customer pays, "
     "how much in advance and when the rest is due are kept as the order has them unless the person gives them; ask for "
     "any the order lacks. When the person also changes the order, order.update makes those changes first, in the same "
-    "round. A quotation above the approval thresholds is refused until it is approved.",
+    "round. A first quotation is dated the day it is sent, so its lines take that day's catalog prices. A quotation "
+    "above the approval thresholds is refused until it is approved." + PAYMENT_NOT_GUESSED,
     SEND_ARGUMENTS,
     TIER_CONFIRM,
     summary=send_summary,
@@ -825,8 +870,9 @@ def request_approval(env, arguments):
 
 @assistant_operation(
     "quotation.record_agreement",
-    "Record the reference of the customer's written agreement to the current revision of an order's quotation, when "
-    "previous payments cover it.",
+    "Record the reference of the customer's written agreement to a sent revision of an order's quotation whose "
+    "advance the payments made before already cover. A first quotation, or a revision with more to pay, is accepted "
+    "when its advance is paid: record the payment with payment.record instead.",
     {
         "type": "object",
         "properties": {
@@ -943,17 +989,22 @@ def change_date(env, arguments):
 
 @assistant_operation(
     "order.start_collection",
-    "Start the sample collection of a confirmed order: the appointment agreed with the customer goes to the queue of "
-    "sample delivery staff, at the customer's address unless another was agreed. Ask for the appointment.",
+    "Start the sample collection of a confirmed order: the appointment goes to the queue of sample delivery staff, at "
+    "the customer's address unless another was agreed. With no appointment it is the first working time of the "
+    "order's pickup day, and with only a day the first working time of that day, in the part of the day the customer "
+    "prefers, as the Start sample collection dialog proposes; give a time only when the person says one.",
     {
         "type": "object",
         "properties": {
             "order_id": {"type": "integer"},
-            "appointment": {"type": "string", "description": "YYYY-MM-DD HH:MM in the person's time zone"},
+            "appointment": {
+                "type": "string",
+                "description": "YYYY-MM-DD HH:MM in the person's time zone, or YYYY-MM-DD when they gave only the day",
+            },
             "address": {"type": "string", "description": "Only when another place than the customer's was agreed"},
             "duration_minutes": {"type": "integer", "minimum": 1},
         },
-        "required": ["order_id", "appointment"],
+        "required": ["order_id"],
         "additionalProperties": False,
     },
     TIER_CONFIRM,
@@ -962,7 +1013,11 @@ def change_date(env, arguments):
         or fields_summary(
             order_of(env, arguments),
             [
-                change(env._("Collection appointment"), "", spoken_time(env, moment_of(env, arguments["appointment"]))),
+                change(
+                    env._("Collection appointment"),
+                    "",
+                    spoken_time(env, appointment_of(env, order_of(env, arguments), arguments)),
+                ),
                 change(
                     env._("Collection address"),
                     "",
@@ -985,12 +1040,12 @@ def change_date(env, arguments):
     confirmation=lambda env, arguments, data: env._(
         "The collection of order %(order)s, %(when)s, waits in the queue of sample delivery staff.",
         order=done(env, data).name,
-        when=spoken_time(env, moment_of(env, arguments["appointment"])),
+        when=spoken_time(env, appointment_of(env, done(env, data), arguments)),
     ),
 )
 def start_collection(env, arguments):
     order = order_of(env, arguments)
-    values = {"order_id": order.id, "appointment": moment_of(env, arguments["appointment"])}
+    values = {"order_id": order.id, "appointment": appointment_of(env, order, arguments)}
     if arguments.get("address"):
         values["address"] = arguments["address"]
     if "duration_minutes" in arguments:

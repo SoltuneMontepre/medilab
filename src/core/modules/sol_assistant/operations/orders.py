@@ -299,7 +299,9 @@ def list_orders(env, arguments):
 @assistant_operation(
     "order.read",
     "Read one order by its id or by its number, such as S00036, in one call; record.find is not needed first for an "
-    "exact order number. It answers the order itself: its lines with prices, expected samples, the way of testing of "
+    "exact order number. It answers the order itself: its lines, each a parameter or package the customer ordered, "
+    "with prices and expected samples, a package's parameters listed within its line and not counted as lines, the way "
+    "of testing of "
     "each parameter with the ways it can be chosen from and why its default way is unavailable, dates, status, every "
     "quotation sent for it and why the customer declined it, whether its quotation needs approval and why the approval "
     "was declined, the laboratory's two answers (can it be performed, in time) with their reason, the priority request "

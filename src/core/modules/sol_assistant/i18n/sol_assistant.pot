@@ -4065,12 +4065,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_checks.py:0
-msgid "A customer's written agreement is recorded only for a sent revision that previous payments cover."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_checks.py:0
 msgid "Ask the person where the customer agreed."
 msgstr ""
 
@@ -8607,4 +8601,22 @@ msgstr ""
 #. module: sol_assistant
 #: model:medilab.permission,name:sol_assistant.permission_assistant_limit_request_edit_all
 msgid "Decide requests for more of the assistant"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "The quotation is dated today, so its lines take today's catalog prices."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Ask the person for the collection appointment's day and time."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "A customer's written agreement is recorded only for a sent revision whose advance earlier payments cover. A first quotation is accepted when its advance is paid: record the payment instead."
 msgstr ""
