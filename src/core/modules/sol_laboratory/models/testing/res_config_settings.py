@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.tools import clean_context
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS, MODEL_ROLE
+from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS, MODEL_ROLE, MODEL_TASK_TYPE
 from odoo.addons.sol_laboratory.constants.settings import (
     COLLECTION_TRAVEL_PARAMETER,
     DEFAULT_COLLECTION_TRAVEL_MINUTES,
@@ -69,7 +69,8 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             MODEL_ROLE,
             string="Sample Delivery Staff Role",
             config_parameter=SAMPLE_DELIVERY_ROLE_PARAMETER,
-            help="Only people holding this role can carry a dispatch to a subcontractor.",
+            help="Only people holding this role can carry a dispatch to a subcontractor. Their carry tasks go to "
+            "this role unless the administrator routed the task type elsewhere.",
         )
         # Hours before its due date when a sample test becomes urgent and is scheduled before the others.
         urgency_hours = fields.Integer(
@@ -92,3 +93,9 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             default=DEFAULT_REPORT_DELIVERY_LATE_DAYS,
             help="An issued report not yet sent to the customer after this many days is flagged late.",
         )
+
+    def set_values(self):
+        previous = self.env[MODEL_ROLE].sudo().browse(self._get_parameter("sample_delivery_role_id")).exists()
+        super().set_values()
+        if self.sample_delivery_role_id != previous:
+            self.env[MODEL_TASK_TYPE]._route_to_sample_delivery_role(self.sample_delivery_role_id, previous)

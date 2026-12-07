@@ -948,6 +948,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is already in an active dispatch."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid "%s is already linked to a person."
 msgstr ""
@@ -1088,6 +1094,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 msgid "%s is not open."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is not outsourced to a subcontractor."
 msgstr ""
 
 #. module: sol_laboratory
@@ -5300,6 +5312,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Carrier"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_task.py:0
+msgid "Carry dispatch %(code)s to %(subcontractor)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_subcontract_dispatch
+msgid "Carry subcontract dispatch"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13806,6 +13829,12 @@ msgid "Negative Results"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "New Dispatch"
+msgstr ""
+
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__ends_at
 msgid "New End"
 msgstr ""
@@ -15210,7 +15239,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
-msgid "Only people holding this role can carry a dispatch to a subcontractor."
+msgid ""
+"Only people holding this role can carry a dispatch to a subcontractor. Their "
+"carry tasks go to this role unless the administrator routed the task type "
+"elsewhere."
 msgstr ""
 
 #. module: sol_laboratory
@@ -22747,6 +22779,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontract_dispatch
 #: model:ir.ui.menu,name:sol_laboratory.menu_subcontract_dispatch
+#: model:ir.ui.menu,name:sol_laboratory.menu_task_subcontract_dispatch
 msgid "Subcontract Dispatches"
 msgstr ""
 
@@ -23244,6 +23277,8 @@ msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 #: model:mail.message.subtype,name:sol_laboratory.event_test_result_rejected
 msgid "Test result rejected"
 msgstr ""

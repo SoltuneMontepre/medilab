@@ -8,8 +8,12 @@ REPORT_DRAFTED_TRIGGER = "report_drafted"
 # posting task.
 REPORT_ISSUED_TRIGGER = "report_issued"
 REPORT_POST_TRIGGER = "report_post_started"
+DISPATCH_DRAFTED_TRIGGER = "dispatch_drafted"
 START_DELIVERY_ACTION = "start_delivery"
 POST_ACTION = "post"
+CARRY_ACTION = "carry"
+# Task types that follow the sample delivery staff role named in the Laboratory settings.
+SAMPLE_DELIVERY_TASK_TYPES = ("sol_laboratory.task_type_subcontract_dispatch",)
 # The ways Sales starts the delivery of an issued report: the request's other way is agreed as one of them.
 START_DELIVERY_METHODS = ("email", "in_person", "post")
 SAMPLE_COLLECTION_CODE = "sample_collection"

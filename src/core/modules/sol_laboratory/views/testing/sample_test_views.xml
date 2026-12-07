@@ -211,9 +211,18 @@
                         <page
                             string="Dispatches"
                             name="dispatches"
-                            invisible="not dispatch_ids"
+                            invisible="not dispatch_ids and status != 'outsourced'"
                             groups="sol_laboratory.group_permission_subcontract_dispatch_read_all"
                         >
+                            <div class="mb-2" invisible="not can_move_subcontractor">
+                                <button
+                                    name="action_new_dispatch"
+                                    type="object"
+                                    string="New Dispatch"
+                                    class="btn-primary"
+                                    groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                />
+                            </div>
                             <field name="dispatch_ids">
                                 <list>
                                     <field name="code" required="0" />

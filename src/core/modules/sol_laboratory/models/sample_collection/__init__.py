@@ -39,6 +39,7 @@ from . import (
     subcontract_dispatch_overview,
     subcontract_dispatch_report,
     subcontract_dispatch_scheduled_job,
+    subcontract_dispatch_task,
     subcontract_dispatch_template,
     test_request,
     test_request_agreement,

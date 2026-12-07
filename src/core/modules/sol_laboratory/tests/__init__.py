@@ -352,6 +352,7 @@ from . import (
     test_step_room_bookings,
     test_stored_signatures,
     test_subcontract_dispatch,
+    test_subcontract_dispatch_tasks,
     test_subcontract_dispatch_template,
     test_subcontractor,
     test_subcontractor_notice_portal,

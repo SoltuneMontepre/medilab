@@ -1016,6 +1016,12 @@ msgstr "%s đang giữ máy."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is already in an active dispatch."
+msgstr "%s đã nằm trong một phiếu gửi thầu phụ đang hoạt động."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid "%s is already linked to a person."
 msgstr "%s đã được gắn với một nhân sự."
@@ -1163,6 +1169,12 @@ msgstr "%s không còn bị khóa; bạn có thể chỉnh sửa."
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 msgid "%s is not open."
 msgstr "%s không còn mở."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is not outsourced to a subcontractor."
+msgstr "%s chưa được gửi thầu phụ."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -5570,6 +5582,17 @@ msgstr "Do tôi vận chuyển"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Carrier"
 msgstr "Vận chuyển"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_task.py:0
+msgid "Carry dispatch %(code)s to %(subcontractor)s"
+msgstr "Mang phiếu gửi %(code)s tới %(subcontractor)s"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_subcontract_dispatch
+msgid "Carry subcontract dispatch"
+msgstr "Mang phiếu gửi thầu phụ"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__category_id
@@ -14186,6 +14209,12 @@ msgid "Negative Results"
 msgstr "Cho phép kết quả âm"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "New Dispatch"
+msgstr "Phiếu gửi mới"
+
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__ends_at
 msgid "New End"
 msgstr "Kết Thúc Mới"
@@ -15655,9 +15684,14 @@ msgstr "Chỉ nội dung đang chờ mới có thể thất bại."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
-msgid "Only people holding this role can carry a dispatch to a subcontractor."
+msgid ""
+"Only people holding this role can carry a dispatch to a subcontractor. Their "
+"carry tasks go to this role unless the administrator routed the task type "
+"elsewhere."
 msgstr ""
-"Chỉ người giữ vai trò này mới được mang phiếu gửi thầu phụ đến thầu phụ."
+"Chỉ người giữ vai trò này mới được mang phiếu gửi thầu phụ đến thầu phụ. "
+"Nhiệm vụ mang phiếu gửi của họ giao cho vai trò này, trừ khi quản trị viên đã "
+"đổi nơi nhận của loại nhiệm vụ."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -23289,6 +23323,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontract_dispatch
 #: model:ir.ui.menu,name:sol_laboratory.menu_subcontract_dispatch
+#: model:ir.ui.menu,name:sol_laboratory.menu_task_subcontract_dispatch
 msgid "Subcontract Dispatches"
 msgstr "Phiếu Gửi Thầu Phụ"
 
@@ -23793,6 +23828,8 @@ msgstr ""
 "phòng thí nghiệm."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 #: model:mail.message.subtype,name:sol_laboratory.event_test_result_rejected
 msgid "Test result rejected"
 msgstr "Kết quả thử nghiệm bị từ chối"
