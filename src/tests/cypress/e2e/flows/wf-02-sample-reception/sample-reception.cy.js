@@ -287,7 +287,9 @@ describe("WF-02 Sample reception and handover", () => {
     cy.signInAs("sample_delivery_staff");
     cy.visit("/odoo/my-tasks");
     for (const view of ["list", "timeline"]) {
-      cy.get(`.o_cp_switch_buttons_left button.o_${view}`).click().should("have.attr", "aria-pressed", "true");
+      const viewButton = `.o_cp_switch_buttons_left button.o_${view}`;
+      cy.get(viewButton).click();
+      cy.get(viewButton).should("have.attr", "aria-pressed", "true");
       for (const width of [1024, 1440]) {
         cy.viewport(width, 900);
         cy.get(".o_control_panel").should(($panel) => {
