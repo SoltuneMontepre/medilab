@@ -6,6 +6,17 @@ let lastSaved = null;
 // Saves run one after another, so an earlier one never lands after a later one, and none is aborted.
 let saving = Promise.resolve();
 
+async function postDetails(url, body) {
+  try {
+    const response = await fetch(url, { method: "POST", body, credentials: "same-origin" });
+    if (!response.ok) {
+      lastSaved = null;
+    }
+  } catch {
+    lastSaved = null;
+  }
+}
+
 function saveDetails(form) {
   clearTimeout(pending);
   pending = setTimeout(() => {
@@ -16,17 +27,7 @@ function saveDetails(form) {
       return;
     }
     lastSaved = content;
-    saving = saving.then(() =>
-      fetch(form.dataset.save, { method: "POST", body, credentials: "same-origin" })
-        .then((response) => {
-          if (!response.ok) {
-            lastSaved = null;
-          }
-        })
-        .catch(() => {
-          lastSaved = null;
-        }),
-    );
+    saving = saving.then(() => postDetails(form.dataset.save, body));
   }, SAVE_DELAY);
 }
 
