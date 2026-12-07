@@ -2420,6 +2420,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_queue
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model,name:sol_commerce.model_res_partner
 msgid "Contact"
 msgstr ""
 
@@ -7032,7 +7033,10 @@ msgid "Sales Reports"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_customer_form_sales
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_partner_form_medilab_credit
+#: code:addons/sol_commerce/models/orders/res_partner.py:0
 msgid "Sales Terms"
 msgstr ""
 
@@ -9700,4 +9704,9 @@ msgstr ""
 #. module: sol_commerce
 #: model:mail.message.subtype,name:sol_commerce.event_quotation_approval_requested
 msgid "Quotation approval requested"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_machine_booking
+msgid "Machine Booking"
 msgstr ""

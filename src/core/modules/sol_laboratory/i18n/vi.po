@@ -2881,7 +2881,9 @@ msgstr ""
 "khi lưu trữ một thư mục, ngày lưu giữ được đặt sau số ngày này."
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Deadline"
 msgstr "Hạn chót"
 
@@ -9237,6 +9239,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Samples Arrived"
 msgstr "Mẫu đã về đến đơn vị"
 
@@ -9295,6 +9298,7 @@ msgstr "Người khác"
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Start Collection"
 msgstr "Bắt đầu đi lấy mẫu"
 
@@ -10063,6 +10067,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_fail_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_fail_collection
 msgid "Can Fail Collection"
 msgstr "Có Thể Ghi Nhận Lấy Mẫu Thất Bại"
 
@@ -10072,6 +10077,7 @@ msgstr "Có Thể Ghi Nhận Lấy Mẫu Thất Bại"
 #: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Collection Failed"
 msgstr "Lấy mẫu thất bại"
 
@@ -13421,6 +13427,7 @@ msgstr "Thời điểm bàn giao"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Handover Record"
 msgstr "Biên Bản Giao Nhận Mẫu"
 
@@ -20809,7 +20816,9 @@ msgid "Maintenance Warning (days)"
 msgstr "Cảnh Báo Bảo Trì (ngày)"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Missed"
 msgstr "Bị lỡ"
 
@@ -24913,11 +24922,13 @@ msgstr "Chờ Mẫu Về Đến Đơn Vị"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_confirm_collection_arrival
 msgid "Can Confirm Collection Arrival"
 msgstr "Có Thể Xác Nhận Mẫu Đã Về"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_open_trip_record
 msgid "Can Open Trip Record"
 msgstr "Có Thể Mở Biên Bản Của Chuyến Lấy Mẫu"
 
@@ -24928,6 +24939,7 @@ msgstr "Có Thể Nhường Lịch"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_start_collection
 msgid "Can Start Collection"
 msgstr "Có Thể Bắt Đầu Đi Lấy Mẫu"
 
