@@ -20,6 +20,7 @@ from odoo.addons.sol_commerce.constants.orders import (
     ADVANCE_NONE,
     ADVANCE_PAID_STATES,
     BALANCE_AT_COLLECTION,
+    COLLECTION_DROP_OFF,
     QUOTATION_ACCEPTED,
     QUOTATION_REPLACED,
     QUOTATION_SENT,
@@ -385,6 +386,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         if not on_credit:
             self._request_balance()
         request.action_confirm()
+        if self.collection_method == COLLECTION_DROP_OFF:
+            request._create_counter_reception_task()
 
     def _qualifies_for_credit(self, customer):
         self.ensure_one()

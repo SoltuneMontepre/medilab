@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.101.0",
+    "version": "20.0.1.102.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -171,6 +171,7 @@
         "web.assets_backend": [
             "sol_laboratory/static/src/fields/*",
             "sol_laboratory/static/src/master_data/location_map/*",
+            "sol_laboratory/static/src/notifications/*",
             "sol_laboratory/static/src/sample_collection/handover_preview/*",
             "sol_laboratory/static/src/views/control_panel/*",
             "sol_laboratory/static/src/views/form/*",

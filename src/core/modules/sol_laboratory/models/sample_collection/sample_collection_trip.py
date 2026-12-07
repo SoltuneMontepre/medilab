@@ -1,10 +1,11 @@
 from typing import TYPE_CHECKING
 
-from odoo import models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_list
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_SAMPLE, MODEL_TASK, MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.models.sample_collection.sample import RECEIPT_STATUS
 
 if TYPE_CHECKING:
@@ -18,6 +19,76 @@ else:
 class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
     _name = MODEL_SAMPLE
     _inherit = MODEL_SAMPLE
+
+    if not TYPE_CHECKING:
+        # True when the current user claimed a collection of this sample and may start it.
+        can_start_collection = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user is collecting this sample and may open its handover record.
+        can_open_trip_record = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user may confirm that this collected sample arrived at the laboratory.
+        can_confirm_collection_arrival = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user may record that their started collection of this sample failed.
+        can_fail_collection = fields.Boolean(compute="_compute_collection_trip_actions")
+
+    @api.depends("status")
+    @api.depends_context("uid")
+    def _compute_collection_trip_actions(self):
+        for sample in self:
+            task = sample._my_collection_task()
+            sample.can_start_collection = task.can_start
+            sample.can_open_trip_record = task.status == "in_progress" and task.can_open_trip_record
+            sample.can_confirm_collection_arrival = task.can_confirm_arrival
+            sample.can_fail_collection = task.can_fail_collection
+
+    def _my_collection_task(self):
+        """The open collection task for this sample (directly or via its request) that the current user claimed."""
+        self.ensure_one()
+        tasks = self.env[MODEL_TASK]
+        person = self.env[MODEL_PERSON]._current()
+        if not person or not self.id:
+            return tasks
+        direct = tasks.search(
+            [
+                ("type_id.code", "=", SAMPLE_COLLECTION_CODE),
+                ("document_model", "=", MODEL_SAMPLE),
+                ("document_id", "=", self.id),
+                ("assignee_id", "=", person.id),
+                ("status", "in", ("assigned", "in_progress")),
+            ],
+            order="id desc",
+            limit=1,
+        )
+        if direct or not self.request_id:
+            return direct
+        return tasks.search(
+            [
+                ("type_id.code", "=", SAMPLE_COLLECTION_CODE),
+                ("document_model", "=", MODEL_TEST_REQUEST),
+                ("document_id", "=", self.request_id.id),
+                ("assignee_id", "=", person.id),
+                ("status", "in", ("assigned", "in_progress")),
+            ],
+            order="id desc",
+            limit=1,
+        )
+
+    def _collection_trip_task(self):
+        task = self._my_collection_task()
+        if not task:
+            raise UserError(self.env._("You have no collection of %s to carry out.", self.code))
+        return task
+
+    def action_start_collection(self):
+        self._collection_trip_task().action_start()
+
+    def action_open_trip_record(self):
+        return self._collection_trip_task().action_open_trip_record()
+
+    def action_open_collection_arrival(self):
+        return self._collection_trip_task().action_open_arrival()
+
+    def action_open_collection_failure(self):
+        return self._collection_trip_task().action_open_collection_failure()
 
     def _start_collection(self):
         """Set the expected samples collecting: sample delivery staff leave to collect them at the customer's site. The

@@ -23,6 +23,7 @@ from . import (
     quotation_template,
     res_company,
     res_config_settings,
+    res_partner,
     sale_order,
     sale_order_access,
     sale_order_advance,

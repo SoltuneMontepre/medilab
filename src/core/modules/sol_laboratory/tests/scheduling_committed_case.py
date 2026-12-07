@@ -559,6 +559,10 @@ class SchedulingCommittedCase(TransactionCase):
             )
             env.cr.execute(SQL("SELECT id FROM ir_attachment WHERE %s", attachments))
             env[MODEL_IR_ATTACHMENT].browse([row[0] for row in env.cr.fetchall()]).unlink()
+            if sample_ids := self.owned.get(MODEL_SAMPLE):
+                env.cr.execute(SQL("DELETE FROM medilab_handover_record_sample WHERE sample_id = ANY(%s)", sample_ids))
+            if request_ids := self.owned.get(MODEL_TEST_REQUEST):
+                env.cr.execute(SQL("DELETE FROM medilab_handover_record WHERE request_id = ANY(%s)", request_ids))
             for model in (
                 MODEL_TASK_REASSIGN,
                 MODEL_MAIL_MESSAGE,

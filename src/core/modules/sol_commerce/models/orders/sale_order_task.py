@@ -20,6 +20,7 @@ from odoo.addons.sol_commerce.constants.tasks import (
     FOLLOW_UP_ACTION,
     FOLLOW_UP_TRIGGER,
     QUOTATION_ACTION,
+    QUOTATION_APPROVAL_ACTION,
     QUOTATION_TRIGGER,
     REVISION_ACTION,
     REVISION_TRIGGER,
@@ -69,7 +70,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         elif status == STATUS_CONFIRMED:
             self.env[MODEL_TASK]._close_for_document(self, CONFIRMATION_ACTION)
         elif status == STATUS_CANCELLED:
-            for action in SALESPERSON_ACTIONS:
+            for action in (*SALESPERSON_ACTIONS, QUOTATION_APPROVAL_ACTION):
                 self.env[MODEL_TASK]._cancel_for_document(self, action)
         return result
 

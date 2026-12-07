@@ -948,6 +948,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is already in an active dispatch."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid "%s is already linked to a person."
 msgstr ""
@@ -1088,6 +1094,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 msgid "%s is not open."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is not outsourced to a subcontractor."
 msgstr ""
 
 #. module: sol_laboratory
@@ -1850,6 +1862,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_folder.py:0
 msgid "A completed or cancelled sample's folders are read-only."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
+msgid "A confirmed test request awaits sample drop-off at the laboratory"
 msgstr ""
 
 #. module: sol_laboratory
@@ -2624,6 +2641,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_deliver
 msgid "A test report is issued and its delivery waits for you to start it"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_post
+msgid "A test report is queued for postal delivery"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4951,6 +4973,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_confirm_collection_arrival
 msgid "Can Confirm Collection Arrival"
 msgstr ""
 
@@ -4992,6 +5015,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_fail_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_fail_collection
 msgid "Can Fail Collection"
 msgstr ""
 
@@ -5017,8 +5041,9 @@ msgid "Can Open Collection Tasks"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_open_trip_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_open_trip_record
 msgid "Can Open Trip Record"
 msgstr ""
 
@@ -5099,6 +5124,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_start_collection
 msgid "Can Start Collection"
 msgstr ""
 
@@ -5293,6 +5319,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Carrier"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_task.py:0
+msgid "Carry dispatch %(code)s to %(subcontractor)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_subcontract_dispatch
+msgid "Carry subcontract dispatch"
 msgstr ""
 
 #. module: sol_laboratory
@@ -5940,10 +5977,11 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Collection Failed"
 msgstr ""
 
@@ -6424,6 +6462,11 @@ msgstr ""
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__message_bounce
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__message_bounce
 msgid "Counter of the number of bounced emails for this contact"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_request_counter_reception
+msgid "Counter reception expected"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10640,7 +10683,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/report_template.py:0
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_handover_record
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
@@ -10648,6 +10690,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Handover Record"
 msgstr ""
 
@@ -13806,6 +13850,12 @@ msgid "Negative Results"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "New Dispatch"
+msgstr ""
+
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__ends_at
 msgid "New End"
 msgstr ""
@@ -15210,7 +15260,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
-msgid "Only people holding this role can carry a dispatch to a subcontractor."
+msgid ""
+"Only people holding this role can carry a dispatch to a subcontractor. Carry "
+"and sample reception tasks go to this role unless the administrator routed "
+"their task type elsewhere."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20302,6 +20355,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+#, python-format
+msgid "Report %(report)s of %(customer)s is ready to post."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
 msgid "Report %s is e-mailed to its recipient and marked sent."
 msgstr ""
@@ -20452,6 +20512,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_deliver
 msgid "Report to deliver"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_post
+msgid "Report to post"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20835,11 +20900,6 @@ msgid "Retired"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Retract"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_form
@@ -20982,6 +21042,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder_member__role
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__role_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__role_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__role_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__role_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signature_list
@@ -21446,6 +21507,11 @@ msgid "Sample insufficient"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_sample_reception
+msgid "Sample reception"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_sample_retention
 msgid "Sample retention"
 msgstr ""
@@ -21533,10 +21599,11 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Samples Arrived"
 msgstr ""
 
@@ -22511,9 +22578,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/tasks/task_workspace.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/models/tasks/task_workspace.py:0
 msgid "Start Collection"
 msgstr ""
 
@@ -22742,6 +22810,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontract_dispatch
 #: model:ir.ui.menu,name:sol_laboratory.menu_subcontract_dispatch
+#: model:ir.ui.menu,name:sol_laboratory.menu_task_subcontract_dispatch
 msgid "Subcontract Dispatches"
 msgstr ""
 
@@ -23233,6 +23302,15 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+#, python-format
+msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 #: model:mail.message.subtype,name:sol_laboratory.event_test_result_rejected
 msgid "Test result rejected"
 msgstr ""
@@ -26880,6 +26958,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__withdraw
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Withdraw"
 msgstr ""
 
@@ -27217,6 +27296,13 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "You may not have handover record %s signed."
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "You may not record planned OverTime."
+msgstr ""
+
 
 #. module: sol_laboratory
 #. odoo-python

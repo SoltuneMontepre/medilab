@@ -84,6 +84,8 @@ export class OperationsBoard extends Component {
   setup() {
     this.orm = useService("orm");
     this.action = useService("action");
+    this.alive = true;
+    this.reloadOnClose = (closeParams) => (!closeParams?.noReload && this.alive ? this.load() : undefined);
     this.state = proxy({
       data: null,
       now: DateTime.local(),
@@ -121,6 +123,7 @@ export class OperationsBoard extends Component {
       document.addEventListener("keydown", this.onKeydown);
     });
     onWillUnmount(() => {
+      this.alive = false;
       clearInterval(this.clock);
       clearInterval(this.refresh);
       document.removeEventListener("keydown", this.onKeydown);
@@ -128,7 +131,13 @@ export class OperationsBoard extends Component {
   }
 
   async load() {
+    if (!this.alive) {
+      return;
+    }
     const data = await this.orm.call(BOARD_MODEL, "get_board_data", []);
+    if (!this.alive) {
+      return;
+    }
     if (!data.scope) {
       await this.action.doAction(MY_TASKS_ACTION, { stackPosition: "replaceCurrentAction" });
       return;
@@ -1429,7 +1438,7 @@ export class OperationsBoard extends Component {
   async run(model, method, id) {
     const action = await this.orm.call(model, method, [[id]]);
     if (action && typeof action === "object") {
-      await this.action.doAction(action, { onClose: () => this.load() });
+      await this.action.doAction(action, { onClose: this.reloadOnClose });
     } else {
       await this.load();
     }
