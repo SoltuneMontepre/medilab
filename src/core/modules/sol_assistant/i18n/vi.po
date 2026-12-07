@@ -7545,3 +7545,9 @@ msgstr "Duyệt kết quả %s"
 #: code:addons/sol_assistant/operations/change_request_raise.py:0
 msgid "Decide change request %s"
 msgstr "Quyết định yêu cầu thay đổi %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
+msgid "You may not filter by %s."
+msgstr "Bạn không được lọc theo %s."

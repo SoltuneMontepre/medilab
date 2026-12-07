@@ -7465,3 +7465,9 @@ msgstr ""
 #: code:addons/sol_assistant/operations/change_request_raise.py:0
 msgid "Decide change request %s"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
+msgid "You may not filter by %s."
+msgstr ""

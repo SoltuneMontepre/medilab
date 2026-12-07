@@ -107,6 +107,8 @@ class DocumentType:
     department: str | None = None
     # Filters by a related record: (argument, field, what it names).
     related: tuple = ()
+    # Filters by a yes-or-no field being set: (argument, field, what it means).
+    flags: tuple = ()
     # Fields shown only to the people the check allows.
     withheld: dict = field(default_factory=dict)
     # The fields a text finds one by besides its name and code, such as its certificate's number for a scope line.
@@ -142,6 +144,7 @@ DOCUMENT_TYPES = (
         ),
         date="valid_until",
         related=(("method_id", "method_ids", "a testing method its scope names"),),
+        flags=(("document_missing", "document_missing", "the document is missing"),),
     ),
     master(
         "accreditation_scope_line",
@@ -156,6 +159,7 @@ DOCUMENT_TYPES = (
             ("sample_type_id", "sample_type_ids", "a sample type it covers"),
         ),
         searched=("certificate_id.code", "method_id.code", "method_id.name", "parameter_ids.name"),
+        flags=(("to_confirm", "to_confirm", "it has no parameter or no sample type and is to be confirmed"),),
     ),
     master(
         "chemical",
@@ -345,6 +349,7 @@ DOCUMENT_TYPES = (
         ),
         date="valid_until",
         related=(("way_id", "parameter_method_ids", "a way of testing it registers"),),
+        flags=(("document_missing", "document_missing", "the document is missing"),),
     ),
     master(
         "regulation",
@@ -366,6 +371,7 @@ DOCUMENT_TYPES = (
         ),
         date="valid_until",
         related=(("sample_type_id", "sample_type_ids", "a sample type it applies to"),),
+        flags=(("document_missing", "document_missing", "the document is missing"),),
     ),
     master(
         "regulation_limit",
@@ -793,6 +799,13 @@ DOCUMENT_TYPES = (
         mine=("owner_id", BY_USER),
         related=(("sample_id", "sample_id", "the sample"),),
         searched=("sample_id.code",),
+        flags=(
+            (
+                "retention_review_required",
+                "retention_review_required",
+                "its retention ended and it waits for an administrator's review",
+            ),
+        ),
     ),
     DocumentType(
         "folder_member",

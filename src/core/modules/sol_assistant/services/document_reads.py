@@ -167,6 +167,8 @@ def list_schema(spec):
     properties["archived"] = {"type": "boolean", "description": "Only archived ones, where the type can be archived"}
     for argument, _field_name, meaning in spec.related:
         properties[argument] = {"type": "integer", "description": f"Only those of {meaning}, by its id"}
+    for argument, _field_name, meaning in spec.flags:
+        properties[argument] = {"type": "boolean", "description": f"Only those where {meaning}"}
     return {"type": "object", "properties": properties, "additionalProperties": False}
 
 
@@ -220,6 +222,11 @@ def list_domain(env, spec, arguments):
         if arguments.get(argument):
             operator = "in" if model._fields[field_name].type in TO_MANY else "="
             domain &= Domain(field_name, operator, [arguments[argument]] if operator == "in" else arguments[argument])
+    for argument, field_name, _meaning in spec.flags:
+        if arguments.get(argument):
+            if not model._has_field_access(model._fields[field_name], "read"):
+                raise OperationRefused(env._("You may not filter by %s.", model._fields[field_name].string))
+            domain &= Domain(field_name, "=", True)
     return domain
 
 

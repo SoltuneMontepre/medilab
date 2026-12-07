@@ -28,6 +28,7 @@ def list_description(spec):
     if spec.department:
         filters.append("the person's department's")
     filters += [f"by {meaning}" for _argument, _field, meaning in spec.related]
+    filters += [f"those where {meaning}" for _argument, _field, meaning in spec.flags]
     return (
         f"List the records of which each is {spec.title}, as their list shows them, among those the person may read; "
         f"optionally only those whose name or code has a text, archived ones, {', '.join(filters) or 'none other'}. "
