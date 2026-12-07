@@ -19,7 +19,7 @@ env:
 
 jobs:
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 2
     permissions:
       contents: read
@@ -95,7 +95,7 @@ jobs:
   openapi:
     needs: changes
     if: needs.changes.outputs.lint == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -125,7 +125,7 @@ jobs:
   odoo-lint:
     needs: changes
     if: needs.changes.outputs.lint == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -150,7 +150,7 @@ jobs:
   typecheck:
     needs: [changes, build]
     if: needs.changes.outputs.lint == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -210,7 +210,7 @@ jobs:
   lint:
     needs: [changes, openapi, odoo-lint, typecheck]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 2
     steps:
       - name: Check the lint jobs
@@ -232,7 +232,7 @@ jobs:
 
   build:
     needs: changes
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -265,7 +265,7 @@ jobs:
     name: test (${{ matrix.part }})
     needs: [changes, build]
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -323,7 +323,7 @@ jobs:
   test:
     needs: [changes, test-runner]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 2
     steps:
       - name: Check the test runners
@@ -339,7 +339,7 @@ jobs:
   coverage:
     needs: [changes, test-runner]
     if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && needs.test-runner.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -378,7 +378,7 @@ jobs:
   onlyoffice:
     needs: changes
     if: needs.changes.outputs.relevant == 'true' || needs.changes.outputs.runtime == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -415,7 +415,7 @@ jobs:
   sonarqube:
     needs: [changes, test, coverage, onlyoffice]
     if: ${{ !cancelled() && needs.test.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

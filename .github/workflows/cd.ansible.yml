@@ -37,7 +37,7 @@ on:
 
 jobs:
   ansible:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 60
     environment: ${{ inputs.action == 'apply' && 'ansible-apply' || 'ansible' }}
     env:
