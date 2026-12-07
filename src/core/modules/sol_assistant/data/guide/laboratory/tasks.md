@@ -1,0 +1,15 @@
+# Tasks
+
+- **Task** (nhiệm vụ): work waiting for a department, a role or a person, with a deadline. Statuses: open, assigned, in progress, then done or cancelled.
+- **Task type** (loại nhiệm vụ): says what creates a task and where it goes. Task types include sample collection, sample collection start, department handover, sample receipt, testing, report signing, report delivery, report posting and contacting a customer whose e-mail bounced.
+
+## Flow
+
+Its task type routes a new task to a person or to the queue of a department or role. A queued task is claimed by one of its people or assigned to one. Everyone sees their own tasks and the queues they can claim from. A task is done when its work is done, or cancelled.
+
+## Words people use
+
+- **Queue** (hàng đợi): the unassigned tasks of a department or role that its people can claim. **Unclaimed** means still in a queue.
+- **Claim** (nhận, nhận việc): take a task from a queue; a task already claimed cannot be claimed again.
+- **To-do list** (việc cần làm): a person's open tasks, soonest deadline first.
+- **Overdue** (quá hạn): a deadline before today, shown red; one due today is yellow. The overview counts what is overdue, due today and due in the next three days.

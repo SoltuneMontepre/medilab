@@ -1,0 +1,1125 @@
+{
+  "tokens": "characters divided by four",
+  "core": {
+    "file": "core.md",
+    "tokens": 407
+  },
+  "categories": [
+    {
+      "id": "tasks",
+      "module": "sol_laboratory",
+      "description": "Tasks and queues: claiming, assigning, reassigning, finishing or creating a task, and what is overdue.",
+      "default_for": [
+        "tester",
+        "head-of-department",
+        "sales",
+        "accountant",
+        "sample-delivery-staff",
+        "administrator"
+      ]
+    },
+    {
+      "id": "today",
+      "module": "sol_laboratory",
+      "description": "What to do today: the day's bookings, deadlines, waiting approvals and counts of overdue or due work.",
+      "default_for": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "accountant",
+        "sample-delivery-staff"
+      ]
+    },
+    {
+      "id": "requests-samples",
+      "module": "sol_laboratory",
+      "description": "Test requests and samples: their status, collection, receipt, labels, handover to departments and returns.",
+      "default_for": [
+        "head-of-department",
+        "sample-delivery-staff"
+      ]
+    },
+    {
+      "id": "testing-results",
+      "module": "sol_laboratory",
+      "description": "Sample tests and results: entering, sending, approving, rejecting, retesting or cancelling a test.",
+      "default_for": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ]
+    },
+    {
+      "id": "machines-workload",
+      "module": "sol_laboratory",
+      "description": "Machines, bookings and runs, who or what is free, and the load of a department or machine.",
+      "default_for": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ]
+    },
+    {
+      "id": "planning",
+      "module": "sol_laboratory",
+      "description": "Planning and deadlines: plan revisions, due dates, at-risk tests, bottlenecks, overtime and outsourcing.",
+      "default_for": [
+        "head-of-department",
+        "lab-head"
+      ]
+    },
+    {
+      "id": "priority-orders",
+      "module": "sol_commerce",
+      "description": "Priority requests of orders: whether an earlier date is feasible, its surcharge and the Lab Head's review.",
+      "default_for": [
+        "lab-head",
+        "sales"
+      ]
+    },
+    {
+      "id": "quotations-invoices",
+      "module": "sol_commerce",
+      "description": "Orders, quotations, payments, invoices, cancellations and support requests of customers.",
+      "default_for": [
+        "sales",
+        "accountant"
+      ]
+    },
+    {
+      "id": "signing",
+      "module": "sol_laboratory",
+      "description": "Test reports, signing, rejecting or withdrawing a signature, report delivery and change requests.",
+      "default_for": [
+        "lab-head",
+        "sample-delivery-staff"
+      ]
+    },
+    {
+      "id": "help",
+      "module": "sol_assistant",
+      "description": "How MediLab works: rules, master data, permissions and how to do something, without a specific record.",
+      "default_for": [
+        "administrator"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "tester",
+      "title": "Tester",
+      "role_guide": "roles/tester.md",
+      "default_categories": [
+        "tasks",
+        "today",
+        "testing-results",
+        "machines-workload"
+      ]
+    },
+    {
+      "id": "head-of-department",
+      "title": "Head of department",
+      "role_guide": "roles/head-of-department.md",
+      "default_categories": [
+        "today",
+        "tasks",
+        "testing-results",
+        "planning",
+        "machines-workload",
+        "requests-samples"
+      ]
+    },
+    {
+      "id": "lab-head",
+      "title": "Lab Head",
+      "role_guide": "roles/lab-head.md",
+      "default_categories": [
+        "today",
+        "signing",
+        "planning",
+        "machines-workload",
+        "testing-results",
+        "priority-orders"
+      ]
+    },
+    {
+      "id": "sales",
+      "title": "Sales",
+      "role_guide": "roles/sales.md",
+      "default_categories": [
+        "tasks",
+        "today",
+        "priority-orders",
+        "quotations-invoices"
+      ]
+    },
+    {
+      "id": "accountant",
+      "title": "Accountant",
+      "role_guide": "roles/accountant.md",
+      "default_categories": [
+        "today",
+        "tasks",
+        "quotations-invoices"
+      ]
+    },
+    {
+      "id": "sample-delivery-staff",
+      "title": "Sample delivery staff",
+      "role_guide": "roles/sample-delivery-staff.md",
+      "default_categories": [
+        "tasks",
+        "today",
+        "requests-samples",
+        "signing"
+      ]
+    },
+    {
+      "id": "administrator",
+      "title": "Administrator",
+      "role_guide": "roles/administrator.md",
+      "default_categories": [
+        "help",
+        "tasks"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "catalog",
+      "kind": "area",
+      "category": "help",
+      "file": "laboratory/catalog.md",
+      "module": "sol_laboratory",
+      "title": "Catalog",
+      "summary": "Master data: test parameters, sample types, methods, ways of testing, regulations, service packages and customers.",
+      "areas": [
+        "master data",
+        "catalog"
+      ],
+      "document_types": [
+        "medilab.test.parameter",
+        "medilab.parameter.group",
+        "medilab.sample.type",
+        "medilab.testing.method",
+        "medilab.parameter.method",
+        "medilab.regulation",
+        "medilab.service.package",
+        "medilab.customer"
+      ],
+      "keywords": [
+        "parameter",
+        "parameter group",
+        "sample type",
+        "method",
+        "way of testing",
+        "regulation",
+        "QCVN",
+        "TCVN",
+        "service package",
+        "LOD",
+        "LOQ",
+        "customer",
+        "master data",
+        "chỉ tiêu",
+        "chi tieu",
+        "nhóm chỉ tiêu",
+        "nhom chi tieu",
+        "loại mẫu",
+        "loai mau",
+        "nền mẫu",
+        "nen mau",
+        "phương pháp thử",
+        "phuong phap thu",
+        "cách thử",
+        "cach thu",
+        "quy chuẩn",
+        "quy chuan",
+        "gói dịch vụ",
+        "goi dich vu",
+        "khách hàng",
+        "khach hang"
+      ],
+      "roles": [
+        "administrator",
+        "head of department",
+        "tester"
+      ],
+      "tokens": 403
+    },
+    {
+      "id": "tasks",
+      "kind": "area",
+      "category": "tasks",
+      "file": "laboratory/tasks.md",
+      "module": "sol_laboratory",
+      "title": "Tasks",
+      "summary": "Tasks, task types, queues, claiming, the to-do list and overdue work.",
+      "areas": [
+        "tasks",
+        "queues"
+      ],
+      "document_types": [
+        "medilab.task",
+        "medilab.task.type"
+      ],
+      "keywords": [
+        "task",
+        "task type",
+        "queue",
+        "unclaimed",
+        "claim",
+        "assign",
+        "to-do list",
+        "overdue",
+        "due today",
+        "deadline",
+        "nhiệm vụ",
+        "nhiem vu",
+        "loại nhiệm vụ",
+        "loai nhiem vu",
+        "hàng đợi",
+        "hang doi",
+        "nhận việc",
+        "nhan viec",
+        "việc cần làm",
+        "viec can lam",
+        "quá hạn",
+        "qua han",
+        "hạn",
+        "han"
+      ],
+      "roles": [
+        "sample delivery staff",
+        "tester",
+        "head of department",
+        "lab head"
+      ],
+      "tokens": 308
+    },
+    {
+      "id": "requests-and-samples",
+      "kind": "area",
+      "category": "requests-samples",
+      "file": "laboratory/requests-and-samples.md",
+      "module": "sol_laboratory",
+      "title": "Requests and samples",
+      "summary": "Test requests and samples: their codes, statuses, retention and disposal.",
+      "areas": [
+        "test requests",
+        "samples"
+      ],
+      "document_types": [
+        "medilab.test.request",
+        "medilab.sample"
+      ],
+      "keywords": [
+        "test request",
+        "sample",
+        "lab code",
+        "sample status",
+        "on hold",
+        "rejected",
+        "retained",
+        "disposed",
+        "retention",
+        "yêu cầu thử nghiệm",
+        "yeu cau thu nghiem",
+        "phiếu yêu cầu",
+        "phieu yeu cau",
+        "mẫu",
+        "mau",
+        "mã PTN",
+        "ma PTN"
+      ],
+      "roles": [
+        "sample delivery staff",
+        "head of department",
+        "tester"
+      ],
+      "tokens": 366
+    },
+    {
+      "id": "reception-and-handover",
+      "kind": "area",
+      "category": "requests-samples",
+      "file": "laboratory/reception-and-handover.md",
+      "module": "sol_laboratory",
+      "title": "Reception and handover",
+      "summary": "Collecting and receiving samples, handover records, insufficient samples, labels, handover to departments and sample returns.",
+      "areas": [
+        "sample reception",
+        "sample collection",
+        "handover",
+        "recollection",
+        "sample return"
+      ],
+      "document_types": [
+        "medilab.handover.record",
+        "medilab.department.handover",
+        "medilab.sample.handover",
+        "medilab.sample.return"
+      ],
+      "keywords": [
+        "collect samples",
+        "collection trip",
+        "receive samples",
+        "counter",
+        "handover record",
+        "customer signature",
+        "insufficient",
+        "unusable",
+        "collect again",
+        "label",
+        "central store",
+        "hand over to department",
+        "sample return",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "lấy mẫu",
+        "lay mau",
+        "nhận mẫu",
+        "nhan mau",
+        "bàn giao tới phòng ban",
+        "ban giao toi phong ban",
+        "trả mẫu",
+        "tra mau"
+      ],
+      "roles": [
+        "sample delivery staff",
+        "head of department"
+      ],
+      "tokens": 428
+    },
+    {
+      "id": "testing-and-results",
+      "kind": "area",
+      "category": "testing-results",
+      "file": "laboratory/testing-and-results.md",
+      "module": "sol_laboratory",
+      "title": "Testing and results",
+      "summary": "Sample tests, entering and approving results, retests, interrupted results and testing statistics.",
+      "areas": [
+        "testing",
+        "results",
+        "approval",
+        "retest",
+        "interruption"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.test.result",
+        "medilab.testing.statistic"
+      ],
+      "keywords": [
+        "sample test",
+        "testing task",
+        "result",
+        "enter result",
+        "approve result",
+        "reject result",
+        "retest",
+        "interrupted result",
+        "breakdown",
+        "regulation comparison",
+        "sample folder",
+        "statistics",
+        "chỉ tiêu của mẫu",
+        "chi tieu cua mau",
+        "kết quả",
+        "ket qua",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "duyệt kết quả",
+        "duyet ket qua",
+        "thử lại",
+        "thu lai",
+        "thống kê thử nghiệm",
+        "thong ke thu nghiem"
+      ],
+      "roles": [
+        "tester",
+        "head of department",
+        "lab head"
+      ],
+      "tokens": 508
+    },
+    {
+      "id": "scheduling-and-machines",
+      "kind": "area",
+      "category": "machines-workload",
+      "file": "laboratory/scheduling-and-machines.md",
+      "module": "sol_laboratory",
+      "title": "Scheduling and machines",
+      "summary": "Machines, locations, bookings and runs, the scheduling plan, plan revisions, reschedule requests, and booking words.",
+      "areas": [
+        "scheduling",
+        "machines",
+        "bookings"
+      ],
+      "document_types": [
+        "medilab.machine",
+        "medilab.location",
+        "medilab.machine.booking",
+        "medilab.plan.revision"
+      ],
+      "keywords": [
+        "machine",
+        "calibration",
+        "location",
+        "room",
+        "booking",
+        "run",
+        "plan",
+        "scheduling plan",
+        "plan revision",
+        "reschedule request",
+        "proposed",
+        "pinned",
+        "missed",
+        "overrun",
+        "preempt",
+        "push back",
+        "máy",
+        "may",
+        "vị trí",
+        "vi tri",
+        "lịch đặt máy",
+        "lich dat may",
+        "lần chạy máy",
+        "lan chay may",
+        "kế hoạch lịch thử nghiệm",
+        "ke hoach lich thu nghiem",
+        "phương án xếp lại lịch",
+        "phuong an xep lai lich",
+        "yêu cầu dời lịch",
+        "yeu cau doi lich",
+        "đề xuất",
+        "de xuat",
+        "nhường lịch",
+        "nhuong lich"
+      ],
+      "roles": [
+        "tester",
+        "head of department",
+        "lab head"
+      ],
+      "tokens": 556
+    },
+    {
+      "id": "deadlines-and-priority",
+      "kind": "area",
+      "category": "planning",
+      "file": "laboratory/deadlines-and-priority.md",
+      "module": "sol_laboratory",
+      "title": "Deadlines and priority",
+      "summary": "Requested, expected return and internal due dates, priority classes, at-risk tests, bottlenecks and overtime.",
+      "areas": [
+        "deadlines",
+        "priority classes",
+        "at risk",
+        "overtime"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.overtime"
+      ],
+      "keywords": [
+        "requested date",
+        "expected return date",
+        "internal due date",
+        "safety margin",
+        "standard turnaround",
+        "urgent",
+        "due soon",
+        "normal",
+        "priority class",
+        "at risk",
+        "bottleneck",
+        "ways out",
+        "overtime",
+        "ngày khách yêu cầu",
+        "ngay khach yeu cau",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien",
+        "hạn nội bộ",
+        "han noi bo",
+        "thời gian trả kết quả chuẩn",
+        "thoi gian tra ket qua chuan",
+        "khẩn",
+        "khan",
+        "điểm nghẽn lịch",
+        "diem nghen lich",
+        "làm thêm giờ",
+        "lam them gio"
+      ],
+      "roles": [
+        "head of department",
+        "lab head",
+        "tester"
+      ],
+      "tokens": 418
+    },
+    {
+      "id": "outsourcing",
+      "kind": "area",
+      "category": "planning",
+      "file": "laboratory/outsourcing.md",
+      "module": "sol_laboratory",
+      "title": "Outsourcing",
+      "summary": "Subcontractors, subcontract dispatches and how outsourced tests are sent, carried and approved.",
+      "areas": [
+        "outsourcing",
+        "subcontracting"
+      ],
+      "document_types": [
+        "medilab.subcontractor",
+        "medilab.subcontract.dispatch"
+      ],
+      "keywords": [
+        "subcontractor",
+        "outsource",
+        "outsourced",
+        "dispatch",
+        "outsourcing suggestion",
+        "outsourcing schedule",
+        "thầu phụ",
+        "thau phu",
+        "gửi thầu phụ",
+        "gui thau phu",
+        "phiếu gửi thầu phụ",
+        "phieu gui thau phu",
+        "đề xuất gửi thầu phụ",
+        "de xuat gui thau phu",
+        "lịch gửi thầu phụ",
+        "lich gui thau phu"
+      ],
+      "roles": [
+        "head of department",
+        "sample delivery staff",
+        "subcontractor"
+      ],
+      "tokens": 355
+    },
+    {
+      "id": "reports-and-signing",
+      "kind": "area",
+      "category": "signing",
+      "file": "laboratory/reports-and-signing.md",
+      "module": "sol_laboratory",
+      "title": "Reports and signing",
+      "summary": "Test reports, their signing, delivery, approval chains, signing confirmation and change requests.",
+      "areas": [
+        "test reports",
+        "signing",
+        "change requests",
+        "report delivery"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.signature",
+        "medilab.signing.confirmation",
+        "medilab.approval.chain",
+        "medilab.change.request"
+      ],
+      "keywords": [
+        "test report",
+        "report number",
+        "sign",
+        "signature",
+        "signing confirmation",
+        "authenticator",
+        "approval chain",
+        "withdraw signature",
+        "reject",
+        "digital signing",
+        "Viettel Sign",
+        "deliver report",
+        "change request",
+        "phiếu kết quả",
+        "phieu ket qua",
+        "ký",
+        "ky",
+        "duyệt",
+        "duyet",
+        "từ chối",
+        "tu choi",
+        "yêu cầu thay đổi",
+        "yeu cau thay doi"
+      ],
+      "roles": [
+        "lab head",
+        "head of department",
+        "sample delivery staff"
+      ],
+      "tokens": 576
+    },
+    {
+      "id": "people-and-permissions",
+      "kind": "area",
+      "category": "help",
+      "file": "laboratory/people-and-permissions.md",
+      "module": "sol_laboratory",
+      "title": "People and permissions",
+      "summary": "Departments, teams, permissions and their scope, roles, roles until a date and parameter authorizations.",
+      "areas": [
+        "people",
+        "permissions",
+        "roles"
+      ],
+      "document_types": [
+        "hr.department",
+        "medilab.permission",
+        "medilab.role",
+        "medilab.role.grant",
+        "medilab.parameter.authorization"
+      ],
+      "keywords": [
+        "department",
+        "team",
+        "permission",
+        "scope",
+        "role",
+        "backup signer",
+        "parameter authorization",
+        "who can see",
+        "phòng ban",
+        "phong ban",
+        "tổ",
+        "to",
+        "quyền",
+        "quyen",
+        "vai trò",
+        "vai tro",
+        "vai trò có hạn",
+        "vai tro co han",
+        "quyền thử chỉ tiêu",
+        "quyen thu chi tieu"
+      ],
+      "roles": [
+        "administrator",
+        "lab head",
+        "head of department"
+      ],
+      "tokens": 357
+    },
+    {
+      "id": "orders-and-quotations",
+      "kind": "area",
+      "category": "quotations-invoices",
+      "file": "commerce/orders-and-quotations.md",
+      "module": "sol_commerce",
+      "title": "Orders and quotations",
+      "summary": "E-commerce orders and quotations, from cart to confirmed order, with the Sales and customer roles.",
+      "areas": [
+        "orders",
+        "quotations",
+        "sales"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation",
+        "medilab.quotation.approval.thresholds"
+      ],
+      "keywords": [
+        "order",
+        "cart",
+        "portal",
+        "quotation",
+        "claim order",
+        "unclaimed",
+        "discount",
+        "approval threshold",
+        "confirm order",
+        "pipeline",
+        "Sales",
+        "Head of Sales",
+        "đơn hàng",
+        "don hang",
+        "giỏ hàng",
+        "gio hang",
+        "báo giá",
+        "bao gia",
+        "phễu bán hàng",
+        "pheu ban hang",
+        "nhân viên kinh doanh",
+        "nhan vien kinh doanh",
+        "trưởng phòng kinh doanh",
+        "truong phong kinh doanh"
+      ],
+      "roles": [
+        "sales",
+        "head of sales",
+        "customer"
+      ],
+      "tokens": 596
+    },
+    {
+      "id": "invoices-and-payments",
+      "kind": "area",
+      "category": "quotations-invoices",
+      "file": "commerce/invoices-and-payments.md",
+      "module": "sol_commerce",
+      "title": "Invoices and payments",
+      "summary": "Payment requests, invoices, payments, receipts, on-credit customers and outstanding amounts.",
+      "areas": [
+        "invoices",
+        "payments",
+        "accounting"
+      ],
+      "document_types": [
+        "medilab.payment.request",
+        "account.move",
+        "account.payment",
+        "payment.transaction",
+        "medilab.invoice.adjustment",
+        "medilab.reconciliation.day"
+      ],
+      "keywords": [
+        "payment request",
+        "advance",
+        "balance",
+        "invoice",
+        "adjustment invoice",
+        "payment",
+        "PayOS",
+        "bank transfer",
+        "cash",
+        "receipt",
+        "on credit",
+        "outstanding",
+        "reconcile",
+        "yêu cầu thanh toán",
+        "yeu cau thanh toan",
+        "tạm ứng",
+        "tam ung",
+        "số dư",
+        "so du",
+        "hóa đơn",
+        "hoa don",
+        "hóa đơn điều chỉnh",
+        "hoa don dieu chinh",
+        "thanh toán",
+        "thanh toan",
+        "phiếu thu",
+        "phieu thu",
+        "mua chịu",
+        "mua chiu",
+        "trả sau",
+        "tra sau",
+        "công nợ",
+        "cong no",
+        "kế toán",
+        "ke toan"
+      ],
+      "roles": [
+        "accountant",
+        "sales"
+      ],
+      "tokens": 512
+    },
+    {
+      "id": "priority-requests",
+      "kind": "area",
+      "category": "priority-orders",
+      "file": "commerce/priority-requests.md",
+      "module": "sol_commerce",
+      "title": "Priority requests",
+      "summary": "Priority requests, their feasibility answers, the Lab Head's priority review and the priority settings.",
+      "areas": [
+        "priority requests",
+        "feasibility"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.priority.review"
+      ],
+      "keywords": [
+        "priority request",
+        "priority order",
+        "surcharge",
+        "feasibility",
+        "can be performed",
+        "in time",
+        "priority review",
+        "earliest date",
+        "displaced",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "đơn ưu tiên",
+        "don uu tien",
+        "phụ phí ưu tiên",
+        "phu phi uu tien",
+        "xét duyệt đơn ưu tiên",
+        "xet duyet don uu tien"
+      ],
+      "roles": [
+        "sales",
+        "lab head",
+        "administrator"
+      ],
+      "tokens": 532
+    },
+    {
+      "id": "support-and-cancellation",
+      "kind": "area",
+      "category": "quotations-invoices",
+      "file": "commerce/support-and-cancellation.md",
+      "module": "sol_commerce",
+      "title": "Support and cancellation",
+      "summary": "Customers' cancellation requests and support requests, and how Sales handles them.",
+      "areas": [
+        "cancellation",
+        "support"
+      ],
+      "document_types": [
+        "medilab.cancellation.request",
+        "medilab.support.request"
+      ],
+      "keywords": [
+        "cancel order",
+        "cancellation request",
+        "withdraw",
+        "unfulfillable part",
+        "refund",
+        "support request",
+        "customer question",
+        "yêu cầu hủy",
+        "yeu cau huy",
+        "hủy",
+        "huy",
+        "yêu cầu hỗ trợ",
+        "yeu cau ho tro",
+        "hỗ trợ",
+        "ho tro"
+      ],
+      "roles": [
+        "sales",
+        "head of sales",
+        "customer"
+      ],
+      "tokens": 473
+    },
+    {
+      "id": "role-tester",
+      "kind": "role",
+      "profile": "tester",
+      "file": "roles/tester.md",
+      "module": "sol_laboratory",
+      "title": "Tester",
+      "summary": "What a tester does, what waits on them and what their day holds.",
+      "keywords": [
+        "tester",
+        "nhiệm vụ",
+        "nhiem vu",
+        "task",
+        "nhận việc",
+        "nhan viec",
+        "claim",
+        "kết quả",
+        "ket qua",
+        "result",
+        "lịch đặt máy",
+        "lich dat may",
+        "booking",
+        "khẩn",
+        "khan",
+        "urgent",
+        "quá hạn",
+        "qua han",
+        "overdue",
+        "mã PTN",
+        "ma PTN",
+        "lab code"
+      ],
+      "tokens": 388
+    },
+    {
+      "id": "role-head-of-department",
+      "kind": "role",
+      "profile": "head-of-department",
+      "file": "roles/head-of-department.md",
+      "module": "sol_laboratory",
+      "title": "Head of department",
+      "summary": "What a head of department does, approves and watches over in their department.",
+      "keywords": [
+        "head of department",
+        "duyệt",
+        "duyet",
+        "approve",
+        "từ chối",
+        "tu choi",
+        "reject",
+        "phân công",
+        "phan cong",
+        "assign",
+        "điểm nghẽn lịch",
+        "diem nghen lich",
+        "bottleneck",
+        "làm thêm giờ",
+        "lam them gio",
+        "overtime",
+        "gửi thầu phụ",
+        "gui thau phu",
+        "outsource"
+      ],
+      "tokens": 396
+    },
+    {
+      "id": "role-lab-head",
+      "kind": "role",
+      "profile": "lab-head",
+      "file": "roles/lab-head.md",
+      "module": "sol_laboratory",
+      "title": "Lab Head",
+      "summary": "What the Lab Head does, signs and decides across the laboratory.",
+      "keywords": [
+        "lab head",
+        "ký",
+        "ky",
+        "sign",
+        "phiếu kết quả",
+        "phieu ket qua",
+        "test report",
+        "quyền thử chỉ tiêu",
+        "quyen thu chi tieu",
+        "parameter authorization",
+        "yêu cầu dời lịch",
+        "yeu cau doi lich",
+        "reschedule request",
+        "nhường lịch",
+        "nhuong lich",
+        "preempt",
+        "xét duyệt đơn ưu tiên",
+        "xet duyet don uu tien",
+        "priority review"
+      ],
+      "tokens": 400
+    },
+    {
+      "id": "role-sales",
+      "kind": "role",
+      "profile": "sales",
+      "file": "roles/sales.md",
+      "module": "sol_commerce",
+      "title": "Sales",
+      "summary": "What a salesperson does with orders, quotations, payments and deliveries.",
+      "keywords": [
+        "sales",
+        "đơn hàng",
+        "don hang",
+        "order",
+        "báo giá",
+        "bao gia",
+        "quotation",
+        "tạm ứng",
+        "tam ung",
+        "advance",
+        "đơn ưu tiên",
+        "don uu tien",
+        "priority order",
+        "yêu cầu hủy",
+        "yeu cau huy",
+        "cancellation request",
+        "yêu cầu hỗ trợ",
+        "yeu cau ho tro",
+        "support request"
+      ],
+      "tokens": 390
+    },
+    {
+      "id": "role-accountant",
+      "kind": "role",
+      "profile": "accountant",
+      "file": "roles/accountant.md",
+      "module": "sol_commerce",
+      "title": "Accountant",
+      "summary": "What the accountant does with payments, invoices and reconciliation.",
+      "keywords": [
+        "accountant",
+        "hóa đơn",
+        "hoa don",
+        "invoice",
+        "thanh toán",
+        "thanh toan",
+        "payment",
+        "phiếu thu",
+        "phieu thu",
+        "receipt",
+        "công nợ",
+        "cong no",
+        "outstanding",
+        "đối soát",
+        "doi soat",
+        "reconcile",
+        "hóa đơn điều chỉnh",
+        "hoa don dieu chinh",
+        "adjustment invoice",
+        "mua chịu",
+        "mua chiu",
+        "on credit"
+      ],
+      "tokens": 340
+    },
+    {
+      "id": "role-sample-delivery-staff",
+      "kind": "role",
+      "profile": "sample-delivery-staff",
+      "file": "roles/sample-delivery-staff.md",
+      "module": "sol_laboratory",
+      "title": "Sample delivery staff",
+      "summary": "What sample delivery staff do with collections, receipts, handovers and deliveries.",
+      "keywords": [
+        "sample delivery staff",
+        "lấy mẫu",
+        "lay mau",
+        "collect",
+        "nhận mẫu",
+        "nhan mau",
+        "receive",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "handover record",
+        "bàn giao tới phòng ban",
+        "ban giao toi phong ban",
+        "hand over to a department",
+        "trả mẫu",
+        "tra mau",
+        "return",
+        "phiếu gửi thầu phụ",
+        "phieu gui thau phu",
+        "dispatch"
+      ],
+      "tokens": 392
+    },
+    {
+      "id": "role-administrator",
+      "kind": "role",
+      "profile": "administrator",
+      "file": "roles/administrator.md",
+      "module": "sol_laboratory",
+      "title": "Administrator",
+      "summary": "What the administrator maintains: master data, people, roles, routing, templates and settings.",
+      "keywords": [
+        "administrator",
+        "chỉ tiêu",
+        "chi tieu",
+        "parameter",
+        "cách thử",
+        "cach thu",
+        "way of testing",
+        "quy chuẩn",
+        "quy chuan",
+        "regulation",
+        "vai trò",
+        "vai tro",
+        "role",
+        "quyền",
+        "quyen",
+        "permission"
+      ],
+      "tokens": 388
+    }
+  ]
+}
