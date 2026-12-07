@@ -20,7 +20,7 @@ ICONS = {
     "/support": "support",
     "/my/addresses": "location_on",
     "/my/security": "lock",
-    "/my/notifications": "notifications",
+    "/my/settings": "settings",
     "/my/conversations": "forum",
     "/my/payment_method": "payments",
 }

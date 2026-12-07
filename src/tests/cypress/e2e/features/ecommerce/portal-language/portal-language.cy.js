@@ -6,28 +6,28 @@ function switchFromHeader(language) {
   cy.get(`${SWITCHER} .dropdown-menu button`).contains(language).click();
 }
 
-function saveOnAccountPage(code) {
-  cy.visit("/my/account");
+function saveInSettings(code) {
+  cy.visit("/my/settings");
   cy.get(`${ACCOUNT_LANGUAGE} select[name=lang]`).select(code);
   cy.get(`${ACCOUNT_LANGUAGE} button[type=submit]`).click();
-  cy.location("pathname").should("eq", "/my/account");
+  cy.location("pathname").should("eq", "/my/settings");
 }
 
 describe("Portal language", () => {
   it("lets a customer switch the language from the header and keeps it on their profile", () => {
     cy.signInAs("customer");
-    saveOnAccountPage("en_US");
+    saveInSettings("en_US");
 
     cy.visit("/orders");
     cy.get(`${SWITCHER} > a`).should("contain.text", "English");
     switchFromHeader("Tiếng Việt");
-    cy.location("pathname").should("eq", "/orders");
+    cy.location("pathname").should("match", /^\/(?:vi\/)?orders$/);
     cy.get(`${SWITCHER} > a`).should("contain.text", "Tiếng Việt");
 
-    cy.visit("/my/account");
+    cy.visit("/my/settings");
     cy.get(`${ACCOUNT_LANGUAGE} select[name=lang]`).should("have.value", "vi_VN");
 
-    saveOnAccountPage("en_US");
+    saveInSettings("en_US");
     cy.get(`${SWITCHER} > a`).should("contain.text", "English");
   });
 

@@ -20,8 +20,8 @@
                     />
                 </header>
                 <field name="kind" />
-                <field name="external_key" />
-                <field name="display_value" />
+                <field name="external_key" optional="hide" />
+                <field name="display_value" width="[280]" />
                 <field name="action" />
                 <field
                     name="state"
@@ -31,9 +31,9 @@
                     decoration-danger="state == 'rejected'"
                     decoration-muted="state == 'superseded'"
                 />
-                <field name="match_suggested" string="Suggested" />
-                <field name="page_url" widget="url" />
-                <field name="error" />
+                <field name="match_suggested" string="Suggested" optional="show" />
+                <field name="page_url" widget="url" optional="hide" />
+                <field name="error" optional="show" />
             </list>
         </field>
     </record>
