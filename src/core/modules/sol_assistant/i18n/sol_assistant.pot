@@ -4527,3 +4527,639 @@ msgstr ""
 #: code:addons/sol_assistant/operations/sample_tests.py:0
 msgid "No test of %s is yours."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Its samples go back to expected, its draft handover record is deleted and the order's salesperson is told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Confirming the samples' arrival"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Confirmed the samples' arrival"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Recording a failed collection"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Recorded a failed collection"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Only the assignee of %s ends its collection."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "%s is not a started sample collection; start it when you leave."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Have the customer sign the handover record of %s before confirming the samples' arrival."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "The samples of %s are received at the laboratory and the collection is done."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "The customer signed a handover record of %s: confirm the samples' arrival instead."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Ask the person why nothing was collected."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "The collection %s is recorded as failed; its samples are expected again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "To receive"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "Still expected, for another collection: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+msgid "None"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Storage place"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatches.py:0
+msgid "Reading subcontract dispatches"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatches.py:0
+msgid "Read subcontract dispatches"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatches.py:0
+msgid "Reading a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatches.py:0
+msgid "Read a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "%(sample)s is recorded on %(record)s: %(count)s × %(packaging)s, %(condition)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Reading handover records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Read handover records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Reading a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Read a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Starting a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Started a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Recording a sample on a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Recorded a sample on a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Correcting a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Corrected a handover record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Ask the person which packaging the samples came in: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "You may not start a handover record."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Ask the person for the name of the customer's person who hands the samples over."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "%(records)s, a draft of %(request)s, already lists its samples still to hand over: record them there."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "No sample of %s is waiting to be handed over."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Handover record %(record)s was started for %(request)s; record what was handed over of each sample."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "%s is signed; a signed handover record is corrected by a new record."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "You may not record samples on handover record %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "%(sample)s is not a sample of the test request of %(record)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Ask the person why %s is not in good condition."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "%(record)s is the draft that corrects %(corrected)s; change what was wrong on it, then have the customer sign it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Test request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Handed over by"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Taken by"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Samples to record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Physical samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Packaging"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Condition"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Physical state"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Condition note"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Correction"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "A new draft record with the same samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/samples.py:0
+msgid "Reading a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/samples.py:0
+msgid "Read a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/samples.py:0
+msgid "Reading samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/samples.py:0
+msgid "Read samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/samples.py:0
+msgid "Reading a test request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/samples.py:0
+msgid "Read a test request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Reading handovers to departments"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Read handovers to departments"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Handing samples over to a department"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Handed samples over to a department"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Recording a department's receipt"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Recorded a department's receipt"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "You may not hand samples over to a department."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "A sample named was not found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Ask the person which department takes them: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "%(samples)s handed over to %(department)s; it is delivering until the department records its receipt."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "%(department)s already received %(sample)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Only a person of %(department)s records that it received %(sample)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "The department's testing tasks for it go to its queue."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "%(department)s received %(sample)s; its testing tasks are in the department's queue."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "%s is not received yet; only a received sample is handed over to a department."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Handed over to"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Received by"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Handover"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "no department tests all of these samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Receiving a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Received a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Rejecting a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Rejected a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Putting a sample on hold"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Put a sample on hold"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Receiving more of a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Received more of a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Asking for a sample again"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Asked for a sample again"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "You may not record the arrival of %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%(sample)s is %(status)s; only an expected sample is received."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Ask the person whether %s is solid, liquid, gas or semi-solid."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Ask the person why %s cannot be tested."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is received at the laboratory."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is rejected as unusable; its tests are cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is on hold as insufficient; the heads of its departments are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is not on hold; only a sample on hold receives more sample."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is received at the laboratory; it is no longer on hold."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Only the head of a department that tests %s asks for it again, while it is on hold and not asked for yet, or after its delivery to a subcontractor failed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is asked for again; its collection task waits for sample delivery staff."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "The heads of the departments that test it are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Collection"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "A collection task for sample delivery staff"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Its tests are cancelled and it gets no testing task."
+msgstr ""
