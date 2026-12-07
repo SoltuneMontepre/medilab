@@ -6720,3 +6720,411 @@ msgstr ""
 msgid "%(booking)s is booked until %(booked)s; a measurement running longer is reported once that end has passed. Tell the person."
 msgstr ""
 
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Importing scope lines"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Imported scope lines"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Give the records of row %s by their ids."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Some records of row %s were not found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Give between 1 and %s rows to import."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Scope lines added to %(certificate)s: %(count)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Row %s is not a scope line."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Row %s has no code. Nothing was imported."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "The title of row %s must be a text."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Row %s needs at least one parameter and one sample type. Nothing was imported."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "New methods are created without steps, in the testing field %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "%s with these parameters and sample types is already on the certificate; it is not added again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Testing Method"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Parameters"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Sample Types"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "New: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Making a template version available"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Made a template version available"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Starting a template draft"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Started a template draft"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Archiving a template version"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Archived a template version"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Template version %s is available."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Draft %s was started."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Template version %s was archived."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "New draft from version"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turning a folder off"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turned a folder off"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turning a folder on"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turned a folder on"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Archiving a folder"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Archived a folder"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Creating a sample's folders"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Created a sample's folders"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Adding a folder member"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Added a folder member"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Removing a folder member"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Removed a folder member"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folder %s was turned off."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folder %s was turned on."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folder %s was archived."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Changing a folder's owner"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Changed a folder's owner"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "This person cannot be added to the folder."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "The folders of %s are ready."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%(person)s is a member of %(folder)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%s is not a member of this folder."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "The owner of a folder cannot be removed from it; an administrator changes its owner."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%(person)s was removed from %(folder)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%s has a new owner."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folders"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Raw data and result folders"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Members"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "An archived folder is never unarchived; it keeps its files until its retention date."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Only the folders the sample does not have yet are added, owned by you."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Their uploads to the folder stop at once and their pending files pause; nothing on their computer is deleted."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "The previous owner stays a member of the folder."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Releasing a file lock"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Released a file lock"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Revoking a device"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Revoked a device"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Only an active lock can be released."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "The lock on %s was released."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "%s is already revoked."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "%s was revoked."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "%s may lose changes not uploaded yet; tell them first."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "The lock has already expired; it is recorded as expired."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "This installation can never sign in again; its person keeps their folders and signs in anew from another installation."
+msgstr ""

@@ -6785,3 +6785,411 @@ msgstr "%(booking)s được đặt đến %(booked)s, nên đã kết thúc tr�
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "%(booking)s is booked until %(booked)s; a measurement running longer is reported once that end has passed. Tell the person."
 msgstr "%(booking)s được đặt đến %(booked)s; phép đo chạy lâu hơn chỉ được báo sau khi giờ kết thúc đó đã qua. Hãy báo cho người dùng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Importing scope lines"
+msgstr "Đang nhập các dòng phạm vi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Imported scope lines"
+msgstr "Đã nhập các dòng phạm vi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Give the records of row %s by their ids."
+msgstr "Hãy đưa các bản ghi của dòng %s bằng id của chúng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Some records of row %s were not found among those you may read."
+msgstr "Một số bản ghi của dòng %s không có trong số bạn được đọc."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Give between 1 and %s rows to import."
+msgstr "Hãy đưa từ 1 đến %s dòng để nhập."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Scope lines added to %(certificate)s: %(count)s."
+msgstr "Số dòng phạm vi đã thêm vào %(certificate)s: %(count)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Row %s is not a scope line."
+msgstr "Dòng %s không phải là dòng phạm vi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Row %s has no code. Nothing was imported."
+msgstr "Dòng %s không có mã. Chưa nhập gì."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "The title of row %s must be a text."
+msgstr "Tên của dòng %s phải là văn bản."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Row %s needs at least one parameter and one sample type. Nothing was imported."
+msgstr "Dòng %s cần ít nhất một chỉ tiêu và một loại mẫu. Chưa nhập gì."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "New methods are created without steps, in the testing field %s."
+msgstr "Các phương pháp thử mới được tạo chưa có bước, trong lĩnh vực thử nghiệm %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "%s with these parameters and sample types is already on the certificate; it is not added again."
+msgstr "%s với các chỉ tiêu và loại mẫu này đã có trong giấy chứng nhận; không thêm lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Testing Method"
+msgstr "Phương pháp thử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Parameters"
+msgstr "Chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "Sample Types"
+msgstr "Loại mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accreditation_changes.py:0
+msgid "New: %s"
+msgstr "Mới: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Making a template version available"
+msgstr "Đang đưa phiên bản mẫu vào sử dụng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Made a template version available"
+msgstr "Đã đưa phiên bản mẫu vào sử dụng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Starting a template draft"
+msgstr "Đang tạo bản nháp mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Started a template draft"
+msgstr "Đã tạo bản nháp mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Archiving a template version"
+msgstr "Đang lưu trữ phiên bản mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Archived a template version"
+msgstr "Đã lưu trữ phiên bản mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Template version %s is available."
+msgstr "Phiên bản mẫu %s đã được đưa vào sử dụng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Draft %s was started."
+msgstr "Đã tạo bản nháp %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "Template version %s was archived."
+msgstr "Đã lưu trữ phiên bản mẫu %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+msgid "New draft from version"
+msgstr "Bản nháp mới từ phiên bản"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turning a folder off"
+msgstr "Đang tắt thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turned a folder off"
+msgstr "Đã tắt thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turning a folder on"
+msgstr "Đang bật lại thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Turned a folder on"
+msgstr "Đã bật lại thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Archiving a folder"
+msgstr "Đang lưu trữ thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Archived a folder"
+msgstr "Đã lưu trữ thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Creating a sample's folders"
+msgstr "Đang tạo thư mục của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Created a sample's folders"
+msgstr "Đã tạo thư mục của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Adding a folder member"
+msgstr "Đang thêm thành viên thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Added a folder member"
+msgstr "Đã thêm thành viên thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Removing a folder member"
+msgstr "Đang gỡ thành viên thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Removed a folder member"
+msgstr "Đã gỡ thành viên thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folder %s was turned off."
+msgstr "Đã tắt thư mục %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folder %s was turned on."
+msgstr "Đã bật lại thư mục %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folder %s was archived."
+msgstr "Đã lưu trữ thư mục %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Changing a folder's owner"
+msgstr "Đang đổi chủ sở hữu thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Changed a folder's owner"
+msgstr "Đã đổi chủ sở hữu thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "This person cannot be added to the folder."
+msgstr "Không thể thêm người này vào thư mục."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "The folders of %s are ready."
+msgstr "Các thư mục của %s đã sẵn sàng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%(person)s is a member of %(folder)s."
+msgstr "%(person)s đã là thành viên của %(folder)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%s is not a member of this folder."
+msgstr "%s không phải là thành viên của thư mục này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "The owner of a folder cannot be removed from it; an administrator changes its owner."
+msgstr "Không thể gỡ chủ sở hữu khỏi thư mục; quản trị viên đổi chủ sở hữu thư mục."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%(person)s was removed from %(folder)s."
+msgstr "Đã gỡ %(person)s khỏi %(folder)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "%s has a new owner."
+msgstr "%s đã có chủ sở hữu mới."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Folders"
+msgstr "Thư mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Raw data and result folders"
+msgstr "Thư mục dữ liệu thô và thư mục kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Members"
+msgstr "Thành viên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "An archived folder is never unarchived; it keeps its files until its retention date."
+msgstr "Thư mục đã lưu trữ không bao giờ được bỏ lưu trữ; thư mục giữ các tệp đến ngày hết hạn lưu giữ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Only the folders the sample does not have yet are added, owned by you."
+msgstr "Chỉ thêm các thư mục mẫu chưa có, do bạn làm chủ sở hữu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "Their uploads to the folder stop at once and their pending files pause; nothing on their computer is deleted."
+msgstr "Việc tải lên thư mục của họ dừng ngay và các tệp đang chờ của họ tạm dừng; không có gì trên máy tính của họ bị xóa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+msgid "The previous owner stays a member of the folder."
+msgstr "Chủ sở hữu cũ vẫn là thành viên của thư mục."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Releasing a file lock"
+msgstr "Đang mở khóa tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Released a file lock"
+msgstr "Đã mở khóa tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Revoking a device"
+msgstr "Đang thu hồi thiết bị"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Revoked a device"
+msgstr "Đã thu hồi thiết bị"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "Only an active lock can be released."
+msgstr "Chỉ có thể mở khóa đang hiệu lực."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "The lock on %s was released."
+msgstr "Đã mở khóa tệp %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "%s is already revoked."
+msgstr "%s đã bị thu hồi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "%s was revoked."
+msgstr "Đã thu hồi %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "%s may lose changes not uploaded yet; tell them first."
+msgstr "%s có thể mất các thay đổi chưa tải lên; hãy báo cho họ trước."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "The lock has already expired; it is recorded as expired."
+msgstr "Khóa đã hết hạn; khóa được ghi nhận là đã hết hạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+msgid "This installation can never sign in again; its person keeps their folders and signs in anew from another installation."
+msgstr "Bản cài đặt này không bao giờ đăng nhập lại được; người dùng vẫn giữ các thư mục và đăng nhập lại từ bản cài đặt khác."
