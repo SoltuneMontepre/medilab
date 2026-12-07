@@ -102,6 +102,7 @@ Checks the developer tooling. `tools` is its required check: it fails unless `ai
   4. Restarts Odoo, so no worker keeps the registry of the dropped database.
   5. Fails unless the company's currency is VND and `sol_demo` is installed.
 - Odoo answers with errors from the drop until the restart. Every session ends, and the `demo.<role>` users get the password `demo` again.
+- The laboratory's PayOS channel keeps the payment links of the dropped database. The new database starts its order codes from its own creation time, above theirs; see [Setting up PayOS](../specs/payos.md#setting-up).
 - The attachments of the dropped database stay in the filestore bucket until Odoo's autovacuum deletes them, since no attachment refers to them; see [Laboratory files](../specs/laboratory-files.md#filestore). Mailpit keeps its messages.
 
 ## ci-sync-app and cd-sync-app

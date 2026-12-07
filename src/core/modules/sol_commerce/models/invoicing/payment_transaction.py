@@ -256,6 +256,21 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
         self.env[MODEL_SCHEDULED_JOB].queue("payos.calls", self.reference, document=self)
         return self
 
+    def _payos_abandon_link(self):
+        """Cancel a draft whose PayOS link could not be created, so the next request for payment starts another."""
+        stuck = self.filtered(
+            lambda tx: tx.provider_code == "payos" and tx.state == "draft" and not tx.payos_checkout_url
+        )
+        for transaction in stuck.with_context(payment_safe_write=True):
+            transaction._set_canceled()
+            transaction._audit(
+                "integration",
+                self.env._(
+                    "PayOS could not create the payment link %s, so it was cancelled", transaction._payos_order_code()
+                ),
+            )
+        return stuck
+
     def _payos_received_amount(self):
         self.ensure_one()
         transfers = self.search(
@@ -281,7 +296,7 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
     def _create_payos_transaction(self, invoice, amount=None):
         provider = self.env.ref("sol_commerce.payment_provider_payos")
         method = self.env.ref("sol_commerce.payment_method_payos_qr")
-        order_code = self.env["ir.sequence"].next_by_code("medilab.payos.order")
+        order_code = self._payos_next_order_code()
         request = invoice._name == MODEL_PAYMENT_REQUEST
         transaction = self.create(
             {

@@ -5616,6 +5616,12 @@ msgstr "Gọi PayOS"
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_transaction.py:0
+msgid "PayOS could not create the payment link %s, so it was cancelled"
+msgstr "PayOS không tạo được liên kết thanh toán %s nên giao dịch đã bị hủy"
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/scheduled_job.py:0
 msgid "PayOS created the payment link %s"
 msgstr "PayOS đã tạo liên kết thanh toán %s"
@@ -5627,6 +5633,12 @@ msgid ""
 "payment."
 msgstr ""
 "PayOS đang tạo liên kết thanh toán. Mở trang này không xác nhận thanh toán."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_transaction_order_code.py:0
+msgid "PayOS holds the order code %(taken)s for another order, so the payment link uses %(code)s"
+msgstr "PayOS đang giữ mã đơn %(taken)s cho một đơn khác nên liên kết thanh toán dùng mã %(code)s"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__payos_expiry_hours
@@ -8177,6 +8189,12 @@ msgstr "Gói dịch vụ đã được thêm vào giỏ hàng."
 #: code:addons/sol_commerce/models/orders/order_template_line.py:0
 msgid "The parameter or its catalog price is unavailable."
 msgstr "Chỉ tiêu hoặc giá trong danh mục không còn khả dụng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/controllers/portal.py:0
+msgid "The payment link could not be created. Go back to the payment and try again."
+msgstr "Không tạo được liên kết thanh toán. Vui lòng quay lại phần thanh toán và thử lại."
 
 #. module: sol_commerce
 #. odoo-python

@@ -24,12 +24,19 @@ _logger = logging.getLogger(__name__)
 
 POLL_AGAIN = timedelta(minutes=5)
 PAYOS_LINK_EXISTS = "PayOS already has this order and did not return a checkout URL. Another link was not created."
+PAYOS_LINK_MISMATCH = "PayOS link does not match this payment"
 # An unlinked bank account accepts 9 characters. A linked account is not a separate setting here.
 PAYOS_DESCRIPTION_LIMIT = 9
+# Order codes one payment tries in a run, counting its first, while PayOS holds each for another order.
+PAYOS_ORDER_CODE_TRIES = 5
 
 
 class PayosLinkUnavailable(PermanentJobError):
     """PayOS already has this order. Creating another link would duplicate it."""
+
+
+class PayosOrderCodeTaken(PermanentJobError):
+    """PayOS holds the order code for another order, such as one of a database this one replaced."""
 
 
 # Tác Vụ Định Kỳ
@@ -53,7 +60,8 @@ class ScheduledJob(models.Model, ScheduledJobBase):
 
     def _handle_payos_calls(self, item):
         transaction = item._document()
-        if not transaction or transaction.payos_checkout_url:
+        # A link is made for a draft only: a cancelled or paid transaction gets none when its item is retried.
+        if not transaction or transaction.state != "draft" or transaction.payos_checkout_url:
             return None
         request = transaction.payment_request_id
         if request:
@@ -65,13 +73,24 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             # The item stays queued. Setting the secrets later lets the same item continue.
             _logger.error("PayOS credentials are not set")
             return fields.Datetime.now() + POLL_AGAIN
-        checkout_url = self._payos_checkout_url(client, transaction)
+        checkout_url = self._payos_checkout_url_on_a_free_code(client, transaction, item)
         if not checkout_url:
             return fields.Datetime.now() + POLL_AGAIN
         transaction.with_context(payment_safe_write=True).write({"payos_checkout_url": checkout_url})
         transaction.with_context(payment_safe_write=True)._set_pending()
         self.env[MODEL_SCHEDULED_JOB].queue("payos.poll", transaction.reference, document=transaction)
         return None
+
+    def _payos_checkout_url_on_a_free_code(self, client, transaction, item):
+        """Read or create the link, moving the payment to the next order code while PayOS holds its code for another
+        order. The item follows the code, since the portal finds it by the transaction's reference."""
+        for _try in range(PAYOS_ORDER_CODE_TRIES - 1):
+            try:
+                return self._payos_checkout_url(client, transaction)
+            except PayosOrderCodeTaken:
+                item.item_key = transaction._payos_change_order_code()
+        # The last code fails the item when it is taken too.
+        return self._payos_checkout_url(client, transaction)
 
     def _payos_checkout_url(self, client, transaction):
         order_code = int(transaction._payos_order_code())
@@ -91,11 +110,20 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         if not data:
             raise requests.HTTPError("PayOS did not confirm that this order is missing")
         if not self._payos_link_matches(data, amount, order_code):
-            raise PermanentJobError("PayOS link does not match this payment")
+            raise PayosOrderCodeTaken(PAYOS_LINK_MISMATCH)
         checkout_url = data.get("checkoutUrl")
         if checkout_url:
             return checkout_url
         raise PayosLinkUnavailable(PAYOS_LINK_EXISTS)
+
+    def _item_failed(self, item):
+        super()._item_failed(item)
+        # A link PayOS already has stays a draft that payos.poll watches. Any other draft has no link to wait for.
+        if self.key != "payos.calls" or item.last_error == PAYOS_LINK_EXISTS:
+            return
+        document = item._document()
+        if document:
+            document._payos_abandon_link()
 
     def _process_item(self, item, handler, run):
         super()._process_item(item, handler, run)
@@ -123,7 +151,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         body = client.request("POST", "/v2/payment-requests", payload) or {}
         data = body.get("data") or {}
         if ("orderCode" in data or "amount" in data) and not self._payos_link_matches(data, amount, order_code):
-            raise PermanentJobError("PayOS link does not match this payment")
+            raise PermanentJobError(PAYOS_LINK_MISMATCH)
         return data.get("checkoutUrl")
 
     def _payos_description(self, order_code):
