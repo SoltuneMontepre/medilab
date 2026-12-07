@@ -29027,3 +29027,169 @@ msgstr "Đơn hàng thử nghiệm"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Workload & Deadlines"
 msgstr "Khối lượng công việc và thời hạn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%(file)s was not uploaded: %(code)s"
+msgstr "%(file)s chưa được tải lên: %(code)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%s is still being stored."
+msgstr "%s vẫn đang được lưu."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%s uploaded."
+msgstr "Đã tải lên %s."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%s was saved meanwhile; yours is kept as a conflict version."
+msgstr "%s đã được lưu trong lúc đó; tệp của bạn được giữ thành phiên bản xung đột."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_files.py:0
+msgid "A result links only files of its sample's folders."
+msgstr "Kết quả chỉ liên kết tệp trong các thư mục của mẫu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__file_version_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Linked Files"
+msgstr "Tệp liên kết"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_files.py:0
+msgid "Only a draft result's files are linked or unlinked."
+msgstr "Chỉ kết quả nháp mới được liên kết hoặc bỏ liên kết tệp."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "Reading %(file)s: %(percent)s%"
+msgstr "Đang đọc %(file)s: %(percent)s%"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_result.py:0
+msgid "Save the result before linking a file."
+msgstr "Hãy lưu kết quả trước khi liên kết tệp."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "Storing %s"
+msgstr "Đang lưu %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "The bucket refused part %(part)s of %(file)s."
+msgstr "Kho lưu trữ đã từ chối phần %(part)s của %(file)s."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Upload"
+msgstr "Tải lên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__upload_folder_ids
+msgid "Upload Folders"
+msgstr "Thư mục tải lên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_version__source__uploaded
+msgid "Uploaded"
+msgstr "Tải lên từ trình duyệt"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "Uploading %(file)s: %(percent)s%"
+msgstr "Đang tải lên %(file)s: %(percent)s%"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "No folders yet."
+msgstr "Chưa có thư mục."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Join Folders"
+msgstr "Tham gia thư mục"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Search files"
+msgstr "Tìm tệp"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Grid"
+msgstr "Lưới"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Unlink"
+msgstr "Bỏ liên kết"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Open a folder that takes files to upload."
+msgstr "Hãy mở một thư mục nhận tệp để tải lên."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Drop files here, or use Upload."
+msgstr "Thả tệp vào đây hoặc dùng Tải lên."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "No file matches."
+msgstr "Không có tệp phù hợp."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "No files yet."
+msgstr "Chưa có tệp."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Linked"
+msgstr "Đã liên kết"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "New Folder"
+msgstr "Thư mục mới"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Folder name"
+msgstr "Tên thư mục"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "A folder name has no slash and is not empty."
+msgstr "Tên thư mục không được để trống và không chứa dấu gạch chéo."
