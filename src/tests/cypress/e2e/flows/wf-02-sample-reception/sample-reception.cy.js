@@ -85,8 +85,12 @@ function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.acti
 function scanned(code, open) {
   cy.intercept("POST", "/web/dataset/call_button/medilab.sample.scan/action_confirm").as("sampleScan");
   scanLabel(code, open);
-  cy.wait("@sampleScan", { responseTimeout: 60000 });
-  cy.contains(".o_notification", code).should("be.visible");
+  cy.wait("@sampleScan", { responseTimeout: 60000 }).its("response.body.result").should((action) => {
+    expect(action.tag).to.equal("display_notification");
+    expect(action.params.type).to.equal("success");
+    expect(action.params.message).to.include(code);
+  });
+  cy.get(".modal .o_field_widget[name=code] input").should("have.value", "");
 }
 
 describe("WF-02 Sample reception and handover", () => {
@@ -327,6 +331,7 @@ describe("WF-02 Sample reception and handover", () => {
         cy.contains(".modal .o_data_row", "Đang chờ mẫu").should("be.visible");
         cy.readRecord(request, ["status"]).its("status").should("eq", "confirmed");
         cy.get(".modal button[name=action_confirm]").click();
+        cy.get(".o_form_view .o_arrow_button_current").should("contain.text", "Đã hủy");
         cy.readRecord(request, ["status"]).its("status").should("eq", "cancelled");
       });
     });
