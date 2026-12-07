@@ -60,7 +60,7 @@ Brevo stays off until these steps are done. Every `BREVO_*` exists in Doppler's 
    - `BREVO_WEBHOOK_TOKEN` with a new random token, such as `openssl rand -hex 32`;
    - `BREVO_ALLOWED_RECIPIENTS` with the team's addresses or domain;
    - `BREVO_API_KEY` with the API key. `dev` already references it.
-3. **Domain.** Run `cd-infra` from the Actions tab, or `task tf:apply`. Terraform adds `notify.soltunemontepre.tech` to Brevo, creates the records Brevo returns for it unproxied and asks Brevo to authenticate it; see [Terraform](../infrastructure/terraform.md#cloudflare). A run that ends because Brevo has not authenticated the domain yet is run again.
+3. **Domain.** Run `cd-infra` from the Actions tab, or `task tf:apply`, twice. The first run adds `notify.soltunemontepre.tech` to Brevo; the second creates the records Brevo returns for it unproxied and asks Brevo to authenticate it; see [Terraform](../infrastructure/terraform.md#cloudflare). A run that ends because Brevo has not authenticated the domain yet is run again.
 4. **Switch on.** In `infra`, fill `BREVO_SMTP_HOST` with `smtp-relay.brevo.com`.
 5. **Cluster.** Refresh the Secret and restart Odoo, with the kubeconfig that `task ansible:kubeconfig` fetches:
 
