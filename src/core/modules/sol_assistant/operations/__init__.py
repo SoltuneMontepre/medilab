@@ -7,6 +7,7 @@ from . import (
     howto,
     machines,
     master_data,
+    master_data_changes,
     onboarding,
     order_changes,
     orders,
