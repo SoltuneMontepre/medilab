@@ -154,26 +154,8 @@ class TestPortalBell(HttpCase):
         self.assertTrue(all(notices.mapped("portal_read_at")))
         self.assertFalse(any(notices.mapped("portal_seen_at")))
         self.assertFalse(theirs.portal_read_at)
-        self.assertNotIn("o_medilab_notification_item is-unread", self.url_open("/my/notifications").text)
-        self.assertNotIn('id="portal-notifications"', self.url_open("/my/notifications?filterby=unread").text)
-
-    def test_unread_filter_lists_only_own_unread_notices_and_keeps_its_paging(self):
-        unread = [self.raise_notice(self.hoa, subject=f"Unread {number}") for number in range(21)]
-        opened = self.raise_notice(self.hoa, subject="Already opened")
-        opened._portal_open()
-        read = self.raise_notice(self.hoa, subject="Marked read")
-        read.sudo().write({"portal_read_at": OLD_OPEN})
-        foreign = self.raise_notice(self.khoa, subject="Another person's notice")
-        self.sign_in(self.hoa)
-
-        first = self.url_open("/my/notifications?filterby=unread").text
-        listed = [int(value) for value in re.findall(r'<li id="notification-(\d+)"', first)]
-        self.assertEqual(listed, [item.id for item in reversed(unread[1:])])
-        self.assertIn("/my/notifications/page/2?filterby=unread", first)
-        second = self.url_open("/my/notifications/page/2?filterby=unread").text
-        self.assertIn(f'<li id="notification-{unread[0].id}"', second)
-        for excluded in (opened, read, foreign):
-            self.assertNotIn(f'<li id="notification-{excluded.id}"', first + second)
+        # The list of every notice still marks them new, as they were never opened.
+        self.assertEqual(self.url_open("/my/notifications").text.count("badge text-bg-primary"), 2)
 
     def test_mark_all_as_read_goes_back_to_a_page_of_this_site_only(self):
         self.raise_notice(self.hoa)

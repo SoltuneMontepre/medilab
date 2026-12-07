@@ -97,7 +97,7 @@ function Refusal({ problem }: Readonly<{ problem: Load<never> }>) {
 }
 
 const styles = StyleSheet.create({
-  camera: { aspectRatio: 3 / 4, borderRadius: radius.surface, overflow: "hidden", backgroundColor: colors.secondary },
+  camera: { aspectRatio: 3 / 4, borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.secondary },
   shutter: {
     alignSelf: "center",
     width: 76,

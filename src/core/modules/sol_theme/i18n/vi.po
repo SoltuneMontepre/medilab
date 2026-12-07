@@ -305,12 +305,3 @@ msgstr "Sắp xếp"
 #: code:addons/sol_theme/static/src/xml/list_sort.xml:0
 msgid "Sort records"
 msgstr "Sắp xếp bản ghi"
-
-#. module: sol_theme
-#: model_terms:ir.ui.view,arch_db:sol_theme.portal_breadcrumb_labels
-msgid ""
-"<i class=\"oi\" data-icon=\"arrow_back\" aria-hidden=\"true\"/><span>My "
-"account</span>"
-msgstr ""
-"<i class=\"oi\" data-icon=\"arrow_back\" aria-hidden=\"true\"/><span>Tài "
-"khoản của tôi</span>"

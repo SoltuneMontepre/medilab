@@ -210,7 +210,7 @@ export function HandOverScreen() {
 const styles = StyleSheet.create({
   camera: {
     aspectRatio: 1,
-    borderRadius: radius.surface,
+    borderRadius: radius.lg,
     overflow: "hidden",
     backgroundColor: colors.secondary,
   },

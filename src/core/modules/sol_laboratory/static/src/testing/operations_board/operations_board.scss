@@ -78,7 +78,7 @@ $ops-tones: (
 
     input {
         padding-left: 2.25rem;
-        border-radius: $ml-radius-control;
+        border-radius: $ml-radius-pill;
         text-overflow: ellipsis;
     }
 }
@@ -86,7 +86,7 @@ $ops-tones: (
 .o_ops_select {
     width: auto;
     max-width: 14rem;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-pill;
 }
 
 .o_ops_chips {
@@ -202,7 +202,7 @@ $ops-tones: (
     padding: 0.875rem 1rem;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
+    border-radius: $ml-radius-lg;
     box-shadow: $ml-shadow-sm;
 }
 
@@ -255,13 +255,13 @@ $ops-tones: (
 .o_ops_tabs {
     display: inline-flex;
     padding: 0.1875rem;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-pill;
     background: $ml-bg;
 
     button {
         padding: 0.25rem 0.75rem;
         border: 0;
-        border-radius: $ml-radius-control;
+        border-radius: $ml-radius-pill;
         background: transparent;
         font-size: 0.8125rem;
         font-weight: 600;
@@ -317,7 +317,7 @@ $ops-tones: (
 .o_ops_filter {
     padding: 0.2rem 0.625rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-pill;
     background: $ml-surface;
     font-size: 0.8125rem;
     color: $ml-text-secondary;
@@ -460,7 +460,7 @@ $ops-tones: (
     position: relative;
     margin: 0.25rem 0;
     background: $ml-bg;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
 }
 
 .o_ops_gantt_blocked {
@@ -484,7 +484,7 @@ $ops-tones: (
     bottom: 0;
     background: repeating-linear-gradient(135deg, $ml-warning-soft, $ml-warning-soft 5px, $ml-surface 5px, $ml-surface 10px);
     border: 1px solid $ml-warning;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
 }
 
 .o_ops_now {
@@ -514,7 +514,7 @@ $ops-tones: (
     height: 22px;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
     font-size: 0.75rem;
     font-weight: 600;
     text-align: left;
@@ -640,7 +640,7 @@ $ops-tones: (
     width: 100%;
     padding: 0.5rem 0.625rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
+    border-radius: $ml-radius;
     background: $ml-surface;
     text-align: left;
     color: inherit;
@@ -745,7 +745,7 @@ $ops-tones: (
     min-height: 12rem;
     padding: 0.375rem 0.25rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
+    border-radius: $ml-radius;
     background: $ml-surface;
 }
 
@@ -780,7 +780,7 @@ $ops-tones: (
     width: 100%;
     min-width: 0;
     padding: 0.2rem 0.25rem;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
     font-size: 0.6875rem;
     text-align: left;
 }
@@ -864,7 +864,7 @@ $ops-tones: (
     overflow: hidden;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
+    border-radius: $ml-radius-lg;
     box-shadow: $ml-shadow-lift;
 
     h3 {
@@ -941,7 +941,7 @@ $ops-tones: (
     gap: 0.25rem;
     margin: 0;
     padding: 0.5rem 0.625rem;
-    border-radius: $ml-radius-surface;
+    border-radius: $ml-radius;
     background: $ml-warning-soft;
     font-size: 0.8125rem;
     color: $ml-warning;
@@ -958,7 +958,7 @@ $ops-tones: (
     gap: 0 0.5rem;
     margin-bottom: 0.375rem;
     padding: 0.375rem 0.5rem;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
     background: $ml-accent-soft;
     font-size: 0.8125rem;
 
@@ -995,7 +995,7 @@ $ops-tones: (
 .o_ops_line_button {
     padding: 0.3125rem 0.5rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
     background: $ml-surface;
     text-align: left;
     color: inherit;
@@ -1071,7 +1071,7 @@ $ops-tones: (
         left: 0;
         max-height: 80vh;
         width: 100%;
-        border-radius: $ml-radius-surface $ml-radius-surface 0 0;
+        border-radius: $ml-radius-lg $ml-radius-lg 0 0;
     }
 
     .o_ops_chips {

@@ -1,5 +1,3 @@
-import { emulateFocusedPage } from "../../../../support/focus";
-
 const NAVIGATION = "ul.o_medilab_portal_navigation";
 const SECTIONS = ["/orders", "/support", "/my/account", "/catalog"];
 
@@ -10,55 +8,6 @@ function expectLinks(hrefs) {
 }
 
 describe("Portal navigation", () => {
-  beforeEach(() => emulateFocusedPage(true));
-  afterEach(() => emulateFocusedPage(false));
-
-  it("applies a searchable sample filter and parameter search together, then clears them", () => {
-    cy.signInAs("customer");
-    cy.visit("/catalog");
-    cy.get("input[name=name]").type("Coliform");
-    cy.get("#catalog_sample_type option[data-parent='']").first().then(($option) => {
-      const sample = $option.text();
-      const sampleId = $option.val();
-      cy.get("#catalog_sample_type_trigger").click();
-      cy.get("#catalog_sample_type_search").should("be.visible").type(sample);
-      cy.get(`.o_select_menu_menu [data-value='${sampleId}']`).should("be.visible").click();
-      cy.location("search").should("eq", "");
-      cy.get("form[action='/catalog'] button[type=submit]").click();
-      cy.location("search").should("include", `sample_type=${sampleId}`).and("include", "name=Coliform");
-    });
-    cy.get(".o_medilab_catalog_group h3").should("have.length.at.least", 1).each(($name) => {
-      expect($name.text()).to.contain("Coliform");
-    });
-    cy.get("main a[href='/catalog']").contains("Clear the filters").click();
-    cy.location("search").should("eq", "");
-    cy.get("input[name=name]").should("have.value", "");
-    cy.get("#catalog_group_trigger").focus().should("be.focused").type("{downarrow}");
-    cy.get("#catalog_group_search").should("be.visible").type("no such group");
-    cy.contains(".o_select_menu_menu", "No results").should("be.visible");
-    cy.get("#catalog_group_search").type("{esc}");
-    cy.get("#catalog_group_trigger").should("be.focused").and("have.attr", "aria-expanded", "false");
-  });
-
-  it("opens notification settings from the account sections on a phone", () => {
-    cy.viewport(390, 844);
-    cy.signInAs("customer");
-    cy.visit("/my/account");
-    cy.get(".o_medilab_account_tabs a").should("have.length", 4);
-    cy.get(".o_medilab_account_tabs a[href='/my/settings']").click();
-    cy.get("#account-language").should("be.visible");
-    cy.get("#notification-preferences").should("exist");
-    cy.get("#event-invoice\\.sent input[type=checkbox]").should("be.checked").and("be.disabled");
-    cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(390));
-    cy.visit("/my/notifications");
-    cy.get("#notification-preferences").should("not.exist");
-    cy.get("main a[href='/my/settings#notification-preferences']").click();
-    cy.get("#notification-preferences").should("be.visible");
-    cy.signInAs("individual");
-    cy.visit("/my/account");
-    cy.get(".o_medilab_account_tabs a[href='/my/contacts']").should("not.exist");
-  });
-
   it("takes a customer to the catalog, their orders, support and their account from the header", () => {
     cy.signInAs("customer");
     cy.visit("/my");

@@ -312,7 +312,7 @@ Acceptance criteria:
 - A customer or subcontractor who has changed no preference receives a non-mandatory event both by e-mail and in the portal.
 - The portal bell counts only the signed-in person's own unread notices; opening another contact's or another customer's notice is refused as not found.
 - Choosing a notice in the bell opens its document's portal page, records when it was first seen once, and lowers the count.
-- **Mark all as read** empties the badge and the Unread filter, clears unread marks in both the bell and the full list, and records no first-seen time.
+- **Mark all as read** empties the badge and records no first-seen time.
 - A visitor and the laboratory's people see no portal bell.
 
 #### SH-12 Conversations

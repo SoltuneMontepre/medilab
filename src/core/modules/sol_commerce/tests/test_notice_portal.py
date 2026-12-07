@@ -74,7 +74,7 @@ class TestNoticePortal(HttpCase):
         self.assertIn(f'id="notification-{notice.id}"', page.text)
         self.assertIn(f"/my/notifications/{notice.id}", page.text)
         self.assertIn("Invoice HD-1", page.text)
-        self.assertIn('class="o_medilab_notification_item is-unread"', page.text)
+        self.assertIn("New", page.text)
         # The list shows the title and date; the text is read on the notice.
         self.assertNotIn("is attached", page.text)
 
@@ -165,13 +165,11 @@ class TestNoticePortal(HttpCase):
         self.assertEqual(len(LISTED.findall(second.text)), 1)
         self.assertIn(f'id="notification-{notices[0].id}"', second.text)
 
-    def test_settings_lists_preferences_separately_from_empty_notifications(self):
-        settings = self.get(self.hoa, "/my/settings")
-        self.assertIn("event-invoice.sent", settings.text)
-        self.assertIn('id="notification-preferences"', settings.text)
-        notices = self.get(self.hoa, "/my/notifications")
-        self.assertIn("No notifications yet.", notices.text)
-        self.assertNotIn('id="notification-preferences"', notices.text)
+    def test_the_preferences_page_still_lists_the_events(self):
+        page = self.get(self.hoa, "/my/notifications")
+        self.assertIn("event-invoice.sent", page.text)
+        self.assertIn("notification-preferences", page.text)
+        self.assertIn("No notifications yet.", page.text)
 
     def test_a_notice_old_code_wrote_after_the_cutover_is_read_by_its_recipient_only(self):
         self.env[MODEL_IR_CONFIG_PARAMETER].sudo().set_str(NOTICE_PORTAL_SINCE_PARAMETER, str(CUTOVER))

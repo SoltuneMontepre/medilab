@@ -52,7 +52,7 @@ Follows [SH-11](../../shared.md#sh-11-schedules-and-reminders), including its po
 
 | Rule | Description |
 | ---- | ----------- |
-| Channels | Each event reaches its people by e-mail and in the portal unless they turn a channel off in **Account → Settings**, which lists only these events. The bell and the list of notices link to the settings. The rejection is mandatory and cannot be turned off. |
+| Channels | Each event reaches its people by e-mail and in the portal unless they turn a channel off in their preferences, which list only these events. The rejection is mandatory and cannot be turned off. |
 | Bell | Choosing a notice in the bell opens the page of its dispatch. |
 | Once | Each notice is created once: per dispatch when it is sent or overdue, per test when it is cancelled and per result when it is rejected. |
 | Anonymity | A notice names the dispatch, lab codes, sample types and parameters only, never the customer, the customer's name for the sample, the order or a price. |

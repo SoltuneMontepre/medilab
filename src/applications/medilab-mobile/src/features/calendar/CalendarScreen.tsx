@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     minHeight: layout.touch,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.surface,
+    borderRadius: radius.md,
   },
   rangeCenter: { flex: 1, alignItems: "center", gap: 4, paddingVertical: 4 },
   rangeText: { fontSize: fontSize.base, fontWeight: "600", color: colors.text, textAlign: "center" },

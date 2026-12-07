@@ -59,7 +59,7 @@ body.bg-100 main {
     overflow: hidden;
     background: $ml-surface !important;
     border: 1px solid rgba($ml-border, 0.9) !important;
-    border-radius: $ml-radius-surface !important;
+    border-radius: 24px !important;
     box-shadow: 0 28px 70px rgba($ml-secondary, 0.16) !important;
 }
 
@@ -196,7 +196,7 @@ body.bg-100 main {
         font-size: $ml-font-size-md;
         background-color: $ml-surface;
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-control;
+        border-radius: 12px;
         box-shadow: none;
         transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 
@@ -217,7 +217,7 @@ body.bg-100 main {
 
     .input-group {
         .form-control {
-            border-radius: $ml-radius-control 0 0 $ml-radius-control;
+            border-radius: 12px 0 0 12px;
         }
 
         > .btn {
@@ -226,7 +226,7 @@ body.bg-100 main {
             color: $ml-text-muted;
             background: $ml-surface;
             border-color: $ml-border;
-            border-radius: 0 $ml-radius-control $ml-radius-control 0;
+            border-radius: 0 12px 12px 0;
 
             &:hover,
             &:focus-visible {
@@ -240,7 +240,7 @@ body.bg-100 main {
         min-height: 3rem;
         padding: 0.7rem 1.25rem;
         font-weight: 650;
-        border-radius: $ml-radius-control;
+        border-radius: 12px;
         box-shadow: 0 8px 18px rgba($ml-primary, 0.2);
         transition: $ml-transition;
 
@@ -311,7 +311,7 @@ body.bg-100 main {
             color: $ml-accent-dark;
             background: $ml-surface;
             border: 1px solid $ml-border;
-            border-radius: $ml-radius-control !important;
+            border-radius: 12px !important;
             box-shadow: 0 4px 12px rgba($ml-primary-dark, 0.04);
 
             &:hover,
@@ -327,7 +327,7 @@ body.bg-100 main {
         margin: 1rem 0 0;
         padding: 0.875rem 1rem;
         border: 1px solid transparent;
-        border-radius: $ml-radius-surface;
+        border-radius: 12px;
         font-size: $ml-font-size-base;
         line-height: 1.5;
     }
@@ -374,7 +374,7 @@ body.bg-100 main {
     &:focus-visible {
         outline: 3px solid rgba($ml-accent, 0.3);
         outline-offset: 3px;
-        border-radius: $ml-radius-control;
+        border-radius: 3px;
     }
 }
 
@@ -388,7 +388,7 @@ body.bg-100 main {
         display: block !important;
         width: 100%;
         max-width: 32rem !important;
-        border-radius: $ml-radius-surface !important;
+        border-radius: 20px !important;
     }
 
     .ml_auth_brand {
@@ -407,7 +407,7 @@ body.bg-100 main {
     }
 
     .ml_auth_shell {
-        border-radius: $ml-radius-surface !important;
+        border-radius: 18px !important;
         box-shadow: 0 18px 48px rgba($ml-secondary, 0.13) !important;
     }
 

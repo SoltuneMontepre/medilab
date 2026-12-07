@@ -355,6 +355,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
     paddingTop: space.md,
-    borderRadius: radius.control,
+    borderRadius: radius.sm,
   },
 });

@@ -1,7 +1,7 @@
 .modal {
     .modal-content {
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-surface;
+        border-radius: $ml-radius-lg;
         box-shadow: $ml-shadow;
         background: $ml-surface;
         color: $ml-text;
@@ -17,6 +17,10 @@
         }
     }
 
+    .modal-body {
+        padding-top: 1rem !important;
+    }
+
     .modal-footer {
         border-top: 1px solid $ml-border;
         background: $ml-surface;
@@ -27,18 +31,7 @@
 .o_dialog,
 .o_technical_modal {
     .modal-content {
-        border-radius: $ml-radius-surface;
-    }
-}
-
-@include media-breakpoint-up(lg) {
-    .modal-dialog:has(.o_form_view .o_notebook) {
-        width: calc(100% - 3rem);
-        max-width: 80rem;
-    }
-
-    .modal .o-mail-ChatterPanel:not(.o-isCollapsed) {
-        max-width: 28rem;
+        border-radius: $ml-radius-lg;
     }
 }
 
@@ -57,7 +50,7 @@
     .o_notification {
         --Notification__background-color: #{$ml-surface};
         background: $ml-surface !important;
-        border-radius: $ml-radius-surface !important;
+        border-radius: $ml-radius !important;
         box-shadow: $ml-shadow !important;
         overflow: hidden;
         color: $ml-text;

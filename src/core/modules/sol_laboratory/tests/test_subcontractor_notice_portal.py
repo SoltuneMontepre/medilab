@@ -66,7 +66,7 @@ class TestSubcontractorNoticePortal(HttpCase, DispatchCase):
     def test_the_preferences_list_only_the_subcontractor_events_and_lock_the_rejection(self):
         self.sign_in(self.northern_user)
 
-        page = self.url_open("/my/settings").text
+        page = self.url_open("/my/notifications").text
 
         self.assertIn('id="subcontractor-preferences"', page)
         rows = re.findall(r'<tr id="event-([^"]+)"', page)

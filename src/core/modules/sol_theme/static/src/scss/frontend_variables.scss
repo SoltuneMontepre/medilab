@@ -6,6 +6,15 @@ $border-color: $ml-border;
 $table-cell-padding-x: 0.5rem;
 $table-cell-padding-y: 0.5rem;
 
+$input-bg: $ml-surface;
+$input-border-color: $ml-border-control;
+$input-border-radius: $ml-radius;
+$input-placeholder-color: $ml-text-muted;
+$input-focus-border-color: rgba($ml-primary, 0.45);
+$input-focus-box-shadow: $ml-focus-ring;
+$form-select-focus-box-shadow: $ml-focus-ring;
+$form-check-input-border: 1px solid $ml-border-control;
+
 $navbar-dark-color: $ml-text-on-primary;
 $navbar-dark-hover-color: $ml-text-on-primary;
 $navbar-dark-active-color: $ml-text-on-primary;

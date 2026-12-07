@@ -8,7 +8,7 @@
 .o_medilab_timeline {
     padding: 1.25rem 1.5rem 1rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
+    border-radius: $ml-radius;
     background: $ml-surface;
 }
 
@@ -200,7 +200,7 @@
     margin: 0 0.25rem;
     padding: 0 0.625rem;
     overflow: hidden;
-    border-radius: $ml-radius-control;
+    border-radius: $ml-radius-sm;
     color: $ml-text-on-primary;
     font-size: $ml-font-size-xs;
     font-weight: 600;

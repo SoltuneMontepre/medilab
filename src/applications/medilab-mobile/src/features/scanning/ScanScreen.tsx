@@ -131,7 +131,7 @@ export function ScanScreen() {
 const styles = StyleSheet.create({
   camera: {
     aspectRatio: 1,
-    borderRadius: radius.surface,
+    borderRadius: radius.lg,
     overflow: "hidden",
     backgroundColor: colors.secondary,
     alignItems: "center",
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   frame: {
     width: "62%",
     aspectRatio: 1,
-    borderRadius: radius.surface,
+    borderRadius: radius.lg,
     borderWidth: 3,
     borderColor: colors.textOnPrimary,
     opacity: 0.85,

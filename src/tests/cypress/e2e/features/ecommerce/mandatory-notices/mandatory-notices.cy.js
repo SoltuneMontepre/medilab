@@ -12,7 +12,7 @@ describe("Mandatory notices", () => {
     cy.signInAs("registered");
     cy.visit(LIST);
     cy.get(NOTICES).should("have.length.at.least", 2);
-    noticeLink("Payment receipt").should("not.have.class", "is-unread");
+    noticeLink("Payment receipt").closest("li").should("not.contain", "New");
 
     noticeLink("HD-0001").click();
     cy.location("pathname").should("match", /^\/my\/notifications\/\d+$/);
@@ -21,7 +21,7 @@ describe("Mandatory notices", () => {
 
     cy.contains("a", "Back to notifications").click();
     cy.location("pathname").should("eq", LIST);
-    noticeLink("HD-0001").should("not.have.class", "is-unread");
+    noticeLink("HD-0001").closest("li").should("not.contain", "New");
   });
 
   it("TC-F436-02 shows a notice only to the contact it was sent to", () => {

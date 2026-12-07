@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: "dashed",
     borderColor: colors.borderControl,
-    borderRadius: radius.surface,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
     overflow: "hidden",
   },

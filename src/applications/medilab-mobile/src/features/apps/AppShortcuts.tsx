@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   row: { paddingTop: space.sm },
   tile: { alignItems: "center", gap: space.xs, paddingHorizontal: space.xs },
   pressed: { opacity: 0.6 },
-  icon: { width: 52, height: 52, borderRadius: radius.surface, alignItems: "center", justifyContent: "center" },
+  icon: { width: 52, height: 52, borderRadius: radius.lg, alignItems: "center", justifyContent: "center" },
   badge: {
     position: "absolute",
     top: -6,

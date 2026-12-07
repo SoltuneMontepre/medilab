@@ -37,10 +37,10 @@ class TestPortalLanguage(PortalCase):
     def test_the_header_is_the_only_language_switcher(self):
         self.assertFalse(self.find(self.tree("/my"), "//*[contains(@class, 'js_language_selector')]"))
 
-    def test_the_settings_page_offers_the_language_of_the_page(self):
+    def test_the_account_page_offers_the_language_of_the_page(self):
         selected = "//form[@action='/my/language']//select[@name='lang']/option[@selected]/@value"
-        self.assertEqual(self.texts(self.tree("/my/settings"), selected), [ENGLISH])
-        self.assertEqual(self.texts(self.tree("/vi/my/settings"), selected), [VIETNAMESE])
+        self.assertEqual(self.texts(self.tree("/my/account"), selected), [ENGLISH])
+        self.assertEqual(self.texts(self.tree("/vi/my/account"), selected), [VIETNAMESE])
 
     def test_switching_saves_the_language_and_returns_to_the_page(self):
         response = self.switch(VIETNAMESE, "/orders?filter=open")

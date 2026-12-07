@@ -53,7 +53,7 @@
                 <a class="ml_mobile_section_link" t-att-href="this.getMenuItemHref(section)"
                    t-att-data-menu-xmlid="section.xmlid" t-att-aria-current="this.isSectionActive(section) ? 'page' : false"
                    t-on-click.prevent="() => this._onMenuClicked(section)">
-                    <t t-call="sol_theme.NavigationMenuLabel" menu="section"/>
+                    <span t-out="section.name"/>
                     <i t-if="this.isSectionActive(section)" class="oi" data-icon="check" aria-hidden="true"/>
                 </a>
             </li>
@@ -64,9 +64,21 @@
         <xpath expr="//a[@t-out='element.description']" position="replace">
             <a t-if="element.type == 'item'" class="ml_mobile_account_link" t-att-href="element.href or ''" t-att-data-menu="element.id"
                t-on-click.stop.prevent="this._onItemClicked(element.callback)">
+                <i t-if="element.id === 'preferences' or element.id === 'logout'" class="oi ml_mobile_link_icon"
+                   t-att-data-icon="element.id === 'logout' ? 'logout' : 'settings'" aria-hidden="true"/>
                 <span t-out="element.description"/>
             </a>
         </xpath>
     </t>
 
+    <t t-name="sol_theme.MobilePresenceToggle" t-inherit="mail.ImStatusDropdown" t-inherit-mode="extension">
+        <xpath expr="//Dropdown/a" position="replace">
+            <button t-if="this.uiService.isSmall" type="button" class="ml_mobile_presence_toggle">
+                <ImStatus user="this.store.self_user"/>
+                <span t-out="this.readableImStatus"/>
+                <i class="oi ms-auto" data-icon="chevron_forward" aria-hidden="true"/>
+            </button>
+            <t t-else="">$0</t>
+        </xpath>
+    </t>
 </templates>

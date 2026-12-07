@@ -16,7 +16,7 @@
     .o_kanban_record:not(.o_kanban_ghost):not(.o-kanban-button-new) {
         background: $ml-surface;
         border: 1px solid $ml-border !important;
-        border-radius: $ml-radius-surface;
+        border-radius: $ml-radius-lg;
         box-shadow: $ml-shadow-sm;
         transition: $ml-transition;
         margin-bottom: 0.5rem;
@@ -60,7 +60,7 @@
 
     .o-kanban-button-new {
         border: 1px dashed $ml-border-strong !important;
-        border-radius: $ml-radius-surface !important;
+        border-radius: $ml-radius-lg !important;
         color: $ml-accent !important;
         background: transparent !important;
 
@@ -78,7 +78,7 @@
         .o_kanban_group:not(.o_column_folded) {
             background: rgba($ml-surface, 0.65);
             border: 1px solid $ml-border;
-            border-radius: $ml-radius-surface;
+            border-radius: $ml-radius-lg;
             box-shadow: $ml-shadow-sm;
             margin: 0.5rem 0.35rem 0;
             padding-top: 0.25rem;
@@ -96,7 +96,7 @@
         .o_kanban_group.o_column_folded {
             background: $ml-surface;
             border: 1px solid $ml-border;
-            border-radius: $ml-radius-surface;
+            border-radius: $ml-radius-lg;
             margin: 0.5rem 0.25rem 0;
 
             .o_column_title {
@@ -147,7 +147,7 @@
         }
 
         .o_kanban_load_more .btn {
-            border-radius: $ml-radius-control;
+            border-radius: $ml-radius-sm;
             border-color: $ml-border-strong !important;
             color: $ml-primary !important;
 
@@ -169,12 +169,12 @@
     .o_kanban_quick_create {
         background: $ml-surface !important;
         border: 1px dashed $ml-border-strong !important;
-        border-radius: $ml-radius-surface;
+        border-radius: $ml-radius-lg;
         box-shadow: $ml-shadow-sm;
 
         .form-control {
             border-color: $ml-border-strong;
-            border-radius: $ml-radius-control;
+            border-radius: $ml-radius-sm;
 
             &:focus {
                 border-color: rgba($ml-primary, 0.45);
@@ -187,13 +187,13 @@
         &.o_quick_create_unfolded {
             background: rgba($ml-surface, 0.65);
             border: 1px dashed $ml-border-strong;
-            border-radius: $ml-radius-surface;
+            border-radius: $ml-radius-lg;
             margin: 0.5rem 0.35rem 0;
         }
 
         .o_kanban_muted_record {
             background: $ml-border !important;
-            border-radius: $ml-radius-surface;
+            border-radius: $ml-radius;
             opacity: 0.35 !important;
         }
 

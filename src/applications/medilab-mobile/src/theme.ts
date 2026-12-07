@@ -37,7 +37,7 @@ export const colors = {
 // The soft backgrounds of app tiles and avatars, in the web's order.
 export const tints = ["#e6f3fe", "#e8ecf3", "#eeebfb", "#fdecea", "#e0f5f8", "#e8f5ef"];
 
-export const radius = { control: 6, surface: 10, pill: 999 };
+export const radius = { sm: 6, md: 10, lg: 14, pill: 999 };
 
 // The web's rem sizes at a 16px root.
 export const fontSize = { xs: 12, sm: 13, base: 14, md: 16, lg: 18, xl: 22 };

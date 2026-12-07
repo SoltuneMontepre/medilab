@@ -1,29 +1,3 @@
-@media screen {
-    .o_list_renderer .o_list_table th.o_list_actions_header:has(.o_optional_columns) {
-        // Odoo reserves 12px plus cell padding for the actions column, including empty lists.
-        padding-inline: calc((#{$ml-control-height} - 12px) / 2 + 0.25rem) !important;
-
-        .o_optional_columns {
-            display: flex;
-            justify-content: center;
-
-            .btn {
-                --ml-control-padding-x: 0;
-                --ml-control-padding-y: 0;
-                flex: 0 0 $ml-control-height;
-                width: $ml-control-height;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-
-                .o_optional_columns_dropdown_toggle {
-                    flex-shrink: 0;
-                }
-            }
-        }
-    }
-}
-
 .o_list_view {
     .o_content,
     &.o_action {
@@ -44,7 +18,7 @@
 
         background: $ml-surface;
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-surface;
+        border-radius: $ml-radius-lg;
         box-shadow: $ml-shadow;
         height: auto !important;
         max-height: 100%;
@@ -83,6 +57,13 @@
                 .btn span {
                     white-space: nowrap !important;
                 }
+            }
+
+            .o_list_record_remove,
+            .o_list_controller,
+            .o_list_actions_header {
+                width: 2.5rem !important;
+                min-width: 2.5rem !important;
             }
 
             thead {
@@ -129,8 +110,8 @@
                         }
 
                         &:focus {
-                            border-color: $input-focus-border-color !important;
-                            box-shadow: $input-focus-box-shadow !important;
+                            border-color: rgba($ml-primary, 0.45) !important;
+                            box-shadow: $ml-focus-ring !important;
                             outline: none;
                         }
                     }
@@ -186,54 +167,17 @@
                 }
 
                 tr.o_group_header {
-                    height: calc(#{$ml-control-height} + 0.25rem);
-
                     > th,
                     > td {
-                        background: $ml-surface !important;
+                        background: $ml-bg !important;
                         color: $ml-text;
                         font-weight: 600;
-                        vertical-align: middle !important;
                         border-bottom: 1px solid $ml-border !important;
-                    }
-
-                    &:hover > th,
-                    &:hover > td { background: $ml-bg !important; }
-
-                    .o_group_name {
-                        font-size: $ml-font-size-base !important;
-                        font-weight: 600 !important;
-                    }
-
-                    .o_group_caret + span > .text-muted {
-                        display: inline-flex;
-                        align-items: center;
-                        padding: 0.125rem 0.5rem;
-                        margin-inline: 0.75rem 0 !important;
-                        border-radius: $ml-radius-pill;
-                        background: $ml-bg;
-                        color: $ml-text-muted !important;
-                        font-size: $ml-font-size-xs;
-                        font-weight: 500;
-                        line-height: $ml-line-height-control;
-                        vertical-align: middle;
-                    }
-
-                    .o_group_config .btn {
-                        --ml-control-height: #{$ml-control-height-sm};
-                        --ml-control-padding-x: 0;
-                        --ml-control-padding-y: 0;
-                        width: $ml-control-height-sm;
-                        min-width: $ml-control-height-sm;
-                        margin: 0.25rem !important;
-                        border-radius: $ml-radius-control;
                     }
                 }
             }
 
             tfoot {
-                > tr:has(> td:only-child:empty) { display: none; }
-
                 > tr > td {
                     background: $ml-bg !important;
                     color: $ml-text-muted !important;
@@ -246,7 +190,7 @@
         .o_field_image img,
         .o_m2o_avatar img,
         .o_avatar img {
-            border-radius: $ml-radius-control;
+            border-radius: $ml-radius-sm;
             object-fit: cover;
         }
 
@@ -312,7 +256,7 @@
             line-height: 1.3;
             text-align: left;
             vertical-align: middle;
-            border-radius: $ml-radius-pill;
+            border-radius: 0.9rem;
         }
     }
 }
@@ -336,6 +280,7 @@
 
 .o_list_renderer {
     .o_list_record_selector {
+        width: 2.75rem !important;
         max-width: 2.75rem !important;
         white-space: nowrap;
         padding-inline-end: 0 !important;
@@ -421,7 +366,7 @@
     }
 
     .o_field_badge.o_medilab_priority_badge .badge {
-        border-radius: $ml-radius-control;
+        border-radius: $ml-radius-sm;
         font-weight: 700;
         letter-spacing: $ml-letter-spacing-label;
         text-transform: uppercase;
@@ -509,7 +454,7 @@
         textarea {
             min-height: 0;
             padding: 0.2rem 0.5rem !important;
-            border-radius: $ml-radius-control !important;
+            border-radius: $ml-radius-sm !important;
         }
 
         &.o_field_boolean_toggle {
@@ -536,37 +481,26 @@
     }
 }
 
-.o_list_renderer .o_data_cell .o_field_widget.o_field_monetary:not(.o_readonly_modifier) {
+.o_form_view .o_list_renderer .o_data_cell .o_field_widget.o_field_monetary:not(.o_readonly_modifier) {
     min-height: 0;
-    padding: 0.2rem 0.5rem !important;
-    border: 1px solid $ml-border-control !important;
-    border-radius: $ml-radius-control !important;
-    background-color: $ml-surface !important;
+    padding: 0 !important;
+    border: none !important;
+    background-color: transparent !important;
     box-shadow: none !important;
 
-    input.o_input,
-    span.o_input {
-        padding: 0 !important;
-        border: none !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        outline: none !important;
-    }
-
     input.o_input {
-        min-width: 0;
-        width: auto !important;
+        border: 1px solid $ml-border !important;
+        background-color: $ml-surface !important;
+
+        &:focus {
+            border-color: rgba($ml-primary, 0.45) !important;
+            box-shadow: $ml-focus-ring !important;
+        }
     }
 
-    .o_monetary_ghost_value:empty + span,
-    > div > span.opacity-0 {
-        visibility: hidden;
-    }
-
-    &:focus-within {
-        border-color: $input-focus-border-color !important;
-        box-shadow: $input-focus-box-shadow !important;
+    span.o_input {
+        border: none !important;
+        background: transparent !important;
     }
 }
 
@@ -601,16 +535,15 @@
 
         &.selected {
             background-color: $ml-primary-light;
-            color: $ml-text;
+            color: $ml-primary-dark;
             font-weight: 600;
         }
     }
 
     .o_ml_list_sort_item_label {
-        flex: 1;
-        min-width: 0;
-        white-space: normal;
-        overflow-wrap: anywhere;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .o_ml_list_sort_item_icon {

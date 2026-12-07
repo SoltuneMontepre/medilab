@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.sm,
     padding: space.md,
-    borderRadius: radius.surface,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.warning,
     backgroundColor: colors.warningSoft,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: 140,
-    borderRadius: radius.surface,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

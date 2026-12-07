@@ -61,7 +61,7 @@
 
     <t t-name="sol_theme.ListSortNavigation" t-inherit="web.ListView" t-inherit-mode="extension">
         <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']/t[1]" position="before">
-            <t t-component="this.listSortMenuComponent"
+            <ListSortMenu
                 t-if="!this.hasSelectedRecords and this.model.isReady()"
                 orderBy="this.model.root.orderBy"
                 fields="this.props.fields"

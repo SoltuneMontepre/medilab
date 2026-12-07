@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warningSoft,
     borderWidth: 1,
     borderColor: colors.warning,
-    borderRadius: radius.surface,
+    borderRadius: radius.md,
     padding: space.md,
     gap: space.md,
   },

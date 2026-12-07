@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   block: {
     flex: 1,
     borderLeftWidth: 4,
-    borderRadius: radius.control,
+    borderRadius: radius.sm,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     gap: space.sm,
