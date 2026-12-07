@@ -11,14 +11,28 @@ import { AssistantTimeline, timelineOf } from "../timeline/timeline";
 // The states of a change the person has not made yet.
 const OPEN = ["proposed", "waiting"];
 
+// Whether steps show: a refused step is not shown.
+function showsSteps(part) {
+  return Boolean(part?.steps?.some((step) => step.state !== "refused"));
+}
+
+// Whether the card of where something is done says where: its steps or what to do instead. One that found no place
+// only names the record and opens it, so the texts around it say what the assistant could not do.
+function guideSays(part) {
+  return Boolean(part?.guide && (part.guide.steps?.length || part.guide.instead));
+}
+
+// Whether what follows a text shows what the text leads in to: steps that show, unless they look up a card of where
+// something is done that found no place, or a card that says where.
+function leadsIn(next, after) {
+  return (showsSteps(next) && !(after?.guide && !guideSays(after))) || guideSays(next);
+}
+
 // A line the assistant writes before it looks something up, such as what it is about to do, which the steps show, or
 // before it asks, ending with the question its block asks again, or before the card of where it is done.
-function isPreamble(part, next) {
+function isPreamble(part, next, after) {
   const text = part.text.trim();
-  return (
-    !text.includes("\n") &&
-    (Boolean(next?.steps) || Boolean(next?.guide) || (Boolean(next?.question) && text.endsWith("?")))
-  );
+  return !text.includes("\n") && (leadsIn(next, after) || (Boolean(next?.question) && text.endsWith("?")));
 }
 
 // A text without its last line when that line leads in to what comes after it, ending with a colon.
@@ -29,7 +43,7 @@ function withoutLeadIn(text) {
 
 // A line the assistant writes just after the card of where it is done, which says again what the card shows.
 function isGuideEcho(part, previous) {
-  return Boolean(previous?.guide) && !part.text.trim().includes("\n");
+  return guideSays(previous) && !part.text.trim().includes("\n");
 }
 
 // The blocks a reply shows, in order: its timeline where its plan, first steps or plan card is, its cards, guides,
@@ -76,12 +90,12 @@ export function replyBlocks(reply, records = [], shownRecords = []) {
     } else if (
       part.text?.trim() &&
       !stale &&
-      !isPreamble(part, parts[index + 1]) &&
+      !isPreamble(part, parts[index + 1], parts[index + 2]) &&
       !isGuideEcho(part, parts[index - 1])
     ) {
       const named = shown.size ? records.filter((record) => !shown.has(recordKey(record))) : records;
       const next = parts[index + 1];
-      const text = next?.guide || next?.steps ? withoutLeadIn(part.text) : part.text;
+      const text = leadsIn(next, parts[index + 2]) ? withoutLeadIn(part.text) : part.text;
       blocks.push({ key: index, text, last: index === parts.length - 1, records: named });
     }
   });
