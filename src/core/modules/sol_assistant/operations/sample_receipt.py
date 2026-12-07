@@ -40,6 +40,8 @@ USES = [
             "receipt_notice",
             "can_collect_again",
             "physical_state",
+            "container_type",
+            "sample_form",
             "_received_text",
         )
     ),
@@ -54,6 +56,12 @@ ARRIVAL_PROPERTIES = {
         "enum": [state for state, _label in PHYSICAL_STATES],
         "description": "Whether it is solid, liquid, gas or semi-solid, when the sample does not say yet",
     },
+    "container": {
+        "type": "string",
+        "description": "The container it actually came in, such as 500 mL PET bottle, when the person names it; "
+        "name it also when it differs from the container the request expected",
+    },
+    "form": {"type": "string", "description": "The form it came in, such as whole bottle, when the person names it"},
     "storage_location": {"type": "string", "description": "Where it is stored, such as Fridge 2, shelf B"},
     "condition_note": {"type": "string", "description": "What is wrong with the sample"},
 }
@@ -99,6 +107,27 @@ def arrival(env, arguments, condition):
     return sample, packaging_named(env, arguments["packaging"]), state
 
 
+# The form's intake fields of an expected sample that the receipt itself does not write, by their argument.
+INTAKE_ARGUMENTS = {"physical_state": "physical_state", "container": "container_type", "form": "sample_form"}
+
+
+def intake(sample, arguments, state):
+    """What the arrival says of the sample that it does not hold yet: its physical state, its container and its
+    form."""
+    given = {**arguments, "physical_state": state}
+    values = {field: (given.get(name) or "").strip() for name, field in INTAKE_ARGUMENTS.items()}
+    return {field: value for field, value in values.items() if value and value != sample[field]}
+
+
+def intake_changes(env, sample, arguments):
+    """The container and the form the arrival gives, against what the sample holds."""
+    values = intake(sample, arguments, sample.physical_state)
+    return [
+        "container_type" in values and change(env._("Container"), sample.container_type, values["container_type"]),
+        "sample_form" in values and change(env._("Form"), sample.sample_form, values["sample_form"]),
+    ]
+
+
 def arrival_summary(env, arguments, condition, warning=None):
     sample, packaging, state = arrival(env, arguments, condition)
     summary = fields_summary(
@@ -112,6 +141,7 @@ def arrival_summary(env, arguments, condition, warning=None):
             change(env._("Physical samples"), "", f"{arguments['count']} × {packaging.name}"),
             state != sample.physical_state
             and change(env._("Physical state"), "", selection_label(sample, "physical_state", state)),
+            *intake_changes(env, sample, arguments),
             change(env._("Condition"), "", selection_label(sample, "condition", condition)),
             arguments.get("condition_note") and change(env._("Condition note"), "", arguments["condition_note"]),
             arguments.get("storage_location") and change(env._("Storage place"), "", arguments["storage_location"]),
@@ -123,9 +153,10 @@ def arrival_summary(env, arguments, condition, warning=None):
 def record_arrival(env, arguments, condition):
     sample, packaging, state = arrival(env, arguments, condition)
     latest = latest_task(env)
-    if state != sample.physical_state:
-        # The form's intake field, which the receipt asks for first.
-        sample.write({"physical_state": state})
+    values = intake(sample, arguments, state)
+    if values:
+        # The form's intake fields, which the person fills in before Receive.
+        sample.write(values)
     sample.action_receive(
         arguments["count"],
         packaging,
@@ -139,7 +170,9 @@ def record_arrival(env, arguments, condition):
 @assistant_operation(
     "sample.receive",
     "Receive an expected sample that arrived in good condition into the central store: the number of physical "
-    "samples, their packaging by its name and, when named, where it is stored. MediLab refuses a sample of a test "
+    "samples, their packaging by its name and, when named, the container and form it actually came in and where it "
+    "is stored. A container other than the one the request expected is recorded as the container it came in. "
+    "MediLab keeps no transport condition, such as a cold box: tell the person it is not recorded. MediLab refuses a sample of a test "
     "request that is not confirmed yet, with its reason.",
     ARRIVAL_ARGUMENTS,
     TIER_CONFIRM,
@@ -211,7 +244,15 @@ ARRIVALS_ARGUMENTS = {
                 "type": "object",
                 "properties": {
                     name: ARRIVAL_PROPERTIES[name]
-                    for name in ("sample_id", "count", "packaging", "physical_state", "storage_location")
+                    for name in (
+                        "sample_id",
+                        "count",
+                        "packaging",
+                        "physical_state",
+                        "container",
+                        "form",
+                        "storage_location",
+                    )
                 },
                 "required": ["sample_id", "count", "packaging"],
                 "additionalProperties": False,
@@ -255,6 +296,7 @@ def arrivals_summary(env, arguments):
                 selection_label(sample, "status", RECEIPT_STATUS[GOOD]),
             ),
             change(env._("Physical samples"), "", f"{item['count']} × {packaging.name}"),
+            *intake_changes(env, sample, item),
             item.get("storage_location") and change(env._("Storage place"), "", item["storage_location"]),
         ]
         shown.append({"state": "changed", "label": sample.code, "changes": changes})

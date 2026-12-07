@@ -162,6 +162,8 @@ def sample_detail(sample):
         "received_samples": sample.received_count,
         "missing_samples": sample.missing_count,
         "packaging": visible(lambda: sample.packaging_type_id.name) or "",
+        "container": sample.container_type or "",
+        "form": sample.sample_form or "",
         "condition": selection_label(sample, "condition", sample.condition),
         "condition_note": sample.condition_note or "",
         "cannot_be_received_yet": sample.receipt_notice or "",

@@ -8,7 +8,7 @@ Sample delivery staff bring a customer's samples into the laboratory and to the 
 
 ## Flow
 
-1. Sample delivery staff collect the samples at the customer's site (a collection trip, done on Medilab Mobile) or receive them at the counter. They record the actual samples, conditions and differences, the customer signs the handover record, and the samples are received into the central store.
+1. Sample delivery staff collect the samples at the customer's site (a collection trip, done on Medilab Mobile) or receive them at the counter. They record the actual samples, conditions and differences, the customer signs the handover record, and the samples are received into the central store. On a handover record a sample's note holds how it differs from what was expected, such as another container; at receipt the sample itself holds the container and form it came in. Neither keeps a transport condition, such as a cold box.
 2. An unusable sample is rejected. An insufficient one goes on hold and is reported to the head of department, who asks for it to be collected again; that schedules a sample collection task, and the sample goes back to received when more sample arrives.
 3. Staff print the labels and hand each sample to every department that tests it.
 

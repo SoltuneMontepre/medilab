@@ -8790,3 +8790,21 @@ msgstr "Gửi yêu cầu"
 #: code:addons/sol_assistant/static/src/assistant/limit/limit.xml:0
 msgid "Ask for more"
 msgstr "Yêu cầu thêm"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Container"
+msgstr "Vật chứa"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Form"
+msgstr "Dạng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Note: %s"
+msgstr "Ghi chú: %s"

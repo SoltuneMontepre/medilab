@@ -237,7 +237,7 @@ def lines_model(env):
 
 def sample_recorded(env, arguments, data):
     line = next(line for line in data["samples"] if line["sample_id"] == arguments["sample_id"])
-    return env._(
+    recorded = env._(
         "%(sample)s is recorded on %(record)s: %(count)s × %(packaging)s, %(condition)s.",
         sample=line["code"],
         record=data["code"],
@@ -245,15 +245,19 @@ def sample_recorded(env, arguments, data):
         packaging=line["packaging_type"],
         condition=line["condition"],
     )
+    return f"{recorded} {env._('Note: %s', line['condition_note'])}" if line["condition_note"] else recorded
 
 
 @assistant_operation(
     "handover_record.record_sample",
     "Record on a draft handover record what was handed over of one sample of its test request: the number of "
     "physical samples, their packaging by its name, whether the sample is solid, liquid, gas or semi-solid, its "
-    "condition (good, unusable or insufficient) and a note when it is not good. More or fewer physical samples than "
-    "expected are recorded as they are: no test is added and no order changes. Never fill in a value the person did "
-    "not give.",
+    "condition (good, unusable or insufficient) and a note. The note is the record's only place for the person's "
+    "own words on the sample: what is wrong with it, and how it differs from what was expected, such as another "
+    "container or amount than the expected sampling names; it is required when the sample is not good. More or "
+    "fewer physical samples than expected are recorded as they are: no test is added and no order changes. A "
+    "handover record keeps no transport condition, such as a cold box: tell the person it is not recorded. Never "
+    "fill in a value the person did not give, and never leave out one they gave without saying so.",
     {
         "type": "object",
         "properties": {
@@ -263,7 +267,10 @@ def sample_recorded(env, arguments, data):
             "packaging": {"type": "string", "description": "The packaging's name, such as bottle, as the person said"},
             "physical_state": {"type": "string", "enum": [state for state, _label in PHYSICAL_STATES]},
             "condition": {"type": "string", "enum": [condition for condition, _label in CONDITIONS]},
-            "condition_note": {"type": "string", "description": "What is wrong with it, when not in good condition"},
+            "condition_note": {
+                "type": "string",
+                "description": "What is wrong with it or how it differs from what was expected, in the person's words",
+            },
         },
         "required": ["record_id", "sample_id", "actual_count", "packaging", "condition"],
         "additionalProperties": False,

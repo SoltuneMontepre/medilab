@@ -63,41 +63,61 @@ def due_domain(env, due):
     return Domain("deadline", ">=", now) & Domain("deadline", "<", day_end + timedelta(days=COMING_DAYS))
 
 
+# The list that answers "what is waiting": the person's own open tasks and, apart, those they may claim.
+WAITING = "waiting"
+
+
+def task_page(env, name, due, offset):
+    """A page of one of the lists of tasks, with the count of all in it."""
+    tasks = env[MODEL_TASK]
+    domain, order = TASK_LISTS[name]
+    domain &= due_domain(env, due)
+    found = tasks.search(domain, order=order, offset=offset, limit=LIST_LIMIT)
+    return tasks.search_count(domain), with_ownership(env, found._mobile_values())
+
+
 @assistant_operation(
     "task.list",
-    "List the person's own open or finished tasks, or their queue: the open tasks nobody has claimed in the queues "
-    "they can claim from, such as a new sample collection. What waits for the person is their open tasks and their "
-    "queue. Optionally only those overdue, due today or due in the coming 7 days. Each task says who it is assigned "
-    "to: you, a person, or nobody while it waits in a queue; a task assigned to nobody is not the person's until they "
-    "claim it. Returns at most 50 tasks with the count of all.",
+    "List tasks, optionally only those overdue, due today or due in the coming 7 days. waiting, the list when none "
+    "is named, answers what is waiting or in the queue: the person's own open tasks in yours and, apart, the open "
+    "tasks assigned to nobody that they may claim from their queues, such as a new sample collection, in claimable. "
+    "open, finished and queue give one of these alone. Each task says who it is assigned to: you, a person, or nobody while it waits in a queue; a "
+    "task assigned to nobody is not the person's until they claim it. Returns at most 50 tasks of a list with the "
+    "count of all.",
     {
         "type": "object",
         "properties": {
             "list": {
                 "type": "string",
-                "enum": list(TASK_LISTS),
-                "description": "open or finished: the person's own; queue: those nobody has claimed",
+                "enum": [WAITING, *TASK_LISTS],
+                "description": "waiting (own open tasks and those to claim), open, finished or queue",
             },
             "due": {"type": "string", "enum": ["any", "overdue", "today", "coming"]},
             "offset": {"type": "integer", "minimum": 0, "description": "How many tasks to skip, for the next page"},
         },
-        "required": ["list"],
         "additionalProperties": False,
     },
     TIER_READ,
     category="tasks",
     label=_lt("Reading your tasks"),
     done_label=_lt("Read your tasks"),
-    records=lambda env, arguments, data: [listed(env, MODEL_TASK, data["tasks"])],
+    records=lambda env, arguments, data: [
+        listed(env, MODEL_TASK, data[name]) for name in ("tasks", "yours", "claimable") if name in data
+    ],
 )
 def list_tasks(env, arguments):
-    tasks = env[MODEL_TASK]
-    domain, order = TASK_LISTS[arguments["list"]]
-    domain &= due_domain(env, arguments.get("due", "any"))
-    found = tasks.search(domain, order=order, offset=arguments.get("offset", 0), limit=LIST_LIMIT)
+    name = arguments.get("list", WAITING)
+    due, offset = arguments.get("due", "any"), arguments.get("offset", 0)
+    if name != WAITING:
+        count, tasks = task_page(env, name, due, offset)
+        return {"count": count, "tasks": tasks, "ownership": OWNERSHIP_NOTE}
+    yours_count, yours = task_page(env, "open", due, offset)
+    claimable_count, claimable = task_page(env, "queue", due, offset)
     return {
-        "count": tasks.search_count(domain),
-        "tasks": with_ownership(env, found._mobile_values()),
+        "yours_count": yours_count,
+        "yours": yours,
+        "claimable_count": claimable_count,
+        "claimable": claimable,
         "ownership": OWNERSHIP_NOTE,
     }
 
