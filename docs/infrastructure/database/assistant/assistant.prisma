@@ -1,0 +1,170 @@
+// Assistant module tables as the Odoo ORM creates them: conversations, their messages and images, the actions the assistant runs and each person's daily use. Odoo owns the schema; this file only draws it.
+// Tables of Odoo and the Laboratory module appear only with the columns this module uses or adds; the full Laboratory tables are in ../laboratory/laboratory.prisma.
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A person's conversation with the assistant (Cuộc Trò Chuyện Với Trợ Lý). Only its person reads it; the cleanup job removes it a retention period after it was last used.
+model AssistantConversation {
+  /// Row identifier.
+  id           Int                @id @default(autoincrement())
+  /// The person whose conversation it is.
+  user_id      Int
+  /// The start of the first message, until the person renames it.
+  title        String             @db.VarChar
+  /// How far the assistant goes: read_only, ask_first or act.
+  mode         String             @db.VarChar
+  /// When the person last sent a message in it.
+  last_used_at DateTime           @db.Timestamp(6)
+  /// Creation and last-write audit columns.
+  create_uid   Int?
+  create_date  DateTime?          @db.Timestamp(6)
+  write_uid    Int?
+  write_date   DateTime?          @db.Timestamp(6)
+  user         res_users          @relation("conversation_user", fields: [user_id], references: [id], onDelete: Cascade)
+  /// The messages of the person, the assistant and the operations, in order.
+  messages     AssistantMessage[]
+  /// The changes asked in the conversation.
+  actions      AssistantAction[]
+
+  @@index([user_id])
+  @@index([last_used_at])
+  @@map("medilab_assistant_conversation")
+}
+
+/// A message of a conversation (Tin Nhắn Của Cuộc Trò Chuyện): the person's, the assistant's, or the answers of the operations it called.
+model AssistantMessage {
+  /// Row identifier.
+  id              Int                   @id @default(autoincrement())
+  /// The conversation the message belongs to.
+  conversation_id Int
+  /// Who wrote it: person, assistant or operation.
+  role            String                @db.VarChar
+  /// What the person or the assistant wrote.
+  text            String?
+  /// The operations the assistant called in the message, as Bedrock's tool use blocks.
+  calls           Json?
+  /// The answers of the operations to those calls, as Bedrock's tool result blocks.
+  answers         Json?
+  /// The tokens Bedrock read to write the message.
+  input_tokens    Int?
+  /// The tokens Bedrock wrote in the message.
+  output_tokens   Int?
+  /// Creation and last-write audit columns.
+  create_uid      Int?
+  create_date     DateTime?             @db.Timestamp(6)
+  write_uid       Int?
+  write_date      DateTime?             @db.Timestamp(6)
+  conversation    AssistantConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  /// The images the person added to the message.
+  images          AssistantMessageImage[]
+
+  @@index([conversation_id])
+  @@map("medilab_assistant_message")
+}
+
+/// The images of a message, attached to it. Removing a conversation removes them.
+model AssistantMessageImage {
+  /// The message.
+  medilab_assistant_message_id Int
+  /// The image.
+  ir_attachment_id             Int
+  message                      AssistantMessage @relation(fields: [medilab_assistant_message_id], references: [id], onDelete: Cascade)
+  attachment                   ir_attachment    @relation(fields: [ir_attachment_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_assistant_message_id, ir_attachment_id])
+  @@index([ir_attachment_id])
+  @@map("ir_attachment_medilab_assistant_message_rel")
+}
+
+/// A change the assistant was asked to make (Thao Tác Của Trợ Lý), kept when its conversation is removed. Unique on key.
+model AssistantAction {
+  /// Row identifier.
+  id              Int                    @id @default(autoincrement())
+  /// The conversation it was asked in.
+  conversation_id Int?
+  /// The person who asked for it.
+  user_id         Int
+  /// The name of the operation that would run, such as task.assign.
+  operation       String                 @db.VarChar
+  /// The arguments it would run with, exactly.
+  arguments       Json?
+  /// The SHA-256 of the arguments as JSON.
+  arguments_hash  String?                @db.VarChar
+  /// The change as it was shown to the person.
+  summary         Json?
+  /// The documents it changed, as model and id pairs, once it is done.
+  documents       Json?
+  /// The mode it was asked in.
+  mode            String                 @db.VarChar
+  /// web or phone.
+  origin          String                 @db.VarChar
+  /// proposed, waiting, done, refused, failed, cancelled or signing.
+  state           String                 @db.VarChar
+  /// What the handler returned, or the refusal's message.
+  result          Json?
+  /// The id of the model's call that asked for it.
+  key             String                 @unique @db.VarChar
+  /// Creation and last-write audit columns.
+  create_uid      Int?
+  create_date     DateTime?              @db.Timestamp(6)
+  write_uid       Int?
+  write_date      DateTime?              @db.Timestamp(6)
+  conversation    AssistantConversation? @relation(fields: [conversation_id], references: [id], onDelete: SetNull)
+  user            res_users              @relation("action_user", fields: [user_id], references: [id], onDelete: Restrict)
+
+  @@index([conversation_id])
+  @@index([user_id])
+  @@index([state])
+  @@map("medilab_assistant_action")
+}
+
+/// The tokens a person used on a day (Mức Dùng Trợ Lý Trong Ngày), kept when a conversation is deleted. Unique on (user_id, day).
+model AssistantUsage {
+  /// Row identifier.
+  id          Int       @id @default(autoincrement())
+  /// The person who used the tokens.
+  user_id     Int
+  /// The company's day they were used on.
+  day         DateTime  @db.Date
+  /// The input and output tokens of the person's messages that day.
+  tokens      Int?
+  /// Creation and last-write audit columns.
+  create_uid  Int?
+  create_date DateTime? @db.Timestamp(6)
+  write_uid   Int?
+  write_date  DateTime? @db.Timestamp(6)
+  user        res_users @relation("usage_user", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, day])
+  @@index([user_id])
+  @@index([day])
+  @@map("medilab_assistant_usage")
+}
+
+/// Laboratory's person, with the columns this module adds.
+model medilab_person {
+  /// Row identifier.
+  id                     Int      @id @default(autoincrement())
+  /// Whether the person's own daily limit replaces the laboratory's limit per person.
+  assistant_own_limit    Boolean?
+  /// The tokens the person may use in a day when they have their own limit; 0 turns it off.
+  assistant_daily_tokens Int?
+}
+
+/// Odoo's users, with the columns this module uses.
+model res_users {
+  /// Row identifier.
+  id            Int                     @id @default(autoincrement())
+  conversations AssistantConversation[] @relation("conversation_user")
+  actions       AssistantAction[]       @relation("action_user")
+  usages        AssistantUsage[]        @relation("usage_user")
+}
+
+/// Odoo's attachments, which hold the images of messages.
+model ir_attachment {
+  /// Row identifier.
+  id       Int                     @id @default(autoincrement())
+  messages AssistantMessageImage[]
+}
