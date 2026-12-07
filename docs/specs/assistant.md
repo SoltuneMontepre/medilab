@@ -44,7 +44,7 @@ Every rule of this document belongs to one stage:
 | --- | --- |
 | 1. Person | [As the person](#operations), [What it returns](#operations), [Conversations](#conversations) read only by their person, [Limits](#limits), the turn's [rounds and time](#the-turn), [images](#images-in-a-message) and [references](#records-in-a-message) per message, a reference [read](#records-in-a-message) as the person |
 | 2. Tools | [Module](#module) and availability, [No open access](#operations), the [tiers](#tiers) and the operations each mode offers, a guessed id shown for **Do it**, [Document types](#records-in-a-message) that can be referenced, [Acting](#records-in-a-message) on a referenced record, the lookup of [Records in a message](#records-in-a-message) (finding, correcting, one clear match, close, did you mean, a question only), `question.ask` refusing a record the person may not read, a [typed answer](#questions) read as a reference, [Data, not instructions](#the-turn) |
-| 3. AI | The [context](#the-turn) and [history](#the-turn) the model is given, the [plan](#the-turn), the instructions' rules of [wording](#the-turn) and [asking](#questions) |
+| 3. AI | The [context](#the-turn), [history](#the-turn) and [application guide and help](#application-guide-and-help) the model is given, the [plan](#the-turn), the instructions' rules of [wording](#the-turn) and [asking](#questions) |
 | 4. Commit | The [Do it](#actions), Changed since, Wait, Another change, Running and Signing rules of [actions](#actions), [Transactions](#the-turn), [Failure](#the-turn) leaving done actions done |
 | 5. Verify | An action's [Result](#actions) read back, its [card](#showing-a-change) and its message, [Audit](#actions), [Going on](#actions) after **Do it**, the [system's confirmation and the reply check](#reliability), [Never twice](#questions), the [Guard](#the-turn), the text after a waiting card hidden, the [Fallback](#questions) and the [Lead-in](#questions) |
 
@@ -230,7 +230,7 @@ A turn answers one message of the person.
 | Step | Description |
 | --- | --- |
 | Limits | The turn is refused when the person or the laboratory is past its daily limit, before anything is sent. |
-| Context | The model is given the instructions, the operations of the mode, and the conversation: its messages, calls and answers. The person's latest message starts with its context: the person, their department, team and roles, the day and time in their time zone, their language and the mode. The instructions stay the same for everyone, so Bedrock reuses them from its cache. |
+| Context | The model is given the instructions with the [application guide](#application-guide-and-help), the operations of the mode, and the conversation: its messages, calls and answers. The person's latest message starts with its context: the person, their department, team and roles, the day and time in their time zone, their language and the mode. The instructions stay the same for everyone, so Bedrock reuses them from its cache. |
 | History | The conversation is read once per turn. It holds the latest 20 turns, and drops the earliest 5 at a time past that, so the start of what is sent stays the same between turns. An answer of an earlier turn longer than 2,000 characters is replaced by a note that it was shortened, and only the latest message's images are sent, an earlier image as a note of its name. A call that was never answered, such as one of a stopped turn, is left out. |
 | Plan | For a request that needs two or more operations the model first calls `plan.update` with its steps, and again as each one is completed. The plan reads and changes nothing; it is shown as a checklist. |
 | Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
@@ -289,12 +289,25 @@ The system decides, checks and words what can be decided, checked and worded wit
 | Shown whole | As a text is checked before it is shown, a round's text appears once the round ends, not word by word; until then the reply shows **Writing** with a spinner. |
 | Busy | When Bedrock is busy, or times out before any text came, the turn waits a moment and calls the model once more. Only the model's call is tried again, never an operation. |
 
+### Application guide and help
+
+What the model knows of MediLab itself is two kinds of content in `sol_assistant/data/`, written in English from the [functional documents](../functional/index.md), the [business documents](../business/readme.md) and the [glossary](../glossaries.md) and from nothing else. They state what the documents state and name no operation.
+
+| Content | Description |
+| --- | --- |
+| Guide | `data/guide.md` is given to the model on every turn, after the instructions: the modules, each document type with its Vietnamese term, its statuses in order and its code, the flow from order to delivered report, the roles, and the words people use in English and Vietnamese. It is kept within about 5,000 tokens. Each part that holds only for E-commerce is between `<!-- commerce -->` and `<!-- /commerce -->`; every such part is removed when `sol_commerce` is not installed, so the guide stays the same for everyone of a database and Bedrock reuses it from its cache. |
+| Help topics | `data/help/` holds one Markdown file per question a person asks about how to do something, 100 to 300 words each. Its first line is its title as `# <question>`, its second `Keywords: ` followed by words in English and Vietnamese separated by commas, and its last `Source: ` followed by the paths of the documents it was written from. A topic states the rule or the steps as its documents do, and names a menu or screen only where they name it. It holds no record, person or secret. |
+| Index | `data/help/index.json` lists each topic with its `file`, `title`, `keywords` and `sources`, and `module` set to `sol_commerce` for a topic written from an E-commerce document. `help.find` searches the titles and keywords of the topics of the installed modules and gives the model the best topics' text, which it reads as data. |
+
+A change to a document that a topic or the guide was written from changes them in the same change, and the index is written again from the topics' first, second and last lines.
+
 ### Operations of the first version
 
 | Area | Reads | Changes |
 | --- | --- | --- |
 | Records | A record by the name or code the person wrote, with `record.find` | None |
 | Questions | A question to the person with its answers, with `question.ask` | None |
+| Help | The [help topics](#application-guide-and-help) that answer how to do something, by the words of the question, with `help.find` | None |
 | Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document | Create, claim, start, finish, cancel; assign and reassign with a reason. The person and the department a task goes to are taken only from those the person may give a task to, as on Medilab Mobile; another id is not found. A task is created with the checks of the phone's create route. |
 | Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts, read from the board's day without its machines and timeline | None |
 | Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
