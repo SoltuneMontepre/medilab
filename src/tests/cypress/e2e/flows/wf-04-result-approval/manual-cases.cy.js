@@ -4,7 +4,7 @@ import { callAs, callRefused, refAs, resolveRecord } from "../../../support/odoo
 import { step } from "../../../support/steps";
 import { assignTests, confirmedOrder, readAs, receiveAndHandOver } from "../e2e-scenarios/setup";
 import { assignedSample } from "../wf-03-testing-scheduling/manual-setup";
-import { ADMINISTRATOR, book, ownTests, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
+import { ADMINISTRATOR, book, openBooking, ownTests, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
 import { api, refused, signOutDevices } from "../wf-07-laboratory-files/device";
 import { downloaded, fileAt, fixture, upload } from "../wf-07-laboratory-files/files";
 import { runTag, sharedResultFolder } from "../wf-07-laboratory-files/setup";
@@ -201,7 +201,8 @@ describe("WF-04 manual test cases: unusual result warning", () => {
     const warning = "0.010 mg/L is within 10% of the regulation limit 0.010 mg/L.";
     assignedRegulatedLead().then((sample) => {
       const { test } = sample;
-      book(test).its("status").should("eq", "scheduled");
+      openBooking(test).then((booking) => booking?.status === "scheduled" ? booking : book(test))
+        .its("status").should("eq", "scheduled");
       step("The tester starts the booking of the Lead (Pb) test");
       cy.signInAs("tester");
       cy.openRecord(test);
