@@ -120,7 +120,7 @@ flowchart LR
 `lint`, `build` and `test` are the required checks, the same names as in `ci-core`. When nothing relevant changed, they pass at once.
 
 - `lint` runs `cargo fmt --check`, the frontend type check with `tsc`, and Clippy with warnings as errors.
-- `compile` builds the frontend and then the app on Linux, Windows and macOS, so the code that compiles only on one platform, such as the keyring and autostart, is checked on each. The application test job also builds the frontend. `build` fails unless every `compile` passed.
+- `compile` builds the frontend and then the app on Linux, Windows and macOS, so the code that compiles only on one platform, such as the keyring and autostart, is checked on each. macOS builds only when the Sync app or the workflow changes, since GitHub's macOS runners are often unavailable and the other changes, such as the OpenAPI document, reach every platform alike. The application test job also builds the frontend. `build` fails unless every `compile` passed.
 - `test-runner` installs Bun, Rust, Task and Linux Tauri libraries, builds the frontend, verifies Cargo availability and runs `task test:apps` from the repository root. This includes Sync frontend tests, locked Rust tests and Mobile tests. `test` fails unless this job passes.
 - The app embeds the built frontend when it compiles, so `lint` compiles against an empty stand-in `dist/index.html`; compilation and application tests use the built frontend.
 - A release starts by pushing a tag `filesync-v<version>`, such as `filesync-v1.2.3`. `cd-sync-app` writes that version into `package.json`, `tauri.conf.json` and `Cargo.toml` for the build only, so the repository keeps its own versions.
@@ -146,7 +146,7 @@ flowchart LR
 `lint`, `build` and `test` are the required checks, the same names as in `ci-core`. When nothing relevant changed, they pass at once.
 
 - `lint` runs the type check with `tsc` and ESLint with Expo's rules.
-- `compile` builds the development build of each platform, so a native dependency or a config plugin that breaks one platform fails here: it bundles the JavaScript with `expo export`, generates the native project with `expo prebuild`, then compiles it. Android builds a debug APK with Gradle and Java 17 on Ubuntu, for `arm64-v8a` only; iOS builds for the simulator with `xcodebuild` on `macos-26`, without signing. `build` fails unless both passed.
+- `compile` builds the development build of each platform, so a native dependency or a config plugin that breaks one platform fails here: it bundles the JavaScript with `expo export`, generates the native project with `expo prebuild`, then compiles it. Android builds a debug APK with Gradle and Java 17 on Ubuntu, for `arm64-v8a` only; iOS builds for the simulator with `xcodebuild` on `macos-26`, without signing. GitHub's macOS runners are often unavailable, so iOS builds natively only when its native project can change: `package.json`, `bun.lock`, `app.config.ts`, `eas.json`, `assets` or the workflow. Otherwise `compile (iOS)` only bundles the iOS JavaScript, on Ubuntu. `build` fails unless both passed.
 - `test` runs the Jest tests.
 - Each job sets up Node 24, which Expo needs, and Bun, which installs the dependencies.
 - When any job fails, its last step cancels the whole run, as in `ci-core`.
