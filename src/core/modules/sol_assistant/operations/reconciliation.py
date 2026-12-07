@@ -37,6 +37,34 @@ from odoo.addons.sol_assistant.services.summaries import (
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_RECONCILIATION_DAY, "day"),
+    (MODEL_RECONCILIATION_DAY, "status"),
+    (MODEL_RECONCILIATION_DAY, "readiness"),
+    (MODEL_RECONCILIATION_DAY, "transfer_count"),
+    (MODEL_RECONCILIATION_DAY, "matched_count"),
+    (MODEL_RECONCILIATION_DAY, "missing_payment_count"),
+    (MODEL_RECONCILIATION_DAY, "review_count"),
+    (MODEL_RECONCILIATION_DAY, "unaccepted_count"),
+    (MODEL_RECONCILIATION_DAY, "transfer_total"),
+    (MODEL_RECONCILIATION_DAY, "payment_total"),
+    (MODEL_RECONCILIATION_DAY, "difference_total"),
+    (MODEL_RECONCILIATION_DAY, "locked_at"),
+    (MODEL_RECONCILIATION_DAY, "locked_by_id"),
+    (MODEL_RECONCILIATION_DAY, "transaction_ids.payment_id"),
+    (MODEL_RECONCILIATION_DAY, "transaction_ids.reconciliation_state"),
+    (MODEL_RECONCILIATION_DAY, "transaction_ids.payos_transferred_at"),
+    (MODEL_RECONCILIATION_DAY, "transaction_ids.difference_note"),
+    (MODEL_RECONCILIATION_DAY, "_has_permission"),
+    (MODEL_RECONCILIATION_DAY, "_check_permission"),
+    (MODEL_RECONCILIATION_DAY, "action_post_missing_payments"),
+    (MODEL_RECONCILIATION_DAY, "action_lock"),
+    (MODEL_DIFFERENCE_ACCEPT, "day_id"),
+    (MODEL_DIFFERENCE_ACCEPT, "note"),
+    (MODEL_DIFFERENCE_ACCEPT, "action_accept"),
+]
+
 DAY_ARGUMENTS = {
     "type": "object",
     "properties": {"day_id": {"type": "integer"}},

@@ -11,6 +11,9 @@ from odoo.addons.sol_assistant.services.operations import assistant_operation
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [(MODEL_ACCOUNTING_OVERVIEW, "get_overview_data")]
+
 
 @assistant_operation(
     "accounting.overview",

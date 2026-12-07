@@ -41,6 +41,38 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_SUPPORT_REQUEST, "status"),
+    (MODEL_SUPPORT_REQUEST, "order_id"),
+    (MODEL_SUPPORT_REQUEST, "customer_id"),
+    (MODEL_SUPPORT_REQUEST, "handled_by_id"),
+    (MODEL_SUPPORT_REQUEST, "closed_at"),
+    (MODEL_SUPPORT_REQUEST, "_has_permission"),
+    (MODEL_SUPPORT_REQUEST, "_may_handle"),
+    (MODEL_SUPPORT_REQUEST, "_mobile_values"),
+    (MODEL_SUPPORT_REQUEST, "_mobile_detail"),
+    (MODEL_SUPPORT_REQUEST, "_mobile_list"),
+    (MODEL_SUPPORT_REQUEST, "_mobile_waiting"),
+    (MODEL_SUPPORT_REQUEST, "action_take"),
+    (MODEL_SUPPORT_REQUEST, "action_close"),
+    (MODEL_SUPPORT_REQUEST, "message_post"),
+    (MODEL_CUSTOMER, "citizen_id"),
+    (MODEL_CUSTOMER, "duplicate_of_id"),
+    (MODEL_CUSTOMER, "possible_duplicate_ids"),
+    (MODEL_CUSTOMER, "partner_id.email_bounced"),
+    (MODEL_CUSTOMER, "partner_id._display_address"),
+    (MODEL_CUSTOMER, "_has_field_access"),
+    (MODEL_SALES_TERMS, "customer_id"),
+    (MODEL_SALES_TERMS, "allow_credit"),
+    (MODEL_ORDER, "customer_id"),
+    (MODEL_ORDER, "order_status"),
+    (MODEL_ORDER, "feedback_rating"),
+    (MODEL_ORDER, "feedback_comment"),
+    (MODEL_ORDER, "rating_ids.consumed"),
+    (MODEL_ORDER, "_feedback"),
+]
+
 REQUEST_ARGUMENTS = {
     "type": "object",
     "properties": {"request_id": {"type": "integer"}},

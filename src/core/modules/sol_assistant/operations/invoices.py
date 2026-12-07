@@ -42,6 +42,37 @@ from odoo.addons.sol_assistant.services.summaries import (
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_INVOICE, "invoice_kind"),
+    (MODEL_INVOICE, "state"),
+    (MODEL_INVOICE, "payment_state"),
+    (MODEL_INVOICE, "amount_residual"),
+    (MODEL_INVOICE, "amount_owed"),
+    (MODEL_INVOICE, "is_overdue"),
+    (MODEL_INVOICE, "invoice_date"),
+    (MODEL_INVOICE, "invoice_date_due"),
+    (MODEL_INVOICE, "order_id"),
+    (MODEL_INVOICE, "adjusted_invoice_id"),
+    (MODEL_INVOICE, "sent_at"),
+    (MODEL_INVOICE, "is_move_sent"),
+    (MODEL_INVOICE, "partner_id.email_bounced"),
+    (MODEL_INVOICE, "_check_billing"),
+    (MODEL_INVOICE, "action_post"),
+    (MODEL_INVOICE, "action_send_invoice"),
+    (MODEL_ORDER, "can_invoice_credit_order"),
+    (MODEL_ORDER, "invoice_status"),
+    (MODEL_ORDER, "invoice_ids"),
+    (MODEL_ORDER, "pending_amount"),
+    (MODEL_ORDER, "payment_status"),
+    (MODEL_INVOICE_WIZARD, "advance_payment_method"),
+    (MODEL_INVOICE_WIZARD, "sale_order_ids"),
+    (MODEL_INVOICE_WIZARD, "create_invoices"),
+    (MODEL_INVOICE_ADJUSTMENT, "move_id"),
+    (MODEL_INVOICE_ADJUSTMENT, "difference"),
+    (MODEL_INVOICE_ADJUSTMENT, "action_adjust"),
+]
+
 INVOICE_ARGUMENTS = {
     "type": "object",
     "properties": {"invoice_id": {"type": "integer"}},

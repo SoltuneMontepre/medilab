@@ -24,6 +24,20 @@ from odoo.addons.sol_assistant.services.summaries import change, fields_summary,
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_PAYMENT, "method"),
+    (MODEL_PAYMENT, "received_at"),
+    (MODEL_PAYMENT, "memo"),
+    (MODEL_PAYMENT, "state"),
+    (MODEL_PAYMENT, "_payment_values"),
+    (MODEL_PAYMENT, "_receipt_time"),
+    (MODEL_PAYMENT, "_check_billing"),
+    (MODEL_PAYMENT, "action_post"),
+    (MODEL_INVOICE, "invoice_kind"),
+    (MODEL_INVOICE, "amount_residual"),
+]
+
 
 def target_of(env, arguments):
     """The payment request, or the posted final invoice still owed, the payment is for."""
