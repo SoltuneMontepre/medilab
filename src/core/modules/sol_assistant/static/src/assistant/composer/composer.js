@@ -5,7 +5,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { humanSize } from "@web/core/utils/binary";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
 
 import { FileChip } from "../file_chip/file_chip";
@@ -42,6 +42,7 @@ export class AssistantComposer extends Component {
     // the one the arrow keys are on.
     this.local = proxy({ draft: "", images: [], files: [], tagged: [], mention: null });
     this.search = useDebounced((query) => this.searchRecords(query), SEARCH_DELAY);
+    useBus(this.assistant.bus, "records-changed", () => this.readTags());
     this.accepted = ACCEPTED;
     this.keptOnly = _t("Kept to attach to a record: the assistant does not read it.");
     this.modes = [
@@ -73,6 +74,12 @@ export class AssistantComposer extends Component {
       }
     }
     return tags;
+  }
+
+  // Read the records tagged with @ again after a change, such as an order's new status, keeping those tagged meanwhile.
+  async readTags() {
+    const fresh = new Map((await this.assistant.freshChips(this.local.tagged)).map((chip) => [recordKey(chip), chip]));
+    this.local.tagged = this.local.tagged.map((chip) => fresh.get(recordKey(chip)) || chip);
   }
 
   untag(chip) {

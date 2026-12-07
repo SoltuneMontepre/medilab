@@ -8350,3 +8350,15 @@ msgstr "Đã thực hiện %s thay đổi"
 #: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "%(done)s of %(total)s made, %(failed)s refused"
 msgstr "Đã thực hiện %(done)s/%(total)s, %(failed)s bị từ chối"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "This page has changes you haven't saved; reload it to see the new state."
+msgstr "Trang này có thay đổi bạn chưa lưu; hãy tải lại để thấy trạng thái mới."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Reload"
+msgstr "Tải lại"

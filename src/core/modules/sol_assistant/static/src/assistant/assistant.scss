@@ -831,6 +831,15 @@ $o-assistant-space-4: 16px;
         font-size: $ml-font-size-xs;
         color: $ml-text-muted;
     }
+
+    // The open form was not reloaded, as it holds changes the person has not saved.
+    .o_assistant_action_unsaved {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: $o-assistant-space-1 $o-assistant-space-2;
+        color: $ml-text-secondary;
+    }
 }
 
 // A record as a chip: its type's icon, its code or name cut to the line's width, and its status as a small badge. It

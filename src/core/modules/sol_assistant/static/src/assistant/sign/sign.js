@@ -19,6 +19,7 @@ export class AssistantSign extends Component {
   setup() {
     this.orm = useService("orm");
     this.actionService = useService("action");
+    this.assistant = useService("sol_assistant");
     // Whether the document waits for the person's signature now, and whether the signing was done or closed unsigned,
     // as the action's state says.
     this.local = proxy({ waiting: false, state: this.sign.state || "signing", busy: false });
@@ -59,6 +60,9 @@ export class AssistantSign extends Component {
       }
       const action = await assistantApi.signedAction(this.sign.actionId);
       this.local.state = action?.state || "signing";
+      if (action?.state === "done") {
+        this.assistant.showChanges([action]);
+      }
       this.local.waiting = this.local.state === "signing" && (await this.canSign());
     } finally {
       this.local.busy = false;

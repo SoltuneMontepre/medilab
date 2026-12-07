@@ -8284,3 +8284,15 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "%(done)s of %(total)s made, %(failed)s refused"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "This page has changes you haven't saved; reload it to see the new state."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Reload"
+msgstr ""

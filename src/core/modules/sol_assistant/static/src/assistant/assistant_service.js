@@ -1,4 +1,4 @@
-import { proxy } from "@odoo/owl";
+import { EventBus, proxy } from "@odoo/owl";
 
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
@@ -11,6 +11,21 @@ import { reduce, replay, settle } from "./reducer";
 import { streamedEvents } from "./stream";
 
 const { DateTime } = luxon;
+
+// The states of a change once it was made or refused, after which the main screen shows it.
+const ENDED = ["done", "failed"];
+
+// The card of an action in a conversation, as the panel draws it.
+function cardOf(conversation, id) {
+  return conversation?.messages
+    .flatMap((message) => message.parts || [])
+    .find((part) => part.action?.id === id)?.action;
+}
+
+// The records a card reports it made or changed, its own and those of each change of a plan card.
+function cardRecords(card) {
+  return [...(card.records || []), ...(card.actions || []).flatMap((line) => line.records || [])];
+}
 
 // The assistant's panel state, shared by the systray button and the panel, so the panel stays open across screens.
 export const assistantService = {
@@ -42,6 +57,12 @@ export const assistantService = {
     // The component that last told what the main screen shows, and the types the person can tag, read once.
     let pageOwner = null;
     let referenceable = null;
+    // The main screen's views the panel reloads after a change, and the cards that say the open form has changes the
+    // person has not saved.
+    const views = new Set();
+    let unsavedCards = [];
+    // Tells the message box that records changed, so it reads its tags again.
+    const bus = new EventBus();
 
     function pageKey(page) {
       return page ? `${page.model}:${page.ids.join(",")}` : "";
@@ -70,6 +91,7 @@ export const assistantService = {
       state.page = page;
       state.pageTags = [];
       state.pageRemoved = [];
+      clearUnsaved();
       if (state.open) {
         loadPageTags();
       }
@@ -98,6 +120,92 @@ export const assistantService = {
 
     function removePageTag(chip) {
       state.pageRemoved.push(recordKey(chip));
+    }
+
+    function addView(view) {
+      views.add(view);
+    }
+
+    function removeView(view) {
+      views.delete(view);
+    }
+
+    function clearUnsaved() {
+      for (const card of unsavedCards) {
+        card.unsavedPage = false;
+      }
+      unsavedCards = [];
+    }
+
+    // The chips as they read now, such as a record's new status; a chip that cannot be read stays as it was.
+    async function freshChips(chips) {
+      if (!chips.length) {
+        return chips;
+      }
+      let read = [];
+      try {
+        read = await assistantApi.references(chips.map(({ model, id }) => ({ model, id })));
+      } catch {
+        return chips;
+      }
+      const byKey = new Map(read.map((chip) => [recordKey(chip), chip]));
+      return chips.map((chip) => byKey.get(recordKey(chip)) || chip);
+    }
+
+    // After changes were made or refused, show their records as they are now, once for all of them: the open form
+    // of one of them reloads, or, when it has changes the person has not saved, its cards say so; a list, kanban or
+    // calendar of their document type reloads, which shows a record made too; and the message box's tags read again.
+    // A message already sent keeps its tags as they were.
+    async function showChanges(cards) {
+      const records = cards.flatMap(cardRecords);
+      if (!records.length) {
+        return;
+      }
+      const keys = new Set(records.map(recordKey));
+      const models = new Set(records.map((record) => record.model));
+      for (const view of [...views]) {
+        try {
+          if (view.load) {
+            if (models.has(view.model)) {
+              await view.load();
+            }
+            continue;
+          }
+          const root = view.form();
+          if (!root || root.isNew || !keys.has(recordKey({ model: view.model, id: root.resId }))) {
+            continue;
+          }
+          if (await root.isDirty()) {
+            const key = recordKey({ model: view.model, id: root.resId });
+            for (const card of cards.filter((found) => cardRecords(found).some((record) => recordKey(record) === key))) {
+              card.unsavedPage = true;
+              unsavedCards.push(card);
+            }
+          } else {
+            await root.load();
+          }
+        } catch {
+          // A view that cannot reload keeps what it shows; the person reloads it.
+        }
+      }
+      const page = state.page;
+      const tags = await freshChips(state.pageTags);
+      if (pageKey(page) === pageKey(state.page)) {
+        state.pageTags = tags;
+      }
+      bus.trigger("records-changed");
+    }
+
+    // Reload the open form the person kept unsaved changes on, dropping those changes, once they chose Reload on a card.
+    async function reloadPage() {
+      for (const view of [...views].filter((found) => found.form)) {
+        const root = view.form();
+        if (root && !root.isNew) {
+          await root.discard();
+          await root.load();
+        }
+      }
+      clearUnsaved();
     }
 
     // The records of a text typed after @; none when they cannot be read.
@@ -147,19 +255,14 @@ export const assistantService = {
       if ((item.summary?.warnings || []).some((warning) => warning.acknowledge)) {
         return;
       }
-      const card = state.current.messages
-        .flatMap((message) => message.parts || [])
-        .find((part) => part.action?.id === item.id)?.action;
-      await decide(card || item, "do");
+      await decide(cardOf(state.current, item.id) || item, "do");
     }
 
     // Cancel a waiting change from the history; its card in an open conversation shows it cancelled.
     async function cancelWaiting(item) {
       const cancelled = await assistantApi.cancelAction(item.id);
       state.waiting = state.waiting.filter((found) => found.id !== item.id);
-      const card = state.current?.messages
-        .flatMap((message) => message.parts || [])
-        .find((part) => part.action?.id === item.id)?.action;
+      const card = cardOf(state.current, item.id);
       if (card) {
         Object.assign(card, cancelled);
       }
@@ -267,16 +370,34 @@ export const assistantService = {
       );
     }
 
-    // Reduce the events a request streams into the conversation, while the panel shows it is sending.
+    // Reduce the events a request streams into the conversation, while the panel shows it is sending. Sending ends at
+    // the turn's end event, or when the response ends without one, such as after a Do it that does not go on. The
+    // changes made or refused show on the main screen once the request ends, or once the turn goes on after Do it.
     async function streamInto(conversation, request) {
       state.sending = true;
       state.error = "";
+      let ended = [];
+      const showEnded = () => {
+        if (ended.length) {
+          showChanges(ended);
+          ended = [];
+        }
+      };
       try {
         for await (const event of streamedEvents(await request())) {
           if (event.type === "done") {
             state.usage = event.usage;
-          } else {
-            reduce(conversation, event);
+            break;
+          }
+          if (event.type === "person") {
+            showEnded();
+          }
+          reduce(conversation, event);
+          if (event.type === "action" && ENDED.includes(event.action.state)) {
+            const card = cardOf(conversation, event.action.id);
+            if (card && !ended.includes(card)) {
+              ended.push(card);
+            }
           }
         }
       } catch {
@@ -287,6 +408,7 @@ export const assistantService = {
       } finally {
         state.sending = false;
         settle(conversation);
+        showEnded();
       }
     }
 
@@ -303,6 +425,12 @@ export const assistantService = {
 
     return {
       state,
+      bus,
+      addView,
+      removeView,
+      freshChips,
+      showChanges,
+      reloadPage,
       loadUsage,
       loadConversations,
       loadWaiting,

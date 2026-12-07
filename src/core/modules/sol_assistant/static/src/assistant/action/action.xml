@@ -99,6 +99,10 @@
         <div t-elif="action.state === 'done' and action.confirmation" class="o_assistant_action_foot o_assistant_confirmation">
             <MarkdownText text="action.confirmation" records="this.known" statuses="this.known"/>
         </div>
+        <div t-if="action.unsavedPage" class="o_assistant_action_unsaved small">
+            <span>This page has changes you haven't saved; reload it to see the new state.</span>
+            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.assistant.reloadPage()">Reload</button>
+        </div>
         <div t-if="this.decided" class="o_assistant_action_by" t-out="this.decided"/>
     </div>
 </t>
