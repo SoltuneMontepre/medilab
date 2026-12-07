@@ -268,6 +268,17 @@
         <field name="action">edit</field>
         <field name="scope">own_department</field>
     </record>
+    <record id="permission_sample_portion_read_all" model="medilab.permission">
+        <field name="name">Read sample portions</field>
+        <field name="document_model">medilab.sample.portion</field>
+        <field name="action">read</field>
+    </record>
+    <record id="permission_sample_portion_read_own_department" model="medilab.permission">
+        <field name="name">Read sample portions of their department</field>
+        <field name="document_model">medilab.sample.portion</field>
+        <field name="action">read</field>
+        <field name="scope">own_department</field>
+    </record>
     <record id="permission_handover_record_read_all" model="medilab.permission">
         <field name="name">Read handover records</field>
         <field name="document_model">medilab.handover.record</field>

@@ -4,7 +4,14 @@ from .mobile_phones import PhoneCalls, phone_person
 from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
-from odoo.addons.sol_laboratory.constants.models import MODEL_ROLE, MODEL_SAMPLE, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT,
+    MODEL_PARAMETER_METHOD,
+    MODEL_ROLE,
+    MODEL_SAMPLE,
+    MODEL_SAMPLE_TEST,
+    MODEL_TASK,
+)
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_PERSON
 
@@ -58,6 +65,29 @@ class TestMedilabMobileCollectAgain(PhoneCalls, RequestCase):
         self.assertEqual(self.sample.recollection_requested_by_id, self.head)
         self.assertEqual(len(self.collection_tasks()), 1)
         self.assertApiRefused(ACTION_REFUSED, again)
+
+    def test_the_head_asks_from_a_portions_label_and_gets_the_sample_with_that_portion(self):
+        microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
+        coliforms = self.create_parameter("Coliforms", self.group)
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": coliforms.id, "method_id": self.method.id, "department_id": microbiology.id}
+        )
+        self.offer(coliforms, self.sample_type, way)
+        self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": coliforms.id})
+        self.sample._mark_labels_printed()
+        lead = self.sample.portion_ids.filtered(lambda portion: portion.department_id == self.department)
+        path = f"/samples/{self.sample.id}/collect-again"
+
+        refused = self.on_phone(self.head, "POST", f"{path}?code={self.sample.code}-9")
+
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        self.assertFalse(self.sample.recollection_requested_at)
+
+        asked = self.answered(self.on_phone(self.head, "POST", f"{path}?code={lead.code}"))
+
+        self.assertEqual(self.sample.recollection_requested_by_id, self.head)
+        self.assertEqual((asked["portion"]["code"], asked["portion"]["own"]), (lead.code, True))
+        self.assertFalse(asked["can_collect_again"])
 
     def test_a_tester_of_the_department_and_a_reader_are_refused(self):
         seen = self.answered(self.on_phone(self.tester, "GET", f"/samples/{self.sample.id}"))

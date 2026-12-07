@@ -115,6 +115,12 @@ msgid "%(change)s vs %(period)s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
+msgid "%(code)s is not the label of %(sample)s or of its portions."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "%(completed)s of %(total)s"
@@ -367,6 +373,12 @@ msgstr ""
 msgid ""
 "%(records)s, a draft of %(request)s, already lists its samples still to hand"
 " over: record them there."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
+msgid "%(portion)s is the portion of %(department)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -918,6 +930,12 @@ msgstr ""
 msgid ""
 "%s has teams of its own or records that name it as their department, so it "
 "cannot become a team."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "%s have no department left in common to hand them over to."
 msgstr ""
 
 #. module: sol_laboratory
@@ -2447,6 +2465,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sample_portion_code_unique
+msgid "A sample portion's code must be unique."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_result_one_reported
 msgid "A sample test has one reported result."
 msgstr ""
@@ -3321,6 +3344,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__amount
 msgid "Amount"
@@ -5942,6 +5966,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__code
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__code
@@ -6401,6 +6426,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__container_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__container_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__container_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__container_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__container_type
 msgid "Container"
@@ -6944,6 +6970,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__create_uid
@@ -7071,6 +7098,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__create_date
@@ -7881,6 +7909,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__department_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__department_id
@@ -8341,6 +8370,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__display_name
@@ -8719,7 +8749,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label_page
 msgid "Due"
 msgstr ""
 
@@ -10664,6 +10694,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__group_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__group_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__group_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__group_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__group_number
 msgid "Group"
 msgstr ""
@@ -11180,6 +11211,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__id
@@ -12374,6 +12406,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__write_uid
@@ -12501,6 +12534,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__write_date
@@ -12934,6 +12968,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__log_ids
@@ -14194,6 +14229,12 @@ msgid "No department"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "No department is left to hand %s over to."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 msgid ""
 "No dispatch holds the outsourced test any more: choose the subcontractor it "
@@ -14829,6 +14870,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__number
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__number
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 msgid "Number"
 msgstr ""
@@ -16101,6 +16143,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import_line__parameter_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_scope_line__parameter_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__parameter_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__parameter_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_group_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -17940,6 +17983,16 @@ msgid "Permission: sample.handover.read.own_department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_sample_portion_read_all
+msgid "Permission: sample.portion.read.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_sample_portion_read_own_department
+msgid "Permission: sample.portion.read.own_department"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_sample_read_all
 msgid "Permission: sample.read.all"
 msgstr ""
@@ -18717,6 +18770,12 @@ msgid "Portal Visible"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__portion_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Portions"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_customer_form
 msgid "Position"
 msgstr ""
@@ -18886,6 +18945,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__preservation
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__preservation
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__preservation
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__preservation
 msgid "Preservation"
@@ -19616,6 +19676,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_sample_handover_read_own_department
 msgid "Read sample handovers of their department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_sample_portion_read_all
+msgid "Read sample portions"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_sample_portion_read_own_department
+msgid "Read sample portions of their department"
 msgstr ""
 
 #. module: sol_laboratory
@@ -21456,6 +21526,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__sample_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
@@ -21516,6 +21587,11 @@ msgstr ""
 #: model:ir.actions.report,name:sol_laboratory.action_report_sample_label
 #: model:ir.model,name:sol_laboratory.model_report_sol_laboratory_report_sample_label
 msgid "Sample Label"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_portion
+msgid "Sample Portion"
 msgstr ""
 
 #. module: sol_laboratory
@@ -23573,6 +23649,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__method_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__method_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__method_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__method_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__method_ids
 #: model:ir.ui.menu,name:sol_laboratory.menu_testing_method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_chemical_form
@@ -23617,6 +23694,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__test_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -26333,6 +26411,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__unit_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__unit_id

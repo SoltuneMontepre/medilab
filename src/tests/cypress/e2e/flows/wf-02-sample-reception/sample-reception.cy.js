@@ -6,7 +6,7 @@ import { BOTTLE, handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
-import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, signedRecord, staffRequest, testingTasks } from "./setup";
+import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
 
 const HEAD = "demo.head_of_department";
 const SALES = "demo.sales";
@@ -72,13 +72,6 @@ function collectAgain(sample) {
   cy.get(".modal button[name=action_confirm]").click();
   cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").should("not.exist");
   cy.readRecord(sample, ["condition", "received_count"]).should("include", { condition: "good", received_count: 2 });
-}
-
-// A person of a department scans the sample's label to record that the department received it; `open` opens the scan.
-function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.action_medilab_sample_scan")) {
-  open();
-  cy.get(".modal .o_field_widget[name=code] input").type(code);
-  cy.get(".modal button[name=action_confirm]").click();
 }
 
 // A department's receipt of a sample, once its label has been scanned; the scan opens again for the next label.
@@ -149,7 +142,8 @@ describe("WF-02 Sample reception and handover", () => {
       search(sample.code);
       cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
       cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
-      pick("department_id", "Chemistry");
+      // Chemistry alone tests the sample, so the wizard fills it in.
+      cy.get(".modal .o_field_widget[name=department_id] input").should("have.value", "Chemistry");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {

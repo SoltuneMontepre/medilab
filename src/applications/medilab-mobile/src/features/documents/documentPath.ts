@@ -64,8 +64,9 @@ export function taskPath(id: number): Href {
   return { pathname: "/tasks/[id]", params: { id: String(id) } };
 }
 
-export function samplePath(id: number): Href {
-  return { pathname: "/samples/[id]", params: { id: String(id) } };
+/** The sample's screen; opened by a scanned label, it reads and receives the sample by that label. */
+export function samplePath(id: number, label?: string): Href {
+  return { pathname: "/samples/[id]", params: label ? { id: String(id), label } : { id: String(id) } };
 }
 
 export function sampleTestPath(id: number): Href {

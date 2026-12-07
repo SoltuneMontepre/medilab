@@ -16,6 +16,13 @@ jest.mock("expo-router", () => ({
 
 const API = "https://lab.example/medilab/api/v1";
 const ZINC = task({ id: 22, name: "PTN.2026.0042: Zinc (Zn)", status: "open", assignee: "", action: "test" });
+const CHEMISTRY_PORTION = { code: "PTN.2026.0042-1", department: { id: 3, name: "Hoá" }, tests: ["Lead (Pb)"], own: true };
+const MICROBIOLOGY_PORTION = {
+  code: "PTN.2026.0042-2",
+  department: { id: 7, name: "Vi sinh" },
+  tests: ["Coliforms"],
+  own: false,
+};
 
 describe("SampleScreen", () => {
   beforeEach(() => {
@@ -136,6 +143,99 @@ describe("SampleScreen", () => {
       "Chỉ trưởng phòng ban thử nghiệm PTN.2026.0042 mới yêu cầu lấy lại mẫu.",
     );
     expect(screen.queryByText(/^Đã yêu cầu lấy lại mẫu/)).toBeNull();
+  });
+
+  it("reads and receives a sample opened by its own department's portion label by that label", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "42", label: "PTN.2026.0042-1" });
+    const received = sample({
+      portion: CHEMISTRY_PORTION,
+      handover: { department: "Hoá", received_at: "2026-11-13T03:00:00+00:00", received_by: "Nguyễn Văn An", can_receive: false },
+    });
+    const mediLab = fakeMediLab({ status: 200, body: sample({ portion: CHEMISTRY_PORTION }) }, { status: 200, body: received });
+    await renderSignedIn(<SampleScreen />);
+
+    expect(await screen.findByText("PTN.2026.0042-1 · Hoá")).toBeOnTheScreen();
+    expect(mediLab.sent[0].url).toBe(`${API}/samples/lookup?code=PTN.2026.0042-1`);
+    expect(screen.queryByText(/^Phần mẫu này thuộc/)).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Ghi nhận đã nhận mẫu" }));
+
+    expect(mediLab.sent[1]).toMatchObject({
+      method: "POST",
+      url: `${API}/samples/receive`,
+      body: { code: "PTN.2026.0042-1" },
+    });
+    expect(await screen.findByText(/^Hoá đã nhận lúc .*, bởi Nguyễn Văn An\.$/)).toBeOnTheScreen();
+  });
+
+  it("offers no receipt for another department's portion and says whose it is and how to record the receipt", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "42", label: "PTN.2026.0042-2" });
+    fakeMediLab({
+      status: 200,
+      body: sample({
+        portion: MICROBIOLOGY_PORTION,
+        handover: { department: "Hoá", received_at: null, received_by: "", can_receive: false },
+      }),
+    });
+    await renderSignedIn(<SampleScreen />);
+
+    expect(await screen.findByText("PTN.2026.0042-2 · Vi sinh")).toBeOnTheScreen();
+    expect(screen.getByText("Coliforms")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Phần mẫu này thuộc Vi sinh. Phòng ban của bạn ghi nhận đã nhận mẫu bằng tem của mẫu hoặc tem phần mẫu của mình.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Hoá chưa nhận mẫu.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ghi nhận đã nhận mẫu" })).toBeNull();
+  });
+
+  it("only says whose portion it is once the person's department received the sample", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "42", label: "PTN.2026.0042-2" });
+    const handover = { department: "Hoá", received_at: "2026-11-13T03:00:00+00:00", received_by: "Nguyễn Văn An", can_receive: false };
+    fakeMediLab({ status: 200, body: sample({ portion: MICROBIOLOGY_PORTION, handover }) });
+    await renderSignedIn(<SampleScreen />);
+
+    expect(await screen.findByText("Phần mẫu này thuộc Vi sinh.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Phòng ban của bạn ghi nhận/)).toBeNull();
+  });
+
+  it("claims a task on a portion's label by that label and keeps showing the portion from the answer", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "42", label: "PTN.2026.0042-1" });
+    const mediLab = fakeMediLab(
+      { status: 200, body: sample({ portion: CHEMISTRY_PORTION }) },
+      { status: 200, body: sample({ portion: CHEMISTRY_PORTION, tasks: [] }) },
+    );
+    await renderSignedIn(<SampleScreen />);
+
+    await fireEvent.press(await screen.findByRole("checkbox", { name: /Lead \(Pb\)/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Nhận các nhiệm vụ đã chọn (1)" }));
+
+    expect(await screen.findByText("Đã nhận 1 nhiệm vụ.")).toBeOnTheScreen();
+    expect(mediLab.sent[1]).toMatchObject({
+      method: "POST",
+      url: `${API}/samples/42/claim?code=PTN.2026.0042-1`,
+      body: { task_ids: [21] },
+    });
+    expect(mediLab.sent).toHaveLength(2);
+    expect(screen.getByText("PTN.2026.0042-1 · Hoá")).toBeOnTheScreen();
+  });
+
+  it("asks for a sample opened by a portion's label to be collected again by that label", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "42", label: "PTN.2026.0042-1" });
+    const onHold = sample({ status: "Tạm giữ", portion: CHEMISTRY_PORTION, handover: null, tasks: [], can_collect_again: true });
+    const mediLab = fakeMediLab(
+      { status: 200, body: onHold },
+      { status: 200, body: { ...onHold, can_collect_again: false } },
+    );
+    await renderSignedIn(<SampleScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Lấy lại mẫu" }));
+
+    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: `${API}/samples/42/collect-again?code=PTN.2026.0042-1` });
+    expect(await screen.findByText(/^Đã yêu cầu lấy lại mẫu PTN\.2026\.0042/)).toBeOnTheScreen();
+    expect(mediLab.sent).toHaveLength(2);
+    expect(screen.getByText("PTN.2026.0042-1 · Hoá")).toBeOnTheScreen();
   });
 
   it("says when the person can no longer see the sample", async () => {

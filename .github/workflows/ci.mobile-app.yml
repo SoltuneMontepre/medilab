@@ -27,6 +27,7 @@ jobs:
       pull-requests: read
     outputs:
       relevant: ${{ steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch' }}
+      platforms: ${{ steps.platforms.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,6 +42,28 @@ jobs:
             relevant:
               - "src/applications/medilab-mobile/**"
               - ".github/workflows/ci.mobile-app.yml"
+            native:
+              - "src/applications/medilab-mobile/package.json"
+              - "src/applications/medilab-mobile/bun.lock"
+              - "src/applications/medilab-mobile/app.config.ts"
+              - "src/applications/medilab-mobile/eas.json"
+              - "src/applications/medilab-mobile/assets/**"
+              - ".github/workflows/ci.mobile-app.yml"
+
+      # GitHub's macOS runners are often unavailable, so the iOS app is built natively only when its native project
+      # can change; otherwise only its JavaScript is bundled, on Linux.
+      - name: Pick the platforms
+        id: platforms
+        env:
+          NATIVE: ${{ steps.filter.outputs.native == 'true' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          android='{"label":"Android","platform":"android","os":"ubuntu-24.04","native":true}'
+          if [ "$NATIVE" = true ]; then
+            ios='{"label":"iOS","platform":"ios","os":"macos-26","native":true}'
+          else
+            ios='{"label":"iOS","platform":"ios","os":"ubuntu-24.04","native":false}'
+          fi
+          echo "matrix=[$android,$ios]" >> "$GITHUB_OUTPUT"
 
   lint:
     needs: changes
@@ -97,13 +120,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - label: Android
-            platform: android
-            os: ubuntu-24.04
-          - label: iOS
-            platform: ios
-            os: macos-26
+        include: ${{ fromJSON(needs.changes.outputs.platforms) }}
     defaults:
       run:
         shell: bash
@@ -127,6 +144,7 @@ jobs:
         run: bun x expo export --platform ${{ matrix.platform }}
 
       - name: Generate the native project
+        if: matrix.native
         run: bun x expo prebuild --platform ${{ matrix.platform }}
 
       - name: Set up Java
@@ -146,7 +164,7 @@ jobs:
         run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
 
       - name: Build the iOS app
-        if: matrix.platform == 'ios'
+        if: matrix.platform == 'ios' && matrix.native
         working-directory: ${{ env.MOBILE_APP_DIR }}/ios
         run: >-
           xcodebuild build -quiet

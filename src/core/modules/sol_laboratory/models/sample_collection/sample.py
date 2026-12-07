@@ -20,7 +20,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCATION,
     MODEL_LOCK_MIXIN,
     MODEL_PACKAGING_TYPE,
-    MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_REGULATION,
@@ -108,7 +107,7 @@ class Sample(models.Model, SampleBase):
     _permission_actions = ("read", "create", "edit")
     # The Medilab Mobile screen that opens it.
     _mobile_screen = "sample"
-    _audit_children = ("test_ids", "handover_ids", "expected_sampling_ids", "return_ids")
+    _audit_children = ("test_ids", "handover_ids", "expected_sampling_ids", "return_ids", "portion_ids")
 
     if not TYPE_CHECKING:
         # Unique laboratory code (mã PTN) from a sequence, such as PTN.26.11.0001; the only name testers see.
@@ -821,23 +820,7 @@ class Sample(models.Model, SampleBase):
 
     def _department_by_test(self):
         self.ensure_one()
-        defaults = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].search(
-            [
-                ("parameter_id", "in", self.test_ids.parameter_id.ids),
-                ("sample_type_id", "=", self.sample_type_id.id),
-                ("is_default", "=", True),
-                ("parameter_method_id.department_id", "!=", False),
-            ]
-        )
-        department_of = {default.parameter_id.id: default.parameter_method_id.department_id for default in defaults}
-        # A test keeps to the way the customer accepted, and so to its department; the department of the default way
-        # outsources a test accepted on a subcontracted way. A test with neither goes where the Lab Head routed it.
-        return {
-            test: test.accepted_method_id.department_id
-            or department_of.get(test.parameter_id.id)
-            or test.parameter_method_id.department_id
-            for test in self.test_ids
-        }
+        return {test: way.department_id for test, way in self._way_by_test().items()}
 
     @api.depends("handover_ids.status", "test_ids.parameter_method_id")
     @api.depends_context("lang")

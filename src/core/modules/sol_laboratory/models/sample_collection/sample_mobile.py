@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_PORTION,
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
@@ -39,16 +40,32 @@ class SampleMobile(models.Model, SampleMobileBase):
 
     @api.model
     def _from_label(self, code):
-        """The sample of the lab code the person may read; one they may not read is not found."""
-        sample = self.search([("code", "=", (code or "").strip())], limit=1)
+        """The sample of the lab code or portion code the person may read, and the portion of a portion code; a sample
+        they may not read is not found."""
+        sample, portion = self._search_by_label(code)
         if not sample:
             raise not_found(self.env)
-        return sample
+        return sample, portion
 
-    def _mobile_detail(self):
+    def _scanned_portion(self, code=None):
+        """The portion of the sample whose label was scanned, empty for the sample's own label or no label; a label of
+        neither the sample nor one of its portions is refused."""
+        self.ensure_one()
+        portions = self.env[MODEL_SAMPLE_PORTION].sudo()
+        if code is None or code.strip() == self.code:
+            return portions
+        portion = portions.search([("sample_id", "=", self.id), ("code", "=", code.strip())], limit=1)
+        if not portion:
+            raise UserError(
+                self.env._("%(code)s is not the label of %(sample)s or of its portions.", code=code, sample=self.code)
+            )
+        return portion
+
+    def _mobile_detail(self, portion=None):
         """The sample as the person may see it, with its handover to their department and the testing tasks of their
         department's queue on it. Only a person who reads every test request sees the customer and the customer's name
-        for the sample, as on the web."""
+        for the sample, as on the web. A sample scanned by the label of one of its portions gives that portion, and
+        only the portion's department to hand it over to."""
         self.ensure_one()
         sample = self
         customer_visible = self._customer_visible()
@@ -68,9 +85,10 @@ class SampleMobile(models.Model, SampleMobileBase):
             "note": sample.note or "",
             "customer": (sample.sudo().request_id.customer_id.display_name or "") if customer_visible else None,
             "customer_sample_name": (sample.sudo().customer_sample_name or "") if customer_visible else None,
-            "handover": sample._mobile_handover(),
+            "handover": sample._mobile_handover(portion),
             "label_printed": bool(sample.label_printed_at),
-            "handover_departments": sample._mobile_handover_departments(),
+            "portion": sample._mobile_portion(portion),
+            "handover_departments": sample._mobile_handover_departments(portion),
             "tasks": sample._claimable_testing_tasks()._mobile_values(),
             "can_add_photos": sample._may_add_photos(),
             "tests_samples": self._person_tests_samples(),
@@ -135,8 +153,9 @@ class SampleMobile(models.Model, SampleMobileBase):
             )
         self.action_request_recollection()
 
-    def _mobile_handover(self):
-        """The sample's handover to the person's department, as they may read it; None when there is none."""
+    def _mobile_handover(self, portion=None):
+        """The sample's handover to the person's department, as they may read it; None when there is none. A scanned
+        portion of another department records no receipt, as receive_by_label() refuses it."""
         self.ensure_one()
         department = self.env[MODEL_PERSON]._current().department_id
         if not department:
@@ -152,12 +171,31 @@ class SampleMobile(models.Model, SampleMobileBase):
             # The person who received it is read with full rights, as the web's handover list shows it.
             "received_by": handover.sudo().received_by_id.name or "",
             # Recording the receipt needs the permission to edit the handover, which receive_by_label() checks.
-            "can_receive": not handover.received_at and bool(handover._filtered_access("write")),
+            "can_receive": not handover.received_at
+            and (not portion or portion.sudo().department_id == department)
+            and bool(handover._filtered_access("write")),
         }
 
-    def _mobile_handover_departments(self):
+    def _mobile_portion(self, portion):
+        """The scanned portion of the sample with its department, the parameters of its tests and whether it is the
+        portion of the person's department; None when the sample's own label was scanned. Whoever may read the sample
+        reads its portion, whose label they hold."""
+        self.ensure_one()
+        if not portion:
+            return None
+        portion = portion.sudo()
+        department = self.env[MODEL_PERSON]._current().department_id
+        return {
+            "code": portion.code,
+            "department": {"id": portion.department_id.id, "name": portion.department_id.name or ""},
+            "tests": [test.parameter_id.display_name or "" for test in portion.test_ids],
+            "own": bool(department) and portion.department_id.id == department.id,
+        }
+
+    def _mobile_handover_departments(self, portion=None):
         """The departments the person may hand the sample over to: those that test it and do not have it yet, while
-        it is labelled and received; none for a person who may not hand samples over."""
+        it is labelled and received; only the portion's department for a scanned portion; none for a person who may
+        not hand samples over."""
         self.ensure_one()
         handovers = self.env[MODEL_SAMPLE_HANDOVER]
         sample = self.sudo()
@@ -167,7 +205,9 @@ class SampleMobile(models.Model, SampleMobileBase):
             or sample.status not in HANDOVER_STATUSES
         ):
             return []
-        departments = sample._test_departments() - sample.handover_ids.department_id
+        departments = sample._departments_to_hand_over()
+        if portion:
+            departments &= portion.sudo().department_id
         return [{"id": department.id, "name": department.name} for department in departments.sorted("name")]
 
     def _testing_tasks_domain(self):

@@ -247,6 +247,8 @@ model TestingMethod {
   sampling_requirements SamplingRequirement[]
   /// Expected sampling rows that add or list the method.
   expected_sampling ExpectedSamplingMethod[]
+  /// Sample portions the method sizes.
+  sample_portions   SamplePortionMethod[]
   /// Machines that run the method, with the duration and capacity on each; a way of testing needs a machine when its method has one.
   machines   MachineMethod[]
   /// Bookings measured by the method.
@@ -526,6 +528,8 @@ model Department {
   task_reassigns    TaskReassign[]
   /// Samples handed over to the department.
   handovers         SampleHandover[]
+  /// Sample portions the department tests.
+  sample_portions   SamplePortion[]
   /// Machine bookings of the department's testing tasks: its plan.
   bookings          MachineBooking[]
   /// Plan revisions of the department's plan.
@@ -569,6 +573,8 @@ model MeasurementUnit {
   sampling_requirements SamplingRequirement[]
   /// Expected sampling whose amount is in this unit.
   expected_sampling ExpectedSampling[]
+  /// Sample portions whose amount is in this unit.
+  sample_portions   SamplePortion[]
   /// Result file columns whose values are in the unit.
   result_file_columns ResultFileColumn[]
 
@@ -1255,6 +1261,8 @@ model Sample {
   folders              LaboratoryFolder[]
   /// Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
   expected_sampling    ExpectedSampling[]
+  /// Portions the laboratory split the sample into.
+  portions             SamplePortion[]
 
   @@index([request_id])
   @@index([sample_type_id])
@@ -1371,6 +1379,8 @@ model SampleTest {
   preempted_bookings  MachineBooking[] @relation("BookingPreemptedFor")
   /// Dispatches that send the test to a subcontractor.
   dispatches          SubcontractDispatchTest[]
+  /// Sample portions the test is done on.
+  portions            SamplePortionTest[]
 
   @@index([sample_id])
   @@index([parameter_id])
@@ -2492,6 +2502,73 @@ model SampleHandover {
   @@index([department_id, received_at])
   @@index([status])
   @@map("medilab_sample_handover")
+}
+
+/// A portion of a sample (Phần Mẫu) the laboratory splits off for one department: one per department and sampling group of the testing methods its tests use there, made when the label of a sample that needs more than one is first printed, with the sampling requirements as they stood then. Unique on code; listed by sample and number.
+model SamplePortion {
+  /// Row identifier.
+  id             Int                   @id @default(autoincrement())
+  /// The sample the portion is split from.
+  sample_id      Int
+  /// The portion's number among the sample's portions, counted from 1.
+  number         Int
+  /// The sample's lab code followed by the portion's number, printed on its label.
+  code           String                @unique @db.VarChar
+  /// The department that tests the portion.
+  department_id  Int
+  /// Which sampling group of the department the portion is, from 1; 0 for the methods that state no sampling requirement.
+  group_number   Int                   @default(0)
+  /// Container of the group, as the requirements stated it, in each language; empty without a requirement.
+  container_type Json?
+  /// Preservation condition of the group, as the requirements stated it, in each language; empty without a requirement.
+  preservation   Json?
+  /// Amount the group's methods need together in the unit.
+  amount         Decimal?              @db.Decimal
+  /// Unit of the amount; empty without a requirement.
+  unit_id        Int?
+  /// The sample.
+  sample         Sample                @relation(fields: [sample_id], references: [id], onDelete: Cascade)
+  /// The department that tests the portion.
+  department     Department            @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  /// Unit of the amount.
+  unit           MeasurementUnit?      @relation(fields: [unit_id], references: [id], onDelete: Restrict)
+  /// The testing methods whose requirements size the portion, or that state none.
+  methods        SamplePortionMethod[]
+  /// The sample tests the portion is for; a test cancelled after the split is left out when read.
+  tests          SamplePortionTest[]
+
+  @@index([sample_id])
+  @@map("medilab_sample_portion")
+}
+
+/// Links a sample portion to the testing methods that size it.
+model SamplePortionMethod {
+  /// The portion.
+  medilab_sample_portion_id Int
+  /// The testing method.
+  medilab_testing_method_id Int
+  /// The portion.
+  portion                   SamplePortion @relation(fields: [medilab_sample_portion_id], references: [id], onDelete: Cascade)
+  /// The testing method.
+  method                    TestingMethod @relation(fields: [medilab_testing_method_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_sample_portion_id, medilab_testing_method_id])
+  @@map("medilab_sample_portion_medilab_testing_method_rel")
+}
+
+/// Links a sample portion to the sample tests it is for.
+model SamplePortionTest {
+  /// The portion.
+  medilab_sample_portion_id Int
+  /// The sample test.
+  medilab_sample_test_id    Int
+  /// The portion.
+  portion                   SamplePortion @relation(fields: [medilab_sample_portion_id], references: [id], onDelete: Cascade)
+  /// The sample test.
+  test                      SampleTest    @relation(fields: [medilab_sample_test_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_sample_portion_id, medilab_sample_test_id])
+  @@map("medilab_sample_portion_medilab_sample_test_rel")
 }
 
 /// Links samples to their photos, Odoo attachments on the sample that only people who can read test requests see.
