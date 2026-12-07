@@ -1,0 +1,1247 @@
+// Native Odoo Task Views UX/UI upgrade: unique task identifiers, structured hierarchy, clickable related record chips,
+// semantic status & urgency pills, refined tonal row actions, Kanban board cards, and right-side Task Detail Drawer.
+$ml-tw-radius-control: 6px;
+$ml-tw-radius-surface: 10px;
+$ml-tw-ease: cubic-bezier(0.2, 0, 0, 1);
+$ml-tw-fast: 0.15s;
+
+$ml-tw-tones: (
+    primary: ($o-action, rgba($o-action, 0.1), rgba($o-action, 0.24)),
+    info: ($info, rgba($info, 0.11), rgba($info, 0.25)),
+    success: ($o-success, rgba($o-success, 0.11), rgba($o-success, 0.25)),
+    warning: ($o-warning, rgba($o-warning, 0.13), rgba($o-warning, 0.28)),
+    danger: ($o-danger, rgba($o-danger, 0.1), rgba($o-danger, 0.25)),
+    muted: ($o-gray-600, $o-gray-200, $o-gray-300),
+);
+
+// 5 tasteful enterprise avatar palettes for quick visual differentiation across assignees
+$ml-tw-avatar-palettes: (
+    0: ($o-action, rgba($o-action, 0.12), rgba($o-action, 0.25)),
+    1: (#0f766e, rgba(#0f766e, 0.12), rgba(#0f766e, 0.25)),
+    2: (#4338ca, rgba(#4338ca, 0.11), rgba(#4338ca, 0.24)),
+    3: (#b45309, rgba(#b45309, 0.12), rgba(#b45309, 0.24)),
+    4: (#6d28d9, rgba(#6d28d9, 0.11), rgba(#6d28d9, 0.24)),
+);
+
+.o_ml_task_view {
+    position: relative;
+
+    @each $name, $triple in $ml-tw-tones {
+        .o_ml_tw_tone_#{$name} {
+            color: nth($triple, 1);
+            background: nth($triple, 2);
+            border-color: nth($triple, 3);
+        }
+    }
+
+    @media (min-width: 1280px) {
+        &.o_ml_tw_has_drawer .o_content {
+            padding-right: 30rem;
+            transition: padding-right 0.2s $ml-tw-ease;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 1. Task Identifier & Structured Task Hierarchy Widget
+// ---------------------------------------------------------------------------
+
+.o_ml_tw_task_id {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 1.25rem;
+    padding: 0 0.38rem;
+    font-family: $font-family-monospace;
+    font-size: 0.69rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: $o-gray-600;
+    background-color: $o-gray-100;
+    border: 1px solid $o-gray-200;
+    border-radius: 4px;
+    white-space: nowrap;
+    user-select: all;
+}
+
+.o_ml_tw_task_cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 14rem;
+    padding-block: 0.05rem;
+}
+
+.o_ml_tw_task_line1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+}
+
+.o_ml_tw_task_title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $o-main-headings-color;
+    line-height: 1.3;
+}
+
+.o_ml_tw_task_done .o_ml_tw_task_title {
+    font-weight: 500;
+    color: $o-gray-600;
+}
+
+.o_ml_tw_cat_cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.o_ml_tw_task_type,
+.o_ml_tw_category_tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    height: 1.35rem;
+    padding: 0 0.52rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: $o-gray-700;
+    background: rgba($o-gray-200, 0.55);
+    border: 1px solid $o-gray-200;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.o_ml_tw_task_line2 {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-size: 0.735rem;
+    color: $o-gray-600;
+    line-height: 1.25;
+
+    .o_ml_tw_meta_icon {
+        font-size: 0.78rem;
+        color: $o-gray-500;
+        flex-shrink: 0;
+    }
+}
+
+.o_ml_tw_meta_inline {
+    display: inline-block;
+    max-width: 25rem;
+}
+
+// ---------------------------------------------------------------------------
+// 2. Generic Clickable Related Business Object Chip
+// ---------------------------------------------------------------------------
+
+.o_ml_tw_ref_wrap {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.o_ml_tw_ref_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    min-width: 0;
+    max-width: 100%;
+    height: 1.6rem;
+    padding: 0 0.5rem;
+    font-family: $font-family-monospace;
+    font-size: 0.73rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: $o-main-headings-color;
+    background: $o-view-background-color;
+    border: 1px solid $o-gray-300;
+    border-radius: $ml-tw-radius-control;
+    box-shadow: 0 1px 1px rgba($o-gray-900, 0.03);
+    transition:
+        color $ml-tw-fast $ml-tw-ease,
+        background-color $ml-tw-fast $ml-tw-ease,
+        border-color $ml-tw-fast $ml-tw-ease,
+        box-shadow $ml-tw-fast $ml-tw-ease;
+
+    .o_ml_tw_ref_icon {
+        font-size: 0.88rem;
+        color: $o-action;
+        flex-shrink: 0;
+    }
+
+    .o_ml_tw_ref_code {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .o_ml_tw_ref_arrow {
+        font-size: 0.74rem;
+        color: $o-gray-500;
+        flex-shrink: 0;
+        transition: transform $ml-tw-fast $ml-tw-ease, color $ml-tw-fast $ml-tw-ease;
+    }
+
+    &:hover {
+        color: $o-action;
+        background: rgba($o-action, 0.07);
+        border-color: rgba($o-action, 0.45);
+        box-shadow: 0 1px 3px rgba($o-action, 0.12);
+
+        .o_ml_tw_ref_arrow {
+            color: $o-action;
+            transform: translate(1px, -1px);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $o-action;
+        outline-offset: 1px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 3. Assignee Avatar + Name Widget (div-based so table span rules never clip)
+// ---------------------------------------------------------------------------
+
+.o_ml_tw_avatar {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0;
+    font-weight: 700;
+    line-height: 1 !important;
+    text-align: center;
+    color: $o-action;
+    background-color: rgba($o-action, 0.12);
+    border: 1px solid rgba($o-action, 0.25);
+    border-radius: 50%;
+    user-select: none;
+
+    @each $idx, $triple in $ml-tw-avatar-palettes {
+        &.o_ml_tw_av_#{$idx} {
+            color: nth($triple, 1);
+            background-color: nth($triple, 2);
+            border-color: nth($triple, 3);
+        }
+    }
+}
+
+.o_ml_tw_avatar_xs {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.64rem;
+}
+
+.o_ml_tw_avatar_sm {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.7rem;
+}
+
+.o_ml_tw_person_inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: $o-main-text-color;
+    line-height: 1.3;
+}
+
+.o_ml_tw_person_name {
+    min-width: 0;
+}
+
+.o_ml_tw_unassigned_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 1.45rem;
+    padding: 0 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: $o-gray-500;
+    background: transparent;
+    border: 1px dashed $o-gray-300;
+    border-radius: 999px;
+    white-space: nowrap;
+
+    .oi {
+        font-size: 0.8rem;
+        opacity: 0.75;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 4. Semantic Status, Urgency Deadline & Completion Field Widgets
+// ---------------------------------------------------------------------------
+
+.o_ml_tw_status_pill,
+.o_ml_tw_status_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    height: 1.52rem;
+    padding: 0 0.58rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 999px;
+
+    .oi {
+        font-size: 0.8rem;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+}
+
+// Distinct semantic treatment per lifecycle stage
+.o_ml_tw_st_open {
+    color: darken($o-warning, 16%);
+    background-color: rgba($o-warning, 0.13);
+    border-color: rgba($o-warning, 0.3);
+}
+
+.o_ml_tw_st_assigned {
+    color: #3730a3;
+    background-color: rgba(#4f46e5, 0.08);
+    border-color: rgba(#4f46e5, 0.22);
+}
+
+.o_ml_tw_st_in_progress {
+    color: $o-action;
+    background-color: rgba($o-action, 0.13);
+    border-color: rgba($o-action, 0.34);
+}
+
+.o_ml_tw_st_done {
+    color: $o-success;
+    background-color: rgba($o-success, 0.12);
+    border-color: rgba($o-success, 0.28);
+}
+
+.o_ml_tw_st_cancelled {
+    color: $o-gray-600;
+    background-color: $o-gray-100;
+    border-color: $o-gray-300;
+}
+
+.o_ml_tw_dl_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26rem;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1.2;
+
+    .oi {
+        font-size: 0.82rem;
+        flex-shrink: 0;
+    }
+}
+
+.o_ml_tw_dl_overdue {
+    height: 1.45rem;
+    padding: 0 0.48rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: $o-danger;
+    background-color: rgba($o-danger, 0.1);
+    border: 1px solid rgba($o-danger, 0.26);
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_dl_today {
+    height: 1.45rem;
+    padding: 0 0.48rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: darken($o-warning, 16%);
+    background-color: rgba($o-warning, 0.14);
+    border: 1px solid rgba($o-warning, 0.32);
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_dl_soon {
+    font-weight: 600;
+    color: $o-gray-700;
+}
+
+.o_ml_tw_dl_upcoming {
+    font-weight: 500;
+    color: $o-gray-600;
+}
+
+.o_ml_tw_completed_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $o-success;
+    white-space: nowrap;
+
+    .oi {
+        font-size: 0.88rem;
+        color: $o-success;
+        flex-shrink: 0;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 5. Task List Fields & Refined Row Action Buttons
+// ---------------------------------------------------------------------------
+
+.o_ml_task_list {
+    .o_list_table:not(.o_ml_record_cards) {
+        // Prevent sol_theme's generic td span ellipsis override from clipping custom flex widgets
+        > tbody tr.o_data_row {
+            &:has(.o_ml_tw_dl_overdue) > td:first-child {
+                box-shadow: inset 3px 0 0 $o-danger !important;
+            }
+
+            &:has(.o_ml_tw_dl_today):not(:hover) > td:first-child {
+                box-shadow: inset 3px 0 0 $o-warning !important;
+            }
+
+            > td[name="department_id"] {
+                font-size: 0.79rem;
+                font-weight: 500;
+                color: $o-gray-700;
+            }
+
+            // Polished enterprise row action buttons: low-noise ghost at rest, crisp highlight on hover
+            > td.o_list_button {
+                white-space: nowrap;
+                text-align: right;
+                padding-inline: 0.25rem 0.65rem !important;
+
+                .btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0.28rem;
+                    height: 1.625rem;
+                    padding: 0 0.55rem !important;
+                    margin-inline-start: 0.25rem;
+                    font-size: 0.73rem;
+                    font-weight: 600;
+                    letter-spacing: 0.005em;
+                    line-height: 1;
+                    border-radius: $ml-tw-radius-control !important;
+                    box-shadow: none !important;
+                    transition:
+                        color $ml-tw-fast $ml-tw-ease,
+                        background-color $ml-tw-fast $ml-tw-ease,
+                        border-color $ml-tw-fast $ml-tw-ease,
+                        box-shadow $ml-tw-fast $ml-tw-ease;
+
+                    .oi {
+                        font-size: 0.84rem;
+                        line-height: 1;
+                        width: auto;
+                        margin: 0 !important;
+                    }
+                }
+
+                // Secondary row actions (Book Machine, Assign Sample): calm ghost chip until hovered
+                .btn-secondary {
+                    color: $o-gray-700 !important;
+                    background-color: $o-gray-100 !important;
+                    border: 1px solid $o-gray-200 !important;
+
+                    &:hover {
+                        color: $o-action !important;
+                        background-color: rgba($o-action, 0.1) !important;
+                        border-color: rgba($o-action, 0.38) !important;
+                    }
+                }
+
+                // Primary row action (Claim): tonal primary -> solid primary on hover
+                .btn-primary {
+                    color: $o-action !important;
+                    background-color: rgba($o-action, 0.11) !important;
+                    border: 1px solid rgba($o-action, 0.28) !important;
+
+                    &:hover {
+                        color: #fff !important;
+                        background-color: $o-action !important;
+                        border-color: $o-action !important;
+                    }
+                }
+
+                // Completion row actions (Done, Arrived): tonal emerald -> solid emerald on hover
+                .btn-success {
+                    color: $o-success !important;
+                    background-color: rgba($o-success, 0.11) !important;
+                    border: 1px solid rgba($o-success, 0.28) !important;
+
+                    &:hover {
+                        color: #fff !important;
+                        background-color: $o-success !important;
+                        border-color: $o-success !important;
+                    }
+                }
+            }
+
+            &:hover > td.o_list_button .btn-secondary {
+                background-color: $o-view-background-color !important;
+                border-color: $o-gray-300 !important;
+                box-shadow: 0 1px 2px rgba($o-gray-900, 0.05) !important;
+            }
+        }
+    }
+}
+
+.o_ml_task_finished_list {
+    .o_ml_tw_task_done .o_ml_tw_task_title {
+        color: $o-main-headings-color;
+        font-weight: 500;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Native Odoo Kanban Board Cards (Linear/Asana-inspired)
+// ---------------------------------------------------------------------------
+
+.o_ml_task_kanban_view {
+    .o_kanban_record {
+        padding: 0.72rem 0.82rem !important;
+        cursor: pointer;
+    }
+}
+
+.o_ml_task_card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.o_ml_task_card_top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.o_ml_task_card_top_left {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.o_ml_task_card_cat {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: $o-gray-600;
+    min-width: 0;
+}
+
+.o_ml_task_card_title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: $o-main-headings-color;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.o_ml_task_card_meta {
+    font-size: 0.735rem;
+    color: $o-gray-600;
+    line-height: 1.3;
+}
+
+.o_ml_task_card_foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid $o-gray-100;
+    font-size: 0.76rem;
+}
+
+.o_ml_task_card_foot_left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.o_ml_task_card_foot_right {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+
+    .o_ml_tw_card_btn {
+        height: 1.55rem;
+        padding: 0 0.52rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border-radius: $ml-tw-radius-control;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 7. Right-Side Task Detail Drawer
+// ---------------------------------------------------------------------------
+
+@keyframes mlTwDrawerSlide {
+    from {
+        transform: translateX(1.25rem);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.o_ml_tw_drawer_backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: rgba($o-gray-900, 0.24);
+
+    @media (min-width: 1280px) {
+        display: none;
+    }
+}
+
+.o_ml_tw_drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: 29.5rem;
+    max-width: 100vw;
+    display: flex;
+    flex-direction: column;
+    background: $o-view-background-color;
+    border-left: 1px solid $border-color;
+    box-shadow: -8px 0 24px rgba($o-gray-900, 0.09);
+    animation: mlTwDrawerSlide 0.16s $ml-tw-ease;
+}
+
+.o_ml_tw_drawer_head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid $border-color;
+    flex-shrink: 0;
+}
+
+.o_ml_tw_drawer_topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.o_ml_tw_drawer_badges,
+.o_ml_tw_drawer_nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.o_ml_tw_icon_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    color: $o-gray-600;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: $ml-tw-radius-control;
+    transition: all $ml-tw-fast $ml-tw-ease;
+
+    .oi {
+        font-size: 0.95rem;
+    }
+
+    &:hover:not(:disabled) {
+        color: $o-main-headings-color;
+        background: $o-gray-200;
+    }
+
+    &:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+}
+
+.o_ml_tw_count_pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    height: 1.2rem;
+    padding: 0 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $o-gray-600;
+    background: $o-gray-200;
+    border-radius: 999px;
+}
+
+.o_ml_tw_drawer_title_row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.o_ml_tw_drawer_title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: $o-main-headings-color;
+}
+
+.o_ml_tw_inline_title_form {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.o_ml_tw_drawer_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.6rem 1.125rem;
+    background: $o-gray-100;
+    border-bottom: 1px solid $border-color;
+    flex-shrink: 0;
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 1.75rem;
+        padding: 0 0.65rem;
+        gap: 0.32rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        border-radius: $ml-tw-radius-control;
+    }
+
+    .o_ml_tw_drawer_sec_btn {
+        color: $o-gray-700;
+        background: $o-view-background-color;
+        border: 1px solid $o-gray-300;
+
+        &:hover:not(:disabled) {
+            color: $o-action;
+            background: rgba($o-action, 0.07);
+            border-color: rgba($o-action, 0.4);
+        }
+    }
+}
+
+.o_ml_tw_confirm_bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.65rem 1.125rem;
+    font-size: 0.8125rem;
+    color: $o-danger;
+    background: rgba($o-danger, 0.08);
+    border-bottom: 1px solid rgba($o-danger, 0.25);
+}
+
+.o_ml_tw_confirm_btns {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.o_ml_tw_drawer_body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1rem 1.125rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.o_ml_tw_doc_card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.75rem 0.875rem;
+    background: rgba($o-action, 0.04);
+    border: 1px solid rgba($o-action, 0.22);
+    border-radius: $ml-tw-radius-surface;
+}
+
+.o_ml_tw_doc_main {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.o_ml_tw_doc_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    color: $o-action;
+    background: $o-view-background-color;
+    border: 1px solid rgba($o-action, 0.22);
+    border-radius: $ml-tw-radius-control;
+
+    .oi {
+        font-size: 1.15rem;
+    }
+}
+
+.o_ml_tw_doc_info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.o_ml_tw_doc_type {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $o-gray-600;
+}
+
+.o_ml_tw_doc_code {
+    font-family: $font-family-monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: $o-main-headings-color;
+}
+
+.o_ml_tw_doc_sub {
+    font-size: 0.76rem;
+    color: $o-gray-600;
+}
+
+.o_ml_tw_doc_open_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+    font-weight: 600;
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_doc_links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba($o-action, 0.14);
+}
+
+.o_ml_tw_sub_ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.73rem;
+    font-weight: 500;
+    color: $o-main-text-color;
+    text-decoration: none;
+    background: $o-view-background-color;
+    border: 1px solid $border-color;
+    border-radius: $ml-tw-radius-control;
+    transition: all $ml-tw-fast $ml-tw-ease;
+
+    &:hover {
+        color: $o-action;
+        border-color: rgba($o-action, 0.45);
+        background: rgba($o-action, 0.05);
+    }
+}
+
+.o_ml_tw_callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: $ml-tw-radius-control;
+
+    p {
+        margin: 0.1rem 0 0;
+    }
+}
+
+.o_ml_tw_callout_info {
+    color: $o-main-text-color;
+    background: rgba($info, 0.09);
+    border: 1px solid rgba($info, 0.25);
+
+    > .oi {
+        color: $info;
+    }
+}
+
+.o_ml_tw_callout_danger {
+    color: $o-danger;
+    background: rgba($o-danger, 0.08);
+    border: 1px solid rgba($o-danger, 0.25);
+}
+
+.o_ml_tw_proposed_card {
+    padding: 0.65rem 0.8rem;
+    background: rgba($info, 0.08);
+    border: 1px solid rgba($info, 0.25);
+    border-radius: $ml-tw-radius-surface;
+}
+
+.o_ml_tw_proposed_head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: $info;
+}
+
+.o_ml_tw_proposed_details {
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    color: $o-main-headings-color;
+}
+
+.o_ml_tw_proposed_moved {
+    margin: 0.2rem 0 0;
+    font-size: 0.74rem;
+    color: $o-warning;
+}
+
+.o_ml_tw_section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid $o-gray-200;
+
+    &:first-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+}
+
+.o_ml_tw_section_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h3 {
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $o-gray-600;
+    }
+}
+
+.o_ml_tw_meta_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 0.875rem;
+    margin: 0;
+    padding: 0.75rem 0.85rem;
+    background: rgba($o-gray-100, 0.7);
+    border: 1px solid $o-gray-200;
+    border-radius: $ml-tw-radius-surface;
+}
+
+.o_ml_tw_meta_span2 {
+    grid-column: span 2;
+}
+
+.o_ml_tw_meta_item {
+    min-width: 0;
+
+    dt {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $o-gray-600;
+        margin-bottom: 0.2rem;
+    }
+
+    dd {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: $o-main-headings-color;
+    }
+}
+
+.o_ml_tw_meta_sub {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: $o-gray-600;
+}
+
+.o_ml_tw_due_tag {
+    display: inline-block;
+    padding: 0.12rem 0.48rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_meta_pill {
+    padding: 0.08rem 0.42rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: $o-gray-700;
+    background: $o-gray-100;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.o_ml_tw_note_body {
+    margin: 0;
+    font-size: 0.825rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: $o-main-text-color;
+}
+
+.o_ml_tw_note_empty {
+    margin: 0;
+    font-size: 0.78rem;
+    color: $o-gray-500;
+}
+
+.o_ml_tw_note_editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.o_ml_tw_note_actions {
+    display: flex;
+    gap: 0.375rem;
+}
+
+.o_ml_tw_step_list,
+.o_ml_tw_compact_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.o_ml_tw_step_row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.42rem 0.6rem;
+    font-size: 0.8rem;
+    background: $o-gray-100;
+    border: 1px solid $o-gray-200;
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_step_num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: $o-action;
+    background: $o-view-background-color;
+    border: 1px solid $border-color;
+    border-radius: 50%;
+}
+
+.o_ml_tw_step_content {
+    flex: 1;
+    min-width: 0;
+}
+
+.o_ml_tw_step_meta {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-top: 0.15rem;
+    color: $o-gray-600;
+}
+
+.o_ml_tw_compact_item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+    background: $o-gray-100;
+    border: 1px solid $o-gray-200;
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_composer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 0.35rem;
+}
+
+.o_ml_tw_composer_foot {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.o_ml_tw_timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.o_ml_tw_timeline_item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.79rem;
+}
+
+.o_ml_tw_tl_content {
+    flex: 1;
+    min-width: 0;
+}
+
+.o_ml_tw_tl_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+}
+
+.o_ml_tw_tl_summary {
+    color: $o-gray-600;
+}
+
+.o_ml_tw_tl_time {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    color: $o-gray-500;
+}
+
+.o_ml_tw_tl_body {
+    margin: 0.2rem 0 0;
+    padding: 0.42rem 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    background: $o-gray-100;
+    border: 1px solid $o-gray-200;
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_tl_changes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.o_ml_tw_change_chip {
+    padding: 0.1rem 0.45rem;
+    font-size: 0.72rem;
+    color: $o-gray-700;
+    background: $o-gray-100;
+    border: 1px solid $o-gray-200;
+    border-radius: 4px;
+}
+
+@keyframes mlTwShimmer {
+    0% { opacity: 0.5; }
+    50% { opacity: 0.9; }
+    100% { opacity: 0.5; }
+}
+
+.o_ml_tw_skeleton_stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.o_ml_tw_skel {
+    display: block;
+    height: 0.875rem;
+    background: $o-gray-200;
+    border-radius: 4px;
+    animation: mlTwShimmer 1.3s infinite ease-in-out;
+}
+
+.o_ml_tw_skel_lg { width: 70%; height: 1.25rem; }
+.o_ml_tw_skel_md { width: 50%; }
+.o_ml_tw_skel_box { width: 100%; height: 4.5rem; border-radius: $ml-tw-radius-surface; }
+
+.o_ml_tw_alert {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: $ml-tw-radius-control;
+}
+
+.o_ml_tw_alert_danger {
+    color: $o-danger;
+    background: rgba($o-danger, 0.08);
+    border: 1px solid rgba($o-danger, 0.25);
+}
+
+@media (max-width: 767.98px) {
+    .o_ml_tw_drawer {
+        width: 100vw;
+    }
+}

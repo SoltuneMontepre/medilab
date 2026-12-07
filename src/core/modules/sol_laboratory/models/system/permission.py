@@ -66,11 +66,13 @@ class Permission(models.Model, PermissionBase):
             ],
             required=True,
         )
-        # all for every record, own_department for the person's department only, own_team for the person's team only or
-        # own for the records whose user is the person; cannot change once it exists.
+        # all for every record, any_department for records of any department, own_department for the person's
+        # department only, own_team for the person's team only or own for the records whose user is the person;
+        # cannot change once it exists.
         scope = fields.Selection(
             [
                 ("all", "All records"),
+                ("any_department", "Every department"),
                 ("own_department", "Own department"),
                 ("own_team", "Own team"),
                 ("own", "Own records"),
@@ -236,6 +238,10 @@ class Permission(models.Model, PermissionBase):
         label = self.env[IR_MODEL]._get(document_model).name
         if scope in SCOPE_FIELDS and SCOPE_FIELDS[scope] not in model._fields:
             refusals = {
+                "any_department": self.env._(
+                    "%s has no department, so a permission on it cannot be limited to records of departments.",
+                    label,
+                ),
                 "own_department": self.env._(
                     "%s has no department, so a permission on it cannot be limited to the person's department.",
                     label,

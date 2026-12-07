@@ -5,10 +5,10 @@ import { percentOf } from "./timeline_utils";
 
 const { DateTime } = luxon;
 
-const LANE_HEIGHT = 34;
+const LANE_HEIGHT = 36;
 const STATUS_CLASSES = {
   open: "o_timeline_item_waiting",
-  assigned: "o_timeline_item_forward",
+  assigned: "o_timeline_item_assigned",
   in_progress: "o_timeline_item_forward",
   done: "o_timeline_item_finished",
   cancelled: "o_timeline_item_stopped",
@@ -42,10 +42,20 @@ export class TimelineRenderer extends Component {
 
   get perspectives() {
     const { perspectives, fields } = this.model.meta;
-    if (this.model.hasGroupBy || perspectives.length < 2) {
+    const hideAssignee = Boolean(this.model.searchParams?.context?.hide_assignee);
+    const visible = perspectives.filter((field) => !(hideAssignee && field === "assignee_id"));
+    if (visible.length < 2) {
       return [];
     }
-    return perspectives.map((field) => ({ key: field, label: fields[field]?.string || field }));
+    return visible.map((field) => ({ key: field, label: fields[field]?.string || field }));
+  }
+
+  get outsideRecordsLabel() {
+    const count = this.model.data.outsideCount || 0;
+    if (!count) {
+      return "";
+    }
+    return count === 1 ? _t("1 item in other periods") : _t("%s items in other periods", count);
   }
 
   rowStateClass(row) {
@@ -127,7 +137,7 @@ export class TimelineRenderer extends Component {
   }
 
   rowStyle(row) {
-    return `min-height: ${row.lanes * LANE_HEIGHT + 8}px`;
+    return `min-height: ${Math.max(1, row.lanes) * LANE_HEIGHT + 10}px`;
   }
 
   itemClass(item) {
@@ -136,7 +146,8 @@ export class TimelineRenderer extends Component {
       o_timeline_item_point: item.isPoint,
       o_timeline_item_run: Boolean(item.members),
       o_timeline_item_overrun: item.status === "in_progress" && item.end < DateTime.local().toMillis(),
-      o_timeline_item_overdue: item.deadline && item.deadline < DateTime.local() && !["done", "cancelled"].includes(item.status),
+      o_timeline_item_overdue:
+        item.deadline && item.deadline < DateTime.local() && !["done", "cancelled"].includes(item.status),
     };
   }
 
@@ -144,13 +155,14 @@ export class TimelineRenderer extends Component {
     const { start, end } = this.model.range;
     const left = percentOf(item.start, start.toMillis(), end.toMillis());
     const right = percentOf(item.end, start.toMillis(), end.toMillis());
-    return `left: ${left}%; width: ${right - left}%; top: ${item.lane * LANE_HEIGHT + 4}px`;
+    return `left: ${left}%; width: ${right - left}%; top: ${item.lane * LANE_HEIGHT + 5}px`;
   }
 
   itemTooltip(item) {
-    const parts = [item.name];
+    const titleLine = item.code ? `${item.code} · ${item.name}` : item.name;
+    const parts = [titleLine];
     if (item.members) {
-      parts.push(...item.members.map((member) => member.name));
+      parts.push(...item.members.map((member) => (member.code ? `${member.code} · ${member.name}` : member.name)));
     }
     if (item.subtitle) {
       parts.push(item.subtitle);
