@@ -66,3 +66,24 @@ class TestScreenGroups(HttpCase):
         with self.assertRaises(AccessError):
             action.with_user(self.staff)._check_group_access()
         action.with_user(self.staff)._check_group_access(debug=True)
+
+    @mute_logger("odoo.http")
+    def test_laboratory_and_master_data_screens_require_a_laboratory_permission(self):
+        lab_user = new_test_user(
+            self.env,
+            login="screen_lab_user",
+            groups="base.group_user,sol_laboratory.group_permission_test_request_read_all",
+        )
+        menus = self.env["ir.ui.menu"]
+        gated_menus = {
+            self.env.ref("sol_laboratory.menu_laboratory_root").id,
+            self.env.ref("sol_laboratory.menu_master_data_root").id,
+            self.env.ref("sol_laboratory.menu_reports_overview").id,
+        }
+        self.assertTrue(gated_menus.isdisjoint(menus.with_user(self.staff)._visible_menu_ids()))
+        self.assertLessEqual(gated_menus, menus.with_user(lab_user)._visible_menu_ids())
+        for screen in ("test-parameters", "change-requests"):
+            with self.subTest(screen=screen):
+                with self.assertRaisesRegex(JsonRpcException, "AccessError"):
+                    self._load(self.staff, screen)
+                self.assertTrue(self._load(lab_user, screen))

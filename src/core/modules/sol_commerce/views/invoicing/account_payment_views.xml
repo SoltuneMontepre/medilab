@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_payment_reject_form" model="ir.ui.view">
+        <field name="name">medilab.payment.reject.form</field>
+        <field name="model">medilab.payment.reject</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="payment_id" invisible="1" />
+                <group>
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_reject" type="object" string="Reject" class="btn-danger" />
+                    <button special="cancel" string="Cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payment_reject" model="ir.actions.act_window">
+        <field name="name">Reject Payment</field>
+        <field name="res_model">medilab.payment.reject</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
     <record id="view_medilab_payment_form" model="ir.ui.view">
         <field name="name">account.payment.form.medilab</field>
         <field name="model">account.payment</field>
@@ -8,28 +32,68 @@
             <xpath expr="//div[hasclass('oe_title')]" position="attributes">
                 <attribute name="invisible">not name or name == '/'</attribute>
             </xpath>
+            <field name="payment_type" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <xpath expr="//group[@name='group1']/field[@name='partner_id'][1]" position="after">
+                <field
+                    name="payment_request_id"
+                    domain="[('state', 'in', ('open', 'expired'))]"
+                    options="{'no_create': True}"
+                    readonly="state != 'draft' or invoice_ids"
+                    required="not invoice_ids"
+                    invisible="state != 'draft' and not payment_request_id"
+                />
+                <field
+                    name="invoice_ids"
+                    string="Invoice"
+                    widget="many2many_tags"
+                    domain="[('move_type', '=', 'out_invoice'), ('state', '=', 'posted'), ('invoice_kind', '=', 'final'), ('payment_state', 'in', ('not_paid', 'partial'))]"
+                    options="{'no_create': True}"
+                    readonly="state != 'draft' or payment_request_id"
+                    required="not payment_request_id"
+                    invisible="state == 'draft' and payment_request_id or state != 'draft' and not invoice_ids"
+                />
+            </xpath>
+            <field name="amount" position="attributes">
+                <attribute name="class">fs-5 fw-bold</attribute>
+            </field>
             <xpath expr="//div[@name='amount_div']/field[@name='currency_id']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
-            <xpath expr="//field[@name='partner_id'][1]" position="after">
-                <field name="method" readonly="state != 'draft'" />
-                <field name="payment_request_id" readonly="1" invisible="not payment_request_id" />
-                <field name="collection_review" invisible="not collection_review" />
-                <field name="received_at" readonly="state != 'draft' or method == 'online'" invisible="not method" />
+            <field name="date" position="attributes">
+                <attribute name="string">Payment Date</attribute>
+            </field>
+            <field name="date" position="after">
+                <field name="received_at" readonly="state != 'draft' or method == 'online'" required="method in ('cash', 'bank_transfer')" />
+            </field>
+            <field name="journal_id" position="before">
+                <field name="method" string="Payment Method" readonly="state != 'draft'" required="1" />
+            </field>
+            <field name="journal_id" position="attributes">
+                <attribute name="string">Receiving Account</attribute>
+            </field>
+            <field name="payment_method_line_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <xpath expr="//group[@name='group2']/field[@name='partner_bank_id'][3]" position="attributes">
+                <attribute name="invisible">not show_partner_bank_account or method not in ('bank_transfer', 'online')</attribute>
             </xpath>
-            <xpath expr="//field[@name='payment_method_line_id']" position="after">
+            <group name="group2" position="inside">
+                <field name="collection_review" invisible="not collection_review" />
                 <field name="reviewed_by_id" invisible="not reviewed_by_id" />
                 <field name="reviewed_at" invisible="not reviewed_at" />
-                <field name="rejection_reason" readonly="state != 'draft'" invisible="state != 'draft' and not rejection_reason" />
+                <field name="rejection_reason" readonly="1" invisible="not rejection_reason" />
                 <field name="exceeds_residual" invisible="not exceeds_residual" />
-            </xpath>
+            </group>
             <button name="action_post" position="after">
                 <button
-                    name="action_reject_payment"
-                    type="object"
+                    name="%(action_payment_reject)d"
+                    type="action"
                     string="Reject"
                     class="btn-danger"
-                    invisible="state != 'draft' or not method"
+                    context="{'default_payment_id': id}"
+                    invisible="state != 'draft' or not id or not method"
                     groups="account.group_account_invoice"
                 />
             </button>
@@ -54,5 +118,6 @@
         <field name="path">payments</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[("method", "!=", False)]</field>
+        <field name="context">{"default_payment_type": "inbound", "default_partner_type": "customer"}</field>
     </record>
 </odoo>

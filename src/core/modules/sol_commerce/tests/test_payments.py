@@ -227,10 +227,19 @@ class TestPayments(InvoicingCase):
         self.assertGreater(day.mismatch_count, 0)
         with self.assertRaises(UserError):
             day.action_lock()
-        day.discrepancies_acknowledged = True
+        self._accept_differences(day, "Settled outside PayOS")
         day.action_lock()
         self.assertEqual(day.status, "locked")
         self.assertEqual(transaction.payment_id.amount, paid)
+
+    def _accept_differences(self, day, note):
+        self.env["medilab.reconciliation.difference.accept"].create({"day_id": day.id, "note": note}).action_accept()
+        transactions = day.transaction_ids.filtered("difference_accepted_at")
+        self.assertTrue(transactions)
+        self.assertEqual(set(transactions.mapped("difference_note")), {note})
+        self.assertEqual(transactions.difference_accepted_by_id, self.env.user)
+        day.invalidate_recordset()
+        self.assertEqual(day.unaccepted_count, 0)
 
     def _payos_receipt_after_the_deadline(self):
         attachment = self.env["ir.attachment"].create({"name": "Quotation", "type": "binary"})
@@ -273,14 +282,13 @@ class TestPayments(InvoicingCase):
         day.action_post_missing_payments()
         self.assertEqual(receipt.payment_id, draft)
         self.assertEqual(draft.state, "draft")
-        day.discrepancies_acknowledged = True
+        self.assertEqual(day.review_count, 1)
         with self.assertRaises(UserError):
             day.action_lock()
         self.assertEqual(day.status, "open")
 
         receipt.payment_request_id.deadline = datetime(2020, 6, 3, 6)
         draft.action_post()
-        day.discrepancies_acknowledged = False
         day.action_lock()
 
         self.assertEqual(day.status, "locked")
@@ -298,7 +306,7 @@ class TestPayments(InvoicingCase):
         self.assertEqual(day.mismatch_count, 1)
         self.assertEqual((day.transfer_total, day.payment_total, day.difference_total), (1_000_000, 0, 1_000_000))
 
-        day.discrepancies_acknowledged = True
+        self._accept_differences(day, "Settled outside PayOS")
         day.action_lock()
         self.assertEqual(day.status, "locked")
 

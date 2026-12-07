@@ -25,6 +25,7 @@
         "data/ir_sequence_data.xml",
         "data/task_type_data.xml",
         "data/permission_data.xml",
+        "security/work_groups_data.xml",
         "data/payment_provider_data.xml",
         "data/ir_cron_data.xml",
         "data/scheduled_job_data.xml",
@@ -86,6 +87,7 @@
         "views/portal/quotation_templates.xml",
         "views/portal/support_templates.xml",
         "views/notifications/portal_templates.xml",
+        "views/system/screen_groups_views.xml",
         "views/system/menus.xml",
     ],
     "assets": {

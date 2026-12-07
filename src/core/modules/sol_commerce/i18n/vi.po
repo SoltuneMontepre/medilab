@@ -795,11 +795,6 @@ msgid "<span>Amount owed: </span>"
 msgstr "<span>Số còn nợ: </span>"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Difference</span>"
-msgstr "<span>Chênh lệch</span>"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
 msgid "<span>Moved past their due date</span>"
 msgstr "<span>Bị dời quá hạn nội bộ</span>"
@@ -823,11 +818,6 @@ msgstr "<span>Đã thanh toán</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
 msgid "<span>Parameter or package</span>"
 msgstr "<span>Chỉ tiêu hoặc gói</span>"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Payment total</span>"
-msgstr "<span>Tổng thanh toán</span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
@@ -949,6 +939,7 @@ msgstr "Một dòng chỉ có thể được thử nghiệm trên mẫu của ch
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+#: code:addons/sol_commerce/models/invoicing/reconciliation_difference_accept.py:0
 msgid "A locked day stays locked."
 msgstr "Ngày đã khóa thì giữ nguyên trạng thái khóa."
 
@@ -1145,6 +1136,7 @@ msgstr "Không thể hoàn tác khoản thu đã xác nhận của yêu cầu th
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_form
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__accept
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_difference_accept_form
 msgid "Accept"
 msgstr "Chấp nhận"
 
@@ -1251,12 +1243,6 @@ msgstr "Công Nhận"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
 msgid "Accredited"
 msgstr "Được công nhận"
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
-msgid "Acknowledge the amount differences before locking this day."
-msgstr "Xác nhận các khoản chênh lệch trước khi khóa ngày này."
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__message_needaction
@@ -1481,6 +1467,11 @@ msgstr "Tất Cả Dòng Đơn Hàng"
 #: model:res.groups,name:sol_commerce.group_all_orders
 msgid "All orders"
 msgstr "Tất cả đơn hàng"
+
+#. module: sol_commerce
+#: model:res.groups,name:sol_commerce.group_sales_work
+msgid "Sales work"
+msgstr "Công việc kinh doanh"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
@@ -1829,6 +1820,8 @@ msgstr "Nhân Viên Sẵn Sàng"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__review_count
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__review
 msgid "Awaiting confirmation"
 msgstr "Đang chờ xác nhận"
 
@@ -1923,6 +1916,7 @@ msgstr "Ngân hàng"
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
 msgid "Bank reference"
 msgstr "Mã giao dịch ngân hàng"
 
@@ -2005,6 +1999,8 @@ msgstr "Có thể lưu đơn hàng mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_collection_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_quotation_agreement_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_difference_accept_form
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -2720,6 +2716,8 @@ msgstr "Ngày tạo"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__create_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__create_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -2752,6 +2750,8 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__create_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__create_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -2794,6 +2794,7 @@ msgstr "Tiền tệ"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
 msgid "Customer"
 msgstr "Khách Hàng"
 
@@ -2910,6 +2911,7 @@ msgstr "Ngày bạn muốn nhận kết quả"
 #. module: sol_commerce
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__day
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__day_id
 msgid "Day"
 msgstr "Ngày"
 
@@ -3153,6 +3155,7 @@ msgstr "Thông tin"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__difference
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__difference_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__difference
 msgid "Difference"
 msgstr "Chênh lệch"
 
@@ -3202,11 +3205,6 @@ msgstr "Công cụ chiết khấu"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__discount
 msgid "Discount above (%)"
 msgstr "Chiết khấu trên (%)"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__discrepancies_acknowledged
-msgid "Discrepancies Acknowledged"
-msgstr "Đã Xác Nhận Chênh Lệch"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
@@ -3276,6 +3274,8 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -3957,8 +3957,8 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__id
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
 msgid "ID"
 msgstr "ID"
 
@@ -4032,6 +4032,7 @@ msgstr "Hạn Nội Bộ"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_layout
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Invoice"
 msgstr "Hóa đơn"
 
@@ -4264,6 +4265,8 @@ msgstr "Ngôn ngữ"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__write_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__write_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -4296,6 +4299,8 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__write_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__write_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -4328,12 +4333,9 @@ msgid "Listed At"
 msgstr "Ngày Đơn Hàng"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
-msgid "Lock"
-msgstr "Khóa"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__status__locked
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__locked
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
 msgid "Locked"
 msgstr "Đã khóa"
 
@@ -4472,16 +4474,6 @@ msgid "Mine"
 msgstr "Của tôi"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
-msgid "Mismatch Count"
-msgstr "Số Khoản Lệch"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
-msgid "Missing Payment Count"
-msgstr "Số Khoản Thanh Toán Còn Thiếu"
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__turnaround_missing
 msgid "Missing Turnaround"
 msgstr "Thiếu Thời Gian Trả Kết Quả"
@@ -4489,6 +4481,7 @@ msgstr "Thiếu Thời Gian Trả Kết Quả"
 #. module: sol_commerce
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__missing
 msgid "Missing payment"
 msgstr "Thiếu thanh toán"
 
@@ -5073,6 +5066,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_support_request__status__open
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
 msgid "Open"
 msgstr "Mở"
 
@@ -5413,6 +5407,7 @@ msgstr "Số tiền thanh toán"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Payment Date"
 msgstr "Ngày thanh toán"
 
@@ -5591,6 +5586,7 @@ msgstr "Thanh toán tiền tạm ứng được yêu cầu để chấp nhận b
 #: model:ir.model.fields.selection,name:sol_commerce.selection__payment_provider__code__payos
 #: model:payment.provider,name:sol_commerce.payment_provider_payos
 #: model_terms:ir.ui.view,arch_db:sol_commerce.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "PayOS"
 msgstr "PayOS"
 
@@ -5674,6 +5670,8 @@ msgstr "Từ chối webhook PayOS: chữ ký không khớp"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__payment_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
 msgid "Payment"
 msgstr "Thanh toán"
 
@@ -5693,6 +5691,7 @@ msgstr "Số Ngày Hạn Thanh Toán"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__method
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__payment_method
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__payment_method
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Payment Method"
 msgstr "Phương thức thanh toán"
 
@@ -5979,17 +5978,6 @@ msgstr "Chức vụ"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_invoice_adjustment_form
 msgid "Post adjustment"
 msgstr "Phát hành điều chỉnh"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
-msgid "Post missing payments"
-msgstr "Ghi sổ các khoản thanh toán còn thiếu"
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
-msgid "Post the missing payments before locking this day."
-msgstr "Phát hành các khoản thanh toán còn thiếu trước khi khóa ngày này."
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preferred_payment_method_line_id
@@ -6626,6 +6614,8 @@ msgstr "Sẵn sàng"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_decline__reason
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__reason
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__note
 msgid "Reason"
 msgstr "Lý do"
 
@@ -6682,6 +6672,7 @@ msgstr "Người nhận"
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_reconciliation_day
 #: model:ir.ui.menu,name:sol_commerce.menu_reconciliation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__reconciliation_state
 msgid "Reconciliation"
 msgstr "Đối soát"
 
@@ -6744,6 +6735,7 @@ msgstr "Ghi nhận sau khi khóa"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "Recorded payments"
 msgstr "Các khoản thanh toán đã ghi nhận"
 
@@ -6787,6 +6779,7 @@ msgstr "Lưu ý quy chuẩn"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
 msgid "Reject"
 msgstr "Từ chối"
 
@@ -7576,6 +7569,8 @@ msgstr "Trạng thái"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
 msgid "Status"
 msgstr "Trạng Thái"
 
@@ -8678,6 +8673,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_list
 msgid "Total"
 msgstr "Tổng cộng"
 
@@ -8708,6 +8705,7 @@ msgstr "Tổng đã gồm thuế GTGT"
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__transaction_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__transaction_ids
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__transaction_ids
 msgid "Transaction"
 msgstr "Giao dịch"
 
@@ -9789,6 +9787,7 @@ msgstr ""
 "%(package)s có các chỉ tiêu không còn đặt được cùng gói: %(parameters)s. Hãy"
 " xóa gói khỏi giỏ hàng rồi thêm lại."
 
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_start_report_delivery
 msgid "Can Start Report Delivery"
 msgstr "Được bắt đầu giao phiếu"
@@ -10214,3 +10213,214 @@ msgstr ""
 "<span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\">\n"
 "                        <i class=\"oi\" data-icon=\"warning\" title=\"Cảnh báo\" aria-hidden=\"true\"/>\n"
 "                    </span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+msgid "Receiving Account"
+msgstr "Tài khoản tiền"
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_payment_reject
+msgid "Reject Payment"
+msgstr "Từ chối thanh toán"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_payment_reject
+msgid "Reject a Payment"
+msgstr "Từ chối khoản thanh toán"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
+msgid "Select the payment request or invoice this payment is for."
+msgstr "Chọn yêu cầu thanh toán hoặc hóa đơn của khoản thanh toán này."
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_reconciliation_difference_accept
+msgid "Accept Reconciliation Differences"
+msgstr "Chấp nhận chênh lệch đối soát"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Accept differences"
+msgstr "Chấp nhận chênh lệch"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Accept the amount differences before locking this day."
+msgstr "Hãy chấp nhận các chênh lệch số tiền trước khi khóa ngày này."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"After locking, the online payments of this day can no longer be changed, and"
+" the day cannot be reopened."
+msgstr ""
+"Sau khi khóa, các khoản thanh toán trực tuyến của ngày này không thể thay "
+"đổi và ngày không thể mở lại."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Create missing payments"
+msgstr "Tạo thanh toán còn thiếu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Create the missing payments before locking this day."
+msgstr "Hãy tạo các khoản thanh toán còn thiếu trước khi khóa ngày này."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__difference_accepted_at
+msgid "Difference Accepted At"
+msgstr "Thời điểm chấp nhận chênh lệch"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__difference_accepted_by_id
+msgid "Difference Accepted By"
+msgstr "Người chấp nhận chênh lệch"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__difference_note
+msgid "Difference Note"
+msgstr "Lý do chấp nhận chênh lệch"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__accepted
+msgid "Difference accepted"
+msgstr "Đã chấp nhận chênh lệch"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Differences"
+msgstr "Chênh lệch"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__unaccepted_count
+msgid "Differences to accept"
+msgstr "Chênh lệch cần chấp nhận"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"Every completed transfer has a matching payment. The day can be locked."
+msgstr ""
+"Mọi giao dịch chuyển khoản hoàn tất đều có khoản thanh toán khớp. Có thể "
+"khóa ngày này."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Lock day"
+msgstr "Khóa ngày"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__matched_count
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__matched
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Matched"
+msgstr "Khớp"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Missing"
+msgstr "Thiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
+msgid "Missing payments"
+msgstr "Thanh toán còn thiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__incomplete
+msgid "Not completed"
+msgstr "Chưa hoàn tất"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payment_amount
+msgid "Payment amount"
+msgstr "Số tiền thanh toán"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"Record a payment for each completed PayOS transfer of this day that has "
+"none. A transfer to the order's current payment request is posted and "
+"applied at once; a late transfer or one for an earlier request waits for "
+"your confirmation."
+msgstr ""
+"Ghi nhận một khoản thanh toán cho mỗi giao dịch chuyển khoản PayOS đã hoàn "
+"tất trong ngày nhưng chưa có thanh toán. Giao dịch cho yêu cầu thanh toán "
+"hiện tại của đơn hàng được ghi sổ và áp dụng ngay; giao dịch trễ hạn hoặc "
+"cho yêu cầu trước đó sẽ chờ bạn xác nhận."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_difference_accept.py:0
+msgid "This day has no differences to accept."
+msgstr "Ngày này không có chênh lệch nào cần chấp nhận."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "To confirm"
+msgstr "Cần xác nhận"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
+msgid "Transfer amount"
+msgstr "Số tiền chuyển khoản"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
+msgid "Transferred at"
+msgstr "Thời điểm chuyển khoản"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__transfer_count
+msgid "Transfers"
+msgstr "Giao dịch chuyển khoản"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Some completed transfers have no payment. Create the missing payments."
+msgstr ""
+"Một số giao dịch chuyển khoản hoàn tất chưa có thanh toán. Hãy tạo các khoản"
+" thanh toán còn thiếu."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Some payments await your confirmation or rejection."
+msgstr "Một số khoản thanh toán đang chờ bạn xác nhận hoặc từ chối."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"Some transfers differ from their payment. Correct them or accept the "
+"differences with a reason."
+msgstr ""
+"Một số giao dịch chuyển khoản lệch với khoản thanh toán. Hãy điều chỉnh hoặc"
+" chấp nhận chênh lệch kèm lý do."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
+msgid "Month"
+msgstr "Tháng"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__attention_count
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__attention
+msgid "Needs attention"
+msgstr "Cần xử lý"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__readiness
+msgid "Readiness"
+msgstr "Tình trạng khóa"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__ready
+msgid "Ready to lock"
+msgstr "Sẵn sàng khóa"
