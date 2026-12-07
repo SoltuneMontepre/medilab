@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 SCANNER_PERMISSIONS = ("sample_read_all", "sample_handover_read_own_department", "sample_handover_edit_own_department")
 # What sample delivery staff may do in the central store, as the demo staff may.
@@ -278,7 +279,7 @@ class TestSamplePortions(RequestCase):
         self.coliform_test._cancel()
 
         self.assertFalse(coliforms.test_ids)
-        self.assertEqual(self.sample._mobile_portion(coliforms)["tests"], [])
+        self.assertEqual(assert_instance(self.sample._mobile_portion(coliforms), dict)["tests"], [])
 
     def test_a_head_of_department_reads_only_their_departments_portions(self):
         self.print_label()
