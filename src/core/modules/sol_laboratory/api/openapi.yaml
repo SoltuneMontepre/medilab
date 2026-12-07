@@ -6978,8 +6978,8 @@ components:
     AssistantEvent:
       description: |
         One event of a turn, in the shape the web is given, told apart by its `type`: `person`, `reply`, `title`,
-        `text`, `step`, `plan`, `action`, `records`, `question`, `error` or `done`. A later `step` or `action` event of
-        the same id changes the one shown.
+        `writing`, `text`, `step`, `plan`, `action`, `records`, `question`, `error` or `done`. A `text` comes whole,
+        once it is checked. A later `step` or `action` event of the same id changes the one shown.
       type: object
       required: [type]
       properties:
@@ -7012,7 +7012,7 @@ components:
     AssistantAction:
       description: A change the assistant proposed or made, as its card shows it.
       type: object
-      required: [id, operation, label, summary, state, result, records]
+      required: [id, operation, label, summary, state, result, confirmation, records]
       properties:
         id:
           type: integer
@@ -7027,6 +7027,9 @@ components:
           $ref: "#/components/schemas/AssistantActionState"
         result:
           description: What it returned once done, or the message of its refusal.
+        confirmation:
+          description: The sentence that says it was done, worded from its result; empty until it is done.
+          type: string
         records:
           description: The records it created or changed.
           type: array
