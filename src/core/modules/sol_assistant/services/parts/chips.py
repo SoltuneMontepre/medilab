@@ -1,0 +1,148 @@
+"""What a record's chip adds to its code and status: the tone of its status, by what the status means as the list
+views colour it, and one short fact that tells two records apart in a choice, from what the person may see."""
+
+from odoo import fields
+from odoo.exceptions import AccessError
+
+from odoo.addons.sol_assistant.constants.records import STATUS_FIELDS
+from odoo.addons.sol_assistant.services.confirmations import spoken_time
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
+    MODEL_MACHINE,
+    MODEL_MACHINE_BOOKING,
+    MODEL_PERSON,
+    MODEL_PLAN_REVISION,
+    MODEL_SAMPLE,
+    MODEL_SAMPLE_TEST,
+    MODEL_TASK,
+    MODEL_TEST_REPORT,
+    MODEL_TEST_REQUEST,
+    MODEL_TEST_RESULT,
+)
+
+# The tones of a status: it waits for someone, the work moves, it is finished, it stopped, or anything else.
+TONE_WARNING = "warning"
+TONE_INFO = "info"
+TONE_SUCCESS = "success"
+TONE_DANGER = "danger"
+TONE_MUTED = "muted"
+
+# E-commerce's order, named by its model since the assistant does not depend on E-commerce.
+MODEL_SALE_ORDER = "sale.order"
+
+# What a status means whatever its document type, for the types that have no table of their own.
+STATUS_TONES = {
+    TONE_WARNING: (
+        "open",
+        "waiting",
+        "pending",
+        "proposed",
+        "requested",
+        "awaiting_approval",
+        "result_entered",
+        "on_hold",
+        "expected",
+        "pending_signing",
+        "signing",
+        "held_back",
+    ),
+    TONE_INFO: ("assigned", "in_progress", "scheduled", "testing", "outsourced", "confirmed", "collecting", "review"),
+    TONE_SUCCESS: (
+        "done",
+        "approved",
+        "signed",
+        "sent",
+        "completed",
+        "delivered",
+        "issued",
+        "reported",
+        "applied",
+        "received",
+        "retained",
+    ),
+    TONE_DANGER: ("cancelled", "cancel", "rejected", "refused", "failed", "declined", "expired", "conflict", "overrun"),
+}
+TONE_OF = {status: tone for tone, statuses in STATUS_TONES.items() for status in statuses}
+# The statuses a document type's own list view colours differently from the table above.
+MODEL_TONES = {
+    MODEL_SAMPLE: {
+        "received": TONE_INFO,
+        "in_department": TONE_INFO,
+        "delivering": TONE_WARNING,
+    },
+    MODEL_TEST_REQUEST: {"sample_received": TONE_INFO},
+    MODEL_TEST_REPORT: {"draft": TONE_INFO},
+    MODEL_CHANGE_REQUEST: {"approved": TONE_INFO},
+    MODEL_PLAN_REVISION: {"cancelled": TONE_MUTED},
+    MODEL_MACHINE: {"in_use": TONE_SUCCESS, "maintenance": TONE_WARNING, "under_repair": TONE_WARNING},
+    MODEL_SALE_ORDER: {"sent": TONE_INFO, "sale": TONE_SUCCESS},
+    "medilab.priority.review": {"cancelled": TONE_MUTED},
+    "medilab.subcontract.dispatch": {"draft": TONE_WARNING, "sent": TONE_INFO},
+    "medilab.handover.record": {"draft": TONE_WARNING},
+}
+
+
+def tone_of(model, status, overdue=False):
+    """The tone of a status of a document type; an open record past its deadline is in danger.
+
+    tone_of("medilab.task", "assigned")  # "info"
+    tone_of("medilab.task", "assigned", overdue=True)  # "danger"
+    tone_of("medilab.change.request", "approved")  # "info", as its list shows it until it is applied
+    """
+    tone = MODEL_TONES.get(model, {}).get(status) or TONE_OF.get(status, TONE_MUTED)
+    return TONE_DANGER if overdue and tone in (TONE_WARNING, TONE_INFO) else tone
+
+
+def status_tone(record):
+    """The tone of the record's status as its chip shows it: warning while it waits, info while the work moves,
+    success once done, danger when it stopped or is overdue, muted otherwise or when it has no status.
+
+    status_tone(task)  # "warning" for an open task in a queue
+    """
+    name = next((name for name in STATUS_FIELDS if name in record._fields), None)
+    if not name:
+        return TONE_MUTED
+    deadline = record._name == MODEL_TASK and record.deadline
+    return tone_of(record._name, record[name], overdue=bool(deadline and deadline < fields.Datetime.now()))
+
+
+def detail_of(env, record):
+    """The fact of each document type that tells two of its records apart."""
+    if record._name == MODEL_PERSON:
+        return record.team_id.name or record.department_id.name
+    if record._name == MODEL_TASK:
+        return record.deadline and env._("due %s", spoken_time(env, record.deadline))
+    if record._name == MODEL_SAMPLE_TEST:
+        return record.parameter_id.name
+    if record._name == MODEL_TEST_RESULT:
+        return record.sample_test_id.parameter_id.name
+    if record._name == MODEL_SAMPLE:
+        return record.sample_type_id.name
+    if record._name == MODEL_MACHINE:
+        return record.location_id.display_name
+    if record._name == MODEL_MACHINE_BOOKING:
+        return record.starts_at and spoken_time(env, record.starts_at)
+    if record._name == MODEL_SALE_ORDER:
+        return record.partner_id.display_name
+    if record._name in (MODEL_TEST_REQUEST, MODEL_TEST_REPORT):
+        return record.committed_date and env._("return %s", fields.Date.to_string(record.committed_date))
+    return ""
+
+
+def detail(env, record):
+    """One short fact that tells the record from another of its kind in a choice, in the person's language: a
+    person's team or department, a task's deadline, a sample test's parameter, a sample's type, a machine's place, a
+    booking's start, an order's customer. It is read as the person, so a record or a field they may not read gives
+    nothing: a tester never reads a sample's customer here, nor Sales a machine, a tester or a time of day. Empty
+    when the type has no such fact.
+
+    detail(env, person)  # "Chemistry"
+    detail(env, task)  # "due tomorrow at 10:00"
+    """
+    record = record.with_env(env)
+    try:
+        if len(record) != 1 or not record._filtered_access("read"):
+            return ""
+        return detail_of(env, record) or ""
+    except (AccessError, AttributeError, KeyError):
+        return ""
