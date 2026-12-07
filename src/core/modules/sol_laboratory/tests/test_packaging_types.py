@@ -59,7 +59,7 @@ class TestPackagingTypes(RequestCase):
         fields = list(receipt.iter("field"))
         self.assertEqual([field.get("name") for field in fields][:2], ["received_count", "packaging_type_id"])
         packaging = next(field for field in fields if field.get("name") == "packaging_type_id")
-        self.assertEqual(packaging.get("required"), "status == 'expected'")
+        self.assertEqual(packaging.get("required"), "status == 'expected' and not can_start_collection")
         self.assertNotIn("received_quantity", self.env["medilab.sample"]._fields)
 
     def test_a_handover_line_needs_its_packaging_once_recorded_and_shows_the_expected_sampling(self):

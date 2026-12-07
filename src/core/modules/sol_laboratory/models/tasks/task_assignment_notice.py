@@ -84,7 +84,7 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
 
     def _notify_unstaffed_role(self):
         for task in self.sudo().filtered(lambda item: item.type_id.route == "role"):
-            role = task.type_id.role_id
+            role = task.role_id
             if role.sudo().person_ids.filtered(lambda person: person.active):
                 continue
             self.env[MODEL_MAIL_MESSAGE].raise_event(

@@ -3,6 +3,8 @@ its posting."""
 
 QUOTATION_TRIGGER = "order_submitted"
 QUOTATION_ACTION = "quote"
+QUOTATION_APPROVAL_TRIGGER = "quotation_approval_requested"
+QUOTATION_APPROVAL_ACTION = "approve_quotation"
 FOLLOW_UP_TRIGGER = "quotation_sent"
 FOLLOW_UP_ACTION = "follow_up"
 CONFIRMATION_TRIGGER = "quotation_accepted"

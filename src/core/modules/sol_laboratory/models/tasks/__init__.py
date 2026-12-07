@@ -22,6 +22,7 @@ from . import (
     task_proposed_slot,
     task_queue_notice,
     task_reassign,
+    task_role,
     task_testing_department,
     task_testing_links,
     task_testing_log,
