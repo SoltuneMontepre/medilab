@@ -1,4 +1,5 @@
 from contextlib import suppress
+from datetime import date
 from urllib.parse import quote
 
 from odoo import http
@@ -193,7 +194,9 @@ class Catalog(http.Controller):
                 "contacts": contacts,
                 "chosen_contact": (dated.partner_id & contacts) or dated.partner_id,
                 "collection_days": [
-                    day for day in dated._collection_days() if not latest_pickup or day <= latest_pickup
+                    day
+                    for day in dated._collection_days()
+                    if not isinstance(latest_pickup, date) or day <= latest_pickup
                 ],
                 "latest_pickup": latest_pickup,
             },
