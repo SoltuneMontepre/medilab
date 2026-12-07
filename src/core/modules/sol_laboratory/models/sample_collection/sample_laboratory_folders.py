@@ -12,6 +12,8 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import PERMISSION_DEN
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_FOLDER,
     MODEL_LABORATORY_FOLDER_MEMBER,
+    MODEL_MACHINE_BOOKING,
+    MODEL_PERSON,
     MODEL_RES_USERS,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
@@ -70,8 +72,18 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
                 has_permission
                 and sample.laboratory_folders_missing
                 and sample.status != "cancelled"
-                and self.env.user in sample.sudo()._test_departments().manager_id.user_id
+                and sample._creates_laboratory_folders()
             )
+
+    def _creates_laboratory_folders(self):
+        """Whether the user is the Lab Head, or the head or a person of a department that tests the sample."""
+        self.ensure_one()
+        departments = self.sudo()._test_departments()
+        return bool(
+            self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
+            or self.env.user in departments.manager_id.user_id
+            or self.env[MODEL_PERSON]._current().department_id in departments
+        )
 
     def action_create_laboratory_folders(self):
         """Add the raw-data and result folders the sample does not have yet, owned by the person who creates them."""
@@ -87,15 +99,18 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
         return action
 
     def _check_can_create_laboratory_folders(self):
-        """Refuse anyone except a head of a department that tests the sample and holds the laboratory files permission."""
+        """Refuse anyone except the Lab Head and the people of a department that tests the sample, who hold the
+        laboratory files permission."""
         self.env[MODEL_LABORATORY_FOLDER]._check_laboratory_files_permission()
         self.check_access("read")
         for sample in self:
-            # The head of a department is its manager.
-            if self.env.user not in sample.sudo()._test_departments().manager_id.user_id:
+            if not sample._creates_laboratory_folders():
                 raise LaboratoryFileError(
                     PERMISSION_DENIED,
-                    self.env._("Only the head of a department that tests %s creates its folders.", sample.code),
+                    self.env._(
+                        "Only the Lab Head and the people of a department that tests %s create its folders.",
+                        sample.code,
+                    ),
                 )
 
     def _create_laboratory_folders(self, owner):
@@ -141,8 +156,9 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
     @api.model
     def _follow_assignment(self, tasks):
         """Give the person each testing task is assigned to the raw-data and result folders of its sample. The folders
-        the sample lacks are created first, owned by the head of the task's department. A head or a person who cannot
-        use laboratory files is passed over, and so is an archived folder, so assigning a task never fails on them."""
+        the sample lacks are created first, owned by the head of the task's department, or by the person when the
+        department has no head who can use laboratory files. A person who cannot use them is passed over, and so is an
+        archived folder, so assigning a task never fails on them."""
         tasks = tasks.sudo().filtered_domain(self.env[MODEL_TASK]._testing_domain()).filtered("assignee_id")
         members = self.env[MODEL_LABORATORY_FOLDER_MEMBER].sudo()
         people = tasks.assignee_id.user_id | tasks.department_id.manager_id.user_id
@@ -150,12 +166,12 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
         folders = self.env[MODEL_LABORATORY_FOLDER].sudo()
         for task in tasks:
             sample = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id).sample_id
-            head = task.department_id.manager_id.user_id & eligible
-            if head:
-                # A name the head already uses for another folder is refused; Create Folders on the sample says so.
-                with suppress(UserError), self.env.cr.savepoint():
-                    sample._create_laboratory_folders(head)
             person = task.assignee_id.user_id & eligible
+            owner = (task.department_id.manager_id.user_id & eligible) or person
+            if owner:
+                # A name the owner already uses for another folder is refused; Create Folders on the sample says so.
+                with suppress(UserError), self.env.cr.savepoint():
+                    sample._create_laboratory_folders(owner)
             if not person:
                 continue
             shared = folders.search(

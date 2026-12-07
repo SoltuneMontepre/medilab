@@ -17288,8 +17288,8 @@ msgstr "Bạn đã lưu phiên bản này, vì vậy người khác phải ký."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
-msgid "Only the head of a department that tests %s creates its folders."
-msgstr "Chỉ trưởng phòng ban thử nghiệm %s mới được tạo thư mục của mẫu."
+msgid "Only the Lab Head and the people of a department that tests %s create its folders."
+msgstr "Chỉ Trưởng phòng thí nghiệm và người của phòng ban thử nghiệm %s mới được tạo thư mục của mẫu."
 
 #. module: sol_laboratory
 #. odoo-python

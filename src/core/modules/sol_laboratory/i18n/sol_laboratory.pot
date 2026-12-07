@@ -13837,6 +13837,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
+msgid "Only the Lab Head and the people of a department that tests %s create its folders."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
 msgid "Only the Lab Head preempts a booking."
 msgstr ""
@@ -13890,12 +13896,6 @@ msgstr ""
 msgid ""
 "Only the head of a department that tests %s asks for it to be collected "
 "again."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
-msgid "Only the head of a department that tests %s creates its folders."
 msgstr ""
 
 #. module: sol_laboratory

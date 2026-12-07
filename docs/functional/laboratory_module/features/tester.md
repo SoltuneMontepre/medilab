@@ -217,7 +217,7 @@ Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](.
 | Rule        | Description |
 | ----------- | ----------- |
 | Setting up  | The testing task offers to download Medilab Sync and to open it with this MediLab's address, so on each computer the tester only installs it and signs in. |
-| Sample folders | A tester given a testing task, by claiming it or by the head's assignment, becomes a member of the raw-data and result folders of its sample. Those folders appear by themselves inside Medilab Sync's home folder, `MediLab` in Documents unless the tester chose another. The testing task opens the files of its sample. |
+| Sample folders | A tester given a testing task, by claiming it or by the head's assignment, becomes a member of the raw-data and result folders of its sample. When the sample has no folders yet they are created then, owned by the head of the department, or by the tester when the department has no head who uses laboratory files. A tester also creates the folders of a sample their department tests with **Create Folders** on the sample, before any of its tasks is theirs. Those folders appear by themselves inside Medilab Sync's home folder, `MediLab` in Documents unless the tester chose another. The testing task opens the files of its sample. |
 | Syncing     | Medilab Sync uploads every saved file of a bound local folder that matches the folder's sync rules, and in two-way folders downloads the new current versions others saved. |
 | History     | Every version stays readable and downloadable; restoring one adds a new current version. |
 | Conflicts   | A conflict keeps both versions; the tester keeps their own file or takes the server's in Medilab Sync. |
@@ -227,6 +227,7 @@ Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](.
 Acceptance criteria:
 
 - A tester who claims a testing task is a member of the raw-data and result folders of its sample without anyone adding them.
+- A tester of a department that tests a sample creates its raw-data and result folders from the sample and owns them; a tester of another department is refused.
 - Saving a file in a bound local folder adds a version on the server with the tester, the computer, the size and the hash.
 - A file that does not match the folder's sync rules is not uploaded.
 - A file uploaded from version 10 while the server holds version 11 is kept as a conflict version, and version 11 stays current.
