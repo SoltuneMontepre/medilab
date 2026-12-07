@@ -19,6 +19,9 @@
                     <setting id="assistant_retention_days_setting">
                         <field name="assistant_retention_days" />
                     </setting>
+                    <setting id="assistant_guide_tokens_setting">
+                        <field name="assistant_guide_tokens" />
+                    </setting>
                 </block>
             </xpath>
         </field>

@@ -160,6 +160,13 @@ def bedrock_block(block):
     return dict(CACHE_POINT)
 
 
+def system_blocks(system):
+    """The system prompt as Bedrock takes it, with its cache points."""
+    if isinstance(system, str):
+        return [{"text": system}]
+    return [CACHE_POINT if block.get("cache_point") else {"text": block["text"]} for block in system]
+
+
 def bedrock_messages(messages):
     """The conversation as Bedrock reads it: alternating messages of the user, which are the person's and the
     operations' answers, and of the assistant."""
@@ -196,12 +203,13 @@ class BedrockClient:
         return bool(os.environ.get(API_KEY_VARIABLE)) and bool(os.environ.get(REGION_VARIABLE))
 
     def converse_stream(self, system, messages, operations, timeout) -> Iterator[dict]:
-        """The model's answer to the conversation, as the assistant's own events; operations are the
-        AssistantOperation the model may call."""
+        """The model's answer to the conversation, as the assistant's own events; the system prompt is a text or a list
+        of {"text": str} and {"cache_point": True} blocks, and operations are the AssistantOperation the model may
+        call."""
         operation_by_tool = {tool_name(operation.name): operation.name for operation in operations}
         request = {
             "modelId": self.model,
-            "system": [{"text": system}],
+            "system": system_blocks(system),
             "messages": bedrock_messages(messages),
             "inferenceConfig": {"maxTokens": MAX_OUTPUT_TOKENS},
         }

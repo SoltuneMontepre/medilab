@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import fields, models
 
+from odoo.addons.sol_assistant.constants.guide import DEFAULT_GUIDE_BUDGET, GUIDE_BUDGET_PARAMETER
 from odoo.addons.sol_assistant.constants.settings import (
     DEFAULT_LABORATORY_LIMIT,
     DEFAULT_MODEL,
@@ -51,4 +52,11 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             string="Keep Conversations (days)",
             config_parameter=RETENTION_PARAMETER,
             default=DEFAULT_RETENTION_DAYS,
+        )
+        # The tokens of the guide's parts a conversation may be given beyond its core and the role guides.
+        assistant_guide_tokens = fields.Integer(
+            string="Guide Tokens per Conversation",
+            config_parameter=GUIDE_BUDGET_PARAMETER,
+            default=DEFAULT_GUIDE_BUDGET,
+            help="How much of the application guide a conversation may be given beyond its core and the role guides.",
         )

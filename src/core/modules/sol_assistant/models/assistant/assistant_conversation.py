@@ -52,6 +52,9 @@ class AssistantConversation(models.Model, AssistantConversationBase):
         message_ids = fields.One2many(MODEL_ASSISTANT_MESSAGE, "conversation_id", string="Messages")
         # The changes asked in the conversation.
         action_ids = fields.One2many(MODEL_ASSISTANT_ACTION, "conversation_id", string="Actions")
+        # The ids of the guide's categories the conversation is given, oldest first; a turn only adds to them, unless
+        # their parts are over the guide's budget.
+        guide_categories = fields.Json(readonly=True, copy=False)
 
     @api.model
     def _default_mode(self):

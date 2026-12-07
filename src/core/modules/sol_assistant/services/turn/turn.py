@@ -20,6 +20,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     TURN_ROUNDS,
     TURN_SECONDS,
 )
+from odoo.addons.sol_assistant.constants.guide import RECENT_MESSAGES, TOOLS_MORE
 from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_ACTION,
     MODEL_ASSISTANT_CONVERSATION,
@@ -39,12 +40,14 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
     tool_name,
 )
 from odoo.addons.sol_assistant.services.gates import verify
-from odoo.addons.sol_assistant.services.instructions import RULES, turn_context
+from odoo.addons.sol_assistant.services.guide import selection as guide_selection
+from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
+from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.operations import offered_operations
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
-from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
+from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch, refused
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
     TurnRefused,
@@ -100,6 +103,8 @@ class Turn:
         self.action_id = action_id
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
+        # Whether the turn was given another area's operations already, which it is once.
+        self.more_given = False
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -184,20 +189,45 @@ class Turn:
             if self.action_id is None:
                 keep_message(self.messages(env), conversation, text, images, references)
             self.title = conversation.title
-            self.offered = offered_operations(env, conversation.mode)
-            self.labels = {name: operation.labels_in(env) for name, operation in self.offered.items()}
             stored = self.messages(env).search([("conversation_id", "=", conversation.id)])
             answers = [answer for message in stored for answer in message.answers or ()]
+            recent = [
+                answer.get("operation") for message in stored[-RECENT_MESSAGES:] for answer in message.answers or ()
+            ]
+            self.guide = guide_selection.select(
+                env,
+                conversation.guide_categories,
+                [reference["model"] for reference in self.named],
+                recent,
+                self.text if self.action_id is None else "",
+            )
+            self.load(env, conversation)
             now = actions.current(env, answers)
             self.history = History(stored, turn_context(env, conversation.mode), now)
             self.scope = CallScope(conversation.id, conversation.mode)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
             self.scope.known_ids |= named_ids(env, stored)
-            self.facts.operations = {name for operation in self.offered for name in (operation, tool_name(operation))}
             for message in self.history.messages:
                 for block in message["content"]:
                     self.facts.learn(block.get("text") or json.dumps(block.get("answer"), ensure_ascii=False))
+
+    def load(self, env, conversation):
+        """Give the turn the guide and the operations of the conversation's areas, and keep the areas."""
+        if self.guide.categories != (conversation.guide_categories or []):
+            conversation.guide_categories = list(self.guide.categories)
+        self.guide.log()
+        self.system = system_blocks(env, self.guide)
+        self.offered = offered_operations(env, conversation.mode, self.guide.categories)
+        self.labels = {name: operation.labels_in(env) for name, operation in self.offered.items()}
+        self.facts.operations = {name for operation in self.offered for name in (operation, tool_name(operation))}
+
+    def give(self, area):
+        """Give the turn the operations and the guide of another area, from its next call of the model on."""
+        self.more_given = True
+        with self.environment() as env:
+            self.guide.add(area, guide_selection.WHY_ASKED)
+            self.load(env, self.conversation(env))
 
     def left(self):
         return self.deadline - time.monotonic()
@@ -260,7 +290,7 @@ class Turn:
             try:
                 return (
                     yield from stream_round(
-                        self.client, RULES, messages, list(self.offered.values()), timeout, self.deadline
+                        self.client, self.system, messages, list(self.offered.values()), timeout, self.deadline
                     )
                 )
             except AssistantUnavailable as error:
@@ -329,7 +359,15 @@ class Turn:
             operation = self.offered.get(call["operation"])
             labels = self.labels.get(call["operation"], (call["operation"], call["operation"]))
             yield from events.call_started(operation, call, labels)
-            answer = dispatch(self.environment, self.offered, call, self.scope)
+            if call["operation"] == TOOLS_MORE and self.more_given:
+                with self.environment(commit=False) as env:
+                    answer = refused(
+                        call, env._("Another area was opened in this turn already: go on with what you have.")
+                    )
+            else:
+                answer = dispatch(self.environment, self.offered, call, self.scope)
+            if call["operation"] == TOOLS_MORE and "data" in answer:
+                self.give(answer["data"]["area"])
             if self.named:
                 with self.environment(commit=False) as env:
                     answer = settled(env, answer, self.named)
