@@ -3104,6 +3104,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__display_name

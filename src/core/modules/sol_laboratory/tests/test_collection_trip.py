@@ -115,14 +115,15 @@ class TestCollectionTrip(RequestCase):
                 "received_by_id": self.staff.id,
             }
         )
-        self.record(draft, self.sample, physical_state="liquid", quantity="1 bottle of 1 L")
+        jar = self.env.ref("sol_laboratory.packaging_type_jar")
+        self.record(draft, self.sample, physical_state="liquid", actual_count=3, packaging_type_id=jar.id)
 
         record = self.start()
 
         self.assertEqual(record, draft)
         self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
         recorded = record.sample_ids.filtered(lambda line: line.sample_id == self.sample)
-        self.assertEqual((recorded.quantity, recorded.condition), ("1 bottle of 1 L", "good"))
+        self.assertEqual((recorded.actual_count, recorded.packaging_type_id, recorded.condition), (3, jar, "good"))
         self.assertFalse((record.sample_ids - recorded).condition)
 
     def test_a_sample_not_recorded_at_the_site_leaves_the_record_when_the_customer_signs(self):
