@@ -47,6 +47,7 @@ from . import (
     signing_confirmation,
     signing_process,
     user_link,
+    workflow_confirmation,
 )
 
 # Accreditation, laboratory content, laboratory file lock, editing session, upload, machine booking overrun, quality

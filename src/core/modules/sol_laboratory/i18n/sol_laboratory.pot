@@ -1573,6 +1573,14 @@ msgid "<i class=\"oi me-1\" data-icon=\"view_timeline\" aria-hidden=\"true\"/>Ti
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_workflow_confirmation_form
+msgid "<i class=\"oi mt-1\" data-icon=\"warning\" title=\"Warning\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_calendar_event_form_quick_create_location
 msgid "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Booked Location\"/>"
 msgstr ""
@@ -6230,6 +6238,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_workflow_confirmation_form
 msgid "Confirm"
 msgstr ""
 
@@ -6495,6 +6504,8 @@ msgid "Create"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
 msgid "Create Folders"
 msgstr ""
@@ -6785,11 +6796,6 @@ msgid "Create testing methods"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
-msgid "Create the Raw Data and Results folders for this sample?"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_unit_category_create_all
 msgid "Create unit categories"
 msgstr ""
@@ -6935,6 +6941,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -7059,6 +7066,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_date
 msgid "Created on"
 msgstr ""
 
@@ -8062,6 +8070,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_workflow_confirmation_form
 msgid "Discard"
 msgstr ""
 
@@ -8327,6 +8336,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_portal_wizard_user__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_report_sol_laboratory_report_sample_label__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_report_sol_laboratory_report_test_report__display_name
@@ -9636,6 +9646,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
 msgid "Enter the result as a number or as a text."
 msgstr ""
 
@@ -11153,6 +11165,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_portal_wizard_user__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_report_sol_laboratory_report_sample_label__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_report_sol_laboratory_report_test_report__id
@@ -12340,6 +12353,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -12464,6 +12478,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -20704,9 +20719,11 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
@@ -21268,6 +21285,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__sha256
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__sha256
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__sha256
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signature_list
 msgid "SHA-256"
 msgstr ""
@@ -21346,6 +21364,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__sample_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 msgid "Sample"
@@ -21987,6 +22006,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__check_warning
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_warning
 msgid "Sent With Warning"
 msgstr ""
 
@@ -22181,12 +22201,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "Sign this device in: the call has no key."
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form_signing
-msgid ""
-"Sign this version? Your signature belongs to this version and its content."
 msgstr ""
 
 #. module: sol_laboratory
@@ -22995,11 +23009,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Take Back Move"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Take this result back to draft?"
 msgstr ""
 
 #. module: sol_laboratory
@@ -26574,6 +26583,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__version
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__version
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_list
 msgid "Version"
 msgstr ""
 
@@ -26762,6 +26772,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__check_preview
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__warning
 msgid "Warning"
 msgstr ""
 
@@ -26845,6 +26856,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
@@ -26880,6 +26892,112 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__website
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__website
 msgid "Website Link"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<strong>Check this value before sending. You may still send it.</strong>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<strong>Warning recorded when sent</strong>"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
+msgid ""
+"Create the missing Raw Data and Results folders for %(sample)s. You will own"
+" the new folders."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "Only a result awaiting approval can be retracted."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_summary
+msgid "Result Summary"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid ""
+"Retracting withdraws your signature, returns the result to draft and reopens"
+" testing."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_needs_code
+msgid "Review Needs Code"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_summary
+msgid "Review Summary"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_warning
+msgid "Review Warning"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__reviewed_write_date
+msgid "Reviewed Write Date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "Signing records your approval of this result."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid ""
+"Signing sends this result for approval and completes your testing task."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__summary
+msgid "Summary"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/workflow_confirmation.py:0
+msgid "This action is no longer available."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "This record changed. Open the confirmation again to review it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
+msgid ""
+"This version stays in the file history and the tester who saved it is "
+"notified."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_workflow_confirmation
+msgid "Workflow Confirmation"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version_signing.py:0
+msgid "Your signature applies to this file version and its exact content."
 msgstr ""
 
 #. module: sol_laboratory
@@ -26983,6 +27101,8 @@ msgid "Windows"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__withdraw
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Withdraw"

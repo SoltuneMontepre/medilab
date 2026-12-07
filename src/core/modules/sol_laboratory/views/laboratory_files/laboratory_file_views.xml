@@ -8,10 +8,10 @@
             <list create="0" edit="0" delete="0" duplicate="0">
                 <field name="path" />
                 <field name="folder_id" />
-                <field name="current_number" />
+                <field name="current_number" string="Version" />
                 <field name="current_size_display" />
-                <field name="current_user_id" widget="many2one_avatar_user" optional="show" />
-                <field name="write_date" string="Last Saved" optional="show" />
+                <field name="current_user_id" widget="many2one_avatar_user" optional="hide" />
+                <field name="write_date" string="Last Saved" optional="hide" />
             </list>
         </field>
     </record>

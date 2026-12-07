@@ -36,7 +36,7 @@
         <field name="name">medilab.sample.form</field>
         <field name="model">medilab.sample</field>
         <field name="arch" type="xml">
-            <form duplicate="0">
+            <form duplicate="0" js_class="medilab_sample_form">
                 <header>
                     <!-- Staff decide the condition first; its button receives, rejects or holds the sample. -->
                     <button
