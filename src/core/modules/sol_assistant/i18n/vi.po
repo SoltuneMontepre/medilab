@@ -5267,3 +5267,257 @@ msgstr "Chỉ Trưởng Phòng Thí Nghiệm hoặc phòng ban đang thử nghi�
 #: code:addons/sol_assistant/operations/sample_test_cancel.py:0
 msgid "%s was cancelled."
 msgstr "Đã hủy %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Finding the reports waiting for your signature"
+msgstr "Đang tìm các phiếu kết quả chờ bạn ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Found the reports waiting for your signature"
+msgstr "Đã tìm các phiếu kết quả chờ bạn ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Reading a test report"
+msgstr "Đang đọc một phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Read a test report"
+msgstr "Đã đọc một phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+#: code:addons/sol_assistant/operations/order_reports.py:0
+msgid "Finding the reports to deliver"
+msgstr "Đang tìm các phiếu kết quả cần giao"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+#: code:addons/sol_assistant/operations/order_reports.py:0
+msgid "Found the reports to deliver"
+msgstr "Đã tìm các phiếu kết quả cần giao"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Review the PDF of report %s on the report, then sign it there."
+msgstr "Xem lại bản PDF của phiếu %s trên phiếu, rồi ký tại đó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s was signed."
+msgstr "Phiếu %s đã được ký."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Signing a test report"
+msgstr "Đang ký một phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Signed a test report"
+msgstr "Đã ký một phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s does not wait for your signature."
+msgstr "Phiếu %s không chờ bạn ký."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s waits for its digital signature."
+msgstr "Phiếu %s đang chờ ký số."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Version"
+msgstr "Phiên bản"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Results"
+msgstr "Kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Report %s waits for the customer to collect it at the laboratory."
+msgstr "Phiếu %s chờ khách hàng đến nhận tại phòng thí nghiệm."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Name the order or the report whose delivery starts."
+msgstr "Hãy nêu đơn hàng hoặc phiếu kết quả cần bắt đầu giao."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Report %s is e-mailed to its recipient and marked sent."
+msgstr "Phiếu %s đã được gửi email cho người nhận và đánh dấu đã gửi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "The posting task of report %s waits in the queue of sample delivery staff."
+msgstr "Nhiệm vụ gửi phiếu %s đang chờ trong hàng đợi của nhân viên giao nhận mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Starting a report delivery"
+msgstr "Đang bắt đầu giao phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Started a report delivery"
+msgstr "Đã bắt đầu giao phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Recording a report delivery"
+msgstr "Đang ghi nhận giao phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Recorded a report delivery"
+msgstr "Đã ghi nhận giao phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Choose the recipient among %s and its contacts."
+msgstr "Hãy chọn người nhận là %s hoặc một liên hệ của khách hàng này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "%s has no email address to send the report to."
+msgstr "%s không có địa chỉ email để gửi phiếu kết quả."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Give the postal address the report is sent to."
+msgstr "Hãy nhập địa chỉ bưu điện nhận phiếu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "The pickup appointment"
+msgstr "Lịch hẹn nhận phiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "The delivery of %s cannot be recorded now."
+msgstr "Chưa thể ghi nhận giao %s lúc này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Enter who received %s."
+msgstr "Nhập người đã nhận %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "When it was delivered"
+msgstr "Thời điểm giao"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "%s is recorded as sent to the customer."
+msgstr "Đã ghi nhận %s đã gửi khách hàng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Orders are not used in this database."
+msgstr "Cơ sở dữ liệu này không dùng đơn hàng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Order %s has no issued report to deliver."
+msgstr "Đơn hàng %s chưa có phiếu kết quả đã phát hành để giao."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Recipient"
+msgstr "Người nhận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Only the staff member who claimed the posting task of %s records its delivery."
+msgstr "Chỉ nhân viên đã nhận việc gửi phiếu %s mới ghi nhận giao phiếu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Receiver"
+msgstr "Người đã nhận phiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Delivered at"
+msgstr "Thời điểm giao"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "the customer"
+msgstr "khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Email"
+msgstr "Email"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Postal address"
+msgstr "Địa chỉ bưu điện"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Pickup appointment"
+msgstr "Lịch hẹn nhận phiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Now"
+msgstr "Bây giờ"

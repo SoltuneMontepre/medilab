@@ -5203,4 +5203,255 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.js:0
 msgid "Show %s more"
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Finding the reports waiting for your signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Found the reports waiting for your signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Reading a test report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Read a test report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+#: code:addons/sol_assistant/operations/order_reports.py:0
+msgid "Finding the reports to deliver"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+#: code:addons/sol_assistant/operations/order_reports.py:0
+msgid "Found the reports to deliver"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Review the PDF of report %s on the report, then sign it there."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s was signed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Signing a test report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Signed a test report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s does not wait for your signature."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s waits for its digital signature."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Version"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Language"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Results"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Report %s waits for the customer to collect it at the laboratory."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Name the order or the report whose delivery starts."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Report %s is e-mailed to its recipient and marked sent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "The posting task of report %s waits in the queue of sample delivery staff."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Starting a report delivery"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Started a report delivery"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Recording a report delivery"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Recorded a report delivery"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Choose the recipient among %s and its contacts."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "%s has no email address to send the report to."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Give the postal address the report is sent to."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "The pickup appointment"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "The delivery of %s cannot be recorded now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Enter who received %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "When it was delivered"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "%s is recorded as sent to the customer."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Orders are not used in this database."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Order %s has no issued report to deliver."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Recipient"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Only the staff member who claimed the posting task of %s records its delivery."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Receiver"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Delivered at"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "the customer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Email"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Postal address"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Pickup appointment"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+msgid "Now"
 msgstr ""

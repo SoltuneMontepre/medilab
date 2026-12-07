@@ -12,6 +12,7 @@ from . import (
     master_data_changes,
     onboarding,
     order_changes,
+    order_reports,
     orders,
     payments,
     plan,
@@ -34,6 +35,9 @@ from . import (
     task_changes,
     task_update,
     tasks,
+    test_report_delivery,
+    test_report_signing,
+    test_reports,
     today,
     workload,
 )
