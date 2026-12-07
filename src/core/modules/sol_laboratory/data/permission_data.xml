@@ -977,6 +977,41 @@
         <field name="document_model">medilab.regulation.limit</field>
         <field name="action">delete</field>
     </record>
+    <record id="permission_result_file_format_create_all" model="medilab.permission">
+        <field name="name">Create result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_result_file_format_edit_all" model="medilab.permission">
+        <field name="name">Edit result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_result_file_format_archive_all" model="medilab.permission">
+        <field name="name">Archive result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">archive</field>
+    </record>
+    <record id="permission_result_file_format_delete_all" model="medilab.permission">
+        <field name="name">Delete result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">delete</field>
+    </record>
+    <record id="permission_result_file_column_create_all" model="medilab.permission">
+        <field name="name">Create result file columns</field>
+        <field name="document_model">medilab.result.file.column</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_result_file_column_edit_all" model="medilab.permission">
+        <field name="name">Edit result file columns</field>
+        <field name="document_model">medilab.result.file.column</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_result_file_column_delete_all" model="medilab.permission">
+        <field name="name">Delete result file columns</field>
+        <field name="document_model">medilab.result.file.column</field>
+        <field name="action">delete</field>
+    </record>
     <record id="permission_sample_type_create_all" model="medilab.permission">
         <field name="name">Create sample types</field>
         <field name="document_model">medilab.sample.type</field>

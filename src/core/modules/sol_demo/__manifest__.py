@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Testing Data",
-    "version": "20.0.1.74.0",
+    "version": "20.0.1.75.0",
     "summary": "Seeds and configure data for demo purposes.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -32,6 +32,7 @@
         "data/sol_laboratory/accreditation_certificate.xml",
         "data/sol_laboratory/accreditation_scope_line.xml",
         "data/sol_laboratory/machine.xml",
+        "data/sol_laboratory/result_file_format.xml",
         "data/sol_laboratory/machine_service.xml",
         "data/sol_laboratory/machine_method.xml",
         "data/sol_laboratory/chemical.xml",

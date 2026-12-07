@@ -28,6 +28,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T17** As a tester, I want to see the steps of the testing method of my test, each with how long it takes, what to do and its note, so that I run the test the way the laboratory defines it.
 - **US-T18** As a tester, I want to see where my sample was taken from and where each step of my test is done, so that I know where to go to get what I need.
 - **US-T22** As a tester, I want to be warned before sending a result that is unusual for its parameter and sample type or close to the regulation limit, so that I check it before it goes for approval.
+- **US-T35** As a tester, I want to choose the raw data file my result was measured into and read the result's value from it, so that the result keeps its evidence and I do not copy the number by hand.
 
 ### Samples
 
@@ -131,7 +132,7 @@ Acceptance criteria:
 - A tester cannot approve a booking or read a plan revision.
 - The slot shows the sample's lab code, never its customer.
 
-### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22)
+### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22, US-T35)
 
 Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 
@@ -149,6 +150,8 @@ Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 | Task done   | The testing task is done when the tester submits the result; approving it is the head's work at the result approval level. A rejected result keeps its record and review, and opens a new testing task for the same sample test, assigned to the same tester, for a correction or a new measurement. |
 | Telling the head | Submitting a result tells the head of the department that tested it, unless the head submitted it, through the mandatory `test_result.sent` notification. A result submitted again after its tester withdrew it tells the head again. |
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
+| Raw data | A draft result measured on a machine names the version of a file of its sample's raw data, working or result folders that its measurement was saved in, which the tester chooses among the versions [Medilab Sync](../applications/medilab-sync.md) uploaded. It changes only while the result is a draft, and the result keeps that version when the file is saved again, showing that a newer version exists. A machine marked as requiring raw data ([Administrator](admin.md#2-machines-and-chemicals-us-ad09-to-us-ad11-us-ad42-us-ad43)) refuses to send its result from the web without one; Medilab Mobile cannot sync files, so a result typed and sent on the phone needs none. An outsourced result has none. |
+| Reading a value | When the result's machine has a result file format with a column for the result's parameter, Read Value from File puts on the draft result the value of that column on the one row whose lab code column holds the sample's lab code, converted from the column's unit to the result's, and records the line it came from. Column names are compared without diacritics, letter case or punctuation, so `nong_do_ppb` matches "Nồng độ (ppb)", and lab codes by their letters and digits, so `PTN-26-11-0006` matches `PTN.26.11.0006`. Only CSV and text files up to 5 MiB, in UTF-8 or the Vietnamese Windows encoding, are read. A file without the column, without a row for the sample, with several rows for it or whose cell is not a number, such as `<0.05`, is refused with the reason, and the tester enters the result by hand. Typing the value afterwards, or choosing another file, forgets the line. Reading never sends the result: the sanity check, the conclusion and the signature follow as for a typed value. |
 | Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
 
 Acceptance criteria:
@@ -175,6 +178,14 @@ Acceptance criteria:
 - Submitting the result closes the tester's testing task and tells the head of the department that tested it.
 - Submitting a result again after withdrawing it tells the head again; approving it tells the head nothing more.
 - No result is entered for a sample test whose testing task is unassigned or assigned to someone else, and Enter Result is not shown.
+- A result measured on a machine requiring raw data is refused when it is sent without a raw data file, and sent once a version of a file of its sample's folders is chosen; a machine not requiring it sends the result without one.
+- A result of a machine requiring raw data is sent from Medilab Mobile without a raw data file.
+- A file version of another sample, or of a folder of no sample, cannot be a result's raw data.
+- Read Value from File on a file whose sample row holds 3.02 in a ppb column puts 0.00302 on a result in mg/L and records the row's line; typing another value forgets the line.
+- A raw data file whose column names have no diacritics and whose lab codes use dashes is read with a format written with diacritics and a lab code with dots.
+- A file without the parameter's column, without a row for the sample, with two rows for it or with a cell that is not a number is refused, and the result keeps no value.
+- A sent result keeps its raw data file, and its value is no longer read from it.
+- Saving the raw data file again shows on the result that a newer version exists, and the result keeps the version it names.
 
 ### 3. Samples (US-T10)
 
@@ -247,7 +258,7 @@ Follows [Medilab Mobile](../applications/medilab-mobile.md#testing-at-the-bench-
 | Rule     | Description |
 | -------- | ----------- |
 | Claiming | Scanning a sample's label lists the unassigned testing tasks of the tester's department on it; the tester claims one or more. |
-| Results  | Entering, sending and signing a result on the phone follow the [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) rules. |
+| Results  | Entering, sending and signing a result on the phone follow the [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t35) rules. |
 
 Acceptance criteria:
 

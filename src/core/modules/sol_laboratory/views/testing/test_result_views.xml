@@ -175,6 +175,32 @@
                             <label for="value_text" />
                             <field name="value_text" readonly="status != 'none'" />
                         </div>
+                        <field name="sample_id" invisible="1" />
+                        <field name="result_file_format_id" invisible="1" />
+                        <div class="o_test_result_text" invisible="not machine_id or subcontractor_id">
+                            <label for="source_version_id" />
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <field
+                                    name="source_version_id"
+                                    readonly="status != 'none'"
+                                    options="{'no_create': True}"
+                                />
+                                <button
+                                    name="action_read_source_value"
+                                    type="object"
+                                    string="Read Value from File"
+                                    class="btn-secondary btn-sm"
+                                    invisible="status != 'none' or not source_version_id or not result_file_format_id"
+                                />
+                                <span class="d-inline-flex align-items-center gap-1 text-muted" invisible="not source_line">
+                                    Read from line <field name="source_line" class="o_field_inline" />
+                                </span>
+                            </div>
+                        </div>
+                        <field name="source_outdated" invisible="1" />
+                        <div class="alert alert-warning mb-0" role="status" invisible="not source_outdated">
+                            The raw data file was saved again after this version; check that the result still matches it.
+                        </div>
                         <div
                             class="alert alert-info mb-0 d-flex flex-wrap align-items-center gap-2"
                             role="status"

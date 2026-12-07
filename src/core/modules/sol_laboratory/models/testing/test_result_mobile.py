@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.result_files import PHONE_SIGNING_CONTEXT
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_results import phone_result_values
@@ -143,7 +144,8 @@ class TestResultMobile(models.Model, TestResultMobileBase):
 
     def _sign_from_phone(self, values):
         """Send or approve the result as the web's form does. A draft the sanity check warns about is sent only once
-        the person acknowledges its warnings."""
+        the person acknowledges its warnings. The phone cannot sync files, so a typed result is sent without raw data
+        also from a machine that requires it."""
         self.ensure_one()
         warnings = self._check_warnings() if self.status == STATE_NONE else []
         if warnings and not values.get("warnings_acknowledged"):
@@ -151,4 +153,4 @@ class TestResultMobile(models.Model, TestResultMobileBase):
                 RESULT_WARNING,
                 self.env._("Check the result before sending it: %s", " ".join(warnings)),
             )
-        self.action_sign()
+        self.with_context(**{PHONE_SIGNING_CONTEXT: True}).action_sign()

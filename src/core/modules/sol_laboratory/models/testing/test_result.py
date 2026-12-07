@@ -71,6 +71,7 @@ SYSTEM_FIELDS = frozenset(
         "check_warning",
         "booking_id",
         "machine_id",
+        "source_line",
         *SOURCE_FIELDS,
         *LIMIT_FIELDS,
     }
@@ -82,8 +83,9 @@ TEST_STATUS_BY_STATE = {
     STATE_APPROVED: "approved",
     STATE_REJECTED: "testing",
 }
-# What only a draft result changes: the measured value, its decimals, the text and when the measurement started.
-DRAFT_MEASUREMENT_FIELDS = frozenset({"value", "value_decimals", "value_text", "started_at"})
+# What only a draft result changes: the measured value, its decimals, the text, when the measurement started and the
+# raw data it was measured into.
+DRAFT_MEASUREMENT_FIELDS = frozenset({"value", "value_decimals", "value_text", "started_at", "source_version_id"})
 # What the tester enters, and what was copied with it: edits stop once a signature stands.
 CONTENT_FIELDS = frozenset(
     {
@@ -308,9 +310,8 @@ class TestResult(models.Model, TestResultBase):
                 continue
             test = result.sample_test_id.sudo()
             sample_type = test.sample_id.sample_type_id
-            way = (
-                test.parameter_method_id
-                or (test.parameter_id._default_way(sample_type) if test.parameter_id else False)
+            way = test.parameter_method_id or (
+                test.parameter_id._default_way(sample_type) if test.parameter_id else False
             )
             applicability = way._applicability(sample_type) if way else self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE]
             result.parameter_method_id = way
