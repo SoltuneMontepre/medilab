@@ -4122,3 +4122,591 @@ msgstr "Chỉ khoản thanh toán đang chờ kế toán mới được xác nh�
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Order %s has no payment request or unpaid final invoice."
 msgstr "Đơn hàng %s không có yêu cầu thanh toán hoặc hóa đơn cuối chưa thanh toán."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Reading a list of records"
+msgstr "Đang đọc danh sách bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Read a list of records"
+msgstr "Đã đọc danh sách bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Reading a record"
+msgstr "Đang đọc bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Read a record"
+msgstr "Đã đọc bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a certificate's scope"
+msgstr "Đang đọc phạm vi của giấy chứng nhận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a certificate's scope"
+msgstr "Đã đọc phạm vi của giấy chứng nhận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a testing method's links"
+msgstr "Đang đọc liên kết của phương pháp thử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a testing method's links"
+msgstr "Đã đọc liên kết của phương pháp thử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a parameter's ways of testing"
+msgstr "Đang đọc các cách thử của chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a parameter's ways of testing"
+msgstr "Đã đọc các cách thử của chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a machine's setup"
+msgstr "Đang đọc thiết lập của máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a machine's setup"
+msgstr "Đã đọc thiết lập của máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a person's authorizations"
+msgstr "Đang đọc các chỉ tiêu nhân sự được phép thử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a person's authorizations"
+msgstr "Đã đọc các chỉ tiêu nhân sự được phép thử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "Checking whether it can be tested"
+msgstr "Đang kiểm tra có thể thử được không"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "Checked whether it can be tested"
+msgstr "Đã kiểm tra có thể thử được không"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "Give exactly one of a parameter, a way of testing, a method or a scope line."
+msgstr "Hãy đưa đúng một trong: chỉ tiêu, cách thử, phương pháp thử hoặc dòng phạm vi công nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "%s has no active way of testing."
+msgstr "%s không có cách thử nào đang dùng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "%(parameter)s has no active way of testing by %(method)s."
+msgstr "%(parameter)s không có cách thử nào đang dùng theo %(method)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "No active way of testing uses %s."
+msgstr "Không có cách thử nào đang dùng %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Reading a file"
+msgstr "Đang đọc tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Read a file"
+msgstr "Đã đọc tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Files of this kind are not in this database."
+msgstr "Cơ sở dữ liệu này không có tệp loại này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "You may not open this file."
+msgstr "Bạn không được mở tệp này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "%s holds no file."
+msgstr "%s không có tệp."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The text was cut after %s characters."
+msgstr "Nội dung đã bị cắt sau %s ký tự."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only the first %s pages were read."
+msgstr "Chỉ đọc %s trang đầu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The file is a scan without text, so its content cannot be read."
+msgstr "Tệp là bản quét không có chữ nên không đọc được nội dung."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only PDF and plain-text files can be read; this one is %s."
+msgstr "Chỉ đọc được tệp PDF và tệp văn bản thuần; tệp này là %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The PDF could not be read; it may be damaged or protected."
+msgstr "Không đọc được tệp PDF; tệp có thể bị hỏng hoặc được bảo vệ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading onboarding sources"
+msgstr "Đang đọc nguồn thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read onboarding sources"
+msgstr "Đã đọc nguồn thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading onboarding runs"
+msgstr "Đang đọc các lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read onboarding runs"
+msgstr "Đã đọc các lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading an onboarding run"
+msgstr "Đang đọc lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read an onboarding run"
+msgstr "Đã đọc lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading staged records"
+msgstr "Đang đọc các bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read staged records"
+msgstr "Đã đọc các bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading a staged record"
+msgstr "Đang đọc bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read a staged record"
+msgstr "Đã đọc bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Create a new record"
+msgstr "Tạo bản ghi mới"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Starting an onboarding run"
+msgstr "Đang bắt đầu lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Started an onboarding run"
+msgstr "Đã bắt đầu lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Cancelling an onboarding run"
+msgstr "Đang hủy lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Cancelled an onboarding run"
+msgstr "Đã hủy lượt thu thập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Accepting staged records"
+msgstr "Đang chấp nhận bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Accepted staged records"
+msgstr "Đã chấp nhận bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Rejecting staged records"
+msgstr "Đang từ chối bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Rejected staged records"
+msgstr "Đã từ chối bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reopening staged records"
+msgstr "Đang mở lại bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reopened staged records"
+msgstr "Đã mở lại bản ghi chờ duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Confirming suggested matches"
+msgstr "Đang xác nhận các khớp được gợi ý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Confirmed suggested matches"
+msgstr "Đã xác nhận các khớp được gợi ý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Clearing suggested matches"
+msgstr "Đang bỏ các khớp được gợi ý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Cleared suggested matches"
+msgstr "Đã bỏ các khớp được gợi ý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Picking a scope line's parameters"
+msgstr "Đang chọn chỉ tiêu cho dòng phạm vi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Picked a scope line's parameters"
+msgstr "Đã chọn chỉ tiêu cho dòng phạm vi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Give records by their ids."
+msgstr "Hãy đưa các bản ghi bằng id của chúng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Give at most %s records at once."
+msgstr "Mỗi lần chỉ đưa tối đa %s bản ghi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "No staged records %s were found among those you may read."
+msgstr "Không tìm thấy bản ghi chờ duyệt %s trong số bạn được đọc."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Collection run %s was started."
+msgstr "Lượt thu thập %s đã bắt đầu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Collection run %s was cancelled."
+msgstr "Lượt thu thập %s đã bị hủy."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Accepting these records needs: %s."
+msgstr "Chấp nhận các bản ghi này cần: %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Staged records accepted: %(accepted)s of %(all)s."
+msgstr "Bản ghi chờ duyệt đã chấp nhận: %(accepted)s trên %(all)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Staged records rejected: %s."
+msgstr "Bản ghi chờ duyệt đã từ chối: %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Staged records reopened: %s."
+msgstr "Bản ghi chờ duyệt đã mở lại: %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "The suggested matches were confirmed."
+msgstr "Các khớp được gợi ý đã được xác nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "The suggested matches were cleared."
+msgstr "Các khớp được gợi ý đã được bỏ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Only a staged scope line to review has parameters and sample types to pick."
+msgstr "Chỉ dòng phạm vi chờ duyệt mới có chỉ tiêu và loại mẫu để chọn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Give the parameters or the sample types to pick."
+msgstr "Hãy đưa các chỉ tiêu hoặc loại mẫu cần chọn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "The picks of scope line %s were saved."
+msgstr "Đã lưu lựa chọn của dòng phạm vi %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Some of the records picked were not found among those you may read."
+msgstr "Một số bản ghi được chọn không có trong số bạn được đọc."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Creating master data"
+msgstr "Đang tạo danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Created master data"
+msgstr "Đã tạo danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give a time as YYYY-MM-DD HH:MM; %s is not one."
+msgstr "Hãy đưa thời gian dạng YYYY-MM-DD HH:MM; %s không đúng dạng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give a date as YYYY-MM-DD; %s is not one."
+msgstr "Hãy đưa ngày dạng YYYY-MM-DD; %s không đúng dạng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was created."
+msgstr "Đã tạo %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Changing master data"
+msgstr "Đang sửa danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Changed master data"
+msgstr "Đã sửa danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Removing master data"
+msgstr "Đang xóa danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Removed master data"
+msgstr "Đã xóa danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Active"
+msgstr "Đang dùng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Archiving master data"
+msgstr "Đang lưu trữ danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Unarchiving master data"
+msgstr "Đang bỏ lưu trữ danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Archived master data"
+msgstr "Đã lưu trữ danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Unarchived master data"
+msgstr "Đã bỏ lưu trữ danh mục"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give at least one value to change."
+msgstr "Hãy đưa ít nhất một giá trị cần sửa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was changed."
+msgstr "Đã sửa %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Record"
+msgstr "Bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was removed."
+msgstr "Đã xóa %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was archived."
+msgstr "Đã lưu trữ %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was unarchived."
+msgstr "Đã bỏ lưu trữ %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "The argument %s must be a number."
+msgstr "Đối số %s phải là một số."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give the records of %s by their ids."
+msgstr "Hãy đưa các bản ghi của %s bằng id của chúng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Some records of %s were not found among those you may read."
+msgstr "Một số bản ghi của %s không có trong số bạn được đọc."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
+msgid "The status must be one of %s."
+msgstr "Trạng thái phải là một trong %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
+msgid "You belong to no department."
+msgstr "Bạn không thuộc phòng ban nào."

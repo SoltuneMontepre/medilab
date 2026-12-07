@@ -4124,3 +4124,591 @@ msgstr ""
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Order %s has no payment request or unpaid final invoice."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Reading a list of records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Read a list of records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Reading a record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/documents.py:0
+msgid "Read a record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a certificate's scope"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a certificate's scope"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a testing method's links"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a testing method's links"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a parameter's ways of testing"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a parameter's ways of testing"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a machine's setup"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a machine's setup"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Reading a person's authorizations"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data.py:0
+msgid "Read a person's authorizations"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "Checking whether it can be tested"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "Checked whether it can be tested"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "Give exactly one of a parameter, a way of testing, a method or a scope line."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "%s has no active way of testing."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "%(parameter)s has no active way of testing by %(method)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/readiness.py:0
+msgid "No active way of testing uses %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Reading a file"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Read a file"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Files of this kind are not in this database."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "You may not open this file."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "%s holds no file."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The text was cut after %s characters."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only the first %s pages were read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The file is a scan without text, so its content cannot be read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only PDF and plain-text files can be read; this one is %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The PDF could not be read; it may be damaged or protected."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading onboarding sources"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read onboarding sources"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading onboarding runs"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read onboarding runs"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading an onboarding run"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read an onboarding run"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reading a staged record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Read a staged record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Create a new record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Starting an onboarding run"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Started an onboarding run"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Cancelling an onboarding run"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Cancelled an onboarding run"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Accepting staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Accepted staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Rejecting staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Rejected staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reopening staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Reopened staged records"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Confirming suggested matches"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Confirmed suggested matches"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Clearing suggested matches"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Cleared suggested matches"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Picking a scope line's parameters"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Picked a scope line's parameters"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Give records by their ids."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Give at most %s records at once."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "No staged records %s were found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Collection run %s was started."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Collection run %s was cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Accepting these records needs: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Staged records accepted: %(accepted)s of %(all)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Staged records rejected: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Staged records reopened: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "The suggested matches were confirmed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "The suggested matches were cleared."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Only a staged scope line to review has parameters and sample types to pick."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Give the parameters or the sample types to pick."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "The picks of scope line %s were saved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/onboarding.py:0
+msgid "Some of the records picked were not found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Creating master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Created master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give a time as YYYY-MM-DD HH:MM; %s is not one."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give a date as YYYY-MM-DD; %s is not one."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was created."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Changing master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Changed master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Removing master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Removed master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Active"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Archived"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Archiving master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Unarchiving master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Archived master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Unarchived master data"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give at least one value to change."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was changed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Record"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was removed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was archived."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "%s was unarchived."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "The argument %s must be a number."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Give the records of %s by their ids."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/master_data_changes.py:0
+msgid "Some records of %s were not found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
+msgid "The status must be one of %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
+msgid "You belong to no department."
+msgstr ""
