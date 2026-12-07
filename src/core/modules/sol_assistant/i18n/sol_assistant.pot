@@ -372,7 +372,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/history/history.js:0 code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0 code:addons/sol_assistant/static/src/assistant/history/history.js:0 code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Delete"
 msgstr ""
 
@@ -3586,4 +3587,160 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Automatic, from the expected return date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click New"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Open %s in the portal"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Select the records in the list"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click Actions"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Choose %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Export"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Go to the %s tab"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Save"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Confirm in the dialog"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click Add a line in %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Fill in %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click the gear icon (Actions)"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Archive"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Unarchive"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Duplicate"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Choose Print, then %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Send message"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Log note"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Activity"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Attach files"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Followers"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Open %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Open the %s you mean"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Upload a file in %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Tick %s"
 msgstr ""

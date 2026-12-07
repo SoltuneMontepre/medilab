@@ -370,7 +370,8 @@ msgstr "Hạn chót"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/history/history.js:0 code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0 code:addons/sol_assistant/static/src/assistant/history/history.js:0 code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Delete"
 msgstr "Xóa"
 
@@ -3585,3 +3586,159 @@ msgstr "Kết thúc"
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Automatic, from the expected return date"
 msgstr "Tự động, theo ngày trả kết quả dự kiến"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click New"
+msgstr "Nhấn Mới"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Open %s in the portal"
+msgstr "Mở %s trên cổng thông tin"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Select the records in the list"
+msgstr "Chọn các bản ghi trong danh sách"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click Actions"
+msgstr "Nhấn Tác vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Choose %s"
+msgstr "Chọn %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Export"
+msgstr "Xuất"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Go to the %s tab"
+msgstr "Chuyển sang tab %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Save"
+msgstr "Lưu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click %s"
+msgstr "Nhấn %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Confirm in the dialog"
+msgstr "Xác nhận trong hộp thoại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click Add a line in %s"
+msgstr "Nhấn Thêm một dòng trong %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Fill in %s"
+msgstr "Nhập %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Click the gear icon (Actions)"
+msgstr "Nhấn biểu tượng bánh răng (Tác vụ)"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Archive"
+msgstr "Lưu trữ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Unarchive"
+msgstr "Bỏ lưu trữ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Duplicate"
+msgstr "Nhân bản"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Choose Print, then %s"
+msgstr "Chọn In, rồi chọn %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Send message"
+msgstr "Gửi tin"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Log note"
+msgstr "Ghi chú"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Activity"
+msgstr "Hoạt động"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Attach files"
+msgstr "Đính kèm tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Open %s"
+msgstr "Mở %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Open the %s you mean"
+msgstr "Mở %s bạn cần"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Upload a file in %s"
+msgstr "Tải tệp lên ở %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/screens.py:0
+msgid "Tick %s"
+msgstr "Đánh dấu %s"

@@ -347,6 +347,17 @@ A turn is given the guide and the operations of its conversation's categories, c
 
 A change to a document that a topic or a part of the guide was written from changes them in the same change. The help index is written again from the topics' first, second and last lines, and the guide index's sizes from its parts.
 
+#### Where things are
+
+When the assistant cannot do something, it says where the person does it on MediLab's screens, from the live views and a catalogue, never from the model's memory of the menus.
+
+| Rule | Description |
+| --- | --- |
+| Screens | `services/screens.py` reads the screens as the person, without calling the model: `screen_of` gives the window action that opens a document type for them, with its path, address and menu path in their language, or nothing when their groups hide every menu of it; `layout_of` gives its form from `get_view`, so groups apply, with its tabs, its fields and the tab each is on, its header, button box and sheet buttons with what each runs, its status bar and whether it has a chatter and attachments. Given a record, each place says whether it shows now and each field whether the person may change it now, from the view's conditions and their access; without one, a place shown under a condition says it depends. |
+| Steps | `locate` turns a field, button, tab, line, item of the gear menu, part of the chatter, the record's history, a new record, the list or another screen into short steps in the person's language, such as Open Laboratory › Requests › Test Requests, Go to the Notes tab, Fill in Note and Save, each with its kind and technical name, and what the web client needs to bring the place into view: the action, the address, the record, the tab, the field and the button. When the person cannot get there now it says why: no screen of theirs, hidden from them, not in this state, or read only. |
+| Cache | A form is parsed once per model, view, language and architecture, which differs between groups, and kept with the registry, which a module upgrade replaces. |
+| How-to catalogue | `data/howto/<document type>.json` lists, for each document type the assistant knows and each board, what people ask to do there: an `id`, phrasings in English and Vietnamese with and without accents, the `target` for `locate`, the `conditions` as the screen states them (the statuses, the permission, who may and any other rule), the profiles that usually do it, one sentence of what happens, the code it was taken from, whether it was checked on a demo database, and the operation that already does it, which the load check fills from the registry. A board, which has no form, carries its own `screen` of the same shape. `data/howto/index.json` lists the files with their document type, model and module; `services/howto.py` gives those of the installed modules. |
+
 ### Operations of the first version
 
 | Area | Reads | Changes |
