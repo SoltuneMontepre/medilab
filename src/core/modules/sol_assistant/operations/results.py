@@ -1,0 +1,438 @@
+"""The assistant's changes at the bench: claiming a sample test, starting and finishing its measurement, entering or
+changing its draft result and sending it for approval, through the methods of the sample test's buttons, the result
+form and Medilab Mobile's result routes. A result is taken exactly as the person wrote it and always shown first."""
+
+import re
+
+from odoo.tools.translate import LazyTranslate
+
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_SIGN, TIER_WRITE
+from odoo.addons.sol_assistant.operations.sample_tests import (
+    CATEGORY,
+    local_utc,
+    me,
+    own_booking,
+    test_detail,
+    test_of,
+)
+from odoo.addons.sol_assistant.services.confirmations import spoken_time
+from odoo.addons.sol_assistant.services.lookup import fold
+from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
+from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
+from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REJECTED, STATE_REQUESTED
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_RESULT
+
+# A number as a result form takes it: digits with one decimal comma or point, and a sign.
+NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
+CONCLUSIONS = ("pass", "fail", "insufficient")
+ENTRY_PROPERTIES = {
+    "sample_test_id": {"type": "integer", "description": "The sample test's id, from sample_test.find"},
+    "value": {
+        "type": "string",
+        "description": "The measured number exactly as the person wrote it, with its decimal comma or point",
+    },
+    "unit": {"type": "string", "description": "The unit as the person wrote it, when they gave one"},
+    "text": {
+        "type": "string",
+        "description": "The result as a text when it is not a number, such as Not detected, as the person wrote it; "
+        "empty to clear it",
+    },
+    "below_limit_text": {
+        "type": "boolean",
+        "description": "True when the person reports a value below the LOD or LOQ as the form's suggested text, such "
+        "as <0.05 mg/L (below LOQ); the measured value stays",
+    },
+    "conclusion": {"type": "string", "enum": list(CONCLUSIONS), "description": "Against the regulation"},
+    "measured_from": {
+        "type": "string",
+        "description": "When the measurement started, YYYY-MM-DD HH:MM in the person's time zone",
+    },
+}
+TEST_ARGUMENTS = {
+    "type": "object",
+    "properties": {"sample_test_id": {"type": "integer", "description": "The sample test's id"}},
+    "required": ["sample_test_id"],
+    "additionalProperties": False,
+}
+
+_lt = LazyTranslate(__name__)
+
+
+def the_test(env, arguments, data):
+    """The sample test a change answers."""
+    return [env[MODEL_SAMPLE_TEST].browse(data["id"])]
+
+
+def changed_test(env, data):
+    return env[MODEL_SAMPLE_TEST].browse(data["id"])
+
+
+def claim_summary(env, arguments):
+    test = test_of(env, arguments["sample_test_id"])
+    return fields_summary(test, [change(env._("Tester"), test.tester_id.name, me(env).name)])
+
+
+@assistant_operation(
+    "sample_test.claim",
+    "Claim the testing task of a sample test of the person's department, so its test becomes theirs and they may "
+    "enter its result.",
+    TEST_ARGUMENTS,
+    TIER_WRITE,
+    summary=claim_summary,
+    label=_lt("Claiming a sample test"),
+    done_label=_lt("Claimed a sample test"),
+    records=the_test,
+    confirmation=lambda env, arguments, data: env._("%s is now yours.", changed_test(env, data).display_name),
+    category=CATEGORY,
+)
+def claim_sample_test(env, arguments):
+    test = test_of(env, arguments["sample_test_id"])
+    test.action_claim_testing_task()
+    return test_detail(test)
+
+
+def booking_to(env, arguments, status):
+    """The person's booking of the test in that status, which starting or finishing the measurement changes."""
+    test = test_of(env, arguments["sample_test_id"])
+    booking = own_booking(env, test, status)
+    if booking:
+        return test, booking
+    if status == "scheduled":
+        raise OperationRefused(
+            env._("%s has no scheduled booking of yours to start; entering its result starts it.", test.display_name)
+        )
+    raise OperationRefused(env._("%s has no measurement of yours in progress.", test.display_name))
+
+
+def booking_change(env, arguments, before, after):
+    test, booking = booking_to(env, arguments, before)
+    return fields_summary(
+        test,
+        [
+            change(env._("Machine"), "", booking.sudo().machine_id.display_name),
+            change(
+                env._("Booking"),
+                selection_label(booking, "status", before),
+                selection_label(booking, "status", after),
+            ),
+        ],
+    )
+
+
+@assistant_operation(
+    "sample_test.start",
+    "Start the measurement of one of the person's sample tests: its scheduled booking, which starts the test.",
+    TEST_ARGUMENTS,
+    TIER_WRITE,
+    summary=lambda env, arguments: booking_change(env, arguments, "scheduled", "in_progress"),
+    label=_lt("Starting a measurement"),
+    done_label=_lt("Started a measurement"),
+    records=the_test,
+    confirmation=lambda env, arguments, data: env._(
+        "The measurement of %s started.", changed_test(env, data).display_name
+    ),
+    category=CATEGORY,
+)
+def start_sample_test(env, arguments):
+    test, booking = booking_to(env, arguments, "scheduled")
+    booking.action_start()
+    return test_detail(test)
+
+
+@assistant_operation(
+    "sample_test.finish",
+    "Mark the measurement of one of the person's sample tests finished, which frees its machine before the booking's "
+    "end; the result is sent for approval apart.",
+    TEST_ARGUMENTS,
+    TIER_WRITE,
+    summary=lambda env, arguments: booking_change(env, arguments, "in_progress", "done"),
+    label=_lt("Finishing a measurement"),
+    done_label=_lt("Finished a measurement"),
+    records=the_test,
+    confirmation=lambda env, arguments, data: env._(
+        "The measurement of %s is finished and its machine is free.", changed_test(env, data).display_name
+    ),
+    category=CATEGORY,
+)
+def finish_sample_test(env, arguments):
+    test, booking = booking_to(env, arguments, "in_progress")
+    booking.action_done()
+    return test_detail(test)
+
+
+def checked_entries(env, arguments):
+    """The entries of one call, each checked as the schema of a call is: one sample, and no test twice."""
+    entries = arguments["entries"]
+    if not entries:
+        raise OperationRefused(env._("Give at least one result."))
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("sample_test_id"), int):
+            raise OperationRefused(env._("Each result names its sample test."))
+        unknown = [name for name in entry if name not in ENTRY_PROPERTIES]
+        if unknown:
+            raise OperationRefused(env._("Unknown arguments: %s.", ", ".join(unknown)))
+        for name, value in entry.items():
+            kind = bool if ENTRY_PROPERTIES[name]["type"] == "boolean" else str
+            if name != "sample_test_id" and not isinstance(value, kind):
+                raise OperationRefused(
+                    env._("The argument %(name)s must be a %(type)s.", name=name, type=ENTRY_PROPERTIES[name]["type"])
+                )
+        if entry.get("conclusion") and entry["conclusion"] not in CONCLUSIONS:
+            raise OperationRefused(
+                env._(
+                    "The argument %(name)s must be one of %(values)s.", name="conclusion", values=", ".join(CONCLUSIONS)
+                )
+            )
+        if entry["sample_test_id"] < 1 or entry["sample_test_id"] in seen:
+            raise OperationRefused(env._("Give each sample test once, by an id from sample_test.find."))
+        seen.add(entry["sample_test_id"])
+    tests = [test_of(env, entry["sample_test_id"]) for entry in entries]
+    if len({test.sudo().sample_id for test in tests}) > 1:
+        raise OperationRefused(env._("Enter the results of one sample at a time."))
+    return list(zip(entries, tests, strict=True))
+
+
+def number_of(env, written):
+    """The number as written, with the decimals typed: one decimal comma or point, never a thousands separator."""
+    if not NUMBER.fullmatch(written.strip()):
+        raise OperationRefused(
+            env._(
+                "%s is not one number as the result form takes it: one decimal comma or point and no thousands "
+                "separator. Ask the person to write it again.",
+                written,
+            )
+        )
+    number = written.strip().replace(",", ".")
+    return float(number), len(number.partition(".")[2])
+
+
+def draft_of(env, test):
+    """The draft reported result of the test, which an entry changes, or none, when an entry enters a new result."""
+    reported = test._reported_result()
+    if reported and reported.status == STATE_NONE:
+        if not reported._mobile_actions()["edit"]:
+            raise OperationRefused(env._("You may not change the draft result of %s.", test.display_name))
+        return reported
+    if not test._may_enter_from_phone(reported):
+        raise OperationRefused(
+            test._result_refusal() or env._("No result can be entered for %s now.", test.display_name)
+        )
+    return env[MODEL_TEST_RESULT]
+
+
+def entry_values(env, entry, test, draft):
+    """The fields of the result an entry sets, as the result form sets them, after checking the unit written."""
+    values = {}
+    if "value" in entry:
+        values["value"], values["value_decimals"] = number_of(env, entry["value"])
+    if "text" in entry:
+        values["value_text"] = entry["text"].strip() or False
+    if "conclusion" in entry:
+        values["conclusion"] = entry["conclusion"]
+    if "measured_from" in entry:
+        values["started_at"] = local_utc(env, entry["measured_from"], env._("When the measurement started"))
+    if not values and not entry.get("below_limit_text"):
+        raise OperationRefused(env._("Give the result of %s as a number or a text.", test.display_name))
+    unit = draft.sudo().unit_id.name if draft else test._mobile_detail()["unit"]
+    if entry.get("unit") and unit and fold(entry["unit"]) != fold(unit):
+        raise OperationRefused(
+            env._(
+                "%(test)s is entered in %(unit)s, not %(written)s. Ask the person for the value in %(unit)s.",
+                test=test.display_name,
+                unit=unit,
+                written=entry["unit"],
+            )
+        )
+    return values
+
+
+def previewed(env, test, draft, values):
+    """The result as the form would hold it with the values, worked out without saving anything."""
+    if draft:
+        return draft.new(values, origin=draft)
+    return env[MODEL_TEST_RESULT].new({"sample_test_id": test.id, **values})
+
+
+def warnings_of(env, result, entry):
+    """What the result form would warn about: the sanity check, a value outside the limit assessed as a pass, a
+    missing limit, and a value below the LOD or LOQ whose suggested text is not used."""
+    found = list(result._check_warnings())
+    if result.conclusion == "pass" and not result.value_text and result._outside_limits():
+        found.append(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()))
+    if result.comparison_requested and result.limit_missing:
+        found.append(env._("The regulation sets no limit for it on the sample's type: only insufficient basis."))
+    if result.value_suggestion and not entry.get("below_limit_text") and not result.value_text:
+        found.append(env._("The value is below a detection limit; the form suggests %s.", result.value_suggestion))
+    return found
+
+
+def entry_changes(env, entry, test, several):
+    """The lines of the card for one entry: the result before and after, what was understood and the warnings."""
+    draft = draft_of(env, test)
+    values = entry_values(env, entry, test, draft)
+    result = previewed(env, test, draft, values)
+    if entry.get("below_limit_text"):
+        if not result.value_suggestion:
+            raise OperationRefused(
+                env._("%s is not below the LOD or LOQ, so the form suggests no text.", test.display_name)
+            )
+        shown = result.value_suggestion
+    else:
+        shown = result._mobile_value()
+    prefix = f"{test.parameter_id.display_name}: " if several else ""
+    rejected = test._reported_result().filtered(lambda reported: reported.status == STATE_REJECTED)
+    before = draft._mobile_value() if draft else ""
+    lines = [
+        change(prefix + env._("Way of testing"), "", result.sudo().parameter_method_id.display_name),
+        rejected and change(prefix + env._("Rejected result"), rejected._mobile_value(), ""),
+        change(prefix + env._("Result"), before, shown),
+        "value" in entry
+        and change(
+            prefix + env._("As written"),
+            "",
+            env._("%(written)s, %(decimals)s decimals", written=entry["value"], decimals=values["value_decimals"]),
+        ),
+        result.comparison_requested and change(prefix + env._("Regulation limit"), "", result.limit_display),
+        "conclusion" in entry
+        and change(
+            prefix + env._("Conclusion"),
+            selection_label(draft, "conclusion", draft.conclusion) if draft else "",
+            selection_label(result, "conclusion", entry["conclusion"]),
+        ),
+        "started_at" in values and change(prefix + env._("Measured from"), "", spoken_time(env, values["started_at"])),
+    ]
+    lines += [change(prefix + env._("Warning"), "", warning) for warning in warnings_of(env, result, entry)]
+    return lines
+
+
+def enter_summary(env, arguments):
+    entries = checked_entries(env, arguments)
+    several = len(entries) > 1
+    lines = [line for entry, test in entries for line in entry_changes(env, entry, test, several)]
+    document = entries[0][1].sudo().sample_id.with_env(env) if several else entries[0][1]
+    return fields_summary(document, lines)
+
+
+def entered(env, arguments, data):
+    """The results saved, as MediLab holds them now."""
+    results = env[MODEL_TEST_RESULT].browse([result["id"] for result in data["results"]])
+    shown = "; ".join(f"{result.sample_test_id.display_name}: {result._mobile_value()}" for result in results)
+    return env._("Saved as a draft to send for approval: %s.", shown)
+
+
+@assistant_operation(
+    "result.enter",
+    "Enter or change the draft results of one sample's tests, as the person gave them: each value exactly as written, "
+    "or a text, with the conclusion and when the measurement started when they said so. Find the tests with "
+    "sample_test.find first. A rejected result's retest is entered the same way. The person always confirms the card.",
+    {
+        "type": "object",
+        "properties": {
+            "entries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": ENTRY_PROPERTIES,
+                    "required": ["sample_test_id"],
+                    "additionalProperties": False,
+                },
+            }
+        },
+        "required": ["entries"],
+        "additionalProperties": False,
+    },
+    TIER_CONFIRM,
+    summary=enter_summary,
+    label=_lt("Entering results"),
+    done_label=_lt("Entered results"),
+    records=lambda env, arguments, data: [
+        env[MODEL_TEST_RESULT].browse([result["id"] for result in data["results"]]),
+        env[MODEL_SAMPLE_TEST].browse([result["sample_test_id"] for result in data["results"]]),
+    ],
+    confirmation=entered,
+    category=CATEGORY,
+)
+def enter_results(env, arguments):
+    results = env[MODEL_TEST_RESULT]
+    for entry, test in checked_entries(env, arguments):
+        draft = draft_of(env, test)
+        values = entry_values(env, entry, test, draft)
+        if draft:
+            if values:
+                draft.write(values)
+            result = draft
+        else:
+            result = results.create({"sample_test_id": test.id, **values})
+        if entry.get("below_limit_text"):
+            result.action_use_suggestion()
+        results |= result
+    return {"results": [result._mobile_detail() for result in results]}
+
+
+def draft_to_send(env, arguments):
+    """The draft reported result of the test, checked as sending it checks it before the signing code is asked."""
+    test = test_of(env, arguments["sample_test_id"])
+    result = test._reported_result()
+    if not result or result.status != STATE_NONE:
+        raise OperationRefused(env._("%s has no draft result to send.", test.display_name))
+    if not result._mobile_actions()["sign"]:
+        raise OperationRefused(env._("You may not send the result of %s.", test.display_name))
+    result._check_signable()
+    if result.is_interrupted and result.interruption_assessment != "usable":
+        raise OperationRefused(
+            env._("An interrupted result is sent only once the head of department assesses it as usable.")
+        )
+    if result.conclusion == "pass" and not result.value_text and result._outside_limits():
+        raise OperationRefused(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()))
+    return test, result
+
+
+def send_summary(env, arguments):
+    test, result = draft_to_send(env, arguments)
+    return fields_summary(
+        result,
+        [
+            change(env._("Sample test"), "", test.display_name),
+            change(env._("Result"), "", result._mobile_value()),
+            result.conclusion
+            and change(env._("Conclusion"), "", selection_label(result, "conclusion", result.conclusion)),
+            change(
+                env._("Status"),
+                selection_label(result, "status", STATE_NONE),
+                selection_label(result, "status", STATE_REQUESTED),
+            ),
+            *(change(env._("Warning"), "", warning) for warning in result._check_warnings()),
+        ],
+    )
+
+
+def sent(env, arguments, data):
+    result = env[MODEL_TEST_RESULT].browse(data["result"]["id"])
+    if result.status == STATE_REQUESTED:
+        return env._("The result of %s was sent for approval.", result.sample_test_id.display_name)
+    return env._(
+        "Sign the result of %s in its signing dialog to send it for approval.", result.sample_test_id.display_name
+    )
+
+
+@assistant_operation(
+    "result.send",
+    "Send the draft result of one of the person's sample tests for approval. It is signed: MediLab checks it and opens "
+    "the result's signing dialog, where the person acknowledges its warnings and signs.",
+    TEST_ARGUMENTS,
+    TIER_SIGN,
+    summary=send_summary,
+    label=_lt("Sending a result"),
+    done_label=_lt("Sent a result"),
+    records=lambda env, arguments, data: [env[MODEL_TEST_RESULT].browse(data["result"]["id"])],
+    confirmation=sent,
+    category=CATEGORY,
+)
+def send_result(env, arguments):
+    _test, result = draft_to_send(env, arguments)
+    return {
+        "sign": {"model": result._name, "id": result.id},
+        "warnings": result._check_warnings(),
+        "result": result._mobile_detail(),
+    }
