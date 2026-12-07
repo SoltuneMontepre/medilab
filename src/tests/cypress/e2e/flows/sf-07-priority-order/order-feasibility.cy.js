@@ -150,7 +150,7 @@ describe("Order answers", () => {
         cy.openRecord(order);
         cy.get("button[name=action_confirm_order]").click();
         cy.get(".modal-footer .btn-primary").click();
-        cy.contains(".text-warning", "Đã xác nhận dù phòng thí nghiệm trả lời").should("contain", "Chưa có thiết bị phù hợp");
+        cy.contains(".o_medilab_priority_card_body", "Đã xác nhận dù phòng thí nghiệm trả lời").should("contain", "Chưa có thiết bị phù hợp");
         orderStatus(order).should("deep.include", { order_status: "confirmed", confirmation_warning: "no_equipment" });
       });
     });

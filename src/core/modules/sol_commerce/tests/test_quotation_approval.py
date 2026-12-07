@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION,
     MODEL_SIGNING_CONFIRMATION,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
 
 
@@ -87,13 +88,14 @@ class TestQuotationApproval(OrderCase):
         self.head_person.sudo().signing_confirmed_until = False
         steps = self.env[MODEL_SIGNING_CONFIRMATION].with_user(self.head)
 
-        action = order.with_user(self.head).action_request_sign()
+        action = assert_instance(order.with_user(self.head).action_request_sign(), dict)
         signing_step = steps.browse(action["res_id"])
         decline_step = self.env[MODEL_QUOTATION_DECLINE].with_user(self.head).new({"order_id": order.id})
-        self.assertEqual(signing_step.quotation_summary, decline_step.quotation_summary)
-        self.assertIn(order.name, signing_step.quotation_summary)
-        self.assertIn("50.00%", signing_step.quotation_summary)
-        self.assertIn("discount exceeds its approval threshold", signing_step.quotation_summary)
+        summary = assert_instance(signing_step.quotation_summary, str)
+        self.assertEqual(summary, decline_step.quotation_summary)
+        self.assertIn(order.name, summary)
+        self.assertIn("50.00%", summary)
+        self.assertIn("discount exceeds its approval threshold", summary)
         self.assertEqual(order.quotation_approval, "requested")
 
         unrelated = steps.new({"document_model": MODEL_APPROVAL_CHAIN, "document_id": order.id})

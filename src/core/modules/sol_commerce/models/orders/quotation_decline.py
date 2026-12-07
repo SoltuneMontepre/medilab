@@ -27,7 +27,8 @@ class QuotationDecline(models.TransientModel, QuotationDeclineBase):
     @api.depends("order_id")
     def _compute_quotation_summary(self):
         for wizard in self:
-            wizard.quotation_summary = wizard.order_id and wizard.order_id._quotation_approval_summary()
+            order = wizard.order_id
+            wizard.quotation_summary = order._quotation_approval_summary() if order else False
 
     def action_decline(self):
         self.ensure_one()

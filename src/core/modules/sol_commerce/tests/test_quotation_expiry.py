@@ -40,7 +40,7 @@ class TestQuotationExpiry(OrderCase):
         self.assertEqual(order.quotation_follow_up, "unpaid")
         self.assertEqual(order.order_status, "claimed")
         self.assertTrue(
-            any("is available again" in message.body for message in order.message_ids),
+            any("is available again" in (message.body or "") for message in order.message_ids),
             "The order chatter should tell Sales that the extended quotation is available again.",
         )
 
