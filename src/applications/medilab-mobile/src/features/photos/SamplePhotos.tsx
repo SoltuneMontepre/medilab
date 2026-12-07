@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 44,
     height: 44,
-    borderRadius: radius.sm,
+    borderRadius: radius.control,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
