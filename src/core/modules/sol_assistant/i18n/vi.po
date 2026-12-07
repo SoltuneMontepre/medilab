@@ -8133,3 +8133,117 @@ msgstr "Giữ máy đến"
 #: code:addons/sol_assistant/operations/overrun_review.py:0
 msgid "The measurement is finished"
 msgstr "Khi phép đo kết thúc"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Reading interrupted results"
+msgstr "Đang xem các kết quả bị gián đoạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Read interrupted results"
+msgstr "Đã xem các kết quả bị gián đoạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Assessing an interrupted result"
+msgstr "Đang đánh giá kết quả bị gián đoạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Assessed an interrupted result"
+msgstr "Đã đánh giá kết quả bị gián đoạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "%s has no interrupted result waiting to be assessed."
+msgstr "%s không có kết quả bị gián đoạn nào đang chờ đánh giá."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Only the head of the department that tested %s assesses it, while it is interrupted and not sent."
+msgstr "Chỉ trưởng phòng ban đã thử nghiệm %s mới đánh giá nó, khi nó bị gián đoạn và chưa được gửi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "%(result)s is assessed: %(assessment)s."
+msgstr "%(result)s đã được đánh giá: %(assessment)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Assessment"
+msgstr "Đánh giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Assigning a sample's tests"
+msgstr "Đang giao các chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Assigned a sample's tests"
+msgstr "Đã giao các chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%s is not an unfinished testing task of a sample."
+msgstr "%s không phải nhiệm vụ thử nghiệm chưa hoàn thành của một mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "You may not assign %s."
+msgstr "Bạn không được giao %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Say who takes the sample's tests."
+msgstr "Hãy nói ai nhận các chỉ tiêu của mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%(person)s is not authorized for every test of the sample; who is: %(people)s."
+msgstr "%(person)s không được ủy quyền cho mọi chỉ tiêu của mẫu; những người được ủy quyền: %(people)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%(person)s is not in %(department)s."
+msgstr "%(person)s không thuộc %(department)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Some of these tasks move from another person; ask the person why."
+msgstr "Một số nhiệm vụ được chuyển từ người khác; hãy hỏi người dùng lý do."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%(count)s tasks went to %(person)s."
+msgstr "%(count)s nhiệm vụ đã được giao cho %(person)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Tasks"
+msgstr "Nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "nobody in the department"
+msgstr "không ai trong phòng ban"

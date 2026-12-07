@@ -307,7 +307,7 @@
       "result": "The Assign dialog opens on every unfinished testing task of the sample in the department.",
       "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_assign_sample"],
       "verified": false,
-      "operation": ""
+      "operation": "task.assign_sample"
     },
     {
       "id": "task.cancel_task",

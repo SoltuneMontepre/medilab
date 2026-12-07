@@ -8067,3 +8067,117 @@ msgstr ""
 #: code:addons/sol_assistant/operations/overrun_review.py:0
 msgid "The measurement is finished"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Reading interrupted results"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Read interrupted results"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Assessing an interrupted result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Assessed an interrupted result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "%s has no interrupted result waiting to be assessed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Only the head of the department that tested %s assesses it, while it is interrupted and not sent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "%(result)s is assessed: %(assessment)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/interrupted_results.py:0
+msgid "Assessment"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Assigning a sample's tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Assigned a sample's tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%s is not an unfinished testing task of a sample."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "You may not assign %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Say who takes the sample's tests."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%(person)s is not authorized for every test of the sample; who is: %(people)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%(person)s is not in %(department)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Some of these tasks move from another person; ask the person why."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "%(count)s tasks went to %(person)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "Tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+msgid "nobody in the department"
+msgstr ""

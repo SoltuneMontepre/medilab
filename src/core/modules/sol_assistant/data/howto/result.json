@@ -468,7 +468,7 @@
         "sol_laboratory/models/testing/test_result_interruption.py:_assess"
       ],
       "verified": false,
-      "operation": ""
+      "operation": "result.assess_interruption"
     },
     {
       "id": "result.assess_interruption_retest",
@@ -490,13 +490,13 @@
         "sol_laboratory/models/testing/test_result_interruption.py:_assess"
       ],
       "verified": false,
-      "operation": ""
+      "operation": "result.assess_interruption"
     },
     {
       "id": "result.assess_interruption_more_sample",
       "phrasings": {
         "en": ["the interrupted result needs more sample", "not enough sample left after the machine stopped", "ask for more sample after an interruption"],
-        "vi": ["kết quả gián đoạn cần thêm mẫu", "ket qua gian doan can them mau", "không đủ mẫu để đo lại", "khong du mau de do lai"]
+        "vi": ["cần lấy thêm mẫu", "can lay them mau", "kết quả gián đoạn cần thêm mẫu", "ket qua gian doan can them mau", "không đủ mẫu để đo lại", "khong du mau de do lai"]
       },
       "target": {"kind": "button", "name": "action_assess_more_sample"},
       "conditions": {
@@ -512,7 +512,7 @@
         "sol_laboratory/models/testing/test_result_interruption.py:_assess"
       ],
       "verified": false,
-      "operation": ""
+      "operation": "result.assess_interruption"
     },
     {
       "id": "result.set_up_signing_authenticator",
