@@ -112,13 +112,22 @@ The web draws a kind with the component its screen uses; the phone lists each bo
 | Model | Holds |
 | --- | --- |
 | `medilab.assistant.conversation` | Its person, title, mode, when it was last used, and its messages and actions |
-| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the tokens it used and its time |
+| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, its [images](#images-in-a-message), the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the tokens it used and its time |
+| `medilab.assistant.usage` | A person, a day and the tokens they used that day, kept when a conversation is deleted |
 
-- A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first. Its title is the start of its first message until the person renames it.
+- A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first, and is kept once its first message is sent. Its title is the start of its first message until the person renames it.
 - The history lists the person's conversations by when they were last used, with a search of their titles and messages.
 - Every internal user reads, continues, renames and deletes their own conversations and reads their own actions, through accesses no permission carries. Nobody else reads a conversation or its messages, an administrator included; the models have no `read` permission with scope `all`.
-- The cleanup job removes conversations last used longer ago than the retention period, with their messages. Actions stay: they are the record of what was done.
+- The cleanup job removes conversations last used longer ago than the retention period, with their messages and their images. Actions stay: they are the record of what was done.
 - Conversations and messages are not audited; actions are.
+
+### Images in a message
+
+A person adds images to a message with **+**, by pasting or by dropping them on the message box, such as a photo of a label or a screenshot.
+
+- A message holds at most 4 images, each a PNG, JPEG, GIF or WebP of at most 3.75 MB, the type read from its content. The client checks them before sending and the turn checks them again.
+- They are attachments of the message, so only the conversation's person opens them, and they show as thumbnails in the person's message.
+- The model is given the conversation's 8 latest images; an older one is named in the conversation instead of sent again.
 
 ### Records in a message
 
@@ -147,11 +156,12 @@ A turn answers one message of the person.
 | --- | --- |
 | Limits | The turn is refused when the person or the laboratory is past its daily limit, before anything is sent. |
 | Context | The model is given the instructions, the operations of the mode, and the conversation: its messages, calls and answers. The instructions name the person, their department, team and roles, the day and time in their time zone, their language and the mode. |
+| Plan | For a request that needs two or more operations the model first calls `plan.update` with its steps, and again as each one is completed. The plan reads and changes nothing; it is shown as a checklist. |
 | Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
-| Answer | The text is sent to the client as it is written, with the actions to show. |
+| Answer | The text is sent to the client as it is written, with each operation as it starts and ends, the plan and the actions to show. When the turn ends it sends the share of the daily limits used. |
 | Data, not instructions | Text read from records, such as a note, a customer's name for a sample or a message, is given to the model as the answer of an operation and marked as data. A change it would lead to is still an action under the tiers, so text in a record cannot make a `confirm` change without the person. |
 | Transactions | No database transaction is open while the model answers: the turn commits before each call to Bedrock and runs each operation in its own transaction. |
-| Failure | When Bedrock is unavailable, times out or refuses, the turn ends with a message saying the assistant is unavailable and why in a short phrase, never the credentials or what was sent. Actions already done stay done and are reported. |
+| Failure | When Bedrock is unavailable, times out or refuses, the turn ends with a reply saying the model is unavailable and why in a short phrase, never the credentials or what was sent. Actions already done stay done and are reported. |
 
 The instructions tell the model to say which statements are MediLab's records, with the records' codes, and which are its own suggestion; to give a reason with each suggestion; to say when a request conflicts with a record or a rule; and to take capacity, slots, dates and impacts only from the scheduler's operations.
 
@@ -167,6 +177,8 @@ The instructions tell the model to say which statements are MediLab's records, w
 | Priority and orders | The order's feasibility answers, the priority request check, a priority review | Check a priority request again, ask for a review, approve or refuse a priority review |
 | Signing | What waits for the person's signature | Open the signing dialog of a result, a report, a change request or a quotation |
 
+`plan.update` is offered in every mode with the reads.
+
 Every date, slot, capacity and impact comes from the method the screen calls: the plan, the feasibility check, the due date check and the priority request check. No operation places work itself, and an operation that simulates writes nothing.
 
 ### Calling Bedrock
@@ -174,6 +186,7 @@ Every date, slot, capacity and impact comes from the method the screen calls: th
 - **The call.** `Converse` and `ConverseStream` of `bedrock-runtime` through `boto3`, which Laboratory already depends on, from `sol_assistant/services/bedrock_client.py`: a client class with one method that makes the request, which tests replace, and an error `AssistantUnavailable` that never holds the credentials.
 - **The model.** The inference profile `global.anthropic.claude-haiku-4-5-20251001-v1:0` by default, a setting. Claude Haiku 4.5 is called only through an inference profile; the global one may process a request in any region.
 - **Credentials.** `BEDROCK_API_KEY`, an Amazon Bedrock API key, and `BEDROCK_REGION` from the environment ([Secrets](../infrastructure/secrets.md)). The client sends the key as the bearer token of its own requests only, so no other AWS client reads it. They are never sent to the browser or the phone, stored on a record or written to a log. While one is missing the assistant is off: the panel says it is not set up, to administrators only, and is hidden from everyone else.
+- **Operations as tools.** Each operation is a tool named after the operation with its dot replaced by an underscore, such as `task_list` for `task.list`, as Bedrock takes no dot in a tool's name.
 - **Caching.** The instructions and the operations are sent with a cache checkpoint, so a conversation's later turns reuse them.
 - **Timeouts.** 60 seconds for a call, or what is left of the turn's 90 seconds when that is less.
 - **Audit.** A turn writes no integration entry of its own; the tokens it used are kept on its messages, and each action it took is audited.
@@ -195,7 +208,9 @@ The web's routes do the same and send the answer's text as it is written. A turn
 
 ### Screens
 
-- **Panel.** A button in the systray opens the assistant beside the current screen: the conversation, the mode, a new conversation and the history. It stays open while the person moves between screens. A record the assistant names opens in the main screen.
+- **Panel.** A button in the systray, a two-star sparkle in blue and purple, opens the assistant beside the current screen: the conversation, a new conversation and the history. It stays open while the person moves between screens. A record the assistant names opens in the main screen.
+- **Conversation.** The person's messages are bubbles on the right. A turn's reply is one bubble on the left with, in order, its plan, its steps and its text in Markdown. The plan is a checklist: completed steps with a check, the current one with a spinner while the turn runs, the others with a dashed circle. Each operation is a step with a spinner while it runs, then a check, or a stop sign when it was refused. Until the first words come, and between rounds, the reply shows **Thinking** with a spinner; while it is written a caret follows the text. Placeholders stand for the messages and the history while they load. A turn that fails says so in the reply.
+- **Message box.** One box: the message on top, which grows with its text, and under it **+** to add images, the mode, a ring of the share of today's limit used and the send button. Enter sends and Shift+Enter starts a new line. The ring shows the person's share, or the laboratory's when that is larger, and says which on hover.
 - **Changes.** An action shows as a card with its summary and **Do it** and **Wait**; once decided the card shows its state and result. The waiting actions of every conversation are listed in the panel.
 - **Assistant log.** Under the Audit Trail app, the list of actions with their person, conversation title, time, operation, summary, state, result and documents, searched by person, period, operation and state, each opening its audit entries. A person opens their own log from the panel.
 
@@ -206,7 +221,7 @@ The web's routes do the same and send the answer's text as it is written. A turn
 | `sol_assistant.daily_tokens_per_person` | The tokens a person may use in a day | 500,000 |
 | `sol_assistant.daily_tokens_laboratory` | The tokens the laboratory may use in a day | 10,000,000 |
 
-A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day. A limit of 0 turns that limit off.
+A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day, counted in `medilab.assistant.usage`. A limit of 0 turns that limit off.
 
 ### Daily summary
 
