@@ -22178,7 +22178,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Show fewer"
 msgstr ""
 
@@ -29173,24 +29172,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Workload & Deadlines"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Show %s more"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Show %s more machines"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Show %s more orders"
 msgstr ""
 
 #. module: sol_laboratory
