@@ -444,8 +444,10 @@ export const assistantService = {
 
     // Reduce the events a request streams into the conversation, while the panel shows it is sending. Sending ends at
     // the turn's end event, or when the response ends without one, such as after a Do it that does not go on. The
-    // changes made or refused show on the main screen once the request ends, or once the turn goes on after Do it.
-    async function streamInto(conversation, request) {
+    // changes made or refused show on the main screen once the request ends, or once the turn goes on after Do it. The
+    // card a Do it sends before the reply that goes on is marked as decided, so it changes where it is.
+    async function streamInto(conversation, request, { decided = false } = {}) {
+      let replied = !decided;
       state.sending = true;
       state.error = "";
       let ended = [];
@@ -466,7 +468,8 @@ export const assistantService = {
           if (event.type === "person") {
             showEnded();
           }
-          reduce(conversation, event);
+          replied ||= event.type === "reply";
+          reduce(conversation, event.type === "action" && !replied ? { ...event, decided: true } : event);
           if (event.type === "action" && ENDED.includes(event.action.state)) {
             const card = cardOf(conversation, event.action.id);
             if (card && !ended.includes(card)) {
@@ -492,7 +495,7 @@ export const assistantService = {
     // Make the action with Do it, with the warnings the person ticked, or keep it waiting.
     async function decide(action, verb, acknowledged = []) {
       if (verb === "do") {
-        await streamInto(state.current, () => assistantApi.doAction(action.id, acknowledged));
+        await streamInto(state.current, () => assistantApi.doAction(action.id, acknowledged), { decided: true });
       } else {
         Object.assign(action, await assistantApi.waitAction(action.id));
       }

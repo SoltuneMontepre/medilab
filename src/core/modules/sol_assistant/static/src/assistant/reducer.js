@@ -109,10 +109,18 @@ export function reduce(conversation, event) {
       break;
     }
     case "action": {
-      // A later event of the same action changes its card, in whichever reply it is.
+      // A later event of the same action changes its card. Do it changes it in whichever reply it is; a call that
+      // proposes it again, such as the same change asked for once more, shows it in the reply that proposes it now.
       const known = findAction(conversation, event.action.id);
       if (known) {
         Object.assign(known, event.action);
+        if (!event.decided && !reply.parts.some((part) => part.action === known)) {
+          for (const message of conversation.messages.filter((found) => found.parts)) {
+            message.parts = message.parts.filter((part) => part.action !== known);
+          }
+          reply.parts.push({ action: known });
+          reply.phase = "thinking";
+        }
       } else {
         reply.parts.push({ action: { ...event.action } });
         reply.phase = "thinking";
