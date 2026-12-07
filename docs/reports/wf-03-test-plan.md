@@ -1078,9 +1078,9 @@ The browser tests live in `src/tests/cypress/e2e/flows/wf-03-testing-scheduling/
 | WF-03-E1 | `TC-WF03-E1 partial` (2 tests) | The head moves a task to another person of the department with a reason, approves the new proposal, and the new assignee is told of the task and the booking; the testing task's department stays locked. Only the new assignee sees the moved task and its booking | #421 authorization |
 | WF-03-E2 | `TC-WF03-E2 partial` | The outsourcing warning shows, the booking goes to the head's review, Approve Booking is hidden and refused, and no booking or event is created | #179 viable options and earliest date. SF-07 owns changes to the expected return date. WF-05 owns outsourcing to a subcontractor with the same method |
 | SF-10-M | `TC-F24-02` (RPC order only) | Queue order by urgency then queue time | #422 priority classes, tie-breaks, proposed plan and head approval under the current baseline, plus #179 risk |
-| SF-10-A1 | none | – | #422, #164 |
+| SF-10-A1 | `TC-SF10-A1 partial` | The assigned tester marks a test urgent with a reason and removes the mark | Accepted priority coverage in #164 |
 | SF-10-A2 | `TC-SF10-A2 partial` (5 tests) | Tester cancels a booking; head moves a booking through its form and by calendar drag with every reservation moving together; a drop onto a busy slot is refused; head cancels a booking and the test stays assigned | #423 pinning, #420 shared runs |
-| SF-10-A3 | `TC-SF10-A3 partial` (2 tests) | The head cancels a booked test with a reason, ending only its own task, booking and events. A tester's cancellation is refused | #420 shared-run reservations and #425 cancellation after a measurement starts |
+| SF-10-A3 | `TC-SF10-A3 partial` | The head cancels a queued or booked test with a reason, leaving another test assigned; a booked test's task, booking and events end. A tester's cancellation is refused | Shared-run reservation coverage; cancellation after a measurement starts remains undecided |
 | SF-10-A4 | none | – | #427 reminders |
 | SF-10-A5 | none | – | Outside #154. The [spec](../specs/scheduling.md#releasing-the-machine) requires result entry or marking the measurement finished to release the machine early |
 | SF-10-E1 to E4 | none | – | #423, #179 / #405, #425 |
