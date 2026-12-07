@@ -25,6 +25,15 @@ MANY_LIMIT = 20
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SAMPLE_HANDOVER, name)
+        for name in ("_check_handover", "action_receive", "can_receive", "received_at", "received_by_id")
+    ),
+    *((MODEL_DEPARTMENT_HANDOVER, name) for name in ("action_confirm", "department_ids", "sample_ids")),
+]
+
 
 def handover_row(handover):
     """A handover as its list shows it, with whether the person may record its receipt."""

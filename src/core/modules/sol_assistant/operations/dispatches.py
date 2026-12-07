@@ -20,6 +20,31 @@ DISPATCH_STATUSES = ("draft", "sent", "received", "cancelled")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SUBCONTRACT_DISPATCH, name)
+        for name in (
+            "subcontractor_id",
+            "sent_date",
+            "courier_id",
+            "carried_by_me",
+            "delivery_service",
+            "tracking_number",
+            "expected_date",
+            "received_date",
+            "send_refusal",
+            "can_send",
+            "can_hand_over",
+            "can_report_failure",
+            "failure_reason",
+            "report_filename",
+            "sample_test_ids",
+        )
+    ),
+    *((MODEL_SAMPLE_TEST, name) for name in ("parameter_method_id", "parameter_id", "sample_id", "due_date")),
+]
+
 DISPATCH_ARGUMENT = {"type": "integer", "description": "The dispatch's id, from subcontract_dispatch.list"}
 
 

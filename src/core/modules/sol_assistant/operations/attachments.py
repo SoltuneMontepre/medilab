@@ -9,9 +9,15 @@ from odoo.addons.sol_assistant.constants.lookup import LOOKUP_KINDS
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.parts import attach
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_SAMPLE_TEST
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_SAMPLE, "_may_add_photos"),
+    (MODEL_SAMPLE, "action_attach_photo"),
+]
 
 # The kinds of record a file is attached to, by the word the model uses: those record.find finds as one document
 # type, and those the operations of their area give by id.

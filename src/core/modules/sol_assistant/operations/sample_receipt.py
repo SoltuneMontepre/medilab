@@ -28,6 +28,23 @@ INSUFFICIENT = "insufficient"
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SAMPLE, name)
+        for name in (
+            "action_receive",
+            "action_receive_more",
+            "action_request_recollection",
+            "_has_intake_only_access",
+            "receipt_notice",
+            "can_collect_again",
+            "physical_state",
+            "_received_text",
+        )
+    ),
+]
+
 ARRIVAL_PROPERTIES = {
     "sample_id": {"type": "integer", "description": "The sample's id, from record.find or sample.list"},
     "count": {"type": "integer", "minimum": 1, "description": "The number of physical samples that arrived"},

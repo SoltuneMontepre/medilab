@@ -73,6 +73,13 @@ LOAD_FIELDS = (
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_MACHINE_BOOKING, "get_timeline_rows"),
+    *((MODEL_MACHINE_BOOKING, name) for name in (*BOOKING_FIELDS, "overrun_state", "sample_test_id")),
+    (MODEL_OPERATIONS_BOARD, "get_board_data"),
+]
+
 
 def period_days(env, period, day):
     """The first day of the period the timeline shows around a day, and the day after its last: the day, its week

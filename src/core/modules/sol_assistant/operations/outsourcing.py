@@ -20,6 +20,21 @@ OUTSOURCEABLE_STATUSES = ("waiting", "assigned")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SAMPLE_TEST, name)
+        for name in (
+            "outsourcing_method_ids",
+            "can_move_subcontractor",
+            "outsourcing_suggested",
+            "_tested_by_department_of",
+            "subcontractor_id",
+        )
+    ),
+    *((MODEL_SAMPLE_TEST_OUTSOURCE, name) for name in ("action_outsource", "parameter_method_id", "reason")),
+]
+
 
 def way_label(way):
     """A subcontracted way of testing as the dialog lists it, with its subcontractor."""

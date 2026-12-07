@@ -22,10 +22,29 @@ from odoo.addons.sol_assistant.services.operations import OperationRefused, assi
 from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_assistant.services.times import localized
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_SUBCONTRACT_DISPATCH
 from odoo.addons.sol_laboratory.services.laboratory_api import api_date
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SUBCONTRACT_DISPATCH, name)
+        for name in (
+            "action_send",
+            "action_receive",
+            "action_cancel",
+            "_hand_over",
+            "_report_failed_delivery",
+            "_send_refusal",
+            "_turnaround_date",
+            "courier_choice_ids",
+            "carried_by_me",
+            "can_report_failure",
+        )
+    ),
+]
 
 DISPATCH_ARGUMENTS = {
     "type": "object",

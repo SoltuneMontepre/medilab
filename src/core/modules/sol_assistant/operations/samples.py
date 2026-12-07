@@ -51,6 +51,36 @@ NARROWED_POOL = 500
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SAMPLE, name)
+        for name in (
+            "_mobile_detail",
+            "_customer_visible",
+            "_disposal_allowed",
+            "returnable",
+            "missing_count",
+            "expected_sample_count",
+            "received_count",
+            "packaging_type_id",
+            "condition",
+            "condition_note",
+            "receipt_notice",
+            "awaiting_handover",
+            "delivering_to",
+            "handover_ids",
+            "photo_ids",
+            "test_ids",
+            "retained_until",
+            "disposal_note",
+            "disposed_at",
+            "disposed_by_id",
+        )
+    ),
+    *((MODEL_TASK, name) for name in ("queue_name", "assignee_id")),
+]
+
 
 def latest_task(env):
     """The id of the latest task the person may read, taken before a change so that the tasks the change creates

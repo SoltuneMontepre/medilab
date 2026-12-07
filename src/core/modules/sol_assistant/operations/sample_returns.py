@@ -16,6 +16,15 @@ from odoo.addons.sol_laboratory.models.sample_collection.sample_return import RE
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_SAMPLE, "returnable"),
+    *(
+        (MODEL_SAMPLE_RETURN, name)
+        for name in ("kind", "description", "returned_to_name", "returned_at", "returned_by_id")
+    ),
+]
+
 
 def return_row(record):
     """A return as its list shows it."""

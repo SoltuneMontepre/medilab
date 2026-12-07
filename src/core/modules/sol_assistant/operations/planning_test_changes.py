@@ -25,6 +25,32 @@ CATEGORY = "planning"
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_SAMPLE_TEST, name)
+        for name in (
+            "can_mark_urgent",
+            "marked_urgent",
+            "urgent_reason",
+            "action_unmark_urgent",
+            "can_change_due_date",
+            "_check_due_date",
+            "_unmet_message",
+            "_due_date_check_text",
+            "due_date_reason",
+            "priority",
+            "at_risk",
+        )
+    ),
+    (MODEL_SAMPLE_TEST_URGENT_MARK, "action_mark"),
+    *(
+        (MODEL_SAMPLE_TEST_DUE_DATE_CHANGE, name)
+        for name in ("action_change", "action_keep_at_risk", "action_use_automatic")
+    ),
+    *((MODEL_OVERTIME, name) for name in ("person_id", "department_id", "starts_at", "ends_at", "reason")),
+]
+
 TEST_ARGUMENT = {"type": "integer", "description": "The sample test's id, from planning.queue or sample_test.find"}
 TEST_ARGUMENTS = {
     "type": "object",

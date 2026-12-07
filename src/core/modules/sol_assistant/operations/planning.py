@@ -53,6 +53,17 @@ REVISION_STATUSES = ("proposed", "applied", "rejected", "cancelled")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_PLANNING_BOARD, "get_planning_data"),
+    *(
+        (MODEL_SAMPLE_TEST, name)
+        for name in ("can_change_due_date", "_check_due_date", "_due_date_check_text", "_end_of_day", "due_date")
+    ),
+    (MODEL_PLAN_REVISION, "get_schedule_diff"),
+    *((MODEL_PLAN_REVISION, name) for name in REVISION_FIELDS),
+]
+
 DEPARTMENT_ARGUMENT = {
     "type": "integer",
     "description": "The department's id, for a person who plans several; their own when left out",

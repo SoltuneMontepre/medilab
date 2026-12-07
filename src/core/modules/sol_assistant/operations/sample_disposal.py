@@ -14,6 +14,11 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *((MODEL_SAMPLE, name) for name in ("action_dispose", "_disposal_allowed", "disposal_note")),
+]
+
 
 def disposable(env, arguments):
     """The sample the person disposes of and the method it is disposed of by: the one the person gave, else the

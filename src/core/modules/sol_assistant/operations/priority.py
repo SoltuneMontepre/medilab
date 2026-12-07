@@ -84,6 +84,13 @@ REVIEW_STATUSES = ("pending", "approved", "refused", "cancelled")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *((MODEL_SALE_ORDER, name) for name in (*FEASIBILITY_FIELDS, *PRIORITY_FIELDS)),
+    *((MODEL_PRIORITY_REVIEW, name) for name in (*REVIEW_FIELDS, "move_ids")),
+    *((MODEL_PRIORITY_REVIEW_MOVE, name) for name in CHANGE_FIELDS),
+]
+
 commerce = installed("sol_commerce")
 
 ORDER_ARGUMENTS = {

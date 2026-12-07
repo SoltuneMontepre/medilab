@@ -20,6 +20,28 @@ from odoo.addons.sol_laboratory.models.sample_collection.sample import CONDITION
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_HANDOVER_RECORD, name)
+        for name in (
+            "_mobile_detail",
+            "signing_notice",
+            "_list_samples",
+            "_record_at_site_from_phone",
+            "_correction_refusal",
+            "_correct",
+            "sample_ids",
+        )
+    ),
+    *(
+        (MODEL_HANDOVER_RECORD_SAMPLE, name)
+        for name in ("actual_count", "packaging_type_id", "condition", "condition_note", "physical_state")
+    ),
+    (MODEL_SAMPLE, "_awaits_handover"),
+    (MODEL_TEST_REQUEST, "sample_ids"),
+]
+
 RECORD_ARGUMENT = {"type": "integer", "description": "The handover record's id, from handover_record.list"}
 
 

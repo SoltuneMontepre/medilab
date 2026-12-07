@@ -41,6 +41,12 @@ RUN_FIELDS = (
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *((MODEL_MACHINE, name) for name in ("availability_state", "_live_states", "service_warning", "location_id")),
+    (MODEL_OPERATIONS_BOARD, "get_board_data"),
+]
+
 
 def utc_time(value):
     """A date and time MediLab keeps in UTC, written so that the answer gives it in the person's time zone."""

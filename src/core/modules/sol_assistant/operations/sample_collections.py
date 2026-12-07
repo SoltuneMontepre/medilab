@@ -9,11 +9,21 @@ from odoo.addons.sol_assistant.operations.task_changes import task_of, the_task
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
-from odoo.addons.sol_laboratory.constants.models import MODEL_COLLECTION_FAILURE, MODEL_SAMPLE_ARRIVAL
+from odoo.addons.sol_laboratory.constants.models import MODEL_COLLECTION_FAILURE, MODEL_SAMPLE_ARRIVAL, MODEL_TASK
 
 CATEGORY = "tasks"
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *((MODEL_TASK, name) for name in ("_is_collection_trip", "_signed_lines", "_trip_signed", "is_mine")),
+    *(
+        (MODEL_SAMPLE_ARRIVAL, name)
+        for name in ("action_confirm", "receiving_sample_ids", "uncollected_sample_ids", "storage_location")
+    ),
+    (MODEL_COLLECTION_FAILURE, "action_confirm"),
+]
 
 TASK_ARGUMENT = {"type": "integer", "description": "The collection task's id, from task.list"}
 

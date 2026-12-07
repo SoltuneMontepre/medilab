@@ -51,6 +51,48 @@ DECISION_REJECT = "reject"
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *((MODEL_PLANNING_BOARD, name) for name in ("_planned_booking", "action_assign_suggested", "get_planning_data")),
+    *(
+        (MODEL_MACHINE_BOOKING, name)
+        for name in (
+            "_check_bookable_again",
+            "action_approve",
+            "_proposed_slot_is_available",
+            "_check_decides_move",
+            "_check_move_slot",
+            "action_approve_move",
+            "_check_adjustable",
+            "action_return_to_plan",
+            "is_pinned",
+            "priority",
+            "requested_start",
+            "requested_machine_id",
+            "move_reason",
+            "move_ends_late",
+            "task_id",
+            "due_date",
+        )
+    ),
+    *(
+        (MODEL_MACHINE_BOOKING_BOOK, name)
+        for name in (
+            "get_preview",
+            "action_confirm",
+            "authorized_person_ids",
+            "available_machine_ids",
+            "reason_required",
+        )
+    ),
+    (MODEL_MACHINE_BOOKING_MOVE_REFUSE, "action_refuse"),
+    *(
+        (MODEL_MACHINE_BOOKING_PUSH, name)
+        for name in ("_push_plan", "action_request", "_urgent_length", "available_machine_ids", "shift_minutes")
+    ),
+    *((MODEL_PLAN_REVISION, name) for name in ("action_approve", "action_reject", "can_approve", "can_decide")),
+]
+
 BOOKING_ARGUMENT = {"type": "integer", "description": "The booking's id, from planning.queue or planning.attention"}
 
 

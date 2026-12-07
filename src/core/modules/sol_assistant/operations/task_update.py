@@ -17,6 +17,14 @@ NOTE_REPLACE = "replace"
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    *(
+        (MODEL_TASK, name)
+        for name in ("update_drawer_task", "can_edit", "is_mine", "name", "note", "deadline", "_mobile_detail")
+    ),
+]
+
 UPDATE_ARGUMENTS = {
     "type": "object",
     "properties": {
