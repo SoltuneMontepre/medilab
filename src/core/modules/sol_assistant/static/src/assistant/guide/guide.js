@@ -2,15 +2,19 @@ import { Component, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
+import { RecordChip } from "../record_chip/record_chip";
+
 // How long the main screen is watched for the place to show, and how long the place stays lit.
 const FIND_FOR = 3000;
 const LIT_FOR = 2500;
 
-// Where on MediLab's screens the person does what the assistant cannot do for them: what they want, the record, the
-// steps there, why they cannot do it now when they cannot, and Show me, which opens the screen beside the panel and
-// brings the tab, field or button into view.
+// Where on MediLab's screens the person does what the assistant cannot do for them: what they want, the record as its
+// chip, the steps there, why they cannot do it now when they cannot, and a button named by the record's type, such as
+// "Open the payment", which opens the screen beside the panel and brings the tab, field or button into view. A record
+// given without its type shows no chip and the button reads Show me, so a raw name is never shown alone.
 export class AssistantGuide extends Component {
   static template = "sol_assistant.AssistantGuide";
+  static components = { RecordChip };
   props = useProps({ guide: t.object() });
 
   setup() {
@@ -19,6 +23,11 @@ export class AssistantGuide extends Component {
 
   get guide() {
     return this.props.guide;
+  }
+
+  get showLabel() {
+    const type = this.guide.record?.type;
+    return type ? _t("Open the %s", type.toLowerCase()) : _t("Show me");
   }
 
   // Why the person cannot do it now, in their words; a place the screen does not have says nothing more.

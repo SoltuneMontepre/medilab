@@ -8,7 +8,9 @@
             <i class="oi text-primary" data-icon="signpost" aria-hidden="true"/>
             <span class="o_assistant_guide_subject" t-out="guide.subject"/>
         </div>
-        <span t-if="guide.record" class="o_assistant_guide_record" t-out="guide.record.name"/>
+        <div t-if="guide.record?.type" class="o_assistant_chips">
+            <RecordChip record="guide.record"/>
+        </div>
         <ol t-if="guide.steps.length" class="o_assistant_guide_steps">
             <li t-foreach="guide.steps" t-as="step" t-key="step_index" t-out="step.label"/>
         </ol>
@@ -17,7 +19,7 @@
             <span t-out="this.blocked"/>
         </div>
         <div t-if="guide.url">
-            <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.show()">Show me</button>
+            <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.show()" t-out="this.showLabel"/>
         </div>
     </div>
 </t>

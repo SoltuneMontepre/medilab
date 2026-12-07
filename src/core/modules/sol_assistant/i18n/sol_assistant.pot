@@ -3754,7 +3754,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/guide/guide.xml:0
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
 msgid "Show me"
 msgstr ""
 
@@ -3906,4 +3906,10 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Cancel"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "Open the %s"
 msgstr ""

@@ -718,8 +718,8 @@ $o-assistant-status-tones: (
     }
 }
 
-// Where on the screens the person does what the assistant cannot: what they want, the record, the steps there, why
-// they cannot do it now, and Show me.
+// Where on the screens the person does what the assistant cannot: what they want, the record's chip, the steps there,
+// why they cannot do it now, and the button that opens the place.
 .o_assistant_guide {
     display: flex;
     flex-direction: column;
@@ -736,11 +736,6 @@ $o-assistant-status-tones: (
         min-width: 0;
         font-weight: 600;
         --oi-font-size: 18px;
-    }
-
-    .o_assistant_guide_record {
-        color: $ml-text-muted;
-        font-size: $ml-font-size-xs;
     }
 
     .o_assistant_guide_steps {
