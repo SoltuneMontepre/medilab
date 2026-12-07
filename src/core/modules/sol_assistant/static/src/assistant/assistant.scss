@@ -246,9 +246,29 @@ $o-assistant-width: 400px;
     }
 }
 
-.o_assistant_mode {
-    padding-right: 1.5rem;
-    background-position: right 0.25rem center;
+// The mode: a small button above its menu, each mode with what it does.
+.btn.o_assistant_mode {
+    min-height: 0;
+    padding: 2px map-get($spacers, 2);
+    color: $text-muted !important;
+    --oi-font-size: 16px;
+
+    .o_assistant_caret {
+        --oi-font-size: 14px;
+    }
+}
+
+.o_assistant_modes {
+    min-width: 260px;
+
+    .o_assistant_mode_item {
+        white-space: normal;
+        --oi-font-size: 18px;
+
+        &.o_assistant_mode_current {
+            background: rgba($primary, 0.08);
+        }
+    }
 }
 
 // The assistant's plan: completed steps grey with a check, the current one marked, the others with a dashed circle.

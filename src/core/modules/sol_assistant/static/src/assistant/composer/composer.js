@@ -1,9 +1,9 @@
 import { Component, proxy, signal } from "@odoo/owl";
 
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-
-import { WORKING_MODES } from "../assistant_service";
 
 // The images a message holds, as the server checks them too.
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
@@ -15,6 +15,7 @@ const INPUT_HEIGHT = 160;
 // The message box: the text, its images by button, paste or drop, the mode, today's use and the send button.
 export class AssistantComposer extends Component {
   static template = "sol_assistant.AssistantComposer";
+  static components = { Dropdown, DropdownItem };
 
   fileInput = signal.ref();
   input = signal.ref();
@@ -23,9 +24,9 @@ export class AssistantComposer extends Component {
     this.assistant = useService("sol_assistant");
     this.local = proxy({ draft: "", images: [] });
     this.modes = [
-      { value: "read_only", label: _t("Read only") },
-      { value: "ask_first", label: _t("Ask first") },
-      { value: "act", label: _t("Act") },
+      { value: "read_only", label: _t("Read only"), icon: "visibility", help: _t("Reads and explains; changes nothing") },
+      { value: "ask_first", label: _t("Ask first"), icon: "help", help: _t("Shows every change for you to confirm") },
+      { value: "act", label: _t("Act"), icon: "flash_on", help: _t("Makes changes to your own work; asks before others'") },
     ];
   }
 
@@ -49,8 +50,8 @@ export class AssistantComposer extends Component {
     return { percent: person, title: _t("You used %s of your daily limit of the assistant.", `${person}%`) };
   }
 
-  isLater(mode) {
-    return !WORKING_MODES.includes(mode.value);
+  get mode() {
+    return this.modes.find((mode) => mode.value === (this.state.current?.mode || "read_only"));
   }
 
   addImages(files) {
@@ -96,9 +97,8 @@ export class AssistantComposer extends Component {
     input.style.height = `${Math.min(input.scrollHeight, INPUT_HEIGHT)}px`;
   }
 
-  async onMode(event) {
-    await this.assistant.setMode(event.target.value);
-    event.target.value = this.state.current?.mode || "read_only";
+  async onMode(mode) {
+    await this.assistant.setMode(mode.value);
   }
 
   async send() {

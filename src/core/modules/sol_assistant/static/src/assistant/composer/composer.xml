@@ -18,12 +18,25 @@
                     <i class="oi" data-icon="add" role="img" aria-label="Add images"/>
                 </button>
                 <input type="file" class="d-none" accept="image/png,image/jpeg,image/gif,image/webp" multiple="multiple" t-ref="this.fileInput" t-on-change="(ev) => this.onFiles(ev)"/>
-                <select class="form-select form-select-sm border-0 bg-transparent shadow-none w-auto text-muted o_assistant_mode" aria-label="Mode" t-on-change="(ev) => this.onMode(ev)">
-                    <option t-foreach="this.modes" t-as="mode" t-key="mode.value" t-att-value="mode.value"
-                            t-att-selected="(this.state.current?.mode or 'read_only') === mode.value"
-                            t-att-disabled="this.isLater(mode)"
-                            t-out="this.isLater(mode) ? mode.label + ' (later)' : mode.label"/>
-                </select>
+                <Dropdown position="'top-start'" menuClass="'o_assistant_modes'" bottomSheet="false">
+                    <button type="button" class="btn btn-sm btn-link text-reset text-decoration-none d-flex align-items-center gap-1 o_assistant_mode" t-att-title="this.mode.help">
+                        <i class="oi" t-att-data-icon="this.mode.icon" aria-hidden="true"/>
+                        <span t-out="this.mode.label"/>
+                        <i class="oi o_assistant_caret" data-icon="keyboard_arrow_up" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <DropdownItem t-foreach="this.modes" t-as="mode" t-key="mode.value" tag="'button'"
+                                      class="{ 'o_assistant_mode_item d-flex align-items-start gap-2': true, 'o_assistant_mode_current': mode.value === this.mode.value }"
+                                      onSelected="() => this.onMode(mode)">
+                            <i class="oi mt-1" t-att-data-icon="mode.icon" aria-hidden="true"/>
+                            <span class="flex-grow-1">
+                                <span class="d-block fw-semibold" t-out="mode.label"/>
+                                <span class="d-block small text-muted" t-out="mode.help"/>
+                            </span>
+                            <i t-if="mode.value === this.mode.value" class="oi mt-1 text-primary" data-icon="check" aria-hidden="true"/>
+                        </DropdownItem>
+                    </t>
+                </Dropdown>
                 <span class="flex-grow-1"/>
                 <span t-if="this.usage" class="o_assistant_usage d-inline-flex align-items-center me-1" t-att-title="this.usage.title">
                     <svg width="16" height="16" viewBox="0 0 36 36" role="img" t-att-aria-label="this.usage.title">
