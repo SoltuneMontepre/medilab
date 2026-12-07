@@ -14677,7 +14677,7 @@ msgstr "Một chỉ tiêu của mẫu trong %s đã nằm trong phiếu gửi kh
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Add the sample tests to %s before sending it."
 msgstr "Thêm chỉ tiêu của mẫu vào %s trước khi gửi."
 
@@ -14764,13 +14764,13 @@ msgstr "Nhập kết quả dạng số hoặc dạng chữ."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter the sample delivery staff or the delivery service taking %s."
 msgstr "Nhập nhân viên giao nhận mẫu hoặc dịch vụ giao hàng vận chuyển %s."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter when the results of %s are expected back, not before it is sent."
 msgstr "Nhập ngày dự kiến nhận kết quả của %s, không sớm hơn ngày gửi."
 
@@ -14799,7 +14799,7 @@ msgstr "Phương pháp"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Only a draft dispatch can be sent: %s"
 msgstr "Chỉ gửi được phiếu gửi nháp: %s"
 
@@ -14835,6 +14835,7 @@ msgstr "Chỉ phiếu đã gửi mới được đánh dấu đã nhận."
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
@@ -22048,6 +22049,16 @@ msgid "Can Hand Over"
 msgstr "Có thể bàn giao"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__can_send
+msgid "Can Send"
+msgstr "Có thể gửi"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__send_refusal
+msgid "Send Refusal"
+msgstr "Lý do chưa gửi được"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_move_subcontractor
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__moving
 msgid "Can Move Subcontractor"
@@ -22111,7 +22122,7 @@ msgstr "Phiếu gửi có thầu phụ hết hạn công nhận"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter the tracking number the delivery service gave %s."
 msgstr "Hãy nhập mã vận đơn mà dịch vụ chuyển phát cấp cho %s."
 
@@ -22253,15 +22264,6 @@ msgid ""
 msgstr ""
 "Phiếu gửi được tính là đã gửi khi bạn nhận chuyển. Khi giao cho dịch vụ "
 "chuyển phát, hãy nhập tên dịch vụ và mã vận đơn."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
-msgid ""
-"The subcontractor's default contact person is archived: choose another on "
-"the subcontractor before sending the dispatch."
-msgstr ""
-"Người liên hệ mặc định của thầu phụ đã bị lưu trữ: hãy chọn người khác trên "
-"thầu phụ trước khi gửi phiếu gửi."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__tracking_number
@@ -23706,6 +23708,7 @@ msgstr "%(method)s chưa có yêu cầu lấy mẫu cho %(sample_type)s."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "%s cannot be chosen: it is archived."
 msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."
 

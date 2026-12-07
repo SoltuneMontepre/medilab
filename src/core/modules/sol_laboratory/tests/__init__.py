@@ -239,6 +239,7 @@ from . import (
     test_outsourced_task_migration,
     test_outsourced_testing_task,
     test_outsourcing_agreement,
+    test_outsourcing_entry_points,
     test_overtime,
     test_overview_deadlines,
     test_own_department_scope,
