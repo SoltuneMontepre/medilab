@@ -540,16 +540,16 @@ $o-assistant-space-4: 16px;
         font-size: $font-size-sm;
     }
 
+    // Answers are off while the reply streams, at full strength; once answered, all but the chosen one fade.
     .btn:disabled {
-        opacity: 0.5;
-    }
-
-    .btn.o_assistant_question_chosen:disabled {
         opacity: 1;
     }
 
-    &:not(.o_assistant_question_open) .o_assistant_question_record:not(.o_assistant_question_chosen) {
-        opacity: 0.6;
+    &.o_assistant_question_answered {
+        .btn:not(.o_assistant_question_chosen),
+        .o_assistant_question_record:not(.o_assistant_question_chosen) {
+            opacity: 0.5;
+        }
     }
 
     .o_assistant_question_chosen .o_assistant_chip {

@@ -24,6 +24,7 @@ from odoo.addons.sol_assistant.constants.models import (
 )
 from odoo.addons.sol_assistant.services import actions, limits
 from odoo.addons.sol_assistant.services.actions import REFUSALS
+from odoo.addons.sol_assistant.services.answers import open_question, repeated, settled, typed_references
 from odoo.addons.sol_assistant.services.bedrock_client import (
     REASON_BUSY,
     REASON_NOT_SET_UP,
@@ -82,6 +83,10 @@ class Turn:
         self.images = list(images)
         # The records the message names, as model and id, such as the suggestion the person chose.
         self.references = list(references)
+        # The records the message names, checked, with those a typed answer to the open question chose.
+        self.named = []
+        # The question the message answers, which the model may not ask again in this turn.
+        self.answered = None
         self.client = client
         # The action the person made with Do it, which the turn makes and then goes on after.
         self.action_id = action_id
@@ -155,7 +160,10 @@ class Turn:
                 if not text and not self.images:
                     raise TurnRefused(env._("Write a message first."))
                 images = checked_images(env, self.images)
-                references = checked_references(env, self.references)
+                self.answered = open_question(self.messages(env).search([("conversation_id", "=", conversation.id)]))
+                references = self.named = checked_references(env, self.references) or checked_references(
+                    env, typed_references(env, self.answered, text)
+                )
             self.limits = limits.daily_limits(env)
             if refusal := limits.refusal(env, self.limits):
                 raise TurnRefused(refusal)
@@ -264,6 +272,10 @@ class Turn:
             label = self.labels.get(call["operation"], call["operation"])
             yield from events.call_started(operation, call, label)
             answer = dispatch(self.environment, self.offered, call, self.scope)
+            if self.named:
+                with self.environment(commit=False) as env:
+                    answer = settled(env, answer, self.named)
+            answer = repeated(answer, self.answered)
             self.scope.learn(answer)
             answers.append(answer)
             shown = []

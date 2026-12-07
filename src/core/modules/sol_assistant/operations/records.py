@@ -13,8 +13,9 @@ _lt = LazyTranslate(__name__)
 
 @assistant_operation(
     "record.find",
-    "Find the record a name or code the person wrote means, among those they may read. Pass the text as they wrote "
-    "it: it is matched without case, accents or typing slips. Answers found, the record meant, when one matches "
+    "Find the record a name or code the person wrote means, among those they may read; only for a name or a code, "
+    "never for a description such as new, unclaimed, late or today. Look each name up once. Pass the text as they "
+    "wrote it: it is matched without case, accents or typing slips. Answers found, the record meant, when one matches "
     "clearly; otherwise MediLab asks the person which record they mean, with the closest as choices, or whom they "
     "mean when none is close, and the turn ends. An assignee is a person or department the person may give a task to.",
     {

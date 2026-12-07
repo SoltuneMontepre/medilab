@@ -23,9 +23,11 @@ function grouped(steps) {
   return groups.map(({ states, ...group }) => ({ ...group, state: states.includes("running") ? "running" : "done" }));
 }
 
-// A line the assistant writes before it looks something up, such as what it is about to do: the steps show it.
+// A line the assistant writes before it looks something up, such as what it is about to do, which the steps show, or
+// before it asks, ending with the question its block asks again.
 function isPreamble(part, next) {
-  return Boolean(next?.steps) && !part.text.trim().includes("\n");
+  const text = part.text.trim();
+  return !text.includes("\n") && (Boolean(next?.steps) || (Boolean(next?.question) && text.endsWith("?")));
 }
 
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its

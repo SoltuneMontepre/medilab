@@ -18,6 +18,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ROLE_PERSON,
 )
 from odoo.addons.sol_assistant.services.actions import answer_now
+from odoo.addons.sol_assistant.services.answers import answering, asked_in
 from odoo.addons.sol_assistant.services.instructions import decided, named
 from odoo.addons.sol_assistant.services.turn.intake import named_records
 
@@ -54,9 +55,17 @@ class History:
         sent = set(sorted(kept.image_ids.ids)[-IMAGES_PER_TURN:])
         answered = {answer["id"] for message in kept for answer in message.answers or ()}
         self.messages = []
+        # The question the latest operation message asked, which the person's next message answers.
+        asked = None
         for message in kept:
             current = message == kept[-1]
             content = self.content(message, sent, answered, actions or {})
+            if message.role == ROLE_OPERATION:
+                asked = asked_in(message) or asked
+            elif message.role == ROLE_PERSON:
+                if asked:
+                    content.append({"text": answering(asked, message.text)})
+                asked = None
             if current:
                 content.insert(0, {"text": context})
             if content:

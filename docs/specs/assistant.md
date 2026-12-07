@@ -207,7 +207,8 @@ The instructions tell the model to say which statements are MediLab's records an
 | No dead ends | A reply never stops at a question without its answers, a refusal without what to do next, or a suggestion without a way to take it: a change it suggests is asked with `question.ask` or shown as its card. |
 | Dates | Dates and times are written as the person reads them in their language and time zone, without seconds and never as `2026-12-10 09:00`, such as "10 Dec 2026, 09:00" or "tomorrow at 09:00". |
 | Refusals | A refusal is said in business words: what could not be done and what to do next. A refusal written for the model, such as missing arguments or a record not found by its id, stays between the turn and the model. |
-| Short | A reply says what was done or found, names its records and stops, without repeating the request or closing with a line such as "Your request is complete". |
+| Short | A reply says what was done or found, names its records and stops, without repeating the request, explaining how it worked out a date, saying again after a change what it wrote before it, or closing with a line such as "Your request is complete". |
+| Proposed | In **Ask first** a change it calls is only proposed: its text says what it will do, such as "I'll give it to Nguyễn Văn A.", never that it is done. It never says a change was made unless its answer says so. |
 | Guard | Before a reply's text is shown, the panel drops an id in brackets such as "(ID 369)", writes an operation's name, with or without its dots, as its label, and writes a date and time stored as `YYYY-MM-DD HH:MM` as the person reads it, so a slip of the model does not reach the person. |
 
 ### Questions
@@ -226,10 +227,14 @@ A change to confirm is not a question: it is its card with **Do it** and **Wait*
 | Rule | Description |
 | --- | --- |
 | Answering | A click sends the answer as the person's next message, shown as what they chose, the record's chip or the button's words, and the turn goes on with it. |
-| Once | A question is answered once: its answers turn off once the person answered or wrote something else, the one they chose marked. In an earlier reply its chips open their records. |
+| Typed answer | The person's next message answers the open question, typed or clicked. The turn reads a typed answer before the model does: a yes (yes, ok, đúng, có, ừ, vâng, phải, that one) chooses the record of a yes or no, and a choice is named by its name or code, read as a lookup reads it, or by its place, such as "the second" or "2". The record chosen is kept as the message's record, as a click keeps it, and the model is told which question the message answers. A message that answers nothing is a new message. |
+| After the answer | After a yes the assistant acts on the record chosen. After a no or **None of these** it asks once, as a value, whom or which one the person means, and never looks the same words up again. |
+| Never twice | The question just answered is never asked again: the turn refuses it to the model, and a question about a record the message already chose is answered with that record. |
+| Once | A question is answered once: its answers turn off once the person answered or wrote something else, the one they chose marked. Off while the reply streams, they keep their full strength; once answered, all but the chosen one fade. In an earlier reply its chips open their records. |
 | Reopened | A reopened conversation shows each question with the answer that was given. |
 | Fallback | A finished reply whose text ends with "?" and that asks no question shows **Yes** and **No** under it, so a slip of the model is still answered with a click. |
-| Lead-in | A one-line text written just before the steps of a lookup, such as "I'll find Pham Xuan Truong and create that task.", is not shown: the steps show it. |
+| Lead-in | A one-line text written just before the steps of a lookup, such as "I'll find Pham Xuan Truong and create that task.", or a one-line question just before the question block that asks it, is not shown: the steps or the block show it. |
+| Wording | A question names its record once, as a chip, in a short sentence, such as "Did you mean *chip*?", never "MediLab found…" or "I need to confirm…". |
 
 ### Operations of the first version
 

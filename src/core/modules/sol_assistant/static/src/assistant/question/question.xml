@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="sol_assistant.AssistantQuestion">
-    <div t-attf-class="o_assistant_question #{this.open ? 'o_assistant_question_open' : ''}" t-on-click="(event) => this.onChip(event)">
+    <div t-attf-class="o_assistant_question #{this.answer ? 'o_assistant_question_answered' : ''}" t-on-click="(event) => this.onChip(event)">
         <p t-if="this.text" class="o_assistant_question_text" t-out="this.text"/>
         <div t-if="this.answers.length" class="o_assistant_question_answers">
             <t t-foreach="this.answers" t-as="answer" t-key="answer.key">
