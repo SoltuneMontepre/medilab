@@ -739,7 +739,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         if missing:
             raise UserError("\n".join(missing))
         # The catalog may have stopped offering a parameter on a sample type since the line got its sample type.
-        lines._check_offered_on_sample()
+        lines._check_offered_on_sample(check_ways=False)
         self.order_line._way_lines()._check_ways_can_be_sent()
         latest = self._latest_quotation()
         if latest.status == QUOTATION_REPLACED:

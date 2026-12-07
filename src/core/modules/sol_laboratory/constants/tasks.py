@@ -24,6 +24,10 @@ DEPARTMENT_RECEIPT_CODE = "department_receipt"
 HAND_OVER_ACTION = "hand_over"
 RECEIVE_ACTION = "receive"
 FINAL_STATUSES = ("done", "cancelled")
+# Sales asking a department to complete the setup of a way of testing an order needs, such as its duration or who may
+# test it; the system closes the task once the way can be performed.
+WAY_SETUP_TRIGGER = "way_setup_asked"
+WAY_SETUP_ACTION = "complete_setup"
 # The action of the testing task a received sample creates for each of its tests.
 TESTING_ACTION = "test"
 # Why an administrator reviews a task that names a document: changed after it was created, created before the trail

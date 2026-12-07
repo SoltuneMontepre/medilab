@@ -22,7 +22,14 @@ else:
 ANSWERS = [(ANSWER_YES, "Yes"), (ANSWER_NO, "No"), (ANSWER_UNKNOWN, "Not yet assessable")]
 # The states of an order whose answers are shown: until it is confirmed.
 ANSWERED_STATES = ("draft", "sent")
-ANSWER_FIELDS = ("can_perform", "can_perform_reason", "in_time", "in_time_reason", "unmarked_tests")
+ANSWER_FIELDS = (
+    "can_perform",
+    "can_perform_reason",
+    "can_perform_causes",
+    "in_time",
+    "in_time_reason",
+    "unmarked_tests",
+)
 
 
 # Đơn Hàng: whether the laboratory can perform the order and finish it by its date, as Sales may see it: the answers
@@ -37,6 +44,8 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         )
         # What Sales does when the laboratory cannot perform the order, as a reason group.
         can_perform_reason = fields.Char(compute="_compute_feasibility", groups="base.group_user")
+        # What exactly keeps the laboratory from performing the order, one sentence a line.
+        can_perform_causes = fields.Text(compute="_compute_feasibility", groups="base.group_user")
         # Whether the laboratory can finish every test by the date the order answers for.
         in_time = fields.Selection(ANSWERS, string="In Time", compute="_compute_feasibility", groups="base.group_user")
         # What Sales does when the laboratory cannot finish in time, as a reason group.
@@ -77,11 +86,18 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
                     "can_perform_reason": order._incomplete()
                     if reason == REASON_ORDER_INCOMPLETE
                     else requests._feasibility_reason_text(reason, earliest),
+                    "can_perform_causes": order._causes_text(answers.get("can_perform_causes")),
                     "in_time": answers["in_time"],
                     "in_time_reason": requests._feasibility_reason_text(answers["in_time_reason"], earliest),
                     "unmarked_tests": answers["unmarked"],
                 }
             )
+
+    def _causes_text(self, causes):
+        """The causes of Can be performed as Sales reads them, one a line; False when there are none."""
+        requests = self.env[MODEL_TEST_REQUEST].sudo()
+        texts = [requests._feasibility_cause_text(cause) for cause in causes or ()]
+        return "\n".join(text for text in texts if isinstance(text, str) and text) or False
 
     @api.depends("test_request_id")
     def _compute_waiting_agreement(self):
@@ -125,9 +141,11 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
             missing.append(self.env._("a sample type for %s line(s)", without_type))
         without_way = len(
             lines.filtered(
-                lambda line: bool(line.sample_type_id)
-                and not (line._package_of() and line._package_parts())
-                and not line._resolved_ways()
+                lambda line: (
+                    bool(line.sample_type_id)
+                    and not (line._package_of() and line._package_parts())
+                    and not line._resolved_ways()
+                )
             )
         )
         if without_way:

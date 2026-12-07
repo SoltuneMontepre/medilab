@@ -10120,7 +10120,9 @@ msgstr "Sửa Biên Bản"
 msgid ""
 "Handover record %(record)s is corrected by %(correction)s; correct that "
 "record instead."
-msgstr "Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(correction)s; hãy sửa biên bản đó."
+msgstr ""
+"Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(correction)s; hãy sửa "
+"biên bản đó."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -10128,13 +10130,16 @@ msgstr "Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(co
 msgid ""
 "Handover record %s is corrected only while its samples are still on your "
 "started collection."
-msgstr "Chỉ sửa được biên bản giao nhận mẫu %s khi mẫu của biên bản vẫn đang trong chuyến lấy mẫu bạn đã bắt đầu."
+msgstr ""
+"Chỉ sửa được biên bản giao nhận mẫu %s khi mẫu của biên bản vẫn đang trong "
+"chuyến lấy mẫu bạn đã bắt đầu."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
 msgid "Only a signed handover record is corrected; change the draft instead."
-msgstr "Chỉ biên bản giao nhận mẫu đã ký mới cần sửa; hãy sửa trực tiếp bản nháp."
+msgstr ""
+"Chỉ biên bản giao nhận mẫu đã ký mới cần sửa; hãy sửa trực tiếp bản nháp."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26856,7 +26861,9 @@ msgstr "%(department)s đã nhận %(sample)s lúc %(date)s (%(person)s)."
 msgid ""
 "%(records)s, a draft of %(request)s, already lists its samples still to hand"
 " over: record them there."
-msgstr "%(records)s, biên bản nháp của %(request)s, đã liệt kê các mẫu còn chờ bàn giao: hãy ghi nhận mẫu tại đó."
+msgstr ""
+"%(records)s, biên bản nháp của %(request)s, đã liệt kê các mẫu còn chờ bàn "
+"giao: hãy ghi nhận mẫu tại đó."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26894,7 +26901,8 @@ msgstr "Bàn giao: %s"
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
 msgid "Only a person of %(department)s records that it received %(sample)s."
-msgstr "Chỉ người thuộc %(department)s mới ghi nhận phòng ban đã nhận %(sample)s."
+msgstr ""
+"Chỉ người thuộc %(department)s mới ghi nhận phòng ban đã nhận %(sample)s."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__other_draft_notice
@@ -26920,3 +26928,63 @@ msgid ""
 msgstr ""
 "Hãy ghi nhận tình trạng mẫu trong biên bản giao nhận mẫu %s trước khi cho "
 "khách hàng xem."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
+msgid "%s cannot be scheduled for now:"
+msgstr "%s chưa thể lên lịch lúc này:"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid ""
+"%s has not set how long it takes, and no machine runs its method, so it "
+"cannot be scheduled."
+msgstr ""
+"%s chưa đặt thời gian thực hiện và không có máy nào chạy phương pháp của "
+"cách thử này, nên chưa thể lên lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "A way of testing on the order does not apply to its sample type."
+msgstr "Một cách thử trong đơn hàng không áp dụng cho loại mẫu của nó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"Nobody in the testing department is authorized for a test of the order yet."
+msgstr ""
+"Chưa có ai trong bộ phận thử nghiệm được phân quyền cho một phép thử của đơn"
+" hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test of the order has no testing time set yet, so it cannot be scheduled."
+msgstr ""
+"Một phép thử của đơn hàng chưa được đặt thời gian thực hiện, chưa thể lên "
+"lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "No machine for a test of the order is in use with a valid calibration."
+msgstr ""
+"Không có máy nào cho một phép thử của đơn hàng đang hoạt động và còn hạn "
+"hiệu chuẩn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor of a test is archived or its accreditation has expired."
+msgstr "Thầu phụ của một phép thử đã ngừng hoạt động hoặc hết hạn công nhận."
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
+msgid "Way of testing setup"
+msgstr "Hoàn thiện thiết lập cách thử"

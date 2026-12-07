@@ -39,6 +39,7 @@ ORDER_PERMISSIONS = (
     "customer.sales.terms.edit.all",
     "request.party.read.all",
     "request.party.edit.all",
+    "support.request.read.all",
 )
 
 
