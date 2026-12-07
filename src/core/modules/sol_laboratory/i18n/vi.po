@@ -2881,7 +2881,9 @@ msgstr ""
 "khi lưu trữ một thư mục, ngày lưu giữ được đặt sau số ngày này."
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Deadline"
 msgstr "Hạn chót"
 
@@ -20829,7 +20831,9 @@ msgid "Maintenance Warning (days)"
 msgstr "Cảnh Báo Bảo Trì (ngày)"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Missed"
 msgstr "Bị lỡ"
 
