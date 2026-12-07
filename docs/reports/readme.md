@@ -23,6 +23,7 @@ Documents, diagrams and supporting material that belong to no other folder.
 - [CloudBeaver security and peer review](cloudbeaver-security-review.md): manual review findings, MD5 protocol/storage assessment and recovery safety boundaries
 - [Local setup security review](local-setup-security-review.md): the local trust boundary, private-state integrity fixes and security-owner gates
 - [Sonar dispositions](sonar-dispositions.md): each SonarQube false positive the repository ignores, with its scope and the controls that make it safe
+- [Bedrock models](bedrock-models.md): the models and inference profiles of Amazon Bedrock that the assistant's key reaches from Singapore, which of them were called and how to read the lists again
 - [Cypress Tap and AI Skills](cypress-tap.md): verified capabilities, source pin, installation and validation requirements for local Cypress agent workflows
 - [Scheduler test plan](scheduler-test-plan.md): the suspected defects of the department plan scheduler, ranked for reproduction, those reproduced and fixed, and the scheduling rules no test covers yet
 - [WF-03 test plan](wf-03-test-plan.md): testing assignment and scheduling: business rules, the scenario matrix and its coverage, concurrency design, confirmed defects and open decisions
