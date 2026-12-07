@@ -411,14 +411,14 @@ Acceptance criteria:
 
 #### SH-16 Assistant
 
-A person of the laboratory asks an assistant, in their own words, about their work and has it act for them in MediLab. The assistant is optional: it comes with the Assistant module (`sol_assistant`) and reaches only what the MediLab modules open to it. [Assistant](../specs/assistant.md) specifies the design.
+A person of the laboratory asks an assistant, in their own words, about their work and has it act for them in MediLab. The assistant is optional: it comes with the Assistant module (`sol_assistant`) which is built on top of the other modules, and reaches MediLab only through the operations that module declares. [Assistant](../specs/assistant.md) specifies the design.
 
 | Item | Rule |
 | --- | --- |
 | Who | Every person of the laboratory with an internal user uses the assistant, in any mode, on the web and on [Medilab Mobile](laboratory_module/applications/medilab-mobile.md). Customers and subcontractors do not. |
 | Conversations | The assistant is a panel beside every screen of the application. A person has as many conversations as they start, each about its own matter, and their history lists them, newest first, to open, continue, rename or delete. A conversation keeps its messages, so a question builds on the ones before it. Only its owner reads it. Conversations are removed after their retention period, 90 days by default. |
 | Acting as the person | The assistant reads and acts as the signed-in person, with their permissions, departments and teams, and never with more. What a person may not read, the assistant does not read for them; what the system refuses them, it refuses the assistant. |
-| MediLab only | The assistant reaches MediLab's own features through the operations each module opens to it. It has no access to records or methods beyond those operations, and standard Odoo features that MediLab does not extend are outside it. |
+| MediLab only | The assistant reaches MediLab's own features through the operations declared for it. It has no access to records or methods beyond those operations, and standard Odoo features that MediLab does not extend are outside it. |
 | Modes | The person chooses how far the assistant goes: **Read only**, in which it reads, explains and plans and changes nothing; **Ask first**, in which it shows each change and makes it once the person confirms; **Act**, in which it makes the changes the person may make without asking. |
 | Confirming | A change the person confirms is made exactly as it was shown. A change that differs is shown and confirmed again. |
 | Always confirmed | In every mode the person confirms a change that affects someone else: a change to a task, a booking or other work another person holds, and a decision that moves other people's work or other customers' dates, which are approving a booking, the moves of a plan revision, a push-back and a priority review. The assistant also asks, in every mode, when the request does not say plainly which record or which value it means. |
@@ -434,7 +434,7 @@ A person of the laboratory asks an assistant, in their own words, about their wo
 | Assistant log | Every change the assistant proposed or made is listed in the assistant log with its person, conversation, time, what it would change, whether it was confirmed, left waiting, done, refused or failed, and its result. A person reads their own; whoever may read the audit trail reads everyone's, without the conversations' messages. |
 | Limits | An administrator sets how much each person may use the assistant in a day, with another limit for a chosen person, and how much the whole laboratory may use in a day. Past a limit the assistant says so and answers again the next day. |
 | Daily summary | A summary of what needs the person's attention is sent each working day as a notification (SH-11), at the start of their working day. It is on for heads of department and the Lab Head and off for everyone else, and each person turns it on or off in their notification preferences. |
-| New features | A module opens a new operation to the assistant by declaring it; the conversation, the modes and the safeguards apply to it without change. |
+| New features | A new operation is opened to the assistant by declaring it in the Assistant module; the conversation, the modes and the safeguards apply to it without change. |
 
 Acceptance criteria:
 

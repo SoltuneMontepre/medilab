@@ -3,7 +3,7 @@
 - E-commerce and Inventory depend on Laboratory; Laboratory depends on neither.
 - The Medilab Theme module (`sol_theme`) depends on no MediLab module, and no MediLab module depends on it.
 - The Onboarding module (`sol_onboarding`) depends on Laboratory, and only the demo data module (`sol_demo`) depends on it. It writes Laboratory master data only when an administrator accepts a staged record, and Laboratory does not know about it.
-- The Assistant module (`sol_assistant`) depends on Laboratory, and no MediLab module depends on it. Each module declares the operations it opens to the assistant, and Laboratory keeps the list of them, so E-commerce opens its own without depending on the Assistant module. The assistant changes documents only through those operations.
+- The Assistant module (`sol_assistant`) depends on Laboratory, and no MediLab module depends on it. It is built on top of the other modules: it holds every operation the assistant runs, those of E-commerce's features only while E-commerce is installed, and the other modules do not know about it. The assistant changes documents only through those operations.
 - Customers, tasks and schedules belong to Laboratory, so they work without E-commerce. E-commerce keeps prices, taxes, service packages and each customer's sales terms.
 - Machines and chemical information belong to Laboratory. Departments and their teams belong to Laboratory. Inventory manages stock, stores, containers and their expiry, movement between stores, recipes, suppliers and purchasing, cost centres and budgets, how much of each item one test of a method uses, and which containers and lots each test result used.
 

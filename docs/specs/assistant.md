@@ -8,19 +8,15 @@ A person asks the assistant about their work in their own words and has it act f
 
 ## Design
 
-### Modules
+### Module
 
-| Module | Holds |
-| --- | --- |
-| `sol_laboratory` | The registry of operations, in `services/assistant_operations.py`, and the operations of Laboratory's features. It calls no model and has no screen of the assistant. |
-| `sol_commerce` | The operations of its own features, declared in the same registry. |
-| `sol_assistant` | Conversations, messages, actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only. |
+The assistant is built on top of the other modules and is wholly in `sol_assistant`: the registry of operations and every operation, the conversations, messages and actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only, and no other module holds any of its code or knows about it.
 
-A module that is not installed declares nothing, so its operations do not exist. Without `sol_assistant` the registry is never read. Inventory declares no operation while it is [out of scope](../business/module-boundaries.md#menus).
+The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. An operation of an E-commerce feature is in `operations/commerce.py` and is registered only while `sol_commerce` is installed, so the assistant installs without E-commerce. There is no operation for Inventory while it is [out of scope](../business/module-boundaries.md#menus).
 
 ### Operations
 
-An operation is the only way the assistant reaches MediLab. The module that owns a feature declares it with `assistant_operation()`:
+An operation is the only way the assistant reaches MediLab. The Assistant module declares it with `assistant_operation()`:
 
 | Part | Holds |
 | --- | --- |
