@@ -8,28 +8,32 @@
                 <field name="in_my_queue" column_invisible="1" />
                 <field name="can_book_machine" column_invisible="1" />
                 <field name="can_propose_booking" column_invisible="1" />
-                <field name="name" />
+                <field name="name" width="[200]" />
                 <field name="type_id" optional="show" />
                 <field name="deadline" widget="relative_date" invisible="status in ('done', 'cancelled')" />
-                <field name="planned_start" optional="hide" />
-                <field name="proposed_start" string="Proposed Start" optional="show" width="130" decoration-info="proposed_start" />
-                <field name="proposed_end" string="Proposed End" optional="show" width="130" decoration-info="proposed_start" />
-                <field name="proposed_machine_id" string="Proposed Machine" optional="show" decoration-info="proposed_start" />
+                <field name="planned_start" optional="show" width="130" options="{'hide_when_empty': True}" />
+                <field name="planned_end" optional="show" width="130" options="{'hide_when_empty': True}" />
+                <field name="booked_machine_id" optional="show" options="{'hide_when_empty': True}" />
+                <field name="proposed_start" string="Proposed Start" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_end" string="Proposed End" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_machine_id" string="Proposed Machine" optional="hide" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
                 <field
                     name="proposed_run_size"
                     string="Samples in the Run"
-                    optional="show"
+                    optional="hide"
                     invisible="not proposed_machine_id"
                     decoration-info="proposed_start"
+                    options="{'hide_when_empty': True}"
                 />
-                <field name="proposed_previous_start" string="Moved From" optional="show" width="130" decoration-warning="proposed_previous_start" />
-                <field name="location_display" optional="show" />
+                <field name="proposed_previous_start" string="Moved From" optional="hide" width="130" decoration-warning="proposed_previous_start" options="{'hide_when_empty': True}" />
+                <field name="location_display" optional="show" options="{'hide_when_empty': True}" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
                 <field name="assignee_id" optional="show" />
                 <field name="done_at" optional="hide" />
                 <field
                     name="status"
                     widget="badge"
+                    width="[100]"
                     decoration-warning="status == 'open'"
                     decoration-info="status in ('assigned', 'in_progress')"
                     decoration-success="status == 'done'"
@@ -60,20 +64,21 @@
                 <field name="name" />
                 <field name="type_id" optional="show" />
                 <field name="deadline" widget="relative_date" />
-                <field name="location_display" optional="show" />
+                <field name="location_display" optional="show" options="{'hide_when_empty': True}" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
                 <!-- The slot the plan proposes, worked out again for whoever claims the task. -->
-                <field name="proposed_start" string="Proposed Start" optional="show" width="130" decoration-info="proposed_start" />
-                <field name="proposed_end" string="Proposed End" optional="show" width="130" decoration-info="proposed_start" />
-                <field name="proposed_machine_id" string="Proposed Machine" optional="show" decoration-info="proposed_start" />
+                <field name="proposed_start" string="Proposed Start" optional="show" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_end" string="Proposed End" optional="show" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
+                <field name="proposed_machine_id" string="Proposed Machine" optional="show" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
                 <field
                     name="proposed_run_size"
                     string="Samples in the Run"
                     optional="show"
                     invisible="not proposed_machine_id"
                     decoration-info="proposed_start"
+                    options="{'hide_when_empty': True}"
                 />
-                <field name="proposed_previous_start" string="Moved From" optional="show" width="130" decoration-warning="proposed_previous_start" />
+                <field name="proposed_previous_start" string="Moved From" optional="show" width="130" decoration-warning="proposed_previous_start" options="{'hide_when_empty': True}" />
                 <button name="action_claim" type="object" string="Claim" class="btn-primary btn-sm" />
             </list>
         </field>
@@ -209,8 +214,10 @@
                                 The plan moved this proposed slot; it started at <field name="proposed_previous_start" class="d-inline" />.
                             </div>
                         </group>
-                        <field name="reassign_reason" colspan="2" invisible="not reassign_reason" />
-                        <field name="cancel_reason" colspan="2" invisible="not cancel_reason" />
+                        <group colspan="2" invisible="not reassign_reason and not cancel_reason">
+                            <field name="reassign_reason" invisible="not reassign_reason" />
+                            <field name="cancel_reason" invisible="not cancel_reason" />
+                        </group>
                         <field name="note" colspan="2" nolabel="1" placeholder="Details of the work" readonly="not can_edit" />
                         <field name="document_model" invisible="1" />
                         <field name="document_id" invisible="1" />
@@ -230,13 +237,13 @@
                         <page string="Bookings" name="bookings" invisible="not test_booking_ids">
                             <field name="test_booking_ids" readonly="1">
                                 <list create="0" delete="0" edit="0" decoration-muted="status == 'cancelled'">
-                                    <field name="starts_at" />
-                                    <field name="ends_at" />
+                                    <field name="starts_at" width="130" />
+                                    <field name="ends_at" width="130" />
                                     <field name="machine_id" />
-                                    <field name="person_id" />
+                                    <field name="person_id" width="[140]" />
                                     <field name="booked_by_id" />
-                                    <field name="status" widget="badge" />
-                                    <field name="result_ids" widget="many2many_tags" string="Result" groups="sol_laboratory.group_permission_test_result_read_all" />
+                                    <field name="status" widget="badge" width="[100]" />
+                                    <field name="result_ids" widget="many2many_tags" string="Result" width="[100]" groups="sol_laboratory.group_permission_test_result_read_all" />
                                 </list>
                             </field>
                         </page>
@@ -416,6 +423,32 @@
             <list position="attributes">
                 <attribute name="expand">1</attribute>
             </list>
+            <!-- A queued task reserves nothing yet: the slot the plan proposes replaces the planned one. -->
+            <field name="planned_start" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="planned_end" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="booked_machine_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="proposed_start" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="proposed_end" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="proposed_machine_id" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="proposed_run_size" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <!-- The task's name already says what it is; its type makes room for the slot. -->
+            <field name="type_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
         </field>
     </record>
 

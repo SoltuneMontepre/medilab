@@ -68,7 +68,7 @@ $plan-tones: (
 .o_plan_segment {
     display: inline-flex;
     padding: 2px;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     background: $ml-surface;
     border: 1px solid $ml-border;
 
@@ -78,7 +78,7 @@ $plan-tones: (
         gap: 0.25rem;
         padding: 0.25rem 0.75rem;
         border: 0;
-        border-radius: $ml-radius-sm;
+        border-radius: $ml-radius-control;
         font-size: 0.8125rem;
         font-weight: 600;
         color: $ml-text-muted;
@@ -104,7 +104,7 @@ $plan-tones: (
     justify-content: space-between;
     gap: 1rem;
     padding: 0.625rem 0.875rem;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-surface;
     font-size: 0.875rem;
 }
 
@@ -125,7 +125,7 @@ $plan-tones: (
     min-height: 0;
     padding: 0.75rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
 }
 
@@ -150,7 +150,7 @@ $plan-tones: (
 .o_plan_count {
     margin-left: 0.25rem;
     padding: 0 0.5rem;
-    border-radius: 1rem;
+    border-radius: $ml-radius-pill;
     font-size: 0.75rem;
     color: $ml-primary;
     background: $ml-primary-light;
@@ -185,7 +185,7 @@ $plan-tones: (
         gap: 0.25rem;
         padding: 0.125rem 0.625rem;
         border: 1px solid $ml-border;
-        border-radius: 1rem;
+        border-radius: $ml-radius-control;
         font-size: 0.75rem;
         font-weight: 600;
         color: $ml-text-secondary;
@@ -245,7 +245,7 @@ $plan-tones: (
     gap: 0.5rem;
     padding: 0.5rem 0.625rem 0.5rem 0;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
     cursor: pointer;
 
@@ -275,7 +275,7 @@ $plan-tones: (
 
 .o_plan_rail {
     flex: 0 0 4px;
-    border-radius: $ml-radius-sm 0 0 $ml-radius-sm;
+    border-radius: $ml-radius-surface 0 0 $ml-radius-surface;
 }
 
 .o_plan_card_body {
@@ -307,7 +307,7 @@ $plan-tones: (
 
 .o_plan_tag {
     padding: 0 0.375rem;
-    border-radius: 0.25rem;
+    border-radius: $ml-radius-control;
     font-size: 0.75rem;
     font-weight: 700;
 }
@@ -433,7 +433,7 @@ $plan-tones: (
 .o_plan_gantt_name {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     min-width: 0;
     padding: 0.25rem 0.5rem;
     font-size: 0.8125rem;
@@ -495,7 +495,7 @@ $plan-tones: (
     position: absolute;
     top: 0;
     bottom: 0;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
 }
 
 .o_plan_down {
@@ -523,7 +523,7 @@ $plan-tones: (
     bottom: 3px;
     z-index: 4;
     border: 2px dashed $ml-success;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     background: rgba($ml-success, 0.15);
     pointer-events: none;
 }
@@ -551,7 +551,7 @@ $plan-tones: (
     display: flex;
     flex-direction: column;
     padding: 0.25rem 0.5rem;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     font-size: 0.8125rem;
     line-height: 1.25;
     white-space: nowrap;
@@ -583,7 +583,7 @@ $plan-tones: (
     top: -100px;
     left: -100px;
     padding: 0.375rem 0.75rem;
-    border-radius: 1rem;
+    border-radius: $ml-radius-pill;
     font-size: 0.875rem;
     font-weight: 700;
     color: $ml-text-on-primary;
@@ -600,7 +600,7 @@ $plan-tones: (
     height: 24px;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     font-size: 0.8125rem;
     font-weight: 600;
     text-align: left;
@@ -758,7 +758,7 @@ $plan-tones: (
     width: 24rem;
     max-width: 100%;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
     box-shadow: $ml-shadow-lift;
 }
@@ -814,7 +814,7 @@ $plan-tones: (
     flex-direction: column;
     gap: 0.375rem;
     padding: 0.75rem;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-surface;
     background: $ml-warning-soft;
 
     h3 {
@@ -831,7 +831,7 @@ $plan-tones: (
     align-items: flex-start;
     padding: 0.5rem 0.625rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     text-align: left;
     background: $ml-surface;
 
@@ -847,6 +847,22 @@ $plan-tones: (
 
 .o_plan_assign {
     z-index: 6;
+}
+
+// On a wide window an open drawer takes a column of its own, so the timeline narrows beside it instead of hiding under it.
+@include media-breakpoint-up(xl) {
+    .o_plan_body_drawer {
+        grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr) 24rem;
+
+        .o_plan_drawer {
+            position: relative;
+            grid-row: 1;
+            grid-column: 3;
+            width: auto;
+            min-width: 0;
+            box-shadow: none;
+        }
+    }
 }
 
 .o_plan_assign_row {

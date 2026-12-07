@@ -72,7 +72,7 @@ class TestOrderFeasibility(OrderCase):
 
     def test_nobody_authorized_is_a_test_that_cannot_be_performed_yet(self):
         order = self.order()
-        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("person_id", "=", self.chemist.id)]).unlink()
+        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("parameter_id", "=", self.parameter.id)]).unlink()
 
         answers = self.answers(order)
 
@@ -191,7 +191,7 @@ class TestOrderFeasibility(OrderCase):
         # The sample arrives as the estimate counts: by the start of the day after its pickup.
         with freeze_time(datetime(2026, 10, 13, 7, 55)):
             request.sample_ids.with_user(self.env.ref("sol_laboratory.person_administrator").user_id).action_receive(
-                "1 bottle", "good"
+                1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
             )
             # Staff hand the sample over to the departments that test it, which receive it at once.
             request.sample_ids._mark_labels_printed()

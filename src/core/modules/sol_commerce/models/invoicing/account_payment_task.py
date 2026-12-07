@@ -22,7 +22,7 @@ REVIEW_NAME_FIELDS = {"amount", "currency_id", "memo", "partner_id"}
 
 
 # Phiếu thu: the task that asks the accountant to confirm a cash or transfer payment someone else recorded, and the
-# note that tells the salesperson a customer paid online, which needs no confirmation.
+# note that tells the salesperson a payment of the customer is verified.
 class AccountPaymentTask(models.Model, AccountPaymentBase):
     _inherit = MODEL_ACCOUNT_PAYMENT
 
@@ -48,26 +48,32 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
 
     def _finish_collection(self):
         super()._finish_collection()
-        self._tell_sales_paid_online()
+        self._tell_sales_payment_verified()
 
-    def _tell_sales_paid_online(self):
-        """Post on the order, to its salesperson, that the customer paid online: PayOS already verified it."""
-        for payment in self.sudo().filtered(lambda item: item.method == "online"):
+    def _tell_sales_payment_verified(self):
+        """Post on the order, to its salesperson, that a payment of the customer is verified: paid online, which PayOS
+        verified, or in cash or by transfer, which the accountant confirmed. Nobody is told of their own confirmation."""
+        for payment in self.sudo():
             order = payment.payment_request_id.order_id or payment.invoice_ids.order_id[:1]
-            if not order:
-                continue
             salesperson = order.user_id
+            own_confirmation = payment.method != "online" and payment.reviewed_by_id == salesperson
+            if not salesperson or own_confirmation:
+                continue
             env = staff_env(self.env, salesperson)
-            order.message_post(
-                body=env._(
-                    "%(customer)s paid %(amount)s online for order %(order)s; PayOS verified it.",
-                    customer=order.customer_id.name,
-                    amount=formatLang(env, payment.amount, currency_obj=payment.currency_id),
-                    order=order.name,
-                ),
-                partner_ids=salesperson.partner_id.ids,
-                subtype_xmlid="mail.mt_comment",
-            )
+            values = {
+                "customer": order.customer_id.name,
+                "amount": formatLang(env, payment.amount, currency_obj=payment.currency_id),
+                "order": order.name,
+            }
+            if payment.method == "online":
+                body = env._("%(customer)s paid %(amount)s online for order %(order)s; PayOS verified it.", **values)
+            else:
+                body = env._(
+                    "%(accountant)s confirmed the payment of %(amount)s from %(customer)s for order %(order)s.",
+                    accountant=payment.reviewed_by_id.name,
+                    **values,
+                )
+            order.message_post(body=body, partner_ids=salesperson.partner_id.ids, subtype_xmlid="mail.mt_comment")
 
     def action_cancel(self):
         result = super().action_cancel()

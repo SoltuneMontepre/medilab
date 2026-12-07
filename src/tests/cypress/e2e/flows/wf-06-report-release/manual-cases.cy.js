@@ -2,9 +2,10 @@ import { openMenu, openRow, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
+import { receiveAs } from "../../../support/reception";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, reviewPdfDownload, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const TESTER = "demo.tester";
@@ -110,9 +111,7 @@ function signFromReportsToSign(report) {
   cy.signInAs("lab_head");
   openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
   openRow(report.code);
-  cy.window().then((win) => cy.stub(win, "open").as("open"));
-  cy.contains(`${ACTIONS} button:visible`, "Review PDF").click();
-  cy.get("@open").should("have.been.called");
+  reviewPdfDownload(report);
   cy.signRecord("action_request_sign", { confirm: true });
 }
 
@@ -178,7 +177,7 @@ function orderReport() {
       const request = { model: "medilab.test.request", id: read.test_request_id[0] };
       return callAs(STAFF, "medilab.test.request", "read", [[request.id], ["status", "sample_ids", "code"]]).then(([found]) => {
         if (found.status === "draft") callAs(STAFF, "medilab.test.request", "action_confirm", [[request.id]]);
-        callAs(STAFF, "medilab.sample", "action_receive", [found.sample_ids, "2 bottles", "good"]);
+        receiveAs(STAFF, found.sample_ids, "good", { count: 2 });
         return callAs(STAFF, "medilab.sample", "read", [found.sample_ids, ["test_ids"]]).then((samples) => {
           const tests = samples.flatMap((sample) => sample.test_ids);
           testingTasks(tests).then(assignToTester);
@@ -527,12 +526,11 @@ describe("WF-06 manual test cases", () => {
     refAs(ADMIN, "sol_demo.demo_res_partner_hoa").then((hoa) => {
       step("The customer chooses e-mail and the portal for Results released, sent to Phạm Thị Hoa");
       cy.signInAs("customer");
-      cy.request("/my/notifications").then(({ body }) => {
+      cy.request("/my/settings").then(({ body }) => {
         const original = preferencesForm(body);
-        restore.push(() => portalPostAs("demo.customer", "/my/notifications", "/my/notifications", original));
+        restore.push(() => portalPostAs("demo.customer", "/my/settings", "/my/settings", original));
       });
-      cy.visit("/my");
-      cy.get("a[href='/my/notifications']:visible").first().click();
+      cy.visit("/my/settings");
       cy.get("#event-result\\.released").within(() => {
         cy.get("input[name='result.released:email']").check();
         cy.get("input[name='result.released:popup']").check();
@@ -549,7 +547,7 @@ describe("WF-06 manual test cases", () => {
         step("The customer has one new notification, in English, which is no longer new once opened");
         cy.signInAs("customer");
         cy.visit("/my/notifications");
-        cy.contains("#portal-notifications li", report.code).should("have.length", 1).and("contain", "New");
+        cy.contains("#portal-notifications li", report.code).should("have.length", 1).find("a").should("have.class", "is-unread");
         cy.contains("#portal-notifications li", report.code).find("a").click();
         cy.get("#notification-subject").should("have.text", report.code);
         cy.get("#notification-body").should(
@@ -557,7 +555,7 @@ describe("WF-06 manual test cases", () => {
           `The results of order ${order.name} are ready. Download report ${report.code} from your portal.`,
         );
         cy.visit("/my/notifications");
-        cy.contains("#portal-notifications li", report.code).should("not.contain", "New");
+        cy.contains("#portal-notifications li", report.code).find("a").should("not.have.class", "is-unread");
 
         step("One e-mail of the notice is queued to Phạm Thị Hoa, and no second notice is sent");
         reportMessages(report, "issued").should((messages) => {

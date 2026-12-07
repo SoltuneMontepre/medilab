@@ -83,6 +83,14 @@ class TestOrderForm(OrderCase):
         ]
         self.assertEqual(names[:2], ["customer_id", "partner_id"])
 
+    def test_saving_reads_the_contact_back_without_its_company(self):
+        order = self.make_quotable_order()
+        specification = {"partner_id": {"fields": {"display_name": {}}}}
+
+        [saved] = order.web_save({"expected_collection_date": order._collection_days()[1]}, specification)
+
+        self.assertEqual(saved["partner_id"]["display_name"], self.contact.name)
+
     def test_contact_is_hidden_for_an_individual(self):
         contact = self._nodes("//sheet//field[@name='partner_id']")[0]
         self.assertIn("customer_id and not customer_is_company", contact.get("invisible") or "")
@@ -237,7 +245,7 @@ class TestOrderForm(OrderCase):
 
     def test_notebook_leads_with_lines_collection_samples_and_revisions(self):
         pages = [page.get("name") for page in self._nodes("//notebook/page")]
-        self.assertEqual(pages[:4], ["order_lines", "sample_collection", "samples", "revisions"])
+        self.assertEqual(pages[:5], ["request_details", "order_lines", "sample_collection", "samples", "revisions"])
 
     def test_salesperson_sits_with_the_order_dates(self):
         self.assertTrue(self._nodes("//group[@name='order_details']/field[@name='user_id']"))
@@ -329,7 +337,7 @@ class TestOrderForm(OrderCase):
     def test_the_laboratory_answers_read_as_text_and_not_as_inputs(self):
         for name in ("can_perform_reason", "in_time_reason", "turnaround_missing", "unmarked_tests"):
             with self.subTest(field=name):
-                node = self._nodes(f"//sheet//field[@name='{name}']")[0]
+                node = self._nodes(f"//field[@name='{name}']")[0]
                 self.assertIn(node.get("readonly"), (None, "1", "True"))
 
     def test_sales_cannot_edit_the_expected_return_date(self):

@@ -1,7 +1,7 @@
 .modal {
     .modal-content {
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
         box-shadow: $ml-shadow;
         background: $ml-surface;
         color: $ml-text;
@@ -17,10 +17,6 @@
         }
     }
 
-    .modal-body {
-        padding-top: 1rem !important;
-    }
-
     .modal-footer {
         border-top: 1px solid $ml-border;
         background: $ml-surface;
@@ -31,7 +27,27 @@
 .o_dialog,
 .o_technical_modal {
     .modal-content {
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .modal-dialog:has(.o_form_view .o_notebook) {
+        width: calc(100% - 3rem);
+        max-width: 80rem;
+    }
+
+    .modal .o-mail-ChatterPanel:not(.o-isCollapsed) {
+        max-width: 28rem;
+    }
+}
+
+// Between a phone and a laptop, Bootstrap keeps a large dialog 500 pixels wide, which cuts the columns of its tables.
+// It takes the window's width instead.
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .modal-dialog.modal-lg,
+    .modal-dialog.modal-xl {
+        --modal-width: calc(100vw - 2rem);
     }
 }
 
@@ -50,7 +66,7 @@
     .o_notification {
         --Notification__background-color: #{$ml-surface};
         background: $ml-surface !important;
-        border-radius: $ml-radius !important;
+        border-radius: $ml-radius-surface !important;
         box-shadow: $ml-shadow !important;
         overflow: hidden;
         color: $ml-text;

@@ -13,10 +13,14 @@ const BOOKING_MODEL = "medilab.machine.booking";
 const TEST_MODEL = "medilab.sample.test";
 const MY_TASKS_ACTION = "sol_laboratory.action_medilab_task_mine";
 const QUEUE_ACTION = "sol_laboratory.action_medilab_task_queue";
+// Each list keeps only what still waits, so going back to it after approving or rejecting one leaves that one out.
 const APPROVALS = {
-  results: "medilab.test.result",
-  versions: "medilab.laboratory.file.version",
-  bookings: "medilab.machine.booking",
+  results: { model: "medilab.test.result", waiting: [["status", "=", "requested"]] },
+  versions: { model: "medilab.laboratory.file.version", waiting: [["approval_state", "in", ["none", "requested"]]] },
+  bookings: {
+    model: "medilab.machine.booking",
+    waiting: ["|", ["status", "=", "proposed"], "&", ["status", "=", "scheduled"], ["requested_start", "!=", false]],
+  },
 };
 const REFRESH_MILLISECONDS = 60000;
 const CLOCK_MILLISECONDS = 30000;
@@ -269,17 +273,17 @@ export class OperationsBoard extends Component {
       versions: (count) => (count === 1 ? _t("1 file version to sign") : _t("%s file versions to sign", count)),
       bookings: (count) => (count === 1 ? _t("1 booking to approve") : _t("%s bookings to approve", count)),
     };
-    for (const [key, model] of Object.entries(APPROVALS)) {
+    for (const [key, { model, waiting }] of Object.entries(APPROVALS)) {
       const ids = work.approvals[key];
       if (ids.length) {
         const name = labels[key](ids.length);
-        links.push({ key, tone: "warning", icon: "fact_check", text: name, run: () => this.openList(model, ids, name) });
+        links.push({ key, tone: "warning", icon: "fact_check", text: name, run: () => this.openList(model, ids, name, waiting) });
       }
     }
     return links;
   }
 
-  async openList(model, ids, name) {
+  async openList(model, ids, name, waiting) {
     await this.action.doAction({
       type: "ir.actions.act_window",
       name,
@@ -288,7 +292,7 @@ export class OperationsBoard extends Component {
         [false, "list"],
         [false, "form"],
       ],
-      domain: [["id", "in", ids]],
+      domain: [["id", "in", ids], ...waiting],
     });
   }
 
@@ -307,7 +311,8 @@ export class OperationsBoard extends Component {
         kind: "booking",
         id: booking.id,
         testId: booking.test_id,
-        time: booking.startAt ? booking.startAt.toFormat("HH:mm") : "",
+        // A running booking can start on another day, which its time then names.
+        time: booking.startAt ? this.dayTime(booking.startAt) : "",
         title: `${booking.code} · ${booking.parameter}`,
         detail: [booking.machine, booking.method].filter(Boolean).join(" · "),
         ...this.bookingState(booking),

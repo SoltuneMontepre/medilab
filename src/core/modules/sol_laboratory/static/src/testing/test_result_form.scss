@@ -77,7 +77,7 @@
         padding: 0.85rem 1.25rem 0.75rem;
         background: $ml-surface;
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
         box-shadow: $ml-shadow-form;
         box-sizing: border-box;
 
@@ -128,7 +128,7 @@
         display: inline-flex;
         flex-direction: row;
         border: 1px solid $ml-border-control;
-        border-radius: $ml-radius-sm;
+        border-radius: $ml-radius-control;
         overflow: hidden;
 
         .o_radio_item {

@@ -93,6 +93,14 @@
         <field name="committed_date" eval="(DateTime.today() + relativedelta(days=9)).strftime('%Y-%m-%d')" />
         <field name="status">confirmed</field>
     </record>
+    <!-- The customer signed for its sample at the site, then signed the correction of that record; the sample has not
+         arrived at the laboratory yet. -->
+    <record id="demo_test_request_corrected" model="medilab.test.request">
+        <field name="customer_id" ref="demo_customer_green_farm" />
+        <field name="request_date" eval="(DateTime.today() - relativedelta(days=1)).strftime('%Y-%m-%d')" />
+        <field name="committed_date" eval="(DateTime.today() + relativedelta(days=9)).strftime('%Y-%m-%d')" />
+        <field name="status">confirmed</field>
+    </record>
     <!-- Its samples were collected at the customer's site, signed for and confirmed back at the laboratory. -->
     <record id="demo_test_request_collected" model="medilab.test.request">
         <field name="customer_id" ref="demo_customer_green_farm" />

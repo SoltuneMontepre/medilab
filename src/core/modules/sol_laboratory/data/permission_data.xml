@@ -726,6 +726,26 @@
         <field name="document_model">medilab.measurement.unit</field>
         <field name="action">delete</field>
     </record>
+    <record id="permission_packaging_type_create_all" model="medilab.permission">
+        <field name="name">Create packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_packaging_type_edit_all" model="medilab.permission">
+        <field name="name">Edit packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_packaging_type_archive_all" model="medilab.permission">
+        <field name="name">Archive packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">archive</field>
+    </record>
+    <record id="permission_packaging_type_delete_all" model="medilab.permission">
+        <field name="name">Delete packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">delete</field>
+    </record>
     <record id="permission_parameter_authorization_create_all" model="medilab.permission">
         <field name="name">Create parameter authorizations</field>
         <field name="document_model">medilab.parameter.authorization</field>

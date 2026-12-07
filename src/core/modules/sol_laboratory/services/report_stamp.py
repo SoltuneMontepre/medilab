@@ -258,9 +258,11 @@ def _fit(text, font, size, width):
     natural = pdfmetrics.stringWidth(text, font, size)
     if natural <= width:
         return text, size
-    size = max(min(size, size * width / natural), min(size, MIN_FONT_SIZE))
-    if pdfmetrics.stringWidth(text, font, size) <= width:
-        return text, size
+    # Widths grow with the size, so the scaled text fits; measuring it again could cut it over a rounding error.
+    scaled = size * width / natural
+    if scaled >= min(size, MIN_FONT_SIZE):
+        return text, scaled
+    size = min(size, MIN_FONT_SIZE)
     while text and pdfmetrics.stringWidth(f"{text}…", font, size) > width:
         text = text[:-1]
     return f"{text}…", size

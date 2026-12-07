@@ -2,56 +2,74 @@
 <odoo>
     <template id="catalog_page" name="Catalog">
         <t t-call="portal.frontend_layout">
-            <div class="container py-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h1>Catalog</h1>
+            <div class="container py-4 o_medilab_catalog_page">
+                <div class="o_medilab_page_heading">
+                    <h1 class="mb-0">Catalog</h1>
                     <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)<t t-if="cart_quantity"> · <t t-out="cart_total" t-options="{'widget': 'monetary', 'display_currency': cart_currency}" /></t></a>
                 </div>
-                <p t-if="error" class="text-danger" t-out="error" />
-                <form method="get" action="/catalog" class="row g-2 mb-4">
-                    <div class="col-md-3">
-                        <select name="sample_type" class="form-select o_medilab_catalog_filter" aria-label="Sample type">
-                            <option value="">All sample types</option>
-                            <t t-foreach="sample_types" t-as="sample">
-                                <option t-att-value="sample.id" t-att-selected="str(sample.id) == str(sample_type)" t-out="sample.name" />
-                            </t>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <select name="group" class="form-select o_medilab_catalog_filter" aria-label="Parameter group">
-                            <option value="">All parameter groups</option>
-                            <t t-foreach="parameter_groups" t-as="parameter_group">
-                                <option t-att-value="parameter_group.id" t-att-selected="str(parameter_group.id) == str(group)" t-out="parameter_group.name" />
-                            </t>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="input-group">
+                <p t-if="error" class="alert alert-danger" t-out="error" />
+                <form method="get" action="/catalog" class="o_medilab_catalog_search" role="search">
+                    <div class="d-flex gap-2 mb-3">
+                        <div class="input-group input-group-lg flex-grow-1">
                             <span class="input-group-text"><i class="oi" data-icon="search" aria-hidden="true" /></span>
-                            <input type="search" name="name" class="form-control" placeholder="Search parameters" aria-label="Search parameters" t-att-value="name" />
+                            <input type="search" name="name" class="form-control" placeholder="Search parameters or packages" aria-label="Search parameters or packages" t-att-value="name" />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="oi me-1" data-icon="search" aria-hidden="true" />Search</button>
+                    </div>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6 col-lg-4">
+                            <label for="catalog_sample_type" class="form-label">Sample type</label>
+                            <div class="o_medilab_search_select">
+                                <span class="d-none" data-select-search="">Search sample types</span>
+                                <select id="catalog_sample_type" name="sample_type" class="form-select o_medilab_catalog_filter" aria-label="Sample type">
+                                    <option value="">All sample types</option>
+                                    <t t-foreach="sample_types" t-as="sample">
+                                        <option t-att-value="sample.id" t-att-data-parent="sample.parent_id.id or ''" t-att-selected="str(sample.id) == str(sample_type)" t-out="sample.name" />
+                                    </t>
+                                </select>
+                                <owl-component name="sol_commerce.PortalSelect" props='{"selectId": "catalog_sample_type"}' />
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label for="catalog_group" class="form-label">Parameter group</label>
+                            <div class="o_medilab_search_select">
+                                <span class="d-none" data-select-search="">Search parameter groups</span>
+                                <select id="catalog_group" name="group" class="form-select o_medilab_catalog_filter" aria-label="Parameter group">
+                                    <option value="">All parameter groups</option>
+                                    <t t-foreach="parameter_groups" t-as="parameter_group">
+                                        <option t-att-value="parameter_group.id" t-att-selected="str(parameter_group.id) == str(group)" t-out="parameter_group.name" />
+                                    </t>
+                                </select>
+                                <owl-component name="sol_commerce.PortalSelect" props='{"selectId": "catalog_group"}' />
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <label for="catalog_price_min" class="form-label">Price</label>
+                            <div class="input-group">
+                                <input id="catalog_price_min" type="number" name="price_min" class="form-control" placeholder="From" aria-label="From" min="0" step="1000" t-att-value="price_min" />
+                                <span class="input-group-text">–</span>
+                                <input type="number" name="price_max" class="form-control" placeholder="Up to" aria-label="Up to" min="0" step="1000" t-att-value="price_max" />
+                                <span class="input-group-text" t-out="cart_currency.symbol" />
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="input-group" role="group" aria-label="Price">
-                            <span class="input-group-text">Price</span>
-                            <input type="number" name="price_min" class="form-control" placeholder="From" aria-label="From" min="0" step="1000" t-att-value="price_min" />
-                            <span class="input-group-text">–</span>
-                            <input type="number" name="price_max" class="form-control" placeholder="Up to" aria-label="Up to" min="0" step="1000" t-att-value="price_max" />
-                            <span class="input-group-text">₫</span>
-                        </div>
-                    </div>
-                    <div class="col-md-1 d-grid">
-                        <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="filter_alt" aria-hidden="true" />Filter</button>
-                    </div>
+                    <a t-if="name or sample_type or group or price_min or price_max" href="/catalog" class="d-inline-block mt-3">Clear the filters</a>
                 </form>
-                <t t-if="packages">
-                    <h2 class="h4 mt-4 mb-3">Service packages</h2>
+                <section t-if="packages" class="mb-4" aria-labelledby="catalog_packages_title">
+                    <h2 id="catalog_packages_title" class="h4 mb-3">Service packages <span class="o_medilab_section_count" t-out="len(packages)" /></h2>
                     <t t-call="sol_commerce.catalog_packages" products="packages" />
-                </t>
-                <t t-foreach="groups" t-as="entry">
-                    <t t-call="sol_commerce.catalog_parameters" group="entry[0]" products="entry[1]" />
-                </t>
-                <p t-if="not packages and not groups" class="text-muted">No parameter or package matches the filters.</p>
+                </section>
+                <section t-if="groups" aria-labelledby="catalog_parameters_title">
+                    <h2 id="catalog_parameters_title" class="h4 mb-3">Parameters</h2>
+                    <t t-foreach="groups" t-as="entry">
+                        <t t-call="sol_commerce.catalog_parameters" group="entry[0]" products="entry[1]" />
+                    </t>
+                </section>
+                <div t-if="not packages and not groups" class="o_medilab_empty_state">
+                    <i class="oi" data-icon="search_off" aria-hidden="true" />
+                    <p>No parameter or package matches the filters.</p>
+                    <a href="/catalog">Clear the filters</a>
+                </div>
             </div>
         </t>
     </template>
@@ -78,7 +96,7 @@
                 <t t-set="currency" t-value="product.currency_id" />
                 <t t-set="choices" t-value="product._orderable_sample_types(request.env.user.partner_id)" />
                 <div class="col">
-                    <div class="card h-100">
+                    <div class="card h-100 o_medilab_package_card">
                         <div class="card-body d-flex flex-column gap-2">
                             <t t-call="sol_commerce.catalog_regulation" />
                             <div class="d-flex justify-content-between align-items-start gap-3">
@@ -219,7 +237,7 @@
                                 </div>
                                 <p t-if="offer['next_date']" class="small text-muted mb-0">
                                     From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
-                                    <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" /> for the whole package
+                                    <span class="o_medilab_package_next_total" t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                                 </p>
                                 <select t-if="not cart_line and len(sample_types) &gt; 1" name="sample_type_id" class="form-select" required="required" aria-label="Sample type">
                                     <option value="">Choose the sample type</option>
@@ -248,8 +266,9 @@
 
     <template id="catalog_package_row">
         <t t-set="price" t-value="parameter.price_ids[:1].list_price * times" />
+        <t t-set="next_price" t-value="offer['next_date'] and parameter.price_ids[:1]._price_on(offer['next_date']) * times" />
         <td class="o_medilab_shrink">
-            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-aria-label="parameter.name" t-att-checked="ticked and 'checked' or None" />
+            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-data-next-price="next_price or None" t-att-aria-label="parameter.name" t-att-checked="ticked and 'checked' or None" />
         </td>
         <td><t t-out="parameter.name" /><span t-if="times &gt; 1" class="text-muted"> × <t t-out="times" /></span></td>
         <td class="text-end text-nowrap" t-out="price" t-options="{'widget': 'monetary', 'display_currency': currency}" />
@@ -548,11 +567,14 @@
 
     <template id="order_submitted" name="Order submitted">
         <t t-call="portal.frontend_layout">
-            <div class="container py-4">
+            <div class="container py-4"><div class="card card-body">
                 <h1>Order submitted</h1>
                 <p>Your order <t t-out="order.name" /> is in the sales queue.</p>
-                <a class="btn btn-secondary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Back to the catalog</a>
-            </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-if="not request.env.user._is_public()" class="btn btn-primary" t-att-href="url_for('/orders/%s' % order.id)" id="order_submitted_view"><i class="oi me-1" data-icon="receipt_long" aria-hidden="true" />View order <t t-out="order.name" /></a>
+                    <a class="btn btn-secondary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Back to the catalog</a>
+                </div>
+            </div></div>
         </t>
     </template>
 

@@ -98,6 +98,7 @@ Acceptance criteria:
 | Rule | Description |
 | --- | --- |
 | Laboratory statistics | For a period and across all departments, show completed sample tests, on-time share, average receipt-to-approval time, overdue sample tests, retests and workload per person, using the same measures as [department statistics](head-of-department.md#6-testing-statistics-us-hd18). |
+| Dashboard | The [testing dashboard](../../../specs/testing-dashboard.md) compares the departments for the period and narrows to one. |
 
 Acceptance criteria:
 

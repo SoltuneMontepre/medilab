@@ -39,6 +39,7 @@ ORDER_PERMISSIONS = (
     "customer.sales.terms.edit.all",
     "request.party.read.all",
     "request.party.edit.all",
+    "support.request.read.all",
 )
 
 
@@ -194,5 +195,9 @@ class OrderCase(PricingCase):
 
     def collection_tasks(self, order):
         return self.env[MODEL_TASK].search(
-            [("document_model", "=", MODEL_TEST_REQUEST), ("document_id", "=", order.test_request_id.id)]
+            [
+                ("type_id", "=", self.collection_type().id),
+                ("document_model", "=", MODEL_TEST_REQUEST),
+                ("document_id", "=", order.test_request_id.id),
+            ]
         )

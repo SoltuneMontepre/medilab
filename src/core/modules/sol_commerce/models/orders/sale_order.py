@@ -23,6 +23,7 @@ from odoo.addons.sol_commerce.constants.orders import (
     FINISHED_STATUSES,
     FOLLOW_UP_BY_QUOTATION_STATUS,
     FOLLOW_UP_PAID,
+    FOLLOW_UP_REVISING,
     FOLLOW_UP_UNPAID,
     NOTIFIED_STATUSES,
     PORTAL_LOCKED_ORDER_FIELDS,
@@ -150,7 +151,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         # Quotations sent for the order, one per revision.
         quotation_ids = fields.One2many(MODEL_QUOTATION, "order_id", string="Quotations")
         # Where the latest quotation stands: unpaid until the advance is paid or, sent without an advance, accepted;
-        # declined or expired; empty when none was sent.
+        # declined or expired; being revised while Sales prepares the next revision; empty when none was sent.
         quotation_follow_up = fields.Selection(
             [
                 (FOLLOW_UP_UNPAID, "Unpaid"),
@@ -158,6 +159,7 @@ class SaleOrder(models.Model, SaleOrderBase):
                 (QUOTATION_ACCEPTED, "Accepted"),
                 (QUOTATION_DECLINED, "Declined"),
                 (QUOTATION_EXPIRED, "Expired"),
+                (FOLLOW_UP_REVISING, "Being revised"),
             ],
             compute="_compute_quotation_follow_up",
             store=True,
@@ -654,13 +656,21 @@ class SaleOrder(models.Model, SaleOrderBase):
             .create({"order_id": self.id, "reason": text, "requested_by_id": self.env.uid})
         )
 
-    @api.depends("quotation_ids.status", "quotation_ids.revision", "quotation_ids.payment_request_ids.kind")
+    @api.depends(
+        "state",
+        "order_status",
+        "quotation_ids.status",
+        "quotation_ids.revision",
+        "quotation_ids.payment_request_ids.kind",
+    )
     def _compute_quotation_follow_up(self):
         for order in self:
             quotation = order._latest_quotation()
             # The balance requested after confirmation is no advance: the quotation was accepted without one.
             advance = quotation.payment_request_ids.filtered(lambda ask: ask.kind == "advance")
-            if quotation.status == QUOTATION_ACCEPTED and not advance:
+            if quotation and order.state == "draft" and order.order_status == STATUS_CLAIMED:
+                order.quotation_follow_up = FOLLOW_UP_REVISING
+            elif quotation.status == QUOTATION_ACCEPTED and not advance:
                 order.quotation_follow_up = QUOTATION_ACCEPTED
             else:
                 order.quotation_follow_up = FOLLOW_UP_BY_QUOTATION_STATUS.get((quotation.status or ""), False)
@@ -691,8 +701,17 @@ class SaleOrder(models.Model, SaleOrderBase):
         """Store the next revision of the quotation as a PDF and mark the revision before it replaced."""
         self.check_access("write")
         if self.env.context.get(QUOTATION_DIALOG):
-            # The button asks Sales for the payment deadline and the expected sample pickup first.
+            # The button asks Sales for the payment deadline and the expected sample pickup first, once the order
+            # itself has what the quotation needs.
             self.ensure_one()
+            lines = self._catalog_lines()
+            if not lines:
+                raise UserError(
+                    self.env._("Add at least one parameter or service package before sending the quotation.")
+                )
+            missing = self._quotation_order_errors(lines)
+            if missing:
+                raise UserError("\n".join(missing))
             action = self.env["ir.actions.act_window"]._for_xml_id("sol_commerce.action_medilab_quotation_send")
             action["context"] = {
                 "default_order_id": self.id,
@@ -720,15 +739,21 @@ class SaleOrder(models.Model, SaleOrderBase):
         if missing:
             raise UserError("\n".join(missing))
         # The catalog may have stopped offering a parameter on a sample type since the line got its sample type.
-        lines._check_offered_on_sample()
+        lines._check_offered_on_sample(check_ways=False)
         self.order_line._way_lines()._check_ways_can_be_sent()
         latest = self._latest_quotation()
         if latest.status == QUOTATION_REPLACED:
             raise UserError(self.env._("A replaced quotation cannot be sent. Send the current revision instead."))
-        if latest.status in (QUOTATION_ACCEPTED, QUOTATION_SENT) and self.state != "draft":
+        if latest and self.state != "draft":
             raise UserError(self.env._("This quotation was already sent. Revise it to send a new revision."))
 
     def _quotation_missing_field_errors(self, lines):
+        """What the order lacks to send its quotation, on the order itself or in the Send quotation dialog."""
+        return self._quotation_order_errors(lines)
+
+    def _quotation_order_errors(self, lines):
+        """What the order itself lacks to send its quotation, which Sales completes on the order before the Send
+        quotation dialog opens."""
         missing = []
         untyped = lines.filtered(lambda line: not line.sample_type_id)
         if untyped:

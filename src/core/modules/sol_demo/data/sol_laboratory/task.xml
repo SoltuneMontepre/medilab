@@ -436,6 +436,15 @@
         <field name="document_model">medilab.test.request</field>
         <field name="document_id" eval="ref('demo_test_request_collecting')" />
     </record>
+    <record id="demo_task_sample_collection_corrected" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_collection" />
+        <field name="name">Collect well water at Green Farm, lot 1205</field>
+        <field name="assignee_id" ref="demo_person_sample_delivery_staff" />
+        <field name="status">in_progress</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.test.request</field>
+        <field name="document_id" eval="ref('demo_test_request_corrected')" />
+    </record>
     <record id="demo_task_sample_collection_arrived" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_collection" />
         <field name="name">Collect well water at Green Farm</field>

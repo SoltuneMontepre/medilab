@@ -1,5 +1,6 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { reviewPdfDownload } from "./setup";
 
 const ADMIN = "demo.administrator";
 const LAB_HEAD = "demo.lab_head";
@@ -26,13 +27,6 @@ const waitingCandidate = (report) =>
     fields: ["origin", "report_number", "attachment_id", "docx_version_id", "template_version_id"],
   }).then((rows) => rows[0]);
 
-// Opens the URL an action button opens in a new tab, in the current session.
-function openedUrl(button) {
-  cy.window().then((win) => cy.stub(win, "open").as("open"));
-  cy.get(`${ACTIONS} button[name=${button}]`).click();
-  return cy.get("@open").should("have.been.called").then((open) => open.firstCall.args[0]);
-}
-
 describe("WF-06 Report preparation", () => {
   it("TC-WF06-M2 shows the lab head the PDF MediLab prepared and lets nobody edit the draft", () => {
     refAs(ADMIN, REPORT).then((report) => {
@@ -43,10 +37,7 @@ describe("WF-06 Report preparation", () => {
         cy.get(".o_form_view .alert-info").should("be.visible");
         cy.get(`${ACTIONS} button[name=action_edit_draft]`).should("not.exist");
         cy.get(`${ACTIONS} button[name=action_prepare_pdf]`).should("not.exist");
-        openedUrl("action_open_candidate").then((url) => {
-          expect(url).to.equal(`/web/content/${candidate.attachment_id[0]}`);
-          cy.request(url).its("headers.content-type").should("contain", "application/pdf");
-        });
+        reviewPdfDownload(report).should("equal", `/web/content/${candidate.attachment_id[0]}?download=true`);
         cy.readRecord(report, ["code", "status", "template_version_id", "draft_file_id"]).should((read) => {
           expect(read.code, "reserved number").to.equal(candidate.report_number);
           expect(read.status).to.equal("draft");

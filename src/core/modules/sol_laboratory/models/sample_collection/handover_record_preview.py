@@ -52,8 +52,7 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
                     line.expected_count,
                     line.actual_count,
                     line.physical_state,
-                    line.quantity,
-                    line.excess_material,
+                    line.packaging_type_id.id,
                     line.condition,
                     line.condition_note,
                 ]
@@ -74,8 +73,12 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
         self.check_access("read")
         if self.status != "draft":
             raise UserError(self.env._("Handover record %s is signed; open its PDF instead.", self.code))
-        if not self.sample_ids.filtered("condition"):
+        if not self.sample_ids:
             raise UserError(self.env._("Add the samples to handover record %s before showing it.", self.code))
+        if not self.sample_ids.filtered("condition"):
+            raise UserError(
+                self.env._("Record the condition of the samples on handover record %s before showing it.", self.code)
+            )
         if token is not None:
             self._check_shown(token)
         pdf, _report_type = self.env["ir.actions.report"]._render_qweb_pdf(HANDOVER_RECORD_REPORT, self.ids)
@@ -95,13 +98,14 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
 
     def action_open_customer_signing(self):
         """The web's signing screen: the record as its PDF, which the customer reads to its end before signing. The
-        staff member who took the samples confirms with a code of their signing authenticator first."""
+        staff member who took the samples confirms with a code of their signing authenticator first, which then opens
+        the screen."""
         self.ensure_one()
         self._check_signing_allowed()
         person = self._check_staff_ready()
         self._preview_pdf()
         if not person._signing_window_open():
-            return self.env[MODEL_SIGNING_CONFIRMATION].create({})._action()
+            return self.env[MODEL_SIGNING_CONFIRMATION]._open(self)
         signing = self.env[MODEL_HANDOVER_RECORD_SIGNING].create(
             {"record_id": self.id, "preview_token": self._preview_token()}
         )

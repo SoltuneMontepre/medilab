@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
-import type { HandoverRecord, PhysicalState, SampleAtSite, SampleCondition } from "../../api";
+import type { ExpectedSamplingGroup, HandoverRecord, PackagingType, PhysicalState, SampleAtSite, SampleCondition } from "../../api";
 import type { MessageKey } from "../../i18n";
 import { useT } from "../../locale";
 import { useAction, useRecord } from "../../record";
@@ -13,6 +13,7 @@ import { ActionProblem } from "../connection/ActionProblem";
 import { LoadNotice } from "../connection/LoadNotice";
 import { samplePath } from "../documents/documentPath";
 import { ActionBar } from "../shared/ActionBar";
+import { Dropdown } from "../shared/Dropdown";
 import { LinkRow } from "../shared/LinkRow";
 import { Pills } from "../shared/Pills";
 import { Screen } from "../shared/Screen";
@@ -23,41 +24,42 @@ const CONDITIONS: SampleCondition[] = ["good", "unusable", "insufficient"];
 
 interface Entry {
   state: PhysicalState | null;
-  quantity: string;
   count: string;
+  packaging: number | null;
   condition: SampleCondition | null;
   note: string;
-  excess: string;
 }
 
-/** What sample delivery staff record of one sample at the customer's site: its physical state, the amount, its
- * condition with a note, the physical samples handed over and any excess material. It fills the sample's line of the
- * collection's draft handover record, which the customer then reads and signs. */
+/** What sample delivery staff record of one sample at the customer's site: its physical state, the physical samples
+ * handed over, the packaging they come in, chosen from the list, and its condition with a note, beside the containers
+ * and amounts expected, which they only read. It fills the sample's line of the collection's draft handover record,
+ * which the customer then reads and signs. */
 export function SampleAtSiteScreen() {
   const t = useT();
   const { call } = useSession();
   const { id, sampleId, code } = useLocalSearchParams<{ id: string; sampleId: string; code?: string }>();
   const { load, reload } = useRecord<HandoverRecord>(`/handover-records/${encodeURIComponent(id)}`);
+  const packagingTypes = useRecord<{ packaging_types: PackagingType[] }>("/packaging-types");
   const { problem, busy, run } = useAction();
   const [edits, setEdits] = useState<Partial<Entry>>({});
   const [invalid, setInvalid] = useState<MessageKey | null>(null);
 
   const record = load.state === "ready" ? load.value : null;
   const line = record?.samples.find((sample) => sample.sample_id === Number(sampleId));
+  const offered = packagingTypes.load.state === "ready" ? packagingTypes.load.value.packaging_types : [];
   // What was recorded before fills the form, so a second visit changes it rather than starting again.
-  const { state, quantity, count, condition, note, excess }: Entry = {
+  const { state, count, packaging, condition, note }: Entry = {
     state: line?.physical_state_code ?? null,
-    quantity: line?.quantity ?? "",
     count: line ? String(line.actual_count) : "",
+    packaging: line?.packaging_type_id ?? null,
     condition: line?.condition_code ?? null,
     note: line?.condition_note ?? "",
-    excess: line?.excess_material ?? "",
     ...edits,
   };
   const edit = (values: Partial<Entry>) => setEdits((current) => ({ ...current, ...values }));
 
   function save() {
-    if (!quantity.trim() || !condition) {
+    if (!count.trim() || !packaging || !condition) {
       setInvalid("site.missing");
       return;
     }
@@ -65,19 +67,18 @@ export function SampleAtSiteScreen() {
       setInvalid("site.noteNeeded");
       return;
     }
-    const actual = count.trim() ? Number(count) : undefined;
-    if (actual !== undefined && !(Number.isInteger(actual) && actual > 0)) {
+    const actual = Number(count);
+    if (!(Number.isInteger(actual) && actual > 0)) {
       setInvalid("site.invalidCount");
       return;
     }
     setInvalid(null);
     const body: SampleAtSite = {
       physical_state: state,
-      quantity: quantity.trim(),
+      actual_count: actual,
+      packaging_type_id: packaging,
       condition,
       condition_note: note.trim() || null,
-      excess_material: excess.trim() || null,
-      ...(actual === undefined ? {} : { actual_count: actual }),
     };
     void run(async () => {
       await call<HandoverRecord>(`/handover-records/${encodeURIComponent(id)}/samples/${encodeURIComponent(sampleId)}`, {
@@ -110,8 +111,18 @@ export function SampleAtSiteScreen() {
       }
     >
       <LoadNotice load={load} gone={t("handover.gone")} onRetry={reload} />
+      <LoadNotice load={packagingTypes.load} gone={t("handover.gone")} onRetry={packagingTypes.reload} />
       {record && (
         <>
+          {!!line?.expected_sampling.length && (
+            <Sheet title={t("site.expected")}>
+              {keyed(line.expected_sampling.map((group) => describe(group))).map(({ key, text }, index) => (
+                <Text key={key} style={shared.text} testID={`site-expected-${index}`}>
+                  {text}
+                </Text>
+              ))}
+            </Sheet>
+          )}
           <Sheet title={t("site.title")}>
             <View style={styles.field}>
               <Text style={shared.label}>{t("site.state")}</Text>
@@ -123,10 +134,6 @@ export function SampleAtSiteScreen() {
               />
             </View>
             <View style={styles.field}>
-              <Text style={shared.label}>{t("site.quantity")}</Text>
-              <TextInput accessibilityLabel={t("site.quantity")} style={shared.input} value={quantity} onChangeText={(value) => edit({ quantity: value })} testID="site-quantity" />
-            </View>
-            <View style={styles.field}>
               <Text style={shared.label}>{t("site.actualCount")}</Text>
               <TextInput
                 accessibilityLabel={t("site.actualCount")}
@@ -135,6 +142,18 @@ export function SampleAtSiteScreen() {
                 onChangeText={(value) => edit({ count: value })}
                 keyboardType="number-pad"
                 testID="site-count"
+              />
+            </View>
+            <View style={styles.field}>
+              <Text style={shared.label}>{t("site.packaging")}</Text>
+              <Dropdown
+                label={t("site.packaging")}
+                options={offered.map((type) => ({ value: type.id, label: type.name }))}
+                chosen={packaging}
+                chosenLabel={line?.packaging_type}
+                placeholder={t("site.choosePackaging")}
+                onChoose={(value) => edit({ packaging: value })}
+                testID="site-packaging"
               />
             </View>
             <View style={styles.field}>
@@ -157,10 +176,6 @@ export function SampleAtSiteScreen() {
                 testID="site-note"
               />
             </View>
-            <View style={styles.field}>
-              <Text style={shared.label}>{t("site.excess")}</Text>
-              <TextInput accessibilityLabel={t("site.excess")} style={shared.input} value={excess} onChangeText={(value) => edit({ excess: value })} testID="site-excess" />
-            </View>
           </Sheet>
           <Sheet>
             <LinkRow
@@ -174,6 +189,22 @@ export function SampleAtSiteScreen() {
       )}
     </Screen>
   );
+}
+
+/** A sampling group as one line, such as "500 mL · PET bottle". */
+function describe(group: ExpectedSamplingGroup) {
+  const amount = group.amount ? `${group.amount} ${group.unit}`.trim() : "";
+  return [amount, group.container_type].filter(Boolean).join(" · ");
+}
+
+/** Each line with a key that stays the same while the list does: the line itself, and how many times it came before. */
+function keyed(lines: string[]) {
+  const seen = new Map<string, number>();
+  return lines.map((text) => {
+    const count = seen.get(text) ?? 0;
+    seen.set(text, count + 1);
+    return { key: `${text}#${count}`, text };
+  });
 }
 
 const styles = StyleSheet.create({

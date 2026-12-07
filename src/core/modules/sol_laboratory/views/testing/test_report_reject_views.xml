@@ -9,7 +9,7 @@
                     <field name="report_id" invisible="1" />
                     <field name="available_result_ids" invisible="1" />
                     <field name="reason" />
-                    <field name="result_ids" widget="many2many_tags" options="{'no_create': True}" />
+                    <field name="result_ids" widget="many2many_tags" options="{'no_create': True}" required="1" />
                 </group>
                 <footer>
                     <button name="action_reject" type="object" string="Reject" class="btn-danger" />

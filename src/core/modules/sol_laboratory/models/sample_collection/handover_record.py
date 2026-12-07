@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -68,8 +69,14 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         handed_over_at = fields.Datetime(required=True, default=fields.Datetime.now)
         # Name of the customer's person who handed the samples over and signed.
         handed_over_by_name = fields.Char(string="Handed Over By", required=True)
-        # Sample delivery staff who took the samples.
-        received_by_id = fields.Many2one(MODEL_PERSON, string="Received By", required=True, ondelete="restrict")
+        # Sample delivery staff who took the samples; the person filling in the record by default.
+        received_by_id = fields.Many2one(
+            MODEL_PERSON,
+            string="Received By",
+            required=True,
+            ondelete="restrict",
+            default=lambda self: self.env[MODEL_PERSON]._current(),
+        )
         # Whether the customer has signed: draft or signed.
         status = fields.Selection(
             [("draft", "Draft"), ("signed", "Signed")], required=True, default="draft", readonly=True, copy=False
@@ -100,10 +107,12 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         )
         # When the PDF was emailed to the customer.
         sent_at = fields.Datetime(readonly=True, copy=False)
-        # Samples on the record, with the amount and condition handed over.
+        # Samples on the record, with the physical samples, packaging and condition handed over.
         sample_ids = fields.One2many(MODEL_HANDOVER_RECORD_SAMPLE, "record_id", string="Samples")
         # Why the customer may not sign the record yet, such as its test request being a draft; empty once they may.
         signing_notice = fields.Char(compute="_compute_signing_notice", compute_sudo=True)
+        # Why a draft lists none of its request's samples: other drafts of the request already list them.
+        other_draft_notice = fields.Char(compute="_compute_other_draft_notice")
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a handover record must be unique.")
 
@@ -113,6 +122,25 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             request = record.request_id
             record.signing_notice = request.status == "draft" and self.env._(
                 "Handover record %s is signed once test request %s is confirmed.", record.code, request.code
+            )
+
+    @api.depends("request_id", "sample_ids", "status")
+    def _compute_other_draft_notice(self):
+        for record in self:
+            others = self.browse()
+            if record.status == "draft" and record.request_id and not record.sample_ids:
+                others = self.search(
+                    [
+                        ("request_id", "=", record.request_id.id),
+                        ("status", "=", "draft"),
+                        ("id", "!=", record._origin.id or 0),
+                        ("sample_ids", "!=", False),
+                    ]
+                )
+            record.other_draft_notice = bool(others) and self.env._(
+                "%(records)s, a draft of %(request)s, already lists its samples still to hand over: record them there.",
+                records=format_list(self.env, others.mapped("code")),
+                request=record.request_id.code,
             )
 
     def _check_signing_allowed(self):
@@ -141,6 +169,14 @@ class HandoverRecord(models.Model, HandoverRecordBase):
     def _onchange_request_id(self):
         samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
+
+    def _list_samples(self, samples):
+        """Add a line for each of the samples the draft record does not list yet, for staff to record at the
+        customer's site."""
+        self.ensure_one()
+        unlisted = samples - self.sample_ids.sample_id
+        if unlisted:
+            self.write({"sample_ids": [Command.create({"sample_id": sample.id}) for sample in unlisted]})
 
     @api.depends("signature_attachment_id", "staff_signature_attachment_id")
     def _compute_signature_images(self):
@@ -197,8 +233,8 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         recorded = self.sample_ids.filtered("condition")
         if not recorded:
             raise UserError(self.env._("Add the samples to handover record %s before signing it.", self.code))
-        for line in recorded.filtered(lambda line: not (line.quantity or "").strip()):
-            raise UserError(self.env._("Record the amount of %s handed over before signing.", line.sample_id.code))
+        for line in recorded.filtered(lambda line: not line.packaging_type_id):
+            raise UserError(self.env._("Choose the packaging of %s handed over before signing.", line.sample_id.code))
         self._check_signing_allowed()
         self.check_access("write")
         staff = self._check_staff_may_sign()

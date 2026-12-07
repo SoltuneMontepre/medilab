@@ -1,5 +1,5 @@
-// The priority request card under the order's name: the tone icon, the answer and the actions in one row, coloured
-// by the icon the answer shows.
+// The priority request and feasibility cards of the order: the tone icon, the answer and the actions in one row,
+// coloured by the icon the answer shows.
 .o_medilab_priority_card {
     display: flex;
     align-items: center;
@@ -8,7 +8,7 @@
     padding: 0.5rem 0.875rem;
     border: 1px solid $ml-border;
     border-left: 4px solid $ml-border-strong;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
 
     &:has(.o_medilab_tone_success:not(.o_invisible_modifier)) {
@@ -77,9 +77,23 @@
     gap: 0.375rem;
     margin-top: 0.25rem;
     padding: 0.5rem 0.75rem;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-surface;
     background: rgba($ml-surface, 0.7);
     color: $ml-text-secondary;
+    font-style: italic;
+}
+
+// What exactly keeps the laboratory from performing the order, one sentence a line, in place of its reason group.
+.o_medilab_feasibility_causes {
+    color: $ml-text;
+    font-size: $ml-font-size-sm;
+    white-space: pre-line;
+}
+
+// Who Sales waits for, once asked.
+.o_medilab_feasibility_waiting {
+    color: $ml-text-secondary;
+    font-size: $ml-font-size-sm;
     font-style: italic;
 }
 
@@ -114,7 +128,7 @@
     margin: 0 0 0.75rem;
     padding: 0.625rem 0.875rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     background: $ml-bg;
 }
 
@@ -148,13 +162,6 @@
     margin: 0;
     padding-top: 0;
     padding-bottom: 0;
-}
-
-.o_medilab_answer_reason {
-    color: $ml-text-muted;
-    font-size: $ml-font-size-sm;
-    font-weight: 400;
-    line-height: 1.4;
 }
 
 .o_medilab_priority_card_earliest {

@@ -108,6 +108,36 @@ describe("SampleScreen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("PTN.2026.0042: Lead (Pb) đã có người nhận.");
   });
 
+  it("lets a head of department ask for an insufficient sample on hold to be collected again", async () => {
+    const onHold = sample({ status: "Tạm giữ", handover: null, tasks: [], can_collect_again: true });
+    const mediLab = fakeMediLab(
+      { status: 200, body: onHold },
+      { status: 200, body: { ...onHold, can_collect_again: false } },
+    );
+    await renderSignedIn(<SampleScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Lấy lại mẫu" }));
+
+    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: `${API}/samples/42/collect-again` });
+    expect(await screen.findByText(/^Đã yêu cầu lấy lại mẫu PTN\.2026\.0042/)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Lấy lại mẫu" })).toBeNull();
+  });
+
+  it("shows MediLab's refusal of a collection again", async () => {
+    fakeMediLab(
+      { status: 200, body: sample({ can_collect_again: true }) },
+      refusal(409, "action_refused", "Chỉ trưởng phòng ban thử nghiệm PTN.2026.0042 mới yêu cầu lấy lại mẫu."),
+    );
+    await renderSignedIn(<SampleScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Lấy lại mẫu" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Chỉ trưởng phòng ban thử nghiệm PTN.2026.0042 mới yêu cầu lấy lại mẫu.",
+    );
+    expect(screen.queryByText(/^Đã yêu cầu lấy lại mẫu/)).toBeNull();
+  });
+
   it("says when the person can no longer see the sample", async () => {
     fakeMediLab(refusal(404, "not_found", "Không tìm thấy gì ở địa chỉ này."));
     await renderSignedIn(<SampleScreen />);

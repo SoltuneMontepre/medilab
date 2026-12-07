@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="portal_invoice_list_layout" inherit_id="account.portal_my_invoices">
+        <xpath expr="//t[@t-call='portal.portal_layout']" position="attributes">
+            <attribute name="breadcrumbs_searchbar">False</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="attributes">
+            <attribute name="breadcrumbs_searchbar">False</attribute>
+        </xpath>
+    </template>
+
+    <template id="portal_invoice_layout" inherit_id="account.portal_invoice_page">
+        <xpath expr="//div[hasclass('o_portal_invoice_sidebar')]" position="before">
+            <div class="o_medilab_page_heading">
+                <h1 class="mb-0"><t t-if="invoice.name != '/'" t-out="invoice.name" /><t t-else="">Invoice</t></h1>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('o_portal_html_view')]" position="attributes">
+            <attribute name="class">card o_portal_html_view position-relative overflow-hidden</attribute>
+        </xpath>
+        <xpath expr="//div[@id='invoice_communication']" position="attributes">
+            <attribute name="class">card card-body mt-4</attribute>
+        </xpath>
+    </template>
+
     <template id="portal_invoice_pay" inherit_id="account.portal_invoice_page">
         <xpath expr="//div[@id='invoice_content']//div[hasclass('o_portal_html_view')]" position="before">
             <section t-if="invoice.amount_residual" class="card mb-4" id="medilab_invoice_pay">
@@ -47,8 +70,6 @@
                     <dd t-if="payment_request.advance_method" class="col-5 text-end"><span t-field="payment_request.advance_method" /></dd>
                     <dt class="col-7 fw-normal text-muted">Requested amount</dt>
                     <dd class="col-5 text-end" id="payment_request_amount"><span t-field="payment_request.amount" /></dd>
-                    <dt t-if="payment_request.carried_amount" class="col-7 fw-normal text-muted">Already applied to the order</dt>
-                    <dd t-if="payment_request.carried_amount" class="col-5 text-end"><span t-field="payment_request.carried_amount" /></dd>
                     <dt t-if="payment_request.verified_amount" class="col-7 fw-normal text-muted">Verified payments</dt>
                     <dd t-if="payment_request.verified_amount" class="col-5 text-end" id="payment_request_verified"><span t-field="payment_request.verified_amount" /></dd>
                     <dt t-if="payment_request.pending_amount" class="col-7 fw-normal text-muted">Pending verification</dt>
@@ -109,7 +130,7 @@
     <template id="portal_payos_return" name="PayOS payment">
         <t t-set="head"><meta t-if="status == 'pending'" http-equiv="refresh" t-att-content="refresh" /></t>
         <t t-call="portal.frontend_layout">
-            <div class="container py-4">
+            <div class="container py-4"><div class="card card-body">
                 <t t-if="status == 'paid'">
                     <h1>Payment received</h1>
                     <p class="alert alert-success" role="status" id="payos-paid">PayOS confirmed your transfer.</p>
@@ -132,7 +153,7 @@
                     <a t-elif="document_kind == 'invoice'" class="btn btn-primary" id="payos-document" t-att-href="document_url"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to the invoice</a>
                     <a t-else="" class="btn btn-secondary" id="payos-account" href="/my"><i class="oi me-1" data-icon="person" aria-hidden="true" />My account</a>
                 </div>
-            </div>
+            </div></div>
         </t>
     </template>
 </odoo>

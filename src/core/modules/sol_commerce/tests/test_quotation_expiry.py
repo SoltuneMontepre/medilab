@@ -68,12 +68,13 @@ class TestQuotationExpiry(OrderCase):
 
         self.assertEqual(order._latest_quotation().status, "sent")
 
-    def test_expired_quotation_is_sent_again_as_a_new_revision(self):
+    def test_an_expired_quotation_is_revised_and_sent_as_a_new_revision(self):
         order = self.sent_order()
         first = order._latest_quotation()
         order.payment_deadline = fields.Datetime.now() - timedelta(days=1)
         self.env[MODEL_QUOTATION]._flag_expired()
 
+        order.with_user(self.sales).action_revise_quotation()
         order.with_user(self.sales).action_send_quotation()
 
         self.assertEqual(first.status, "replaced")

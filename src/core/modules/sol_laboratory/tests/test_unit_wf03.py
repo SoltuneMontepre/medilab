@@ -228,7 +228,8 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
             self.assertEqual((task.status, task.assignee_id, task.assigned_by_id), ("assigned", self.tester, self.head))
             messages, partners = self.notices(ASSIGNED_EVENT, task)
             self.assertEqual(partners, self.tester.user_id.partner_id)
-            self.assertIn(f"{self.head.name} assigned you {task.name}.", messages.body or "")
+            self.assertIn(f"{task.name} was assigned to you.", messages.body or "")
+            self.assertEqual(messages.author_id, self.head.user_id.partner_id)
 
     def test_reassigning_a_booked_testing_task_keeps_the_reason_and_returns_the_booking_to_the_new_tester(self):
         task = self.testing_task(self.test, self.tester)
@@ -248,7 +249,7 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
         self.assertFalse(booking.calendar_event_id | booking.room_event_ids)
         messages, partners = self.notices(ASSIGNED_EVENT, task)
         self.assertEqual(partners, self.other_tester.user_id.partner_id)
-        self.assertIn(f"{self.head.name} assigned you {task.name}.", messages.body or "")
+        self.assertIn(f"{task.name} was assigned to you.", messages.body or "")
 
     def test_the_sample_test_shows_its_new_tester_who_assigned_it_and_the_reason_for_the_move(self):
         task = self.testing_task(self.test, self.tester)
@@ -315,7 +316,7 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
 
         messages, partners = self.notices(ASSIGNED_EVENT, tasks)
         self.assertEqual(partners, self.other_tester.user_id.partner_id)
-        self.assertIn(f"{self.head.name} assigned you {tasks.name}. Reason: Cuong is on leave", messages.body or "")
+        self.assertIn(f"{tasks.name} was assigned to you. Reason: Cuong is on leave", messages.body or "")
 
     def test_reassigning_a_booked_testing_task_without_a_reason_keeps_the_dialog_open_and_changes_nothing(self):
         task = self.testing_task(self.test, self.tester)
@@ -454,7 +455,7 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
         messages, partners = self.notices(APPROVED_EVENT, booking)
         self.assertEqual(partners, self.tester.user_id.partner_id)
         when = notice_datetime(self.env["mail.message"]._recipient_env(self.tester.user_id.partner_id), start)
-        self.assertIn(f"{booking.display_name} is approved: it starts at {when}.", messages.body or "")
+        self.assertIn(f"The booking of {booking.display_name} is approved: it starts at {when}.", messages.body or "")
         self.assert_schedule_invariants(self.test)
 
     def test_another_tester_of_the_department_cannot_approve_a_booking(self):

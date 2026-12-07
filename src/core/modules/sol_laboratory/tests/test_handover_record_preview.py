@@ -4,7 +4,7 @@ from odoo.tools.binary import BinaryBytes
 
 from .assertions import assert_instance
 from .request_case import RequestCase
-from .signing_ready import SIGNATURE_PNG, make_ready
+from .signing_ready import SIGNATURE_PNG, make_ready, signing_code
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD_SIGNING,
     MODEL_PERSON,
@@ -31,7 +31,7 @@ class TestHandoverRecordPreview(RequestCase):
         # The test server renders the report without wkhtmltopdf; it is the record's printed layout all the same.
         self.assertIn(assert_instance(self.record.code, str).encode(), pdf)
         self.assertEqual(self.record._preview_token(), token)
-        self.record.sample_ids.quantity = "3 bottles"
+        self.record.sample_ids.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_jar")
         self.assertNotEqual(self.record._preview_token(), token)
         with self.assertRaisesRegex(UserError, "changed after it was shown"):
             self.record._preview_pdf(token)
@@ -50,6 +50,12 @@ class TestHandoverRecordPreview(RequestCase):
 
         self.assertEqual(self.record.status, "signed")
         self.assertTrue(self.record.attachment_id)
+
+    def test_the_preview_asks_for_the_condition_of_samples_listed_without_one(self):
+        self.record.sample_ids.condition = False
+
+        with self.assertRaisesRegex(UserError, "Record the condition of the samples"):
+            self.record._preview_pdf()
 
     def test_a_signed_record_is_only_shown(self):
         self.record.action_sign(SIGNATURE_PNG, self.record._preview_token())
@@ -84,3 +90,15 @@ class TestHandoverRecordPreview(RequestCase):
         self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
         with self.assertRaisesRegex(UserError, "who took the samples"):
             self.record.with_user(other.user_id).action_open_customer_signing()
+
+    def test_a_good_signing_code_goes_on_to_the_customers_signing_screen(self):
+        self.env.ref(ADMINISTRATOR_PERSON).sudo().signing_confirmed_until = False
+        step = self.record.env[MODEL_SIGNING_CONFIRMATION].browse(self.record.action_open_customer_signing()["res_id"])
+        step.code = signing_code()
+
+        action = step.action_confirm()
+
+        self.assertEqual(action["res_model"], MODEL_HANDOVER_RECORD_SIGNING)
+        signing = self.record.env[MODEL_HANDOVER_RECORD_SIGNING].browse(action["res_id"])
+        self.assertEqual(signing.record_id, self.record)
+        self.assertEqual(signing.preview_token, self.record._preview_token())

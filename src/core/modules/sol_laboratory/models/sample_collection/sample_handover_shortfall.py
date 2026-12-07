@@ -39,8 +39,8 @@ class SampleHandoverShortfall(models.Model, SampleShortfallBase):
             sample.missing_count = max(expected - sum(signed.mapped("actual_count")), 0)
 
     def _signed_handover_lines(self):
-        """The samples' lines on signed handover records."""
-        return self.sudo().handover_line_ids.filtered(lambda line: line.record_id.status == "signed")
+        """The samples' lines on signed handover records, less those a signed correction replaces."""
+        return self.sudo().handover_line_ids.filtered(lambda line: line.record_id.status == "signed")._not_replaced()
 
     def _awaits_handover(self, record):
         """True when a handover record other than the one given should list the sample: it waits for its first
