@@ -21,7 +21,7 @@ class TestResultReject(models.TransientModel, TestResultRejectBase):
         # Sample, parameter and measurement of the result being rejected.
         result_summary = fields.Text(compute="_compute_result_summary")
         # The check that was shown to the tester when the result went for approval.
-        result_warning = fields.Text(related="result_id.check_warning")
+        result_warning = fields.Text(related="result_id.check_warning", compute_sudo=False)
         # Why the result is rejected; the person who entered it receives it.
         reason = fields.Text(required=True)
 

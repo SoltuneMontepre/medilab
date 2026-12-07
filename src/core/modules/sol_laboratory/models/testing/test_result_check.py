@@ -94,12 +94,12 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         self._check_signable()
         if self.status == STATE_NONE:
             effect = self.env._("Signing sends this result to the department head and completes your testing task.")
+            warning = self.check_preview
         else:
             effect = self.env._("Signing records your approval of this result.")
+            warning = self.check_warning
         summary = f"{self._review_measurement()}\n\n{effect}"
-        return self.env[MODEL_SIGNING_CONFIRMATION]._open_review(
-            self, summary, self.check_preview or self.check_warning
-        )
+        return self.env[MODEL_SIGNING_CONFIRMATION]._open_review(self, summary, warning)
 
     def action_withdraw(self):
         if not self.env.context.get("review_retraction"):

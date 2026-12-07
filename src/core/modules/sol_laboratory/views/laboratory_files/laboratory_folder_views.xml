@@ -11,7 +11,7 @@
                 <field name="sync_mode" />
                 <field name="sample_id" optional="show" />
                 <field name="category" optional="show" />
-                <field name="retention_until" optional="show" />
+                <field name="retention_until" optional="hide" />
                 <field name="retention_review_required" optional="hide" groups="sol_laboratory.group_permission_laboratory_folder_edit_all" />
             </list>
         </field>

@@ -19,7 +19,7 @@ class SampleTestCancel(models.TransientModel, SampleTestCancelBase):
         # The sample test cancelled.
         sample_test_id = fields.Many2one(MODEL_SAMPLE_TEST, required=True, ondelete="cascade")
         # The way selected for the test being cancelled.
-        parameter_method_id = fields.Many2one(related="sample_test_id.parameter_method_id")
+        parameter_method_id = fields.Many2one(related="sample_test_id.parameter_method_id", compute_sudo=False)
         # Why the test is cancelled, such as the parameter cannot be tested on the sample.
         reason = fields.Text(required=True)
 

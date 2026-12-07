@@ -314,7 +314,7 @@
             >
                 <field name="sample_id" />
                 <field name="parameter_id" />
-                <field name="parameter_method_id" optional="show" />
+                <field name="parameter_method_id" optional="hide" />
                 <field name="storage_location" optional="show" />
                 <field name="quantity" optional="hide" />
                 <field name="due_date" decoration-danger="priority == 'urgent'" />

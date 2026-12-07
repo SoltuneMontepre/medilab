@@ -162,6 +162,9 @@
                                     widget="nullable_float"
                                     options="{'decimals_field': 'value_decimals'}"
                                     required="status == 'none' and not value_text"
+                                    decoration-danger="outside_limit"
+                                    decoration-warning="outside_usual_range and not outside_limit"
+                                    decoration-success="limit_display and not outside_limit and not outside_usual_range"
                                 />
                             </div>
                             <div class="o_test_result_unit" invisible="value_text">
