@@ -192,9 +192,9 @@ flowchart TD
   - WF-04-A4: Without requested QCVN comparison, return measurements with no pass/fail conclusion. For requested scope, any assessed failure fails that scope; all required comparisons must pass to conclude pass; otherwise record insufficient basis.
   - WF-04-A5: Changing a sample's regulation refreshes applicable limits only after confirmation and clears old comparison conversions and conclusions; signed results first require withdrawal where permitted, or change requests and new versions. Raw measurement, way and LOD/LOQ snapshots stay, and retesting requires professional assessment.
   - WF-04-A6: A colleague's new version downloads to a two-way folder on another computer.
-  - WF-04-A7: A tester restores an earlier version, which becomes the new current version.
+  - WF-04-A7: A tester restores an earlier version in Medilab Sync, which becomes the new current version.
   - WF-04-A8: Two testers edit a result spreadsheet together in the browser; saving adds a version.
-  - WF-04-A9: A tester locks a working file, edits it and unlocks it.
+  - WF-04-A9: A tester locks a working file in Medilab Sync, edits it and unlocks it.
   - WF-04-A10: A tester browses and downloads a sample's files in the back office.
 - **Exceptions:**
   - WF-04-E1: The head rejects the result with a reason; a new testing task opens for the same tester, who retests with a new booking, the rejected result stays on record and the new one is approved.
@@ -202,7 +202,7 @@ flowchart TD
   - WF-04-E3: The head cancels a test that cannot be done, with a reason; the sample completes with its other tests approved.
   - WF-04-E4: Two testers change the same file from one version; the second upload is kept as a conflict, and the tester takes the server's version with a backup of their own and saves their changes again.
   - WF-04-E5: The head rejects a result-file version with a reason; the tester saves a corrected version, which is reviewed and signed.
-  - WF-04-E6: With the editing service down, testers work in their desktop programs and Medilab Sync uploads their versions; syncing, history and restore keep working.
+  - WF-04-E6: With the editing service down, testers work in their desktop programs and Medilab Sync uploads their versions; syncing, history and restore keep working, and the Files list still opens each file's form with its versions and editing sessions.
 - **Acceptance criteria:** See [Tester](laboratory_module/features/tester.md), [Head of department](laboratory_module/features/head-of-department.md) and [Laboratory files](../specs/laboratory-files.md). An entrant other than the Head of Department cannot approve their own result. A missing applicable limit or unresolved text assessment cannot be treated as a pass. Requested comparisons explicitly state insufficient basis when appropriate. Cancelling a test without a reason, or a test with an approved result, is refused. A file outside the folder's sync rules is not uploaded. Rejecting a file version without a reason is refused. Every file version is kept and traceable, including both versions of a conflict. Samples await approval after results are submitted for approval, not merely entered; cancelled tests are excluded under the sample lifecycle rules.
 - **Paths in other flows:** SF-03 for changing a result whose process is completed; WF-06 for results the Lab Head sends back; SF-11 for folders, membership, devices and abandoned locks.
 

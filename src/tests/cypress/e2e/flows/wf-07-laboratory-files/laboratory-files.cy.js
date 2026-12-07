@@ -301,7 +301,6 @@ describe("WF-07 laboratory files", () => {
         openTab("files");
         cy.contains(".o_field_widget[name=file_ids] .o_data_row", SEEDED_FILE).should("be.visible");
 
-        // A file is opened by its address; a click on its row is for the editor where the Files list has one.
         cy.visit(`/odoo/laboratory-files/${file.id}`);
         call("medilab.laboratory.file.version", "search_read", [[["file_id", "=", file.id]]], { fields: ["number", "sha256", "size"] }).then(
           (versions) => {
