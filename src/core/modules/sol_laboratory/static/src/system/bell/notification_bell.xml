@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_laboratory.NotificationBell">
+    <Dropdown position="'bottom-end'" state="this.dropdown" beforeOpen.bind="this.load" menuClass="`${this.discussSystray.menuClass} o_medilab_bell_menu`" bottomSheet="false">
+        <button class="o_medilab_bell" title="Notifications">
+            <i class="oi" data-icon="notifications" role="img" aria-label="Notifications"/>
+            <span t-if="this.counter" class="o_medilab_bell_counter badge rounded-pill"><t t-out="this.counter"/></span>
+        </button>
+        <t t-set-slot="content">
+            <div t-att-class="`${this.discussSystray.contentClass} o_medilab_bell_content`">
+                <div class="o_medilab_bell_header d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom">
+                    <strong>Notifications</strong>
+                    <button t-if="this.counter" class="btn btn-link btn-sm p-0 o_medilab_bell_read" t-on-click.stop="this.markAllRead">Mark all as read</button>
+                </div>
+                <div t-if="this.state.loaded and !this.state.notices.length" class="o_medilab_bell_empty text-muted text-center p-4">You have no notifications.</div>
+                <div class="list-group list-group-flush o_medilab_bell_list">
+                    <button t-foreach="this.state.notices" t-as="notice" t-key="notice.id"
+                            t-attf-class="list-group-item list-group-item-action d-flex align-items-start gap-2 text-start o_medilab_bell_item #{notice.unread ? 'is-unread' : ''}"
+                            t-on-click="() => this.open(notice)">
+                        <span class="o_medilab_bell_summary flex-grow-1">
+                            <span class="d-block o_medilab_bell_subject">
+                                <t t-out="notice.subject"/><span t-if="notice.detail" class="fw-normal"> · <t t-out="notice.detail"/></span>
+                            </span>
+                            <small class="d-block text-muted"><span t-if="notice.reference" class="o_medilab_bell_reference" t-out="notice.reference"/><t t-out="notice.when"/></small>
+                        </span>
+                        <span t-if="notice.unread" class="o_medilab_bell_dot bg-primary rounded-circle flex-shrink-0 mt-2"><span class="visually-hidden">Unread</span></span>
+                    </button>
+                </div>
+                <div class="o_medilab_bell_footer border-top px-3 py-2 text-center">
+                    <button class="btn btn-link btn-sm o_medilab_bell_all" t-on-click="this.seeAll">See all</button>
+                </div>
+            </div>
+        </t>
+    </Dropdown>
+</t>
+
+</templates>

@@ -199,29 +199,13 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
     def action_send(self):
         today = fields.Date.context_today(self)
         for dispatch in self:
-            if dispatch.status != "draft":
-                raise UserError(self.env._("Only a draft dispatch can be sent: %s", dispatch.code))
-            if not dispatch.sample_test_ids:
-                raise UserError(self.env._("Add the sample tests to %s before sending it.", dispatch.code))
             dispatch._check_subcontractor()
-            dispatch._check_contact_person()
-            dispatch._check_carrier()
+            if refusal := dispatch._send_refusal():
+                raise UserError(refusal)
             sent_date: date = dispatch.sent_date or today
             expected_date = dispatch.expected_date or dispatch._turnaround_date(sent_date)
-            if not expected_date or expected_date < sent_date:
-                raise UserError(
-                    self.env._("Enter when the results of %s are expected back, not before it is sent.", dispatch.code)
-                )
             dispatch._set_status("sent", sent_date=sent_date, expected_date=expected_date)
             dispatch._notify_sent()
-
-    def _check_carrier(self):
-        """The dispatch is carried by its sample delivery staff or a delivery service, which gives a tracking number."""
-        self.ensure_one()
-        if not self.courier_id and not self.delivery_service:
-            raise UserError(self.env._("Enter the sample delivery staff or the delivery service taking %s.", self.code))
-        if self.delivery_service and not self.tracking_number:
-            raise UserError(self.env._("Enter the tracking number the delivery service gave %s.", self.code))
 
     def action_receive(self):
         if any(dispatch.status != "sent" for dispatch in self):
