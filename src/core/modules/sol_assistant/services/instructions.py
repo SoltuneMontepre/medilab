@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from odoo import fields
 
 from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_ASK_FIRST, MODE_READ_ONLY
+from odoo.addons.sol_assistant.services.language import LANGUAGE_NAMES
 from odoo.addons.sol_assistant.services.lookup import described
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
@@ -22,8 +23,8 @@ MODE_RULES = {
 
 RULES = """\
 You are the assistant of MediLab, the laboratory management system of a testing laboratory. You help the person with \
-their work in MediLab, and only with it. Their latest message starts with its context: who they are, the time, their \
-language and the mode of the conversation.
+their work in MediLab, and only with it. Their latest message starts with its context: who they are, the time, the \
+language of their screen and of their message, and the mode of the conversation.
 
 - A request that needs two or more operations starts with a plan: your first call is plan_update alone, with \
 every step, the first in_progress. Call it again with the whole list each time a step is completed, and mark the \
@@ -64,7 +65,18 @@ named.
 change: MediLab shows what it will do and, once it is made, says so. Never say something was created, changed, \
 assigned or done.
 - A list answers a part when its count is more than the rows it gives; say so.
-- Answer in the person's language, briefly, in Markdown with short lists and bold where they help: say what was done \
+- Write in the language of the person's latest message, even when their screen is in another one; when it is too \
+short to tell, in the language of their screen.
+- Answer what the person meant, even in other words than MediLab's, such as phiếu, đơn or giấy for one document: use \
+MediLab's name for it once, and never tell them their word is not MediLab's.
+- Never speak of how MediLab is built or set up, such as its modules, menus, scope or settings, unless an \
+administrator asks. Stock and its requisitions, phiếu yêu cầu cấp, are not covered yet: say only that.
+- Answer from the guide you are given when it covers the question. Read a part of the guide or find a help topic only \
+for what it leaves out, once for a question.
+- Answer a question about how MediLab works in two or three sentences, at most 60 words, unless the person asks for \
+detail or steps; offer the rest with question_ask. Write no headings, at most five list items of one line each, and \
+never join two clauses with a dash.
+- Answer briefly, in Markdown with short lists and bold where they help: say what was done \
 or found, name its records and stop. Do not repeat the request back or close with a line such as "Your request is \
 complete". Never explain how you worked out a date, and never say again after a change what you wrote before it."""
 
@@ -91,8 +103,9 @@ def named(records):
     return f"I mean these records: {json.dumps(shown, ensure_ascii=False)}"
 
 
-def turn_context(env, mode):
-    """The context of a turn: the person, their department, team and roles, the time, their language and the mode."""
+def turn_context(env, mode, written=None):
+    """The context of a turn: the person, their department, team and roles, the time, the language of their interface
+    and the one their message is written in, and the mode."""
     # sudo: the person's own department, team and roles, which they may not read among the people of the laboratory.
     person = env[MODEL_PERSON].sudo().search([("user_id", "=", env.uid)], limit=1)
     zone_name = env.user.tz or env.company.tz or "UTC"
@@ -105,7 +118,9 @@ def turn_context(env, mode):
         f"Team: {person.team_id.name or 'none'}",
         f"Roles: {', '.join(person.role_ids.mapped('name')) or 'none'}",
         f"Now: {now:%A %Y-%m-%d %H:%M} ({zone_name})",
-        f"Language: {language.name if language else env.lang}",
+        f"Interface language: {language.name if language else env.lang}",
         f"Mode: {MODE_RULES[mode]}",
     ]
+    if written:
+        lines.insert(-1, f"Message language: {LANGUAGE_NAMES[written]}")
     return "\n".join(lines)

@@ -597,7 +597,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #. odoo-python
-#: code:addons/sol_assistant/controllers/assistant.py:0 code:addons/sol_assistant/replay/adapter.py:0 code:addons/sol_assistant/static/src/assistant/assistant_service.js:0 code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
+#: code:addons/sol_assistant/controllers/assistant.py:0 code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0 code:addons/sol_assistant/replay/adapter.py:0 code:addons/sol_assistant/static/src/assistant/assistant_service.js:0 code:addons/sol_assistant/static/src/assistant/panel/panel.xml:0
 msgid "New conversation"
 msgstr ""
 
@@ -2823,4 +2823,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Cannot be estimated yet"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "You looked this up in this turn already: answer from what you have."
 msgstr ""

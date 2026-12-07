@@ -275,13 +275,18 @@ $o-assistant-space-4: 16px;
     --oi-font-size: 18px;
 }
 
+// Today's use as a meter: a short bar and its share.
 .o_assistant_usage {
     .o_assistant_usage_track {
-        stroke: $gray-300;
+        display: inline-block;
+        width: 28px;
+        height: 4px;
+        background-color: $gray-300;
+        overflow: hidden;
     }
 
     .o_assistant_usage_used {
-        stroke: currentColor;
+        min-width: 2px;
     }
 }
 

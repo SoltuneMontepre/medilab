@@ -3,25 +3,48 @@ only when an index names it."""
 
 import functools
 import json
+import re
 from pathlib import Path
 
-from odoo.addons.sol_assistant.constants.guide import GUIDE_FOLDER, HELP_FOLDER, INDEX_FILE
+from odoo.addons.sol_assistant.constants.guide import (
+    GUIDE_FOLDER,
+    HELP_FOLDER,
+    INDEX_FILE,
+    LEFT_OUT_MODULES,
+    LEFT_OUT_SOURCES,
+    LEFT_OUT_WORDS,
+)
 
 MODULE = Path(__file__).resolve().parents[2]
+LEFT_OUT_LINE = re.compile(rf"\b(?:{'|'.join(map(re.escape, LEFT_OUT_WORDS))})\b", re.IGNORECASE)
 
 
 def read(folder, file):
-    return (MODULE / folder / file).read_text(encoding="utf-8").strip()
+    """A file of the module, without the lines that name a module the assistant leaves out."""
+    text = (MODULE / folder / file).read_text(encoding="utf-8")
+    return "\n".join(line for line in text.splitlines() if not LEFT_OUT_LINE.search(line)).strip()
 
 
 @functools.cache
 def guide_index():
-    return json.loads(read(GUIDE_FOLDER, INDEX_FILE))
+    """The guide's index, without the categories and parts of the modules the assistant leaves out."""
+    index = json.loads((MODULE / GUIDE_FOLDER / INDEX_FILE).read_text(encoding="utf-8"))
+    for key in ("categories", "parts"):
+        index[key] = [item for item in index[key] if item.get("module") not in LEFT_OUT_MODULES]
+    return index
 
 
 @functools.cache
 def help_index():
-    return json.loads(read(HELP_FOLDER, INDEX_FILE))
+    """The help topics, without those of the modules the assistant leaves out or drawn from their documents."""
+    index = json.loads((MODULE / HELP_FOLDER / INDEX_FILE).read_text(encoding="utf-8"))
+    index["topics"] = [
+        topic
+        for topic in index["topics"]
+        if topic.get("module") not in LEFT_OUT_MODULES
+        and not any(source.startswith(LEFT_OUT_SOURCES) for source in topic.get("sources", ()))
+    ]
+    return index
 
 
 @functools.cache

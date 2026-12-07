@@ -12,7 +12,7 @@ from odoo.api import Environment
 from odoo.exceptions import AccessError
 
 from odoo.addons.sol_assistant.constants.assistant import MODE_READ_ONLY
-from odoo.addons.sol_assistant.constants.guide import CATEGORY_ALWAYS
+from odoo.addons.sol_assistant.constants.guide import CATEGORY_ALWAYS, LEFT_OUT_MODULES
 from odoo.addons.sol_assistant.constants.operations import (
     OPERATION_NAME_PATTERN,
     SHOWN,
@@ -175,8 +175,9 @@ def assistant_operation(
 
 
 def installed(module: str) -> Availability:
-    """The availability of an operation of a module that may not be installed: only in the databases where it is."""
-    return lambda env: module in env.registry._init_modules
+    """The availability of an operation of a module that may not be installed: only in the databases where it is, and
+    never for a module the assistant leaves out."""
+    return lambda env: module not in LEFT_OUT_MODULES and module in env.registry._init_modules
 
 
 @functools.cache

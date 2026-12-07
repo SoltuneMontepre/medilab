@@ -6,6 +6,13 @@ GUIDE_FOLDER = "data/guide"
 HELP_FOLDER = "data/help"
 INDEX_FILE = "index.json"
 
+# The modules the assistant leaves out as if they did not exist, whether or not they are installed: no part, help
+# topic, category or operation of theirs is given. A help topic drawn from their documents is left out too, and a line
+# of the guide or of a help topic that names one of their words.
+LEFT_OUT_MODULES = ("sol_inventory",)
+LEFT_OUT_SOURCES = ("docs/functional/inventory_module/",)
+LEFT_OUT_WORDS = ("inventory",)
+
 # The category of the operations every turn is given, whatever the person asks about.
 CATEGORY_ALWAYS = "always"
 # The categories of a person whose roles give no profile.
@@ -55,3 +62,12 @@ PROFILE_PERMISSIONS = (
 ADMINISTRATOR_ROLE = "administrator"
 # The operation that gives a turn the operations and the guide of another area.
 TOOLS_MORE = "tools.more"
+# The look-ups of the guide and of help, which a turn makes once when one answers.
+LOOKUPS = frozenset({"guide.read", "help.find"})
+# The operations of a turn that answers from the guide: a reply after only these, or after none, is a help answer.
+HELP_OPERATIONS = LOOKUPS | {TOOLS_MORE}
+# The words a help answer holds at most, unless the person asked for detail or steps, and the items of any list.
+HELP_WORDS = 60
+LIST_ITEMS = 5
+# The words from which a text written with a look-up of the guide or of help answers already, and is not a lead-in.
+ANSWERED_WORDS = 12

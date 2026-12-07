@@ -20,7 +20,13 @@ from odoo.addons.sol_assistant.constants.assistant import (
     TURN_ROUNDS,
     TURN_SECONDS,
 )
-from odoo.addons.sol_assistant.constants.guide import RECENT_MESSAGES, TOOLS_MORE
+from odoo.addons.sol_assistant.constants.guide import (
+    HELP_OPERATIONS,
+    LOOKUPS,
+    PROFILE_ADMINISTRATOR,
+    RECENT_MESSAGES,
+    TOOLS_MORE,
+)
 from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_ACTION,
     MODEL_ASSISTANT_CONVERSATION,
@@ -43,6 +49,7 @@ from odoo.addons.sol_assistant.services.gates import verify
 from odoo.addons.sol_assistant.services.guide import selection as guide_selection
 from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
+from odoo.addons.sol_assistant.services.language import language_of
 from odoo.addons.sol_assistant.services.operations import offered_operations
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
@@ -105,6 +112,8 @@ class Turn:
         self.facts = verify.Facts(request=text or "")
         # Whether the turn was given another area's operations already, which it is once.
         self.more_given = False
+        # Whether the turn read the guide or found a help topic already, which it does once.
+        self.looked_up = False
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -201,9 +210,11 @@ class Turn:
                 recent,
                 self.text if self.action_id is None else "",
             )
+            self.facts.language = language_of(self.text)
+            self.facts.administrator = PROFILE_ADMINISTRATOR in self.guide.profiles
             self.load(env, conversation)
             now = actions.current(env, answers)
-            self.history = History(stored, turn_context(env, conversation.mode), now)
+            self.history = History(stored, turn_context(env, conversation.mode, self.facts.language), now)
             self.scope = CallScope(conversation.id, conversation.mode)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
@@ -302,7 +313,8 @@ class Turn:
     def checked(self, text, calls):
         """The text the person is shown, and the tokens a second call used. A text that breaks a rule of the reply
         check is written again once, when the round called nothing and leaving its sentences out would lose what the
-        person needs; what still breaks one is left out."""
+        person needs; what still breaks one is left out. An em dash joining two clauses becomes two sentences."""
+        text = verify.undashed(text)
         broken, kept = verify.checked(text, self.facts)
         if not broken:
             return text, NO_USAGE
@@ -312,11 +324,11 @@ class Turn:
         messages = [
             *self.history.for_call(),
             {"role": ROLE_ASSISTANT, "content": [{"text": text}]},
-            {"role": ROLE_PERSON, "content": [{"text": verify.retry_note(broken)}]},
+            {"role": ROLE_PERSON, "content": [{"text": verify.retry_note(broken, self.facts.language)}]},
         ]
         again = yield from self.answer(messages)
         rewritten = "".join(again.text)
-        broken, kept_again = verify.checked(rewritten, self.facts)
+        broken, kept_again = verify.checked(verify.undashed(rewritten), self.facts)
         if broken:
             verify.log_failure(broken, 2)
         return (kept_again if rewritten.strip() else kept), again.usage
@@ -329,6 +341,9 @@ class Turn:
         calls = answered.calls if answered.stop is not None else []
         text = "".join(answered.text)
         usage = answered.usage
+        if calls and {call["operation"] for call in calls} <= HELP_OPERATIONS and verify.answers_already(text):
+            _logger.info("The model answered from the guide and looked it up too: the look-up is not run")
+            calls = answered.calls = []
         if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
             text = ""
         if text:
@@ -364,15 +379,20 @@ class Turn:
                     answer = refused(
                         call, env._("Another area was opened in this turn already: go on with what you have.")
                     )
+            elif call["operation"] in LOOKUPS and self.looked_up:
+                with self.environment(commit=False) as env:
+                    answer = refused(call, env._("You looked this up in this turn already: answer from what you have."))
             else:
                 answer = dispatch(self.environment, self.offered, call, self.scope)
             if call["operation"] == TOOLS_MORE and "data" in answer:
                 self.give(answer["data"]["area"])
+            self.looked_up |= call["operation"] in LOOKUPS and any((answer.get("data") or {}).values())
             if self.named:
                 with self.environment(commit=False) as env:
                     answer = settled(env, answer, self.named)
             answer = repeated(answer, self.answered)
             self.scope.learn(answer)
+            self.facts.called.add(call["operation"])
             self.facts.learn(json.dumps(answer, ensure_ascii=False))
             self.facts.changed |= answer.get("action", {}).get("state") == ACTION_DONE
             answers.append(answer)

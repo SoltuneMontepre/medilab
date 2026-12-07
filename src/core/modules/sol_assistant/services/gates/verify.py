@@ -5,6 +5,8 @@ import logging
 import re
 from dataclasses import dataclass, field
 
+from odoo.addons.sol_assistant.constants.guide import ANSWERED_WORDS, HELP_OPERATIONS, HELP_WORDS, LIST_ITEMS
+from odoo.addons.sol_assistant.services.language import LANGUAGE_NAMES, language_of
 from odoo.addons.sol_assistant.services.lookup import code_key, fold
 
 _logger = logging.getLogger(__name__)
@@ -18,6 +20,11 @@ RULE_STORED_DATE = "stored_date"
 RULE_QUESTION = "question_in_text"
 RULE_ECHO = "request_repeated"
 RULE_FILLER = "closing_filler"
+RULE_LANGUAGE = "other_language"
+RULE_BUILT = "how_medilab_is_built"
+RULE_TERM = "word_corrected"
+RULE_LONG = "too_long"
+RULE_HEADING = "heading"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -29,9 +36,15 @@ RULE_NOTES = {
     RULE_QUESTION: "It asks a question in its text; ask with question_ask, or not at all.",
     RULE_ECHO: "It repeats the person's request back.",
     RULE_FILLER: 'It ends with a closing line, such as "Let me know if you need anything else".',
+    RULE_LANGUAGE: "It is written in another language than the person's message: write it in {language}.",
+    RULE_BUILT: "It speaks of how MediLab is built or set up, such as its modules, menus or scope.",
+    RULE_TERM: "It tells the person their word is not MediLab's: answer what they meant.",
+    RULE_LONG: f"It is too long: answer in two or three sentences, at most {HELP_WORDS} words, with at most "
+    f"{LIST_ITEMS} list items of one line, and offer the rest with question_ask.",
+    RULE_HEADING: "It has a heading.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
-DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER}
+DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_HEADING}
 RETRY_NOTE = "Your last reply broke these rules, so it was not shown:\n{rules}\nWrite it again without them."
 
 CHANGE_WORDS = (
@@ -59,6 +72,29 @@ TECHNICAL = re.compile(
     re.IGNORECASE,
 )
 STORED_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+# How MediLab is built or set up, compared without accents, which only an administrator asks about.
+BUILT = re.compile(
+    r"\bmodules?\b|\bmo-?dun\b|\bphan he\b|out of scope|ngoai pham vi|\bmenus? (?:is |are |were )?hidden"
+    r"|hidden menus?|\ban menu\b|\bmenu (?:bi |dang )?an\b"
+)
+# The person's word said not to be MediLab's, compared without accents.
+TERM = re.compile(
+    r"not (?:a|the) medilab term|isn'?t (?:a |the )?medilab(?:'s)? term|not what medilab calls"
+    r"|khong phai (?:la )?(?:thuat ngu|tu ngu|ten goi)(?: cua| trong)? medilab"
+)
+HEADING = re.compile(r"^\s*#{1,6}\s")
+# A request for detail or steps, compared without accents, which a help answer may be longer for.
+DETAIL = re.compile(
+    r"\b(?:steps?|details?|detailed|explain|in full|how (?:do|can) i|chi tiet|cac buoc|tung buoc|giai thich"
+    r"|huong dan|lam (?:the nao|sao))\b"
+)
+# An em dash joining two clauses, which is written as two sentences.
+DASH = re.compile(r"\s*—\s*(\w)")
+WORDS = re.compile(r"[^\W\d_]+")
+# A text that says what the model will do next, compared without accents.
+LEAD_IN = re.compile(
+    r"\W*(?:i'?ll\b|i will\b|let me\b|i'?m going to\b|first,? i\b|(?:de )?(?:toi|minh|em) (?:se|xin|dang)\b|de (?:toi|minh)\b)"
+)
 FILLER = re.compile(
     r"let me know|anything else|hope (?:this|that) helps|feel free|happy to help|request is complete"
     r"|ban can gi them|neu ban can them|cho toi biet neu",
@@ -102,9 +138,18 @@ class Facts:
     operations' names, and the names and codes the conversation gave."""
 
     request: str = ""
+    language: str | None = None
+    administrator: bool = False
     changed: bool = False
     operations: set = field(default_factory=set)
+    # The operations the turn called.
+    called: set = field(default_factory=set)
     known: list = field(default_factory=list)
+
+    @property
+    def short(self):
+        """Whether the reply must be short: a help answer to a request that asks for no detail or steps."""
+        return self.called <= HELP_OPERATIONS and not DETAIL.search(fold(self.request))
 
     def learn(self, text):
         """Remember the names and codes in a text the conversation gave, such as an answer's data."""
@@ -140,6 +185,12 @@ def broken_rules(sentence, facts, first=False, last=False):
         rules.append(RULE_TECHNICAL)
     if STORED_DATE.search(sentence):
         rules.append(RULE_STORED_DATE)
+    if not facts.administrator and BUILT.search(folded):
+        rules.append(RULE_BUILT)
+    if TERM.search(folded):
+        rules.append(RULE_TERM)
+    if HEADING.match(sentence):
+        rules.append(RULE_HEADING)
     if sentence.rstrip(" *_)").endswith("?"):
         rules.append(RULE_QUESTION)
     if first and repeats(sentence, facts.request):
@@ -180,8 +231,10 @@ def sentences(text):
 
 
 def checked(text, facts):
-    """The rules the text breaks, and the text without the sentences that break one."""
+    """The rules the text breaks, and the text without the sentences that break one. A text in another language than
+    the person's message, or too long, breaks a rule as a whole, and is kept whole."""
     lines = sentences(text)
+    items = sum(1 for mark, _parts in lines if mark)
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
     kept_lines = []
@@ -194,12 +247,28 @@ def checked(text, facts):
                 kept.append(sentence)
         if kept or not parts:
             kept_lines.append(mark + " ".join(kept))
+    written = language_of(text)
+    if facts.language and written and written != facts.language:
+        broken.add(RULE_LANGUAGE)
+    if items > LIST_ITEMS or (facts.short and len(WORDS.findall(text)) > HELP_WORDS):
+        broken.add(RULE_LONG)
     return sorted(broken), "\n".join(kept_lines).strip()
 
 
-def retry_note(rules):
+def answers_already(text):
+    """Whether a text written with a look-up is an answer, not a lead-in to it, which says what the model will do."""
+    return len(WORDS.findall(text or "")) >= ANSWERED_WORDS and not LEAD_IN.match(fold(text))
+
+
+def undashed(text):
+    """The text with each em dash that joins two clauses written as the end of a sentence."""
+    return DASH.sub(lambda match: ". " + match.group(1).upper(), text)
+
+
+def retry_note(rules, language=None):
     """What the model is told when its text is sent back."""
-    return RETRY_NOTE.format(rules="\n".join(f"- {RULE_NOTES[rule]}" for rule in rules))
+    notes = [RULE_NOTES[rule].format(language=LANGUAGE_NAMES.get(language, "")) for rule in rules]
+    return RETRY_NOTE.format(rules="\n".join(f"- {note}" for note in notes))
 
 
 def log_failure(rules, attempt):

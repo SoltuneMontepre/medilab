@@ -45,7 +45,7 @@ export class AssistantComposer extends Component {
     return Boolean(this.local.draft.trim() || this.local.images.length);
   }
 
-  // The ring of today's use: the person's share of their limit, or the laboratory's when that is larger.
+  // The meter of today's use: the person's share of their limit, or the laboratory's when that is larger.
   get usage() {
     const { person, laboratory } = this.state.usage || {};
     if (person == null && laboratory == null) {
