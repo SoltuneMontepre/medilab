@@ -116,6 +116,16 @@ export function reduce(conversation, event) {
         },
       });
       break;
+    case "answered": {
+      // A typed message that answers the open question, with the record it names: the question marks it as chosen and
+      // the message shows its chip while the reply streams.
+      const person = conversation.messages.findLast((message) => message.role === "person");
+      if (person) {
+        person.records = event.records || [];
+      }
+      addRecords(conversation, event.records);
+      break;
+    }
     case "guide":
       reply.parts.push({ guide: event.guide });
       break;
