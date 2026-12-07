@@ -48,6 +48,18 @@ msgid "%(booking)s has no room at %(time)s."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "Mark all as read"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "See all"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid "The booking of %(booking)s is approved: it starts at %(start)s."
@@ -9302,6 +9314,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "You have no notifications."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "until %s"
 msgstr ""
@@ -13228,8 +13246,10 @@ msgid "Notification reminders"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Notifications"
 msgstr ""
 
@@ -23378,6 +23398,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification belongs to someone else."
 msgstr ""
 
@@ -23389,6 +23410,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification is no longer in your inbox."
 msgstr ""
 
@@ -23976,8 +23998,10 @@ msgid "Unlock"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Unread"
 msgstr ""
 

@@ -4416,6 +4416,24 @@ msgstr "Đang trống"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "Mark all as read"
+msgstr "Đánh dấu tất cả đã đọc"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "See all"
+msgstr "Xem tất cả"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "You have no notifications."
+msgstr "Bạn chưa có thông báo nào."
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "until %s"
 msgstr "đến %s"
@@ -14038,6 +14056,7 @@ msgstr "Máy đã có lịch đặt vào thời gian đó."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification belongs to someone else."
 msgstr "Thông báo này thuộc về người khác."
 
@@ -19928,6 +19947,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification is no longer in your inbox."
 msgstr "Thông báo này không còn trong hộp thư của bạn."
 
@@ -25104,8 +25124,10 @@ msgid "No notifications yet."
 msgstr "Chưa có thông báo."
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Notifications"
 msgstr "Thông báo"
 
@@ -25115,8 +25137,10 @@ msgid "Portal Read At"
 msgstr "Thời điểm đọc trên cổng thông tin"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Unread"
 msgstr "Chưa đọc"
 

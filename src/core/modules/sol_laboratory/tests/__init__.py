@@ -30,6 +30,7 @@ from . import (
     test_audit_settings,
     test_audit_sources,
     test_audit_test_request,
+    test_backoffice_bell,
     test_blind_testing,
     test_booking_approval,
     test_booking_book,
