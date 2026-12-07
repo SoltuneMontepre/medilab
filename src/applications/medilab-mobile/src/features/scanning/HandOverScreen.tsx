@@ -44,6 +44,11 @@ function byDepartment(items: Item[]): Group[] {
   return [...groups.values()];
 }
 
+/** How many samples the labels are of: two portions of one sample are one sample. */
+function sampleCount(items: Item[]): number {
+  return new Set(items.map((item) => item.sample.id)).size;
+}
+
 /** The label once handed over to the department, with the departments MediLab says are left for its sample, or null
  * when none is: a portion goes to its department only. */
 function handedOver(item: Item, department: number, answered: Map<number, Sample>): Item | null {
@@ -100,9 +105,7 @@ export function HandOverScreen() {
         setNotice(t("handOver.nowhere", { code: scannedCode }));
         return;
       }
-      setItems((current) =>
-        current.some((item) => item.code === scannedCode) ? current : [...current, { code: scannedCode, sample }],
-      );
+      setItems((current) => (current.some((item) => item.code === scannedCode) ? current : [...current, { code: scannedCode, sample }]));
       setNotice(t("handOver.added", { code: scannedCode }));
       setTyped("");
     });
@@ -128,15 +131,9 @@ export function HandOverScreen() {
       const answered = new Map((answer?.samples ?? []).map((sample) => [sample.id, sample]));
       const codes = new Set(handed.map((item) => item.code));
       const finished = handed.filter((item) => !item.sample.portion && !handedOver(item, department.id, answered));
-      setItems((current) =>
-        current.flatMap((item) => (codes.has(item.code) ? (handedOver(item, department.id, answered) ?? []) : [item])),
-      );
-      const done = t("handOver.done", { count: handed.length, department: department.name });
-      setNotice(
-        finished.length
-          ? `${done} ${t("handOver.finished", { codes: finished.map((item) => item.code).join(", ") })}`
-          : done,
-      );
+      setItems((current) => current.flatMap((item) => (codes.has(item.code) ? (handedOver(item, department.id, answered) ?? []) : [item])));
+      const done = t("handOver.done", { count: sampleCount(handed), department: department.name });
+      setNotice(finished.length ? `${done} ${t("handOver.finished", { codes: finished.map((item) => item.code).join(", ") })}` : done);
       scanned.current = null;
     });
   }
@@ -156,12 +153,7 @@ export function HandOverScreen() {
       {permission?.granted && (
         <View style={styles.camera}>
           {focused && (
-            <CameraView
-              style={StyleSheet.absoluteFill}
-              facing="back"
-              barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-              onBarcodeScanned={scan}
-            />
+            <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={scan} />
           )}
         </View>
       )}
@@ -190,9 +182,7 @@ export function HandOverScreen() {
                       : [item.sample.sample_type, item.sample.status].filter(Boolean).join(" · ")}
                   </Text>
                   {others.length > 0 && (
-                    <Text style={shared.detail}>
-                      {t("handOver.also", { departments: others.map((each) => each.name).join(", ") })}
-                    </Text>
+                    <Text style={shared.detail}>{t("handOver.also", { departments: others.map((each) => each.name).join(", ") })}</Text>
                   )}
                 </View>
                 <Pressable
@@ -208,7 +198,7 @@ export function HandOverScreen() {
             );
           })}
           <Button
-            label={t("handOver.handOver", { count: listed.length, department: department.name })}
+            label={t("handOver.handOver", { count: sampleCount(listed), department: department.name })}
             tone="primary"
             icon="truck-delivery-outline"
             disabled={busy}
@@ -235,7 +225,7 @@ export function HandOverScreen() {
       </Sheet>
       <BottomSheet visible={!!chosen} title={t("handOver.confirm")} onClose={() => setConfirming(null)}>
         <Text style={shared.text}>
-          {t("handOver.confirmText", { count: chosen?.items.length ?? 0, department: chosen?.department.name ?? "" })}
+          {t("handOver.confirmText", { count: chosen ? sampleCount(chosen.items) : 0, department: chosen?.department.name ?? "" })}
         </Text>
         <Button
           label={t("handOver.confirm")}

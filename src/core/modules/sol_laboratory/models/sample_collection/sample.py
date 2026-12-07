@@ -20,13 +20,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCATION,
     MODEL_LOCK_MIXIN,
     MODEL_PACKAGING_TYPE,
-    MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_REGULATION,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
-    MODEL_SAMPLE_PORTION,
     MODEL_SAMPLE_RECEIVE_MORE,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
@@ -489,7 +487,6 @@ class Sample(models.Model, SampleBase):
         self.sudo().filtered(lambda sample: not sample.label_printed_at).write(
             {"label_printed_at": fields.Datetime.now()}
         )
-        self.env[MODEL_SAMPLE_PORTION]._split_samples(self.ids)
 
     def action_receive(self, count, packaging_type, condition, condition_note=None, storage_location=None):
         """Record the physical samples that arrived, what they came in and the condition staff decide on arrival. Only
@@ -825,31 +822,6 @@ class Sample(models.Model, SampleBase):
         self.ensure_one()
         return {test: way.department_id for test, way in self._way_by_test().items()}
 
-    def _way_by_test(self):
-        self.ensure_one()
-        defaults = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].search(
-            [
-                ("parameter_id", "in", self.test_ids.parameter_id.ids),
-                ("sample_type_id", "=", self.sample_type_id.id),
-                ("is_default", "=", True),
-                ("parameter_method_id.department_id", "!=", False),
-            ]
-        )
-        default_of = {default.parameter_id.id: default.parameter_method_id for default in defaults}
-        # A test keeps to the way the customer accepted, and so to its department; the default way outsources a test
-        # accepted on a subcontracted way. A test with neither takes the way the Lab Head routed it to.
-        return {
-            test: next(
-                (
-                    way
-                    for way in (test.accepted_method_id, default_of.get(test.parameter_id.id), test.parameter_method_id)
-                    if way and way.department_id
-                ),
-                test.accepted_method_id or test.parameter_method_id,
-            )
-            for test in self.test_ids
-        }
-
     @api.depends("handover_ids.status", "test_ids.parameter_method_id")
     @api.depends_context("lang")
     def _compute_handover_progress(self):
@@ -865,12 +837,6 @@ class Sample(models.Model, SampleBase):
     def _test_departments(self):
         self.ensure_one()
         return self.env[MODEL_DEPARTMENT].union(self._department_by_test().values())
-
-    def _departments_to_hand_over(self):
-        """The departments that test the sample and have no handover of it yet."""
-        self.ensure_one()
-        sample = self.sudo()
-        return sample._test_departments() - sample.handover_ids.department_id
 
     def _retention_department(self):
         # The department that keeps the sample: the first it was handed over to.

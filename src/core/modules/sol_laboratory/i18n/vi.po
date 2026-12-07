@@ -15216,6 +15216,7 @@ msgstr "Bây giờ"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__number
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__number
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 msgid "Number"
 msgstr "Số"

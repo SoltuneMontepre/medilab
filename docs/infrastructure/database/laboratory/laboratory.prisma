@@ -2504,12 +2504,14 @@ model SampleHandover {
   @@map("medilab_sample_handover")
 }
 
-/// A portion of a sample (Phần Mẫu) the laboratory splits off for one department: one per department and sampling group of the testing methods its tests use there, made when the label of a sample that needs more than one is printed. Unique on code.
+/// A portion of a sample (Phần Mẫu) the laboratory splits off for one department: one per department and sampling group of the testing methods its tests use there, made when the label of a sample that needs more than one is first printed, with the sampling requirements as they stood then. Unique on code; listed by sample and number.
 model SamplePortion {
   /// Row identifier.
   id             Int                   @id @default(autoincrement())
   /// The sample the portion is split from.
   sample_id      Int
+  /// The portion's number among the sample's portions, counted from 1.
+  number         Int
   /// The sample's lab code followed by the portion's number, printed on its label.
   code           String                @unique @db.VarChar
   /// The department that tests the portion.
@@ -2532,7 +2534,7 @@ model SamplePortion {
   unit           MeasurementUnit?      @relation(fields: [unit_id], references: [id], onDelete: Restrict)
   /// The testing methods whose requirements size the portion, or that state none.
   methods        SamplePortionMethod[]
-  /// The sample tests the portion is for.
+  /// The sample tests the portion is for; a test cancelled after the split is left out when read.
   tests          SamplePortionTest[]
 
   @@index([sample_id])

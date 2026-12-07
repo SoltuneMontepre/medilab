@@ -24,54 +24,56 @@ class SamplePortion(models.Model, SamplePortionBase):
     _name = MODEL_SAMPLE_PORTION
     _inherit = [MODEL_SAMPLING_SNAPSHOT_MIXIN, MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN]
     _description = "Sample Portion"
-    _order = "sample_id, code"
+    _order = "sample_id, number"
     _rec_name = "code"
     _permission_actions = ("read",)
 
     if not TYPE_CHECKING:
         # The sample the portion is split from.
         sample_id = fields.Many2one(MODEL_SAMPLE, required=True, ondelete="cascade", index=True, readonly=True)
+        # The portion's number among the sample's portions, counted from 1.
+        number = fields.Integer(required=True, readonly=True)
         # The sample's lab code followed by the portion's number, printed on its label.
         code = fields.Char(required=True, readonly=True)
         # The department that tests the portion.
         department_id = fields.Many2one(MODEL_DEPARTMENT, required=True, ondelete="restrict", readonly=True)
-        # The sample tests the portion is for.
-        test_ids = fields.Many2many(MODEL_SAMPLE_TEST, string="Tests", readonly=True)
+        # The sample tests the portion is for; a test cancelled after the split is left out.
+        test_ids = fields.Many2many(
+            MODEL_SAMPLE_TEST, string="Tests", readonly=True, domain=[("status", "!=", "cancelled")]
+        )
 
     _code_unique = models.Constraint("UNIQUE(code)", "A sample portion's code must be unique.")
 
     @api.model
     def _split_samples(self, sample_ids):
         """Split each sample whose tests need more than one portion, once: one portion for each department that tests
-        it and each sampling group its testing methods form there, sized by their sampling requirements. Cancelled
-        tests and tests without a department are left out."""
+        it and each sampling group its testing methods form there, sized by their sampling requirements as they stand
+        now. A test accepted on a subcontracted way goes to the department of the default way, which outsources it, but
+        is sized by the method the customer accepted. Cancelled tests and tests without a department are left out."""
         requirements = self.env[MODEL_SAMPLING_REQUIREMENT].sudo()
         portions = self.sudo()
         samples = self.env[MODEL_SAMPLE].browse(sample_ids).sudo()
         for sample in samples.filtered(lambda sample: not sample.portion_ids):
-            ways = {
-                test: way
-                for test, way in sample._way_by_test().items()
-                if way.department_id and test.status != "cancelled"
-            }
+            department_of, method_of = {}, {}
+            for test, way in sample._way_by_test().items():
+                if way.department_id and test.status != "cancelled":
+                    department_of[test] = way.department_id
+                    method_of[test] = test.accepted_method_id.method_id or way.method_id
             planned = []
-            for department in sorted({way.department_id for way in ways.values()}, key=lambda dept: dept.name or ""):
+            for department in sorted(set(department_of.values()), key=lambda dept: dept.name or ""):
                 tests = sample.test_ids.filtered(
-                    lambda test, department=department: test in ways and ways[test].department_id == department
+                    lambda test, department=department: department_of.get(test) == department
                 )
-                methods = tests.mapped(lambda test: ways[test].method_id)
-                rows, missing = requirements._sampling_rows(sample.sample_type_id, methods)
+                rows, missing = requirements._sampling_rows(
+                    sample.sample_type_id, tests.mapped(lambda test: method_of[test])
+                )
                 for row in rows:
                     planned.append(
-                        (department, row, tests.filtered(lambda test, row=row: ways[test].method_id in row["methods"]))
+                        (department, row, tests.filtered(lambda test, row=row: method_of[test] in row["methods"]))
                     )
                 if missing:
                     planned.append(
-                        (
-                            department,
-                            None,
-                            tests.filtered(lambda test, missing=missing: ways[test].method_id in missing),
-                        )
+                        (department, None, tests.filtered(lambda test, missing=missing: method_of[test] in missing))
                     )
             if len(planned) < 2:
                 continue
@@ -81,6 +83,7 @@ class SamplePortion(models.Model, SamplePortionBase):
                 portion = portions.create(
                     {
                         "sample_id": sample.id,
+                        "number": number,
                         "code": f"{sample.code}-{number}",
                         "department_id": department.id,
                         "group_number": row["group"] if row else 0,
@@ -88,7 +91,7 @@ class SamplePortion(models.Model, SamplePortionBase):
                         "preservation": requirement.preservation,
                         "amount": row["amount"] if row else 0,
                         "unit_id": row["unit"].id if row else False,
-                        "method_ids": (row["methods"] if row else tests.mapped(lambda test: ways[test].method_id)).ids,
+                        "method_ids": (row["methods"] if row else tests.mapped(lambda test: method_of[test])).ids,
                         "test_ids": tests.ids,
                     }
                 )

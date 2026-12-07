@@ -1,4 +1,4 @@
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tests import tagged
 
@@ -11,6 +11,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE_HANDOVER,
     MODEL_SAMPLE_TEST,
+    MODEL_SAMPLING_REQUIREMENT,
+    MODEL_SUBCONTRACTOR,
     MODEL_TESTING_METHOD,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT
@@ -35,13 +37,17 @@ class TestSamplePortions(RequestCase):
         cls.coliform_method = cls.env[MODEL_TESTING_METHOD].create(
             {"code": "TEST-PORTION-MPN", "name": "Coliforms by MPN", "field_id": cls.testing_field.id}
         )
-        coliforms = cls.create_parameter("Coliforms", cls.group)
-        way = cls.env[MODEL_PARAMETER_METHOD].create(
-            {"parameter_id": coliforms.id, "method_id": cls.coliform_method.id, "department_id": cls.microbiology.id}
+        cls.coliforms = cls.create_parameter("Coliforms", cls.group)
+        cls.coliform_way = cls.env[MODEL_PARAMETER_METHOD].create(
+            {
+                "parameter_id": cls.coliforms.id,
+                "method_id": cls.coliform_method.id,
+                "department_id": cls.microbiology.id,
+            }
         )
-        cls.offer(coliforms, cls.sample_type, way)
+        cls.offer(cls.coliforms, cls.sample_type, cls.coliform_way)
         cls.coliform_test = cls.env[MODEL_SAMPLE_TEST].create(
-            {"sample_id": cls.sample.id, "parameter_id": coliforms.id}
+            {"sample_id": cls.sample.id, "parameter_id": cls.coliforms.id}
         )
         cls.lead_test = cls.sample.test_ids - cls.coliform_test
         cls.require(cls.method, 500, "Polyethylene bottle", "Acidified with HNO3")
@@ -78,27 +84,44 @@ class TestSamplePortions(RequestCase):
     def staff_handovers(self):
         return self.env[MODEL_SAMPLE_HANDOVER].with_user(self.scanner("tai.portion", None, STAFF_PERMISSIONS).user_id)
 
+    def add_test(self, name, code, department):
+        """Add a test of a new parameter, tested in the department by a new method, and return the test and the
+        method."""
+        method = self.env[MODEL_TESTING_METHOD].create(
+            {"code": code, "name": f"{name} by {code}", "field_id": self.testing_field.id}
+        )
+        parameter = self.create_parameter(name, self.group)
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": parameter.id, "method_id": method.id, "department_id": department.id}
+        )
+        self.offer(parameter, self.sample_type, way)
+        return self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": parameter.id}), method
+
     def add_arsenic(self):
         """Add arsenic, tested in the case's department by a method without a sampling requirement, which gives the
         department a second portion."""
-        method = self.env[MODEL_TESTING_METHOD].create(
-            {"code": "TEST-PORTION-AS", "name": "Arsenic by HG-AAS", "field_id": self.testing_field.id}
-        )
-        arsenic = self.create_parameter("Arsenic", self.group)
-        way = self.env[MODEL_PARAMETER_METHOD].create(
-            {"parameter_id": arsenic.id, "method_id": method.id, "department_id": self.department.id}
-        )
-        self.offer(arsenic, self.sample_type, way)
-        self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": arsenic.id})
+        _test, method = self.add_test("Arsenic", "TEST-PORTION-AS", self.department)
+        self.env[MODEL_SAMPLING_REQUIREMENT].search([("method_id", "=", method.id)]).unlink()
 
-    def print_label(self):
-        """Have the customer sign for the sample, receive it as one bottle and print its labels."""
+    def receive(self):
+        """Have the customer sign for the sample and receive it as one bottle."""
         sign_shown(self.handover_for(self.sample), SIGNATURE_PNG)
         self.sample.with_user(self.env.ref("sol_laboratory.person_administrator").user_id).action_receive(
             1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
         )
+
+    def render_label(self):
         html, _kind = self.env["ir.actions.report"]._render_qweb_html(SAMPLE_LABEL_REPORT, self.sample.ids)
         return html.decode()
+
+    def print_label(self):
+        """Receive the sample and print its labels."""
+        self.receive()
+        return self.render_label()
+
+    def by_department(self):
+        """The sample's portions of the case's department and of microbiology."""
+        return self.sample.portion_ids.sorted(lambda portion: portion.department_id != self.department)
 
     def test_printing_the_label_splits_the_sample_into_a_portion_per_department_sized_by_its_method(self):
         html = self.print_label()
@@ -179,3 +202,101 @@ class TestSamplePortions(RequestCase):
         self.assertFalse(self.sample.handover_ids)
         handed = handovers.hand_over_by_labels([self.sample.code, coliforms.code], self.microbiology.id)
         self.assertEqual(handed.department_id, self.microbiology)
+
+    def test_reprinting_the_label_of_a_sample_labelled_before_portions_splits_nothing(self):
+        self.receive()
+        self.sample.label_printed_at = "2026-11-30 08:00:00"
+
+        html = self.render_label()
+
+        self.assertFalse(self.sample.portion_ids)
+        self.assertNotIn(f"{self.sample.code}-1", html)
+
+    def test_reprinting_the_label_after_another_department_is_given_a_test_splits_nothing(self):
+        self.coliform_test._cancel()
+        self.print_label()
+        self.assertFalse(self.sample.portion_ids)
+
+        self.add_test("Yeasts and moulds", "TEST-PORTION-YM", self.microbiology)
+        self.render_label()
+
+        self.assertEqual(self.sample._test_departments(), self.department | self.microbiology)
+        self.assertFalse(self.sample.portion_ids)
+
+    def test_a_test_accepted_on_a_subcontracted_way_is_sized_by_the_accepted_method(self):
+        filtration = self.env[MODEL_TESTING_METHOD].create(
+            {"code": "TEST-PORTION-MF", "name": "Coliforms by membrane filtration", "field_id": self.testing_field.id}
+        )
+        subcontractor = self.env[MODEL_SUBCONTRACTOR].create({"name": "Northern Testing Laboratory"})
+        subcontracted = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": self.coliforms.id, "method_id": filtration.id, "subcontractor_id": subcontractor.id}
+        )
+        self.offer(self.coliforms, self.sample_type, subcontracted)
+        self.require(filtration, 100, "Sterile bag", "Cooled to 4 °C")
+        self.coliform_test._cancel()
+        outsourced = self.env[MODEL_SAMPLE_TEST].create(
+            {
+                "sample_id": self.sample.id,
+                "parameter_id": self.coliforms.id,
+                "parameter_method_id": subcontracted.id,
+                "accepted_method_id": subcontracted.id,
+            }
+        )
+
+        self.print_label()
+
+        _lead, coliforms = self.by_department()
+        self.assertEqual(
+            (coliforms.department_id, coliforms.test_ids, coliforms.method_ids),
+            (self.microbiology, outsourced, filtration),
+        )
+        self.assertEqual((coliforms.amount, coliforms.container_type), (100, "Sterile bag"))
+
+    def test_two_tests_of_one_department_sharing_a_sampling_group_share_one_portion(self):
+        cadmium, method = self.add_test("Cadmium", "TEST-PORTION-CD", self.department)
+        self.require(method, 250, "Polyethylene bottle", "Acidified with HNO3")
+
+        self.print_label()
+
+        lead, coliforms = self.by_department()
+        self.assertEqual((lead.test_ids, lead.amount), (self.lead_test | cadmium, 750))
+        self.assertEqual(coliforms.test_ids, self.coliform_test)
+
+    def test_a_department_whose_tests_share_one_sampling_group_is_not_split_alone(self):
+        _cadmium, method = self.add_test("Cadmium", "TEST-PORTION-CD", self.department)
+        self.require(method, 250, "Polyethylene bottle", "Acidified with HNO3")
+        self.coliform_test._cancel()
+
+        self.print_label()
+
+        self.assertFalse(self.sample.portion_ids)
+
+    def test_a_test_cancelled_after_the_split_no_longer_shows_on_its_portion(self):
+        self.print_label()
+        _lead, coliforms = self.by_department()
+
+        self.coliform_test._cancel()
+
+        self.assertFalse(coliforms.test_ids)
+        self.assertEqual(self.sample._mobile_portion(coliforms)["tests"], [])
+
+    def test_a_head_of_department_reads_only_their_departments_portions(self):
+        self.print_label()
+        _lead, coliforms = self.by_department()
+        head = self.scanner("hoa.portion", self.microbiology, ("sample_read_all", "sample_portion_read_own_department"))
+        tester = self.scanner("binh.portion", self.microbiology, ("sample_read_all",))
+
+        self.assertEqual(self.sample.with_user(head.user_id).portion_ids, coliforms)
+        with self.assertRaises(AccessError):
+            self.sample.with_user(tester.user_id).read(["portion_ids"])
+
+    def test_each_department_receives_a_split_sample_by_the_samples_own_label(self):
+        self.print_label()
+        handovers = self.env[MODEL_SAMPLE_HANDOVER]
+        handovers.hand_over(self.sample.ids, self.department.id)
+        handovers.hand_over(self.sample.ids, self.microbiology.id)
+
+        for department, login in ((self.department, "an.portion"), (self.microbiology, "chi.portion")):
+            person = self.scanner(login, department)
+            received = handovers.with_user(person.user_id).receive_by_label(self.sample.code)
+            self.assertEqual((received.department_id, received.status), (department, "received"))

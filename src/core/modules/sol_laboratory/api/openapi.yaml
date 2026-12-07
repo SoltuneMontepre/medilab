@@ -4901,7 +4901,7 @@ components:
         department:
           $ref: "#/components/schemas/HandoverDepartment"
         tests:
-          description: The parameters of the sample tests the portion is for, in the person's language.
+          description: The parameters of the sample tests the portion is for that are not cancelled, in the person's language.
           type: array
           items:
             type: string

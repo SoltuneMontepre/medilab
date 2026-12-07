@@ -4,7 +4,7 @@ import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { BOTTLE, handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
-import { STAFF, draftRecord, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
+import { STAFF, draftRecord, orderCollectionTask, orderRequest, receive, scanLabel, staffRequest, testingTasks } from "./setup";
 
 const ADMIN = "demo.administrator";
 const ACTIONS = ".o_statusbar_buttons";
@@ -23,13 +23,6 @@ function workingDayAhead(days) {
   const pad = (value) => String(value).padStart(2, "0");
   const [year, month, date] = [local.getFullYear(), pad(local.getMonth() + 1), pad(local.getDate())];
   return { iso: `${year}-${month}-${date}`, typed: `${month}/${date}/${year}` };
-}
-
-// A person scans a sample's label in Laboratory > Samples > Scan Label.
-function scanLabel(code) {
-  cy.visit("/odoo/action-sol_laboratory.action_medilab_sample_scan");
-  cy.get(".modal .o_field_widget[name=code] input").type(code);
-  cy.get(".modal button[name=action_confirm]").click();
 }
 
 // A scan that succeeded: the receipt is confirmed and the scan opens again, empty, for the next label.

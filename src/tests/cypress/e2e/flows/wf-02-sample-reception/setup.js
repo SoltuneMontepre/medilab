@@ -147,6 +147,13 @@ export const collectionTask = helper("collectionTask", function collectionTask(r
     .then((id) => ({ model: "medilab.task", id, name }));
 });
 
+// A person of a department scans the sample's label to record that the department received it; `open` opens the scan.
+export function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.action_medilab_sample_scan")) {
+  open();
+  cy.get(".modal .o_field_widget[name=code] input").type(code);
+  cy.get(".modal button[name=action_confirm]").click();
+}
+
 // A time from now as Odoo stores it, in UTC.
 export function inMinutes(minutes) {
   return new Date(Date.now() + minutes * 60000).toISOString().replace("T", " ").slice(0, 19);

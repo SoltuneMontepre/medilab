@@ -42,10 +42,7 @@ describe("HandOverScreen", () => {
   beforeEach(() => kept().clear());
 
   it("hands a sample over to the one department that tests it without choosing it", async () => {
-    const mediLab = fakeMediLab(
-      { status: 200, body: SECOND },
-      { status: 200, body: { samples: [{ ...SECOND, handover_departments: [] }] } },
-    );
+    const mediLab = fakeMediLab({ status: 200, body: SECOND }, { status: 200, body: { samples: [{ ...SECOND, handover_departments: [] }] } });
     await renderSignedIn(<HandOverScreen />);
 
     const camera = await screen.findByTestId("camera");
@@ -120,11 +117,34 @@ describe("HandOverScreen", () => {
     expect(within(screen.getByTestId("hand-over-group-4")).getByText("PTN.2026.0042-2")).toBeOnTheScreen();
   });
 
-  it("lists a sample two departments test under both and keeps it for the other after one handover", async () => {
-    fakeMediLab(
-      { status: 200, body: FIRST },
+  it("counts two portions of one sample for one department as one sample", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: LEAD_PORTION },
+      {
+        status: 200,
+        body: {
+          ...LEAD_PORTION,
+          portion: { code: "PTN.2026.0042-3", department: CHEMISTRY, tests: ["Moisture"] },
+        },
+      },
       { status: 200, body: { samples: [{ ...FIRST, handover_departments: [MICROBIOLOGY] }] } },
     );
+    await renderSignedIn(<HandOverScreen />);
+
+    await type("PTN.2026.0042-1");
+    await type("PTN.2026.0042-3");
+
+    const chemistry = screen.getByTestId("hand-over-group-3");
+    expect(within(chemistry).getByText("Hoá (2)")).toBeOnTheScreen();
+    expect(within(chemistry).getByRole("button", { name: "Bàn giao 1 mẫu cho Hoá" })).toBeOnTheScreen();
+    await handOver(3);
+
+    expect(mediLab.sent[2].body).toEqual({ department_id: 3, codes: ["PTN.2026.0042-1", "PTN.2026.0042-3"] });
+    expect(await screen.findByTestId("hand-over-notice")).toHaveTextContent(/^Đã bàn giao 1 mẫu cho Hoá\.$/);
+  });
+
+  it("lists a sample two departments test under both and keeps it for the other after one handover", async () => {
+    fakeMediLab({ status: 200, body: FIRST }, { status: 200, body: { samples: [{ ...FIRST, handover_departments: [MICROBIOLOGY] }] } });
     await renderSignedIn(<HandOverScreen />);
 
     await type("PTN.2026.0042");
@@ -179,10 +199,7 @@ describe("HandOverScreen", () => {
   });
 
   it("shows MediLab's refusal of the handover and keeps the labels", async () => {
-    fakeMediLab(
-      { status: 200, body: SECOND },
-      refusal(409, "action_refused", "PTN.2026.0043 đã được bàn giao tới Hoá."),
-    );
+    fakeMediLab({ status: 200, body: SECOND }, refusal(409, "action_refused", "PTN.2026.0043 đã được bàn giao tới Hoá."));
     await renderSignedIn(<HandOverScreen />);
 
     await type("PTN.2026.0043");
