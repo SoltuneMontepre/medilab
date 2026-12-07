@@ -274,7 +274,8 @@ export interface SampleHandover {
 
 /** A sample as the person may see it, with its handover to their department, the unassigned testing tasks of their
  * department on it, whether they may photograph it and whether they may ask for it to be collected again. The customer
- * is null for a person who may not see it, such as a tester, who never adds or sees photos either. */
+ * is null for a person who may not see it, such as a tester, who never adds or sees photos either. The portion is the
+ * one whose label was scanned, null for the sample's own label. */
 export interface Sample {
   id: number;
   code: string;
@@ -296,6 +297,15 @@ export interface Sample {
   label_printed: boolean;
   handover_departments: HandoverDepartment[];
   can_collect_again: boolean;
+  portion: SamplePortion | null;
+}
+
+/** A portion of a sample split for one department, with its own label: its code, its department and the tests it
+ * goes to. */
+export interface SamplePortion {
+  code: string;
+  department: { id: number; name: string };
+  tests: string[];
 }
 
 /** A department that tests a sample and does not have it yet, which the person may hand it over to. */

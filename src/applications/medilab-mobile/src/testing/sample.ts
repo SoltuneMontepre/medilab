@@ -27,6 +27,7 @@ export function sample(values: Partial<Sample> = {}): Sample {
     label_printed: true,
     handover_departments: [],
     can_collect_again: false,
+    portion: null,
     ...values,
   };
 }

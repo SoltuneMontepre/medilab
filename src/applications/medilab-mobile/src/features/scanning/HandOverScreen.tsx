@@ -15,32 +15,60 @@ import { BottomSheet } from "../shared/BottomSheet";
 import { Button } from "../shared/Button";
 import { CameraPermission } from "../shared/CameraPermission";
 import { Icon } from "../shared/Icon";
-import { Pills } from "../shared/Pills";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 
-/** The departments that test every scanned sample and do not have any of them yet. */
-function sharedDepartments(samples: Sample[]): HandoverDepartment[] {
-  if (!samples.length) {
-    return [];
-  }
-  return samples[0].handover_departments.filter((department) =>
-    samples.every((sample) => sample.handover_departments.some((other) => other.id === department.id)),
-  );
+/** A scanned label: a portion's, which goes to the portion's department, or the sample's own, which goes to every
+ * department that tests the sample and does not have it yet. */
+interface Item {
+  code: string;
+  sample: Sample;
 }
 
-/** Sample delivery staff scan the labels of received samples, choose one of the departments that test them all and
- * confirm: each sample gets a handover to that department, delivering until the department scans its label. */
+/** A department and the scanned labels it can still receive. */
+interface Group {
+  department: HandoverDepartment;
+  items: Item[];
+}
+
+/** The departments the scanned labels can go to, in the order they were scanned, each with its labels. */
+function byDepartment(items: Item[]): Group[] {
+  const groups = new Map<number, Group>();
+  for (const item of items) {
+    for (const department of item.sample.handover_departments) {
+      const group = groups.get(department.id) ?? { department, items: [] };
+      group.items.push(item);
+      groups.set(department.id, group);
+    }
+  }
+  return [...groups.values()];
+}
+
+/** The label once handed over to the department, with the departments MediLab says are left for its sample, or null
+ * when none is: a portion goes to its department only. */
+function handedOver(item: Item, department: number, answered: Map<number, Sample>): Item | null {
+  if (item.sample.portion) {
+    return null;
+  }
+  const sample = answered.get(item.sample.id) ?? {
+    ...item.sample,
+    handover_departments: item.sample.handover_departments.filter((each) => each.id !== department),
+  };
+  return sample.handover_departments.length ? { ...item, sample } : null;
+}
+
+/** Sample delivery staff scan the labels of received samples and their portions, which the screen groups by the
+ * department each can go to, and hand each group over: each sample gets a handover to that department, delivering until
+ * the department scans its label. */
 export function HandOverScreen() {
   const t = useT();
   const { call } = useSession();
   const [permission, requestPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState("");
-  const [samples, setSamples] = useState<Sample[]>([]);
-  const [department, setDepartment] = useState<string | null>(null);
+  const [items, setItems] = useState<Item[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<number | null>(null);
   const { problem, busy, run } = useAction();
   const scanned = useRef<string | null>(null);
 
@@ -54,7 +82,7 @@ export function HandOverScreen() {
 
   function add(code: string) {
     const label = code.trim();
-    if (!label || samples.some((sample) => sample.code === label)) {
+    if (!label || items.some((item) => item.code === label)) {
       return;
     }
     setNotice(null);
@@ -63,16 +91,19 @@ export function HandOverScreen() {
       if (!sample) {
         return;
       }
+      const scannedCode = sample.portion?.code ?? sample.code;
       if (!sample.label_printed) {
         setNotice(t("handOver.unlabelled", { code: sample.code }));
         return;
       }
       if (!sample.handover_departments.length) {
-        setNotice(t("handOver.nowhere", { code: sample.code }));
+        setNotice(t("handOver.nowhere", { code: scannedCode }));
         return;
       }
-      setSamples((current) => (current.some((each) => each.id === sample.id) ? current : [...current, sample]));
-      setNotice(t("handOver.added", { code: sample.code }));
+      setItems((current) =>
+        current.some((item) => item.code === scannedCode) ? current : [...current, { code: scannedCode, sample }],
+      );
+      setNotice(t("handOver.added", { code: scannedCode }));
       setTyped("");
     });
   }
@@ -84,22 +115,28 @@ export function HandOverScreen() {
     }
   }
 
-  const departments = sharedDepartments(samples);
-  const chosen = departments.find((each) => String(each.id) === department) ?? null;
+  const groups = byDepartment(items);
+  const chosen = groups.find((group) => group.department.id === confirming) ?? null;
 
-  function handOver() {
-    if (!chosen) {
-      return;
-    }
-    setConfirming(false);
+  function handOver({ department, items: handed }: Group) {
+    setConfirming(null);
     void run(async () => {
-      await call("/sample-handovers", {
+      const answer = await call<{ samples: Sample[] }>("/sample-handovers", {
         method: "POST",
-        body: { sample_ids: samples.map((sample) => sample.id), department_id: chosen.id },
+        body: { department_id: department.id, codes: handed.map((item) => item.code) },
       });
-      setNotice(t("handOver.done", { count: samples.length, department: chosen.name }));
-      setSamples([]);
-      setDepartment(null);
+      const answered = new Map((answer?.samples ?? []).map((sample) => [sample.id, sample]));
+      const codes = new Set(handed.map((item) => item.code));
+      const finished = handed.filter((item) => !item.sample.portion && !handedOver(item, department.id, answered));
+      setItems((current) =>
+        current.flatMap((item) => (codes.has(item.code) ? (handedOver(item, department.id, answered) ?? []) : [item])),
+      );
+      const done = t("handOver.done", { count: handed.length, department: department.name });
+      setNotice(
+        finished.length
+          ? `${done} ${t("handOver.finished", { codes: finished.map((item) => item.code).join(", ") })}`
+          : done,
+      );
       scanned.current = null;
     });
   }
@@ -108,21 +145,11 @@ export function HandOverScreen() {
     <Screen
       title={t("handOver.title")}
       footer={
-        <ActionBar
-          actions={[
-            {
-              key: "hand-over",
-              label: t("handOver.confirm"),
-              tone: "primary",
-              icon: "truck-delivery-outline",
-              disabled: busy || !chosen,
-              testID: "hand-over",
-              onPress: () => setConfirming(true),
-            },
-          ]}
-        >
-          <ActionProblem problem={problem?.load ?? null} gone={t("scan.notFound", { code: typed.trim() })} onRetry={() => problem?.retry()} />
-        </ActionBar>
+        problem && (
+          <ActionBar actions={[]}>
+            <ActionProblem problem={problem.load} gone={t("scan.notFound", { code: typed.trim() })} onRetry={problem.retry} />
+          </ActionBar>
+        )
       }
     >
       <Text style={shared.detail}>{t("handOver.hint")}</Text>
@@ -144,42 +171,52 @@ export function HandOverScreen() {
           {notice}
         </Text>
       )}
-      <Sheet title={t("handOver.samples")}>
-        {!samples.length && <Text style={shared.detail}>{t("handOver.none")}</Text>}
-        {samples.map((sample) => (
-          <View key={sample.id} style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={shared.label}>{sample.code}</Text>
-              <Text style={shared.detail}>{[sample.sample_type, sample.status].filter(Boolean).join(" · ")}</Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("handOver.remove", { code: sample.code })}
-              testID={`hand-over-remove-${sample.id}`}
-              style={styles.remove}
-              onPress={() => setSamples((current) => current.filter((each) => each.id !== sample.id))}
-            >
-              <Icon name="close" />
-            </Pressable>
-          </View>
-        ))}
-      </Sheet>
-      {samples.length > 0 && (
-        <Sheet title={t("handOver.department")}>
-          {departments.length ? (
-            <Pills
-              options={departments.map((each) => ({ value: String(each.id), label: each.name }))}
-              chosen={department}
-              onChoose={setDepartment}
-              testID="hand-over-department"
-            />
-          ) : (
-            <Text accessibilityRole="alert" style={shared.error}>
-              {t("handOver.noDepartment")}
-            </Text>
-          )}
+      {!groups.length && <Text style={shared.detail}>{t("handOver.none")}</Text>}
+      {groups.map(({ department, items: listed }) => (
+        <Sheet
+          key={department.id}
+          title={t("handOver.group", { department: department.name, count: listed.length })}
+          testID={`hand-over-group-${department.id}`}
+        >
+          {listed.map((item) => {
+            const others = item.sample.handover_departments.filter((each) => each.id !== department.id);
+            return (
+              <View key={item.code} style={styles.row}>
+                <View style={styles.rowText}>
+                  <Text style={[shared.label, styles.code]}>{item.code}</Text>
+                  <Text style={shared.detail}>
+                    {item.sample.portion
+                      ? item.sample.portion.tests.join(", ")
+                      : [item.sample.sample_type, item.sample.status].filter(Boolean).join(" · ")}
+                  </Text>
+                  {others.length > 0 && (
+                    <Text style={shared.detail}>
+                      {t("handOver.also", { departments: others.map((each) => each.name).join(", ") })}
+                    </Text>
+                  )}
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("handOver.remove", { code: item.code })}
+                  testID={`hand-over-remove-${department.id}-${item.code}`}
+                  style={styles.remove}
+                  onPress={() => setItems((current) => current.filter((each) => each.code !== item.code))}
+                >
+                  <Icon name="close" />
+                </Pressable>
+              </View>
+            );
+          })}
+          <Button
+            label={t("handOver.handOver", { count: listed.length, department: department.name })}
+            tone="primary"
+            icon="truck-delivery-outline"
+            disabled={busy}
+            testID={`hand-over-${department.id}`}
+            onPress={() => setConfirming(department.id)}
+          />
         </Sheet>
-      )}
+      ))}
       <Sheet title={t("scan.code")}>
         <TextInput
           accessibilityLabel={t("scan.code")}
@@ -196,12 +233,19 @@ export function HandOverScreen() {
         />
         <Button label={t("handOver.add")} icon="plus" testID="hand-over-add" disabled={busy} onPress={() => add(typed)} />
       </Sheet>
-      <BottomSheet visible={confirming && !!chosen} title={t("handOver.confirm")} onClose={() => setConfirming(false)}>
+      <BottomSheet visible={!!chosen} title={t("handOver.confirm")} onClose={() => setConfirming(null)}>
         <Text style={shared.text}>
-          {t("handOver.confirmText", { count: samples.length, department: chosen?.name ?? "" })}
+          {t("handOver.confirmText", { count: chosen?.items.length ?? 0, department: chosen?.department.name ?? "" })}
         </Text>
-        <Button label={t("handOver.confirm")} icon="check" tone="success" disabled={busy} onPress={handOver} testID="hand-over-confirm" />
-        <Button label={t("handover.cancel")} onPress={() => setConfirming(false)} />
+        <Button
+          label={t("handOver.confirm")}
+          icon="check"
+          tone="success"
+          disabled={busy}
+          onPress={() => chosen && handOver(chosen)}
+          testID="hand-over-confirm"
+        />
+        <Button label={t("handover.cancel")} onPress={() => setConfirming(null)} />
       </BottomSheet>
     </Screen>
   );
@@ -216,6 +260,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
   rowText: { flex: 1, gap: 2 },
+  code: { fontWeight: "700" },
   remove: {
     minWidth: 48,
     minHeight: 48,
