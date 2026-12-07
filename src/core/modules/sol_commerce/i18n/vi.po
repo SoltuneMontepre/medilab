@@ -3961,11 +3961,17 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__id
+#: model:ir.model.fields,field_description:sol_commerce.field_res_partner__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
 msgid "ID"
 msgstr "ID"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_operations_board
+msgid "Operations Board"
+msgstr "Bảng điều hành"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
