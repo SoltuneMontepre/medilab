@@ -1,0 +1,763 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20260926\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 16:02+0000\n"
+"PO-Revision-Date: 2026-12-07 16:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: Vietnamese\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sol_assistant
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "%(name)s is larger than %(size)s MB."
+msgstr "%(name)s lớn hơn %(size)s MB."
+
+#. module: sol_assistant
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "%s is not a PNG, JPEG, GIF or WebP image."
+msgstr "%s không phải là ảnh PNG, JPEG, GIF hay WebP."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "(An earlier image, %s, is no longer shown.)"
+msgstr "(Ảnh trước đó, %s, không còn được hiển thị.)"
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_daily_tokens_laboratory
+msgid "0 turns the limit off."
+msgstr "0 là không giới hạn."
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_daily_tokens_per_person
+msgid "0 turns the limit off. A person form can set a person's own limit."
+msgstr "0 là không giới hạn. Hồ sơ nhân sự có thể đặt giới hạn riêng của nhân sự đó."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_action_key_unique
+msgid "A call of the model makes one action."
+msgstr "Mỗi lần gọi của mô hình tạo một thao tác."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_conversation.py:0
+msgid "A conversation stays with the person who started it."
+msgstr "Cuộc trò chuyện thuộc về người đã bắt đầu nó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "A message holds at most %s characters."
+msgstr "Một tin nhắn có tối đa %s ký tự."
+
+#. module: sol_assistant
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "A message holds at most %s images."
+msgstr "Một tin nhắn có tối đa %s ảnh."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_usage_person_day_unique
+msgid "A person's use is counted once a day."
+msgstr "Mức dùng của một nhân sự được tính một lần mỗi ngày."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__act
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__act
+msgid "Act"
+msgstr "Tự Thực Hiện"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__action_ids
+msgid "Actions"
+msgstr "Thao Tác"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Add images"
+msgstr "Thêm ảnh"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__answers
+msgid "Answers"
+msgstr "Câu Trả Lời"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__arguments
+msgid "Arguments"
+msgstr "Tham Số"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__arguments_hash
+msgid "Arguments SHA-256"
+msgstr "SHA-256 Của Tham Số"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid ""
+"Ask about your tasks and your day, such as “What should I do first today?”"
+msgstr "Hỏi về nhiệm vụ và ngày làm việc của bạn, như “Hôm nay tôi nên làm gì trước?”"
+
+#. module: sol_assistant
+#: model:ir.module.module,summary:base.module_sol_assistant
+msgid "Ask about your work in your own words"
+msgstr "Hỏi về công việc của bạn bằng lời của bạn"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__ask_first
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__ask_first
+msgid "Ask first"
+msgstr "Hỏi Trước"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Ask the assistant"
+msgstr "Hỏi trợ lý"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.res_config_settings_view_form_assistant
+msgid "Assistant"
+msgstr "Trợ Lý"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_action
+msgid "Assistant Action"
+msgstr "Thao Tác Của Trợ Lý"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_conversation
+msgid "Assistant Conversation"
+msgstr "Cuộc Trò Chuyện Với Trợ Lý"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_message
+msgid "Assistant Message"
+msgstr "Tin Nhắn Của Cuộc Trò Chuyện"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_model
+msgid "Assistant Model"
+msgstr "Mô Hình Của Trợ Lý"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_usage
+msgid "Assistant Usage"
+msgstr "Mức Dùng Trợ Lý Trong Ngày"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Bedrock cannot be reached"
+msgstr "không kết nối được Bedrock"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Bedrock failed"
+msgstr "Bedrock gặp lỗi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Bedrock is busy, try again shortly"
+msgstr "Bedrock đang bận, hãy thử lại sau ít phút"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Bedrock refused the request"
+msgstr "Bedrock từ chối yêu cầu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Bedrock took too long to answer"
+msgstr "Bedrock trả lời quá lâu"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__calls
+msgid "Calls"
+msgstr "Lượt Gọi"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__cancelled
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Completed"
+msgstr "Đã xong"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_res_config_settings
+msgid "Config Settings"
+msgstr "Cài đặt cấu hình"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
+msgid "Conversation"
+msgstr "Cuộc Trò Chuyện"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_daily_tokens
+msgid "Daily Assistant Tokens"
+msgstr "Token Trợ Lý Mỗi Ngày"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_daily_tokens_laboratory
+msgid "Daily Tokens of the Laboratory"
+msgstr "Token Mỗi Ngày Của Phòng Thí Nghiệm"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_daily_tokens_per_person
+msgid "Daily Tokens per Person"
+msgstr "Token Mỗi Ngày Của Mỗi Nhân Sự"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__day
+msgid "Day"
+msgstr "Ngày"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "Delete"
+msgstr "Xóa"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "Delete the conversation “%s”? It cannot be brought back."
+msgstr "Xóa cuộc trò chuyện “%s”? Không thể khôi phục lại."
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__documents
+msgid "Documents"
+msgstr "Tài liệu"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
+msgid "Done"
+msgstr "Hoàn thành"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
+msgid "Failed"
+msgstr "Thất bại"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_ir_http
+msgid "HTTP Routing"
+msgstr "Định tuyến HTTP"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "History"
+msgstr "Lịch sử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "I stopped here, because the answer took too long. Ask me to go on."
+msgstr "Tôi dừng ở đây vì câu trả lời mất quá nhiều thời gian. Hãy bảo tôi tiếp tục."
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Image"
+msgstr "Ảnh"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__image_ids
+msgid "Images"
+msgstr "Ảnh"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "In progress"
+msgstr "Đang làm"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__input_tokens
+msgid "Input Tokens"
+msgstr "Token Đầu Vào"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_retention_days
+msgid "Keep Conversations (days)"
+msgstr "Giữ Cuộc Trò Chuyện (ngày)"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__key
+msgid "Key"
+msgstr "Khóa"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối vào"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__last_used_at
+msgid "Last Used"
+msgstr "Dùng Lần Cuối"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
+msgid "Log"
+msgstr "Nhật Ký"
+
+#. module: sol_assistant
+#: model:ir.module.module,shortdesc:base.module_sol_assistant
+msgid "Medilab - Assistant"
+msgstr "Medilab - Trợ lý"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__message_ids
+msgid "Messages"
+msgstr "Tin Nhắn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "Missing arguments: %s."
+msgstr "Thiếu tham số: %s."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__mode
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__mode
+msgid "Mode"
+msgstr "Chế Độ"
+
+#. module: sol_assistant
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/controllers/assistant.py:0
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+#: code:addons/sol_assistant/static/src/assistant/assistant_service.js:0
+msgid "New conversation"
+msgstr "Cuộc trò chuyện mới"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "No conversations yet."
+msgstr "Chưa có cuộc trò chuyện nào."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "No record %(id)s was found among those you may read."
+msgstr "Không tìm thấy bản ghi %(id)s trong các bản ghi bạn được xem."
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__operation
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__operation
+msgid "Operation"
+msgstr "Thao Tác"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__origin
+msgid "Origin"
+msgstr "Nguồn Gốc"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__output_tokens
+msgid "Output Tokens"
+msgstr "Token Đầu Ra"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_own_limit
+msgid "Own Assistant Limit"
+msgstr "Giới Hạn Trợ Lý Riêng"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Pending"
+msgstr "Đang chờ"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_person
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
+msgid "Person"
+msgstr "Nhân Sự"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__origin__phone
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Plan"
+msgstr "Kế hoạch"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__proposed
+msgid "Proposed"
+msgstr "Đã Đề Xuất"
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_action_read_all
+msgid "Read assistant actions"
+msgstr "Xem thao tác của trợ lý"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__read_only
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__read_only
+msgid "Read only"
+msgstr "Chỉ Đọc"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "Reading your day"
+msgstr "Đang đọc ngày làm việc của bạn"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "Reading your tasks"
+msgstr "Đang đọc nhiệm vụ của bạn"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
+msgid "Refused"
+msgstr "Bị Từ Chối"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Remove"
+msgstr "Xoá"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Rename"
+msgstr "Đổi tên"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__result
+msgid "Result"
+msgstr "Kết quả"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+msgid "Role"
+msgstr "Vai Trò"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Running"
+msgstr "Đang chạy"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_scheduled_job
+msgid "Scheduled Job"
+msgstr "Tác Vụ Định Kỳ"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Search conversations"
+msgstr "Tìm cuộc trò chuyện"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Send"
+msgstr "Gửi"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__signing
+msgid "Signing"
+msgstr "Đang Ký"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__summary
+msgid "Summary"
+msgstr "Tóm Tắt"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__text
+msgid "Text"
+msgstr "Nội Dung"
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_model
+msgid "The Amazon Bedrock inference profile of the model that answers."
+msgstr "Inference profile trên Amazon Bedrock của mô hình trả lời."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "The argument %(name)s is too small."
+msgstr "Tham số %(name)s quá nhỏ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "The argument %(name)s must be a %(type)s."
+msgstr "Tham số %(name)s phải là %(type)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "The argument %(name)s must be one of %(values)s."
+msgstr "Tham số %(name)s phải là một trong %(values)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "The arguments must be an object."
+msgstr "Các tham số phải là một đối tượng."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid ""
+"The assistant is not set up. Set BEDROCK_API_KEY and BEDROCK_REGION in the "
+"environment of Odoo to turn it on."
+msgstr "Trợ lý chưa được thiết lập. Đặt BEDROCK_API_KEY và BEDROCK_REGION trong môi trường của Odoo để bật trợ lý."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "The assistant never runs an operation with full rights."
+msgstr "Trợ lý không bao giờ chạy một thao tác với toàn quyền."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/limits.py:0
+msgid ""
+"The laboratory reached its daily limit of the assistant. It answers again "
+"tomorrow."
+msgstr "Phòng thí nghiệm đã dùng hết giới hạn trợ lý trong ngày. Trợ lý sẽ trả lời lại vào ngày mai."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "The laboratory used %s of its daily limit of the assistant."
+msgstr "Phòng thí nghiệm đã dùng %s giới hạn trợ lý trong ngày."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "The model is unavailable: %s."
+msgstr "Mô hình không khả dụng: %s."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_service.js:0
+msgid ""
+"The model is unavailable: the assistant could not be reached. Try again."
+msgstr "Mô hình không khả dụng: không kết nối được trợ lý. Hãy thử lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "The operation failed, error %s."
+msgstr "Thao tác thất bại, lỗi %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "There is no operation %s."
+msgstr "Không có thao tác %s."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Thinking"
+msgstr "Đang suy nghĩ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "This conversation is in Read only, so nothing is changed."
+msgstr "Cuộc trò chuyện này ở chế độ Chỉ Đọc nên không có gì bị thay đổi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/assistant.py:0
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "This conversation was not found."
+msgstr "Không tìm thấy cuộc trò chuyện này."
+
+#. module: sol_assistant
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/controllers/assistant.py:0
+#: code:addons/sol_assistant/static/src/assistant/assistant_service.js:0
+msgid ""
+"This mode comes in a later version of the assistant. It works in Read only "
+"for now."
+msgstr "Chế độ này có trong phiên bản sau của trợ lý. Hiện trợ lý chỉ chạy ở chế độ Chỉ Đọc."
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__title
+msgid "Title"
+msgstr "Tiêu đề"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__tokens
+msgid "Tokens"
+msgstr "Token"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant.xml:0
+msgid "Unavailable"
+msgstr "Không khả dụng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/operations.py:0
+msgid "Unknown arguments: %s."
+msgstr "Tham số không xác định: %s."
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__user_id
+msgid "User"
+msgstr "Tài Khoản"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__waiting
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__origin__web
+msgid "Web"
+msgstr "Web"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "Write a message first."
+msgstr "Hãy viết tin nhắn trước."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/limits.py:0
+msgid ""
+"You reached your daily limit of the assistant. It answers again tomorrow."
+msgstr "Bạn đã dùng hết giới hạn trợ lý trong ngày. Trợ lý sẽ trả lời lại vào ngày mai."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/assistant_panel.js:0
+msgid "You used %s of your daily limit of the assistant."
+msgstr "Bạn đã dùng %s giới hạn trợ lý trong ngày."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn.py:0
+msgid "it is not set up"
+msgstr "trợ lý chưa được thiết lập"
