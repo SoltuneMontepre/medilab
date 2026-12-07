@@ -70,9 +70,10 @@ MENU_SEPARATOR = " › "
 HOWTO_MATCH = 0.6
 # The most steps a guide gives; the menu step goes first when there are more, since the guide's button opens the screen.
 GUIDE_STEPS = 4
-# Words that ask to delete, remove or cancel something, in English and in Vietnamese without marks: a request with one
-# matches only an entry whose phrasings have one, so a request to delete never lands on an entry that creates.
-HOWTO_REMOVE_WORDS = frozenset(["delete", "remove", "erase", "cancel", "xoa", "huy", "bo"])
+# Words that ask to delete, remove or cancel something, in English and in Vietnamese, with their marks: a request with
+# one matches only an entry whose phrasings have one, so a request to delete never lands on an entry that creates. Bỏ
+# counts only with its mark, as bo without one may be bộ (part) or bổ (add).
+HOWTO_REMOVE_WORDS = frozenset(["delete", "remove", "erase", "cancel", "xoá", "xóa", "xoa", "hủy", "huỷ", "huy", "bỏ"])
 # Words of a request that say nothing of what the person wants to do, in English and in Vietnamese without marks.
 HOWTO_COMMON_WORDS = frozenset(
     [

@@ -242,6 +242,29 @@
       "source": ["sol_laboratory/views/testing/change_request_views.xml", "sol_laboratory/models/testing/change_request.py:_approval_set_state"],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "change_request.delete",
+      "phrasings": {
+        "en": ["delete a change request", "delete the change request", "remove the change request", "cancel the change request"],
+        "vi": ["xoá yêu cầu thay đổi", "xoa yeu cau thay doi", "xóa yêu cầu thay đổi", "bỏ yêu cầu thay đổi", "hủy yêu cầu thay đổi", "huy yeu cau thay doi"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: a change request is decided, not deleted.",
+        "other": ""
+      },
+      "roles": ["lab-head", "head-of-department"],
+      "result": "The change request is approved or rejected, and stays as its record.",
+      "by_state": [
+        {"states": ["requested"], "instead": {"en": "A change request is not deleted: a person of its approval chain approves it or rejects it with a reason.", "vi": "Yêu cầu thay đổi không bị xoá: người trong chuỗi duyệt duyệt hoặc từ chối nó kèm lý do."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_change_request_reject)d"}},
+        {"states": ["approved", "rejected", "applied"], "instead": {"en": "A decided change request stays as its record; a rejected correction is followed by another change request.", "vi": "Yêu cầu thay đổi đã quyết định được giữ làm hồ sơ; một sửa đổi bị từ chối được tiếp nối bằng yêu cầu thay đổi khác."}, "operation": ""}
+      ],
+      "source": ["docs/functional/laboratory_module/overview.md"],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

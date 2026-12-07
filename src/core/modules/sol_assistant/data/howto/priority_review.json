@@ -482,6 +482,71 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "priority_review.delete",
+      "phrasings": {
+        "en": [
+          "delete a priority review",
+          "delete the priority review",
+          "remove the priority review",
+          "cancel the priority review"
+        ],
+        "vi": [
+          "xoá xét duyệt đơn ưu tiên",
+          "xoa xet duyet don uu tien",
+          "xóa xét duyệt đơn ưu tiên",
+          "bỏ xét duyệt đơn ưu tiên",
+          "hủy xét duyệt đơn ưu tiên",
+          "huy xet duyet don uu tien"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: a review is decided, not deleted.",
+        "other": ""
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review is approved or refused, and Sales sees it on the order.",
+      "by_state": [
+        {
+          "states": [
+            "pending"
+          ],
+          "instead": {
+            "en": "A priority review is not deleted: the Head of Laboratory approves it or refuses it with a note to Sales, and changing the order's lines, ways or dates cancels it.",
+            "vi": "Xét duyệt đơn ưu tiên không bị xoá: Trưởng phòng thí nghiệm duyệt hoặc từ chối kèm ghi chú cho Kinh doanh, và việc đổi dòng, cách thử hoặc ngày của đơn sẽ huỷ xét duyệt."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_refuse"
+          }
+        },
+        {
+          "states": [
+            "approved",
+            "refused",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A decided review stays with its note; Sales sees it on the order.",
+            "vi": "Xét duyệt đã quyết định được giữ kèm ghi chú; Kinh doanh xem trên đơn hàng."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/specs/scheduling.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

@@ -666,6 +666,9 @@
       },
       "roles": ["administrator"],
       "result": "The task is deleted.",
+      "by_state": [
+        {"states": ["open", "assigned", "in_progress"], "instead": {"en": "A head of the task's department or the Lab Head cancels a task that is not finished, which keeps it in All Tasks; a collection the customer handed nothing over for ends with Collection failed instead. Deleting it is for whoever's task delete permission covers it.", "vi": "Trưởng bộ phận của nhiệm vụ hoặc Trưởng phòng thí nghiệm huỷ nhiệm vụ chưa xong, nhiệm vụ vẫn nằm trong Tất cả nhiệm vụ; chuyến thu mẫu mà khách không giao gì thì kết thúc bằng Thu mẫu thất bại. Việc xoá dành cho người có quyền xoá nhiệm vụ đó."}, "operation": "task.cancel", "target": {"kind": "button", "name": "action_cancel"}}
+      ],
       "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py"],
       "verified": false,
       "operation": ""

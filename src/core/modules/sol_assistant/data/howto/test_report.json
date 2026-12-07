@@ -484,6 +484,32 @@
       "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/models/sample_collection/sample_returns.py:action_open_return"],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "test_report.delete",
+      "phrasings": {
+        "en": ["delete a test report", "delete the test report", "remove the test report", "cancel the test report"],
+        "vi": ["xoá phiếu kết quả", "xoa phieu ket qua", "xóa phiếu kết quả", "bỏ phiếu kết quả", "hủy phiếu kết quả", "huy phieu ket qua"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every test report.",
+        "other": "A report is rejected before it is issued and replaced after."
+      },
+      "roles": ["lab-head", "sample-delivery-staff"],
+      "result": "The report is rejected or replaced, and keeps its file and history.",
+      "by_state": [
+        {"states": ["draft", "signing"], "instead": {"en": "A test report is never deleted: the Lab Head rejects it with a reason and the results to check again.", "vi": "Phiếu kết quả không bao giờ bị xoá: Trưởng phòng thí nghiệm từ chối phiếu kèm lý do và các kết quả cần kiểm tra lại."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_test_report_reject)d"}},
+        {"states": ["pending_signing"], "instead": {"en": "A test report is never deleted: a signer withdraws their signature in the order allowed.", "vi": "Phiếu kết quả không bao giờ bị xoá: người ký rút chữ ký của mình theo thứ tự cho phép."}, "operation": "", "target": {"kind": "button", "name": "action_withdraw"}},
+        {"states": ["issued"], "instead": {"en": "A test report is never deleted: a change request, once approved, issues a replacement with a new number.", "vi": "Phiếu kết quả không bao giờ bị xoá: yêu cầu thay đổi, khi được duyệt, phát hành phiếu thay thế với số mới."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"}},
+        {"states": ["delivered"], "instead": {"en": "A test report is never deleted: the person who recorded the delivery can revoke it until someone else acts on it; otherwise a change request leads to a replacement.", "vi": "Phiếu kết quả không bao giờ bị xoá: người đã ghi nhận giao phiếu có thể huỷ ghi nhận khi chưa ai xử lý tiếp; nếu không, yêu cầu thay đổi dẫn đến phiếu thay thế."}, "operation": "", "target": {"kind": "button", "name": "action_revoke_delivery"}},
+        {"states": ["replaced"], "instead": {"en": "A replaced report keeps its file and history; there is nothing to delete.", "vi": "Phiếu đã được thay thế vẫn giữ tệp và lịch sử; không có gì để xoá."}, "operation": ""}
+      ],
+      "source": ["docs/security/readme.md", "docs/functional/laboratory_module/overview.md"],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

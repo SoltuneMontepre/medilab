@@ -1119,6 +1119,22 @@
         "administrator"
       ],
       "result": "The machine is deleted, or the message lists the records that refer to it.",
+      "by_state": [
+        {
+          "states": [
+            "in_use"
+          ],
+          "instead": {
+            "en": "A machine in use is not deleted: its status is set to under repair or retired first, and a machine that bookings, services or methods refer to is archived instead.",
+            "vi": "Máy đang sử dụng không bị xoá: trước hết đổi trạng thái sang đang sửa chữa hoặc ngừng sử dụng, và máy có lịch đặt, bảo trì hoặc phương pháp liên kết thì được lưu trữ thay vì xoá."
+          },
+          "operation": "",
+          "target": {
+            "kind": "field",
+            "name": "status"
+          }
+        }
+      ],
       "source": [
         "sol_laboratory/views/master_data/machine_views.xml",
         "sol_laboratory/models/mixins/archive_mixin.py:_unlink_except_in_use"

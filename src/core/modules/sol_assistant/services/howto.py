@@ -5,6 +5,7 @@ import functools
 import json
 import math
 import re
+import unicodedata
 
 from odoo.addons.sol_assistant.constants.guide import INDEX_FILE, LEFT_OUT_MODULES
 from odoo.addons.sol_assistant.constants.screens import (
@@ -84,15 +85,21 @@ def match(found, text):
             used[word] = used.get(word, 0) + 1
     weight = {word: math.log(1 + len(entries) / count) for word, count in used.items()}
     asked = _words(Words(text).folded) & used.keys()
-    removing = bool(_words(Words(_without_names(text)).folded) & HOWTO_REMOVE_WORDS)
+    removing = _removes(text)
     best, best_score = None, 0.0
     for entry, worded in entries:
-        if removing and not set().union(*worded) & HOWTO_REMOVE_WORDS:
+        if removing and not any(_removes(phrasing) for phrasing in phrasings(entry)):
             continue
         score = _score(worded, asked, weight)
         if score > best_score:
             best, best_score = entry, score
     return (best if best_score >= HOWTO_MATCH else None), sorted(asked)
+
+
+def _removes(text):
+    """Whether the text asks to delete, remove or cancel, by its words with their marks and without its names."""
+    written = unicodedata.normalize("NFC", _without_names(text).lower())
+    return bool(set(re.findall(r"\w+", written)) & HOWTO_REMOVE_WORDS)
 
 
 def _without_names(text):

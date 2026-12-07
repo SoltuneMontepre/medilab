@@ -1278,6 +1278,98 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "machine_booking.delete",
+      "phrasings": {
+        "en": [
+          "delete a machine booking",
+          "delete the machine booking",
+          "remove the machine booking"
+        ],
+        "vi": [
+          "xoá lịch đặt máy",
+          "xoa lich dat may",
+          "xóa lịch đặt máy",
+          "bỏ lịch đặt máy"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: a booking is cancelled or returned to the plan, not deleted.",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The booking is cancelled or returned to the plan, and stays on its testing task.",
+      "by_state": [
+        {
+          "states": [
+            "proposed"
+          ],
+          "instead": {
+            "en": "A proposed booking is a slot of the plan and reserves nothing; a pinned one is returned to the plan.",
+            "vi": "Lịch đặt đề xuất chỉ là một khung giờ của kế hoạch và không giữ chỗ; lịch đã ghim được trả về kế hoạch."
+          },
+          "operation": "booking.return_to_plan",
+          "target": {
+            "kind": "button",
+            "name": "action_return_to_plan"
+          }
+        },
+        {
+          "states": [
+            "scheduled"
+          ],
+          "instead": {
+            "en": "A booking is not deleted: one not started is cancelled by its tester or the department's head, which frees the slot and returns its test to the plan.",
+            "vi": "Lịch đặt máy không bị xoá: lịch chưa bắt đầu được kiểm nghiệm viên hoặc trưởng bộ phận huỷ, việc này giải phóng khung giờ và trả chỉ tiêu về kế hoạch."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_cancel"
+          }
+        },
+        {
+          "states": [
+            "in_progress"
+          ],
+          "instead": {
+            "en": "A started booking is not cancelled or moved: the tester finishes it, or reports an overrun.",
+            "vi": "Lịch đặt đã bắt đầu không thể huỷ hay dời: kiểm nghiệm viên hoàn tất, hoặc báo chạy quá giờ."
+          },
+          "operation": "booking.report_overrun",
+          "target": {
+            "kind": "button",
+            "name": "action_report_overrun"
+          }
+        },
+        {
+          "states": [
+            "done",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A finished or cancelled booking stays on its testing task's record.",
+            "vi": "Lịch đặt đã xong hoặc đã huỷ được giữ trong hồ sơ của nhiệm vụ thử nghiệm."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/specs/scheduling.md",
+        "docs/functional/shared.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

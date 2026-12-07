@@ -765,6 +765,78 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.delete",
+      "phrasings": {
+        "en": [
+          "delete a subcontract dispatch",
+          "delete the subcontract dispatch",
+          "remove the subcontract dispatch"
+        ],
+        "vi": [
+          "xoá phiếu gửi thầu phụ",
+          "xoa phieu gui thau phu",
+          "xóa phiếu gửi thầu phụ",
+          "bỏ phiếu gửi thầu phụ"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: a dispatch is cancelled, not deleted.",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch is cancelled, and its tests stay outsourced for another.",
+      "by_state": [
+        {
+          "states": [
+            "draft",
+            "sent"
+          ],
+          "instead": {
+            "en": "A dispatch is not deleted: one without results is cancelled, and its tests stay outsourced for another dispatch.",
+            "vi": "Phiếu gửi thầu phụ không bị xoá: phiếu chưa có kết quả được huỷ, và các chỉ tiêu vẫn chờ gửi bằng phiếu khác."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_cancel"
+          }
+        },
+        {
+          "states": [
+            "received"
+          ],
+          "instead": {
+            "en": "A received dispatch is not deleted or cancelled; its results go on to approval.",
+            "vi": "Phiếu đã nhận không bị xoá hay huỷ; các kết quả của nó tiếp tục được duyệt."
+          },
+          "operation": ""
+        },
+        {
+          "states": [
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A cancelled dispatch stays as its record; its tests stay outsourced for a new dispatch.",
+            "vi": "Phiếu đã huỷ được giữ làm hồ sơ; các chỉ tiêu vẫn chờ gửi bằng phiếu mới."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/overview.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

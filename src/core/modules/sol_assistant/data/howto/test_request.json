@@ -1304,6 +1304,101 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "test_request.delete",
+      "phrasings": {
+        "en": [
+          "delete a test request",
+          "delete the test request",
+          "remove the test request"
+        ],
+        "vi": [
+          "xoá yêu cầu thử nghiệm",
+          "xoa yeu cau thu nghiem",
+          "xóa yêu cầu thử nghiệm",
+          "bỏ yêu cầu thử nghiệm"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every test request.",
+        "other": "A test request is cancelled, never deleted."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The request is cancelled or corrected, and stays in the list.",
+      "by_state": [
+        {
+          "states": [
+            "draft",
+            "confirmed",
+            "sample_received",
+            "testing"
+          ],
+          "instead": {
+            "en": "A test request is never deleted: it is cancelled, which cancels its samples and tests; with E-commerce, Sales cancels its order instead.",
+            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá: yêu cầu được huỷ, việc này huỷ các mẫu và chỉ tiêu của nó; khi có E-commerce, Kinh doanh huỷ đơn hàng của nó."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_cancel"
+          }
+        },
+        {
+          "states": [
+            "awaiting_approval",
+            "completed"
+          ],
+          "instead": {
+            "en": "A test request is never deleted, and from this status it is not cancelled as a whole: the head of department cancels a test that cannot be done.",
+            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá, và từ trạng thái này không thể huỷ cả yêu cầu: trưởng bộ phận huỷ chỉ tiêu không làm được."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "tests"
+          }
+        },
+        {
+          "states": [
+            "reported",
+            "delivered"
+          ],
+          "instead": {
+            "en": "A test request is never deleted: a wrong report is corrected with a change request and a replacement report.",
+            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá: phiếu kết quả sai được sửa bằng yêu cầu thay đổi và phiếu thay thế."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "reports"
+          }
+        },
+        {
+          "states": [
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A cancelled test request is kept as the record of what was asked; there is nothing to delete.",
+            "vi": "Yêu cầu thử nghiệm đã huỷ được giữ làm hồ sơ của yêu cầu; không có gì để xoá."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

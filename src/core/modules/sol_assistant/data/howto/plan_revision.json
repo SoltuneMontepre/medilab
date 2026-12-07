@@ -478,6 +478,72 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "plan_revision.delete",
+      "phrasings": {
+        "en": [
+          "delete a plan revision",
+          "delete the plan revision",
+          "remove the plan revision",
+          "cancel the plan revision"
+        ],
+        "vi": [
+          "xoá phương án xếp lại lịch",
+          "xoa phuong an xep lai lich",
+          "xóa phương án xếp lại lịch",
+          "bỏ phương án xếp lại lịch",
+          "hủy phương án xếp lại lịch",
+          "huy phuong an xep lai lich"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab makes and ends plan revisions.",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The revision is approved or rejected, and stays with its moves.",
+      "by_state": [
+        {
+          "states": [
+            "proposed"
+          ],
+          "instead": {
+            "en": "A plan revision is not deleted: the head of each affected department approves or rejects its moves, and a newer recalculation cancels one not yet applied.",
+            "vi": "Phương án xếp lại lịch không bị xoá: trưởng mỗi bộ phận bị ảnh hưởng duyệt hoặc từ chối các lịch dời, và lần tính lại mới hơn huỷ phương án chưa áp dụng."
+          },
+          "operation": "plan_revision.decide",
+          "target": {
+            "kind": "button",
+            "name": "action_reject"
+          }
+        },
+        {
+          "states": [
+            "applied",
+            "rejected",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A finished plan revision stays with its moves as its record.",
+            "vi": "Phương án đã kết thúc được giữ cùng các lịch dời làm hồ sơ."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/specs/scheduling.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

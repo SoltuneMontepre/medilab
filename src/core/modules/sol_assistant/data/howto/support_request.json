@@ -492,6 +492,62 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "support_request.delete",
+      "phrasings": {
+        "en": [
+          "delete a support request",
+          "delete the support request",
+          "remove the support request",
+          "cancel the support request"
+        ],
+        "vi": [
+          "xoá yêu cầu hỗ trợ",
+          "xoa yeu cau ho tro",
+          "xóa yêu cầu hỗ trợ",
+          "bỏ yêu cầu hỗ trợ",
+          "hủy yêu cầu hỗ trợ",
+          "huy yeu cau ho tro"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "delete"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "delete",
+        "who": "A person whose support request delete permission covers it.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request is closed, or deleted by whoever may.",
+      "by_state": [
+        {
+          "states": [
+            "open",
+            "answered"
+          ],
+          "instead": {
+            "en": "Sales closes a support request once the customer's question is settled.",
+            "vi": "Kinh doanh đóng yêu cầu hỗ trợ khi câu hỏi của khách đã được giải quyết."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_close"
+          }
+        }
+      ],
+      "source": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/customer.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

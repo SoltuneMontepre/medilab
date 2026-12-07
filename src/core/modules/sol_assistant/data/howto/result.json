@@ -577,6 +577,31 @@
       "source": ["sol_laboratory/models/mixins/approval_mixin.py:_approval_sign", "sol_laboratory/models/mixins/approval_mixin.py:action_reject"],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "result.delete",
+      "phrasings": {
+        "en": ["delete a test result", "delete the test result", "remove the test result", "cancel the test result"],
+        "vi": ["xoá kết quả thử nghiệm", "xoa ket qua thu nghiem", "xóa kết quả thử nghiệm", "bỏ kết quả thử nghiệm", "hủy kết quả thử nghiệm", "huy ket qua thu nghiem"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every test result.",
+        "other": "A result is corrected, retracted or changed by a change request, never deleted."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The result is corrected, and its history stays.",
+      "by_state": [
+        {"states": ["none"], "instead": {"en": "A result is never deleted: the tester corrects the draft and sends it for approval.", "vi": "Kết quả không bao giờ bị xoá: kiểm nghiệm viên sửa bản nháp rồi gửi duyệt."}, "operation": "result.send", "target": {"kind": "button", "name": "action_request_sign"}},
+        {"states": ["requested"], "instead": {"en": "A result is never deleted: the tester retracts it until the approver acts, and it is a draft again.", "vi": "Kết quả không bao giờ bị xoá: kiểm nghiệm viên rút lại kết quả khi người duyệt chưa xử lý, và kết quả trở lại bản nháp."}, "operation": "", "target": {"kind": "button", "name": "action_withdraw"}},
+        {"states": ["approved"], "instead": {"en": "A result is never deleted: an approved result changes only with a change request.", "vi": "Kết quả không bao giờ bị xoá: kết quả đã duyệt chỉ thay đổi bằng yêu cầu thay đổi."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"}},
+        {"states": ["rejected"], "instead": {"en": "A result is never deleted: a rejected result stays on record, and a retest adds a new one.", "vi": "Kết quả không bao giờ bị xoá: kết quả bị từ chối được lưu lại, và lần thử lại tạo kết quả mới."}, "operation": "", "target": {"kind": "button", "name": "action_retest"}}
+      ],
+      "source": ["docs/security/readme.md", "docs/functional/laboratory_module/features/tester.md"],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

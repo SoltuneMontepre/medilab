@@ -656,6 +656,70 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "invoice.delete",
+      "phrasings": {
+        "en": [
+          "delete a invoice",
+          "delete the invoice",
+          "remove the invoice"
+        ],
+        "vi": [
+          "xoá hóa đơn",
+          "xoa hoa don",
+          "xóa hóa đơn",
+          "bỏ hóa đơn"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "delete"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "delete",
+        "who": "The accountant.",
+        "other": "A draft invoice can be deleted; a posted one is corrected by an adjustment invoice."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The draft is deleted and its posting task cancelled.",
+      "by_state": [
+        {
+          "states": [
+            "posted"
+          ],
+          "instead": {
+            "en": "A posted invoice is never deleted, reset to draft or reversed: the accountant corrects it with an adjustment invoice for the difference.",
+            "vi": "Hóa đơn đã phát hành không bao giờ bị xoá, đưa về nháp hay đảo ngược: kế toán sửa bằng hóa đơn điều chỉnh cho phần chênh lệch."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "%(sol_commerce.action_medilab_invoice_adjustment)d"
+          }
+        },
+        {
+          "states": [
+            "cancel"
+          ],
+          "instead": {
+            "en": "A cancelled invoice stays as its record; there is nothing more to do.",
+            "vi": "Hóa đơn đã huỷ được giữ làm hồ sơ; không cần làm gì thêm."
+          },
+          "operation": "",
+          "target": {
+            "kind": "list"
+          }
+        }
+      ],
+      "source": [
+        "docs/functional/ecommerce_module/features/accountant.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

@@ -1524,6 +1524,101 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "sample.delete",
+      "phrasings": {
+        "en": [
+          "delete a sample",
+          "delete the sample",
+          "remove the sample"
+        ],
+        "vi": [
+          "xoá mẫu",
+          "xoa mau",
+          "xóa mẫu",
+          "bỏ mẫu"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every sample.",
+        "other": "A sample is never deleted."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "head-of-department"
+      ],
+      "result": "The sample stays with what was done to it.",
+      "by_state": [
+        {
+          "states": [
+            "expected"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: on arrival an unusable sample is rejected and an insufficient one is put on hold.",
+            "vi": "Mẫu không bao giờ bị xoá: khi nhận, mẫu không dùng được thì bị từ chối và mẫu không đủ thì được tạm giữ."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_receive_entered"
+          }
+        },
+        {
+          "states": [
+            "collecting",
+            "received",
+            "in_department",
+            "on_hold",
+            "testing"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: it is cancelled only with its test request or order.",
+            "vi": "Mẫu không bao giờ bị xoá: mẫu chỉ được huỷ cùng yêu cầu thử nghiệm hoặc đơn hàng của nó."
+          },
+          "operation": ""
+        },
+        {
+          "states": [
+            "awaiting_approval",
+            "completed",
+            "rejected",
+            "returned",
+            "disposed"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: it stays as the record of what was received and tested.",
+            "vi": "Mẫu không bao giờ bị xoá: mẫu được giữ làm hồ sơ của những gì đã nhận và thử nghiệm."
+          },
+          "operation": ""
+        },
+        {
+          "states": [
+            "reported",
+            "retained",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: once it need not be kept, it is disposed of with how.",
+            "vi": "Mẫu không bao giờ bị xoá: khi không cần lưu nữa, mẫu được tiêu huỷ kèm cách tiêu huỷ."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_dispose"
+          }
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/overview.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

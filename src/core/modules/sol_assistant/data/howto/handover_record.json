@@ -511,6 +511,74 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "handover_record.delete",
+      "phrasings": {
+        "en": [
+          "delete a handover record",
+          "delete the handover record",
+          "remove the handover record",
+          "cancel the handover record"
+        ],
+        "vi": [
+          "xoá biên bản giao nhận mẫu",
+          "xoa bien ban giao nhan mau",
+          "xóa biên bản giao nhận mẫu",
+          "bỏ biên bản giao nhận mẫu",
+          "hủy biên bản giao nhận mẫu",
+          "huy bien ban giao nhan mau"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody by hand.",
+        "other": "Collection failed on the collection task deletes its trip's draft record."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The record is deleted by Collection failed or replaced by its correction.",
+      "by_state": [
+        {
+          "states": [
+            "draft"
+          ],
+          "instead": {
+            "en": "A draft record is not deleted by hand: when the customer hands nothing over, the staff member records Collection failed with a reason on the collection task, which deletes it and cancels the task.",
+            "vi": "Biên bản nháp không bị xoá thủ công: khi khách không giao gì, nhân viên ghi nhận Thu mẫu thất bại kèm lý do trên nhiệm vụ thu mẫu, việc này xoá biên bản và huỷ nhiệm vụ."
+          },
+          "operation": "",
+          "target": {
+            "kind": "screen",
+            "action": "sol_laboratory.action_medilab_task_mine",
+            "name": "action_open_collection_failure"
+          }
+        },
+        {
+          "states": [
+            "signed"
+          ],
+          "instead": {
+            "en": "A signed record is never edited or deleted: while its samples have not arrived, the staff member who took them corrects it, and the new signed record replaces it.",
+            "vi": "Biên bản đã ký không bao giờ bị sửa hay xoá: khi mẫu chưa về đến phòng thí nghiệm, nhân viên đã nhận mẫu sửa nó, và biên bản mới đã ký thay thế biên bản cũ."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_correct"
+          }
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

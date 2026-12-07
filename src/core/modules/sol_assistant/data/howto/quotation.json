@@ -7,6 +7,7 @@
     "vi": "báo giá"
   },
   "screen": null,
+  "status_field": "order_status",
   "entries": [
     {
       "id": "quotation.create",
@@ -2194,6 +2195,106 @@
       "result": "The order's history and audit entries show who did what and when.",
       "source": [
         "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.delete",
+      "phrasings": {
+        "en": [
+          "delete a quotation",
+          "delete the quotation",
+          "remove the quotation"
+        ],
+        "vi": [
+          "xoá báo giá",
+          "xoa bao gia",
+          "xóa báo giá",
+          "bỏ báo giá"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: an order is cancelled, not deleted.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The quotation is revised or the order cancelled, and both stay in the list.",
+      "by_state": [
+        {
+          "states": [
+            "draft",
+            "submitted"
+          ],
+          "instead": {
+            "en": "An order is not deleted: its salesperson cancels it with a reason.",
+            "vi": "Đơn hàng không bị xoá: nhân viên kinh doanh phụ trách huỷ đơn kèm lý do."
+          },
+          "operation": "order.cancel",
+          "target": {
+            "kind": "button",
+            "name": "action_sales_cancel"
+          }
+        },
+        {
+          "states": [
+            "claimed"
+          ],
+          "instead": {
+            "en": "A quotation is not deleted: its salesperson revises it or cancels the order with a reason; cancelling is refused while a payment waits for the accountant.",
+            "vi": "Báo giá không bị xoá: nhân viên kinh doanh phụ trách sửa báo giá hoặc huỷ đơn kèm lý do; không thể huỷ khi còn khoản thanh toán chờ kế toán xác nhận."
+          },
+          "operation": "order.cancel",
+          "target": {
+            "kind": "button",
+            "name": "action_sales_cancel"
+          }
+        },
+        {
+          "states": [
+            "confirmed"
+          ],
+          "instead": {
+            "en": "A confirmed order is not deleted: before its samples are collected its salesperson cancels it with a reason; after that MediLab does not cancel it.",
+            "vi": "Đơn hàng đã xác nhận không bị xoá: trước khi thu mẫu, nhân viên kinh doanh phụ trách huỷ đơn kèm lý do; sau đó MediLab không huỷ đơn."
+          },
+          "operation": "order.cancel",
+          "target": {
+            "kind": "button",
+            "name": "action_sales_cancel"
+          }
+        },
+        {
+          "states": [
+            "completed"
+          ],
+          "instead": {
+            "en": "A completed order is not deleted or cancelled.",
+            "vi": "Đơn hàng đã hoàn tất không bị xoá hay huỷ."
+          },
+          "operation": ""
+        },
+        {
+          "states": [
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A cancelled order is kept as its record; there is nothing to delete.",
+            "vi": "Đơn hàng đã huỷ được giữ làm hồ sơ; không có gì để xoá."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/customer.md"
       ],
       "verified": false,
       "operation": ""

@@ -926,6 +926,111 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "sample_test.delete",
+      "phrasings": {
+        "en": [
+          "delete a sample test",
+          "delete the sample test",
+          "remove the sample test"
+        ],
+        "vi": [
+          "xoá chỉ tiêu của mẫu",
+          "xoa chi tieu cua mau",
+          "xóa chỉ tiêu của mẫu",
+          "bỏ chỉ tiêu của mẫu"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every test of a sample.",
+        "other": "A test is cancelled with a reason, never deleted."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test is cancelled or corrected, and stays on its sample.",
+      "by_state": [
+        {
+          "states": [
+            "waiting",
+            "assigned",
+            "testing"
+          ],
+          "instead": {
+            "en": "A test of a sample is never deleted: the head of department or the Lab Head cancels it with a reason, and the report leaves it out.",
+            "vi": "Chỉ tiêu của mẫu không bao giờ bị xoá: trưởng bộ phận hoặc Trưởng phòng thí nghiệm huỷ chỉ tiêu kèm lý do, và phiếu kết quả bỏ qua chỉ tiêu đó."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "%(action_medilab_sample_test_cancel)d"
+          }
+        },
+        {
+          "states": [
+            "outsourced"
+          ],
+          "instead": {
+            "en": "A test of a sample is never deleted: an outsourced test is cancelled with its dispatch or its test request.",
+            "vi": "Chỉ tiêu của mẫu không bao giờ bị xoá: chỉ tiêu gửi thầu phụ được huỷ cùng phiếu gửi hoặc yêu cầu thử nghiệm của nó."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "dispatches"
+          }
+        },
+        {
+          "states": [
+            "result_entered"
+          ],
+          "instead": {
+            "en": "A test of a sample is never deleted: the tester retracts the sent result, or the head of department rejects it.",
+            "vi": "Chỉ tiêu của mẫu không bao giờ bị xoá: kiểm nghiệm viên rút lại kết quả đã gửi, hoặc trưởng bộ phận từ chối kết quả."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "results"
+          }
+        },
+        {
+          "states": [
+            "approved"
+          ],
+          "instead": {
+            "en": "A test of a sample is never deleted: an approved result changes only with a change request.",
+            "vi": "Chỉ tiêu của mẫu không bao giờ bị xoá: kết quả đã duyệt chỉ thay đổi bằng yêu cầu thay đổi."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "results"
+          }
+        },
+        {
+          "states": [
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A cancelled test stays on its sample with its reason; there is nothing to delete.",
+            "vi": "Chỉ tiêu đã huỷ được giữ trên mẫu kèm lý do; không có gì để xoá."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/overview.md"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

@@ -58,16 +58,17 @@ def where(env, arguments):
     if entry is None:
         _logger.info("Assistant how-to not found for %s, words: %s", document_type, ", ".join(words))
         return _screen_only(env, found, record, noun)
-    branch = _branch(entry, record)
+    state, state_label = _state(found, record)
+    branch = next((branch for branch in entry.get("by_state", ()) if state in branch["states"]), None)
     target = (branch or {}).get("target") or entry["target"]
     if model:
         located = screens.locate(env, model, target, record, noun)
     else:
         located = screens.locate_screen(env, target.get("action") or found["screen"]["action"], target.get("name", ""))
-    return _guide(env, entry, located, record, noun, branch)
+    return _guide(env, entry, located, record, noun, branch, state_label)
 
 
-def _guide(env, entry, located, record, noun, branch):
+def _guide(env, entry, located, record, noun, branch, state_label):
     focus = located["focus"]
     steps = located["steps"]
     if len(steps) > GUIDE_STEPS:
@@ -78,7 +79,7 @@ def _guide(env, entry, located, record, noun, branch):
         "how_to": entry["id"],
         "subject": _subject(env, entry),
         "result": entry["result"],
-        "state": shown["status"] if shown and branch else "",
+        "state": state_label if branch else "",
         "instead": branch["instead"][_language(env)] if branch else "",
         "operation": branch.get("operation", "") if branch else entry.get("operation", ""),
         "by_state": [] if record else [_said(env, branch) for branch in entry.get("by_state", ())],
@@ -140,15 +141,18 @@ def _subject(env, entry):
     return phrasing[:1].upper() + phrasing[1:]
 
 
-def _branch(entry, record):
-    """The entry's branch for the record's current state, or None when the entry has none or there is no record.
+def _state(found, record):
+    """The record's status and its label in the person's language, from the field the catalogue names, such as an
+    order's order_status, or the record's status or state; None and empty without a record or a status.
 
-    Example: a draft payment and payment.delete give {"states": ["draft"], "instead": "Reject it with a reason...",
-    "operation": "payment.reject", ...}."""
-    if record is None or not entry.get("by_state"):
-        return None
-    state = next((record[name] for name in STATUS_FIELDS if name in record._fields), None)
-    return next((branch for branch in entry["by_state"] if state in branch["states"]), None)
+    Example: a draft payment gives ("draft", "Draft")."""
+    if record is None:
+        return None, ""
+    name = found.get("status_field") or next((name for name in STATUS_FIELDS if name in record._fields), None)
+    if name is None:
+        return None, ""
+    field = record._fields[name]
+    return record[name], field.convert_to_export(record[name], record) or ""
 
 
 def _said(env, branch):
