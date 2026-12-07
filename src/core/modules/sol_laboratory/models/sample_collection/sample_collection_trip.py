@@ -25,8 +25,9 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
         self.sudo().filtered(lambda sample: sample.status == "expected").write({"status": "collecting"})
 
     def _settle_at_site(self, lines):
-        """Reject the collecting samples the signed record lists as unusable and put those it lists as insufficient on
-        hold, with the amount, state and note recorded at the site; neither is received."""
+        """Reject the collecting samples the signed record lists as unusable, cancelling their tests, and put those it
+        lists as insufficient on hold, with their physical sample count, packaging, state and note recorded at the
+        site; neither is received."""
         for line in lines.sudo().filtered(lambda line: line.condition != "good"):
             sample = line.sample_id
             if sample.status != "collecting":
@@ -34,7 +35,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
             sample.write(
                 {
                     "physical_state": line.physical_state or sample.physical_state,
-                    "received_quantity": line.quantity,
+                    "received_count": line.actual_count,
+                    "packaging_type_id": line.packaging_type_id.id,
                     "condition": line.condition,
                     "condition_note": line.condition_note,
                     "status": RECEIPT_STATUS[line.condition],
@@ -42,6 +44,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
             )
             if line.condition == "insufficient":
                 sample._tell_department_heads()
+            else:
+                sample.test_ids._cancel()
 
     def _check_may_receive(self):
         """Refuse a person who may neither edit samples nor record their receipt."""
@@ -49,8 +53,9 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
             raise AccessError(self.env._("You may not record the receipt of samples."))
 
     def _receive_on_arrival(self, lines, storage_location=None):
-        """Receive the collecting samples the signed lines list in good condition, with the state, amount and note the
-        record holds and the storage place staff enter, and record who received them and when."""
+        """Receive the collecting samples the signed lines list in good condition, with the state, number of physical
+        samples, packaging and note the record holds and the storage place staff enter, and record who received them and
+        when."""
         self._check_may_receive()
         lines = lines.sudo().filtered(lambda line: line.condition == "good" and line.sample_id.status == "collecting")
         lines.sample_id._check_receipt_allowed()
@@ -68,7 +73,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
             sample.write(
                 {
                     "physical_state": line.physical_state or sample.physical_state,
-                    "received_quantity": line.quantity,
+                    "received_count": line.actual_count,
+                    "packaging_type_id": line.packaging_type_id.id,
                     "condition": "good",
                     "condition_note": line.condition_note,
                     "storage_location": storage_location or sample.storage_location,

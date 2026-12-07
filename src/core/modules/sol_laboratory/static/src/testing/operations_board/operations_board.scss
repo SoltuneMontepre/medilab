@@ -690,7 +690,8 @@ $ops-tones: (
 
 .o_ops_todo_time {
     flex: none;
-    width: 3rem;
+    min-width: 3rem;
+    max-width: 5.5rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: $ml-primary;
@@ -729,9 +730,10 @@ $ops-tones: (
 }
 
 // The coming week.
+// A day keeps room for a sample code; the week scrolls sideways instead of breaking it.
 .o_ops_week {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(6.5rem, 1fr));
     gap: 0.25rem;
     min-height: 100%;
 }
@@ -759,6 +761,8 @@ $ops-tones: (
 .o_ops_week_head {
     display: flex;
     justify-content: space-between;
+    gap: 0.25rem;
+    white-space: nowrap;
     margin-bottom: 0.125rem;
     font-size: 0.8125rem;
     color: $ml-text-muted;
@@ -794,7 +798,9 @@ $ops-tones: (
 }
 
 .o_ops_week_code {
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .o_ops_week_more {

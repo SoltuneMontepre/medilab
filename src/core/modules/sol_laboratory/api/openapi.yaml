@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.21.0
+  version: 1.22.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -1656,6 +1656,46 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /samples/{sample_id}/collect-again:
+    parameters:
+      - name: sample_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: collectSampleAgain
+      tags: [Samples]
+      summary: Asks for the sample to be collected again, as the web's Collect Again does.
+      description: |
+        Only a head of a department that tests the sample asks, while it is on hold after arriving insufficient or its
+        delivery to a subcontractor failed; it then waits on hold and a collection task goes to the queue of sample
+        delivery staff, as `action_request_recollection()` schedules on the web. Anyone else, or a sample that is not
+        to be collected again, is refused with `action_refused`, and a person who may not edit samples with
+        `permission_denied`. A sample the person may not read answers `not_found`.
+      responses:
+        "200":
+          description: The sample, waiting on hold for its collection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sample"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /samples/{sample_id}/photos:
     parameters:
       - name: sample_id
@@ -2200,11 +2240,12 @@ paths:
       tags: [Handover records]
       summary: Records what staff see of a sample at the customer's site on the draft record.
       description: |
-        Sets the record's line of the sample, or adds it: the physical state, the amount, the condition with its note,
-        the physical samples handed over and any excess material. The sample must be one of the record's test request
-        still waiting to be handed over; any other sample answers `not_found`. A signed record, a sample no longer
-        expected or collecting, or a sample not in good condition without a note is refused with `action_refused`, and
-        a person who may not edit the record's samples with `permission_denied`.
+        Sets the record's line of the sample, or adds it: the physical state, the physical samples handed over, their
+        packaging and the condition with its note; it takes no amount or unit. The sample must be one of the record's
+        test request still waiting to be handed over; any other sample answers `not_found`. A packaging type that is
+        archived or unknown is refused with `invalid_request`. A signed record, a sample no longer expected or
+        collecting, or a sample not in good condition without a note is refused with `action_refused`, and a person who
+        may not edit the record's samples with `permission_denied`.
       requestBody:
         required: true
         content:
@@ -2214,6 +2255,48 @@ paths:
       responses:
         "200":
           description: The record with the sample recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoverRecord"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /handover-records/{record_id}/correct:
+    parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: correctHandoverRecord
+      tags: [Handover records]
+      summary: Creates the draft record that corrects the signed record, through `action_correct()`.
+      description: |
+        The draft names the signed record in `corrected_record` and lists its samples with what it holds; staff change
+        what was wrong and the customer signs it through the same routes as the first. Once signed, it replaces the
+        corrected record for its samples, so `samples-arrived` receives what it holds; the corrected record stays signed
+        and is only shown. A second call while the correction is a draft answers that draft. Only the staff member who
+        took the samples corrects a signed record that no signed correction replaces, while a sample it lists is still
+        collecting on their started collection; anything else is refused with `action_refused`, and a person who may
+        not create records with their samples with `permission_denied`.
+      responses:
+        "200":
+          description: The draft correction.
           content:
             application/json:
               schema:
@@ -2285,6 +2368,33 @@ paths:
           $ref: "#/components/responses/TooLarge"
         "428":
           $ref: "#/components/responses/ConfirmationRequired"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /packaging-types:
+    get:
+      operationId: listPackagingTypes
+      tags: [Handover records]
+      summary: Lists the packaging types staff choose from when they record a sample at the customer's site.
+      description: The active packaging types, in the list's order, named in the person's language.
+      responses:
+        "200":
+          description: The packaging types.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PackagingTypeList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -4698,6 +4808,7 @@ components:
         - tests_samples
         - label_printed
         - handover_departments
+        - can_collect_again
       properties:
         id:
           type: integer
@@ -4754,6 +4865,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/HandoverDepartment"
+        can_collect_again:
+          description: >-
+            Whether the person may ask for the sample to be collected again, as the web's button: they head a department
+            that tests it, while it is on hold after arriving insufficient or its delivery to a subcontractor failed.
+          type: boolean
     HandoverDepartment:
       type: object
       additionalProperties: false
@@ -5153,7 +5269,9 @@ components:
           type: [string, "null"]
           format: date-time
     HandoverRecord:
-      description: A record with the samples it lists, the phone it was signed on and whether the customer may sign it now.
+      description: >-
+        A record with the samples it lists, the phone it was signed on, the record it corrects, whether the customer
+        may sign it now and whether the person may correct it.
       type: object
       additionalProperties: false
       required:
@@ -5169,6 +5287,8 @@ components:
         - samples
         - can_record
         - can_sign
+        - corrected_record
+        - can_correct
       properties:
         id:
           type: integer
@@ -5204,6 +5324,26 @@ components:
         can_sign:
           description: Whether the record waits for the customer's signature and the person may have them sign it.
           type: boolean
+        corrected_record:
+          description: The signed record this one corrects; null for a record that corrects none.
+          oneOf:
+            - $ref: "#/components/schemas/HandoverRecordReference"
+            - type: "null"
+        can_correct:
+          description: >-
+            Whether the person may correct the signed record now: they took its samples, no signed correction replaces
+            it, and a sample it lists is still collecting on their started collection.
+          type: boolean
+    HandoverRecordReference:
+      description: Another handover record, by its code.
+      type: object
+      additionalProperties: false
+      required: [id, code]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
     HandoverRecordSample:
       description: A sample on the record, with what was handed over against what was expected.
       type: object
@@ -5215,10 +5355,11 @@ components:
         - customer_sample_name
         - expected_count
         - actual_count
+        - expected_sampling
         - physical_state
         - physical_state_code
-        - quantity
-        - excess_material
+        - packaging_type
+        - packaging_type_id
         - condition
         - condition_code
         - condition_note
@@ -5238,6 +5379,13 @@ components:
         actual_count:
           description: Physical samples actually handed over.
           type: integer
+        expected_sampling:
+          description: >-
+            The sample's sampling groups, each with the container and the amount in its unit it needs, shown read-only;
+            empty for a person who may not read expected sampling.
+          type: array
+          items:
+            $ref: "#/components/schemas/ExpectedSamplingGroup"
         physical_state:
           description: Whether the sample is solid, liquid, gas or semi-solid, in the person's language; empty when not recorded.
           type: string
@@ -5246,11 +5394,12 @@ components:
           oneOf:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
-        quantity:
-          description: The amount handed over, such as "2 bottles of 1 L"; empty when not recorded.
+        packaging_type:
+          description: What the physical samples are handed over in, in the person's language; empty when not recorded.
           type: string
-        excess_material:
-          type: string
+        packaging_type_id:
+          description: The packaging type recorded at the site; null when not recorded.
+          type: [integer, "null"]
         condition:
           description: The condition as handed over, in the person's language; empty when not recorded.
           type: string
@@ -5269,35 +5418,64 @@ components:
     SampleCondition:
       type: string
       enum: [good, unusable, insufficient]
+    ExpectedSamplingGroup:
+      description: A sampling group of a sample, with what its methods need together.
+      type: object
+      additionalProperties: false
+      required: [container_type, amount, unit]
+      properties:
+        container_type:
+          description: The container the group needs, in the person's language; empty when the requirements state none.
+          type: string
+        amount:
+          description: The amount the group's methods need together, in the unit.
+          type: number
+        unit:
+          description: The unit of the amount, such as mL.
+          type: string
+    PackagingTypeList:
+      type: object
+      additionalProperties: false
+      required: [packaging_types]
+      properties:
+        packaging_types:
+          type: array
+          items:
+            $ref: "#/components/schemas/PackagingType"
+    PackagingType:
+      description: What the physical samples of a sample are handed over in, such as a bottle.
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          description: The name in the person's language.
+          type: string
     HandoverSampleAtSite:
       description: What staff record of a sample at the customer's site.
       type: object
       additionalProperties: false
-      required: [quantity, condition]
+      required: [actual_count, packaging_type_id, condition]
       properties:
         physical_state:
           oneOf:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
-        quantity:
-          description: The amount handed over, such as "2 bottles of 1 L".
-          type: string
-          maxLength: 200
-          pattern: "\\S"
+        actual_count:
+          description: Physical samples handed over.
+          type: integer
+          minimum: 1
+        packaging_type_id:
+          description: What the physical samples are handed over in, an active type of `GET /packaging-types`.
+          type: integer
         condition:
           $ref: "#/components/schemas/SampleCondition"
         condition_note:
           description: Why the sample is unusable or insufficient; required unless it is in good condition.
           type: [string, "null"]
           maxLength: 2000
-        actual_count:
-          description: Physical samples handed over; the expected ones when left out.
-          type: integer
-          minimum: 1
-        excess_material:
-          description: Material handed over beyond what testing needs, such as "300 mL more than required".
-          type: [string, "null"]
-          maxLength: 200
     SamplesArrived:
       type: object
       additionalProperties: false

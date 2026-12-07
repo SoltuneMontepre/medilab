@@ -28,6 +28,8 @@ _logger = logging.getLogger(__name__)
 
 STATUS_RANK = {"sent": 1, "deferred": 2, "delivered": 3, "opened": 4}
 TERMINAL = {"bounced", "failed"}
+# The fields of a notification that say whether it reached its recipient.
+EMAIL_STATUS_FIELDS = {"notification_status", "failure_type", "failure_reason"}
 EVENT_STATUS = {
     "request": "sent",
     "sent": "sent",
@@ -173,8 +175,15 @@ class MailNotification(models.Model, MailNotificationBase):
             values["notification_status"] = "exception"
         elif status == "delivered":
             values["notification_status"] = "sent"
-        notification.sudo().write(values)
+        notification._write_email_status(values)
         return notification
+
+    def _write_email_status(self, values):
+        """Record what happened to the notice's email. A notice in the person's inbox was delivered in the application
+        whatever its email does, so it keeps its own status there; the email's failure stays in the audit trail."""
+        if self.notification_type == "inbox":
+            values = {key: value for key, value in values.items() if key not in EMAIL_STATUS_FIELDS}
+        self.sudo().write(values)
 
     def _schedule_email_retry(self):
         """Retry a mandatory email after a temporary SMTP failure, then flag it as a bounce."""
@@ -194,7 +203,7 @@ class MailNotification(models.Model, MailNotificationBase):
         self.ensure_one()
         partner = self.res_partner_id.sudo()
         partner.write({"email_bounced": True})
-        self.sudo().write(
+        self._write_email_status(
             {
                 "notification_status": "bounce",
                 "failure_type": "mail_bounce",

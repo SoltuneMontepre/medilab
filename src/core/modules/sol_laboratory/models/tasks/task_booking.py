@@ -4,7 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE, MODEL_MACHINE_BOOKING, MODEL_TASK
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task as TaskBookingBase
@@ -23,6 +23,18 @@ class TaskBooking(models.Model, TaskBookingBase):
         can_propose_booking = fields.Boolean(compute="_compute_booking_rights")
         # True when the task's tester proposed a slot that the user approves, so it waits in their department queue.
         proposal_to_approve = fields.Boolean(compute="_compute_booking_rights", search="_search_proposal_to_approve")
+        # Machine of the task's earliest reserved booking, the one its planned start comes from; empty when it has none.
+        booked_machine_id = fields.Many2one(
+            MODEL_MACHINE, compute="_compute_booked_machine", compute_sudo=True, string="Machine"
+        )
+
+    @api.depends("booking_ids.status", "booking_ids.starts_at", "booking_ids.machine_id")
+    def _compute_booked_machine(self):
+        for task in self:
+            reserved = task.booking_ids.filtered(
+                lambda booking: booking.status not in ("proposed", "cancelled") and bool(booking.starts_at)
+            )
+            task.booked_machine_id = reserved.sorted("starts_at")[:1].machine_id
 
     @api.depends_context("uid")
     def _compute_booking_rights(self):
@@ -51,6 +63,12 @@ class TaskBooking(models.Model, TaskBookingBase):
         self.ensure_one()
         bookings = self.sudo().booking_ids.filtered(lambda booking: booking.status == "proposed")[:1]
         return self.env[MODEL_MACHINE_BOOKING].browse(bookings.ids)
+
+    def action_start(self):
+        """Starting a testing task starts its scheduled bookings, and with them its sample test, sample and request."""
+        started = super().action_start()
+        self._own_tasks().booking_ids.filtered(lambda booking: booking.status == "scheduled").action_start()
+        return started
 
     def action_book_machine(self):
         self.ensure_one()

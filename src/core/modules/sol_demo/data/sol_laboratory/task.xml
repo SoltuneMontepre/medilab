@@ -390,6 +390,39 @@
         <field name="document_model">medilab.sample.test</field>
         <field name="document_id" eval="ref('demo_sample_test_icpoes_lead_3')" />
     </record>
+    <record id="demo_task_sample_test_nitrite_early" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_nitrite_early')).code + ': Nitrite (NO₂⁻)'" />
+        <field name="department_id" ref="demo_hr_department_chemistry" />
+        <field name="assignee_id" ref="demo_person_tester" />
+        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="status">in_progress</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.sample.test</field>
+        <field name="document_id" eval="ref('demo_sample_test_nitrite_early')" />
+    </record>
+    <record id="demo_task_sample_test_nitrite_run_1" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_nitrite_run_1')).code + ': Nitrite (NO₂⁻)'" />
+        <field name="department_id" ref="demo_hr_department_chemistry" />
+        <field name="assignee_id" ref="demo_person_tester" />
+        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="status">assigned</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.sample.test</field>
+        <field name="document_id" eval="ref('demo_sample_test_nitrite_run_1')" />
+    </record>
+    <record id="demo_task_sample_test_nitrite_run_2" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_nitrite_run_2')).code + ': Nitrite (NO₂⁻)'" />
+        <field name="department_id" ref="demo_hr_department_chemistry" />
+        <field name="assignee_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="status">assigned</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.sample.test</field>
+        <field name="document_id" eval="ref('demo_sample_test_nitrite_run_2')" />
+    </record>
     <!-- Times are UTC: 01:00 is 08:00 in Vietnam. -->
     <record id="demo_task_sample_collection_started" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_collection" />
@@ -403,6 +436,15 @@
         <field name="document_model">medilab.test.request</field>
         <field name="document_id" eval="ref('demo_test_request_collecting')" />
     </record>
+    <record id="demo_task_sample_collection_corrected" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_collection" />
+        <field name="name">Collect well water at Green Farm, lot 1205</field>
+        <field name="assignee_id" ref="demo_person_sample_delivery_staff" />
+        <field name="status">in_progress</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.test.request</field>
+        <field name="document_id" eval="ref('demo_test_request_corrected')" />
+    </record>
     <record id="demo_task_sample_collection_arrived" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_collection" />
         <field name="name">Collect well water at Green Farm</field>
@@ -412,5 +454,27 @@
         <field name="done_at" eval="(DateTime.now() - relativedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.test.request</field>
         <field name="document_id" eval="ref('demo_test_request_collected')" />
+    </record>
+    <record id="demo_task_sample_test_coliforms_incubating" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_coliforms_incubating')).code + ': Coliforms'" />
+        <field name="department_id" ref="demo_hr_department_microbiology" />
+        <field name="assignee_id" ref="demo_person_microbiology_tester" />
+        <field name="assigned_by_id" ref="demo_person_head_of_microbiology" />
+        <field name="status">in_progress</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.sample.test</field>
+        <field name="document_id" eval="ref('demo_sample_test_coliforms_incubating')" />
+    </record>
+    <record id="demo_task_sample_test_coliforms_urgent" model="medilab.task">
+        <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_coliforms_urgent')).code + ': Coliforms'" />
+        <field name="department_id" ref="demo_hr_department_microbiology" />
+        <field name="assignee_id" ref="demo_person_microbiology_tester" />
+        <field name="assigned_by_id" ref="demo_person_head_of_microbiology" />
+        <field name="status">assigned</field>
+        <field name="deadline" eval="(DateTime.now() + relativedelta(hours=30)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="document_model">medilab.sample.test</field>
+        <field name="document_id" eval="ref('demo_sample_test_coliforms_urgent')" />
     </record>
 </odoo>

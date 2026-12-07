@@ -277,7 +277,7 @@ The Lab Head inherits the use cases of the Head of Department, so its stories of
 | Approve Urgent Plan Revision | Manage Work and Schedule | US-HD12 |  |
 | View At-Risk Tests | Manage Work and Schedule | US-HD14 |  |
 | Approve Proposed Booking | Manage Work and Schedule | US-HD19, US-HD21, US-LH09 |  |
-| Plan Department Work | Manage Work and Schedule | US-HD24, US-LH12 |  |
+| Plan Department Work | Manage Work and Schedule | US-HD24, US-LH12, US-LH13 |  |
 | Manage Samples and Results |  |  | [Head of Department §2](../../functional/laboratory_module/features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09) |
 | Receive Handed-Over Sample | Manage Samples and Results | US-HD06 |  |
 | Request Recollection | Manage Samples and Results | US-HD07 |  |

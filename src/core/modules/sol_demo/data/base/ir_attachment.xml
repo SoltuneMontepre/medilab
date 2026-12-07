@@ -95,4 +95,18 @@
         <field name="res_model">medilab.handover.record</field>
         <field name="res_id" eval="ref('demo_handover_record_collected')" />
     </record>
+    <record id="demo_ir_attachment_handover_corrected_signature" model="ir.attachment">
+        <field name="name">BBGN-corrected-signature.png</field>
+        <field name="raw">iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAD0lEQVR4nGMQwQEYhpYEAN0TDwGnz5/SAAAAAElFTkSuQmCC</field>
+        <field name="mimetype">image/png</field>
+        <field name="res_model">medilab.handover.record</field>
+        <field name="res_id" eval="ref('demo_handover_record_corrected')" />
+    </record>
+    <record id="demo_ir_attachment_handover_correction_signature" model="ir.attachment">
+        <field name="name">BBGN-correction-signature.png</field>
+        <field name="raw">iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAD0lEQVR4nGMQwQEYhpYEAN0TDwGnz5/SAAAAAElFTkSuQmCC</field>
+        <field name="mimetype">image/png</field>
+        <field name="res_model">medilab.handover.record</field>
+        <field name="res_id" eval="ref('demo_handover_record_correction')" />
+    </record>
 </odoo>

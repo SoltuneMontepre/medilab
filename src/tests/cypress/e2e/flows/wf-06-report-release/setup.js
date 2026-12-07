@@ -1,5 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
-import { receiveInDepartments } from "../../../support/reception";
+import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 
 export const STAFF = "demo.sample_delivery_staff";
@@ -49,7 +49,7 @@ export const receiveRequest = helper("receiveRequest", function receiveRequest(r
   callAs(STAFF, "medilab.test.request", "action_confirm", [[requestId]]);
   return callAs(STAFF, "medilab.test.request", "read", [[requestId], ["sample_ids"]])
     .then(([request]) => {
-      callAs(STAFF, "medilab.sample", "action_receive", [request.sample_ids, "2 bottles", "good"]);
+      receiveAs(STAFF, request.sample_ids, "good", { count: 2 });
       return callAs(STAFF, "medilab.sample", "read", [request.sample_ids, ["code", "test_ids"]]);
     })
     .then((samples) => {
@@ -208,6 +208,18 @@ export const reviewPdf = helper("reviewPdf", function reviewPdf(report) {
     return candidate;
   });
 });
+
+// The lab head's Review PDF on the open report downloads the prepared PDF in place, as Print Draft does, so no popup is
+// blocked. Yields the address it downloads.
+export function reviewPdfDownload(report) {
+  cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_candidate]:visible").should("exist");
+  return callAs(LAB_HEAD, "medilab.test.report", "action_open_candidate", [[report.id]]).then((action) => {
+    expect(action.target).to.equal("self");
+    expect(action.url).to.match(/^\/web\/content\/\d+\?download=true$/);
+    cy.request(action.url).its("headers.content-type").should("contain", "application/pdf");
+    return cy.wrap(action.url, { log: false });
+  });
+}
 
 // The body of the rendered report, as the signed-in user prints it.
 export const reportHtml = (report) => cy.request(`/report/html/sol_laboratory.report_test_report/${report.id}`).then(({ body }) => body.split("<main")[1]);

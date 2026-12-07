@@ -116,7 +116,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
     @api.depends(
         "test_request_id.sample_ids.status",
         "test_request_id.sample_ids.received_at",
-        "test_request_id.sample_ids.received_quantity",
+        "test_request_id.sample_ids.received_count",
+        "test_request_id.sample_ids.packaging_type_id",
         "test_request_id.sample_ids.condition",
         "test_request_id.sample_ids.physical_state",
         "test_request_id.sample_ids.expected_sampling_ids",
@@ -186,7 +187,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                 escape(sample.customer_sample_name or ""),
                 escape(sample.sample_type_id.display_name or ""),
                 escape(states.get(sample.physical_state, "") if sample.physical_state else ""),
-                escape(sample.received_quantity or self._sample_expected_quantity_summary(sample)),
+                escape(sample._received_text() or self._sample_expected_quantity_summary(sample)),
                 escape(conditions.get(sample.condition or "", "")),
                 escape(format_datetime(self.env, sample.received_at) if sample.received_at else ""),
                 SAMPLE_STATUS_BADGES.get(sample.status or "", "text-bg-secondary"),

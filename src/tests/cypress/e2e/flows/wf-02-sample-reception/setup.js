@@ -1,5 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
-import { signShown } from "../../../support/reception";
+import { receiveAs, signShown } from "../../../support/reception";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { helper } from "../../../support/steps";
 
@@ -104,28 +104,31 @@ export const staffRequest = helper("staffRequest", function staffRequest({ sampl
     });
 });
 
-// Sample delivery staff record a sample's receipt.
+// Sample delivery staff record a sample's receipt: one bottle, stored in the fridge.
 export const receive = helper("receive", function receive(sample, condition = "good", note = false) {
-  return callAs(STAFF, "medilab.sample", "action_receive", [[sample.id], "500 ml", condition, note, "Tủ lạnh 2"]);
+  return receiveAs(STAFF, [sample.id], condition, { note, storage: "Tủ lạnh 2" });
 });
 
-// A draft handover record of a sample, which sample delivery staff have the customer sign. Yields its id.
-export const draftRecord = helper("draftRecord", function draftRecord(request, sample, quantity = "500 ml") {
+// A draft handover record of a sample in good condition, handed over in the packaging named, a bottle unless told
+// otherwise, which sample delivery staff have the customer sign. Yields its id.
+export const draftRecord = helper("draftRecord", function draftRecord(request, sample, packaging = "bottle") {
   return refAs(STAFF, "sol_demo.demo_person_sample_delivery_staff").then(({ id }) =>
-    callAs(STAFF, "medilab.handover.record", "create", [
-      {
-        request_id: request.id,
-        handed_over_by_name: "Phạm Thị Hoa",
-        received_by_id: id,
-        sample_ids: [[0, 0, { sample_id: sample.id, quantity, condition: "good" }]],
-      },
-    ]),
+    refAs(STAFF, `sol_laboratory.packaging_type_${packaging}`).then(({ id: packagingId }) =>
+      callAs(STAFF, "medilab.handover.record", "create", [
+        {
+          request_id: request.id,
+          handed_over_by_name: "Phạm Thị Hoa",
+          received_by_id: id,
+          sample_ids: [[0, 0, { sample_id: sample.id, packaging_type_id: packagingId, condition: "good" }]],
+        },
+      ]),
+    ),
   );
 });
 
 // A handover record of a sample, signed by the customer.
-export const signedRecord = helper("signedRecord", function signedRecord(request, sample, quantity = "500 ml") {
-  return draftRecord(request, sample, quantity).then((id) =>
+export const signedRecord = helper("signedRecord", function signedRecord(request, sample, packaging = "bottle") {
+  return draftRecord(request, sample, packaging).then((id) =>
     signShown(id, PNG).then(() => ({ model: "medilab.handover.record", id })),
   );
 });

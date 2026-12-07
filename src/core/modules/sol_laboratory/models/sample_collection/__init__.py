@@ -3,6 +3,7 @@ from . import (
     department_handover,
     expected_sampling,
     handover_record,
+    handover_record_correction,
     handover_record_document,
     handover_record_mobile,
     handover_record_preview,
@@ -47,5 +48,6 @@ from . import (
     test_request_impact,
     test_request_mobile,
     test_request_plan,
+    test_request_preemption,
     test_request_simulation,
 )

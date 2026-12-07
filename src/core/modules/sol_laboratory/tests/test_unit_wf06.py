@@ -9,7 +9,12 @@ from odoo.tools import html2plaintext
 from .audit_case import AuditLookup
 from .change_request_case import ChangeRequestCase
 from .signing_case import SigningCase, self_signed
-from odoo.addons.sol_laboratory.constants.models import MODEL_JOB_ITEM, MODEL_SIGNATURE, MODEL_TEST_REPORT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_JOB_ITEM,
+    MODEL_SIGNATURE,
+    MODEL_TEST_REPORT,
+    MODEL_TEST_REPORT_REJECT,
+)
 from odoo.addons.sol_laboratory.constants.report_templates import REVIEWED_CANDIDATE_CONTEXT
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 from odoo.addons.sol_laboratory.services.pdf_signing import check_pdf
@@ -287,6 +292,13 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.prepare()
 
         self.assert_rejection_refused(lead, lead.browse(), "   ", self.lab_head, "Name the results to check again.")
+
+    def test_the_reject_dialog_requires_the_results_to_check_again(self):
+        form = self.as_person(self.env[MODEL_TEST_REPORT_REJECT], self.lab_head).get_views([(False, "form")])
+
+        arch = etree.fromstring(form["views"]["form"]["arch"])
+        required = [field.get("required") for field in arch.iter("field") if field.get("name") == "result_ids"]
+        self.assertEqual(required, ["1"])
 
     def test_a_head_of_department_cannot_reject_the_report(self):
         lead = self.complete()

@@ -24,6 +24,7 @@ The administrator maintains the master data of the Laboratory module: test param
 - **US-AD09** As an administrator, I want to maintain machines with their location, status, calibration and maintenance, so that tests only run on machines that are fit to use.
 - **US-AD10** As an administrator, I want to record which testing methods each machine can run, with how long a booking on it takes and how many samples it holds at once, so that a test is planned on a suitable machine.
 - **US-AD11** As an administrator, I want to maintain chemicals with their identity, storage conditions and the methods that use them, so that the laboratory knows what each method needs.
+- **US-AD42** As an administrator, I want adding a machine, linking it to a testing method, changing its capacity or recording its calibration or maintenance to recalculate the plans and order answers that use it, so that waiting and urgent tests take the new capacity at once.
 
 ### Subcontractors
 
@@ -131,7 +132,7 @@ Acceptance criteria:
 - A test parameter, a parameter and method pair or a subcontractor cannot be deleted, only archived, not even when nothing refers to it.
 - The Ways of Testing list on the parameter form does not offer deleting a pair; a pair that is no longer used is archived with its Active toggle and can be restored the same way.
 
-### 2. Machines and chemicals (US-AD09 to US-AD11)
+### 2. Machines and chemicals (US-AD09 to US-AD11, US-AD42)
 
 | Rule            | Description                                                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -140,6 +141,7 @@ Acceptance criteria:
 | Calibration | New bookings require a currently valid calibration, and a booking cannot end after the calibration validity. A machine never calibrated, or whose calibration has expired, cannot be booked until valid calibration is recorded. |
 | Maintenance | A maintenance interval in days determines the next due date from completed maintenance. Planned maintenance reserves an unavailable time interval on the machine schedule. Once maintenance is overdue, new bookings are blocked until completion is recorded. |
 | Machine use | Each link of a machine and a testing method gives the booking duration on that machine, covering preparation, measurement and time to repeat a failed measurement, and its capacity in samples, 1 by default. A way of testing needs a machine when its method is linked to at least one machine. Bookings whose ways use the same method share the machine only for exactly the same interval, up to that capacity; several parameters of one sample measured together take one place. For example, an ICP-MS linked to a metals method with capacity 20 measures Pb, Cd and As on 20 samples in one shared interval. A way that needs no machine has its own duration and capacity, with capacity 1 by default; its duration follows the total minutes of its method's steps whenever they change and can be adjusted, and a method without steps leaves it as entered; its bookings still reserve the tester and required locations. |
+| Recalculating | Adding a machine in use with methods, changing a machine's status, archiving it or its maintenance interval, adding, changing or removing a link to a method, and recording, changing or deleting a calibration, maintenance or downtime recalculate at once the plans of the departments that use the machine's methods or have bookings on it, and the answers of open orders ([Machine changes](../../../specs/scheduling.md#machine-changes)). |
 | Chemical        | A chemical has a code, name, CAS number, formula, grade, storage conditions and the testing methods that use it. Stock, expiry, suppliers and how much of a chemical one test uses belong to the [Inventory module](../../../business/module-boundaries.md). |
 
 Acceptance criteria:
@@ -154,6 +156,8 @@ Acceptance criteria:
 - A machine with a proposed, scheduled or running booking cannot be archived; once its bookings are done or cancelled, it can be archived.
 - A machine that is in use, has any booking or service record, or is linked to a testing method cannot be deleted.
 - A chemical cannot be deleted while a testing method uses it.
+- Creating a calibrated machine in use linked to a testing method, linking a calibrated machine to that method, increasing a link's capacity or recording a valid calibration recalculates every department using the method: waiting and urgent tests take slots on the machine and their at-risk and outsourcing flags clear, while departments that do not use it are not recalculated.
+- The Can be performed and In time answers and the expected return date of a draft order using that method turn yes or move earlier as soon as the machine and its link are saved.
 
 ### 3. Subcontractors (US-AD12)
 

@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_APPROVAL_MIXIN,
+    MODEL_HANDOVER_RECORD,
     MODEL_PERSON,
     MODEL_SIGNING_CONFIRMATION,
 )
@@ -33,7 +34,8 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
 
     @api.model
     def _open(self, document):
-        """The code step that signs the document once the person enters a good code."""
+        """The code step that signs the document once the person enters a good code, or for a handover record opens
+        the customer's signing screen."""
         step = self.create({"document_model": document._name, "document_id": document.id})
         return step._action()
 
@@ -64,6 +66,12 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
             return {"type": "ir.actions.act_window_close"}
         if not self.document_id:
             raise UserError(self.env._("This action does not sign."))
+        if self.document_model == MODEL_HANDOVER_RECORD:
+            # The staff member confirmed before the customer signs, so the customer's signing screen opens next.
+            record = self.env[MODEL_HANDOVER_RECORD].browse(self.document_id).exists()
+            if not record:
+                raise UserError(self.env._("This action does not sign."))
+            return record.action_open_customer_signing()
         try:
             document = model_as(self.env, self.document_model, self.env[MODEL_APPROVAL_MIXIN]).browse(self.document_id)
         except (KeyError, TypeError):

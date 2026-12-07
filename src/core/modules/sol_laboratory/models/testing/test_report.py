@@ -349,7 +349,7 @@ class TestReport(models.Model, TestReportBase):
                 "verification": env._("Verification QR"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
-                "amount": env._("Amount Received"),
+                "received_samples": env._("Received Samples"),
                 "condition": env._("Condition"),
                 "analysis_started": env._("Analysis Started"),
                 "no": env._("No."),
