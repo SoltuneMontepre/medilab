@@ -1,3 +1,5 @@
+from typing import Any
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -11,7 +13,7 @@ OCTOBER = ("2026-10-01", "2026-10-31")
 class TestTestingDashboard(StatisticsCase):
     """The fixture of StatisticsCase, read through the testing dashboard."""
 
-    def dashboard(self, period: tuple[str, str] = OCTOBER, person=None, department: object = False):
+    def dashboard(self, period: tuple[str, str] = OCTOBER, person=None, department: Any = False):
         model = self.env[MODEL_TESTING_STATISTIC]
         if person:
             model = model.with_user(person.user_id)
