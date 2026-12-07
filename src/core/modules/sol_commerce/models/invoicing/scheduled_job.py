@@ -60,7 +60,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
 
     def _handle_payos_calls(self, item):
         transaction = item._document()
-        # A link is made for a draft only: a cancelled or paid transaction gets none when its item is retried.
+        # A link is made for a draft only: a transaction that is paid, cancelled or in error gets none on a retry.
         if not transaction or transaction.state != "draft" or transaction.payos_checkout_url:
             return None
         request = transaction.payment_request_id
@@ -123,7 +123,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             return
         document = item._document()
         if document:
-            document._payos_abandon_link()
+            document.exists()._payos_abandon_link()
 
     def _process_item(self, item, handler, run):
         super()._process_item(item, handler, run)

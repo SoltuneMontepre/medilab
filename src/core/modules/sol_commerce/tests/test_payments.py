@@ -752,7 +752,7 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
         self.assertIn('id="payos-unavailable"', refused.text)
         self.assertIn("The payment link could not be created. Go back to the payment and try again.", refused.text)
         self.assertNotIn("does not match", refused.text)
-        self.assertEqual(stuck.mapped("state"), ["cancel"])
+        self.assertEqual(stuck.mapped("state"), ["error"])
 
         client.request = lambda method, path, payload=None: (
             None if method == "GET" else {"data": {"checkoutUrl": "https://pay.example/second"}}
@@ -766,7 +766,7 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
         self.assertEqual(opened.status_code, 303)
         self.assertEqual(opened.headers["Location"], "https://pay.example/second")
         self.assertEqual((transactions - stuck).state, "pending")
-        self.assertEqual(stuck.state, "cancel")
+        self.assertEqual(stuck.state, "error")
 
     def test_a_finished_payos_job_without_a_link_stays_pending(self):
         provider = self.env.ref("sol_commerce.payment_provider_payos")

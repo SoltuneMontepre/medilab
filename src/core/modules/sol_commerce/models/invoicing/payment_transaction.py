@@ -156,8 +156,11 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
 
     @api.model
     def _payos_link(self, order_code):
-        """The transaction PayOS knows by this order code. A later transfer on its link has its own reference."""
-        return self.search([("reference", "=", str(order_code)), ("provider_code", "=", "payos")], limit=1)
+        """The transaction PayOS knows by this order code. A later transfer on its link has its own reference. A
+        transaction that ended in error never had a link, so a transfer under its code is another order's."""
+        return self.search(
+            [("reference", "=", str(order_code)), ("provider_code", "=", "payos"), ("state", "!=", "error")], limit=1
+        )
 
     def _payos_return_status(self, cancelled=False):
         """What the customer coming back from PayOS is told. Only a recorded transfer means the money arrived."""
@@ -257,17 +260,16 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
         return self
 
     def _payos_abandon_link(self):
-        """Cancel a draft whose PayOS link could not be created, so the next request for payment starts another."""
+        """End a draft whose PayOS link could not be created in error, so the next request for payment starts
+        another. PayOS has no link of it and may hold its code for another order, so the link is closed too: no
+        transfer is recorded on it and nothing is cancelled at PayOS under its code."""
         stuck = self.filtered(
             lambda tx: tx.provider_code == "payos" and tx.state == "draft" and not tx.payos_checkout_url
         )
         for transaction in stuck.with_context(payment_safe_write=True):
-            transaction._set_canceled()
-            transaction._audit(
-                "integration",
-                self.env._(
-                    "PayOS could not create the payment link %s, so it was cancelled", transaction._payos_order_code()
-                ),
+            transaction.payos_link_closed = True
+            transaction._set_error(
+                self.env._("PayOS could not create the payment link %s", transaction._payos_order_code())
             )
         return stuck
 

@@ -139,18 +139,22 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
 
         self.assertEqual(calls, ["GET"] * PAYOS_ORDER_CODE_TRIES)
         self.assertEqual((item.status, item.last_error), ("failed", PAYOS_LINK_MISMATCH))
-        self.assertEqual(transaction.state, "cancel")
+        self.assertEqual((transaction.state, transaction.payos_link_closed), ("error", True))
+        self.assertEqual(transaction.state_message, f"PayOS could not create the payment link {transaction.reference}")
         self.assertFalse(transaction.payos_checkout_url)
-        self.assertIn(
-            f"PayOS could not create the payment link {transaction.reference}, so it was cancelled",
-            self.entries(transaction, "integration").mapped("note"),
-        )
+
+        # A transfer of the other order under that code is not recorded on the payment that gave up.
+        paid = {"code": "00", "orderCode": int(transaction.reference), "amount": 61_600, "reference": "FT-OTHER-1"}
+        self.assertFalse(self.transactions._payos_apply_webhook(paid))
+        self.assertFalse(self.transactions._payos_link(transaction.reference))
+        self.assertEqual(transaction.state, "error")
+        self.assertFalse(transaction.payos_bank_reference)
 
         # The next click starts another link, on a code above the ones tried.
         again = self.transactions.portal_start_payos(self.invoice)
         self.assertNotEqual(again, transaction)
         self.assertEqual(again.state, "draft")
-        self.assertGreater(int(again.reference), int(transaction.reference))
+        self.assertGreater(int(again.reference), int(transaction.reference) + PAYOS_ORDER_CODE_TRIES - 1)
 
     def test_a_link_that_failed_its_last_attempt_is_given_up(self):
         transaction = self.transaction()
@@ -163,7 +167,7 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
         self.run_calls(item, request)
 
         self.assertEqual(item.status, "failed")
-        self.assertEqual(transaction.state, "cancel")
+        self.assertEqual(transaction.state, "error")
         self.assertNotEqual(self.transactions.portal_start_payos(self.invoice), transaction)
 
     def test_a_timeout_before_the_last_attempt_keeps_the_draft(self):
@@ -192,7 +196,7 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
         self.assertEqual(transaction.state, "draft")
         self.assertEqual(self.transactions.portal_start_payos(self.invoice), transaction)
 
-    def test_a_cancelled_transaction_gets_no_link_when_its_item_is_retried(self):
+    def test_a_transaction_in_error_gets_no_link_when_its_item_is_retried(self):
         transaction = self.transaction()
         item = self.calls_item(transaction)
         self.run_calls(item, lambda method, path, payload=None: self.other_order(int(path.rsplit("/", 1)[-1])))
@@ -203,5 +207,5 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
 
         self.assertFalse(calls)
         self.assertEqual(item.status, "done")
-        self.assertEqual(transaction.state, "cancel")
+        self.assertEqual(transaction.state, "error")
         self.assertFalse(transaction.payos_checkout_url)

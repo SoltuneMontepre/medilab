@@ -5617,8 +5617,8 @@ msgstr "Gọi PayOS"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_transaction.py:0
-msgid "PayOS could not create the payment link %s, so it was cancelled"
-msgstr "PayOS không tạo được liên kết thanh toán %s nên giao dịch đã bị hủy"
+msgid "PayOS could not create the payment link %s"
+msgstr "PayOS không tạo được liên kết thanh toán %s"
 
 #. module: sol_commerce
 #. odoo-python

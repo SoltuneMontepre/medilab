@@ -5554,7 +5554,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_transaction.py:0
-msgid "PayOS could not create the payment link %s, so it was cancelled"
+msgid "PayOS could not create the payment link %s"
 msgstr ""
 
 #. module: sol_commerce

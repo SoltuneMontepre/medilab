@@ -52,7 +52,9 @@ class TestPayosOrderCodeMigration(InvoicingCase):
         self.migrate()
 
         self.assertEqual(self.sequence.number_next_actual, 29_390_400)
-        self.assertEqual(stuck.state, "cancel")
+        self.assertEqual((stuck.state, stuck.payos_link_closed), ("error", True))
+        self.assertEqual(stuck.state_message, "PayOS could not create the payment link 100003")
+        self.assertFalse(self.transactions._payos_link("100003"))
         self.assertEqual((watched.state, waiting.state, opened.state), ("draft", "draft", "pending"))
 
         # The customer's next click no longer finds the stuck draft, and its link takes a code of the new start.
