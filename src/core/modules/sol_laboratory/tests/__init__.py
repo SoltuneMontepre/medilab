@@ -386,6 +386,7 @@ from . import (
     test_tester_queue_slot,
     test_tester_reservation_races,
     test_testing_assignment,
+    test_testing_dashboard,
     test_testing_statistics,
     test_testing_task_department_migration,
     test_translations,

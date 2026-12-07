@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.DashboardChart">
+        <div class="o_ml_chart" t-att-class="this.props.className">
+            <canvas t-ref="this.chart.ref" role="img" t-att-aria-label="this.props.label"/>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TestingDashboardSkeleton">
+        <div class="o_ml_dash_kpis" aria-hidden="true">
+            <t t-foreach="[1, 2, 3, 4, 5, 6]" t-as="index" t-key="index">
+                <div class="o_ml_card o_ml_kpi o_ml_skeleton_card">
+                    <span class="o_ml_skeleton o_ml_skeleton_line w-50"/>
+                    <span class="o_ml_skeleton o_ml_skeleton_value"/>
+                    <span class="o_ml_skeleton o_ml_skeleton_line w-75"/>
+                </div>
+            </t>
+        </div>
+        <div class="o_ml_dash_row" aria-hidden="true">
+            <div class="o_ml_card o_ml_span_2"><span class="o_ml_skeleton o_ml_skeleton_chart"/></div>
+            <div class="o_ml_card"><span class="o_ml_skeleton o_ml_skeleton_chart"/></div>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TestingDashboard">
+        <div class="o_action o_ml_dash h-100 overflow-auto" t-att-class="{ o_ml_dash_busy: this.state.loading and this.data }">
+            <div class="o_ml_dash_inner">
+                <header class="o_ml_dash_head">
+                    <div class="o_ml_dash_title">
+                        <h1>Testing Dashboard</h1>
+                        <p class="o_ml_dash_period">
+                            <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                            <span t-out="this.periodText"/>
+                            <t t-if="this.data">
+                                <span class="o_ml_dash_vs">compared with <t t-out="this.previousText"/></span>
+                            </t>
+                        </p>
+                    </div>
+                    <div class="o_ml_dash_tools">
+                        <select t-if="this.canChooseDepartment" class="form-select o_ml_select" aria-label="Department"
+                                t-on-change="(event) => this.setDepartment(event.target.value)">
+                            <option value="0" t-att-selected="!this.state.department">All departments</option>
+                            <t t-foreach="this.data.departments" t-as="department" t-key="department.id">
+                                <option t-att-value="department.id" t-att-selected="this.state.department === department.id"
+                                        t-out="department.name"/>
+                            </t>
+                        </select>
+                        <button type="button" class="btn btn-secondary o_ml_icon_button" data-tooltip="Refresh"
+                                aria-label="Refresh" t-att-disabled="this.state.loading" t-on-click="() => this.load()">
+                            <i class="oi" data-icon="refresh" aria-hidden="true"/>
+                        </button>
+                    </div>
+                </header>
+
+                <section class="o_ml_card o_ml_period" aria-label="Reporting period">
+                    <div class="o_ml_presets" role="group" aria-label="Period">
+                        <t t-foreach="this.presets" t-as="preset" t-key="preset.key">
+                            <button type="button" class="o_ml_pill"
+                                    t-att-class="{ o_ml_pill_active: this.state.period.preset === preset.key }"
+                                    t-att-aria-pressed="this.state.period.preset === preset.key ? 'true' : 'false'"
+                                    t-on-click="() => this.choosePreset(preset)" t-out="preset.label"/>
+                        </t>
+                        <button type="button" class="o_ml_pill"
+                                t-att-class="{ o_ml_pill_active: this.state.period.preset === 'custom' or this.state.custom.open }"
+                                t-att-aria-expanded="this.state.custom.open ? 'true' : 'false'"
+                                t-on-click="() => this.toggleCustom()">
+                            <i class="oi" data-icon="calendar_month" aria-hidden="true"/>
+                            Custom range
+                        </button>
+                    </div>
+                    <form t-if="this.state.custom.open" class="o_ml_custom" t-on-submit.prevent="() => this.applyCustom()">
+                        <label class="o_ml_field">
+                            <span>From</span>
+                            <input type="date" class="form-control" required="1" t-att-value="this.state.custom.from"
+                                   t-att-max="this.state.custom.to"
+                                   t-on-input="(event) => this.state.custom.from = event.target.value"/>
+                        </label>
+                        <label class="o_ml_field">
+                            <span>To</span>
+                            <input type="date" class="form-control" required="1" t-att-value="this.state.custom.to"
+                                   t-att-min="this.state.custom.from"
+                                   t-on-input="(event) => this.state.custom.to = event.target.value"/>
+                        </label>
+                        <div class="o_ml_custom_actions">
+                            <button type="submit" class="btn btn-primary" t-att-disabled="this.customInvalid">Apply</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.resetPeriod()">Reset</button>
+                        </div>
+                        <p t-if="this.state.custom.from and this.state.custom.to and this.state.custom.to &lt; this.state.custom.from"
+                           class="o_ml_custom_error" role="alert">
+                            <i class="oi" data-icon="warning" aria-hidden="true"/>
+                            The end date must be on or after the start date.
+                        </p>
+                    </form>
+                </section>
+
+                <t t-if="this.state.error">
+                    <section class="o_ml_card o_ml_state o_ml_state_error" role="alert">
+                        <i class="oi" data-icon="warning" aria-hidden="true"/>
+                        <h2>The figures could not be loaded</h2>
+                        <p t-out="this.state.error"/>
+                        <button type="button" class="btn btn-primary" t-on-click="() => this.load()">
+                            <i class="oi" data-icon="refresh" aria-hidden="true"/>
+                            Retry
+                        </button>
+                    </section>
+                </t>
+                <t t-elif="!this.data">
+                    <t t-call="sol_laboratory.TestingDashboardSkeleton"/>
+                </t>
+                <t t-else="">
+                    <t t-call="sol_laboratory.TestingDashboardContent"/>
+                </t>
+            </div>
+
+            <t t-if="this.state.drawer">
+                <t t-call="sol_laboratory.TestingDashboardDrawer"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TestingDashboardContent">
+        <section class="o_ml_dash_kpis" aria-label="Figures">
+            <t t-foreach="this.kpis" t-as="kpi" t-key="kpi.key">
+                <button type="button" class="o_ml_card o_ml_kpi" t-att-class="{ o_ml_kpi_danger: kpi.tone === 'danger' }"
+                        t-on-click="() => this.openKpi(kpi)">
+                    <span class="o_ml_kpi_head">
+                        <span class="o_ml_kpi_icon" t-att-class="'o_ml_tone_' + (kpi.tone or 'primary')">
+                            <i class="oi" t-att-data-icon="kpi.icon" aria-hidden="true"/>
+                        </span>
+                        <span class="o_ml_kpi_label" t-out="kpi.label"/>
+                        <span class="o_ml_info" t-att-data-tooltip="kpi.help" t-att-aria-label="kpi.help" role="img">
+                            <i class="oi" data-icon="info" aria-hidden="true"/>
+                        </span>
+                    </span>
+                    <span class="o_ml_kpi_value" t-out="kpi.text"/>
+                    <span class="o_ml_kpi_detail" t-out="kpi.detail"/>
+                    <span class="o_ml_kpi_basis" t-out="kpi.scope"/>
+                    <span class="o_ml_kpi_foot">
+                        <span class="o_ml_change" t-att-class="'o_ml_text_' + kpi.change.tone" t-att-data-tooltip="kpi.change.tooltip">
+                            <i class="oi" t-att-data-icon="kpi.change.icon" aria-hidden="true"/>
+                            <span t-out="kpi.change.text"/>
+                        </span>
+                        <DashboardChart config="kpi.spark" className="'o_ml_spark'" label="kpi.label"/>
+                    </span>
+                </button>
+            </t>
+        </section>
+
+        <div class="o_ml_dash_row">
+            <section class="o_ml_card o_ml_span_2" aria-labelledby="o_ml_volume_title">
+                <header class="o_ml_card_head">
+                    <div>
+                        <h2 id="o_ml_volume_title">Test volume</h2>
+                        <p>Tests received and completed. Click a bar to see its tests.</p>
+                    </div>
+                    <div class="btn-group o_ml_segmented" role="group" aria-label="Group by">
+                        <t t-foreach="this.intervals" t-as="interval" t-key="interval.key">
+                            <button type="button" class="btn btn-sm"
+                                    t-att-class="this.state.interval === interval.key ? 'btn-primary' : 'btn-secondary'"
+                                    t-att-aria-pressed="this.state.interval === interval.key ? 'true' : 'false'"
+                                    t-on-click="() => this.setInterval(interval.key)" t-out="interval.label"/>
+                        </t>
+                    </div>
+                </header>
+                <div class="o_ml_box o_ml_chart_lg">
+                    <DashboardChart config="this.volumeConfig" className="'o_ml_chart_fill'" label="'Test volume'"/>
+                    <p t-if="!this.tests.length" class="o_ml_box_empty">No tests were received or completed in this period.</p>
+                </div>
+            </section>
+
+            <section class="o_ml_card" aria-labelledby="o_ml_status_title">
+                <header class="o_ml_card_head">
+                    <div>
+                        <h2 id="o_ml_status_title">Status</h2>
+                        <p>Current status of the tests received in the period.</p>
+                    </div>
+                </header>
+                <div class="o_ml_box o_ml_box_status">
+                    <t t-if="this.receivedCount">
+                        <div class="o_ml_donut">
+                            <DashboardChart config="this.statusConfig" className="'o_ml_chart_donut'" label="'Status'"/>
+                            <div class="o_ml_donut_center">
+                                <strong t-out="this.receivedCount"/>
+                                <span>tests</span>
+                            </div>
+                        </div>
+                        <ul class="o_ml_legend list-unstyled mb-0">
+                            <t t-foreach="this.statuses" t-as="status" t-key="status.key">
+                                <li>
+                                    <button type="button" class="o_ml_legend_row" t-on-click="() => this.openStatus(status)">
+                                        <i class="o_ml_dot" t-att-style="'background: ' + status.color" aria-hidden="true"/>
+                                        <span class="o_ml_legend_label" t-out="status.label"/>
+                                        <strong t-out="status.count"/>
+                                        <span class="o_ml_legend_share" t-out="status.shareText"/>
+                                    </button>
+                                </li>
+                            </t>
+                        </ul>
+                    </t>
+                    <p t-else="" class="o_ml_box_empty">No tests were received in this period.</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="o_ml_dash_row o_ml_dash_row_even">
+            <section class="o_ml_card" aria-labelledby="o_ml_tat_title">
+                <header class="o_ml_card_head">
+                    <div>
+                        <h2 id="o_ml_tat_title">Turnaround time</h2>
+                        <p>Average days from receipt to first approval, by approval date, against the target set by each due date.</p>
+                    </div>
+                </header>
+                <t t-set="tat" t-value="this.tatSummary"/>
+                <div class="o_ml_tat_summary">
+                    <span>Actual <strong t-out="tat.actual"/></span>
+                    <span>Target <strong t-out="tat.target"/></span>
+                    <span class="text-muted" t-out="tat.count"/>
+                </div>
+                <div class="o_ml_box o_ml_chart_md">
+                    <DashboardChart config="this.tatConfig" className="'o_ml_chart_fill'" label="'Turnaround time'"/>
+                    <p t-if="!this.data.kpis.current.completed" class="o_ml_box_empty">No tests were completed in this period.</p>
+                </div>
+                <div class="o_ml_subhead">
+                    <h3>
+                        Over target
+                        <span class="badge rounded-pill" t-att-class="this.lateTests.length ? 'text-bg-danger' : 'text-bg-secondary'"
+                              t-out="this.lateTests.length"/>
+                    </h3>
+                    <button type="button" class="btn btn-link btn-sm" t-att-class="{ invisible: !this.lateTests.length }"
+                            t-on-click="() => this.openLate()">
+                        See all
+                        <i class="oi" data-icon="chevron_right" aria-hidden="true"/>
+                    </button>
+                </div>
+                <div class="o_ml_box o_ml_box_list">
+                    <ul t-if="this.lateTests.length" class="o_ml_list list-unstyled mb-0">
+                        <t t-foreach="this.lateShown" t-as="test" t-key="test.id">
+                            <li>
+                                <button type="button" class="o_ml_list_row" t-on-click="() => this.openTest(test)">
+                                    <span class="o_ml_list_main">
+                                        <strong t-out="test.code"/>
+                                        <span class="text-truncate" t-out="test.parameter"/>
+                                    </span>
+                                    <span class="o_ml_list_meta" t-out="test.tatText"/>
+                                    <span class="badge text-bg-danger" t-out="test.overText"/>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                    <p t-elif="this.data.kpis.current.completed" class="o_ml_box_empty">Every test completed in the period met its target.</p>
+                    <p t-else="" class="o_ml_box_empty">No completed tests to compare.</p>
+                </div>
+            </section>
+
+            <section class="o_ml_card" aria-labelledby="o_ml_backlog_title">
+                <header class="o_ml_card_head">
+                    <div>
+                        <h2 id="o_ml_backlog_title">Workload and backlog</h2>
+                        <p>Tests in progress by department, overdue ones included. Click a bar for its tests.</p>
+                        <p class="o_ml_as_of" t-out="this.asOfText"/>
+                    </div>
+                </header>
+                <div class="o_ml_box o_ml_chart_bar">
+                    <DashboardChart config="this.backlogConfig" className="'o_ml_chart_fill'" label="'Backlog by department'"/>
+                    <p t-if="!this.hasBacklog" class="o_ml_box_empty">No tests are in progress.</p>
+                </div>
+                <h3 class="o_ml_subtitle">Backlog over the period</h3>
+                <div class="o_ml_box o_ml_chart_sm">
+                    <DashboardChart config="this.backlogTrendConfig" className="'o_ml_chart_fill'" label="'Backlog over the period'"/>
+                </div>
+                <div class="o_ml_subhead">
+                    <h3>Booked hours per person</h3>
+                    <span class="o_ml_list_meta" t-out="this.bookedTotal"/>
+                </div>
+                <div class="o_ml_box o_ml_box_people">
+                    <ul t-if="this.people.length" class="o_ml_people list-unstyled mb-0">
+                        <t t-foreach="this.people" t-as="person" t-key="person.id">
+                            <li>
+                                <span class="o_ml_people_name text-truncate" t-out="person.name"/>
+                                <span class="o_ml_bar"><i t-att-style="'width: ' + person.width + '%'"/></span>
+                                <span class="o_ml_people_value" t-out="person.hoursText" t-att-data-tooltip="person.bookingsText"/>
+                            </li>
+                        </t>
+                    </ul>
+                    <p t-else="" class="o_ml_box_empty">No bookings start in this period.</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="o_ml_card" aria-labelledby="o_ml_departments_title">
+            <header class="o_ml_card_head">
+                <div>
+                    <h2 id="o_ml_departments_title">Department performance</h2>
+                    <p>Click a department for its figures, volume and tests.</p>
+                </div>
+            </header>
+            <div class="table-responsive">
+                <table class="table o_ml_table o_ml_dept_table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Department</th>
+                            <th scope="col" class="text-end">Received</th>
+                            <th scope="col" class="text-end">Completed</th>
+                            <th scope="col" class="o_ml_col_bar">
+                                <span data-tooltip="Completed among the tests completed or still in progress.">Completion rate</span>
+                            </th>
+                            <th scope="col" class="text-end">Avg TAT (days)</th>
+                            <th scope="col" class="text-end">On time</th>
+                            <th scope="col" class="text-end">In progress</th>
+                            <th scope="col" class="text-end">Overdue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="this.departments" t-as="department" t-key="department.id">
+                            <tr class="o_ml_row_link" tabindex="0" t-on-click="() => this.openDepartment(department)"
+                                t-on-keydown="(event) => event.key === 'Enter' and this.openDepartment(department)">
+                                <th scope="row" t-out="department.name"/>
+                                <td class="text-end" t-out="department.received"/>
+                                <td class="text-end" t-out="department.completed"/>
+                                <td class="o_ml_col_bar" t-att-data-tooltip="department.completionCount">
+                                    <span class="o_ml_bar o_ml_bar_success"><i t-att-style="'width: ' + department.completionWidth + '%'"/></span>
+                                    <span class="o_ml_bar_value" t-out="department.completionText"/>
+                                </td>
+                                <td class="text-end" t-out="department.tatText"/>
+                                <td class="text-end" t-out="department.onTimeText"/>
+                                <td class="text-end" t-out="department.in_progress"/>
+                                <td class="text-end">
+                                    <span t-if="department.overdue" class="badge text-bg-danger" t-out="department.overdue"/>
+                                    <span t-else="" class="text-muted">0</span>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="o_ml_card" aria-labelledby="o_ml_records_title">
+            <header class="o_ml_card_head">
+                <div>
+                    <h2 id="o_ml_records_title">Test records</h2>
+                    <p>Every test the period counts. Click a row to see it.</p>
+                </div>
+            </header>
+            <RecordsTable tests="this.tests" departments="this.data.departments" periodText="this.periodText"
+                          showCustomer="this.showCustomer" onOpen.bind="this.openTest" exportName="this.exportName"/>
+        </section>
+    </t>
+
+    <t t-name="sol_laboratory.TestingDashboardDrawer">
+        <t t-set="drawer" t-value="this.state.drawer"/>
+        <div class="o_ml_backdrop" t-on-click="() => this.closeDrawer()"/>
+        <aside class="o_ml_drawer" role="dialog" aria-modal="true" aria-labelledby="o_ml_drawer_title">
+            <header class="o_ml_drawer_head">
+                <div>
+                    <h2 id="o_ml_drawer_title" t-out="drawer.title"/>
+                    <p t-out="drawer.subtitle"/>
+                </div>
+                <button type="button" class="btn btn-secondary o_ml_icon_button" aria-label="Close" data-tooltip="Close"
+                        t-on-click="() => this.closeDrawer()">
+                    <i class="oi" data-icon="close" aria-hidden="true"/>
+                </button>
+            </header>
+            <div class="o_ml_drawer_body">
+                <t t-if="drawer.kind === 'kpi'">
+                    <div class="o_ml_drawer_figure">
+                        <strong t-att-class="{ o_ml_text_danger: drawer.tone === 'danger' }" t-out="drawer.value"/>
+                        <span class="o_ml_change" t-att-class="'o_ml_text_' + drawer.change.tone" t-att-data-tooltip="drawer.change.tooltip">
+                            <i class="oi" t-att-data-icon="drawer.change.icon" aria-hidden="true"/>
+                            <span t-out="drawer.change.text"/>
+                        </span>
+                    </div>
+                    <p class="o_ml_drawer_help">
+                        <i class="oi" data-icon="info" aria-hidden="true"/>
+                        <span t-out="drawer.help"/>
+                    </p>
+                    <h3 t-if="drawer.breakdown.length" class="o_ml_subtitle">By department</h3>
+                    <ul t-if="drawer.breakdown.length" class="o_ml_breakdown list-unstyled mb-0">
+                        <t t-foreach="drawer.breakdown" t-as="item" t-key="item.id">
+                            <li>
+                                <button type="button" class="o_ml_breakdown_row" t-att-class="{ o_ml_breakdown_active: drawer.department === item.id }"
+                                        t-att-aria-pressed="drawer.department === item.id ? 'true' : 'false'"
+                                        t-on-click="() => this.toggleBreakdown(item)">
+                                    <span class="o_ml_people_name text-truncate" t-out="item.name"/>
+                                    <span class="o_ml_bar"><i t-att-style="'width: ' + item.share + '%'"/></span>
+                                    <span class="o_ml_people_value" t-out="item.count"/>
+                                </button>
+                            </li>
+                        </t>
+                    </ul>
+                </t>
+                <div t-if="drawer.summary" class="o_ml_summary">
+                    <t t-foreach="drawer.summary" t-as="item" t-key="item.key">
+                        <div class="o_ml_summary_item" t-att-class="{ o_ml_text_danger: item.danger }">
+                            <span t-out="item.label"/>
+                            <strong t-out="item.text"/>
+                        </div>
+                    </t>
+                </div>
+                <t t-set="chart" t-value="this.drawerChart"/>
+                <t t-if="chart">
+                    <h3 class="o_ml_subtitle">Test volume</h3>
+                    <DashboardChart config="chart" className="'o_ml_chart_md'" label="'Test volume'"/>
+                </t>
+                <h3 class="o_ml_subtitle">Tests</h3>
+                <RecordsTable t-key="drawer.tableKey" tests="this.drawerTests" departments="this.data.departments"
+                              showCustomer="this.showCustomer" onOpen.bind="this.openTest" exportName="this.exportName"
+                              figure="drawer.figure" status="drawer.status" department="drawer.department" sort="drawer.sort"/>
+            </div>
+        </aside>
+    </t>
+
+    <t t-name="sol_laboratory.DashboardRecordsTable">
+        <div class="o_ml_records">
+            <div class="o_ml_filters">
+                <span t-if="this.props.periodText" class="o_ml_chip">
+                    <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                    <t t-out="this.props.periodText"/>
+                </span>
+                <label class="o_ml_search">
+                    <i class="oi" data-icon="search" aria-hidden="true"/>
+                    <input type="search" class="form-control" placeholder="Search lab code, sample or parameter"
+                           aria-label="Search lab code, sample or parameter" t-att-value="this.state.query"
+                           t-on-input="(event) => this.set('query', event.target.value)"/>
+                </label>
+                <select class="form-select o_ml_select" aria-label="Figure"
+                        t-on-change="(event) => this.set('figure', event.target.value)">
+                    <option value="" t-att-selected="!this.state.figure">All figures</option>
+                    <t t-foreach="this.figures" t-as="figure" t-key="figure.key">
+                        <option t-att-value="figure.key" t-att-selected="this.state.figure === figure.key" t-out="figure.label"/>
+                    </t>
+                </select>
+                <select class="form-select o_ml_select" aria-label="Status"
+                        t-on-change="(event) => this.set('status', event.target.value)">
+                    <option value="" t-att-selected="!this.state.status">All statuses</option>
+                    <t t-foreach="this.statuses" t-as="status" t-key="status.key">
+                        <option t-att-value="status.key" t-att-selected="this.state.status === status.key" t-out="status.label"/>
+                    </t>
+                </select>
+                <select t-if="this.props.departments.length > 1" class="form-select o_ml_select" aria-label="Department"
+                        t-on-change="(event) => this.setDepartment(event.target.value)">
+                    <option value="0" t-att-selected="!this.state.department">All departments</option>
+                    <t t-foreach="this.props.departments" t-as="department" t-key="department.id">
+                        <option t-att-value="department.id" t-att-selected="this.state.department === department.id"
+                                t-out="department.name"/>
+                    </t>
+                </select>
+                <label class="o_ml_field o_ml_field_inline">
+                    <span>Received within the period from</span>
+                    <input type="date" class="form-control" t-att-value="this.state.receivedFrom"
+                           t-att-max="this.state.receivedTo"
+                           t-on-input="(event) => this.set('receivedFrom', event.target.value)"/>
+                </label>
+                <label class="o_ml_field o_ml_field_inline">
+                    <span>to</span>
+                    <input type="date" class="form-control" t-att-value="this.state.receivedTo"
+                           t-att-min="this.state.receivedFrom"
+                           t-on-input="(event) => this.set('receivedTo', event.target.value)"/>
+                </label>
+                <button t-if="this.hasFilters" type="button" class="btn btn-link btn-sm" t-on-click="() => this.clear()">
+                    Clear filters
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm ms-auto" t-att-disabled="!this.filtered.length"
+                        t-on-click="() => this.exportCsv()">
+                    <i class="oi" data-icon="download" aria-hidden="true"/>
+                    Export CSV
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table o_ml_table o_ml_records_table mb-0">
+                    <thead>
+                        <tr>
+                            <t t-foreach="this.columns" t-as="column" t-key="column.key">
+                                <th scope="col" t-att-class="{ 'text-end': column.numeric }" t-att-aria-sort="this.ariaSort(column)">
+                                    <button type="button" class="o_ml_sort" t-att-class="this.sortClass(column)"
+                                            t-on-click="() => this.sortBy(column)">
+                                        <span t-out="column.label"/>
+                                        <i class="oi" t-att-data-icon="this.sortIcon(column)" aria-hidden="true"/>
+                                    </button>
+                                </th>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="this.pageRows" t-as="row" t-key="row.id">
+                            <tr class="o_ml_row_link" t-att-class="{ o_ml_row_overdue: row.is_overdue }" tabindex="0"
+                                t-on-click="() => this.props.onOpen(row)"
+                                t-on-keydown="(event) => event.key === 'Enter' and this.props.onOpen(row)">
+                                <t t-foreach="this.columns" t-as="column" t-key="column.key">
+                                    <td t-att-class="{ 'text-end': column.numeric, o_ml_cell_code: column.key === 'code', o_ml_cell_wrap: column.wrap }">
+                                        <t t-if="column.key === 'status'">
+                                            <span class="o_ml_badge" t-att-class="'o_ml_tone_' + this.statusTone(row)" t-out="row.status_label"/>
+                                        </t>
+                                        <t t-elif="column.key === 'deadline'">
+                                            <t t-set="deadline" t-value="this.deadline(row)"/>
+                                            <span t-if="deadline.label" class="o_ml_badge" t-att-class="'o_ml_tone_' + deadline.tone" t-out="deadline.label"/>
+                                        </t>
+                                        <t t-elif="column.key === 'code'">
+                                            <a t-att-href="this.recordUrl(row)" target="_blank" rel="noopener" t-on-click.stop="() => {}"
+                                               t-out="row.code"/>
+                                        </t>
+                                        <t t-elif="column.key === 'days_overdue'">
+                                            <strong t-if="row.is_overdue" class="o_ml_text_danger" t-out="this.cell(row, column)"/>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-out="this.cell(row, column)"/>
+                                        </t>
+                                    </td>
+                                </t>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="!this.filtered.length" class="o_ml_empty o_ml_empty_table">
+                <i class="oi" data-icon="search_off" aria-hidden="true"/>
+                <t t-if="this.props.tests.length">No test matches these filters.</t>
+                <t t-else="">No tests to show for this period.</t>
+            </div>
+            <footer t-if="this.filtered.length" class="o_ml_pager">
+                <label class="o_ml_field o_ml_field_inline">
+                    <span>Rows</span>
+                    <select class="form-select form-select-sm" t-on-change="(event) => this.setPageSize(event.target.value)">
+                        <t t-foreach="this.pageSizes" t-as="size" t-key="size">
+                            <option t-att-value="size" t-att-selected="this.state.pageSize === size" t-out="size"/>
+                        </t>
+                    </select>
+                </label>
+                <span t-out="this.pageLabel"/>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary btn-sm" aria-label="Previous page" t-att-disabled="this.page === 0"
+                            t-on-click="() => this.goTo(this.page - 1)">
+                        <i class="oi" data-icon="chevron_left" aria-hidden="true"/>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" aria-label="Next page"
+                            t-att-disabled="this.page >= this.pageCount - 1" t-on-click="() => this.goTo(this.page + 1)">
+                        <i class="oi" data-icon="chevron_right" aria-hidden="true"/>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </t>
+</templates>
