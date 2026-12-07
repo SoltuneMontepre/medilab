@@ -129,7 +129,14 @@ export function reduce(conversation, event) {
     }
     case "sign":
       reply.parts.push({
-        sign: { model: event.model, id: event.id, title: event.title, blocked: event.blocked, needs: event.needs },
+        sign: {
+          actionId: event.action_id,
+          model: event.model,
+          id: event.id,
+          title: event.title,
+          blocked: event.blocked,
+          needs: event.needs,
+        },
       });
       break;
     case "guide":

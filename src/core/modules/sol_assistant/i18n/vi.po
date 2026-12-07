@@ -4495,3 +4495,9 @@ msgstr "Đang tìm…"
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
 msgid "No record found"
 msgstr "Không tìm thấy hồ sơ nào"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "A message holds at most %s documents."
+msgstr "Một tin nhắn chứa tối đa %s tài liệu."

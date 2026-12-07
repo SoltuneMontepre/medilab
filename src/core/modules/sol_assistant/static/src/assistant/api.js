@@ -23,6 +23,8 @@ export const assistantApi = {
   // The person's own actions in a state, of every conversation, each with its conversation's id and title.
   actions: (state) => rpc("/sol_assistant/actions", { state }),
   cancelAction: (actionId) => rpc("/sol_assistant/actions/cancel", { action_id: actionId }),
+  // After the signing dialog closes: the server reads whether the person's signature stands and answers the action.
+  signedAction: (actionId) => rpc("/sol_assistant/actions/signed", { action_id: actionId }),
   // The document types the person can tag, and the records of a text typed after @, each as a chip.
   referenceable: () => rpc("/sol_assistant/referenceable", {}),
   records: (query) => rpc("/sol_assistant/records", { query }),

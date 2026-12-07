@@ -15,6 +15,8 @@ import { recordKey } from "../records";
 
 // The images a message holds, as the server checks them too.
 const IMAGES_PER_MESSAGE = 4;
+// The documents a message holds, so a change attaching them never shows more.
+const DOCUMENTS_PER_MESSAGE = 5;
 const IMAGE_BYTES = 3_750_000;
 // The tallest the message box grows, in pixels, before it scrolls.
 const INPUT_HEIGHT = 160;
@@ -191,6 +193,8 @@ export class AssistantComposer extends Component {
   addDocument(file) {
     if (file.size > uploadLimit()) {
       this.state.error = _t("%(name)s is larger than %(size)sB.", { name: file.name, size: humanSize(uploadLimit()) });
+    } else if (this.local.files.length >= DOCUMENTS_PER_MESSAGE) {
+      this.state.error = _t("A message holds at most %s documents.", DOCUMENTS_PER_MESSAGE);
     } else {
       this.local.files.push({ file, name: file.name, size: file.size, mimetype: file.type });
     }

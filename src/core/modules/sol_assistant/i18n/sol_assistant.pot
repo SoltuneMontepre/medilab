@@ -4497,3 +4497,9 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
 msgid "No record found"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+msgid "A message holds at most %s documents."
+msgstr ""

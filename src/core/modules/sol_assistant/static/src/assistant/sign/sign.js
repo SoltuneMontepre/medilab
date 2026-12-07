@@ -2,11 +2,14 @@ import { Component, onWillStart, proxy, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
+import { assistantApi } from "../api";
+
 // The screen where the person keeps their signature and signing authenticator.
 const MY_SIGNATURE = "sol_laboratory.action_medilab_my_signature";
 
 // A document the person signs themselves: the assistant never signs. Sign opens the document's own signing dialog, as
-// its Sign button does, and the block then says whether it was signed. When something refuses the signature anyway,
+// its Sign button does, always with its Sign button, and once it closes the server says whether the signature stands,
+// which the block shows. When something refuses the signature anyway,
 // the block says what in plain words, lists what the person must set up first and opens My Signature, and no dialog
 // opens.
 export class AssistantSign extends Component {
@@ -44,12 +47,15 @@ export class AssistantSign extends Component {
   async open() {
     this.local.busy = true;
     try {
-      const dialog = await this.orm.call(this.sign.model, "action_request_sign", [[this.sign.id]]);
-      if (dialog && typeof dialog === "object") {
+      const dialog = await this.orm.call(this.sign.model, "action_request_sign", [[this.sign.id]], {
+        context: { assistant_signing: true },
+      });
+      if (dialog?.type) {
         await new Promise((resolve) => this.actionService.doAction(dialog, { onClose: resolve }));
       }
-      this.local.waiting = await this.canSign();
-      this.local.signed = !this.local.waiting;
+      const action = await assistantApi.signedAction(this.sign.actionId);
+      this.local.signed = action?.state === "done";
+      this.local.waiting = !this.local.signed && (await this.canSign());
     } finally {
       this.local.busy = false;
     }
