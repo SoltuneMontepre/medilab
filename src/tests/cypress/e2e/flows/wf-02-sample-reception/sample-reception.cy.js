@@ -61,8 +61,8 @@ function collectAgain(sample) {
   cy.contains(".o_data_row", name).find("button[name=action_claim]").click();
   cy.contains(".o_data_row", name).should("not.exist");
   cy.visit("/odoo/my-tasks");
-  search(name);
-  cy.contains(".o_data_row", name).click();
+  search(name, { grouped: true });
+  cy.contains("td[name=document_ref_code] button", sample.code).click();
   cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").click();
   cy.contains(".modal", sample.code).should("be.visible");
   cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "on_hold", received_count: 1 });
@@ -181,10 +181,10 @@ describe("WF-02 Sample reception and handover", () => {
         expect(read.status).to.equal("assigned");
         expect(read.planned_start).to.equal(false);
       });
-      step("Staff open the task from their tasks: it opens the test request, which offers the collection's actions");
+      step("Staff open the related test request from My Tasks to reach the collection's actions");
       cy.visit("/odoo/my-tasks");
-      search(task.name);
-      cy.contains(".o_data_row", task.name).click();
+      search(task.name, { grouped: true });
+      cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
       step("Staff start the collection when they leave for the customer's site");
@@ -287,8 +287,8 @@ describe("WF-02 Sample reception and handover", () => {
       callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
       cy.signInAs("sample_delivery_staff");
       cy.visit("/odoo/my-tasks");
-      search(task.name);
-      cy.contains(".o_data_row", task.name).click();
+      search(task.name, { grouped: true });
+      cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Mark Done").should("not.exist");
 
@@ -409,8 +409,8 @@ describe("WF-02 Sample reception and handover", () => {
       collectionTask(request, { planned_start: inMinutes(10), deadline: inMinutes(24 * 60) }).then((task) => {
         cy.signInAs("sample_delivery_staff");
         cy.visit("/odoo/my-tasks");
-        search(task.name);
-        cy.contains(".o_data_row", task.name).should("be.visible");
+        search(task.name, { grouped: true });
+        cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
         cy.contains(".fc-event", task.name).should("exist");
 
