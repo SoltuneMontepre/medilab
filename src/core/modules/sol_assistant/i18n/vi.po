@@ -8247,3 +8247,63 @@ msgstr "Nhiệm vụ"
 #: code:addons/sol_assistant/operations/sample_assignment.py:0
 msgid "nobody in the department"
 msgstr "không ai trong phòng ban"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "Reporting a breakdown"
+msgstr "Đang báo máy hỏng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "Reported a breakdown"
+msgstr "Đã báo máy hỏng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "%(machine)s is already %(status)s; record its service with machine_service.create."
+msgstr "%(machine)s đã ở trạng thái %(status)s; hãy ghi nhận bảo trì của nó bằng machine_service.create."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "Ask the person what happened to the machine."
+msgstr "Hãy hỏi người dùng máy đã gặp chuyện gì."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "The machine must be back after it broke down."
+msgstr "Máy phải hoạt động lại sau thời điểm bị hỏng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "%s is under repair and the breakdown is recorded."
+msgstr "%s đang sửa chữa và sự cố đã được ghi nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "Service"
+msgstr "Bảo trì"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "Repair"
+msgstr "Sửa chữa"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "What happened"
+msgstr "Chuyện gì đã xảy ra"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+msgid "Out of use"
+msgstr "Ngừng sử dụng"

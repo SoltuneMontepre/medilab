@@ -506,13 +506,10 @@
       "phrasings": {
         "en": [
           "mark the machine under repair",
-          "the machine is broken",
           "retire the machine",
           "change machine status"
         ],
         "vi": [
-          "báo máy hỏng",
-          "bao may hong",
           "chuyển máy sang đang sửa chữa",
           "chuyen may sang dang sua chua",
           "ngừng sử dụng máy",
@@ -702,6 +699,51 @@
       "operation": ""
     },
     {
+      "id": "machine.report_breakdown",
+      "phrasings": {
+        "en": [
+          "the machine broke down",
+          "report a machine breakdown",
+          "the machine is broken"
+        ],
+        "vi": [
+          "máy hỏng rồi",
+          "may hong roi",
+          "báo máy hỏng",
+          "bao may hong",
+          "máy bị hư",
+          "may bi hu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "service_ids",
+        "name": "kind"
+      },
+      "conditions": {
+        "states": [
+          "in_use"
+        ],
+        "permission": "edit",
+        "who": "The administrator, a tester, a head of department or the Lab Head, as their permission to edit machines allows",
+        "other": "A repair is added under Services with what happened, and its downtime when it is known; then the Status is set to Under repair."
+      },
+      "roles": [
+        "administrator",
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The repair is recorded and the machine is under repair: it takes no new booking, and its not-started bookings go back to the plan.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_service.py:create",
+        "sol_laboratory/models/master_data/machine.py:write"
+      ],
+      "verified": false,
+      "operation": "machine.report_breakdown"
+    },
+    {
       "id": "machine.plan_downtime",
       "phrasings": {
         "en": [
@@ -775,6 +817,43 @@
         "sol_laboratory/views/master_data/machine_views.xml",
         "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates",
         "sol_laboratory/models/master_data/machine.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.set_warning_windows",
+      "phrasings": {
+        "en": [
+          "change the calibration warning days",
+          "warn earlier before a machine's calibration",
+          "set the machine warning windows"
+        ],
+        "vi": [
+          "đổi số ngày cảnh báo hiệu chuẩn",
+          "doi so ngay canh bao hieu chuan",
+          "cài đặt cảnh báo bảo trì máy",
+          "cai dat canh bao bao tri may"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_settings",
+        "name": "calibration_warning_days"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The administrator",
+        "other": "Settings, Laboratory, Machines: Calibration Warning, Maintenance Warning and Recent Repair Warning, each in days."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A booking that ends within the calibration or maintenance window, or starts within the recent repair window, warns its tester.",
+      "source": [
+        "sol_laboratory/views/master_data/res_config_settings_views.xml",
+        "sol_laboratory/models/master_data/res_config_settings.py"
       ],
       "verified": false,
       "operation": ""
