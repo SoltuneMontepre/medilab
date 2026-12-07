@@ -46,6 +46,16 @@ Bedrock lists these text models in the region as well, each through an inference
 | Moonshot AI | `moonshotai.kimi-k3`, `moonshotai.kimi-k3.1` |
 | Z.AI | `zai.glm-5.3`, `zai.glm-5.4` |
 
+## Models of other regions
+
+Qwen, DeepSeek, Mistral and Meta Llama models are not listed in `ap-southeast-1`. Bedrock lists them on demand in `ap-northeast-1`, `ap-south-1`, `us-west-2` and `us-east-1`, so calling one means a second region for that model.
+
+| Provider | Model ids listed in `ap-northeast-1` |
+| --- | --- |
+| Qwen | `qwen.qwen3-32b-v1:0`, `qwen.qwen3-next-80b-a3b`, `qwen.qwen3-235b-a22b-2507-v1:0`, `qwen.qwen3-vl-235b-a22b`, `qwen.qwen3-coder-30b-a3b-v1:0`, `qwen.qwen3-coder-480b-a35b-v1:0` |
+| DeepSeek | `deepseek.v3-v1:0`, `deepseek.v3.2` |
+| Mistral | `mistral.ministral-3-3b-instruct`, `mistral.ministral-3-8b-instruct`, `mistral.ministral-3-14b-instruct`, `mistral.magistral-small-2509`, `mistral.mistral-large-3-675b-instruct`, `mistral.devstral-2-123b` |
+
 ## Models called
 
 | Profile | Call | Result |
@@ -53,6 +63,7 @@ Bedrock lists these text models in the region as well, each through an inference
 | `global.amazon.nova-2-lite-v1:0` | Converse, one question in Vietnamese | Answered in Vietnamese in 1.4 seconds, 64 tokens in and 113 out |
 | `global.amazon.nova-2-lite-v1:0` | Converse with two tools and the message `giao viec lau ban cho nguyes van a, han ngay mai 10h` | Called the lookup tool for a person with the name as typed, in 0.9 seconds, 1,011 tokens in and 40 out |
 | `global.anthropic.claude-haiku-4-5-20251001-v1:0` | The assistant's own calls | In use |
+| `qwen.qwen3-32b-v1:0`, `qwen.qwen3-next-80b-a3b`, `qwen.qwen3-235b-a22b-2507-v1:0` in `ap-northeast-1` | The same two Converse calls | Refused with 403: AWS answers that the account is still being verified, so no Qwen model was called |
 
 The two calls of Nova 2 Lite show that the key reaches it from `ap-southeast-1` and that it calls a tool. They say nothing of how well it chooses among the assistant's operations.
 
