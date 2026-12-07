@@ -3,7 +3,7 @@
 ## Responsibilities
 
 - Making sure only checked reports leave the laboratory: reviewing the results of each report, including those a head of department approved on their own work, before signing it.
-- Deciding who is competent to test each parameter.
+- Authorizing people for the parameters they are competent to test.
 - Approving corrections to reports already given to customers.
 - Settling conflicts over the laboratory's schedule in one place, and making room for urgent work.
 - Stepping in for a head of department who is away, and reviewing the whole laboratory's workload and turnaround.

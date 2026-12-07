@@ -97,6 +97,23 @@
       ]
     },
     {
+      "id": "master-data",
+      "module": "sol_laboratory",
+      "description": "Master data: parameters, methods, ways of testing, accreditation scope, authorizations, machines, regulations and what a test needs.",
+      "default_for": [
+        "lab-head",
+        "administrator"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "module": "sol_onboarding",
+      "description": "Onboarding: collection runs from trusted sources, and reviewing, accepting or rejecting staged master data.",
+      "default_for": [
+        "administrator"
+      ]
+    },
+    {
       "id": "help",
       "module": "sol_assistant",
       "description": "How MediLab works: rules, master data, permissions and how to do something, without a specific record.",
@@ -140,7 +157,8 @@
         "planning",
         "machines-workload",
         "testing-results",
-        "priority-orders"
+        "priority-orders",
+        "master-data"
       ]
     },
     {
@@ -180,6 +198,8 @@
       "title": "Administrator",
       "role_guide": "roles/administrator.md",
       "default_categories": [
+        "master-data",
+        "onboarding",
         "help",
         "tasks"
       ]
@@ -187,13 +207,78 @@
   ],
   "parts": [
     {
-      "id": "catalog",
+      "id": "foundations",
       "kind": "area",
-      "category": "help",
-      "file": "laboratory/catalog.md",
+      "category": "master-data",
+      "file": "laboratory/foundations.md",
       "module": "sol_laboratory",
-      "title": "Catalog",
-      "summary": "Master data: test parameters, sample types, methods, ways of testing, regulations, service packages and customers.",
+      "title": "Foundations",
+      "summary": "The chain every test rests on: accreditation scope, method, way of testing, authorization and machine, and what a missing link stops.",
+      "areas": [
+        "accreditation",
+        "foundations",
+        "feasibility"
+      ],
+      "document_types": [
+        "medilab.accreditation.certificate",
+        "medilab.accreditation.scope.line",
+        "medilab.testing.method",
+        "medilab.parameter.method",
+        "medilab.parameter.authorization",
+        "medilab.machine",
+        "medilab.machine.method"
+      ],
+      "keywords": [
+        "accreditation",
+        "accredited",
+        "not accredited",
+        "scope",
+        "scope line",
+        "certificate",
+        "ISO 17025",
+        "VILAS",
+        "authorization",
+        "authorized",
+        "competent",
+        "machine link",
+        "no machine",
+        "calibration",
+        "can be performed",
+        "công nhận",
+        "cong nhan",
+        "giấy chứng nhận công nhận",
+        "giay chung nhan cong nhan",
+        "phạm vi công nhận",
+        "pham vi cong nhan",
+        "dòng phạm vi công nhận",
+        "dong pham vi cong nhan",
+        "quyền thử chỉ tiêu",
+        "quyen thu chi tieu",
+        "hiệu chuẩn",
+        "hieu chuan"
+      ],
+      "roles": [
+        "administrator",
+        "lab head",
+        "head of department"
+      ],
+      "tokens": 494,
+      "foundation": true,
+      "with_categories": [
+        "master-data",
+        "onboarding",
+        "planning",
+        "priority-orders"
+      ]
+    },
+    {
+      "id": "master-data",
+      "kind": "area",
+      "category": "master-data",
+      "file": "laboratory/master-data.md",
+      "module": "sol_laboratory",
+      "title": "Master data",
+      "summary": "Each master data document and what it is for: parameters, sample types, methods, ways of testing, units, regulations, registrations, certificates, locations, machines, chemicals, subcontractors, customers and templates.",
       "areas": [
         "master data",
         "catalog"
@@ -203,24 +288,46 @@
         "medilab.parameter.group",
         "medilab.sample.type",
         "medilab.testing.method",
+        "medilab.testing.field",
         "medilab.parameter.method",
+        "medilab.measurement.unit",
         "medilab.regulation",
-        "medilab.service.package",
-        "medilab.customer"
+        "medilab.regulation.limit",
+        "medilab.machine.method",
+        "medilab.machine.service",
+        "medilab.quality.registration",
+        "medilab.accreditation.certificate",
+        "medilab.location",
+        "medilab.machine",
+        "medilab.chemical",
+        "medilab.subcontractor",
+        "medilab.customer",
+        "medilab.report.template",
+        "medilab.service.package"
       ],
       "keywords": [
         "parameter",
         "parameter group",
         "sample type",
         "method",
+        "testing field",
         "way of testing",
+        "unit",
         "regulation",
+        "limit",
         "QCVN",
         "TCVN",
+        "quality registration",
+        "dossier",
+        "location",
+        "machine",
+        "chemical",
+        "subcontractor",
+        "customer",
+        "report template",
         "service package",
         "LOD",
         "LOQ",
-        "customer",
         "master data",
         "chỉ tiêu",
         "chi tieu",
@@ -232,21 +339,87 @@
         "nen mau",
         "phương pháp thử",
         "phuong phap thu",
+        "lĩnh vực thử nghiệm",
+        "linh vuc thu nghiem",
         "cách thử",
         "cach thu",
+        "đơn vị đo",
+        "don vi do",
         "quy chuẩn",
         "quy chuan",
+        "giới hạn quy chuẩn",
+        "gioi han quy chuan",
+        "hồ sơ đăng ký chất lượng",
+        "ho so dang ky chat luong",
+        "vị trí",
+        "vi tri",
+        "máy",
+        "hóa chất",
+        "hoa chat",
+        "thầu phụ",
+        "thau phu",
+        "khách hàng",
+        "khach hang",
+        "mẫu biểu mẫu",
+        "mau bieu mau",
         "gói dịch vụ",
         "goi dich vu",
-        "khách hàng",
-        "khach hang"
+        "danh mục",
+        "danh muc"
       ],
       "roles": [
         "administrator",
-        "head of department",
-        "tester"
+        "lab head",
+        "head of department"
       ],
-      "tokens": 403
+      "tokens": 589
+    },
+    {
+      "id": "onboarding",
+      "kind": "area",
+      "category": "onboarding",
+      "file": "onboarding/onboarding.md",
+      "module": "sol_onboarding",
+      "title": "Onboarding",
+      "summary": "Filling master data from trusted sources: organisation, sectors, scope file, collection runs, staged records, matching, accepting and rejecting.",
+      "areas": [
+        "onboarding",
+        "staged records"
+      ],
+      "document_types": [
+        "medilab.onboarding.run",
+        "medilab.onboarding.staged.record",
+        "medilab.onboarding.organisation"
+      ],
+      "keywords": [
+        "onboarding",
+        "collection run",
+        "trusted source",
+        "staged record",
+        "scope file",
+        "list of accredited tests",
+        "suggested parameter",
+        "match",
+        "accept",
+        "reject",
+        "BoA",
+        "thu thập",
+        "thu thap",
+        "lượt thu thập",
+        "luot thu thap",
+        "nguồn tin cậy",
+        "nguon tin cay",
+        "bản ghi chờ duyệt",
+        "ban ghi cho duyet",
+        "chấp nhận",
+        "chap nhan",
+        "từ chối",
+        "tu choi"
+      ],
+      "roles": [
+        "administrator"
+      ],
+      "tokens": 594
     },
     {
       "id": "tasks",
@@ -1024,7 +1197,7 @@
         "xet duyet don uu tien",
         "priority review"
       ],
-      "tokens": 390
+      "tokens": 394
     },
     {
       "id": "role-sales",
@@ -1148,7 +1321,7 @@
         "quyen",
         "permission"
       ],
-      "tokens": 381
+      "tokens": 400
     }
   ]
 }
