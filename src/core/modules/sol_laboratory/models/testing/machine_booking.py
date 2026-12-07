@@ -848,6 +848,10 @@ class MachineBooking(models.Model, MachineBookingBase):
         domain &= Domain("department_id", "=", department.id) if department else Domain("department_id", "!=", False)
         if test.accepted_method_id:
             domain &= Domain("id", "=", test.accepted_method_id.id)
+        elif test.parameter_method_id.department_id and (
+            not department or test.parameter_method_id.department_id == department
+        ):
+            domain &= Domain("id", "=", test.parameter_method_id.id)
         if method:
             domain &= Domain("method_id", "=", method.id)
         # A retest runs by the testing method of the earlier measurement.
