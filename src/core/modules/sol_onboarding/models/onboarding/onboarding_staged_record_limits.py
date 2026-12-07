@@ -146,11 +146,11 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
         """The limit row of each Laboratory parameter of an accepted scope line, by the name it was staged or picked
         with; a parameter without one is left out."""
         rows = {(row.parameter_name or "").lower(): row for row in self.limit_ids}
-        names: dict[int | bool, str] = {
+        names: dict = {
             record.record_id: record._effective_values().get("name") or "" for record in self._live_parameter_records()
         }
         for parameter in self.extra_parameter_ids:
-            names.setdefault(parameter.id, parameter.with_context(lang="en_US").name)
+            names.setdefault(parameter.id, parameter.with_context(lang="en_US").name or "")
         return {
             parameter: rows[names[parameter.id].lower()]
             for parameter in parameters
