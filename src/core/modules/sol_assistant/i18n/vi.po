@@ -5665,3 +5665,501 @@ msgstr "Chứng từ"
 #: code:addons/sol_assistant/operations/change_request_signing.py:0
 msgid "Requested by"
 msgstr "Người yêu cầu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Adjustment invoice %(adjustment)s is posted; invoice %(invoice)s now owes %(owed)s."
+msgstr "Hóa đơn điều chỉnh %(adjustment)s đã được ghi sổ; hóa đơn %(invoice)s nay còn nợ %(owed)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Reading what is owed"
+msgstr "Đang đọc số tiền còn nợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Read what is owed"
+msgstr "Đã đọc số tiền còn nợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Creating the final invoice"
+msgstr "Đang tạo hóa đơn cuối"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Created the final invoice"
+msgstr "Đã tạo hóa đơn cuối"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Posting an invoice"
+msgstr "Đang ghi sổ hóa đơn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Posted an invoice"
+msgstr "Đã ghi sổ hóa đơn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "E-mailing an invoice"
+msgstr "Đang gửi hóa đơn qua e-mail"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "E-mailed an invoice"
+msgstr "Đã gửi hóa đơn qua e-mail"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Adjusting an invoice"
+msgstr "Đang điều chỉnh hóa đơn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Adjusted an invoice"
+msgstr "Đã điều chỉnh hóa đơn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "%s is not an invoice of an order."
+msgstr "%s không phải là hóa đơn của một đơn hàng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Order %s has no final invoice to create: it is not on credit with testing completed."
+msgstr "Đơn hàng %s không có hóa đơn cuối để tạo: đơn không mua công nợ hoặc chưa kiểm nghiệm xong."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "The final invoice of order %(order)s is drafted for %(total)s and waits for the accountant to post it."
+msgstr "Hóa đơn cuối của đơn hàng %(order)s đã được lập nháp với số tiền %(total)s và chờ kế toán ghi sổ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Only a draft invoice is posted."
+msgstr "Chỉ hóa đơn nháp mới được ghi sổ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Invoice %(invoice)s of %(total)s for %(customer)s is posted."
+msgstr "Hóa đơn %(invoice)s %(total)s của %(customer)s đã được ghi sổ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Only a posted invoice can be e-mailed."
+msgstr "Chỉ hóa đơn đã ghi sổ mới gửi được qua e-mail."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Invoice %s was already e-mailed to the customer."
+msgstr "Hóa đơn %s đã được gửi cho khách hàng qua e-mail."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Invoice %(invoice)s was e-mailed to %(customer)s."
+msgstr "Hóa đơn %(invoice)s đã được gửi qua e-mail cho %(customer)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "An adjustment needs a difference."
+msgstr "Điều chỉnh cần có số tiền chênh lệch."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Only a posted advance or final invoice can be adjusted."
+msgstr "Chỉ hóa đơn tạm ứng hoặc hóa đơn cuối đã ghi sổ mới được điều chỉnh."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Invoice"
+msgstr "Hóa đơn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "%s has no e-mail address."
+msgstr "%s không có địa chỉ e-mail."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "E-mail to"
+msgstr "Gửi e-mail đến"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Attachment"
+msgstr "Tệp đính kèm"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Give the difference as a number: below zero lowers the invoice."
+msgstr "Nhập số tiền chênh lệch: số âm sẽ giảm hóa đơn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Adjustment"
+msgstr "Điều chỉnh"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Still owed"
+msgstr "Còn nợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "Quantity"
+msgstr "Số lượng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "E-mails to %s bounced; the address waits for the customer."
+msgstr "E-mail gửi đến %s bị trả về; địa chỉ đang chờ khách hàng xác nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+msgid "The adjustment invoice is posted at once; the invoice it corrects is unchanged."
+msgstr "Hóa đơn điều chỉnh được ghi sổ ngay; hóa đơn được điều chỉnh giữ nguyên."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Reading reconciliation days"
+msgstr "Đang đọc ngày đối soát"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Read reconciliation days"
+msgstr "Đã đọc ngày đối soát"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Creating missing payments"
+msgstr "Đang tạo khoản thanh toán còn thiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Created missing payments"
+msgstr "Đã tạo khoản thanh toán còn thiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Accepting differences"
+msgstr "Đang chấp nhận chênh lệch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Accepted differences"
+msgstr "Đã chấp nhận chênh lệch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Locking a reconciliation day"
+msgstr "Đang khóa ngày đối soát"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Locked a reconciliation day"
+msgstr "Đã khóa ngày đối soát"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Name the day or its date."
+msgstr "Hãy nêu ngày đối soát hoặc ngày tháng của nó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "No reconciliation day was opened for %s."
+msgstr "Chưa có ngày đối soát nào được mở cho %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "A locked day stays locked."
+msgstr "Ngày đã khóa thì không mở lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Every completed transfer of this day has a payment."
+msgstr "Mọi giao dịch chuyển khoản hoàn tất của ngày này đều đã có khoản thanh toán."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "The missing payments of %(day)s are created; %(waiting)s await confirmation."
+msgstr "Đã tạo các khoản thanh toán còn thiếu của %(day)s; %(waiting)s khoản đang chờ xác nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Accepting the differences needs a reason."
+msgstr "Chấp nhận chênh lệch cần có lý do."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "This day has no differences to accept."
+msgstr "Ngày này không có chênh lệch nào cần chấp nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "The differences of %(day)s are accepted with your reason."
+msgstr "Các chênh lệch của %(day)s đã được chấp nhận với lý do của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "%(day)s is %(status)s."
+msgstr "%(day)s ở trạng thái %(status)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Missing payments"
+msgstr "Khoản thanh toán còn thiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Some completed transfers have no payment."
+msgstr "Một số giao dịch chuyển khoản hoàn tất chưa có khoản thanh toán."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Some payments await confirmation or rejection."
+msgstr "Một số khoản thanh toán đang chờ xác nhận hoặc từ chối."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Some transfers differ from their payment and the difference is not accepted."
+msgstr "Một số giao dịch chuyển khoản lệch với khoản thanh toán và chênh lệch chưa được chấp nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "A transfer to the order's current payment request is posted and applied at once; a late transfer or one for an earlier request waits for your confirmation."
+msgstr "Giao dịch chuyển khoản cho yêu cầu thanh toán hiện tại của đơn hàng được ghi nhận và áp dụng ngay; giao dịch đến muộn hoặc cho yêu cầu trước đó sẽ chờ bạn xác nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "After locking, the online payments of this day can no longer be changed, and the day cannot be reopened."
+msgstr "Sau khi khóa, các khoản thanh toán trực tuyến của ngày này không thể thay đổi nữa và ngày không thể mở lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Transfer"
+msgstr "Chuyển khoản"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+msgid "Payment"
+msgstr "Khoản thanh toán"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
+msgid "Name either the payment request or the final invoice the payment is for."
+msgstr "Hãy nêu yêu cầu thanh toán hoặc hóa đơn cuối mà khoản thanh toán này dành cho, chỉ một trong hai."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
+msgid "A payment is recorded directly only on a posted final invoice still owed."
+msgstr "Chỉ ghi nhận thanh toán trực tiếp cho hóa đơn cuối đã ghi sổ và còn nợ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accounting.py:0
+msgid "Reading the accounting overview"
+msgstr "Đang đọc bảng thông tin kế toán"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/accounting.py:0
+msgid "Read the accounting overview"
+msgstr "Đã đọc bảng thông tin kế toán"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Reading support requests"
+msgstr "Đang đọc yêu cầu hỗ trợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Read support requests"
+msgstr "Đã đọc yêu cầu hỗ trợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Taking a support request"
+msgstr "Đang nhận yêu cầu hỗ trợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Took a support request"
+msgstr "Đã nhận yêu cầu hỗ trợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Replying to a customer"
+msgstr "Đang trả lời khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Replied to a customer"
+msgstr "Đã trả lời khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Closing a support request"
+msgstr "Đang đóng yêu cầu hỗ trợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Closed a support request"
+msgstr "Đã đóng yêu cầu hỗ trợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Reading a customer"
+msgstr "Đang đọc hồ sơ khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Read a customer"
+msgstr "Đã đọc hồ sơ khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Reading possible duplicates"
+msgstr "Đang đọc tài khoản có thể trùng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Read possible duplicates"
+msgstr "Đã đọc tài khoản có thể trùng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Reading feedback"
+msgstr "Đang đọc đánh giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Read feedback"
+msgstr "Đã đọc đánh giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "You may not take support requests."
+msgstr "Bạn không được nhận yêu cầu hỗ trợ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "You handle support request %(request)s now."
+msgstr "Bạn đang phụ trách yêu cầu hỗ trợ %(request)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "You may not answer this support request."
+msgstr "Bạn không được trả lời yêu cầu hỗ trợ này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "%s is closed."
+msgstr "%s đã đóng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Write the reply to the customer first."
+msgstr "Hãy viết nội dung trả lời khách hàng trước."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Your reply was sent on %(request)s, which is %(status)s."
+msgstr "Câu trả lời của bạn đã được gửi trong %(request)s, hiện ở trạng thái %(status)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Support request %(request)s is %(status)s."
+msgstr "Yêu cầu hỗ trợ %(request)s ở trạng thái %(status)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Handled by"
+msgstr "Người phụ trách"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/support.py:0
+msgid "Reply to %s"
+msgstr "Trả lời %s"
