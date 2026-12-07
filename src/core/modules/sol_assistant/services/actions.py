@@ -121,6 +121,10 @@ def tier_of(env, action, operation):
         return TIER_CONFIRM
 
 
+# A plan line's state as its card draws it: pending until Do it, then made, not made, or not attempted.
+LINE_STATES = {ACTION_WAITING: ACTION_PROPOSED, ACTION_REFUSED: ACTION_FAILED, ACTION_CANCELLED: ACTION_SKIPPED}
+
+
 def line_values(env, action):
     """One action of a plan as its card's line."""
     operation = declared_operations().get(action.operation)
@@ -133,7 +137,7 @@ def line_values(env, action):
         "done_label": labels[1],
         "summary": action.summary,
         "tier": tier_of(env, action, operation) if operation else TIER_CONFIRM,
-        "state": action.state,
+        "state": LINE_STATES.get(action.state, action.state),
         "confirmation": action.confirmation or "",
         "records": chips(env, kept_records(env, action.documents)),
         "message": (action.result or {}).get("message", "") if action.state in (ACTION_REFUSED, ACTION_FAILED) else "",
