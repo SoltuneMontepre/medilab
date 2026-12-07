@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ROLE,
     MODEL_TASK,
 )
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
 
 
@@ -70,7 +71,7 @@ class TestQuotationApproval(OrderCase):
     def test_each_level_gets_its_own_task_and_notice_and_a_withdrawal_cancels_it(self):
         directors = self.env[MODEL_ROLE].create({"code": "sales_director", "name": "Sales director"})
         director = self.env[MODEL_PERSON].create(
-            {"name": "Pham Van Duc", "login": "sales.director", "role_ids": [Command.link(directors.id)]}
+            {"name": "Pham Van Duc", "login": "sales.director", "role_ids": [Command.link(persisted_id(directors))]}
         )
         self.env[MODEL_APPROVAL_LEVEL].create(
             {"chain_id": self.chain.id, "sequence": 20, "name": "Sales director", "role_id": directors.id}

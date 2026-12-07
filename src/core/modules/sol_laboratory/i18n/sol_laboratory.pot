@@ -5974,6 +5974,7 @@ msgid "Collection Appointment"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
@@ -10678,6 +10679,7 @@ msgid "Handed over at"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/report_template.py:0
@@ -21594,6 +21596,7 @@ msgid "Samples"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
@@ -22574,6 +22577,7 @@ msgid "Start"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form

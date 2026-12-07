@@ -12,8 +12,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ROLE,
     MODEL_SUBCONTRACT_DISPATCH,
     MODEL_TASK,
+    MODEL_TASK_TYPE,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_ASSIGNED
+from odoo.addons.sol_laboratory.services.model_lookup import record_as
 
 
 @freeze_time(MONDAY)
@@ -23,9 +25,10 @@ class TestSubcontractDispatchTasks(DispatchCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.courier.user_id.notification_type = "inbox"
-        cls.dispatch_task_type = cls.env.ref("sol_laboratory.task_type_subcontract_dispatch", raise_if_not_found=False)
-        if cls.dispatch_task_type:
-            cls.dispatch_task_type.write({"route": "role", "role_id": cls.delivery_role.id})
+        cls.dispatch_task_type = record_as(
+            cls.env.ref("sol_laboratory.task_type_subcontract_dispatch"), cls.env[MODEL_TASK_TYPE]
+        )
+        cls.dispatch_task_type.write({"route": "role", "role_id": cls.delivery_role.id})
 
     def dispatch_tasks(self, dispatch):
         return (

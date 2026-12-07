@@ -1,8 +1,8 @@
-from odoo import SUPERUSER_ID, api
+from odoo import api
+from odoo.api import SUPERUSER_ID
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_CONFIG_SETTINGS,
-    MODEL_ROLE,
     MODEL_SUBCONTRACT_DISPATCH,
     MODEL_TASK,
     MODEL_TASK_TYPE,
@@ -16,8 +16,7 @@ CHANGED = [("ir.model.fields", "field_res_config_settings__sample_delivery_role_
 def migrate(cr, _version):
     reload_vietnamese(cr, "sol_laboratory", CHANGED)
     env = api.Environment(cr, SUPERUSER_ID, {})
-    role_id = env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("sample_delivery_role_id")
-    env[MODEL_TASK_TYPE]._route_to_sample_delivery_role(env[MODEL_ROLE].browse(role_id).exists())
+    env[MODEL_TASK_TYPE]._route_to_sample_delivery_role(env[MODEL_RES_CONFIG_SETTINGS]._sample_delivery_role())
     _backfill_draft_dispatch_tasks(env)
 
 

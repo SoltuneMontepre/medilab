@@ -42,6 +42,12 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
         settings = self.with_context(clean_context(self.env.context)).sudo()
         return settings.default_get([field_name])[field_name]
 
+    @api.model
+    def _sample_delivery_role(self):
+        """The sample delivery staff role named in the settings, or no role."""
+        role_id = self._get_parameter("sample_delivery_role_id")
+        return self.env[MODEL_ROLE].sudo().browse(role_id if isinstance(role_id, int) else False).exists()
+
     if not TYPE_CHECKING:
         # Working days a sample test is due before the date promised to the customer, kept for handling incidents.
         safety_margin_days = fields.Integer(
@@ -95,7 +101,7 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
         )
 
     def set_values(self):
-        previous = self.env[MODEL_ROLE].sudo().browse(self._get_parameter("sample_delivery_role_id")).exists()
+        previous = self._sample_delivery_role()
         super().set_values()
         if self.sample_delivery_role_id != previous:
             self.env[MODEL_TASK_TYPE]._route_to_sample_delivery_role(self.sample_delivery_role_id, previous)
