@@ -1,0 +1,256 @@
+$o-assistant-width: 400px;
+
+.o_assistant_panel {
+    position: fixed;
+    top: var(--o-navbar-height, 46px);
+    right: 0;
+    bottom: 0;
+    width: $o-assistant-width;
+    max-width: 100vw;
+    z-index: $zindex-offcanvas;
+    box-shadow: $box-shadow-sm;
+}
+
+@include media-breakpoint-up(lg) {
+    .o_assistant_open .o_action_manager {
+        margin-right: $o-assistant-width;
+    }
+}
+
+.o_assistant_sparkle {
+    flex-shrink: 0;
+}
+
+.o_assistant_systray {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+
+    &.active {
+        background: rgba($white, 0.15);
+    }
+}
+
+.o_assistant_text {
+    overflow-wrap: anywhere;
+}
+
+// The person's message is a bubble on the right, the assistant's reply a bubble on the left.
+.o_assistant_message_person .o_assistant_text {
+    white-space: pre-wrap;
+    background: $gray-100;
+    border-radius: $border-radius-lg;
+    padding: map-get($spacers, 2) map-get($spacers, 3);
+    margin-left: 15%;
+}
+
+.o_assistant_reply {
+    margin-right: 6%;
+    padding: map-get($spacers, 2) map-get($spacers, 3);
+    border: $border-width solid $border-color;
+    border-radius: $border-radius-lg;
+    background: $white;
+
+    > * + * {
+        margin-top: map-get($spacers, 2);
+    }
+
+    .o_assistant_text {
+        p,
+        ul,
+        ol,
+        pre {
+            margin-bottom: map-get($spacers, 2);
+        }
+
+        ul,
+        ol {
+            padding-left: 1.25rem;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        pre {
+            padding: map-get($spacers, 2);
+            background: $gray-100;
+            border-radius: $border-radius;
+            white-space: pre-wrap;
+        }
+    }
+}
+
+// What the assistant does, as a checklist of steps.
+.o_assistant_steps {
+    margin: 0;
+    padding: map-get($spacers, 1) map-get($spacers, 2);
+    list-style: none;
+    background: $gray-100;
+    border-radius: $border-radius;
+
+    .o_assistant_step {
+        display: flex;
+        align-items: center;
+        gap: map-get($spacers, 2);
+        padding: 2px 0;
+        --oi-font-size: 16px;
+    }
+}
+
+.o_assistant_images .o_assistant_image {
+    max-width: 120px;
+    max-height: 120px;
+    object-fit: cover;
+}
+
+.o_assistant_box:focus-within {
+    border-color: $primary !important;
+}
+
+.o_assistant_input {
+    resize: none;
+    min-height: 0;
+    max-height: 160px;
+}
+
+.o_assistant_attached_image {
+    img {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+    }
+
+    .o_assistant_unattach {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        padding: 0;
+        width: 18px;
+        height: 18px;
+        line-height: 1;
+        border-radius: 50%;
+        background: $gray-700;
+        color: $white;
+        --oi-font-size: 12px;
+    }
+}
+
+.o_assistant_attach {
+    --oi-font-size: 20px;
+}
+
+.o_assistant_send {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    flex-shrink: 0;
+    --oi-font-size: 18px;
+}
+
+.o_assistant_usage {
+    .o_assistant_usage_track {
+        stroke: $gray-300;
+    }
+
+    .o_assistant_usage_used {
+        stroke: currentColor;
+    }
+}
+
+// The words of a step in progress shimmer, as the answer is being made.
+.o_assistant_shimmer {
+    background: linear-gradient(90deg, $gray-500 0%, $gray-500 40%, $gray-900 50%, $gray-500 60%, $gray-500 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: o_assistant_shimmer 1.6s linear infinite;
+}
+
+@keyframes o_assistant_shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+
+// A caret follows the answer while it is written.
+.o_assistant_streaming > :last-child::after {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: currentColor;
+    animation: o_assistant_caret 1s steps(2, start) infinite;
+}
+
+@keyframes o_assistant_caret {
+    to {
+        visibility: hidden;
+    }
+}
+
+.o_assistant_skeleton .placeholder {
+    display: block;
+    min-height: 0.9em;
+}
+
+.o_assistant_skeleton_bubble {
+    min-height: 2.2em !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_assistant_shimmer,
+    .o_assistant_streaming > :last-child::after {
+        animation: none;
+    }
+
+    .o_assistant_shimmer {
+        color: $gray-600;
+    }
+}
+
+.o_assistant_mode {
+    padding-right: 1.5rem;
+    background-position: right 0.25rem center;
+}
+
+// The assistant's plan: completed steps grey with a check, the current one marked, the others with a dashed circle.
+.o_assistant_plan {
+    padding: map-get($spacers, 2) map-get($spacers, 3);
+    border: $border-width solid $border-color;
+    border-radius: $border-radius-lg;
+    background: $gray-100;
+
+    .o_assistant_plan_step {
+        padding: 2px 0;
+        --oi-font-size: 18px;
+    }
+
+    .o_assistant_plan_completed {
+        color: $gray-600;
+    }
+
+    .o_assistant_plan_in_progress {
+        font-weight: $font-weight-semibold;
+    }
+
+    .o_assistant_plan_pending {
+        color: $gray-600;
+    }
+
+    .o_assistant_plan_pending_icon {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        margin: 1px;
+        border: 1.5px dashed $gray-500;
+        border-radius: 50%;
+    }
+}
