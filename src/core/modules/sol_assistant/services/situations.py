@@ -7,7 +7,7 @@ import functools
 import json
 import re
 
-from odoo.addons.sol_assistant.constants.guide import INDEX_FILE
+from odoo.addons.sol_assistant.constants.guide import INDEX_FILE, LEFT_OUT_MODULES, LEFT_OUT_SOURCES
 from odoo.addons.sol_assistant.constants.situations import (
     ALSO_ACTS_AS,
     CATEGORY_BONUS,
@@ -33,8 +33,14 @@ WAY = re.compile(r"^\d+\. \*\*(?P<label>.+?)\*\*\s*(?P<text>.*)$", re.S)
 
 @functools.cache
 def situation_index():
-    """The situations by id, in the index's order."""
-    return {situation["id"]: situation for situation in json.loads(read(SITUATIONS_FOLDER, INDEX_FILE))["situations"]}
+    """The situations by id, in the index's order, without those of a module the assistant leaves out or drawn from
+    its documents."""
+    return {
+        situation["id"]: situation
+        for situation in json.loads(read(SITUATIONS_FOLDER, INDEX_FILE))["situations"]
+        if situation["module"] not in LEFT_OUT_MODULES
+        and not any(source.startswith(LEFT_OUT_SOURCES) for source in situation["sources"])
+    }
 
 
 @functools.cache
