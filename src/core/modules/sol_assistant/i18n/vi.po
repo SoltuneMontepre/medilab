@@ -1538,18 +1538,6 @@ msgstr "Đã gửi báo giá"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Opening the approval of a quotation"
-msgstr "Đang mở phê duyệt báo giá"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Opened the approval of a quotation"
-msgstr "Đã mở phê duyệt báo giá"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Recording the customer's agreement"
 msgstr "Đang ghi nhận khách hàng đồng ý"
 
@@ -1754,20 +1742,8 @@ msgstr "Hãy hỏi người dùng khách hàng thanh toán bằng cách nào và
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Only the Head of Sales sends a quotation without an advance."
-msgstr "Chỉ Trưởng phòng Kinh doanh mới gửi báo giá không tạm ứng."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Ask the person for the advance's percentage or amount."
 msgstr "Hãy hỏi người dùng tỷ lệ hoặc số tiền tạm ứng."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Request the approval on order %s."
-msgstr "Hãy gửi duyệt trên đơn hàng %s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -1875,6 +1851,7 @@ msgstr "Gửi tới"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Total"
 msgstr "Tổng tiền"
 
@@ -1887,24 +1864,29 @@ msgstr "Yêu cầu ưu tiên"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Payment deadline"
 msgstr "Hạn thanh toán"
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/order_templates.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Customer"
 msgstr "Khách hàng"
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Salesperson"
 msgstr "Nhân viên kinh doanh"
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Quotation"
 msgstr "Báo giá"
 
@@ -1919,12 +1901,6 @@ msgstr "Đang sửa đổi"
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Approval"
 msgstr "Phê duyệt"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Requested"
-msgstr "Đã yêu cầu"
 
 #. module: sol_assistant
 #. odoo-python
@@ -2955,6 +2931,7 @@ msgstr "Tên công việc không được để trống."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
+#: code:addons/sol_assistant/operations/order_templates.py:0
 msgid "Name"
 msgstr "Tên"
 
@@ -4055,6 +4032,7 @@ msgstr "Đơn hàng %s đã được nhận."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_checks.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Give a payment deadline that is still to come."
 msgstr "Chọn hạn thanh toán trong tương lai."
 
@@ -5836,7 +5814,7 @@ msgstr "Còn nợ"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/invoices.py:0
+#: code:addons/sol_assistant/operations/order_templates.py:0
 msgid "Quantity"
 msgstr "Số lượng"
 
@@ -7199,3 +7177,262 @@ msgstr "Bản cài đặt này không bao giờ đăng nhập lại được; ng
 #: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
 msgid "Not signed"
 msgstr "Chưa ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "A discount is a percentage above 0 and at most 100."
+msgstr "Chiết khấu là một tỷ lệ phần trăm lớn hơn 0 và tối đa 100."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "A discount is given on a draft quotation the person may change; revise it first."
+msgstr "Chiết khấu chỉ được áp cho báo giá nháp mà người dùng được sửa; hãy sửa đổi báo giá trước."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Discount"
+msgstr "Chiết khấu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Only the way of testing of a package's parameter is changed on its own line."
+msgstr "Trên dòng riêng của chỉ tiêu thuộc gói, chỉ được đổi cách thử."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Requesting the approval of a quotation"
+msgstr "Đang yêu cầu phê duyệt báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Requested the approval of a quotation"
+msgstr "Đã yêu cầu phê duyệt báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "The quotation of order %(order)s waits for the approval of %(role)s."
+msgstr "Báo giá của đơn hàng %(order)s đang chờ %(role)s phê duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "on every line"
+msgstr "trên từng dòng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "on the whole quotation"
+msgstr "trên toàn bộ báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "the Head of Sales"
+msgstr "Trưởng phòng Kinh doanh"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "%(customer)s already has the tax code %(code)s."
+msgstr "%(customer)s đã có mã số thuế %(code)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Added a customer"
+msgstr "Đã thêm khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Adding a customer"
+msgstr "Đang thêm khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Ask the person for the customer's name."
+msgstr "Hãy hỏi người dùng tên khách hàng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Changed a customer"
+msgstr "Đã sửa khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Changing a customer"
+msgstr "Đang sửa khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Customer %(customer)s was added as %(code)s."
+msgstr "Đã thêm khách hàng %(customer)s với mã %(code)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Customer %s was changed."
+msgstr "Đã sửa khách hàng %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "%(item)s is left out: %(reason)s"
+msgstr "%(item)s được bỏ qua: %(reason)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "An archived template or customer cannot be used to create an order."
+msgstr "Không thể tạo đơn hàng từ đơn hàng mẫu hoặc khách hàng đã lưu trữ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Ask the person what to name the template."
+msgstr "Hãy hỏi người dùng tên của đơn hàng mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Created an order from a template"
+msgstr "Đã tạo đơn hàng từ đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Creating an order from a template"
+msgstr "Đang tạo đơn hàng từ đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "None of the selections of template %s can be ordered now."
+msgstr "Hiện không lựa chọn nào của đơn hàng mẫu %s đặt được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Order %(order)s was created for %(customer)s from template %(template)s, %(total)s."
+msgstr "Đã tạo đơn hàng %(order)s cho %(customer)s từ đơn hàng mẫu %(template)s, %(total)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Order template"
+msgstr "Đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Read order templates"
+msgstr "Đã đọc đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Reading order templates"
+msgstr "Đang đọc đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Saved an order template"
+msgstr "Đã lưu đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Saving an order template"
+msgstr "Đang lưu đơn hàng mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Template %(template)s of %(customer)s was saved."
+msgstr "Đã lưu đơn hàng mẫu %(template)s của %(customer)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "The source order no longer belongs to the saved customer."
+msgstr "Đơn hàng gốc không còn thuộc khách hàng đã lưu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Approved a quotation"
+msgstr "Đã phê duyệt báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Approving a quotation"
+msgstr "Đang phê duyệt báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Extended a quotation"
+msgstr "Đã gia hạn báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Extending a quotation"
+msgstr "Đang gia hạn báo giá"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Only the payment deadline of a sent quotation whose order is not confirmed is extended."
+msgstr "Chỉ gia hạn thanh toán cho báo giá đã gửi của đơn hàng chưa xác nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Read the quotations to approve"
+msgstr "Đã đọc các báo giá cần phê duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Reading the quotations to approve"
+msgstr "Đang đọc các báo giá cần phê duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Sign the approval of the quotation of order %s in its signing dialog."
+msgstr "Hãy ký phê duyệt báo giá của đơn hàng %s trong hộp thoại ký."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "The payment deadline of order %(order)s is now %(day)s."
+msgstr "Hạn thanh toán của đơn hàng %(order)s nay là %(day)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "The quotation of order %s does not wait for your approval."
+msgstr "Báo giá của đơn hàng %s không chờ bạn phê duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "The quotation of order %s was approved."
+msgstr "Đã phê duyệt báo giá của đơn hàng %s."

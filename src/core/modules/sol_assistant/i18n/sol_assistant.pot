@@ -1540,18 +1540,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Opening the approval of a quotation"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Opened the approval of a quotation"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Recording the customer's agreement"
 msgstr ""
 
@@ -1756,19 +1744,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Only the Head of Sales sends a quotation without an advance."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Ask the person for the advance's percentage or amount."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Request the approval on order %s."
 msgstr ""
 
 #. module: sol_assistant
@@ -1877,6 +1853,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Total"
 msgstr ""
 
@@ -1889,24 +1866,29 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Payment deadline"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/order_templates.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Customer"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Salesperson"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Quotation"
 msgstr ""
 
@@ -1920,12 +1902,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Approval"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Requested"
 msgstr ""
 
 #. module: sol_assistant
@@ -2957,6 +2933,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
+#: code:addons/sol_assistant/operations/order_templates.py:0
 msgid "Name"
 msgstr ""
 
@@ -4057,6 +4034,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_checks.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Give a payment deadline that is still to come."
 msgstr ""
 
@@ -5770,7 +5748,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/invoices.py:0
+#: code:addons/sol_assistant/operations/order_templates.py:0
 msgid "Quantity"
 msgstr ""
 
@@ -6720,7 +6698,6 @@ msgstr ""
 msgid "%(booking)s is booked until %(booked)s; a measurement running longer is reported once that end has passed. Tell the person."
 msgstr ""
 
-
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/accreditation_changes.py:0
@@ -7133,4 +7110,263 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
 msgid "Not signed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "A discount is a percentage above 0 and at most 100."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "A discount is given on a draft quotation the person may change; revise it first."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Discount"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Only the way of testing of a package's parameter is changed on its own line."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Requesting the approval of a quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Requested the approval of a quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "The quotation of order %(order)s waits for the approval of %(role)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "on every line"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "on the whole quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "the Head of Sales"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "%(customer)s already has the tax code %(code)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Added a customer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Adding a customer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Ask the person for the customer's name."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Changed a customer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Changing a customer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Customer %(customer)s was added as %(code)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
+msgid "Customer %s was changed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "%(item)s is left out: %(reason)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "An archived template or customer cannot be used to create an order."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Ask the person what to name the template."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Created an order from a template"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Creating an order from a template"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "None of the selections of template %s can be ordered now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Order %(order)s was created for %(customer)s from template %(template)s, %(total)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Order template"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Read order templates"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Reading order templates"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Saved an order template"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Saving an order template"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "Template %(template)s of %(customer)s was saved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_templates.py:0
+msgid "The source order no longer belongs to the saved customer."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Approved a quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Approving a quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Extended a quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Extending a quotation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Only the payment deadline of a sent quotation whose order is not confirmed is extended."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Read the quotations to approve"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Reading the quotations to approve"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "Sign the approval of the quotation of order %s in its signing dialog."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "The payment deadline of order %(order)s is now %(day)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "The quotation of order %s does not wait for your approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/quotation_changes.py:0
+msgid "The quotation of order %s was approved."
 msgstr ""

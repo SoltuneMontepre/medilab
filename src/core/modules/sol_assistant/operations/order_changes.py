@@ -1,6 +1,6 @@
 """The assistant's changes to E-commerce orders, made by the methods the order form's buttons and dialogs call. Creating
 an order or editing a draft of the person's own is a write; every other change asks them first, and one the buttons
-would refuse is never offered. A quotation that needs approval is signed on the order, by the person."""
+would refuse is never offered."""
 
 from datetime import UTC, datetime, time
 from zoneinfo import ZoneInfo
@@ -16,13 +16,14 @@ from odoo.addons.sol_assistant.constants.commerce import (
     COLLECTION_METHODS,
     MODEL_COLLECTION_START,
     MODEL_ORDER,
+    MODEL_ORDER_DISCOUNT,
     MODEL_ORDER_LINE,
     MODEL_PRODUCT,
     MODEL_QUOTATION_SEND,
     PAYMENT_METHODS,
     QUOTATION_DIALOG,
 )
-from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_SIGN, TIER_WRITE
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
 from odoo.addons.sol_assistant.operations import order_checks
 from odoo.addons.sol_assistant.operations.orders import (
     customer_partner,
@@ -52,9 +53,6 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 
 _lt = LazyTranslate(__name__)
-
-# The group of the Head of Sales, who alone may send a quotation without an advance.
-ALL_ORDERS_GROUP = "sol_commerce.group_all_orders"
 
 ORDER_ARGUMENTS = {
     "type": "object",
@@ -89,8 +87,10 @@ NOT_GUESSED = (
 
 
 def mine_or_confirm(env, arguments):
-    """A change to the lines or dates of a draft of the person's own is a write; to another person's order it asks
-    them first."""
+    """A change to the lines or dates of a draft of the person's own is a write; a discount, or a change to another
+    person's order, asks them first."""
+    if "discount" in arguments:
+        return TIER_CONFIRM
     return TIER_WRITE if order_of(env, arguments).user_id == env.user else TIER_CONFIRM
 
 
@@ -198,9 +198,9 @@ def line_field(env, name):
     return env[MODEL_ORDER_LINE]._fields[name].get_description(env)["string"]
 
 
-def added(env, new):
-    """A new line: what it orders, on which sample type and how many, at today's catalog price, as the form shows
-    it."""
+def added(env, new, way=""):
+    """A new line: what it orders, on which sample type and how many, at today's catalog price, and the way of testing
+    it is given, as the form shows it."""
     item = item_of(env, new)
     return line(
         LINE_ADDED,
@@ -213,11 +213,11 @@ def added(env, new):
             ),
             change(line_field(env, "product_uom_qty"), "", str(new["quantity"])),
             change(line_field(env, "price_unit"), "", format_amount(env, item.list_price, item.currency_id)),
-            new.get("way_id")
+            (new.get("way_id") or way)
             and change(
                 line_field(env, "parameter_method_id"),
                 "",
-                find_readable(env, MODEL_PARAMETER_METHOD, new["way_id"]).display_name,
+                find_readable(env, MODEL_PARAMETER_METHOD, new["way_id"]).display_name if new.get("way_id") else way,
             ),
         ],
     )
@@ -293,9 +293,10 @@ def create_order(env, arguments):
     return order_detail(order)
 
 
-def lines_of(env, order, ids):
-    """The order's parameter and package lines the ids name; another is not found."""
-    lines = order._catalog_lines()
+def lines_of(env, order, ids, parts=False):
+    """The order's parameter and package lines the ids name, and with `parts` the parameters inside its packages;
+    another is not found."""
+    lines = order._catalog_lines() | (order.order_line._way_lines() if parts else order.order_line.browse())
     unknown = set(ids) - set(lines.ids)
     if unknown:
         raise OperationRefused(env._("Order %(order)s has no line %(line)s.", order=order.name, line=min(unknown)))
@@ -303,6 +304,8 @@ def lines_of(env, order, ids):
 
 
 def changed_values(env, order_line, wanted):
+    if order_line._is_package_part() and wanted.keys() - {"line_id", "way_id"}:
+        raise OperationRefused(env._("Only the way of testing of a package's parameter is changed on its own line."))
     values = {}
     if "quantity" in wanted:
         values["product_uom_qty"] = wanted["quantity"]
@@ -313,8 +316,10 @@ def changed_values(env, order_line, wanted):
     return values
 
 
-def changed(env, order_line, wanted):
-    """A changed line: each of its quantity, sample type and way of testing the change sets, before and after."""
+def changed(env, order_line, wanted, way=None):
+    """A changed line: each of its quantity, sample type and way of testing the change sets, before and after, and the
+    way of testing MediLab gives it when the change does not name one."""
+    before = order_line.parameter_method_id.display_name or ""
     return line(
         LINE_CHANGED,
         line_name(order_line),
@@ -330,9 +335,13 @@ def changed(env, order_line, wanted):
             "way_id" in wanted
             and change(
                 line_field(env, "parameter_method_id"),
-                order_line.parameter_method_id.display_name,
+                before,
                 find_readable(env, MODEL_PARAMETER_METHOD, wanted["way_id"]).display_name,
             ),
+            "way_id" not in wanted
+            and way is not None
+            and way != before
+            and change(line_field(env, "parameter_method_id"), before, way),
         ],
     )
 
@@ -354,7 +363,7 @@ def update_values(env, order, arguments):
     commands = [Command.create(line_values(env, new)) for new in arguments.get("add_lines", ())]
     commands += [
         Command.update(order_line.id, changed_values(env, order_line, wanted[order_line.id]))
-        for order_line in lines_of(env, order, list(wanted))
+        for order_line in lines_of(env, order, list(wanted), parts=True)
     ]
     commands += [
         Command.delete(order_line.id) for order_line in lines_of(env, order, arguments.get("remove_line_ids", []))
@@ -362,33 +371,95 @@ def update_values(env, order, arguments):
     values = details_of(env, arguments)
     if commands:
         values["order_line"] = commands
-    if not values:
+    if not values and "discount" not in arguments:
         raise OperationRefused(env._("Nothing to change was given."))
     return values
 
 
-def update_summary(env, arguments):
-    order = order_of(env, arguments)
+# The Discount button's choices, by argument.
+DISCOUNT_TYPES = {"every_line": "sol_discount", "whole_quotation": "so_discount"}
+
+
+def discount_text(env, discount):
+    where = env._("on every line") if discount["on"] == "every_line" else env._("on the whole quotation")
+    return f"{discount['percent']:g}% {where}"
+
+
+def give_discount(env, order, discount):
+    """Take the percentage off every line or off the whole quotation, as the Discount button's dialog does; the button
+    is there only before the quotation is sent, to whoever may change the order."""
+    if order.state != "draft" or order.locked or not order.order_can_edit:
+        raise OperationRefused(
+            env._("A discount is given on a draft quotation the person may change; revise it first.")
+        )
+    if not 0 < discount["percent"] <= 100:
+        raise OperationRefused(env._("A discount is a percentage above 0 and at most 100."))
+    env[MODEL_ORDER_DISCOUNT].create(
+        {
+            "sale_order_id": order.id,
+            "discount_type": DISCOUNT_TYPES[discount["on"]],
+            "discount_percentage": discount["percent"] / 100,
+        }
+    ).action_apply_discount()
+
+
+def change_order(env, order, arguments):
     values = update_values(env, order, arguments)
-    order_checks.rehearse(env, lambda: order.write(values))
+    if values:
+        order.write(values)
+    if "discount" in arguments:
+        give_discount(env, order, arguments["discount"])
+
+
+def update_summary(env, arguments):
+    """The lines, values and total the change gives the order, found by making it and undoing it, with why a line's
+    default way of testing is unavailable."""
+    order = order_of(env, arguments)
     wanted = {item["line_id"]: item for item in arguments.get("change_lines", ())}
+    changing = lines_of(env, order, list(wanted), parts=True)
+    before = order.order_line
+    total = order.amount_total
+    after = {}
+
+    def steps():
+        change_order(env, order, arguments)
+        new = (order._catalog_lines() - before).sorted("id")
+        after["added"] = [order_line.parameter_method_id.display_name or "" for order_line in new]
+        after["ways"] = {order_line.id: order_line.parameter_method_id.display_name or "" for order_line in changing}
+        after["notices"] = [
+            order_line.default_way_notice for order_line in new | changing if order_line.default_way_notice
+        ]
+        after["total"] = order.amount_total
+
+    order_checks.rehearse(env, steps)
+    added_ways = after["added"] + [""] * len(arguments.get("add_lines", ()))
     return fields_summary(
         order,
-        details_summary(env, order, arguments),
+        [
+            *details_summary(env, order, arguments),
+            "discount" in arguments and change(env._("Discount"), "", discount_text(env, arguments["discount"])),
+            after["total"] != total and change(env._("Total"), money(order, total), money(order, after["total"])),
+        ],
         lines=[
-            *(added(env, new) for new in arguments.get("add_lines", ())),
-            *(changed(env, order_line, wanted[order_line.id]) for order_line in lines_of(env, order, list(wanted))),
+            *(added(env, new, way) for new, way in zip(arguments.get("add_lines", ()), added_ways, strict=False)),
+            *(
+                changed(env, order_line, wanted[order_line.id], after["ways"].get(order_line.id))
+                for order_line in changing
+            ),
             *(removed(env, order_line) for order_line in lines_of(env, order, arguments.get("remove_line_ids", []))),
         ],
+        warnings=[warning(notice) for notice in dict.fromkeys(after["notices"])],
     )
 
 
 @assistant_operation(
     "order.update",
     "Change a draft order, or a claimed order whose quotation is being revised: add parameters and packages found with "
-    "catalog.find, change a line's quantity, sample type or way of testing, remove lines, or set the requested date, "
-    "how the samples reach the laboratory, the pickup address or the pickup day. Lines are named by the ids order.read gives. A sent quotation is revised first with "
-    "order.revise." + NOT_GUESSED,
+    "catalog.find, change a line's quantity, sample type or way of testing, choose the way of testing of a package's "
+    "parameter by its line_id, remove lines, give a discount on every line or on the whole quotation, or set the "
+    "requested date, how the samples reach the laboratory, the pickup address or the pickup day. Lines and the ways to "
+    "choose are named by the ids order.read gives; a way of testing is chosen only when the person names it. A sent "
+    "quotation is revised first with order.revise." + NOT_GUESSED,
     {
         "type": "object",
         "properties": {
@@ -408,6 +479,15 @@ def update_summary(env, arguments):
                 },
             },
             "remove_line_ids": {"type": "array", "items": {"type": "integer"}},
+            "discount": {
+                "type": "object",
+                "properties": {
+                    "percent": {"type": "number", "description": "The percentage taken off, such as 10"},
+                    "on": {"type": "string", "enum": list(DISCOUNT_TYPES)},
+                },
+                "required": ["percent", "on"],
+                "additionalProperties": False,
+            },
             **DETAILS,
         },
         "required": ["order_id"],
@@ -428,7 +508,7 @@ def update_summary(env, arguments):
 )
 def update_order(env, arguments):
     order = order_of(env, arguments)
-    order.write(update_values(env, order, arguments))
+    change_order(env, order, arguments)
     return order_detail(order)
 
 
@@ -541,8 +621,6 @@ def payment_choices(env, order, arguments):
         raise OperationRefused(
             env._("Ask the person how the customer pays and how much of it in advance; neither is filled in.")
         )
-    if advance == "none" and not env.user.has_group(ALL_ORDERS_GROUP):
-        raise OperationRefused(env._("Only the Head of Sales sends a quotation without an advance."))
     if advance in ("percentage", "fixed") and not values.get("advance_value", order.advance_value):
         raise OperationRefused(env._("Ask the person for the advance's percentage or amount."))
     return values
@@ -628,23 +706,38 @@ def send_quotation(env, arguments):
 
 @assistant_operation(
     "quotation.request_approval",
-    "Send an order's quotation above the approval thresholds for approval; this is signed on the order by the person.",
+    "Ask for the approval of an order's quotation whose discount or total is above the approval thresholds: the first "
+    "time, after the Head of Sales declined it, or after a change beyond what was approved. The Head of Sales signs it.",
     ORDER_ARGUMENTS,
-    TIER_SIGN,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [change(env._("Approval"), label(order_of(env, arguments), "quotation_approval"), env._("Requested"))],
+    TIER_CONFIRM,
+    summary=lambda env, arguments: (
+        order_checks.rehearse(env, order_of(env, arguments).action_request_approval)
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Approval"),
+                    label(order_of(env, arguments), "quotation_approval"),
+                    selection_label(order_of(env, arguments), "quotation_approval", "requested"),
+                )
+            ],
+        )
     ),
     category="quotations-invoices",
-    label=_lt("Opening the approval of a quotation"),
-    done_label=_lt("Opened the approval of a quotation"),
+    label=_lt("Requesting the approval of a quotation"),
+    done_label=_lt("Requested the approval of a quotation"),
     available=works_with_orders,
     records=the_order,
-    confirmation=lambda env, arguments, data: env._("Request the approval on order %s.", done(env, data).name),
+    confirmation=lambda env, arguments, data: env._(
+        "The quotation of order %(order)s waits for the approval of %(role)s.",
+        order=done(env, data).name,
+        role=done(env, data).approval_waiting_for or env._("the Head of Sales"),
+    ),
 )
 def request_approval(env, arguments):
     order = order_of(env, arguments)
-    return {"id": order.id, "model": order._name, "approval": label(order, "quotation_approval")}
+    order.action_request_approval()
+    return order_detail(order)
 
 
 @assistant_operation(

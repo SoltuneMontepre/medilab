@@ -89,8 +89,19 @@ def order_row(order):
     }
 
 
+def way_row(line):
+    """The way of testing of a parameter's line, the ways it can be chosen from on its sample type, and why its
+    default way is unavailable when it is."""
+    return {
+        "way_of_testing": line.parameter_method_id.display_name or "",
+        "ways_to_choose": [{"id": way.id, "name": way.display_name} for way in line.offered_method_ids],
+        "default_way_notice": line.default_way_notice or "",
+    }
+
+
 def line_row(line):
-    """An ordered parameter or package as the order form shows it, with its price; a package with its parameters."""
+    """An ordered parameter or package as the order form shows it, with its price and expected samples; a package with
+    its parameters."""
     template = line.product_id.product_tmpl_id
     row = {
         "id": line.id,
@@ -101,14 +112,17 @@ def line_row(line):
         "unit_price": money(line.order_id, line.price_unit),
         "discount": line.discount,
         "subtotal": money(line.order_id, line.price_subtotal),
+        "expected_samples": line.expected_sample_count,
+        "sample_volume": line.expected_sample_summary or "",
+        "preservation": line.sampling_preservation or "",
     }
     if template.service_package_id:
         row["parameters"] = [
-            {"parameter": part.product_id.display_name, "way_of_testing": part.parameter_method_id.display_name or ""}
+            {"line_id": part.id, "parameter": part.product_id.display_name, **way_row(part)}
             for part in line.linked_line_ids
         ]
     else:
-        row["way_of_testing"] = line.parameter_method_id.display_name or ""
+        row.update(way_row(line))
     return row
 
 
@@ -152,11 +166,13 @@ def order_detail(order):
             "status": label(quotation, "status"),
             "sent": day(order, quotation.sent_at),
             "total": money(order, quotation.amount_total),
+            "decline_reason": quotation.decline_reason or "",
         }
         if quotation
         else None,
         "approval": label(order, "quotation_approval"),
         "approval_waiting_for": order.approval_waiting_for or "",
+        "approval_decline_reason": order._approval_rejection_reason() if order.approval_status == "rejected" else "",
         "can_be_performed": label(order, "can_perform"),
         "can_be_performed_reason": order.can_perform_reason or "",
         "in_time": label(order, "in_time"),
@@ -256,9 +272,10 @@ def list_orders(env, arguments):
 
 @assistant_operation(
     "order.read",
-    "Read one order by its id: its lines with prices, dates, status, latest quotation, whether its quotation needs "
-    "approval, the laboratory's two answers (can it be performed, in time) with their reason, the priority request and "
-    "what is paid or still owed.",
+    "Read one order by its id: its lines with prices, expected samples, the way of testing of each parameter with the "
+    "ways it can be chosen from and why its default way is unavailable, dates, status, latest quotation and why the "
+    "customer declined it, whether its quotation needs approval and why the approval was declined, the laboratory's two "
+    "answers (can it be performed, in time) with their reason, the priority request and what is paid or still owed.",
     {
         "type": "object",
         "properties": {"order_id": {"type": "integer"}},
