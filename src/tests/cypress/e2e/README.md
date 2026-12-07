@@ -112,6 +112,7 @@ A title carries a path ID from [Business flows](../../../../docs/functional/busi
 | `TC-SF10-A1 partial` | `urgency.cy.js` | The assigned tester marks a test urgent with a reason, then removes the mark. An empty reason and another tester's mark are refused. |
 | `TC-SF10-A2 partial` | `testing-scheduling.cy.js`, `booking-rescheduling.cy.js` | The tester cancels a booking. The head moves a booking to a free slot through the form and by dragging it in the calendar, and every reservation of the booking moves by the same time; a drop onto another booking's slot is refused; the head cancels a booking and the test stays assigned and open to Schedule. |
 | `TC-SF10-A3 partial` | `cancel-queued-test.cy.js`, `sample-test-cancellation.cy.js` | The head cancels a queued or booked test with a reason and leaves the sample's other test assigned. A booked test's task, booking and events end; a tester has no Cancel Test button and RPC refuses it. |
+| `TC-F23-03 partial` | `claim-queued-test.cy.js` | A stale second claim and a claim from another department are refused without changing the task. |
 
 SF-10-A1 remains partial. SF-10-A5 covers early machine release and is outside [#154](https://github.com/SoltuneMontepre/medilab/issues/154).
 
