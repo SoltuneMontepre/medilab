@@ -175,6 +175,7 @@ Acceptance criteria:
 - Submitting the result closes the tester's testing task and tells the head of the department that tested it.
 - Submitting a result again after withdrawing it tells the head again; approving it tells the head nothing more.
 - No result is entered for a sample test whose testing task is unassigned or assigned to someone else, and Enter Result is not shown.
+- Enter Result opens the sample test's draft result when it has one, and starts a new result only when it has none.
 
 ### 3. Samples (US-T10)
 
