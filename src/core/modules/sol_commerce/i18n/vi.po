@@ -3278,6 +3278,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
