@@ -4,7 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, MissingError
 from odoo.fields import Domain
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_DISCUSS_CHANNEL, MODEL_MAIL_NOTIFICATION
+from odoo.addons.sol_laboratory.constants.models import MODEL_DISCUSS_CHANNEL, MODEL_MAIL_NOTIFICATION, MODEL_RES_LANG
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_mail_notification as MailNotificationBellBase
@@ -46,11 +46,26 @@ class MailNotificationBell(models.Model, MailNotificationBellBase):
         """The notice's event, then its own title when that does not already start with the event, as the portal bell
         shows them."""
         self.ensure_one()
-        event = self.sudo().mail_message_id.subtype_id.name or ""
+        message = self.sudo().mail_message_id
+        event = message.subtype_id.name or ""
         title = self._portal_title()
-        if event and title.casefold().startswith(event.casefold()):
-            return {"subject": title, "detail": ""}
+        if title.strip() in self._bell_document_names(message):
+            title = ""
+        if not title or (event and title.casefold().startswith(event.casefold())):
+            return {"subject": title or event, "detail": ""}
         return {"subject": event or title, "detail": title if event else ""}
+
+    @api.model
+    def _bell_document_names(self, message):
+        """The names of the message's document in every installed language, since a subject that only names its
+        document is stored in the sender's language."""
+        if not message.model or not message.res_id or message.model not in self.env:
+            return set()
+        document = self.env[message.model].sudo().browse(message.res_id).exists()
+        if not document:
+            return set()
+        languages = [code for code, _name in self.env[MODEL_RES_LANG].get_installed()]
+        return {document.with_context(lang=code).display_name for code in languages}
 
     def open_bell_notice(self):
         """Mark the notice read, as the inbox does, and open the document it is about."""

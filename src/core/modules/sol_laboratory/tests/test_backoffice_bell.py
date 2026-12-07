@@ -65,6 +65,19 @@ class TestBackofficeBell(TransactionCase):
         self.assertTrue(newest["subject"])
         self.assertTrue(newest["date"])
 
+    def test_a_subject_that_only_names_the_document_is_left_out(self):
+        type(self).keys += 1
+        message = self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_TASK_REMINDER,
+            self.task,
+            f"bell:{self.keys}",
+            "<p>Notice.</p>",
+            subject=self.task.display_name,
+            partners=self.staff.partner_id,
+        )
+        notice = message.notification_ids.filtered(lambda item: item.res_partner_id == self.staff.partner_id)
+        self.assertEqual(notice._bell_subject(), {"subject": message.subtype_id.name, "detail": ""})
+
     def test_the_bell_leaves_out_chat_messages(self):
         channel = self.env["discuss.channel"]._create_channel(name="Bell chat", group_id=None)
         channel._add_members(users=self.staff)
