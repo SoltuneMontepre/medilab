@@ -18,8 +18,9 @@ _logger = logging.getLogger(__name__)
 
 # What the model is told of a change shown to the person.
 SHOWN_NOTE = (
-    "Not made yet. The change is shown to the person, who makes it with Do it or keeps it for later with Wait. Never "
-    "say it is done, and say nothing of it waiting: MediLab shows its state."
+    "Nothing was changed yet. The change is shown to the person, who makes it with Do it or keeps it for later with "
+    "Wait. Never say it was created, changed, assigned or done, and say nothing of it waiting: MediLab shows its state. "
+    "Your text after it is not shown; you are told how it went when the person makes it."
 )
 
 

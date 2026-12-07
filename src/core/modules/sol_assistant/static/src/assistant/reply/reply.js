@@ -6,6 +6,9 @@ import { AssistantPlan } from "../plan/plan";
 import { AssistantQuestion } from "../question/question";
 import { recordKey } from "../records";
 
+// The states of a change the person has not made yet.
+const OPEN = ["proposed", "waiting"];
+
 // Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs. A refused step is
 // left out: it is a read the person did not ask for, or a call the assistant corrects itself, and a change the person
 // asked for that is refused shows on its card.
@@ -31,9 +34,10 @@ function isPreamble(part, next) {
 }
 
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
-// state while it streams. A text written while a change waited for Do it is left out once the person made it, and a record
-// a card shows is not shown again as a chip in the texts after it. A question ends the turn, so it ends the reply, after
-// the steps run beside it. A reply that ends with a question in its text, asked without its answers, is given Yes and
+// state while it streams. A text written after a change is left out while the change waits, as the card speaks for it,
+// and once the person made it, as the reply after Do it says how it went from its result. A record a card shows is not
+// shown again as a chip in the texts after it. A question ends the turn, so it ends the reply, after the steps run beside
+// it. A reply that ends with a question in its text, asked without its answers, is given Yes and
 // No, so a reply never stops at a question the person cannot answer with a click.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
@@ -56,7 +60,7 @@ export class AssistantReply extends Component {
         for (const record of part.action.records || []) {
           shown.add(recordKey(record));
         }
-        stale = Boolean(part.action.decidedAt);
+        stale = Boolean(part.action.decidedAt) || OPEN.includes(part.action.state);
       } else if (part.question) {
         questions.push({ key: index, question: part.question });
       } else if (part.steps) {
