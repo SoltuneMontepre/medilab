@@ -1,4 +1,4 @@
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy } from "@odoo/owl";
 
 import { useDiscussSystray } from "@mail/utils/common/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -18,7 +18,7 @@ export class NotificationBell extends Component {
     this.action = useService("action");
     this.dropdown = useDropdownState();
     this.discussSystray = useDiscussSystray(this.dropdown);
-    this.state = useState({ notices: [], loaded: false });
+    this.state = proxy({ notices: [], loaded: false });
   }
 
   get counter() {
