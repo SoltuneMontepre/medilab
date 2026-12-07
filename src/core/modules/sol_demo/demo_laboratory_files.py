@@ -1,7 +1,5 @@
-from odoo.fields import Command
-
 from .demo_laboratory_content import content_writer, xlsx_content
-from odoo.addons.sol_laboratory.constants.laboratory_files import MEMBER_ROLE, RESTORED, RESULT, SYNCED
+from odoo.addons.sol_laboratory.constants.laboratory_files import RAW_DATA, RESTORED, RESULT, SYNCED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_MODEL_DATA,
     MODEL_LABORATORY_DEVICE,
@@ -174,9 +172,14 @@ def seed_sample_folders(env):
     test.ensure_one()
     if not test._latest_testing_task():
         env[MODEL_TASK]._create_for_event(SAMPLE_RECEIVED_TRIGGER, document=test, department=head.department_id)
-    folders = sample._create_laboratory_folders(head)
+    sample._create_laboratory_folders(head)
+    folders = (
+        env[MODEL_LABORATORY_FOLDER]
+        .sudo()
+        .search([("sample_id", "=", sample.id), ("category", "in", (RAW_DATA, RESULT))])
+    )
     for folder in folders:
-        folder.member_ids = [Command.create({"user_id": tester.id, "role": MEMBER_ROLE})]
+        folder._add_member(tester.id)
     results = folders.filtered(lambda folder: folder.category == RESULT)
     file = env[MODEL_LABORATORY_FILE]._get_or_create(results, "Pb-ket-qua.xlsx")
     device = env.ref(AAS_COMPUTER)
@@ -213,9 +216,7 @@ def seed_closed_sample_folder(env):
     result_folder = (
         env[MODEL_LABORATORY_FOLDER].sudo().search([("sample_id", "=", sample.id), ("category", "=", RESULT)], limit=1)
     )
-    result_folder.member_ids = [
-        Command.create({"user_id": env.ref("sol_demo.demo_res_users_tester").id, "role": MEMBER_ROLE})
-    ]
+    result_folder._add_member(env.ref("sol_demo.demo_res_users_tester").id)
     file = env[MODEL_LABORATORY_FILE]._get_or_create(result_folder, "2026/cabbage-results.xlsx")
     content = xlsx_content("Kết quả thử nghiệm bắp cải")
     version = file._add_version(

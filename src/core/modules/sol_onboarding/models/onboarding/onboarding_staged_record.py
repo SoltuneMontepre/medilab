@@ -89,6 +89,8 @@ class OnboardingStagedRecord(models.Model, OnboardingStagedRecordBase):
         record_id = fields.Integer(string="Record ID")
         # True when the match is a name match the administrator has not confirmed.
         match_suggested = fields.Boolean(string="Suggested Match", default=False)
+        # How similar the matched record's name is, from 0 to 1; 1 for a code or same-name match.
+        match_score = fields.Float(string="Match Score")
         # to_review, accepted, rejected or superseded.
         state = fields.Selection(
             [

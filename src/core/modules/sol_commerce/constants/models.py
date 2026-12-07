@@ -1,6 +1,7 @@
 """Technical names of the database models of the E-commerce module."""
 
 MODEL_ACCOUNT_CHART_TEMPLATE = "account.chart.template"
+MODEL_ACCOUNTING_OVERVIEW = "medilab.accounting.overview"
 MODEL_ACCOUNT_MOVE = "account.move"
 MODEL_ACCOUNT_MOVE_LINE = "account.move.line"
 MODEL_ACCOUNT_PAYMENT = "account.payment"

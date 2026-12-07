@@ -96,6 +96,7 @@ ASKED_KEYS = {
     KIND_TESTING_METHOD: ("field_id",),
     KIND_TEST_PARAMETER: ("main_group_id",),
     KIND_PARAMETER_METHOD: ("department_id",),
+    KIND_SCOPE_LINE: ("department_id",),
 }
 
 # Adapter that reads an accreditation scope file a laboratory uploads.

@@ -183,7 +183,7 @@ Follows [Laboratory files](../overview.md#laboratory-files).
 
 | Rule          | Description |
 | ------------- | ----------- |
-| Sample folders | Creating a sample's folders adds the raw-data and result folders it does not have yet, owned by the person who creates them, syncing every file upload-only; the owner adds the members. Assigning or claiming a testing task of the head's department creates the folders the sample still lacks, owned by the head, and adds the person as a member, so the head creates folders or adds testers by hand only for anything else. |
+| Sample folders | Creating a sample's folders adds the raw-data and result folders it does not have yet, owned by the person who creates them, syncing every file upload-only; the owner adds the members. Assigning or claiming a testing task of the head's department creates the folders the sample still lacks, owned by the head, and adds the person as a member; a tester of the department creates them from the sample too, so the head creates folders or adds testers by hand only for anything else. |
 | Signing       | A version of a result file is signed through the approval chain of laboratory files; the signature belongs to that version and its hash. |
 
 Acceptance criteria:

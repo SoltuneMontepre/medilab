@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_commerce.AccountingOverview">
+        <div class="o_action o_overview o_accounting_overview h-100 overflow-auto">
+            <div t-if="this.state.data" class="o_overview_inner">
+                <header class="o_overview_head">
+                    <h1>Overview</h1>
+                    <button type="button" class="btn btn-secondary"
+                            t-att-disabled="this.state.busy"
+                            t-on-click="() => this.refresh()">
+                        <i class="oi" data-icon="refresh" aria-hidden="true"/>
+                        <span>Refresh</span>
+                    </button>
+                </header>
+
+                <p t-if="this.isEmpty" class="o_overview_empty">
+                    Nothing to show: you can open none of the documents counted here.
+                </p>
+
+                <div t-if="this.sections.todo" class="o_overview_deadlines" role="group"
+                     t-att-aria-label="this.sections.todo.label">
+                    <t t-foreach="this.sections.todo.tiles" t-as="tile" t-key="tile.key">
+                        <button type="button" class="o_overview_deadline o_accounting_todo"
+                                t-att-class="tile.count ? 'o_overview_tone_' + tile.tone : 'o_overview_zero'"
+                                t-on-click="() => this.open('todo', tile.key)">
+                            <span class="o_accounting_todo_label">
+                                <i class="oi" t-att-data-icon="tile.icon" aria-hidden="true"/>
+                                <span t-out="tile.label"/>
+                            </span>
+                            <strong class="o_overview_deadline_count" t-out="tile.count"/>
+                            <span t-if="tile.amount !== null" t-out="this.money(tile.amount)"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="o_overview_sections">
+                    <section t-if="this.sections.month" class="o_overview_section"
+                             aria-labelledby="o_accounting_month">
+                        <header class="o_overview_section_head">
+                            <h2 id="o_accounting_month">
+                                <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                                <span t-out="this.sections.month.label"/>
+                            </h2>
+                        </header>
+                        <ul class="o_accounting_figures list-unstyled mb-0">
+                            <t t-foreach="this.sections.month.tiles" t-as="tile" t-key="tile.key">
+                                <li>
+                                    <button type="button" class="o_overview_figure o_overview_total"
+                                            t-on-click="() => this.open('month', tile.key)">
+                                        <span t-out="tile.label"/>
+                                        <strong t-out="this.money(tile.amount)"/>
+                                    </button>
+                                </li>
+                            </t>
+                        </ul>
+                    </section>
+
+                    <section t-if="this.sections.ages" class="o_overview_section"
+                             aria-labelledby="o_accounting_ages">
+                        <header class="o_overview_section_head">
+                            <h2 id="o_accounting_ages">
+                                <i class="oi" data-icon="hourglass_bottom" aria-hidden="true"/>
+                                <span t-out="this.sections.ages.label"/>
+                            </h2>
+                            <div class="o_overview_figures">
+                                <button type="button" class="o_overview_figure o_overview_total"
+                                        t-on-click="() => this.open('ages', this.ageTotal.key)">
+                                    <span t-out="this.ageTotal.label"/>
+                                    <strong t-out="this.money(this.ageTotal.amount)"/>
+                                </button>
+                            </div>
+                        </header>
+                        <div class="o_overview_bar" role="group" t-att-aria-label="this.sections.ages.label"
+                             t-att-class="{ o_overview_bar_empty: !this.ageTotal.amount }">
+                            <t t-foreach="this.ageTiles" t-as="tile" t-key="tile.key">
+                                <button t-if="tile.amount > 0" type="button" class="o_overview_segment"
+                                        t-att-class="'o_overview_tone_' + tile.tone"
+                                        t-att-style="'flex-grow: ' + tile.amount"
+                                        t-att-title="tile.label + ': ' + this.money(tile.amount)"
+                                        t-att-aria-label="tile.label + ': ' + this.money(tile.amount)"
+                                        t-on-click="() => this.open('ages', tile.key)"/>
+                            </t>
+                        </div>
+                        <ul class="o_overview_legend list-unstyled mb-0">
+                            <t t-foreach="this.ageTiles" t-as="tile" t-key="tile.key">
+                                <li>
+                                    <button type="button" class="o_overview_legend_item"
+                                            t-att-class="tile.count ? 'o_overview_tone_' + tile.tone : 'o_overview_zero'"
+                                            t-on-click="() => this.open('ages', tile.key)">
+                                        <i class="o_overview_swatch" aria-hidden="true"/>
+                                        <span t-out="tile.label"/>
+                                        <strong t-out="this.money(tile.amount)"/>
+                                    </button>
+                                </li>
+                            </t>
+                        </ul>
+                    </section>
+
+                    <section t-if="this.state.data.payments.length" class="o_overview_section o_accounting_payments"
+                             aria-labelledby="o_accounting_payments">
+                        <header class="o_overview_section_head">
+                            <h2 id="o_accounting_payments">
+                                <i class="oi" data-icon="payments" aria-hidden="true"/>
+                                <span>Latest payments</span>
+                            </h2>
+                        </header>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Customer</th>
+                                        <th scope="col">Payment method</th>
+                                        <th scope="col" class="text-end">Amount</th>
+                                        <th scope="col">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="this.state.data.payments" t-as="payment" t-key="payment.id">
+                                        <tr>
+                                            <td>
+                                                <button type="button" class="o_overview_link"
+                                                        t-on-click="() => this.openPayment(payment.id)">
+                                                    <span t-out="payment.date"/>
+                                                </button>
+                                            </td>
+                                            <td t-out="payment.customer"/>
+                                            <td t-out="payment.method"/>
+                                            <td class="text-end" t-out="this.money(payment.amount)"/>
+                                            <td>
+                                                <span class="o_accounting_status"
+                                                      t-att-class="'o_overview_tone_' + payment.tone"
+                                                      t-out="payment.status"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

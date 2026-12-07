@@ -28,6 +28,7 @@ The accountant is the laboratory's financial user. The accountant issues and tra
 - **US-A14** As an accountant, I want revenue, outstanding amounts and cash-flow reports for a period, so that I can manage the laboratory's finances.
 - **US-A15** As an accountant, I want to export reports to a spreadsheet, so that I can use them in the laboratory's accounting records.
 - **US-A16** As an accountant, I want to see how long payments take after an invoice is sent, so that I can measure collection performance.
+- **US-A17** As an accountant, I want one screen with the work waiting for me, the month's money and what customers owe, so that I see where to act without opening each list.
 
 ## II. Feature Details
 
@@ -121,9 +122,30 @@ Acceptance criteria:
 - A package line is spread by rounding the running total of its parameters' shares, so its parts add up to the line to the dong.
 - The age of a debt counts the days since the due date: not due, 1 to 30, 31 to 60, 61 to 90 or over 90 days.
 - An invoice is sent when it is emailed; an advance invoice is posted and sent when its payment is verified. It is paid on the date of its last confirmed payment: on time when that date is on or before its due date, late when it is after, or when the invoice is still open after its due date.
-- The reports are under the Reporting menu of the Sales app and in the Finance group of the Reports app, for those holding the read permission of the report. Each has a list, a pivot table that downloads as a spreadsheet with the rows and totals it shows, and a graph: outstanding amounts by age of the debt, days to pay by month the invoice was sent, and pending payments by who recorded them and payment method.
+- The reports are under the Reporting menu of the Accounting app and in the Finance group of the Reports app, for those holding the read permission of the report. Each has a list, a pivot table that downloads as a spreadsheet with the rows and totals it shows, and a graph: outstanding amounts by age of the debt, days to pay by month the invoice was sent, and pending payments by who recorded them and payment method.
 - Revenue, cash flow and collection performance open on their [trends](../../shared.md#sh-15-report-trends): revenue shows invoiced and collected amounts by invoice month, cash flow the payments and the money received by payment month, and collection performance the days to pay and the share paid on time by the month the invoice was sent. More invoiced, collected and received money, more payments on time and fewer days to pay are better. Outstanding and pending payments open on their lists of what is open now.
 - Odoo's invoice analysis is in the Finance group of the Reports app, for accountants; Odoo's Invoicing app is hidden.
+
+### 4. Accounting overview (US-A17)
+
+The Accounting app opens on the accounting overview. Every figure counts what the person may open and opens the list or report holding exactly what it counts.
+
+| Part                    | Content                                                                                                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To do                   | Payments to confirm with their amount, draft invoices to post with their total, open reconciliation days to reconcile, and overdue invoices, posted and past their due date, with the amount left to pay |
+| This month              | The invoiced and collected amounts of the invoices dated this month, as the revenue report counts them, and the money received this month, as the cash flow report counts it                             |
+| Owed by age of the debt | What customers owe in total and by age of the debt, as the outstanding report ages it, as a bar of one segment per age                                                                                   |
+| Latest payments         | The eight payments recorded last, pending ones included, with date, customer, payment method, amount and status; a row opens its payment                                                                 |
+
+- Amounts are in the company's currency, and the month and the due dates follow the day in Vietnam.
+- The app shows the overview, invoices, payments and reconciliation to accountants, and its Reporting menu to whoever reads a finance report. A part of the overview is left out for a person who may not open what it counts.
+
+Acceptance criteria:
+
+- A payment sales recorded adds one to Payments to confirm with its amount, and counts in no amount of This month until the accountant confirms it.
+- A posted invoice past its due date with an amount left to pay counts in Overdue invoices and under its age of the debt.
+- A figure opens the list or report of the records it counts.
+- A person without accounting access who opens the overview by its address sees none of its figures.
 
 ## IV. Related documents
 

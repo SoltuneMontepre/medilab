@@ -9,7 +9,7 @@ const APP_ICONS_BY_XMLID = {
   "sol_laboratory.menu_reports_root": "mdi:chart-bar",
   "sol_laboratory.menu_audit_root": "mdi:history",
   "sol_laboratory.menu_tasks_root": "mdi:clipboard-check",
-  "sol_commerce.menu_commerce_root": "mdi:cart-outline",
+  "sol_commerce.menu_accounting_root": "mdi:receipt-text-outline",
   "sale.sale_menu_root": "mdi:handshake",
   "sol_laboratory.menu_jobs": "mdi:clock-outline",
   "spreadsheet_dashboard.spreadsheet_dashboard_menu_root": "mdi:view-dashboard",
