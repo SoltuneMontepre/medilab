@@ -4655,7 +4655,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
-msgid "Cancel this test request with its samples and sample tests?"
+msgid "Cancel this test request? All its samples and sample tests will be cancelled."
 msgstr ""
 
 #. module: sol_laboratory
@@ -6580,6 +6580,7 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
 msgid "Deadline"
 msgstr ""
@@ -12281,6 +12282,7 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 msgid "Missed"
 msgstr ""
@@ -26966,4 +26968,24 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "tests"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__receiving_sample_ids
+msgid "To Receive"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__uncollected_sample_ids
+msgid "Still Expected"
+msgstr ""
+
+#. module: sol_laboratory
+#: code:addons/sol_laboratory/views/tasks/task_views.xml:0
+msgid "Start collecting the samples shown here?"
+msgstr ""
+
+#. module: sol_laboratory
+#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0
+msgid "Request another collection of this sample?"
 msgstr ""

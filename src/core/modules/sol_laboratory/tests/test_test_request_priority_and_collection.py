@@ -67,6 +67,17 @@ class TestTestRequestPriorityAndCollection(RequestCase):
         ordered = requests.search([("id", "in", [standard.id, urgent.id])])
         self.assertEqual(list(ordered.ids), [urgent.id, standard.id])
 
+    def test_collection_appointment_end_uses_language_time_format(self):
+        self.env.user.tz = "Asia/Ho_Chi_Minh"
+        self.env.company.tz = "Asia/Ho_Chi_Minh"
+        language = self.env["res.lang"].search([("code", "=", "en_US")], limit=1)
+        language.time_format = "%I:%M:%S %p"
+        task = self.env[MODEL_TASK].with_context(lang="en_US").new(
+            {"planned_start": datetime(2026, 12, 1, 1), "planned_end": datetime(2026, 12, 1, 3)}
+        )
+
+        self.assertTrue(task._appointment_display().endswith("08:00 AM – 10:00 AM"))
+
     def test_collection_section_calendar_note_sync_and_stat_button_access(self):
         collector = self.env[MODEL_PERSON].create({"name": "Tran Van Thu", "login": "thu.collector"})
         self.customer.partner_id.phone = "+84901234567"

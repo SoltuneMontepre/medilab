@@ -16,3 +16,4 @@ _t("Send a message to all followers and selected contacts…");
 _t("+ Add guests");
 _t("My Activities");
 _t("Missing required fields");
+_t("Insert Canned Response");

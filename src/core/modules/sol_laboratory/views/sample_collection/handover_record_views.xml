@@ -50,7 +50,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="request_id" readonly="status == 'signed'" />
+                            <field name="request_id" readonly="status == 'signed'" options="{'no_create': True}" />
                             <field name="handed_over_at" readonly="status == 'signed'" />
                             <field name="handed_over_by_name" readonly="status == 'signed'" />
                             <field name="received_by_id" readonly="status == 'signed'" />
@@ -80,9 +80,9 @@
                                         width="[150]"
                                     />
                                     <field name="expected_sampling" width="[150]" optional="show" />
-                                    <field name="physical_state" width="[110]" />
+                                    <field name="physical_state" required="sample_id" width="[110]" />
                                     <field name="expected_count" width="[120]" />
-                                    <field name="actual_count" width="[120]" />
+                                    <field name="actual_count" required="sample_id" width="[120]" />
                                     <field name="extra_count" width="[120]" invisible="not expected_count" />
                                     <field
                                         name="missing_count"
@@ -96,7 +96,7 @@
                                         options="{'no_create': True, 'no_open': True}"
                                         width="[140]"
                                     />
-                                    <field name="condition" width="[110]" />
+                                    <field name="condition" required="sample_id" width="[110]" />
                                     <field name="condition_note" width="[160]" />
                                 </list>
                             </field>

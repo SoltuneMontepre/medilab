@@ -403,4 +403,5 @@ from . import (
     test_view_widgets,
     test_way_setup,
     test_ways_of_testing_list,
+    test_wf02_view_rules,
 )
