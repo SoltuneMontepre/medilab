@@ -148,6 +148,10 @@ stateDiagram-v2
 | The model | The model is told that a change shown to the person is not made yet, and never asks for the confirmation in its text: the card asks. A later turn gives the model each earlier action as it is now, so it knows of a change the person made or left waiting since. It is told to take a record's id only from an operation's answer, never guessing one. |
 | Audit | The handler runs with the action in its context, so each entry the audit mixin writes has the source `assistant` and links the action ([Audit trail](audit-trail.md#source-and-user)). The action's own creation and state changes are audited as any document. |
 | Signing | A `sign` operation never calls a method that signs. It checks what refuses the signature anyway, such as a result without a value, and answers the client to open the document's signing dialog: the dialog of `action_request_sign` on the web, which always shows its **Sign** button for an action of the assistant, also inside the person's confirmation window, and the document's signing screen on the phone. The person signs there with their [signing confirmation](signatures.md#signing-confirmation). The turn runs with a marker that makes every signing method refuse, so no operation signs by mistake. |
+| Signing step | A `sign` operation's handler returns `{"sign": {"model", "id"}, ...}` with the document's read, and never one of `action_sign`, `action_request_sign`, `_approval_sign` or `_approval_record`. The turn works out the signing step as the person, without signing: `{model, id, title, level, ready, blocked, needs}`, where `level` is the approval level they would sign at, `ready` whether the dialog can open, `blocked` the message of what refuses the signature anyway, from the checks the document's **Sign**, **Approve** and **Send for Approval** buttons run, and `needs` what they must set up first, such as a signature image or a signing authenticator. The action is kept `signing` with that step as its summary, and the turn sends the event `sign`. |
+| Signing ends | The client reports the dialog's end with the action's id: signed makes the action `done` with its confirmation, read back from the document; closed without signing makes it `cancelled`. A `signing` action left open when its conversation is deleted is `cancelled`. Neither goes on with the turn: the next message of the person does. |
+| Marker | Each turn and each **Do it** runs inside `assistant_turn()`, a context variable of the request, and `in_assistant_turn()` is true inside it. Every signing method of an approval chain refuses with "Only the person signs, on the document." while it is true, so a handler that reaches one ends `refused`. The signing dialog's own request runs outside it. |
+| Refused before the card | The summary of a `write`, `confirm` or `sign` call is worked out, with the operation's checks of who may make the change and whether it can be made now, before any action is kept. A refusal raised there keeps no action and shows no card: the model is told the refusal and answers in plain words, with the [card of where it is done](#where-things-are) or who does it. |
 
 ### Showing a change
 
@@ -157,6 +161,15 @@ stateDiagram-v2
 | Schedule | For a booking, a push-back and the moves of a plan revision: the [schedule diff](scheduling.md#machine-status-and-lab-workload) of the machines it touches, with each move safe, at risk or in conflict, and its counts |
 | Priority review | The impact, the departments it touches and each change of the [priority request](scheduling.md#priority-requests) check, as the review shows them |
 | List | For an operation on several records, such as assigning the suggested testers: each record with its change, each of which can be unticked before **Do it** |
+
+A summary is one of these shapes, which the web and the phone draw the same way:
+
+| Shape | Fields |
+| --- | --- |
+| Fields | `{kind: "fields", document: {model, id, name} or null for a new record, changes: [{field, before, after}]}`, each value as text in the person's language |
+| Lines | A fields summary with `lines: [{state: "added", "changed" or "removed", label, changes: [{field, before, after}]}]`, such as an order's lines; the card shows 10 and "and N more" |
+| Schedule | `{kind: "schedule", document, moves: [{record: {model, id, name}, machine, from: {start, end} or null, to: {start, end} or null, state: "safe", "at_risk" or "conflict"}], counts}`, for plan moves, push-backs and bookings |
+| Warnings | Any shape may hold `warnings: [{text, acknowledge}]`: what the person should know before deciding. **Do it** stays off until each warning with `acknowledge` is ticked; the ticks, as the warnings' positions, are kept on the action and checked again when it runs, which refuses while one is missing. |
 
 The web draws a kind with the component its screen uses; the phone lists each booking's slot before and after. A summary holds only what the person may read: a booking outside their scope shows that its machine is taken.
 
@@ -168,7 +181,7 @@ A record is shown as one chip wherever the panel names it: on an action's card, 
 
 | Rule | Description |
 | --- | --- |
-| From the answers | Each answer gives, for each record it is about, the record's document type, id, code, name and status, read as the person, at most 60. A record the person may not read is left out. The answer keeps the records as model and id pairs, so opening a conversation shows them as they are now and in the reader's language. |
+| From the answers | Each answer gives, for each record it is about, the record's document type, id, code, name and status, read as the person, at most 60. A chip is `{model, id, type, code, name, status, status_tone, detail}`: `status_tone` is the meaning of its status, `warning` (waits: open in a queue, pending, waiting to sign), `info` (assigned, in progress, scheduled), `success` (done, approved, signed, sent), `danger` (cancelled, rejected, refused, failed, overdue) or `muted` (draft, archived, anything else), taken from the decorations of the model's list view so the chip matches the screen, and from a small table by model where there are none; `detail` is one short fact that tells two records of the same name apart in a choice, in the person's language, such as a person's department, a task's deadline or a sample test's parameter, read through the serializers that hide what the person may not see, so a tester never reads a sample's customer and Sales never reads a machine, a tester or a time of day; empty when there is none. A record the person may not read is left out. The answer keeps the records as model and id pairs, so opening a conversation shows them as they are now and in the reader's language. |
 | In a reply | The panel turns each code, and each name of four characters or more, of a record the conversation's answers and actions gave into its chip, wherever the reply writes it, except inside a link or a code block. The model writes no links; it names records by their codes or names. A record a card shows is not a chip again in the text after the card, up to the end of the reply and the reply that goes on after its **Do it**. |
 | On a line | A chip sits on the text's baseline and is kept on one line with the word before it, or the mark written against it, such as a quote, and the word after it, so it never stands on a line alone; a word between two chips stays with the second. Its name uses the line's width and is cut with an ellipsis only past it, first when the words kept with it do not fit, and its status is a small badge inside it. |
 | Statuses | Each answer gives, with a record's status, its meaning, as the record's list colours it: waiting, moving forward, done, stopped or refused, or anything else. A status a reply writes as the records give it, such as "In progress", is a small status chip in the [colour](../conventions/styling.md#colors-carry-meaning) of its meaning: yellow, blue, green, red or grey. A list of records reads, on each line, the record, its status as a chip, then its due date, and the record's chip leaves off a status its line already shows. "Overdue" on a record's line, as the model writes it, is a red status chip without its brackets. |
@@ -260,6 +273,29 @@ The instructions tell the model to say which statements are MediLab's records an
 | Short | A reply says what was done or found, names its records and stops, without repeating the request, explaining how it worked out a date, saying again after a change what it wrote before it, or closing with a line such as "Your request is complete". |
 | Proposed | It never says something was created, changed, assigned or done. The answer of a change shown for **Do it** tells the model plainly that nothing was changed yet. The text of a round that calls a change is not shown, nor its text after the card: the card says what the change will do, and the [system confirmation](#reliability) what it did. |
 | Guard | Before a reply's text is shown, the panel drops an id in brackets such as "(ID 369)" or "(task 272)", writes an operation's name, with or without its dots, as its label, and writes a date and time stored as `YYYY-MM-DD HH:MM` as the person reads it, so a slip of the model does not reach the person. |
+
+#### Events
+
+The events a turn sends, and replays from the stored messages when a conversation is opened, are the same on the web and the phone. Each is an object with its `type`:
+
+| Type | Fields |
+| --- | --- |
+| `person` | `id`, `text`, `images`, `records` (the chips the message names), `at`, `action` (the action whose **Do it** it goes on after) |
+| `reply` | `id`, `at`: the start of the assistant's reply |
+| `writing`, `text` | A text is being checked; then `text`, whole |
+| `step` | `id`, `label`, `done_label`, `state` (`running`, `done` or `refused`); a later step of the same id changes its state |
+| `plan` | `steps`, replacing the plan shown |
+| `action` | `action`: the action's values with its summary, state and chips; a later one of the same id changes it |
+| `sign` | `model`, `id`, `title`, `blocked`: open the document's signing dialog, or say what refuses the signature |
+| `records` | `records`: the chips of the records an answer is about |
+| `answered` | `question` (the open question's id), `records` (the chip of the record chosen, empty for a yes or no without a record, a value or **None of these**): sent first, when the turn reads the person's typed message as the answer to the open question |
+| `question` | `id`, `kind` (`yes_no`, `records`, `values` or `value`), `text`, `records`, `options`, `value` (the kind of value asked, such as `date`), `placeholder` |
+| `guide` | `id`, `guide`: the answer of [`guide.where`](#where-things-are) as it was given, sent after its step |
+| `error` | `message` |
+| `title` | `title` of the conversation |
+| `done` | `usage`: the share of today's limits used |
+
+The session info gives the panel `assistant.referenceable`, the list of the model names a message can reference, so it offers the open form's record or a list's selected records as a tag without a request.
 
 ### Questions
 
