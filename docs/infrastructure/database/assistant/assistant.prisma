@@ -105,7 +105,7 @@ model AssistantAction {
   origin          String                 @db.VarChar
   /// proposed, waiting, done, refused, failed, cancelled or signing.
   state           String                 @db.VarChar
-  /// What the handler returned, or the refusal's message.
+  /// What the handler returned, or the refusal the model is told and the message the person is shown.
   result          Json?
   /// The id of the model's call that asked for it.
   key             String                 @unique @db.VarChar

@@ -4,6 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 import { openRecord } from "../records";
+import { readableDate } from "../plain";
 import { RecordChip } from "../record_chip/record_chip";
 import { timeOf } from "../times";
 
@@ -43,6 +44,11 @@ export class AssistantAction extends Component {
     }
     const by = this.action.state === "done" ? _t("Done by you") : _t("Tried by you");
     return `${by} · ${timeOf(this.action.decidedAt)}`;
+  }
+
+  // A changed value as the person reads it, a date in their language.
+  readable(value) {
+    return value ? readableDate(String(value)) : value;
   }
 
   get open() {

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_READ_ONLY
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
-from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json
+from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
 from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
 
@@ -18,8 +18,8 @@ _logger = logging.getLogger(__name__)
 
 # What the model is told of a change shown to the person.
 SHOWN_NOTE = (
-    "Not made yet. The change is shown to the person, who makes it with Do it or keeps it for later with Wait. Tell "
-    "them it waits for them; never say it is done."
+    "Not made yet. The change is shown to the person, who makes it with Do it or keeps it for later with Wait. Never "
+    "say it is done, and say nothing of it waiting: MediLab shows its state."
 )
 
 
@@ -85,7 +85,7 @@ def dispatch(environment, offered, call, scope):
                 return refused(call, env._("Signing is done on the document, by the person."))
             summary = as_json(operation.summary(env, call["arguments"]))
         except REFUSALS as refusal:
-            return refused(call, str(refusal.args[0] if refusal.args else refusal))
+            return refused(call, refusal_text(refusal))
         except Exception:
             error_id = uuid.uuid4().hex[:8]
             _logger.exception("Assistant operation %s failed, error %s", operation.name, error_id)

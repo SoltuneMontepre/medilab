@@ -15,16 +15,16 @@
             <t t-foreach="summary.changes" t-as="item" t-key="item_index">
                 <dt class="text-muted fw-normal" t-out="item.field"/>
                 <dd>
-                    <span t-if="item.before" class="o_assistant_before text-muted" t-out="item.before"/>
+                    <span t-if="item.before" class="o_assistant_before text-muted" t-out="this.readable(item.before)"/>
                     <i t-if="item.before" class="oi mx-1 text-muted" data-icon="arrow_forward" role="img" aria-label="becomes"/>
-                    <span class="fw-semibold" t-out="item.after or '—'"/>
+                    <span class="fw-semibold" t-out="this.readable(item.after) or '—'"/>
                 </dd>
             </t>
         </dl>
         <div t-if="action.records?.length" class="o_assistant_chips">
             <RecordChip t-foreach="action.records" t-as="record" t-key="record.model + record.id" record="record"/>
         </div>
-        <div t-if="action.result?.refused" class="small text-danger" t-out="action.result.refused"/>
+        <div t-if="action.result?.refused" class="small text-danger" t-out="action.result.message or action.result.refused"/>
         <div t-if="this.open and this.local.busy" class="d-flex align-items-center gap-2 small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
             <span class="o_assistant_shimmer">Making the change</span>

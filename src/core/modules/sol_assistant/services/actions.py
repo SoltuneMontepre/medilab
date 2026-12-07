@@ -31,6 +31,25 @@ _logger = logging.getLogger(__name__)
 REFUSALS = (OperationRefused, UserError, AccessError, ValidationError)
 
 
+def refusal_text(refusal):
+    return str(refusal.args[0] if refusal.args else refusal)
+
+
+def shown_refusal(env, refusal):
+    """A refusal as the person reads it: the system's own message, which the screens show, or plain words in place of
+    one written for the model or naming the system's technical names."""
+    if isinstance(refusal, OperationRefused):
+        return env._("This change could not be made: something it names was not found or has changed. Ask me again.")
+    if isinstance(refusal, AccessError):
+        return env._("You may not make this change.")
+    return refusal_text(refusal)
+
+
+def refused_result(env, refusal):
+    """The result of a refused action: the refusal the model is told, and the message its card shows."""
+    return {"refused": refusal_text(refusal), "message": shown_refusal(env, refusal)}
+
+
 def as_json(value):
     """A value as plain JSON, with dates and other values as text."""
     return json.loads(json.dumps(value, default=str))
@@ -109,7 +128,15 @@ def run(env, action_id, check_summary=False):
         return action
     operation = declared_operations().get(action.operation)
     if operation is None:
-        action.write({"state": ACTION_REFUSED, "result": {"refused": env._("This operation no longer exists.")}})
+        action.write(
+            {
+                "state": ACTION_REFUSED,
+                "result": {
+                    "refused": env._("This operation no longer exists."),
+                    "message": env._("This change can no longer be made."),
+                },
+            }
+        )
         return action
     person = env(context={**env.context, ACTION_CONTEXT: action.id})
     if check_summary:
@@ -123,13 +150,18 @@ def run(env, action_id, check_summary=False):
             documents = documents_of(operation.records(person, action.arguments, result) if operation.records else [])
         action.write({"state": ACTION_DONE, "result": result, "documents": documents})
     except REFUSALS as refusal:
-        action.write(
-            {"state": ACTION_REFUSED, "result": {"refused": str(refusal.args[0] if refusal.args else refusal)}}
-        )
+        action.write({"state": ACTION_REFUSED, "result": refused_result(env, refusal)})
     except Exception:
         error_id = uuid.uuid4().hex[:8]
         _logger.exception("Assistant action %s failed, error %s", action.id, error_id)
-        action.write({"state": ACTION_FAILED, "result": {"refused": env._("The change failed, error %s.", error_id)}})
+        result = {
+            "refused": env._("The change failed, error %s.", error_id),
+            "message": env._(
+                "Something went wrong and the change was not made. If it happens again, give support the code %s.",
+                error_id,
+            ),
+        }
+        action.write({"state": ACTION_FAILED, "result": result})
     return action
 
 

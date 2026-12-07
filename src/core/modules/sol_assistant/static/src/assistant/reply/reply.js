@@ -5,10 +5,12 @@ import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantPlan } from "../plan/plan";
 import { recordKey } from "../records";
 
-// Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs.
+// Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs. A refused step is
+// left out: it is a read the person did not ask for, or a call the assistant corrects itself, and a change the person
+// asked for that is refused shows on its card.
 function grouped(steps) {
   const groups = [];
-  for (const step of steps) {
+  for (const step of steps.filter((found) => found.state !== "refused")) {
     const last = groups.at(-1);
     if (last?.label === step.label) {
       last.count += 1;
@@ -17,10 +19,7 @@ function grouped(steps) {
       groups.push({ id: step.id, label: step.label, count: 1, states: [step.state] });
     }
   }
-  return groups.map(({ states, ...group }) => ({
-    ...group,
-    state: states.includes("running") ? "running" : states.includes("refused") ? "refused" : "done",
-  }));
+  return groups.map(({ states, ...group }) => ({ ...group, state: states.includes("running") ? "running" : "done" }));
 }
 
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
@@ -49,12 +48,9 @@ export class AssistantReply extends Component {
         stale = Boolean(part.action.decidedAt);
       } else if (part.steps) {
         const steps = grouped(part.steps);
-        blocks.push({
-          key: index,
-          steps,
-          refused: steps.some((step) => step.state === "refused"),
-          summary: steps.map((step) => this.stepLabel(step)).join(" · "),
-        });
+        if (steps.length) {
+          blocks.push({ key: index, steps, summary: steps.map((step) => this.stepLabel(step)).join(" · ") });
+        }
         stale = false;
       } else if (!stale) {
         const records = shown.size

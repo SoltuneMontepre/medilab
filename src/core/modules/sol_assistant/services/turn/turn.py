@@ -118,7 +118,7 @@ class Turn:
                 if made:
                     action = actions.run(env, action.id, check_summary=True)
             except REFUSALS as refusal:
-                raise TurnRefused(str(refusal.args[0] if refusal.args else refusal)) from refusal
+                raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
             decided = [events.action(actions.action_values(env, action))]
             if not made or action.state in ACTION_OPEN_STATES:
                 return decided, False

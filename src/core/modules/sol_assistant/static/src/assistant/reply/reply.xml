@@ -4,9 +4,8 @@
 <t t-name="sol_assistant.AssistantStep">
     <li t-attf-class="o_assistant_step o_assistant_step_#{step.state}">
         <i t-if="step.state === 'running'" class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
-        <i t-elif="step.state === 'refused'" class="oi text-warning" data-icon="block" role="img" aria-label="Refused"/>
         <i t-else="" class="oi text-success" data-icon="check_circle" role="img" aria-label="Done"/>
-        <span t-attf-class="text-truncate #{step.state === 'running' ? 'o_assistant_shimmer' : step.state === 'refused' ? 'text-decoration-line-through' : ''}" t-out="this.stepLabel(step)"/>
+        <span t-attf-class="text-truncate #{step.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="this.stepLabel(step)"/>
     </li>
 </t>
 
@@ -20,8 +19,7 @@
             </ul>
             <div t-elif="block.steps" class="o_assistant_steps_done">
                 <button type="button" class="o_assistant_steps_line" t-att-aria-expanded="this.isOpen(block.key) ? 'true' : 'false'" t-on-click="() => this.toggle(block.key)">
-                    <i t-if="block.refused" class="oi text-warning" data-icon="block" role="img" aria-label="Refused"/>
-                    <i t-else="" class="oi" data-icon="check_circle" role="img" aria-label="Done"/>
+                    <i class="oi" data-icon="check_circle" role="img" aria-label="Done"/>
                     <span class="text-truncate" t-out="block.summary"/>
                     <i class="oi" t-att-data-icon="this.isOpen(block.key) ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
                 </button>

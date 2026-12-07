@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:34+0000\n"
-"PO-Revision-Date: 2026-12-07 17:34+0000\n"
+"POT-Creation-Date: 2026-12-07 17:42+0000\n"
+"PO-Revision-Date: 2026-12-07 17:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -639,7 +639,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
 msgid "Refused"
 msgstr ""
@@ -705,6 +704,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/dispatch.py:0
 msgid "Signing is done on the document, by the person."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid ""
+"Something went wrong and the change was not made. If it happens again, give "
+"support the code %s."
 msgstr ""
 
 #. module: sol_assistant
@@ -845,6 +852,20 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
+msgid "This change can no longer be made."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid ""
+"This change could not be made: something it names was not found or has "
+"changed. Ask me again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr ""
 
@@ -936,6 +957,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Write a message first."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "You may not make this change."
 msgstr ""
 
 #. module: sol_assistant

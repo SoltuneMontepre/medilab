@@ -64,7 +64,7 @@ class AssistantAction(models.Model, AssistantActionBase):
             default="proposed",
             index=True,
         )
-        # What the handler returned, or the refusal's message.
+        # What the handler returned, or the refusal the model is told and the message the person is shown.
         result = fields.Json(readonly=True)
         # The id of the model's call that asked for it.
         key = fields.Char(required=True, readonly=True)

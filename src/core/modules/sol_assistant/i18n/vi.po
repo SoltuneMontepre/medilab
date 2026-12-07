@@ -584,7 +584,7 @@ msgstr "Lý do"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__refused
 msgid "Refused"
 msgstr "Bị Từ Chối"
 
@@ -649,6 +649,12 @@ msgstr "Đang Ký"
 #: code:addons/sol_assistant/services/turn/dispatch.py:0
 msgid "Signing is done on the document, by the person."
 msgstr "Việc ký được thực hiện trên tài liệu, bởi chính người ký."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Something went wrong and the change was not made. If it happens again, give support the code %s."
+msgstr "Đã có lỗi xảy ra và thay đổi chưa được thực hiện. Nếu lỗi lặp lại, hãy gửi mã %s cho bộ phận hỗ trợ."
 
 #. module: sol_assistant
 #. odoo-python
@@ -782,6 +788,18 @@ msgstr "Đang suy nghĩ"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
+msgid "This change can no longer be made."
+msgstr "Không thể thực hiện thay đổi này nữa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "This change could not be made: something it names was not found or has changed. Ask me again."
+msgstr "Không thể thực hiện thay đổi này: một mục trong đó không tìm thấy hoặc đã thay đổi. Hãy hỏi lại tôi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr "Thay đổi này đang được thực hiện."
 
@@ -870,6 +888,12 @@ msgstr "Web"
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Write a message first."
 msgstr "Hãy viết tin nhắn trước."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "You may not make this change."
+msgstr "Bạn không được phép thực hiện thay đổi này."
 
 #. module: sol_assistant
 #. odoo-python
