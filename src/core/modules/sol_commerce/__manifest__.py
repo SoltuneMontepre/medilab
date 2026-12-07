@@ -35,6 +35,7 @@
         "security/invoice_access.xml",
         "security/order_template_access.xml",
         "security/support_access.xml",
+        "views/invoicing/accounting_overview_views.xml",
         "views/invoicing/invoice_adjustment_views.xml",
         "views/invoicing/account_move_views.xml",
         "views/invoicing/account_payment_views.xml",
@@ -90,6 +91,7 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "sol_commerce/static/src/invoicing/accounting_overview/*",
             "sol_commerce/static/src/views/html_record_link.js",
             "sol_commerce/static/src/views/html_record_link.xml",
             "sol_commerce/static/src/views/order_line_list.js",

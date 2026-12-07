@@ -83,46 +83,38 @@
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
-                    <div class="alert alert-danger" role="alert" invisible="not at_risk">
-                        This test is at risk of missing its internal due date.
+                    <div
+                        class="alert alert-warning py-2"
+                        role="alert"
+                        invisible="not (at_risk or schedule_bottleneck or (outsourcing_suggested and status in ('waiting', 'assigned')) or (tester_not_free and status in ('waiting', 'assigned', 'testing')) or ((due_date_conflict or due_on_non_working_day) and status in ('waiting', 'assigned', 'testing', 'outsourced')))"
+                    >
+                        <div class="fw-bold text-danger" invisible="not at_risk">
+                            This test is at risk of missing its internal due date.
+                        </div>
+                        <ul class="mb-0 ps-3">
+                            <li invisible="not schedule_bottleneck">
+                                What keeps this test from finishing by its due date:
+                                <field name="schedule_bottleneck" class="d-inline fw-bold" readonly="1" />
+                            </li>
+                            <li invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids">
+                                No machine can finish this test before its due date. Outsource it through a subcontracted way of testing.
+                            </li>
+                            <li invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or outsourcing_method_ids">
+                                No machine can finish this test before its due date, and no subcontractor offers a way of testing for it.
+                            </li>
+                            <li invisible="not tester_not_free or status not in ('waiting', 'assigned', 'testing')">
+                                The assigned tester has no free time before the due date. The head of department can assign the test to another tester or plan OverTime for them.
+                            </li>
+                            <li invisible="not due_date_conflict or status not in ('waiting', 'assigned', 'testing', 'outsourced')">
+                                The due date was changed by hand and is now later than the date the request's expected date gives.
+                            </li>
+                            <li invisible="not due_on_non_working_day or status not in ('waiting', 'assigned', 'testing', 'outsourced')">
+                                The due date is not a working day of the company calendar.
+                            </li>
+                        </ul>
                     </div>
                     <field name="at_risk" invisible="1" />
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids"
-                    >
-                        No machine can finish this test before its due date. Outsource it through a subcontracted way of testing.
-                    </div>
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or outsourcing_method_ids"
-                    >
-                        No machine can finish this test before its due date, and no subcontractor offers a way of testing for it.
-                    </div>
-                    <div class="alert alert-warning" role="alert" invisible="not tester_not_free or status not in ('waiting', 'assigned', 'testing')">
-                        The assigned tester has no free time before the due date. The head of department can assign the test to another tester or plan OverTime for them.
-                    </div>
                     <field name="tester_not_free" invisible="1" />
-                    <div class="alert alert-warning d-flex gap-1" role="alert" invisible="not schedule_bottleneck">
-                        <span>What keeps this test from finishing by its due date:</span>
-                        <field name="schedule_bottleneck" class="fw-bold" readonly="1" />
-                    </div>
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not due_date_conflict or status not in ('waiting', 'assigned', 'testing', 'outsourced')"
-                    >
-                        The due date was changed by hand and is now later than the date the request's expected date gives.
-                    </div>
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not due_on_non_working_day or status not in ('waiting', 'assigned', 'testing', 'outsourced')"
-                    >
-                        The due date is not a working day of the company calendar.
-                    </div>
                     <field name="due_date_conflict" invisible="1" />
                     <field name="due_on_non_working_day" invisible="1" />
                     <div class="oe_title">

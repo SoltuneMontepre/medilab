@@ -432,7 +432,7 @@ export class OperationsBoard extends Component {
     const items = this.allMachineCapacities;
     return [
       { key: "all", label: _t("All"), count: items.length },
-      { key: "available", label: _t("Available"), count: items.filter((item) => item.isAvailable).length },
+      { key: "available", label: _t("Free"), count: items.filter((item) => item.isAvailable).length },
       { key: "occupied", label: _t("Fully occupied"), count: items.filter((item) => item.isOccupied).length },
       { key: "maintenance", label: _t("Maintenance"), count: items.filter((item) => item.isMaintenance).length },
       { key: "conflict", label: _t("Conflicts"), count: items.filter((item) => item.hasConflict).length },
@@ -511,38 +511,7 @@ export class OperationsBoard extends Component {
     const items = [];
     const dept = this.state.department;
 
-    // 1. Priority requests & plan revisions requiring review
-    for (const proposal of this.filteredProposals) {
-      const impact = this.proposalImpactMeta(proposal);
-      const isCritical = impact.tone === "danger";
-      const whyParts = [];
-      if (proposal.requested_date) {
-        whyParts.push(_t("Requested %s", this.shortDate(proposal.requested_date)));
-      }
-      if (proposal.earliest_date) {
-        whyParts.push(_t("Earliest %s", this.shortDate(proposal.earliest_date)));
-      }
-      if (proposal.at_risk_count) {
-        whyParts.push(_t("%s existing tests put at risk", proposal.at_risk_count));
-      } else if (proposal.conflict_count) {
-        whyParts.push(_t("%s pinned bookings in conflict", proposal.conflict_count));
-      } else if (proposal.moved_count) {
-        whyParts.push(_t("%s bookings affected", proposal.moved_count));
-      }
-      items.push({
-        key: `prop-${proposal.model}-${proposal.id}`,
-        severity: isCritical ? "critical" : "high",
-        rank: isCritical ? 0 : 1,
-        category: this.proposalKindLabel(proposal.kind),
-        what: proposal.title || _t("Schedule adjustment"),
-        affected: [...proposal.departments, ...proposal.affected_machines.slice(0, 2)].join(" · "),
-        why: whyParts.join(" · ") || proposal.reason || _t("Requires scheduling decision"),
-        actionLabel: _t("Review proposal"),
-        run: () => this.openProposal(proposal),
-      });
-    }
-
-    // 2. Machine overruns (grouped per machine)
+    // 1. Machine overruns (grouped per machine)
     const overrunByMachine = new Map();
     for (const booking of this.data.bookings) {
       if (!booking.overrun || (dept && booking.department !== dept)) {
@@ -600,8 +569,12 @@ export class OperationsBoard extends Component {
         what: order.code,
         affected: [order.customer, ...order.departments].filter(Boolean).join(" · "),
         why: order.committed_date
-          ? _t("%(count)s open tests · expected %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
-          : _t("%s open tests past due", openCount),
+          ? openCount === 1
+            ? _t("1 open test · expected %s", this.shortDate(order.committed_date))
+            : _t("%(count)s open tests · expected %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
+          : openCount === 1
+            ? _t("1 open test past due")
+            : _t("%s open tests past due", openCount),
         actionLabel: _t("Open order"),
         run: () => this.openOrder(order.id),
       });
@@ -617,8 +590,12 @@ export class OperationsBoard extends Component {
         what: order.code,
         affected: [order.customer, ...order.departments].filter(Boolean).join(" · "),
         why: order.committed_date
-          ? _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
-          : _t("%s open tests at risk of missing deadline", openCount),
+          ? openCount === 1
+            ? _t("1 open test · likely to miss %s", this.shortDate(order.committed_date))
+            : _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
+          : openCount === 1
+            ? _t("1 open test at risk of missing deadline")
+            : _t("%s open tests at risk of missing deadline", openCount),
         actionLabel: _t("Open order"),
         run: () => this.openOrder(order.id),
       });
@@ -655,7 +632,7 @@ export class OperationsBoard extends Component {
         category: _t("Capacity bottleneck"),
         what: machine.name,
         affected: machine.department || machine.location,
-        why: _t("%(pct)s%% utilized · %(avail)s free", { pct: machine.utilizationPct, avail: machine.availableLabel }),
+        why: _t("%(pct)s% utilized · %(avail)s free", { pct: machine.utilizationPct, avail: machine.availableLabel }),
         actionLabel: _t("Inspect"),
         run: () => this.focusMachine(machine),
       });
@@ -1448,7 +1425,7 @@ export class OperationsBoard extends Component {
     const state = this.machineState(machine);
     const now = this.state.now;
     const coming = this.data.bookings
-      .filter((booking) => booking.machine_id === machine.id && booking.endAt && booking.endAt > now)
+      .filter((booking) => booking.machine_id === machine.id && booking.status !== "in_progress" && booking.endAt && booking.endAt > now)
       .sort((a, b) => a.startAt - b.startAt);
     const warnings = [...(machine.warnings || [])];
     if (machine.service_warning) {

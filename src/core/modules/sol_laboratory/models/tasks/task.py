@@ -323,6 +323,9 @@ class Task(models.Model, TaskBase):
                     vals.setdefault("assigned_by_id", person.id)
         tasks = super().create(vals_list)
         tasks._sync_calendar_event()
+        assigned = tasks.filtered("assignee_id")
+        if assigned:
+            self.env[MODEL_SAMPLE]._follow_assignment(assigned)
         # A new testing task brings work to its department's plan.
         self.env[MODEL_MACHINE_BOOKING]._plan(tasks.sudo().filtered_domain(self._testing_domain()).department_id)
         return tasks

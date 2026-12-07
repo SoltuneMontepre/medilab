@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Onboarding",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Stage Laboratory master data collected from trusted public sources",
     "category": "Services/Laboratory",
     "icon": "/sol_onboarding/static/description/icon.svg",
@@ -10,11 +10,11 @@
     "external_dependencies": {"python": ["pdfminer.six"]},
     "data": [
         "security/onboarding_security.xml",
-        "security/ir.access.csv",
         "data/onboarding_sector_data.xml",
         "data/onboarding_source_data.xml",
         "data/ir_sequence_data.xml",
         "data/permission_data.xml",
+        "security/ir.access.csv",
         "data/notification_event_data.xml",
         "data/ir_cron_data.xml",
         "data/scheduled_job_data.xml",

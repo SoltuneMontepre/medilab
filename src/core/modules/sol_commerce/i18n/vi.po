@@ -1218,6 +1218,16 @@ msgid "Account number"
 msgstr "Số tài khoản"
 
 #. module: sol_commerce
+#: model:ir.ui.menu,name:sol_commerce.menu_accounting_root
+msgid "Accounting"
+msgstr "Kế toán"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_accounting_overview
+msgid "Accounting Overview"
+msgstr "Bảng thông tin kế toán"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__account_tax_id
 msgid "Accounting Tax"
 msgstr "Thuế Kế Toán"
@@ -1505,10 +1515,12 @@ msgid "Always sent"
 msgstr "Luôn được gửi"
 
 #. module: sol_commerce
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__amount
@@ -2332,6 +2344,8 @@ msgid "Collect Samples At"
 msgstr "Lấy Mẫu Ở"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__collected
 msgid "Collected"
 msgstr "Đã thu"
@@ -2761,9 +2775,13 @@ msgid "Currency"
 msgstr "Tiền tệ"
 
 #. module: sol_commerce
+#. odoo-javascript
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__partner_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__customer_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__customer_id
@@ -2776,7 +2794,6 @@ msgstr "Tiền tệ"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
-#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 msgid "Customer"
 msgstr "Khách Hàng"
 
@@ -2874,6 +2891,8 @@ msgstr ""
 "môi trường."
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__date
@@ -2938,6 +2957,12 @@ msgstr "Số Ngày Đến Thanh Toán"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__days_to_quote
 msgid "Days to Quote"
 msgstr "Số Ngày Đến Báo Giá"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "Days to reconcile"
+msgstr "Ngày cần đối soát"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__deadline
@@ -3195,6 +3220,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_base_module_uninstall__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_mail_message__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_accounting_overview__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_audit_entry__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__display_name
@@ -3213,6 +3239,8 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_person__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__display_name
@@ -3248,8 +3276,6 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__display_name
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -3295,7 +3321,6 @@ msgid "Duration (minutes)"
 msgstr "Thời lượng (phút)"
 
 #. module: sol_commerce
-#: model:ir.ui.menu,name:sol_commerce.menu_commerce_root
 #: model_terms:ir.ui.view,arch_db:sol_commerce.res_config_settings_view_form
 msgid "E-commerce"
 msgstr "Thương Mại Điện Tử"
@@ -3873,6 +3898,7 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_base_module_uninstall__id
 #: model:ir.model.fields,field_description:sol_commerce.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:sol_commerce.field_mail_message__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_accounting_overview__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_audit_entry__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__id
@@ -3891,6 +3917,8 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_person__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__id
@@ -3926,8 +3954,6 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__id
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
 msgid "ID"
 msgstr "ID"
 
@@ -4091,6 +4117,8 @@ msgid "Invoice sent"
 msgstr "Hóa đơn đã gửi"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__invoiced
 msgid "Invoiced"
 msgstr "Đã xuất hóa đơn"
@@ -4115,6 +4143,12 @@ msgstr "Hóa đơn"
 #: code:addons/sol_commerce/models/invoicing/sale_advance_payment_inv.py:0
 msgid "Invoices are created only from confirmed orders."
 msgstr "Hóa đơn chỉ được tạo từ đơn hàng đã xác nhận."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "Invoices to post"
+msgstr "Hóa đơn chờ vào sổ"
 
 #. module: sol_commerce
 #. odoo-python
@@ -4266,6 +4300,12 @@ msgstr "Cập nhật lần cuối vào"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
 msgid "Late"
 msgstr "Trễ hạn"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
+msgid "Latest payments"
+msgstr "Thanh toán gần đây"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__line_ids
@@ -4451,6 +4491,12 @@ msgstr "Thiếu thanh toán"
 #: model:ir.model,name:sol_commerce.model_base_module_uninstall
 msgid "Module Uninstall"
 msgstr "Gỡ Cài Đặt Phân Hệ"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "Money received"
+msgstr "Tiền đã nhận"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_time__morning
@@ -5281,6 +5327,12 @@ msgid "Overdue"
 msgstr "Quá hạn"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "Overdue invoices"
+msgstr "Hóa đơn quá hạn"
+
+#. module: sol_commerce
 #: model:ir.actions.server,name:sol_commerce.ir_cron_overdue_reminders_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_commerce.scheduled_job_overdue_reminders
 msgid "Overdue reminders"
@@ -5296,6 +5348,12 @@ msgstr "Thanh toán thừa"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_owed
 msgid "Owed"
 msgstr "Còn nợ"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "Owed by age of the debt"
+msgstr "Còn nợ theo tuổi nợ"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_bank_reference
@@ -5689,6 +5747,8 @@ msgid "Payment deadline"
 msgstr "Hạn thanh toán"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_search
 msgid "Payment method"
 msgstr "Phương thức thanh toán"
@@ -5752,6 +5812,12 @@ msgstr "Khoản thanh toán bị từ chối: %(reason)s"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
 msgid "Payments"
 msgstr "Thanh toán"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "Payments to confirm"
+msgstr "Thanh toán chờ xác nhận"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__payos_available
@@ -6685,6 +6751,12 @@ msgid "Reference"
 msgstr "Tham Chiếu"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
+msgid "Refresh"
+msgstr "Làm mới"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
 msgid "Refuse"
@@ -6792,6 +6864,11 @@ msgstr "Báo Cáo In"
 #: model:ir.model,name:sol_commerce.model_medilab_report_template
 msgid "Report Template"
 msgstr "Mẫu Biểu Mẫu"
+
+#. module: sol_commerce
+#: model:ir.ui.menu,name:sol_commerce.menu_accounting_reporting
+msgid "Reporting"
+msgstr "Báo cáo"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
@@ -7477,11 +7554,14 @@ msgid "State"
 msgstr "Trạng thái"
 
 #. module: sol_commerce
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__status
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__status
@@ -7492,9 +7572,8 @@ msgstr "Trạng thái"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__status
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 msgid "Status"
 msgstr "Trạng Thái"
 
@@ -8424,6 +8503,12 @@ msgstr "Mục này không có trong danh mục."
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "This month"
+msgstr "Tháng này"
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/cancellation_request.py:0
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "This order already has an open cancellation request."
@@ -8568,6 +8653,12 @@ msgid "To"
 msgstr "Gửi đến"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
+msgid "To do"
+msgstr "Việc cần làm"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "To pay in another way, talk to your salesperson first."
 msgstr ""
@@ -8576,10 +8667,10 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
-#: code:addons/sol_commerce/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list
@@ -9185,7 +9276,11 @@ msgid "Left to pay"
 msgstr "Còn phải thu"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
+#: model:ir.actions.client,name:sol_commerce.action_medilab_accounting_overview
 #: model:ir.model,name:sol_commerce.model_medilab_overview
+#: model:ir.ui.menu,name:sol_commerce.menu_accounting_overview
 msgid "Overview"
 msgstr "Bảng thông tin"
 
@@ -10035,6 +10130,13 @@ msgid ""
 msgstr ""
 "%s không còn gì để hỏi: các cách thử đã được thiết lập hoặc đã được yêu cầu "
 "thiết lập."
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
+msgid "Nothing to show: you can open none of the documents counted here."
+msgstr ""
+"Không có gì để hiển thị: bạn không được mở chứng từ nào được đếm ở đây."
 
 #. module: sol_commerce
 #. odoo-python

@@ -19,8 +19,15 @@ msgstr ""
 #. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_limits.py:0
 msgid "%(record)s needs these values first: %(values)s."
 msgstr "%(record)s cần nhập trước các giá trị: %(values)s."
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "%(score)s%% similar to \"%(name)s\""
+msgstr "Giống \"%(name)s\" %(score)s%%"
 
 #. module: sol_onboarding
 #. odoo-python
@@ -33,6 +40,12 @@ msgstr "%s dòng có gợi ý khớp cần xác nhận hoặc bỏ"
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "%s need a parameter and a sample type"
 msgstr "%s dòng cần có chỉ tiêu và loại mẫu"
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+msgid "%s need a unit or a department"
+msgstr "%s dòng cần đơn vị hoặc phòng ban"
 
 #. module: sol_onboarding
 #. odoo-python
@@ -107,6 +120,7 @@ msgstr "Gợi ý từ AI: %s dòng phạm vi"
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Accept"
 msgstr "Chấp nhận"
 
@@ -212,6 +226,7 @@ msgstr "Đã hủy"
 
 #. module: sol_onboarding
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__kind__certificate
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_certificate
 msgid "Certificate"
 msgstr "Giấy chứng nhận"
 
@@ -237,6 +252,17 @@ msgstr "Bản ghi con"
 #: code:addons/sol_onboarding/models/onboarding/onboarding_run.py:0
 msgid "Choose an organisation, a sector or a scope file to collect for."
 msgstr "Hãy chọn tổ chức, ngành hoặc tệp phạm vi công nhận cần thu thập."
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Clear"
+msgstr "Bỏ khớp"
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Clear matches"
+msgstr "Bỏ khớp"
 
 #. module: sol_onboarding
 #. odoo-python
@@ -306,8 +332,19 @@ msgid "Config Settings"
 msgstr "Cài đặt cấu hình"
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Confirm"
+msgstr "Xác nhận"
+
+#. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Confirm match"
+msgstr "Xác nhận khớp"
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Confirm matches"
 msgstr "Xác nhận khớp"
 
 #. module: sol_onboarding
@@ -358,6 +395,7 @@ msgstr "Tạo lượt thu thập"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__create_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__create_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__create_uid
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -370,6 +408,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__create_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__create_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__create_date
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -408,6 +447,7 @@ msgstr "Cần phòng ban"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -430,6 +470,11 @@ msgstr "Sửa lượt thu thập"
 #: model:medilab.permission,name:sol_onboarding.permission_onboarding_staged_record_edit_all
 msgid "Edit staged records"
 msgstr "Sửa bản ghi chờ duyệt"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__edited
+msgid "Edited"
+msgstr "Đã sửa"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__edited_values
@@ -484,6 +529,11 @@ msgid "Food"
 msgstr "Thực phẩm"
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "From the list"
+msgstr "Theo danh sách"
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__host
 msgid "Host"
 msgstr "Tên miền"
@@ -507,6 +557,7 @@ msgstr "Tên miền"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__id
 msgid "ID"
 msgstr "ID"
 
@@ -532,6 +583,16 @@ msgid ""
 msgstr "Phòng thí nghiệm hiện đã có mã này với giá trị khác. Hãy xem các thay đổi rồi chấp nhận."
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__lod
+msgid "LOD"
+msgstr "LOD"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__loq
+msgid "LOQ"
+msgstr "LOQ"
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__lang
 msgid "Language"
 msgstr "Ngôn ngữ"
@@ -550,6 +611,7 @@ msgstr "Yêu cầu gần nhất lúc"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__write_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__write_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__write_uid
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -562,6 +624,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__write_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__write_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__write_date
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -571,6 +634,17 @@ msgstr "Cập nhật lần cuối vào"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_limit
 msgid "Limit"
 msgstr "Giới hạn"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__limit_ids
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+msgid "Limits"
+msgstr "Giới hạn"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__line_id
+msgid "Line"
+msgstr "Dòng"
 
 #. module: sol_onboarding
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__action__link
@@ -606,6 +680,11 @@ msgstr "Cần nhóm chính"
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Match"
 msgstr "Khớp với"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_score
+msgid "Match Score"
+msgstr "Điểm khớp"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_material
@@ -685,6 +764,11 @@ msgid "Onboarding Source"
 msgstr "Nguồn tin cậy"
 
 #. module: sol_onboarding
+#: model:ir.model,name:sol_onboarding.model_medilab_onboarding_staged_limit
+msgid "Onboarding Staged Limit"
+msgstr "Giới hạn chờ duyệt"
+
+#. module: sol_onboarding
 #: model:ir.actions.server,name:sol_onboarding.ir_cron_onboarding_crawl_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_onboarding.scheduled_job_onboarding_crawl
 msgid "Onboarding crawl"
@@ -731,6 +815,11 @@ msgstr "Chỉ có thể chấp nhận các bản ghi đang chờ duyệt."
 msgid ""
 "Only staged records to review can be rejected or have their match confirmed."
 msgstr "Chỉ có thể từ chối hoặc xác nhận khớp các bản ghi đang chờ duyệt."
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Open PDF"
+msgstr "Mở PDF"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__organisation_id
@@ -802,6 +891,11 @@ msgid "Pages Skipped"
 msgstr "Trang đã bỏ qua"
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__parameter_name
+msgid "Parameter"
+msgstr "Chỉ Tiêu"
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid "Parameter Key"
@@ -821,6 +915,12 @@ msgstr "Bản ghi cha"
 #: model:medilab.onboarding.sector,name:sol_onboarding.sector_pharmaceuticals
 msgid "Pharmaceuticals"
 msgstr "Dược phẩm"
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_limits.py:0
+msgid "Pick the unit of %(parameter)s on %(line)s."
+msgstr "Chọn đơn vị của %(parameter)s trên %(line)s."
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__progress
@@ -878,6 +978,7 @@ msgstr "Bản ghi chờ duyệt không chấp nhận được"
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Reject"
 msgstr "Từ chối"
 
@@ -901,6 +1002,7 @@ msgstr "Từ chối"
 
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Reopen"
 msgstr "Mở lại"
 
@@ -1052,6 +1154,11 @@ msgid "Stage Laboratory master data collected from trusted public sources"
 msgstr "Lưu tạm dữ liệu danh mục của phòng thí nghiệm thu thập từ các nguồn công khai đáng tin cậy"
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Staged"
+msgstr "Chờ duyệt"
+
+#. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_onboarding_staged_record
 msgid "Staged Record"
 msgstr "Bản ghi chờ duyệt"
@@ -1063,6 +1170,7 @@ msgstr "Bản ghi chờ duyệt"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__staged_record_ids
 #: model:ir.ui.menu,name:sol_onboarding.menu_onboarding_staged_record
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_run_form
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__need_ids
 msgid "Staged Records"
 msgstr "Bản ghi chờ duyệt"
 
@@ -1153,6 +1261,7 @@ msgstr "Chỉ tiêu"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__field_id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__field_id
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__kind__testing_field
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_field
 msgid "Testing Field"
 msgstr "Lĩnh vực thử nghiệm"
 
@@ -1262,6 +1371,17 @@ msgid "To Review"
 msgstr "Chờ duyệt"
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__unit_id
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__unit_id
+msgid "Unit"
+msgstr "Đơn vị"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__unit_text
+msgid "Unit Text"
+msgstr "Đơn vị theo danh sách"
+
+#. module: sol_onboarding
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__action__update
 msgid "Update"
 msgstr "Cập nhật"
@@ -1291,6 +1411,11 @@ msgid "Values"
 msgstr "Giá trị"
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_material_vi
+msgid "Vietnamese Material"
+msgstr "Vật liệu tiếng Việt"
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid "Vietnamese Name"
@@ -1299,6 +1424,7 @@ msgstr "Tên tiếng Việt"
 #. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_test_vi
 msgid "Vietnamese Test Name"
 msgstr "Tên phép thử tiếng Việt"
 
@@ -1311,6 +1437,16 @@ msgstr "Cách Thử"
 #: model_terms:ir.actions.act_window,help:sol_onboarding.action_medilab_onboarding_run
 msgid "What the run finds waits under Staged Records until you accept it."
 msgstr "Những gì lượt thu thập tìm được sẽ chờ ở mục Bản ghi chờ duyệt cho đến khi bạn chấp nhận."
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_note
+msgid "Why Matched"
+msgstr "Lý do khớp"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__suggestion_note
+msgid "Why Suggested"
+msgstr "Lý do gợi ý"
 
 #. module: sol_onboarding
 #. odoo-python

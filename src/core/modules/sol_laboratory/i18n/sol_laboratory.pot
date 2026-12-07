@@ -1733,11 +1733,6 @@ msgid "<span>Version</span>"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-msgid "<span>What keeps this test from finishing by its due date:</span>"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "<strong>Earliest feasible date:</strong>"
 msgstr ""
@@ -15345,12 +15340,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
-msgid "Only the head of a department that tests %s creates its folders."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision.py:0
 msgid "Only the head of an affected department approves its moves."
 msgstr ""
@@ -27587,4 +27576,15 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.xml:0
 msgid "— Use this time"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
+msgid "Only the Lab Head and the people of a department that tests %s create its folders."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "What keeps this test from finishing by its due date:"
 msgstr ""

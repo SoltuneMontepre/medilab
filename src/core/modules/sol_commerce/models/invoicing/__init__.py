@@ -6,6 +6,7 @@ from . import (
     account_payment_portal,
     account_payment_register,
     account_payment_task,
+    accounting_overview,
     audit_entry,
     cash_flow_report,
     invoice_adjustment,
