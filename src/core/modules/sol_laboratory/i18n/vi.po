@@ -1664,6 +1664,14 @@ msgstr ""
 "thời gian"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_workflow_confirmation_form
+msgid "<i class=\"oi mt-1\" data-icon=\"warning\" title=\"Warning\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"oi mt-1\" data-icon=\"warning\" title=\"Cảnh báo\" aria-hidden=\"true\"/>"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_calendar_event_form_quick_create_location
 msgid "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Booked Location\"/>"
 msgstr "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Vị trí được đặt\"/>"
@@ -27450,10 +27458,6 @@ msgstr "Chờ mẫu"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__check_preview
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__warning
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_workflow_confirmation_form
 msgid "Warning"
 msgstr "Cảnh báo"
 
