@@ -194,6 +194,7 @@ msgstr "Trợ Lý"
 
 #. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_assistant_action
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__assistant_action_id
 msgid "Assistant Action"
 msgstr "Thao Tác Của Trợ Lý"
 
@@ -389,6 +390,7 @@ msgstr "Có phải bạn muốn nói %s?"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -476,6 +478,7 @@ msgstr "Tôi dừng ở đây vì câu trả lời mất quá nhiều thời gia
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
 msgid "ID"
 msgstr "ID"
 
@@ -1312,3 +1315,8 @@ msgstr "Mảng này không thuộc công việc của bạn, hoặc chưa đư�
 #: code:addons/sol_assistant/operations/guide.py:0
 msgid "This part of the guide is about something you do not work on."
 msgstr "Phần hướng dẫn này nói về việc bạn không làm."
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_audit_entry
+msgid "Audit Entry"
+msgstr "Mục Nhật Ký Hoạt Động"

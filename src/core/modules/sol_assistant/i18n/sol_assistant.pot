@@ -196,6 +196,7 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_assistant_action
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__assistant_action_id
 msgid "Assistant Action"
 msgstr ""
 
@@ -391,6 +392,7 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -478,6 +480,7 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
 msgid "ID"
 msgstr ""
 
@@ -1313,4 +1316,9 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/guide.py:0
 msgid "This part of the guide is about something you do not work on."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_audit_entry
+msgid "Audit Entry"
 msgstr ""

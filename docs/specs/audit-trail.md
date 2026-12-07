@@ -54,10 +54,12 @@ Other actions are written by the feature that owns them through `_audit(action, 
 | Source   | When                                                                                  |
 | -------- | ------------------------------------------------------------------------------------- |
 | `job`    | The call runs inside a job run, and the entry links the run, or in another Odoo cron. |
-| `assistant` | The call is an action of the [assistant](assistant.md), and the entry links the action. |
+| `assistant` | The call is an action of the [assistant](assistant.md), and the entry links the action. It wins over `api` and `screen`. |
 | `api`    | The call comes through Odoo's external API, a route of the mobile app or a webhook.   |
 | `system` | A module is installed or upgraded, such as the permissions it ships.                  |
 | `screen` | Any other call from a signed-in user.                                                 |
+
+An entry names the record that caused it by its model and id, which the module of that record sets, so the Laboratory module does not depend on it: the Assistant module sets the source `assistant` and names the action. The entry's form, the lists of entries and the History button show the source in the reader's language and the action, which opens.
 
 The user is the signed-in Odoo user, also when Odoo acts as the superuser for them, as the portal does to read a customer's invoice; none for a webhook or a visitor who is not signed in; for a job, the user who ran it by hand, or none for a scheduled run.
 
@@ -82,7 +84,7 @@ The panel on the form of a [sample test](../functional/laboratory_module/feature
 ### Search and reports
 
 - The **Audit Trail** app holds the trail and the report.
-- An **Audit trail** screen lists entries, searched by document type, document, user, period, action and source, with the changes of each entry.
+- An **Audit trail** screen lists entries, searched by document type, document, user, period, action, source and assistant action, with the changes of each entry.
 - Once a document is deleted, its entries are named, and found, by the name its delete entry keeps.
 - An **Audit report** for a period, filtered the same way, prints as PDF or exports to a spreadsheet, one row per change; an entry without changes is one row.
 - The retention period, in days, is set in the Laboratory block of [Settings](settings.md) and kept in the system parameter `sol_laboratory.audit_retention_days`. It is empty by default, and empty or 0 keeps entries for ever. Once it is set, the [cleanup job](scheduled-jobs.md#cleanup) writes each calendar month older than the period to an archive file, which administrators list and download under Audit Trail, and then removes the month's entries.

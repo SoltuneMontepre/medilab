@@ -29800,3 +29800,18 @@ msgstr "ngừng chạy"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "machines free"
 msgstr "máy trống"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__source__assistant
+msgid "Assistant"
+msgstr "Trợ Lý"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__cause_id
+msgid "Cause ID"
+msgstr "ID nguyên nhân"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__cause_model
+msgid "Cause Type"
+msgstr "Loại nguyên nhân"

@@ -113,7 +113,7 @@ Acceptance criteria:
 Every action in the system is recorded and can be reported on.
 
 - **What is recorded:** user actions (create, edit, delete, approve, sign, download), system events (scheduled jobs, integrations, errors) and data changes with the old and the new value.
-- **Each entry has:** who (user or system), when, what (document and field), the old and new value, and the source (screen, API, job, or the system installing or upgrading a module).
+- **Each entry has:** who (user or system), when, what (document and field), the old and new value, and the source (screen, API, job, the assistant acting for the person, or the system installing or upgrading a module).
 - Audit entries cannot be edited or deleted by any user, including administrators. Only the cleanup job removes them, once they are older than the audit retention period and written to an archive file (SH-09).
 - The audit retention period is a system parameter. Until an administrator sets it, entries are kept for ever.
 - Authorised users (administrators and auditors) can search the trail by document, user, period and action, and open the full history of one document. The history of a document includes the entries of the documents under it, such as the samples and sample tests of a test request, also once a sample is deleted.
