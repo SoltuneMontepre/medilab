@@ -36,6 +36,8 @@ export const assistantService = {
       page: null,
       pageTags: [],
       pageRemoved: [],
+      // The replies' timelines the person opened or closed, by reply id, kept while the page is open.
+      timelines: {},
     });
     // The component that last told what the main screen shows, and the types the person can tag, read once.
     let pageOwner = null;

@@ -159,116 +159,175 @@ $o-assistant-space-4: 16px;
     }
 }
 
-.o_assistant_step {
+// A reply's timeline: a header of its state, title and how far it is, which opens and closes it, then a row for each
+// step or change on a vertical line of dots: hollow while it waits, a spinner while it runs, then a tick, a cross or a
+// dash. A row that opens to more is a button. A timeline that holds a plan card is drawn as a card, with Do it and Wait
+// under its rows.
+.o_assistant_timeline {
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
     gap: $o-assistant-space-2;
-    min-width: 0;
-    --oi-font-size: 16px;
+    font-size: $ml-font-size-sm;
 
-    .oi {
-        flex-shrink: 0;
+    &.o_assistant_timeline_card {
+        padding: $o-assistant-space-3;
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-surface;
+        background: $white;
     }
 }
 
-// The steps the assistant runs, in a box while the reply is written.
-// A step's label and, for what was worked out, what it found in muted text under it.
-.o_assistant_step_text {
+.o_assistant_tl_head,
+.o_assistant_tl_toggle {
     display: flex;
-    flex-direction: column;
-    min-width: 0;
+    align-items: flex-start;
+    gap: $o-assistant-space-2;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: $ml-radius-control;
+    background: none;
+    color: inherit;
+    text-align: left;
 
-    .o_assistant_step_label {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    &:hover {
+        color: $body-color;
     }
 
-    .o_assistant_step_detail {
+    &:focus-visible {
+        outline: 0;
+        box-shadow: $ml-focus-ring;
+    }
+
+    > .oi {
+        flex-shrink: 0;
         color: $ml-text-muted;
-        font-size: $ml-font-size-xs;
+        --oi-font-size: 16px;
+    }
+}
+
+.o_assistant_tl_head {
+    width: 100%;
+    color: $ml-text-secondary;
+
+    .o_assistant_tl_title {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-weight: $font-weight-semibold;
         overflow-wrap: anywhere;
     }
 }
 
-// The steps that ran while a plan's step was in progress, under it.
-.o_assistant_plan_work {
-    padding-left: $o-assistant-space-4 + $o-assistant-space-2;
-    color: $ml-text-muted;
-    font-size: $ml-font-size-sm;
-
-    .o_assistant_steps_list {
-        margin: 0 0 $o-assistant-space-1;
-        padding: 0;
-        list-style: none;
-    }
-
-    .o_assistant_step {
-        margin-top: $o-assistant-space-1;
-        --oi-font-size: 14px;
-    }
-}
-
-.o_assistant_steps {
+.o_assistant_tl_rows {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
     margin: 0;
-    padding: $o-assistant-space-1 $o-assistant-space-2;
+    padding: 0;
     list-style: none;
-    font-size: $ml-font-size-sm;
-    background: $gray-100;
-    border-radius: $ml-radius-control;
+}
 
-    .o_assistant_step + .o_assistant_step {
-        margin-top: $o-assistant-space-1;
+.o_assistant_tl_row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: $o-assistant-space-2;
+    min-width: 0;
+
+    // The line from this row's dot down to the next row's.
+    &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        top: 19px;
+        bottom: -$o-assistant-space-2 + 1px;
+        left: 8px;
+        width: 1px;
+        background: $ml-border-strong;
     }
 }
 
-// The steps of a finished reply: one step as a muted line, several under a header of their count and names that shows
-// them when clicked, indented, smaller and each with its icon.
-.o_assistant_steps_done {
-    font-size: $ml-font-size-sm;
+.o_assistant_tl_dot {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
     color: $ml-text-muted;
+    --oi-font-size: 17px;
+}
 
-    &.o_assistant_steps_list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
+.o_assistant_tl_dot_pending {
+    color: $ml-border-strong;
+}
 
-    .o_assistant_steps_line {
-        display: flex;
-        align-items: center;
-        gap: $o-assistant-space-2;
-        max-width: 100%;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
-        text-align: left;
-        --oi-font-size: 16px;
+.o_assistant_tl_dot_running {
+    color: $primary;
+}
 
-        .oi {
-            flex-shrink: 0;
-        }
+.o_assistant_tl_dot_done {
+    color: $ml-success;
+}
 
-        &:hover {
-            color: $body-color;
-        }
-    }
+.o_assistant_tl_dot_failed {
+    color: $ml-danger;
+}
 
-    .o_assistant_steps_list {
-        margin: $o-assistant-space-1 0 0;
-        padding: 0 0 0 $o-assistant-space-3;
-        list-style: none;
+.o_assistant_tl_body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: $o-assistant-space-1;
+    min-width: 0;
+}
+
+.o_assistant_tl_label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.o_assistant_tl_row_done > .o_assistant_tl_body,
+.o_assistant_tl_row_skipped > .o_assistant_tl_body {
+    color: $ml-text-muted;
+}
+
+.o_assistant_tl_detail {
+    color: $ml-text-muted;
+    font-size: $ml-font-size-xs;
+    overflow-wrap: anywhere;
+}
+
+// What a row opens to: the reads it folds, smaller, then the values it changes, why it failed and its records.
+.o_assistant_tl_more {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-1;
+    color: $body-color;
+
+    .o_assistant_tl_rows {
+        gap: $o-assistant-space-1;
         font-size: $ml-font-size-xs;
-
-        .o_assistant_step {
-            --oi-font-size: 14px;
-        }
-
-        .o_assistant_step + .o_assistant_step {
-            margin-top: $o-assistant-space-1;
-        }
     }
+
+    .o_assistant_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $o-assistant-space-1;
+    }
+}
+
+.o_assistant_tl_change {
+    overflow-wrap: anywhere;
+
+    .o_assistant_before {
+        text-decoration: line-through;
+    }
+}
+
+// A reply of one step that opens to nothing: that step as one line.
+.o_assistant_tl_single {
+    font-size: $ml-font-size-sm;
 }
 
 .o_assistant_images .o_assistant_image {
@@ -715,61 +774,11 @@ $o-assistant-space-4: 16px;
         font-weight: $font-weight-semibold;
     }
 
-    // A plan card's changes in the order they run: each with its number until Do it, then its state, its label, what it
-    // changes and the records it made; a change not attempted is faded.
-    .o_assistant_plan_lines {
-        display: flex;
-        flex-direction: column;
-        gap: $o-assistant-space-2;
-        margin: 0;
+    // A plan card's foot inside its timeline: no frame of its own.
+    &.o_assistant_action_foot_only {
         padding: 0;
-        list-style: none;
-        --oi-font-size: 18px;
-    }
-
-    .o_assistant_plan_line {
-        display: flex;
-        align-items: flex-start;
-        gap: $o-assistant-space-2;
-
-        > .oi {
-            flex-shrink: 0;
-            color: $ml-text-muted;
-        }
-
-        .o_assistant_chips {
-            padding-top: $o-assistant-space-1;
-        }
-    }
-
-    .o_assistant_plan_number {
-        display: inline-flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: 18px;
-        height: 18px;
-        border: 1px solid $ml-border-control;
-        border-radius: 50%;
-        color: $ml-text-muted;
-        font-size: 11px;
-        line-height: 1;
-    }
-
-    .o_assistant_plan_line_running > .oi {
-        color: $primary;
-    }
-
-    .o_assistant_plan_line_done > .oi {
-        color: $ml-success;
-    }
-
-    .o_assistant_plan_line_failed > .oi {
-        color: $ml-danger;
-    }
-
-    .o_assistant_plan_line_skipped {
-        opacity: 0.6;
+        border: 0;
+        background: none;
     }
 
     // A schedule's moves: the record, its machine and its state on one row, then its slot before and after.
@@ -821,43 +830,6 @@ $o-assistant-space-4: 16px;
     .o_assistant_action_by {
         font-size: $ml-font-size-xs;
         color: $ml-text-muted;
-    }
-}
-
-// The assistant's plan: completed steps grey with a check, the current one marked, the others with a dashed circle.
-.o_assistant_plan {
-    padding: $o-assistant-space-3;
-    border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
-    background: $gray-100;
-
-    .o_assistant_plan_step {
-        --oi-font-size: 18px;
-
-        & + .o_assistant_plan_step {
-            margin-top: $o-assistant-space-1;
-        }
-    }
-
-    .o_assistant_plan_completed {
-        color: $gray-600;
-    }
-
-    .o_assistant_plan_in_progress {
-        font-weight: $font-weight-semibold;
-    }
-
-    .o_assistant_plan_pending {
-        color: $gray-600;
-    }
-
-    .o_assistant_plan_pending_icon {
-        flex-shrink: 0;
-        width: 16px;
-        height: 16px;
-        margin: 1px;
-        border: 1.5px dashed $gray-500;
-        border-radius: 50%;
     }
 }
 

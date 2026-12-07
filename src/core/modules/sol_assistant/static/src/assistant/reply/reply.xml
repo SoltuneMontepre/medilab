@@ -1,40 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
 
-<t t-name="sol_assistant.AssistantStep">
-    <li t-attf-class="o_assistant_step o_assistant_step_#{step.state} o_assistant_step_#{step.kind}">
-        <i t-if="step.state === 'running'" class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
-        <i t-else="" class="oi text-success" data-icon="check_circle" role="img" aria-label="Done"/>
-        <span class="o_assistant_step_text">
-            <span t-attf-class="o_assistant_step_label #{step.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="this.stepLabel(step)"/>
-            <span t-if="step.detail" class="o_assistant_step_detail" t-out="step.detail"/>
-        </span>
-    </li>
-</t>
-
 <t t-name="sol_assistant.AssistantReply">
     <t t-set="reply" t-value="this.props.reply"/>
     <div class="o_assistant_reply">
-        <AssistantPlan t-if="reply.plan.length" steps="this.plan" streaming="!!reply.phase"/>
         <t t-foreach="this.blocks" t-as="block" t-key="block.key">
-            <ul t-if="block.steps and (reply.phase or block.open)" class="o_assistant_steps">
-                <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
-            </ul>
-            <ul t-elif="block.steps and block.steps.length === 1" class="o_assistant_steps_done o_assistant_steps_list">
-                <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
-            </ul>
-            <div t-elif="block.steps" class="o_assistant_steps_done">
-                <button type="button" class="o_assistant_steps_line" t-att-aria-expanded="this.isOpen(block.key) ? 'true' : 'false'" t-on-click="() => this.toggle(block.key)">
-                    <span class="text-truncate">
-                        <t t-out="block.count"/>
-                        <t t-if="!this.isOpen(block.key)"> · <t t-out="block.summary"/></t>
-                    </span>
-                    <i class="oi" t-att-data-icon="this.isOpen(block.key) ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
-                </button>
-                <ul t-if="this.isOpen(block.key)" class="o_assistant_steps_list">
-                    <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
-                </ul>
-            </div>
+            <AssistantTimeline t-if="block.timeline" timeline="block.timeline" reply="reply" card="block.card"/>
             <AssistantAction t-elif="block.action" action="block.action"/>
             <AssistantGuide t-elif="block.guide" guide="block.guide"/>
             <AssistantSign t-elif="block.sign" sign="block.sign"/>

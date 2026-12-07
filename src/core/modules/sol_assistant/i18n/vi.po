@@ -35,7 +35,7 @@ msgstr "%s không phải là ảnh PNG, JPEG, GIF hay WebP."
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/reply/reply.js:0
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "%s steps"
 msgstr "%s bước"
 
@@ -296,12 +296,6 @@ msgid "Close"
 msgstr "Đóng"
 
 #. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/plan/plan.xml:0
-msgid "Completed"
-msgstr "Đã xong"
-
-#. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_res_config_settings
 msgid "Config Settings"
 msgstr "Cài đặt cấu hình"
@@ -414,8 +408,7 @@ msgstr "Tài liệu"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
-#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "Done"
 msgstr "Hoàn thành"
 
@@ -427,7 +420,7 @@ msgstr "Bạn đã thực hiện"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "Failed"
 msgstr "Thất bại"
 
@@ -500,12 +493,6 @@ msgstr "Ảnh"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__image_ids
 msgid "Images"
 msgstr "Ảnh"
-
-#. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/plan/plan.xml:0
-msgid "In progress"
-msgstr "Đang làm"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__input_tokens
@@ -678,7 +665,7 @@ msgstr "Giới Hạn Trợ Lý Riêng"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/plan/plan.xml:0
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "Pending"
 msgstr "Đang chờ"
 
@@ -692,12 +679,6 @@ msgstr "Nhân Sự"
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__origin__phone
 msgid "Phone"
 msgstr "Điện thoại"
-
-#. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/plan/plan.xml:0
-msgid "Plan"
-msgstr "Kế hoạch"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__proposed
@@ -789,8 +770,7 @@ msgstr "Vai Trò"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "Running"
 msgstr "Đang chạy"
 
@@ -7872,7 +7852,7 @@ msgstr "Số mẫu sẽ nhận"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
 msgid "Not attempted"
 msgstr "Chưa thực hiện"
 
@@ -8307,3 +8287,33 @@ msgstr "Chuyện gì đã xảy ra"
 #: code:addons/sol_assistant/operations/machine_breakdown.py:0
 msgid "Out of use"
 msgstr "Ngừng sử dụng"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "Looked at %s things"
+msgstr "Đã xem %s mục"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s/%(total)s"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%s changes"
+msgstr "%s thay đổi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%s changes made"
+msgstr "Đã thực hiện %s thay đổi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%(done)s of %(total)s made, %(failed)s refused"
+msgstr "Đã thực hiện %(done)s/%(total)s, %(failed)s bị từ chối"
