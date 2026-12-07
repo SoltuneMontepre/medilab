@@ -3742,3 +3742,27 @@ msgstr "Tải tệp lên ở %s"
 #: code:addons/sol_assistant/services/screens.py:0
 msgid "Tick %s"
 msgstr "Đánh dấu %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/howto.py:0
+msgid "Finding where it is done"
+msgstr "Đang tìm nơi thực hiện"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/howto.py:0
+msgid "Found where it is done"
+msgstr "Đã tìm nơi thực hiện"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/howto.py:0
+msgid "This document type is not used in this database."
+msgstr "Loại chứng từ này không được dùng trong cơ sở dữ liệu này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/howto.py:0
+msgid "A board has no record: leave the record out."
+msgstr "Màn hình bảng không có bản ghi: hãy bỏ bản ghi ra."

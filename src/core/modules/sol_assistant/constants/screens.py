@@ -65,3 +65,61 @@ NEVER = ("", "0", "False", "false")
 FILE_WIDGETS = ("many2many_binary", "binary", "image", "pdf_viewer", "signature")
 # What joins the items of a menu path in a step.
 MENU_SEPARATOR = " › "
+
+# How much of a how-to phrasing's weight a request must share to be its entry, from 0 to 1.
+HOWTO_MATCH = 0.6
+# The most steps a guide gives; the menu step goes first when there are more, since the guide's button opens the screen.
+GUIDE_STEPS = 4
+# Words of a request that say nothing of what the person wants to do, in English and in Vietnamese without marks.
+HOWTO_COMMON_WORDS = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "to",
+        "of",
+        "on",
+        "in",
+        "for",
+        "my",
+        "this",
+        "that",
+        "it",
+        "is",
+        "i",
+        "me",
+        "how",
+        "do",
+        "can",
+        "where",
+        "what",
+        "want",
+        "please",
+        "with",
+        "and",
+        "or",
+        "be",
+        "by",
+        "toi",
+        "minh",
+        "cho",
+        "cua",
+        "lam",
+        "sao",
+        "nao",
+        "o",
+        "dau",
+        "duoc",
+        "khong",
+        "mot",
+        "cac",
+        "nay",
+        "va",
+        "la",
+        "muon",
+        "giup",
+        "voi",
+        "di",
+        "nhe",
+    ]
+)

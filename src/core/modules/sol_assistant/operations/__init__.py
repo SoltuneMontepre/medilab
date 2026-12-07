@@ -1,6 +1,7 @@
 from . import (
     bookings,
     guide,
+    howto,
     machines,
     order_changes,
     orders,
