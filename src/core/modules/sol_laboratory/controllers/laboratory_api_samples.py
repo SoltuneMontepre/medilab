@@ -15,18 +15,24 @@ class LaboratoryApiSamples(http.Controller):
 
     @laboratory_api_route("/samples/lookup", ["GET"], "lookUpSample", permission=False)
     def look_up(self, device, _body, code):
-        return device.env[MODEL_SAMPLE]._from_label(code)._mobile_detail()
+        sample, portion = device.env[MODEL_SAMPLE]._from_label(code)
+        return sample._mobile_detail(portion)
 
     @laboratory_api_route("/samples/receive", ["POST"], "receiveSample", permission=False)
     def receive(self, device, body):
-        handover = device.env[MODEL_SAMPLE_HANDOVER].receive_by_label(body["code"].strip())
-        return handover.sample_id._mobile_detail()
+        code = body["code"].strip()
+        handover = device.env[MODEL_SAMPLE_HANDOVER].receive_by_label(code)
+        _sample, portion = device.env[MODEL_SAMPLE]._search_by_label(code)
+        return handover.sample_id._mobile_detail(portion)
 
     @laboratory_api_route("/sample-handovers", ["POST"], "handOverSamples", permission=False)
     def hand_over(self, device, body):
         handovers = device.env[MODEL_SAMPLE_HANDOVER]
         try:
-            created = handovers.hand_over(body["sample_ids"], body["department_id"])
+            if "codes" in body:
+                created = handovers.hand_over_by_labels(body["codes"], body["department_id"])
+            else:
+                created = handovers.hand_over(body["sample_ids"], body["department_id"])
         except AccessError as error:
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
         return {"samples": [sample._mobile_detail() for sample in created.sample_id]}

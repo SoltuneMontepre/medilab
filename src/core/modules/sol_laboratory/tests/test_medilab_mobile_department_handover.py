@@ -2,9 +2,9 @@ from odoo.tests import tagged
 
 from .mobile_phones import PhoneCalls, phone_person
 from .request_case import RequestCase
-from odoo.addons.sol_laboratory.constants.laboratory_files import PERMISSION_DENIED
+from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
-from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT
+from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PARAMETER_METHOD, MODEL_SAMPLE_TEST
 
 # What sample delivery staff may do in the central store, as the demo staff may.
 STAFF_PERMISSIONS = (
@@ -39,6 +39,26 @@ class TestMedilabMobileDepartmentHandover(PhoneCalls, RequestCase):
         body = {"sample_ids": samples.ids, "department_id": department.id}
         return self.on_phone(person, "POST", "/sample-handovers", body)
 
+    def hand_over_labels(self, codes, department):
+        body = {"codes": codes, "department_id": department.id}
+        return self.on_phone(self.staff, "POST", "/sample-handovers", body)
+
+    def split(self):
+        """Add coliforms, tested by microbiology, to the sample and print its label, which splits it into a portion of
+        the case's department and one of microbiology. Gives microbiology and the two portions."""
+        microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
+        coliforms = self.create_parameter("Coliforms", self.group)
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": coliforms.id, "method_id": self.method.id, "department_id": microbiology.id}
+        )
+        self.offer(coliforms, self.sample_type, way)
+        self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": coliforms.id})
+        self.sample._mark_labels_printed()
+        lead, microbiology_portion = self.sample.portion_ids.sorted(
+            lambda portion: portion.department_id != self.department
+        )
+        return microbiology, lead, microbiology_portion
+
     def test_staff_scan_two_labelled_samples_and_hand_them_over_to_a_department(self):
         (self.sample | self.other)._mark_labels_printed()
         looked_up = self.answered(self.on_phone(self.staff, "GET", f"/samples/lookup?code={self.sample.code}"))
@@ -72,3 +92,53 @@ class TestMedilabMobileDepartmentHandover(PhoneCalls, RequestCase):
         self.assertEqual(looked_up["handover_departments"], [])
         self.assertApiRefused(PERMISSION_DENIED, refused)
         self.assertFalse(self.sample.handover_ids)
+
+    def test_a_portion_label_gives_its_portion_and_only_its_department(self):
+        microbiology, lead, _coliforms = self.split()
+
+        by_portion = self.answered(self.on_phone(self.staff, "GET", f"/samples/lookup?code={lead.code}"))
+        by_sample = self.answered(self.on_phone(self.staff, "GET", f"/samples/lookup?code={self.sample.code}"))
+        by_id = self.answered(self.on_phone(self.staff, "GET", f"/samples/{self.sample.id}"))
+
+        chemistry = {"id": self.department.id, "name": self.department.name}
+        self.assertEqual(by_portion["id"], self.sample.id)
+        self.assertEqual(
+            by_portion["portion"],
+            {"code": lead.code, "department": chemistry, "tests": [self.parameter.display_name]},
+        )
+        self.assertEqual(by_portion["handover_departments"], [chemistry])
+        self.assertEqual((by_sample["portion"], by_id["portion"]), (None, None))
+        self.assertEqual(
+            by_sample["handover_departments"], [chemistry, {"id": microbiology.id, "name": microbiology.name}]
+        )
+
+    def test_staff_hand_over_by_the_codes_of_the_scanned_labels(self):
+        self.other._mark_labels_printed()
+        _microbiology, lead, _coliforms = self.split()
+
+        handed = self.answered(self.hand_over_labels([lead.code, self.sample.code, self.other.code], self.department))
+        looked_up = self.answered(self.on_phone(self.staff, "GET", f"/samples/lookup?code={lead.code}"))
+
+        self.assertEqual([sample["id"] for sample in handed["samples"]], (self.sample | self.other).ids)
+        self.assertEqual((self.sample | self.other).handover_ids.department_id, self.department)
+        self.assertEqual(len(self.sample.handover_ids), 1)
+        self.assertEqual(looked_up["handover_departments"], [])
+
+    def test_a_portion_of_another_department_or_an_unknown_code_hands_nothing_over(self):
+        self.other._mark_labels_printed()
+        microbiology, _lead, coliforms = self.split()
+
+        elsewhere = self.hand_over_labels([self.other.code, coliforms.code], self.department)
+        unknown = self.hand_over_labels([self.other.code, "PTN.00.00.0000"], self.department)
+        both = self.on_phone(
+            self.staff,
+            "POST",
+            "/sample-handovers",
+            {"sample_ids": self.other.ids, "codes": [self.other.code], "department_id": self.department.id},
+        )
+
+        self.assertApiRefused(ACTION_REFUSED, elsewhere)
+        self.assertIn(f"{coliforms.code} is the portion of {microbiology.name}.", elsewhere.json()["error"]["message"])
+        self.assertApiRefused(ACTION_REFUSED, unknown)
+        self.assertApiRefused(INVALID_REQUEST, both)
+        self.assertFalse((self.sample | self.other).handover_ids)

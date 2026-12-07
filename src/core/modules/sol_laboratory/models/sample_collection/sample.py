@@ -866,6 +866,12 @@ class Sample(models.Model, SampleBase):
         self.ensure_one()
         return self.env[MODEL_DEPARTMENT].union(self._department_by_test().values())
 
+    def _departments_to_hand_over(self):
+        """The departments that test the sample and have no handover of it yet."""
+        self.ensure_one()
+        sample = self.sudo()
+        return sample._test_departments() - sample.handover_ids.department_id
+
     def _retention_department(self):
         # The department that keeps the sample: the first it was handed over to.
         self.ensure_one()

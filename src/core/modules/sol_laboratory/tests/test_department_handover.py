@@ -1,6 +1,6 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, sign_shown
@@ -170,6 +170,23 @@ class TestDepartmentHandover(RequestCase):
         alone.action_confirm()
         self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
         self.assertEqual(other.handover_ids.department_id, self.department)
+
+    def test_the_web_wizard_leaves_out_departments_that_have_the_sample_and_fills_in_the_one_left(self):
+        sample = self.receive()
+        sample._mark_labels_printed()
+        self.hand_over_as_staff(sample, self.department)
+        wizards = self.env[MODEL_DEPARTMENT_HANDOVER].with_user(self.staff.user_id)
+
+        opened = Form(wizards.with_context(active_model=sample._name, active_ids=sample.ids))
+        chosen = Form(wizards)
+        self.assertFalse(chosen.department_id)
+        chosen.sample_ids.add(sample)
+
+        self.assertEqual(opened.department_id, self.microbiology)
+        self.assertEqual(chosen.department_id, self.microbiology)
+        self.assertEqual(opened.save().department_ids, self.microbiology)
+        chosen.save().action_confirm()
+        self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
 
     def test_a_person_who_may_not_hand_samples_over_is_refused(self):
         sample = self.receive()

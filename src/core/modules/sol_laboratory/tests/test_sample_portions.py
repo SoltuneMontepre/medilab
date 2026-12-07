@@ -18,6 +18,8 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 SCANNER_PERMISSIONS = ("sample_read_all", "sample_handover_read_own_department", "sample_handover_edit_own_department")
+# What sample delivery staff may do in the central store, as the demo staff may.
+STAFF_PERMISSIONS = ("sample_read_all", "sample_handover_read_all", "sample_handover_create_all")
 
 
 @tagged("post_install", "-at_install")
@@ -56,22 +58,38 @@ class TestSamplePortions(RequestCase):
             preservation=preservation,
         )
 
-    def scanner(self, login, department):
+    def scanner(self, login, department, permissions=SCANNER_PERMISSIONS):
         return self.env[MODEL_PERSON].create(
             {
                 "name": login,
                 "login": login,
-                "department_id": department.id,
+                "department_id": department.id if department else False,
                 "permission_ids": [
                     Command.set(
                         [
                             persisted_id(reference_as(self.env[MODEL_PERMISSION], f"sol_laboratory.permission_{code}"))
-                            for code in SCANNER_PERMISSIONS
+                            for code in permissions
                         ]
                     )
                 ],
             }
         )
+
+    def staff_handovers(self):
+        return self.env[MODEL_SAMPLE_HANDOVER].with_user(self.scanner("tai.portion", None, STAFF_PERMISSIONS).user_id)
+
+    def add_arsenic(self):
+        """Add arsenic, tested in the case's department by a method without a sampling requirement, which gives the
+        department a second portion."""
+        method = self.env[MODEL_TESTING_METHOD].create(
+            {"code": "TEST-PORTION-AS", "name": "Arsenic by HG-AAS", "field_id": self.testing_field.id}
+        )
+        arsenic = self.create_parameter("Arsenic", self.group)
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": arsenic.id, "method_id": method.id, "department_id": self.department.id}
+        )
+        self.offer(arsenic, self.sample_type, way)
+        self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": arsenic.id})
 
     def print_label(self):
         """Have the customer sign for the sample, receive it as one bottle and print its labels."""
@@ -134,4 +152,30 @@ class TestSamplePortions(RequestCase):
 
         self.assertEqual((received.department_id, received.status), (self.department, "received"))
         self.assertEqual(self.sample.status, "in_department")
-        self.assertEqual(self.sample.with_user(chemist.user_id)._from_label(coliforms.code), self.sample)
+        self.assertEqual(self.sample.with_user(chemist.user_id)._from_label(coliforms.code), (self.sample, coliforms))
+
+    def test_scanning_two_portions_of_one_department_hands_the_sample_over_to_it_once(self):
+        self.add_arsenic()
+        self.print_label()
+        lead, arsenic, coliforms = self.sample.portion_ids
+
+        handed = self.staff_handovers().hand_over_by_labels([lead.code, arsenic.code], self.department.id)
+
+        self.assertEqual((lead.department_id, arsenic.department_id), (self.department, self.department))
+        self.assertEqual(coliforms.department_id, self.microbiology)
+        self.assertEqual((handed.sample_id, handed.department_id), (self.sample, self.department))
+        self.assertEqual(self.sample.handover_ids, handed)
+
+    def test_handing_a_portion_over_to_another_department_hands_nothing_over(self):
+        self.print_label()
+        coliforms = self.sample.portion_ids.filtered(lambda portion: portion.department_id == self.microbiology)
+        handovers = self.staff_handovers()
+
+        with self.assertRaisesRegex(UserError, f"{coliforms.code} is the portion of Microbiology"):
+            handovers.hand_over_by_labels([self.sample.code, coliforms.code], self.department.id)
+        with self.assertRaisesRegex(UserError, "No sample has the lab code"):
+            handovers.hand_over_by_labels([coliforms.code, "PTN.00.00.0000-9"], self.microbiology.id)
+
+        self.assertFalse(self.sample.handover_ids)
+        handed = handovers.hand_over_by_labels([self.sample.code, coliforms.code], self.microbiology.id)
+        self.assertEqual(handed.department_id, self.microbiology)

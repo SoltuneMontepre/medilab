@@ -149,7 +149,8 @@ describe("WF-02 Sample reception and handover", () => {
       search(sample.code);
       cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
       cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
-      pick("department_id", "Chemistry");
+      // Chemistry alone tests the sample, so the wizard fills it in.
+      cy.get(".modal .o_field_widget[name=department_id] input").should("have.value", "Chemistry");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {

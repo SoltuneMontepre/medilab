@@ -153,6 +153,35 @@ class SampleHandover(models.Model, SampleHandoverBase):
         return self.create([{"sample_id": sample.id, "department_id": department.id} for sample in samples])
 
     @api.model
+    def hand_over_by_labels(self, codes, department_id):
+        """Sample delivery staff hand the samples of the scanned labels over to a department, as hand_over() does. A
+        label is a sample's or one of its portions', which only the portion's department takes; several labels of one
+        sample give it one handover."""
+        department = self.env[MODEL_DEPARTMENT].browse(department_id).exists()
+        if not department or not codes:
+            raise UserError(self.env._("Choose the samples and the department to hand them over to."))
+        samples = self.env[MODEL_SAMPLE]
+        for code in codes:
+            sample, portion = samples._search_by_label(code)
+            if not sample:
+                raise UserError(self.env._("No sample has the lab code %s.", code))
+            self._check_portion_department(portion, department)
+            samples |= sample
+        return self.hand_over(samples.ids, department.id)
+
+    @api.model
+    def _check_portion_department(self, portion, department):
+        """Refuse a portion's label scanned for a department other than the portion's."""
+        if portion and portion.department_id != department:
+            raise UserError(
+                self.env._(
+                    "%(portion)s is the portion of %(department)s.",
+                    portion=portion.code,
+                    department=portion.department_id.display_name,
+                )
+            )
+
+    @api.model
     def receive_by_label(self, code):
         handover = self._by_label(code)
         handover._record_department_receipt()
@@ -167,14 +196,7 @@ class SampleHandover(models.Model, SampleHandoverBase):
         person = self.env[MODEL_PERSON]._current()
         if not person or not person.department_id:
             raise UserError(self.env._("You are not in a department that receives samples."))
-        if portion and portion.department_id != person.department_id:
-            raise UserError(
-                self.env._(
-                    "%(portion)s is the portion of %(department)s.",
-                    portion=portion.code,
-                    department=portion.department_id.display_name,
-                )
-            )
+        self._check_portion_department(portion, person.department_id)
         handover = self.search(
             [("sample_id", "=", sample.id), ("department_id", "=", person.department_id.id)], limit=1
         )
