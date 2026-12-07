@@ -6,7 +6,7 @@ from odoo.tests import tagged
 
 from .request_case import RequestCase
 
-POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.97.0" / "post-migrate.py"
+POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.98.0" / "post-migrate.py"
 
 
 @tagged("post_install", "-at_install")
@@ -19,7 +19,7 @@ class TestRejectedSampleTestsMigration(RequestCase):
         models.BaseModel.write(rejected, {"status": "rejected", "condition": "unusable", "condition_note": "Leaked"})
         expected = self.create_request().sample_ids
 
-        load_script(str(POST_MIGRATE), "post_migrate").migrate(self.env.cr, "20.0.1.96.0")
+        load_script(str(POST_MIGRATE), "post_migrate").migrate(self.env.cr, "20.0.1.97.0")
         self.env.invalidate_all()
 
         self.assertEqual(set(rejected.test_ids.mapped("status")), {"cancelled"})

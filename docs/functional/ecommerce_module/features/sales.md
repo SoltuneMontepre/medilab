@@ -192,7 +192,7 @@ Acceptance criteria:
 
 #### Order templates (US-S09)
 
-Sales saves an accessible order as a named template from **Save as template**. Templates belong to that order's customer and retain its source order. **Sales → Order templates** lists the saved selections.
+Sales saves an accessible order as a named template from **Save as template**. Templates belong to that order's customer and retain its source order. **Sales → Order templates** lists the saved selections. The editor presents the template name, its read-only customer and source-order links, and the selection table on one sheet. The links sit side by side on a wide screen and stack on a narrow screen; they do not have separate field boxes.
 
 | Rule | Description |
 | --- | --- |

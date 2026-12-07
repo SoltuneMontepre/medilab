@@ -171,13 +171,13 @@ function Message({ message }: Readonly<{ message: SupportMessage }>) {
 }
 
 const styles = StyleSheet.create({
-  message: { maxWidth: "88%", gap: 2, padding: space.md, borderRadius: radius.lg },
+  message: { maxWidth: "88%", gap: 2, padding: space.md, borderRadius: radius.surface },
   fromCustomer: {
     alignSelf: "flex-start",
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderBottomLeftRadius: radius.sm,
+    borderBottomLeftRadius: radius.control,
   },
-  fromSales: { alignSelf: "flex-end", backgroundColor: colors.primaryLight, borderBottomRightRadius: radius.sm },
+  fromSales: { alignSelf: "flex-end", backgroundColor: colors.primaryLight, borderBottomRightRadius: radius.control },
 });
