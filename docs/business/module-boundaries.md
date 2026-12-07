@@ -3,6 +3,7 @@
 - E-commerce and Inventory depend on Laboratory; Laboratory depends on neither.
 - The Medilab Theme module (`sol_theme`) depends on no MediLab module, and no MediLab module depends on it.
 - The Onboarding module (`sol_onboarding`) depends on Laboratory, and only the demo data module (`sol_demo`) depends on it. It writes Laboratory master data only when an administrator accepts a staged record, and Laboratory does not know about it.
+- The Assistant module (`sol_assistant`) depends on Laboratory, and no MediLab module depends on it. Each module declares the operations it opens to the assistant, and Laboratory keeps the list of them, so E-commerce opens its own without depending on the Assistant module. The assistant changes documents only through those operations.
 - Customers, tasks and schedules belong to Laboratory, so they work without E-commerce. E-commerce keeps prices, taxes, service packages and each customer's sales terms.
 - Machines and chemical information belong to Laboratory. Departments and their teams belong to Laboratory. Inventory manages stock, stores, containers and their expiry, movement between stores, recipes, suppliers and purchasing, cost centres and budgets, how much of each item one test of a method uses, and which containers and lots each test result used.
 
@@ -21,6 +22,7 @@ MediLab is built on Odoo Community and extends its apps where they hold a concep
 | Inventory  | `stock_account`, `product_expiry`, `purchase_stock`, `spreadsheet_dashboard_stock_account` |
 | Theme      | `web`, `mail`                                                                              |
 | Onboarding | None beyond Laboratory's                                                                   |
+| Assistant  | None beyond Laboratory's                                                                   |
 
 Each module also has every app its own apps depend on: `mail`, `bus` and `resource` through `hr`; `account`, `account_payment`, `payment` and `product` through `sale`; `account_qr_code_emv` through `l10n_vn`; `stock`, `uom` and `purchase` through Inventory's apps. Odoo installs `spreadsheet_dashboard_stock_account` with `stock_account` anyway; Inventory depends on it only to unpublish its stock dashboard while Inventory is hidden, as [Menus](#menus) states.
 

@@ -1,0 +1,226 @@
+# Assistant
+
+Stories: SH-16
+
+## Goal
+
+A person asks the assistant about their work in their own words and has it act for them. The model only chooses and words: every read and every change is an operation a MediLab module declares, run as the signed-in person through the same model methods the screens call, so permissions, business rules, signing and the audit trail hold without code per conversation. The mode, the confirmations and the rule that the assistant never signs are enforced by MediLab, never by the instructions given to the model.
+
+## Design
+
+### Modules
+
+| Module | Holds |
+| --- | --- |
+| `sol_laboratory` | The registry of operations, in `services/assistant_operations.py`, and the operations of Laboratory's features. It calls no model and has no screen of the assistant. |
+| `sol_commerce` | The operations of its own features, declared in the same registry. |
+| `sol_assistant` | Conversations, messages, actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only. |
+
+A module that is not installed declares nothing, so its operations do not exist. Without `sol_assistant` the registry is never read. Inventory declares no operation while it is [out of scope](../business/module-boundaries.md#menus).
+
+### Operations
+
+An operation is the only way the assistant reaches MediLab. The module that owns a feature declares it with `assistant_operation()`:
+
+| Part | Holds |
+| --- | --- |
+| Name | `<document type>.<verb>`, such as `task.assign` or `machine.status`, unique in the registry |
+| Description | What it does and when to use it, in English, for the model |
+| Input | A JSON schema of its arguments; an argument that names a record takes its id or its code |
+| Tier | One of the tiers below |
+| Handler | A function of the environment and the arguments that calls the model method the screen or the phone's route calls, and returns a JSON value |
+| Summary | For an operation that changes something: a function that gives the change to show, as the fields before and after, or as a view of the tier's kind, without changing anything |
+
+| Rule | Description |
+| --- | --- |
+| As the person | A handler runs in the person's environment and never with full rights; only the model method it calls elevates, where the screen's call does too. A record the person may not read answers as not found. |
+| No open access | No operation takes a model name, a domain, a field list or a method name. An operation reads or changes one kind of document in one way. |
+| What it returns | A handler returns the fields it names, never a record as it is, because a field hidden by a permission group is hidden only in views ([Field access](permissions.md#field-access)). It reuses the phone's serializers where they exist, so a tester never reads a sample's customer, and Sales reads the two feasibility answers and the reason group, never a machine, a tester or a time of day. |
+| Language | A handler runs in the person's language, so labels and refusals read as on the screen. |
+| Lists | A list returns at most 50 records with the count of all of them, so an answer says when it shows a part. |
+| Tests | A test walks the registry and fails when an operation has no tier, when one that changes something has no summary, when a handler runs with full rights, and when a `write` or `confirm` operation reaches a method that signs. |
+
+### Tiers
+
+| Tier | Operations | Read only | Ask first | Act |
+| --- | --- | --- | --- | --- |
+| `read` | Reads, checks and simulations that write nothing | Runs | Runs | Runs |
+| `write` | A change to the person's own work, such as creating, claiming, starting or finishing a task, booking a free slot for themself or recording a note | Not given to the model | Shown, then run on **Do it** | Runs |
+| `confirm` | A change that affects someone else: assigning or reassigning a task, a change to a booking or other work another person holds, approving a booking or a move request, the moves of a plan revision, a push-back, a priority review, recording OverTime, changing a due date or priority | Not given to the model | Shown, then run on **Do it** | Shown, then run on **Do it** |
+| `sign` | Signing, approving a document with an approval chain, sending one for approval | Not given to the model | Opens the signing dialog | Opens the signing dialog |
+
+- An operation whose effect depends on its arguments names its tier from them: `task.assign` is `write` when the person assigns an unassigned task to themself and `confirm` otherwise.
+- In **Read only** the model is given only `read` operations, and a call of any other is refused by the turn whatever the model answers.
+- The model is told to ask when a request does not say plainly which record or value it means. The turn also refuses a `write` or `confirm` call whose arguments name a record the conversation has not read or the person has not named, and answers the model to ask.
+- Rejecting a document and withdrawing a signature have no operation: the person does them on the document.
+
+### Actions
+
+Every call of a `write`, `confirm` or `sign` operation is an action, `medilab.assistant.action`, created before anything runs.
+
+| Field | Holds |
+| --- | --- |
+| Conversation, person | Whose action it is |
+| Operation, arguments | What would run, exactly; the arguments are kept as JSON with their SHA-256 |
+| Summary | The change as it was shown |
+| Documents | The documents it changed, filled when it is done |
+| Mode, origin | The mode it was asked in, and the web or the phone |
+| State | `proposed`, `waiting`, `done`, `refused`, `failed`, `cancelled` or `signing` |
+| Result | What the handler returned, or the refusal's message |
+| Key | The id of the model's call, unique, so one call makes one action |
+
+```mermaid
+stateDiagram-v2
+    [*] --> proposed
+    proposed --> done: Do it, or Act on a write
+    proposed --> waiting: Wait
+    waiting --> done: Do it
+    proposed --> refused
+    waiting --> refused
+    proposed --> failed
+    proposed --> cancelled
+    waiting --> cancelled
+    proposed --> signing: a sign operation
+    signing --> done: the person signed
+    signing --> cancelled: the dialog was closed
+    done --> [*]
+    refused --> [*]
+    failed --> [*]
+    cancelled --> [*]
+```
+
+| Rule | Description |
+| --- | --- |
+| Do it | Runs the action's stored arguments and nothing else. It locks the action's row first, so two confirmations run it once; an action that is not `proposed` or `waiting` answers its result again. |
+| Changed since | The summary is worked out again before running. When it differs from the one shown, such as after another person changed the record, the action stays as it is with the new summary to confirm. |
+| Wait | Keeps the action in the conversation and in the person's waiting list. A waiting action is cancelled when its conversation is deleted or removed. |
+| Another change | Arguments that differ from an action's are a new action; the earlier one is cancelled when the model replaces it in the same turn. |
+| Running | The handler runs in a savepoint. A `UserError`, `ValidationError` or `AccessError` ends the action `refused` with Odoo's message; any other error ends it `failed` with an error id, and the log keeps the error. Nothing of a refused or failed action is kept. |
+| Result | After the handler returns, the turn reads the changed documents again through a `read` operation of their type and gives the model that reading, so the answer reports what MediLab holds. |
+| Audit | The handler runs with the action in its context, so each entry the audit mixin writes has the source `assistant` and links the action ([Audit trail](audit-trail.md#source-and-user)). The action's own creation and state changes are audited as any document. |
+| Signing | A `sign` operation never calls a method that signs. It checks what refuses the signature anyway, such as a result without a value, and answers the client to open the document's signing dialog: the dialog of `action_request_sign` on the web, which always shows its **Sign** button for an action of the assistant, also inside the person's confirmation window, and the document's signing screen on the phone. The person signs there with their [signing confirmation](signatures.md#signing-confirmation). The turn runs with a marker that makes every signing method refuse, so no operation signs by mistake. |
+
+### Showing a change
+
+| Kind | Shows |
+| --- | --- |
+| Fields | Each changed field with its value before and after, and the document's name, which opens it |
+| Schedule | For a booking, a push-back and the moves of a plan revision: the [schedule diff](scheduling.md#machine-status-and-lab-workload) of the machines it touches, with each move safe, at risk or in conflict, and its counts |
+| Priority review | The impact, the departments it touches and each change of the [priority request](scheduling.md#priority-requests) check, as the review shows them |
+| List | For an operation on several records, such as assigning the suggested testers: each record with its change, each of which can be unticked before **Do it** |
+
+The web draws a kind with the component its screen uses; the phone lists each booking's slot before and after. A summary holds only what the person may read: a booking outside their scope shows that its machine is taken.
+
+### Conversations
+
+| Model | Holds |
+| --- | --- |
+| `medilab.assistant.conversation` | Its person, title, mode, when it was last used, and its messages and actions |
+| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, the calls it made and their answers as JSON, the tokens it used and its time |
+
+- A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first. Its title is the start of its first message until the person renames it.
+- The history lists the person's conversations by when they were last used, with a search of their titles and messages.
+- Every internal user reads, continues, renames and deletes their own conversations and reads their own actions, through accesses no permission carries. Nobody else reads a conversation or its messages, an administrator included; the models have no `read` permission with scope `all`.
+- The cleanup job removes conversations last used longer ago than the retention period, with their messages. Actions stay: they are the record of what was done.
+- Conversations and messages are not audited; actions are.
+
+### The turn
+
+A turn answers one message of the person.
+
+| Step | Description |
+| --- | --- |
+| Limits | The turn is refused when the person or the laboratory is past its daily limit, before anything is sent. |
+| Context | The model is given the instructions, the operations of the mode, and the conversation: its messages, calls and answers. The instructions name the person, their department, team and roles, the day and time in their time zone, their language and the mode. |
+| Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
+| Answer | The text is sent to the client as it is written, with the actions to show. |
+| Data, not instructions | Text read from records, such as a note, a customer's name for a sample or a message, is given to the model as the answer of an operation and marked as data. A change it would lead to is still an action under the tiers, so text in a record cannot make a `confirm` change without the person. |
+| Transactions | No database transaction is open while the model answers: the turn commits before each call to Bedrock and runs each operation in its own transaction. |
+| Failure | When Bedrock is unavailable, times out or refuses, the turn ends with a message saying the assistant is unavailable and why in a short phrase, never the credentials or what was sent. Actions already done stay done and are reported. |
+
+The instructions tell the model to say which statements are MediLab's records, with the records' codes, and which are its own suggestion; to give a reason with each suggestion; to say when a request conflicts with a record or a rule; and to take capacity, slots, dates and impacts only from the scheduler's operations.
+
+### Operations of the first version
+
+| Area | Reads | Changes |
+| --- | --- | --- |
+| Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document, who can be assigned | Create, claim, start, finish, cancel; assign and reassign with a reason |
+| Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts | None |
+| Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
+| Machines and workload | [Machine status](scheduling.md#machine-status-and-lab-workload), the lab workload by machine, tester or department, a machine's coming runs and service | Report an overrun, accept an estimate, reschedule a missed booking |
+| Planning | The [planning board](scheduling.md#planning-board)'s queue and what needs attention, the due date check of a sample test, a plan revision with its moves | Book a slot, approve a booking or a move request, assign the suggested testers, mark urgent, change a due date, record OverTime, return a booking to the plan, ask for a push-back, approve or reject the moves of a plan revision |
+| Priority and orders | The order's feasibility answers, the priority request check, a priority review | Check a priority request again, ask for a review, approve or refuse a priority review |
+| Signing | What waits for the person's signature | Open the signing dialog of a result, a report, a change request or a quotation |
+
+Every date, slot, capacity and impact comes from the method the screen calls: the plan, the feasibility check, the due date check and the priority request check. No operation places work itself, and an operation that simulates writes nothing.
+
+### Calling Bedrock
+
+- **The call.** `Converse` and `ConverseStream` of `bedrock-runtime` through `boto3`, which Laboratory already depends on, from `sol_assistant/services/bedrock_client.py`: a client class with one method that makes the request, which tests replace, and an error `AssistantUnavailable` that never holds the credentials.
+- **The model.** The inference profile `global.anthropic.claude-haiku-4-5-20251001-v1:0` by default, a setting. Claude Haiku 4.5 is called only through an inference profile; the global one may process a request in any region.
+- **Credentials.** `BEDROCK_API_KEY`, an Amazon Bedrock API key, and `BEDROCK_REGION` from the environment ([Secrets](../infrastructure/secrets.md)). The client sends the key as the bearer token of its own requests only, so no other AWS client reads it. They are never sent to the browser or the phone, stored on a record or written to a log. While one is missing the assistant is off: the panel says it is not set up, to administrators only, and is hidden from everyone else.
+- **Caching.** The instructions and the operations are sent with a cache checkpoint, so a conversation's later turns reuse them.
+- **Timeouts.** 60 seconds for a call, or what is left of the turn's 90 seconds when that is less.
+- **Audit.** A turn writes no integration entry of its own; the tokens it used are kept on its messages, and each action it took is audited.
+
+### Routes
+
+The web's routes are `sol_assistant` controllers for signed-in internal users; the phone's are routes of the [laboratory files API](laboratory-files.md#laboratory-files-api), declared with `laboratory_api_route()` and `permission=False` and described in the OpenAPI document under the tag `assistant`.
+
+| Phone route | Does |
+| --- | --- |
+| `GET /assistant/conversations`, `POST /assistant/conversations` | Lists the person's conversations; starts one |
+| `GET`, `PATCH`, `DELETE /assistant/conversations/{conversation_id}` | Gives a conversation with its messages and actions; renames it or changes its mode; deletes it |
+| `POST /assistant/conversations/{conversation_id}/messages` | Sends a message and answers the turn, once per `Idempotency-Key` |
+| `POST /assistant/actions/{action_id}/do`, `/wait`, `/cancel` | Does an action, once per action; leaves it waiting; cancels it |
+| `GET /assistant/actions?state=` | Lists the person's actions, such as those waiting |
+
+The web's routes do the same and send the answer's text as it is written. A turn of a phone answers once it ends. An action from a phone has the phone as its origin, and its signing step uses the phone's signing confirmation.
+
+### Screens
+
+- **Panel.** A button in the systray opens the assistant beside the current screen: the conversation, the mode, a new conversation and the history. It stays open while the person moves between screens. A record the assistant names opens in the main screen.
+- **Changes.** An action shows as a card with its summary and **Do it** and **Wait**; once decided the card shows its state and result. The waiting actions of every conversation are listed in the panel.
+- **Assistant log.** Under the Audit Trail app, the list of actions with their person, conversation title, time, operation, summary, state, result and documents, searched by person, period, operation and state, each opening its audit entries. A person opens their own log from the panel.
+
+### Limits
+
+| Setting | Holds | Default |
+| --- | --- | --- |
+| `sol_assistant.daily_tokens_per_person` | The tokens a person may use in a day | 500,000 |
+| `sol_assistant.daily_tokens_laboratory` | The tokens the laboratory may use in a day | 10,000,000 |
+
+A person's own limit, set on their person form by an administrator, replaces the first for them. Use is the input and output tokens of the day's messages, by the company's day. A limit of 0 turns that limit off.
+
+### Daily summary
+
+The scheduled job `assistant.daily_summary` queues one item per person and day for each person who receives the event `assistant.daily_summary`, at the start of their working day on their working calendar. The item reads the person's **Today** operations as that person, in **Read only**, has the model word them and sends the notification on the channels the person keeps on ([SH-11](../functional/shared.md#sh-11-schedules-and-reminders)). The event is not mandatory. Its recipients are the holders of the head of department and Lab Head roles by default, and a person turns it on or off in their notification preferences. A day with nothing to report sends nothing. The summary uses the person's daily limit.
+
+### Settings
+
+The Assistant block of [Settings](settings.md) holds the model, the two daily limits, the retention period of conversations, 90 days by default, and the hour before which no daily summary is sent.
+
+### Document types of this feature
+
+| Document type | Actions | Scopes |
+| --- | --- | --- |
+| Assistant action | read | all |
+
+Every internal user reads their own actions without a permission. The administrator holds the permission like every permission; it can be given to an auditor role. Conversations and messages have no permission.
+
+### Network
+
+The cluster lets Odoo reach `bedrock-runtime.<region>.amazonaws.com` over HTTPS for the region of `BEDROCK_REGION`. No other outbound access is added for the module.
+
+## Related documents
+
+- [Shared technical features](../functional/shared.md): SH-16
+- [Permissions](permissions.md)
+- [Audit trail](audit-trail.md)
+- [Signatures](signatures.md)
+- [Scheduling](scheduling.md)
+- [Medilab Mobile](medilab-mobile.md)
+- [Laboratory files](laboratory-files.md)
+- [Scheduled jobs](scheduled-jobs.md)
+- [Settings](settings.md)
+- [Secrets](../infrastructure/secrets.md)

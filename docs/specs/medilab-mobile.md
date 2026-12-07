@@ -306,6 +306,10 @@ With Inventory installed, `sol_inventory` adds routes for scanning a container's
 
 `GET /containers/{container_id}/label` answers the label of an opened bottle or a prepared solution as a PDF, rendered by the report the web prints. The app opens it in the phone's system dialog to print or share.
 
+### Assistant
+
+With the Assistant module installed, `sol_assistant` adds the routes of the [assistant](assistant.md#routes), which `GET /modules` names. They run a turn exactly as the web does, with the phone as the origin of its actions.
+
 ### Updates
 
 Every update is mandatory and signed ([Updates](../functional/laboratory_module/applications/medilab-mobile.md#updates)). An update is either a code update, which `expo-updates` downloads and restarts into, or a new install, an APK the app downloads before opening Android's installer. The version is a semantic version; the runtime version names the native build a code update runs on.
