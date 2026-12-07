@@ -7839,3 +7839,231 @@ msgstr ""
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "The advance percentage must be above 0 and at most 100."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%(booking)s is %(status)s; nothing changes."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%(booking)s now starts %(when)s and is pinned there."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s is a proposed slot of the plan and reserves nothing: book it for its tester with booking.book_for, or return a pinned one to the plan with booking.return_to_plan."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s is being measured, so it is neither cancelled nor moved: its tester finishes it or reports an overrun."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Cancelling a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Cancelled a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "The earliest slot free now for its tester, machine and rooms."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Moving a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Moved a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Rescheduling a missed booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Rescheduled a missed booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Taking back a move request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Took back a move request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s was cancelled; its sample test went back to the plan."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s is your own booking: move it with booking.book, or booking.reschedule when its start passed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s was missed: its start passed without being started. Reschedule it with booking.reschedule_for."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "No slot is free for %(booking)s in the next %(days)s days; tell the person."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s has no move waiting."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Your move request was taken back; %(booking)s keeps %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Goes back to the plan to be booked again"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "%s was not missed; move a scheduled booking with booking.move."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Move asked"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+msgid "Slot kept"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
+msgid "Reading who and which machines can take it"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
+msgid "Read who and which machines can take it"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
+msgid "%s is neither proposed nor scheduled; it is not booked again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
+msgid "Name a tester to see the earliest free starts."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
+msgid "That person is not authorized to test %(booking)s in its department; who is: %(people)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "%(booking)s holds its machine until %(when)s; the plan was recalculated."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "%s holds its machine until the measurement is finished; the plan was recalculated."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "Reviewing an overrun"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "Reviewed an overrun"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "%s is not a measurement past its end that you review."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "%s is not being measured; only a measurement past its end is reviewed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "%s has no end reported by its tester to accept; set an end, or mark it unknown."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "Ask the person until when the machine is held."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "Machine held until"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/overrun_review.py:0
+msgid "The measurement is finished"
+msgstr ""
