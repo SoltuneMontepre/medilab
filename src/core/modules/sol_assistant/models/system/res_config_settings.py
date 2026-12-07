@@ -8,10 +8,13 @@ from odoo.addons.sol_assistant.constants.settings import (
     DEFAULT_MODEL,
     DEFAULT_PERSON_LIMIT,
     DEFAULT_RETENTION_DAYS,
+    DEFAULT_STAGE_MODEL,
     LABORATORY_LIMIT_PARAMETER,
     MODEL_PARAMETER,
     PERSON_LIMIT_PARAMETER,
     RETENTION_PARAMETER,
+    UNDERSTAND_MODEL_PARAMETER,
+    VERIFY_MODEL_PARAMETER,
 )
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS
 
@@ -32,6 +35,20 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             config_parameter=MODEL_PARAMETER,
             default=DEFAULT_MODEL,
             help="The Amazon Bedrock inference profile of the model that answers.",
+        )
+        # The Bedrock inference profile that reads a message before the assistant answers.
+        assistant_understand_model = fields.Char(
+            string="Understanding Model",
+            config_parameter=UNDERSTAND_MODEL_PARAMETER,
+            default=DEFAULT_STAGE_MODEL,
+            help="The Amazon Bedrock inference profile of the model that reads a message before the assistant answers.",
+        )
+        # The Bedrock inference profile that checks a help answer against the guide before it is shown.
+        assistant_verify_model = fields.Char(
+            string="Reviewer Model",
+            config_parameter=VERIFY_MODEL_PARAMETER,
+            default=DEFAULT_STAGE_MODEL,
+            help="The Amazon Bedrock inference profile of the model that checks a help answer against the guide.",
         )
         # The tokens a person may use in a day, unless their person form sets their own; 0 turns the limit off.
         assistant_daily_tokens_per_person = fields.Integer(

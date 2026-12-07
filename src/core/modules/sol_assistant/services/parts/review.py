@@ -78,7 +78,7 @@ def ask(client, request, timeout):
 
     Example: ask(client, request, 20) is '{"unsupported": []}'."""
     # The client's own send, which holds the key: its converse_stream takes no tool choice.
-    response = client._send(request, timeout)  # noqa: SLF001
+    response = client._send(request, timeout)
     written, called = "", False
     try:
         for event in response["stream"]:

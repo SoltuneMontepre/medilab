@@ -10,6 +10,12 @@
                     <setting id="assistant_model_setting">
                         <field name="assistant_model" />
                     </setting>
+                    <setting id="assistant_understand_model_setting">
+                        <field name="assistant_understand_model" />
+                    </setting>
+                    <setting id="assistant_verify_model_setting">
+                        <field name="assistant_verify_model" />
+                    </setting>
                     <setting id="assistant_daily_tokens_per_person_setting">
                         <field name="assistant_daily_tokens_per_person" />
                     </setting>

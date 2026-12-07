@@ -6,8 +6,15 @@ import json
 import logging
 from dataclasses import dataclass, field
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from odoo.addons.sol_assistant.services.answers import NO_WORDS, YES_WORDS, placed, plain
-from odoo.addons.sol_assistant.services.bedrock_client import AssistantUnavailable, bedrock_messages, system_blocks
+from odoo.addons.sol_assistant.services.bedrock_client import (
+    AssistantUnavailable,
+    bedrock_messages,
+    system_blocks,
+    unavailable,
+)
 from odoo.addons.sol_assistant.services.lookup import fold
 
 _logger = logging.getLogger(__name__)
@@ -181,9 +188,12 @@ def _call(client, request, timeout):
     """The input of the model's call of the tool, or None; the one place that reaches Bedrock, which tests replace."""
     response = client._send(request, timeout)
     found = ""
-    for event in response["stream"]:
-        if "contentBlockDelta" in event:
-            found += event["contentBlockDelta"]["delta"].get("toolUse", {}).get("input", "")
+    try:
+        for event in response["stream"]:
+            if "contentBlockDelta" in event:
+                found += event["contentBlockDelta"]["delta"].get("toolUse", {}).get("input", "")
+    except (ClientError, BotoCoreError) as error:
+        raise unavailable(error) from None
     try:
         return json.loads(found) if found else None
     except ValueError:

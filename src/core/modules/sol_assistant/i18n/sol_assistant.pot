@@ -1077,6 +1077,32 @@ msgid "Files"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_understand_model
+msgid "Understanding Model"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_understand_model
+msgid "The Amazon Bedrock inference profile of the model that reads a message before the assistant answers."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_verify_model
+msgid "Reviewer Model"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,help:sol_assistant.field_res_config_settings__assistant_verify_model
+msgid "The Amazon Bedrock inference profile of the model that checks a help answer against the guide."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "I couldn't find this in MediLab's guide."
+msgstr ""
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."

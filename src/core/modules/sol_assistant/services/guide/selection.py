@@ -1,6 +1,6 @@
 """Which areas of the guide a conversation is given, with their parts and their operations: those the person's profiles
-start it with, then those a turn points to, by the records its message names, the operations of its recent turns and
-the words of its message. A conversation keeps its areas, so the start of what the model is given stays the same; past
+start it with, then those a turn points to, by the records its message names, the areas Understand chose for it, or
+the words of its message when Understand gave none, and the operations of its recent turns. A conversation keeps its areas, so the start of what the model is given stays the same; past
 the guide's budget, the oldest the turn does not point to are left out."""
 
 import logging
@@ -25,6 +25,7 @@ WHY_PROFILE = "profile"
 WHY_RECORD = "record"
 WHY_OPERATION = "operation"
 WHY_WORDS = "words"
+WHY_UNDERSTOOD = "understood"
 WHY_ASKED = "asked"
 # How many areas the words of a message add at most: those with the most keywords in it.
 WORD_AREAS = 2
@@ -98,9 +99,9 @@ def budget(env):
     return env["ir.config_parameter"].sudo().get_int(GUIDE_BUDGET_PARAMETER, DEFAULT_GUIDE_BUDGET)
 
 
-def pointed(models, operations, text):
-    """The areas a turn points to, strongest first: the records its message names, the operations of its recent turns
-    and the words of its message."""
+def pointed(models, operations, text, understood=None):
+    """The areas a turn points to, strongest first: the records its message names, the areas Understand chose, the
+    operations of its recent turns, and the words of its message when Understand chose none."""
     found = []
     for model in models:
         found += [
@@ -109,12 +110,15 @@ def pointed(models, operations, text):
             for part in parts_of(category)
             if model in part.get("document_types", ())
         ]
+    found += [(category, WHY_UNDERSTOOD) for category in understood or ()]
     declared = declared_operations()
     found += [
         (declared[name].category, WHY_OPERATION)
         for name in operations
         if name in declared and declared[name].category != CATEGORY_ALWAYS
     ]
+    if understood is not None:
+        return found
     words = Words(text)
     counts = {}
     for category in categories():
@@ -125,9 +129,10 @@ def pointed(models, operations, text):
     return found
 
 
-def select(env, kept, models=(), operations=(), text=""):
-    """The areas a turn is given: the conversation's `kept` areas and those the turn points to, and at its start those
-    of the person's profiles within the budget left; past the budget, the oldest the turn does not point to go, those
+def select(env, kept, models=(), operations=(), text="", understood=None):
+    """The areas a turn is given: the conversation's `kept` areas and those the turn points to, with the areas
+    Understand chose, `understood`, in place of the words of `text`, and at its start those of the person's profiles
+    within the budget left; past the budget, the oldest the turn does not point to go, those
     of the person's profiles last, from the end of their order."""
     allowed = candidates(env)
     selection = Selection([], person_profiles(env))
@@ -140,7 +145,7 @@ def select(env, kept, models=(), operations=(), text=""):
             selection.add(category, WHY_KEPT)
     starts = not selection.categories
     used = set()
-    for category, why in pointed(models, operations, text):
+    for category, why in pointed(models, operations, text, understood):
         if category in allowed:
             used.add(category)
             selection.add(category, why)

@@ -49,14 +49,15 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
 )
 from odoo.addons.sol_assistant.services.gates import verify
 from odoo.addons.sol_assistant.services.guide import selection as guide_selection
+from odoo.addons.sol_assistant.services.guide.index import categories
 from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
 from odoo.addons.sol_assistant.services.operations import offered_operations
-from odoo.addons.sol_assistant.services.parts import shape, signing
+from odoo.addons.sol_assistant.services.parts import resolve, shape, signing, understand
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
-from odoo.addons.sol_assistant.services.turn import events
+from odoo.addons.sol_assistant.services.turn import events, stages
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch, refused
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
@@ -69,7 +70,6 @@ from odoo.addons.sol_assistant.services.turn.intake import (
     named_ids,
 )
 from odoo.addons.sol_assistant.services.turn.stream import NO_USAGE, stream_round
-from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS
 
 _logger = logging.getLogger(__name__)
 
@@ -150,6 +150,15 @@ class Turn:
         self.recalled = None
         # Whether the turn showed a change's card, which is the person's next step.
         self.proposed = False
+        # The model of each stage, and the client the stages besides Act send through; None when the turn was given
+        # its client, and then only Act is called.
+        self.models = None
+        self.sender = None
+        # What Understand read of the message, the question Resolve asks first, and the working notes the Act model
+        # is given in the system part, which are never kept.
+        self.understanding = None
+        self.resolved_question = None
+        self.notes = []
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -211,8 +220,17 @@ class Turn:
             ], True
 
     def start(self):
-        """Check the message and the limits and keep the message, before anything is sent; then read the
-        conversation as the model is given it. A turn that goes on after Do it has its message kept already."""
+        """Check the message and the limits and keep the message, before anything is sent; then have Understand read
+        it, outside any transaction, and read the conversation as the model is given it. A turn that goes on after Do
+        it has its message kept already."""
+        reading = self.intake()
+        if reading:
+            self.understanding = stages.understood(self.sender, self.models, *reading, self.deadline)
+        self.prepare()
+
+    def intake(self):
+        """Check and keep the message; what Understand is given of it, or None when its call is skipped."""
+        reading = None
         with self.environment() as env:
             conversation = self.conversation(env)
             if self.action_id is None:
@@ -234,9 +252,36 @@ class Turn:
             if self.client is None:
                 if not BedrockClient.configured():
                     raise AssistantUnavailable(REASON_NOT_SET_UP)
-                self.client = BedrockClient(env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("assistant_model"))
+                self.models = stages.models(env)
+                self.client = self.sender = BedrockClient(self.models.act)
             if self.action_id is None:
                 keep_message(self.messages(env), conversation, text, images, references, documents)
+                reading = self.to_understand(env, text, images)
+        return reading
+
+    def to_understand(self, env, text, images):
+        """The message, the areas the person may use and the context, as Understand is given them; None for a click
+        or a typed answer to the open question, and when the turn was given its client."""
+        if self.sender is None or understand.skip(text, self.answered, bool(self.answered and self.references)):
+            return None
+        index = categories()
+        candidates = [
+            {"id": category, "description": index[category]["description"]}
+            for category in guide_selection.candidates(env)
+        ]
+        context = {
+            "open_record_type": self.named[0]["model"] if self.named else None,
+            "profiles": guide_selection.person_profiles(env),
+            "images": len(images),
+            "language": language_of(text),
+        }
+        return text, candidates, context
+
+    def prepare(self):
+        """Read the conversation as the model is given it, with the areas of the guide it needs and what Resolve
+        found of the message's names, codes and dates."""
+        with self.environment() as env:
+            conversation = self.conversation(env)
             self.title = conversation.title
             stored = self.messages(env).search([("conversation_id", "=", conversation.id)])
             answers = [answer for message in stored for answer in message.answers or ()]
@@ -249,6 +294,7 @@ class Turn:
                 [reference["model"] for reference in self.named],
                 recent,
                 self.text if self.action_id is None else "",
+                self.understanding.categories if self.understanding else None,
             )
             self.facts.language = language_of(self.text)
             self.facts.interface_language = VIETNAMESE if (env.lang or "").startswith(VIETNAMESE) else ENGLISH
@@ -263,6 +309,39 @@ class Turn:
             for message in self.history.messages:
                 for block in message["content"]:
                     self.facts.learn(block.get("text") or json.dumps(block.get("answer"), ensure_ascii=False))
+            self.resolve(env)
+
+    def resolve(self, env):
+        """What the message's names, codes and dates stand for, as working notes for the Act model, and the question
+        to ask first when one is not clear."""
+        if self.understanding is None:
+            return
+        dates = resolve.dates(env, [found["text"] for found in self.understanding.dates])
+        resolution = resolve.records(env, self.understanding, self.named)
+        self.resolved_question = resolve.question(env, resolution)
+        self.facts.learn(json.dumps(resolution.found, ensure_ascii=False))
+        if notes := resolve.facts_for_model(resolution, dates):
+            self.notes.append(notes)
+
+    def ask_first(self):
+        """Ask the question Resolve found, as the answer of a question of its own, before the model is called: the
+        turn ends with it, and the person's next message answers it."""
+        found = self.resolved_question
+        call = {"id": resolve.QUESTION_ID, "operation": QUESTION_ASK, "arguments": {}}
+        offered = [{"model": chip["model"], "id": chip["id"]} for chip in found["records"]]
+        question = {
+            "kind": found["kind"],
+            "text": found["text"],
+            "records": [{"model": record["model"], "suggested_id": record["id"]} for record in offered],
+            "options": found["options"],
+            "value": found["value"],
+            "placeholder": found["placeholder"],
+        }
+        answer = {"id": call["id"], "operation": QUESTION_ASK, "data": {"question": question}, "records": offered}
+        self.keep({"role": ROLE_ASSISTANT, "text": "", "calls": [call]})
+        self.keep({"role": ROLE_OPERATION, "answers": [answer]})
+        labels = self.labels.get(QUESTION_ASK, (QUESTION_ASK, QUESTION_ASK))
+        return events.call_answered(self.offered.get(QUESTION_ASK), call, labels, answer, found["records"])
 
     def load(self, env, conversation):
         """Give the turn the guide and the operations of the conversation's areas, and keep the areas."""
@@ -313,6 +392,11 @@ class Turn:
         if self.answered_event:
             yield self.answered_event
         yield events.title(self.title)
+        if self.resolved_question:
+            yield from self.ask_first()
+            with self.environment(commit=False) as env:
+                yield events.done(limits.usage(env, self.limits))
+            return
         stopped = True
         try:
             for _round in range(TURN_ROUNDS):
@@ -343,16 +427,18 @@ class Turn:
 
     def answer(self, messages, notes=()):
         """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown.
-        `notes` are MediLab's notes for this call only, given in the system part and never kept."""
-        system = [*self.system, *({"text": note} for note in notes)]
+        The turn's working notes and `notes`, MediLab's notes for this call only, are given in the system part and
+        never kept."""
+        system = [*self.system, *({"text": note} for note in (*self.notes, *notes))]
         for attempt in range(2):
             timeout = max(1, min(CALL_SECONDS, int(self.left())))
+            started = time.monotonic()
             try:
-                return (
-                    yield from stream_round(
-                        self.client, system, messages, list(self.offered.values()), timeout, self.deadline
-                    )
+                answered = yield from stream_round(
+                    self.client, system, messages, list(self.offered.values()), timeout, self.deadline
                 )
+                stages.log_call(stages.STAGE_ACT, getattr(self.client, "model", ""), answered.usage, started)
+                return answered
             except AssistantUnavailable as error:
                 if attempt or error.reason not in RETRIED or self.left() <= RETRY_PAUSE_SECONDS + 1:
                     raise
@@ -410,6 +496,22 @@ class Turn:
             return repaired_again, again.usage
         return (repaired_again if rewritten.strip() else repaired), again.usage
 
+    def reviewed(self, text, calls):
+        """A help answer without the sentences the reviewer finds no source for, among the guide the turn was given
+        and the answers of the conversation; any other text as it is."""
+        if not text or self.sender is None or calls or not self.facts.called <= HELP_OPERATIONS:
+            return text
+        failed = stages.unsupported(
+            self.sender, self.models, text, stages.sources(self.guide, self.history), self.deadline
+        )
+        if not failed:
+            return text
+        _logger.info("Assistant review left out %s sentences no source supports", len(failed))
+        if kept := stages.left_out(text, failed):
+            return kept
+        with self.environment(commit=False) as env:
+            return env._("I couldn't find this in MediLab's guide.")
+
     def ask(self):
         """One call of the model; shows its text once it is checked, keeps its message and counts the tokens it used.
         Calls it made after the turn's time ran out are not kept, as they do not run. The text of a call that proposes a
@@ -431,6 +533,7 @@ class Turn:
                 calls = answered.calls
                 if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
                     text = ""
+            text = self.reviewed(text, calls)
             if text:
                 yield events.text(text)
         with self.environment() as env:
