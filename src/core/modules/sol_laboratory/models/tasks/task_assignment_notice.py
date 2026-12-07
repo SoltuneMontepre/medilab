@@ -5,12 +5,10 @@ from odoo import api, fields, models
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
     MODEL_MAIL_NOTIFICATION,
-    MODEL_PERSON,
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_TASK_ASSIGNED,
-    EVENT_TASK_QUEUED,
     EVENT_TASK_ROLE_UNSTAFFED,
 )
 from odoo.addons.sol_laboratory.services.staff_language import staff_env
@@ -30,7 +28,6 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
         tasks = super().create(vals_list)
         tasks._notify_assignee()
         tasks._notify_unstaffed_role()
-        tasks._notify_role_queue()
         return tasks
 
     def write(self, vals):
@@ -83,26 +80,6 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
                 ),
                 subject=name,
                 partners=assignee.user_id.partner_id,
-            )
-
-    def _notify_role_queue(self):
-        """Tell the active holders of the role a new unassigned task is routed to that it waits in their queue, except
-        the person whose action created it."""
-        current = self.env[MODEL_PERSON]._current()
-        for task in self.sudo().filtered(lambda item: item.type_id.route == "role" and not item.assignee_id):
-            holders = task.type_id.role_id.person_ids.filtered(lambda person: person.active and person != current)
-            partners = holders.user_id.partner_id
-            if not partners:
-                continue
-            self.env[MODEL_MAIL_MESSAGE].raise_event(
-                EVENT_TASK_QUEUED,
-                task,
-                f"task:{task.id}:queued",
-                lambda env, task=task: env._(
-                    "%s waits in your queue. Claim it to work on it.", task.with_env(env).name
-                ),
-                subject=lambda env, task=task: task.with_env(env).name,
-                partners=partners,
             )
 
     def _notify_unstaffed_role(self):

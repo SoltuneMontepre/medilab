@@ -1,6 +1,6 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_ARRIVAL,
     MODEL_TASK,
 )
+from odoo.addons.sol_laboratory.constants.tasks import DEPARTMENT_HANDOVER_CODE
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
@@ -154,6 +155,32 @@ class TestCollectionTrip(RequestCase):
 
         self.assertEqual(self.sample.status, "received")
         self.assertEqual(self.second.status, "collecting")
+
+    def test_a_record_made_by_hand_names_the_trip_draft_that_already_lists_the_samples(self):
+        trip = self.start()
+
+        form = Form(self.env[MODEL_HANDOVER_RECORD].with_user(self.staff.user_id))
+        form.request_id = self.request
+
+        self.assertEqual(form.received_by_id, self.staff)
+        self.assertFalse(form.sample_ids)
+        self.assertIn(trip.code, str(form.other_draft_notice))
+
+    def test_samples_arrived_gives_the_staff_a_task_to_hand_them_over(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+
+        self.arrive()
+
+        task = self.env[MODEL_TASK].search(
+            [
+                ("type_id.code", "=", DEPARTMENT_HANDOVER_CODE),
+                ("document_model", "=", self.request._name),
+                ("document_id", "=", self.request.id),
+            ]
+        )
+        self.assertEqual((self.task.status, task.assignee_id, task.status), ("done", self.staff, "assigned"))
 
     def test_confirming_the_arrival_before_the_record_is_signed_is_refused(self):
         record = self.start()

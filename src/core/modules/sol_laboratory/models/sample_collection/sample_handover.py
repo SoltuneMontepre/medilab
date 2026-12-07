@@ -154,6 +154,13 @@ class SampleHandover(models.Model, SampleHandoverBase):
 
     @api.model
     def receive_by_label(self, code):
+        handover = self._by_label(code)
+        handover._record_department_receipt()
+        return handover
+
+    @api.model
+    def _by_label(self, code):
+        """The handover of the sample whose label was scanned to the scanner's department."""
         sample = self.env[MODEL_SAMPLE].search([("code", "=", code)], limit=1)
         if not sample:
             raise UserError(self.env._("No sample has the lab code %s.", code))
@@ -171,11 +178,26 @@ class SampleHandover(models.Model, SampleHandoverBase):
                     department=person.department_id.name,
                 )
             )
-        # Scanning a label again keeps the first receipt.
-        if not handover.received_at:
-            handover.check_access("write")
-            handover.sudo().write({"received_at": fields.Datetime.now(), "received_by_id": person.id})
-            # The first department that receives the sample holds it.
-            if sample.sudo().status == "received":
-                sample.sudo().status = "in_department"
         return handover
+
+    def _record_department_receipt(self):
+        """Record that the current person's department received the sample; receiving it again keeps the first
+        receipt."""
+        self.ensure_one()
+        person = self.env[MODEL_PERSON]._current()
+        if not person or self.sudo().department_id != person.department_id:
+            raise UserError(
+                self.env._(
+                    "Only a person of %(department)s records that it received %(sample)s.",
+                    department=self.sudo().department_id.display_name,
+                    sample=self.sudo().sample_id.code,
+                )
+            )
+        if self.received_at:
+            return
+        self.check_access("write")
+        self.sudo().write({"received_at": fields.Datetime.now(), "received_by_id": person.id})
+        # The first department that receives the sample holds it.
+        sample = self.sudo().sample_id
+        if sample.status == "received":
+            sample.status = "in_department"
