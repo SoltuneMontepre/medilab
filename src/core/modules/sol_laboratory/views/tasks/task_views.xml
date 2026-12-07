@@ -4,16 +4,64 @@
         <field name="name">medilab.task.list</field>
         <field name="model">medilab.task</field>
         <field name="arch" type="xml">
-            <list action="action_open_document" type="object" duplicate="0" decoration-muted="status in ('done', 'cancelled')">
+            <list
+                js_class="medilab_task_list"
+                class="o_ml_task_list"
+                duplicate="0"
+                expand="1"
+                decoration-muted="status in ('done', 'cancelled')"
+            >
+                <header>
+                    <button name="action_claim" type="object" string="Claim" class="btn-primary" />
+                    <button name="action_start" type="object" string="Start" class="btn-primary" />
+                    <button name="action_done" type="object" string="Mark Done" class="btn-success" />
+                    <button
+                        name="%(action_medilab_task_reassign)d"
+                        type="action"
+                        string="Assign"
+                        class="btn-secondary"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
+                    />
+                    <button
+                        name="action_cancel"
+                        type="object"
+                        string="Cancel"
+                        class="btn-danger"
+                        confirm="Cancel the selected tasks?"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
+                    />
+                </header>
+                <field name="task_code" column_invisible="1" />
+                <field name="display_title" column_invisible="1" />
+                <field name="display_category" column_invisible="1" />
+                <field name="display_context" column_invisible="1" />
+                <field name="document_ref_type" column_invisible="1" />
+                <field name="document_ref_icon" column_invisible="1" />
+                <field name="is_overdue" column_invisible="1" />
+                <field name="is_mine" column_invisible="1" />
                 <field name="in_my_queue" column_invisible="1" />
+                <field name="closed_by_system" column_invisible="1" />
+                <field name="is_collection" column_invisible="1" />
+                <field name="can_start" column_invisible="1" />
+                <field name="can_confirm_arrival" column_invisible="1" />
                 <field name="can_book_machine" column_invisible="1" />
                 <field name="can_propose_booking" column_invisible="1" />
-                <field name="name" width="[200]" />
-                <field name="type_id" optional="show" />
-                <field name="deadline" widget="relative_date" invisible="status in ('done', 'cancelled')" />
-                <field name="planned_start" optional="show" width="130" options="{'hide_when_empty': True}" />
-                <field name="planned_end" optional="show" width="130" options="{'hide_when_empty': True}" />
-                <field name="booked_machine_id" optional="show" options="{'hide_when_empty': True}" />
+                <field name="document_model" column_invisible="1" />
+                <field name="name" string="Task" widget="medilab_task_hierarchy" width="[260]" />
+                <field name="type_id" string="Category" widget="medilab_task_category" optional="show" width="155" />
+                <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
+                <field name="department_id" optional="show" width="130" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
+                <field
+                    name="assignee_id"
+                    widget="medilab_task_assignee"
+                    optional="show"
+                    width="175"
+                    column_invisible="context.get('hide_assignee')"
+                />
+                <field name="deadline" widget="medilab_task_deadline" width="125" invisible="status in ('done', 'cancelled')" />
+                <field name="planned_start" optional="hide" width="130" options="{'hide_when_empty': True}" />
+                <field name="planned_end" optional="hide" width="130" options="{'hide_when_empty': True}" />
+                <field name="booked_machine_id" optional="hide" options="{'hide_when_empty': True}" />
                 <field name="proposed_start" string="Proposed Start" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
                 <field name="proposed_end" string="Proposed End" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
                 <field name="proposed_machine_id" string="Proposed Machine" optional="hide" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
@@ -26,32 +74,153 @@
                     options="{'hide_when_empty': True}"
                 />
                 <field name="proposed_previous_start" string="Moved From" optional="hide" width="130" decoration-warning="proposed_previous_start" options="{'hide_when_empty': True}" />
-                <field name="location_display" optional="show" options="{'hide_when_empty': True}" />
-                <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
-                <field name="assignee_id" optional="show" />
+                <field name="location_display" optional="hide" options="{'hide_when_empty': True}" />
                 <field name="done_at" optional="hide" />
                 <field
                     name="status"
-                    widget="badge"
-                    width="[100]"
-                    decoration-warning="status == 'open'"
-                    decoration-info="status in ('assigned', 'in_progress')"
-                    decoration-success="status == 'done'"
-                    decoration-danger="status == 'cancelled'"
+                    widget="medilab_task_status"
+                    width="125"
                 />
-                <field name="document_model" column_invisible="1" />
-                <button name="action_claim" type="object" string="Claim" class="btn-primary btn-sm" invisible="not in_my_queue" />
-                <button name="action_book_machine" type="object" string="Book Machine" class="btn-sm" invisible="not can_book_machine" />
-                <button name="action_book_machine" type="object" string="Book Machine" class="btn-sm" invisible="not can_propose_booking" />
+                <button name="action_claim" type="object" string="Claim" icon="pan_tool_alt" class="btn-primary btn-sm o_ml_tw_row_btn" invisible="not in_my_queue" />
+                <button name="action_open_arrival" type="object" string="Arrived" icon="inventory_2" class="btn-success btn-sm o_ml_tw_row_btn" invisible="not can_confirm_arrival" />
+                <button
+                    name="action_done"
+                    type="object"
+                    string="Done"
+                    icon="check"
+                    class="btn-success btn-sm o_ml_tw_row_btn"
+                    invisible="not is_mine or closed_by_system or is_collection or status not in ('assigned', 'in_progress')"
+                />
+                <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_book_machine" />
+                <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_propose_booking" />
                 <button
                     name="action_assign_sample"
                     type="object"
                     string="Assign Sample"
-                    class="btn-sm"
+                    icon="person_add"
+                    class="btn-secondary btn-sm o_ml_tw_row_btn"
                     invisible="document_model != 'medilab.sample.test' or status in ('done', 'cancelled')"
-                    groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
+                    groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                 />
             </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_task_finished_list" model="ir.ui.view">
+        <field name="name">medilab.task.finished.list</field>
+        <field name="model">medilab.task</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list
+                js_class="medilab_task_list"
+                class="o_ml_task_list o_ml_task_finished_list"
+                create="0"
+                duplicate="0"
+                expand="1"
+                default_order="done_at desc, id desc"
+            >
+                <field name="task_code" column_invisible="1" />
+                <field name="display_title" column_invisible="1" />
+                <field name="display_category" column_invisible="1" />
+                <field name="display_context" column_invisible="1" />
+                <field name="document_ref_type" column_invisible="1" />
+                <field name="document_ref_icon" column_invisible="1" />
+                <field name="status" column_invisible="1" />
+                <field name="done_at" string="Completed" widget="medilab_task_completed" width="150" />
+                <field name="name" string="Completed Task" widget="medilab_task_hierarchy" width="[260]" />
+                <field name="type_id" string="Category" widget="medilab_task_category" optional="show" width="155" />
+                <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
+                <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
+                <field name="assignee_id" widget="medilab_task_assignee" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_task_kanban" model="ir.ui.view">
+        <field name="name">medilab.task.kanban</field>
+        <field name="model">medilab.task</field>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <kanban
+                js_class="medilab_task_kanban"
+                default_group_by="status"
+                quick_create="0"
+                records_draggable="0"
+            >
+                <header>
+                    <button name="action_claim" type="object" string="Claim" class="btn-primary" />
+                    <button name="action_start" type="object" string="Start" class="btn-primary" />
+                    <button name="action_done" type="object" string="Mark Done" class="btn-success" />
+                    <button
+                        name="%(action_medilab_task_reassign)d"
+                        type="action"
+                        string="Assign"
+                        class="btn-secondary"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
+                    />
+                </header>
+                <field name="task_code" />
+                <field name="display_title" />
+                <field name="display_category" />
+                <field name="display_context" />
+                <field name="document_ref_code" />
+                <field name="document_ref_type" />
+                <field name="document_ref_icon" />
+                <field name="type_id" />
+                <field name="department_id" />
+                <field name="assignee_id" />
+                <field name="deadline" />
+                <field name="status" />
+                <field name="is_mine" />
+                <field name="in_my_queue" />
+                <field name="closed_by_system" />
+                <field name="is_collection" />
+                <field name="can_start" />
+                <field name="is_overdue" />
+                <templates>
+                    <t t-name="card">
+                        <div class="o_ml_task_card">
+                            <div class="o_ml_task_card_top">
+                                <div class="o_ml_task_card_top_left">
+                                    <span t-if="record.task_code.value" class="o_ml_tw_task_id" t-out="record.task_code.value" />
+                                    <span class="o_ml_task_card_cat text-truncate">
+                                        <t t-out="record.display_category.value or record.department_id.value or record.type_id.value" />
+                                    </span>
+                                </div>
+                                <field name="document_ref_code" widget="medilab_task_document" />
+                            </div>
+                            <div class="o_ml_task_card_title">
+                                <field name="display_title" />
+                            </div>
+                            <div t-if="record.display_context.raw_value" class="o_ml_task_card_meta text-truncate">
+                                <field name="display_context" />
+                            </div>
+                            <footer class="o_ml_task_card_foot">
+                                <div class="o_ml_task_card_foot_left">
+                                    <field name="assignee_id" widget="medilab_task_assignee" />
+                                    <field name="deadline" widget="medilab_task_deadline" invisible="status in ('done', 'cancelled')" />
+                                </div>
+                                <div class="o_ml_task_card_foot_right">
+                                    <button
+                                        name="action_claim"
+                                        type="object"
+                                        string="Claim"
+                                        class="btn btn-primary btn-sm o_ml_tw_card_btn"
+                                        invisible="not in_my_queue"
+                                    />
+                                    <button
+                                        name="action_done"
+                                        type="object"
+                                        string="Done"
+                                        class="btn btn-success btn-sm o_ml_tw_card_btn"
+                                        invisible="not is_mine or closed_by_system or is_collection or status not in ('assigned', 'in_progress')"
+                                    />
+                                </div>
+                            </footer>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -65,7 +234,7 @@
                 <field name="type_id" optional="show" />
                 <field name="deadline" widget="relative_date" />
                 <field name="location_display" optional="hide" options="{'hide_when_empty': True}" />
-                <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
+                <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <!-- The slot the plan proposes, worked out again for whoever claims the task. -->
                 <field name="proposed_start" string="Proposed Start" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
                 <field name="proposed_end" string="Proposed End" optional="hide" width="130" decoration-info="proposed_start" options="{'hide_when_empty': True}" />
@@ -153,14 +322,14 @@
                         string="Assign"
                         context="{'active_ids': [id]}"
                         invisible="not id or not can_edit or status in ('done', 'cancelled')"
-                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <button
                         name="action_assign_sample"
                         type="object"
                         string="Assign Sample"
                         invisible="document_model != 'medilab.sample.test' or not can_edit or status in ('done', 'cancelled')"
-                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <button
                         name="action_cancel"
@@ -168,7 +337,7 @@
                         string="Cancel Task"
                         class="btn-danger"
                         invisible="not id or not can_edit or closed_by_system or awaits_arrival or status in ('done', 'cancelled')"
-                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="open,assigned,in_progress,done" />
                 </header>
@@ -283,6 +452,7 @@
         <field name="model">medilab.task</field>
         <field name="arch" type="xml">
             <calendar
+                js_class="medilab_task_calendar"
                 string="Tasks"
                 date_start="planned_start"
                 date_stop="planned_end"
@@ -308,6 +478,7 @@
         <field name="priority">20</field>
         <field name="arch" type="xml">
             <calendar
+                js_class="medilab_task_calendar"
                 string="Deadlines"
                 date_start="deadline"
                 color="type_id"
@@ -329,20 +500,26 @@
         <field name="model">medilab.task</field>
         <field name="arch" type="xml">
             <timeline
+                js_class="medilab_task_timeline"
                 date_start="planned_start"
                 date_stop="planned_end"
                 date_deadline="deadline"
                 status_field="status"
                 row_field="assignee_id"
+                perspectives="assignee_id,status,type_id,booked_machine_id,department_id"
                 subtitle_field="location_display"
                 open_action="action_open_document"
                 scale="week"
             >
+                <field name="task_code" />
+                <field name="display_title" />
+                <field name="document_ref_code" />
                 <field name="name" />
                 <field name="status" />
                 <field name="assignee_id" />
                 <field name="type_id" />
                 <field name="department_id" />
+                <field name="booked_machine_id" />
                 <field name="location_display" />
             </timeline>
         </field>
@@ -353,7 +530,12 @@
         <field name="model">medilab.task</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" />
+                <field
+                    name="name"
+                    string="Task, ID or Reference"
+                    filter_domain="['|', ('name', 'ilike', self), ('task_code', 'ilike', self)]"
+                />
+                <field name="task_code" string="Task ID" />
                 <field name="type_id" />
                 <field name="assignee_id" />
                 <field name="department_id" />
@@ -362,12 +544,24 @@
                 <separator />
                 <filter name="unfinished" string="Not Finished" domain="[('status', 'not in', ('done', 'cancelled'))]" />
                 <filter name="unassigned" string="Unassigned" domain="[('status', '=', 'open')]" />
+                <filter name="in_progress" string="In Progress" domain="[('status', '=', 'in_progress')]" />
+                <separator />
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]" />
+                <filter name="due_today" string="Due Today" domain="[('is_due_today', '=', True)]" />
+                <filter name="scheduled" string="Scheduled" domain="[('planned_start', '!=', False)]" />
+                <separator />
+                <filter name="has_document" string="Has Related Record" domain="[('has_document', '=', True)]" />
+                <filter name="standalone" string="Standalone Tasks" domain="[('has_document', '=', False)]" />
                 <group>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}" />
-                    <filter name="group_type" string="Type" context="{'group_by': 'type_id'}" />
+                    <filter name="group_type" string="Task Type" context="{'group_by': 'type_id'}" />
+                    <filter name="group_deadline" string="Deadline" context="{'group_by': 'deadline:day'}" />
+                    <filter name="group_planned" string="Planned Date" context="{'group_by': 'planned_start:day'}" />
+                    <filter name="group_machine" string="Equipment" context="{'group_by': 'booked_machine_id'}" />
                     <filter name="group_department" string="Department" context="{'group_by': 'department_id'}" />
                     <filter name="group_queue" string="Queue" context="{'group_by': 'queue_name'}" />
                     <filter name="group_assignee" string="Assignee" context="{'group_by': 'assignee_id'}" />
+                    <filter name="group_done_date" string="Completion Date" context="{'group_by': 'done_at:day'}" />
                 </group>
             </search>
         </field>
@@ -377,9 +571,10 @@
         <field name="name">My Tasks</field>
         <field name="res_model">medilab.task</field>
         <field name="path">my-tasks</field>
-        <field name="view_mode">list,calendar,timeline,form</field>
+        <field name="view_mode">list,kanban,calendar,timeline,form</field>
+        <field name="view_id" ref="view_medilab_task_list" />
         <field name="domain">[('is_mine', '=', True), ('status', 'in', ('assigned', 'in_progress'))]</field>
-        <field name="context">{'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
+        <field name="context">{'hide_assignee': True, 'search_default_group_status': 1, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No task is assigned to you</p>
             <p>A task assigned to you or claimed from your queues shows here until it is done.</p>
@@ -390,9 +585,14 @@
         <field name="name">Finished Tasks</field>
         <field name="res_model">medilab.task</field>
         <field name="path">finished-tasks</field>
-        <field name="view_mode">list,calendar,timeline,form</field>
+        <field name="view_mode">list,kanban,calendar,timeline,form</field>
+        <field name="view_id" ref="view_medilab_task_finished_list" />
+        <field
+            name="view_ids"
+            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_task_finished_list')}), Command.create({'view_mode': 'kanban', 'view_id': ref('view_medilab_task_kanban')}), Command.create({'view_mode': 'calendar', 'view_id': ref('view_medilab_task_calendar')}), Command.create({'view_mode': 'timeline', 'view_id': ref('view_medilab_task_timeline')})]"
+        />
         <field name="domain">[('is_mine', '=', True), ('status', '=', 'done')]</field>
-        <field name="context">{'create': False, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
+        <field name="context">{'create': False, 'search_default_group_done_date': 1, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No finished task yet</p>
             <p>A task you finish moves here.</p>
@@ -447,16 +647,16 @@
         <field name="name">Department Queue</field>
         <field name="res_model">medilab.task</field>
         <field name="path">department-queue</field>
-        <field name="view_mode">list,calendar,form</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
         <field name="view_id" ref="view_medilab_task_queue_list" />
         <field
             name="view_ids"
-            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_task_queue_list')}), Command.create({'view_mode': 'calendar', 'view_id': ref('view_medilab_task_deadline_calendar')})]"
+            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_task_queue_list')}), Command.create({'view_mode': 'kanban', 'view_id': ref('view_medilab_task_kanban')}), Command.create({'view_mode': 'calendar', 'view_id': ref('view_medilab_task_deadline_calendar')})]"
         />
         <!-- A role's queue, such as sample collection for sample delivery staff, shows beside the departments'.
              A slot a tester proposed waits there for the head who approves it. -->
         <field name="domain">['|', ('status', '=', 'open'), ('proposal_to_approve', '=', True), '|', ('department_id', '!=', False), ('type_id.route', '=', 'role')]</field>
-        <field name="context">{'create': False, 'search_default_group_queue': 1}</field>
+        <field name="context">{'create': False, 'search_default_group_queue': 1, 'view_switcher_left': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No task is waiting in your queues</p>
             <p>A task routed to your department or role waits here until someone claims it.</p>
@@ -467,7 +667,8 @@
         <field name="name">All Tasks</field>
         <field name="res_model">medilab.task</field>
         <field name="path">all-tasks</field>
-        <field name="view_mode">list,calendar,timeline,form</field>
+        <field name="view_mode">list,kanban,calendar,timeline,form</field>
+        <field name="view_id" ref="view_medilab_task_list" />
         <field name="context">{'search_default_unfinished': 1, 'view_switcher_left': True}</field>
     </record>
 </odoo>

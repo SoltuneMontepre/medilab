@@ -1,4 +1,3 @@
-from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -71,7 +70,11 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         }
         data["work"] = self._work_counts()
         if scope != SCOPE_PERSONAL:
-            data["departments"] = self._department_rows(bookings, data["tests"], day_start)
+            data["orders"] = self._order_rows(scope, now, today)
+            data["proposals"] = self._proposal_rows(scope)
+            data["move_requests"] = self._move_request_rows(scope)
+            data["unrouted"] = self._unrouted_test_rows(scope)
+            data["departments"] = self._department_overview_rows(scope, bookings, data["orders"], machines, day_start)
         return data
 
     def _work_counts(self):
@@ -150,6 +153,8 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             "holds": bool(overrun) and bool(booking._holds_until(now)),
             "warning": booking.machine_warning or "",
             "booked_by": booking.booked_by_id.name or "",
+            "has_move_request": bool(booking.has_move_request),
+            "order_code": test.sample_id.request_id.code or "",
             # What the user may do with it from the board.
             "can_start": booking.status == "scheduled" and booking.person_id == self.env[MODEL_PERSON]._current(),
             "can_book": booking.status in ("proposed", "scheduled")
@@ -285,6 +290,7 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             if machine.next_maintenance_date
             else False,
             "used": machine in board_bookings.machine_id,
+            "service_warning": machine.service_warning or "",
             "warnings": sorted({line for line in (mine.machine_warning or "").split("\n") if line}),
             "downtimes": [
                 {
@@ -339,30 +345,3 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             if booking.machine_id.name and booking.machine_id.name not in row["machines"]:
                 row["machines"].append(booking.machine_id.name)
         return list(rows.values())
-
-    def _department_rows(self, bookings, tests, day_start):
-        """Today's load of each department: its bookings, the hours they hold, the testers busy and its pressing
-        tests."""
-        day_end = day_start + timedelta(days=1)
-        rows = defaultdict(lambda: {"bookings": 0, "minutes": 0, "testers": set(), "running": 0, "pressing": 0})
-        for booking in bookings:
-            if not booking.starts_at or booking.starts_at >= day_end or booking.ends_at <= day_start:
-                continue
-            row = rows[booking.department_id.name or ""]
-            row["bookings"] += 1
-            row["minutes"] += int(
-                (min(booking.ends_at, day_end) - max(booking.starts_at, day_start)).total_seconds() // 60
-            )
-            row["testers"].add(booking.person_id.id)
-            row["running"] += booking.status == "in_progress"
-        for test in tests:
-            rows[test["department"]]["pressing"] += 1
-        return [
-            {
-                "name": name,
-                **{key: value for key, value in row.items() if key != "testers"},
-                "testers": len(row["testers"] - {False}),
-            }
-            for name, row in sorted(rows.items())
-            if name
-        ]

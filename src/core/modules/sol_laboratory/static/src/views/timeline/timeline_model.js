@@ -6,18 +6,26 @@ import { assignLanes } from "./timeline_utils";
 
 const { DateTime } = luxon;
 
-// Shares of the visible period that a record without an end, and the shortest bar, take so their names stay readable.
-const POINT_SHARE = 0.12;
-const MIN_SHARE = 0.05;
+// Scale-aware minimum widths so short bookings and deadline points always keep readable titles inside their bars.
+const SCALE_SHARES = {
+  day: { min: 0.08, point: 0.1 },
+  week: { min: 0.115, point: 0.125 },
+  month: { min: 0.075, point: 0.085 },
+};
 
 export class TimelineModel extends Model {
   setup(params) {
-    this.meta = { ...params, focus: DateTime.local(), perspective: null };
-    this.data = { rows: [] };
+    this.meta = { ...params, focus: DateTime.local(), perspective: null, lastGroupByKey: "" };
+    this.data = { rows: [], outsideCount: 0, nearestDate: null };
     this.searchParams = null;
   }
 
   async load(searchParams) {
+    const nextGroupKey = JSON.stringify(searchParams?.groupBy || []);
+    if (nextGroupKey !== this.meta.lastGroupByKey) {
+      this.meta.perspective = null;
+      this.meta.lastGroupByKey = nextGroupKey;
+    }
     this.searchParams = searchParams;
     this.data = await this.fetch();
   }
@@ -30,8 +38,8 @@ export class TimelineModel extends Model {
   get groupField() {
     const [groupBy] = this.searchParams?.groupBy || [];
     return (
-      groupBy?.split(":")[0] ||
       this.meta.perspective ||
+      groupBy?.split(":")[0] ||
       this.searchParams?.context.timeline_row_field ||
       this.meta.rowField
     );
@@ -61,13 +69,21 @@ export class TimelineModel extends Model {
     await this.reload();
   }
 
+  async jumpToNearest() {
+    if (!this.data.nearestDate) {
+      return;
+    }
+    this.meta.focus = this.data.nearestDate;
+    await this.reload();
+  }
+
   async reload() {
     this.data = await this.fetch();
     this.notify();
   }
 
   async fetch() {
-    const { dateStart, dateStop, dateDeadline, statusField, subtitleField, resModel } = this.meta;
+    const { dateStart, dateStop, dateDeadline, statusField, subtitleField, resModel, fields } = this.meta;
     const { start, end } = this.range;
     const from = serializeDateTime(start);
     const to = serializeDateTime(end);
@@ -85,12 +101,17 @@ export class TimelineModel extends Model {
         ]),
       );
     }
-    const domain = Domain.and([this.searchParams.domain, Domain.or(periods)]).toList();
+    const inPeriod = Domain.or(periods);
+    const domain = Domain.and([this.searchParams.domain, inPeriod]).toList();
     const groupField = this.groupField;
     const { combineField, rowInfo } = this.meta;
+    const hasTaskFields = Boolean(fields?.task_code && fields?.display_title);
     const fieldNames = [
       ...new Set([
         "display_name",
+        hasTaskFields ? "task_code" : null,
+        hasTaskFields ? "display_title" : null,
+        fields?.document_ref_code ? "document_ref_code" : null,
         dateStart,
         dateStop,
         dateDeadline,
@@ -100,21 +121,58 @@ export class TimelineModel extends Model {
         combineField,
       ]),
     ];
-    const [records, rowsInfo] = await Promise.all([
+
+    const anyDatedPeriods = [new Domain([[dateStart, "!=", false]])];
+    if (dateDeadline && this.meta.showUnplanned) {
+      anyDatedPeriods.push(new Domain([[dateDeadline, "!=", false]]));
+    }
+    const allDatedDomain = Domain.and([this.searchParams.domain, Domain.or(anyDatedPeriods)]);
+    const outsideDomain = Domain.and([allDatedDomain, Domain.not(inPeriod)]).toList();
+    const dateOrder = [dateStart ? `${dateStart} desc` : null, dateDeadline ? `${dateDeadline} desc` : null]
+      .filter(Boolean)
+      .join(", ");
+
+    const [records, rowsInfo, outsideCount, latestOutside] = await Promise.all([
       this.orm.searchRead(resModel, domain, fieldNames.filter(Boolean), {
         context: this.searchParams.context,
       }),
       rowInfo ? this.orm.call(resModel, rowInfo, [groupField], { context: this.searchParams.context }) : [],
+      this.orm.searchCount(resModel, outsideDomain, { context: this.searchParams.context }),
+      this.orm.searchRead(resModel, outsideDomain, [dateStart, dateDeadline].filter(Boolean), {
+        limit: 1,
+        order: dateOrder || "id desc",
+        context: this.searchParams.context,
+      }),
     ]);
+
+    let nearestDate = null;
+    if (latestOutside?.length) {
+      const sample = latestOutside[0];
+      const rawDt = sample[dateStart] || (dateDeadline ? sample[dateDeadline] : null);
+      if (rawDt) {
+        nearestDate = deserializeDateTime(rawDt);
+      }
+    }
+
     // Every row of the perspective shows, idle ones too, unless the search narrows the rows themselves.
     const narrowed = JSON.stringify(this.searchParams.domain).includes(`"${groupField}"`);
-    return { rows: this.makeRows(records, groupField, narrowed ? [] : rowsInfo) };
+    return {
+      rows: this.makeRows(records, groupField, narrowed ? [] : rowsInfo),
+      outsideCount,
+      nearestDate,
+    };
   }
 
   makeRows(records, groupField, rowsInfo = []) {
-    const { dateStart, dateStop, dateDeadline, statusField, subtitleField } = this.meta;
+    const { dateStart, dateStop, dateDeadline, statusField, subtitleField, scale } = this.meta;
+    const shares = SCALE_SHARES[scale] || SCALE_SHARES.week;
     const { start: rangeStart, end: rangeEnd } = this.range;
-    const span = rangeEnd.toMillis() - rangeStart.toMillis();
+    const rangeStartMs = rangeStart.toMillis();
+    const rangeEndMs = rangeEnd.toMillis();
+    const span = rangeEndMs - rangeStartMs;
+    const minSpan = span * shares.min;
+    const pointSpan = span * shares.point;
+
     const rows = new Map();
     for (const info of rowsInfo) {
       rows.set(info.id, { key: info.id, label: info.label, info, items: [] });
@@ -127,22 +185,29 @@ export class TimelineModel extends Model {
       const deadline = record[dateDeadline] ? deserializeDateTime(record[dateDeadline]) : null;
       const startAt = record[dateStart] ? deserializeDateTime(record[dateStart]) : deadline;
       const isPoint = !record[dateStart] || !record[dateStop];
-      let start = startAt.toMillis();
-      let end = isPoint ? start + span * POINT_SHARE : deserializeDateTime(record[dateStop]).toMillis();
-      if (isPoint) {
-        start = Math.min(start, rangeEnd.toMillis() - span * POINT_SHARE);
-        end = start + span * POINT_SHARE;
+      let start = Math.max(rangeStartMs, startAt.toMillis());
+      let end = isPoint ? start + pointSpan : Math.min(rangeEndMs, deserializeDateTime(record[dateStop]).toMillis());
+      const requiredSpan = isPoint ? pointSpan : minSpan;
+      if (end - start < requiredSpan) {
+        if (start + requiredSpan <= rangeEndMs) {
+          end = start + requiredSpan;
+        } else {
+          end = rangeEndMs;
+          start = Math.max(rangeStartMs, end - requiredSpan);
+        }
       }
+      const rawSubtitle = subtitleField && record[subtitleField] ? this.groupOf(record[subtitleField], subtitleField)[1] : "";
       rows.get(key).items.push({
         id: record.id,
         recordId: record.id,
-        name: record.display_name,
+        code: record.task_code || "",
+        name: record.display_title || record.display_name,
         combine: this.meta.combineField ? this.groupOf(record[this.meta.combineField], this.meta.combineField) : null,
-        subtitle: subtitleField && record[subtitleField] ? this.groupOf(record[subtitleField], subtitleField)[1] : "",
+        subtitle: rawSubtitle || record.document_ref_code || "",
         status: record[statusField],
         startAt,
         start,
-        end: Math.max(end, start + span * MIN_SHARE),
+        end,
         deadline,
         isPoint,
       });
@@ -161,6 +226,7 @@ export class TimelineModel extends Model {
       return String(a.label).localeCompare(String(b.label));
     });
     for (const row of sorted) {
+      row.totalCount = row.items.length;
       if (this.meta.combineField) {
         row.items = this.combineRuns(row);
       }
@@ -191,6 +257,7 @@ export class TimelineModel extends Model {
         ...first,
         id: `run-${key}`,
         recordId: null,
+        code: "",
         name: `${first.combine?.[1] || ""} · ${count}`,
         subtitle: "",
         members,
@@ -200,7 +267,7 @@ export class TimelineModel extends Model {
 
   groupOf(value, groupField) {
     if (value === false || value === undefined) {
-      return [false, _t("None")];
+      return [false, _t("Unassigned / None")];
     }
     if (Array.isArray(value)) {
       return [value[0], value[1]];
