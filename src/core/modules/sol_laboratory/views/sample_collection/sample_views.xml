@@ -330,6 +330,7 @@
                             </group>
                             <field name="handover_ids" readonly="1">
                                 <list>
+                                    <field name="can_receive" column_invisible="True" />
                                     <field name="department_id" />
                                     <field
                                         name="status"
@@ -339,6 +340,13 @@
                                     />
                                     <field name="received_at" />
                                     <field name="received_by_id" />
+                                    <button
+                                        name="action_receive"
+                                        type="object"
+                                        string="Receive"
+                                        class="btn-primary btn-sm"
+                                        invisible="not can_receive"
+                                    />
                                 </list>
                             </field>
                         </page>

@@ -31,6 +31,24 @@
         <field name="action">complete_setup</field>
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_department_handover" model="medilab.task.type">
+        <field name="code">department_handover</field>
+        <field name="name">Department handover</field>
+        <field name="trigger">samples_stored</field>
+        <field name="route">person</field>
+        <field name="document_model">medilab.test.request</field>
+        <field name="action">hand_over</field>
+        <field name="deadline_hours">4</field>
+    </record>
+    <record id="task_type_department_receipt" model="medilab.task.type">
+        <field name="code">department_receipt</field>
+        <field name="name">Department receipt</field>
+        <field name="trigger">sample_handed_over</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.sample.handover</field>
+        <field name="action">receive</field>
+        <field name="deadline_hours">4</field>
+    </record>
     <record id="task_type_sample_retention" model="medilab.task.type">
         <field name="code">sample_retention</field>
         <field name="name">Sample retention</field>

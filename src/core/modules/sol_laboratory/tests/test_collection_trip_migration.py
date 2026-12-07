@@ -65,6 +65,8 @@ class TestCollectionTripMigration(RequestCase):
         cls.env.invalidate_all()
 
     def migrate(self):
+        # The script reads the tables directly, as an upgrade reads what earlier transactions committed.
+        self.env.flush_all()
         load_script(str(POST_MIGRATE), "post_migrate").migrate(self.env.cr, "20.0.1.79.0")
         self.env.invalidate_all()
 

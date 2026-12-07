@@ -13357,6 +13357,7 @@ msgstr "Tốt"
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__handed_over_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
 msgid "Handed Over At"
 msgstr "Thời điểm giao"
@@ -13579,6 +13580,8 @@ msgstr "Tiếp nhận"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_scan_form
 msgid "Receive"
 msgstr "Tiếp nhận"
@@ -26848,14 +26851,63 @@ msgstr "lịch đặt máy sau đó không hiển thị"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+#: code:addons/sol_laboratory/models/sample_collection/sample_scan.py:0
+msgid "%(department)s already received %(sample)s on %(date)s (%(person)s)."
+msgstr "%(department)s đã nhận %(sample)s lúc %(date)s (%(person)s)."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid ""
+"%(records)s, a draft of %(request)s, already lists its samples still to hand"
+" over: record them there."
+msgstr ""
+"%(records)s, biên bản nháp của %(request)s, đã liệt kê các mẫu còn chờ bàn "
+"giao: hãy ghi nhận mẫu tại đó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_queue_notice.py:0
 msgid "%s waits in your queue. Claim it to work on it."
 msgstr "%s đang chờ trong hàng đợi của bạn. Hãy nhận việc để thực hiện."
 
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_task_queued
-msgid "A new task waits in the queue of a role you hold"
-msgstr "Một nhiệm vụ mới đang chờ trong hàng đợi của vai trò bạn giữ"
+msgid "A task waits in a queue you can claim it from"
+msgstr "Một nhiệm vụ đang chờ trong hàng đợi mà bạn có thể nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__can_receive
+msgid "Can Receive"
+msgstr "Có thể tiếp nhận"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_department_handover
+msgid "Department handover"
+msgstr "Bàn giao tới phòng ban"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_department_receipt
+msgid "Department receipt"
+msgstr "Phòng ban tiếp nhận mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_handover_task.py:0
+msgid "Hand Over: %s"
+msgstr "Bàn giao: %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
+msgid "Only a person of %(department)s records that it received %(sample)s."
+msgstr ""
+"Chỉ người thuộc %(department)s mới ghi nhận phòng ban đã nhận %(sample)s."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__other_draft_notice
+msgid "Other Draft Notice"
+msgstr "Thông báo biên bản nháp khác"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -26867,6 +26919,15 @@ msgstr "Tuỳ chọn thông báo"
 #: model:mail.message.subtype,name:sol_laboratory.event_task_queued
 msgid "Task waiting in your queue"
 msgstr "Nhiệm vụ đang chờ trong hàng đợi của bạn"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+msgid ""
+"Record the condition of the samples on handover record %s before showing it."
+msgstr ""
+"Hãy ghi nhận tình trạng mẫu trong biên bản giao nhận mẫu %s trước khi cho "
+"khách hàng xem."
 
 #. module: sol_laboratory
 #. odoo-python

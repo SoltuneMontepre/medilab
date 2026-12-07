@@ -73,8 +73,12 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
         self.check_access("read")
         if self.status != "draft":
             raise UserError(self.env._("Handover record %s is signed; open its PDF instead.", self.code))
-        if not self.sample_ids.filtered("condition"):
+        if not self.sample_ids:
             raise UserError(self.env._("Add the samples to handover record %s before showing it.", self.code))
+        if not self.sample_ids.filtered("condition"):
+            raise UserError(
+                self.env._("Record the condition of the samples on handover record %s before showing it.", self.code)
+            )
         if token is not None:
             self._check_shown(token)
         pdf, _report_type = self.env["ir.actions.report"]._render_qweb_pdf(HANDOVER_RECORD_REPORT, self.ids)

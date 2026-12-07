@@ -75,6 +75,7 @@ from . import (
     test_handover_record_preview,
     test_handover_record_template,
     test_handover_record_web_signing,
+    test_handover_tasks,
     test_internal_users,
     test_interruptions,
     test_is_accredited,
