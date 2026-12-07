@@ -42,10 +42,11 @@ class TestPaymentCollectionPreview(OrderCase):
     def test_a_bank_transfer_shows_the_company_account(self):
         self.publish_payos(True)
         order = self.sent_order()
+        order.company_id.partner_id.bank_ids.write({"active": False})
         self.env["res.partner.bank"].create(
             {
                 "partner_id": order.company_id.partner_id.id,
-                "account_number": "0071000123456",
+                "account_number": "0071000543210",
                 "holder_name": "MEDILAB LABORATORY",
                 "bank_name": "Vietcombank",
             }
@@ -55,7 +56,7 @@ class TestPaymentCollectionPreview(OrderCase):
         details = str(collection.qr_html)
 
         self.assertFalse(collection.payos_available)
-        for value in ("0071000123456", "MEDILAB LABORATORY", "Vietcombank", order._latest_quotation().code):
+        for value in ("0071000543210", "MEDILAB LABORATORY", "Vietcombank", order._latest_quotation().code):
             with self.subTest(value=value):
                 self.assertIn(value, details)
 
@@ -70,7 +71,7 @@ class TestPaymentCollectionPreview(OrderCase):
     def test_a_bank_transfer_without_an_account_or_payos_says_so(self):
         self.publish_payos(False)
         order = self.sent_order()
-        order.company_id.partner_id.bank_ids.unlink()
+        order.company_id.partner_id.bank_ids.write({"active": False})
 
         details = str(self.collection(order, "bank_transfer").qr_html)
 
@@ -79,7 +80,7 @@ class TestPaymentCollectionPreview(OrderCase):
     def test_a_bank_transfer_without_an_account_offers_payos_without_a_notice(self):
         self.publish_payos(True)
         order = self.sent_order()
-        order.company_id.partner_id.bank_ids.unlink()
+        order.company_id.partner_id.bank_ids.write({"active": False})
 
         collection = self.collection(order, "bank_transfer")
 

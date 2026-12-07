@@ -179,6 +179,7 @@ describe("SF-01 Invoicing and payment collection", () => {
         cy.openRecord({ model: "account.payment", id: payment.id });
         cy.intercept("POST", "**/web/dataset/call_button/account.payment/action_post*").as("verifyPayment");
         cy.get(".o_statusbar_buttons button[name=action_post]:visible").click();
+        cy.get(".modal-footer .btn-primary").click();
         cy.wait("@verifyPayment").its("response.body").should("not.have.property", "error");
       });
       requestInvoices(order.request).its("0.state").should("eq", "posted");

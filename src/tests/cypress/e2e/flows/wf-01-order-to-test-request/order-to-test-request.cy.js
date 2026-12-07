@@ -118,6 +118,8 @@ describe("WF-01 Order to confirmed test request", () => {
         cy.openRecord(order);
         cy.intercept("POST", "**/web/dataset/call_button/sale.order/action_confirm_order*").as("confirmOrder");
         cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+        cy.contains(".modal-body", "Xác nhận đơn hàng từ báo giá này?").should("be.visible");
+        cy.get(".modal-footer .btn-primary").click();
         cy.wait("@confirmOrder").its("response.body").should("not.have.property", "error");
         currentRequest(order).should("include", { kind: "balance", state: "open" });
         cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
@@ -308,6 +310,7 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("sales");
       cy.openRecord(order);
       cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+      cy.get(".modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
       cy.readRecord(order, ["payment_status", "test_request_id"]).then(({ payment_status, test_request_id: [id] }) => {
         expect(payment_status).to.equal("not_paid");
