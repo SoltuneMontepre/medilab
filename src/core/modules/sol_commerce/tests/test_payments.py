@@ -370,14 +370,13 @@ class TestPayments(InvoicingCase):
         empty._onchange_payment_request_id()
         self.assertEqual(empty.journal_id.type, "bank")
 
-        request = self.env["medilab.payment.request"].search([], limit=1)
-        if not request:
-            quotation = self.env["medilab.quotation"].create(
-                {"order_id": self.order.id, "total_amount": 5_000_000}
-            )
-            request = self.env["medilab.payment.request"].create(
-                {"quotation_id": quotation.id, "kind": "advance", "amount": 2_000_000}
-            )
+        attachment = self.env["ir.attachment"].create({"name": "Quotation", "type": "binary"})
+        quotation = self.env["medilab.quotation"].create(
+            {"order_id": self.order.id, "amount_total": 5_000_000, "attachment_id": attachment.id}
+        )
+        request = self.env["medilab.payment.request"].create(
+            {"order_id": self.order.id, "quotation_id": quotation.id, "kind": "advance", "amount": 2_000_000}
+        )
         self.assertEqual(request.display_name, request.quotation_id.display_name)
         self.assertIn(request, self.env["medilab.payment.request"].search([("display_name", "=", request.display_name)]))
         req_payment = self.env["account.payment"].new({"payment_request_id": request.id})
