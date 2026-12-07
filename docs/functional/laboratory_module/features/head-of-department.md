@@ -157,6 +157,8 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Receipt | The subcontractor confirms receipt of a sent dispatch on the portal, which marks it received and notifies the head; for a subcontractor that does not use the portal, the head marks it received. Results are entered only once the dispatch is received. |
 | Failed delivery | A dispatch is sent once its carrier takes it. A delivery that fails cancels the sent dispatch with the carrier's reason, before any result, and its tests stay outsourced. Once the same sample is received again through WF-02 Sample reception and handover, the head puts them in a new dispatch. |
 | Emergency | The head may initiate outsourcing for a waiting or assigned test with a reason, without waiting for a scheduler suggestion. Only the department testing a test with no suggestion sees the emergency action, and its reason is shown on the test. The head chooses a subcontracted way with the test's parameter and method; the customer is neither told nor asked. Its not-started bookings are cancelled and its sample tests go in a draft dispatch. |
+| Where | The head outsources a test from the row of the test on its sample's Tests tab, from the test itself, from the outsourcing suggestions and from the planning board; each opens the same dialog, which then opens the subcontractor's draft dispatch. |
+| Sending | The dispatch shows the Send action only once it can be sent; until then it says what is still missing, such as its sample delivery staff or delivery service. |
 
 Acceptance criteria:
 
@@ -171,6 +173,8 @@ Acceptance criteria:
 - A test of a customer's own test request cannot be outsourced to that customer as a subcontractor.
 - A subcontractor cannot enter results for a dispatch that is not received.
 - A sample test is in one dispatch that is not cancelled.
+- A sample's Tests tab shows the Outsource action on a waiting or assigned test with a subcontracted way only to people who create dispatches, and, for a test without a suggestion, only to the department testing it.
+- A draft dispatch without sample tests, a carrier or an expected date, or whose subcontractor or default contact person is archived, does not show Send and says why.
 - Only people who can read dispatches read the subcontractor's report; a subcontractor never reads another subcontractor's report or the customer.
 
 ### 4. Laboratory files (US-HD15, US-HD16)
