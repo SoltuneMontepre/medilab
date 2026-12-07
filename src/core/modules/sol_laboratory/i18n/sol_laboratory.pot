@@ -25948,3 +25948,70 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
 msgid "later bookings not shown"
 msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__can_correct
+msgid "Can Correct"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
+msgid "Correct"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_id
+msgid "Corrected By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_ids
+msgid "Corrections"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__corrected_record_id
+msgid "Corrects"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %(record)s is corrected by %(correction)s; correct that "
+"record instead."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %s is corrected only while its samples are still on your "
+"started collection."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid "Only a signed handover record is corrected; change the draft instead."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Only the staff member who took the samples corrects handover record %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
+msgid "You may not ask for %s to be collected again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "You may not correct handover record %s."
+msgstr ""

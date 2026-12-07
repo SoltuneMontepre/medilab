@@ -10072,6 +10072,73 @@ msgid ""
 msgstr "Các mẫu của chuyến lại chờ được lấy, biên bản giao nhận mẫu nháp của chuyến bị xóa và nhân viên kinh doanh của đơn hàng được báo để sắp xếp lần lấy mẫu khác."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__can_correct
+msgid "Can Correct"
+msgstr "Có Thể Sửa Biên Bản"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
+msgid "Correct"
+msgstr "Sửa biên bản"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_id
+msgid "Corrected By"
+msgstr "Được Sửa Bởi"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_ids
+msgid "Corrections"
+msgstr "Các Biên Bản Sửa"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__corrected_record_id
+msgid "Corrects"
+msgstr "Sửa Biên Bản"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %(record)s is corrected by %(correction)s; correct that "
+"record instead."
+msgstr "Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(correction)s; hãy sửa biên bản đó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %s is corrected only while its samples are still on your "
+"started collection."
+msgstr "Chỉ sửa được biên bản giao nhận mẫu %s khi mẫu của biên bản vẫn đang trong chuyến lấy mẫu bạn đã bắt đầu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid "Only a signed handover record is corrected; change the draft instead."
+msgstr "Chỉ biên bản giao nhận mẫu đã ký mới cần sửa; hãy sửa trực tiếp bản nháp."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Only the staff member who took the samples corrects handover record %s."
+msgstr "Chỉ nhân viên đã nhận mẫu mới được sửa biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
+msgid "You may not ask for %s to be collected again."
+msgstr "Bạn không được yêu cầu lấy lại mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "You may not correct handover record %s."
+msgstr "Bạn không được sửa biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_packaging_type_archive_all
 msgid "Archive packaging types"
 msgstr "Lưu trữ loại bao bì"

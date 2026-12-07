@@ -62,6 +62,29 @@
                 eval="[Command.create({'sample_id': ref('demo_sample_collecting'), 'physical_state': 'liquid', 'packaging_type_id': ref('sol_laboratory.packaging_type_bottle'), 'condition': 'good'})]"
             />
         </record>
+        <!-- The customer signed for the well water as solid; staff corrected it at the farm and the customer signed the
+             correction, which records it as liquid. -->
+        <record id="demo_handover_record_corrected" model="medilab.handover.record">
+            <field name="request_id" ref="demo_test_request_corrected" />
+            <field name="handed_over_at" eval="(DateTime.now() - relativedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S')" />
+            <field name="handed_over_by_name">Võ Văn Nam</field>
+            <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
+            <field
+                name="sample_ids"
+                eval="[Command.create({'sample_id': ref('demo_sample_corrected'), 'physical_state': 'solid', 'packaging_type_id': ref('sol_laboratory.packaging_type_bottle'), 'condition': 'good'})]"
+            />
+        </record>
+        <record id="demo_handover_record_correction" model="medilab.handover.record">
+            <field name="request_id" ref="demo_test_request_corrected" />
+            <field name="handed_over_at" eval="(DateTime.now() - relativedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S')" />
+            <field name="handed_over_by_name">Võ Văn Nam</field>
+            <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
+            <field name="corrected_record_id" ref="demo_handover_record_corrected" />
+            <field
+                name="sample_ids"
+                eval="[Command.create({'sample_id': ref('demo_sample_corrected'), 'physical_state': 'liquid', 'packaging_type_id': ref('sol_laboratory.packaging_type_bottle'), 'condition': 'good'})]"
+            />
+        </record>
         <!-- The customer signed it at the farm; staff then confirmed the samples' arrival. -->
         <record id="demo_handover_record_collected" model="medilab.handover.record">
             <field name="request_id" ref="demo_test_request_collected" />

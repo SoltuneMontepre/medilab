@@ -1656,6 +1656,46 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /samples/{sample_id}/collect-again:
+    parameters:
+      - name: sample_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: collectSampleAgain
+      tags: [Samples]
+      summary: Asks for the sample to be collected again, as the web's Collect Again does.
+      description: |
+        Only a head of a department that tests the sample asks, while it is on hold after arriving insufficient or its
+        delivery to a subcontractor failed; it then waits on hold and a collection task goes to the queue of sample
+        delivery staff, as `action_request_recollection()` schedules on the web. Anyone else, or a sample that is not
+        to be collected again, is refused with `action_refused`, and a person who may not edit samples with
+        `permission_denied`. A sample the person may not read answers `not_found`.
+      responses:
+        "200":
+          description: The sample, waiting on hold for its collection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sample"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /samples/{sample_id}/photos:
     parameters:
       - name: sample_id
@@ -2215,6 +2255,48 @@ paths:
       responses:
         "200":
           description: The record with the sample recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoverRecord"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /handover-records/{record_id}/correct:
+    parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: correctHandoverRecord
+      tags: [Handover records]
+      summary: Creates the draft record that corrects the signed record, through `action_correct()`.
+      description: |
+        The draft names the signed record in `corrected_record` and lists its samples with what it holds; staff change
+        what was wrong and the customer signs it through the same routes as the first. Once signed, it replaces the
+        corrected record for its samples, so `samples-arrived` receives what it holds; the corrected record stays signed
+        and is only shown. A second call while the correction is a draft answers that draft. Only the staff member who
+        took the samples corrects a signed record that no signed correction replaces, while a sample it lists is still
+        collecting on their started collection; anything else is refused with `action_refused`, and a person who may
+        not create records with their samples with `permission_denied`.
+      responses:
+        "200":
+          description: The draft correction.
           content:
             application/json:
               schema:
@@ -4726,6 +4808,7 @@ components:
         - tests_samples
         - label_printed
         - handover_departments
+        - can_collect_again
       properties:
         id:
           type: integer
@@ -4782,6 +4865,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/HandoverDepartment"
+        can_collect_again:
+          description: >-
+            Whether the person may ask for the sample to be collected again, as the web's button: they head a department
+            that tests it, while it is on hold after arriving insufficient or its delivery to a subcontractor failed.
+          type: boolean
     HandoverDepartment:
       type: object
       additionalProperties: false
@@ -5181,7 +5269,9 @@ components:
           type: [string, "null"]
           format: date-time
     HandoverRecord:
-      description: A record with the samples it lists, the phone it was signed on and whether the customer may sign it now.
+      description: >-
+        A record with the samples it lists, the phone it was signed on, the record it corrects, whether the customer
+        may sign it now and whether the person may correct it.
       type: object
       additionalProperties: false
       required:
@@ -5197,6 +5287,8 @@ components:
         - samples
         - can_record
         - can_sign
+        - corrected_record
+        - can_correct
       properties:
         id:
           type: integer
@@ -5232,6 +5324,26 @@ components:
         can_sign:
           description: Whether the record waits for the customer's signature and the person may have them sign it.
           type: boolean
+        corrected_record:
+          description: The signed record this one corrects; null for a record that corrects none.
+          oneOf:
+            - $ref: "#/components/schemas/HandoverRecordReference"
+            - type: "null"
+        can_correct:
+          description: >-
+            Whether the person may correct the signed record now: they took its samples, no signed correction replaces
+            it, and a sample it lists is still collecting on their started collection.
+          type: boolean
+    HandoverRecordReference:
+      description: Another handover record, by its code.
+      type: object
+      additionalProperties: false
+      required: [id, code]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
     HandoverRecordSample:
       description: A sample on the record, with what was handed over against what was expected.
       type: object

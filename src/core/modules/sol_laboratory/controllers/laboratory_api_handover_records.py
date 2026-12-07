@@ -8,7 +8,8 @@ from odoo.addons.sol_laboratory.services.mobile_documents import readable
 
 class LaboratoryApiHandoverRecords(http.Controller):
     """Handover records on Medilab Mobile: the records the person may read, what staff record of each sample at the
-    customer's site, the packaging types they choose from and the customer's signature on one."""
+    customer's site, the packaging types they choose from, the customer's signature on one and the correction of a
+    signed one."""
 
     @laboratory_api_route("/handover-records", ["GET"], "listHandoverRecords", permission=False)
     def list_records(self, device, _body, status, after=None, limit=None):
@@ -34,6 +35,13 @@ class LaboratoryApiHandoverRecords(http.Controller):
         record = readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))
         record._record_at_site_from_phone(sample_id, body)
         return record._mobile_detail()
+
+    @laboratory_api_route(
+        "/handover-records/<int:record_id>/correct", ["POST"], "correctHandoverRecord", permission=False
+    )
+    def correct_record(self, device, _body, record_id):
+        record = readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))
+        return record._correct_from_phone()._mobile_detail()
 
     @laboratory_api_route("/handover-records/<int:record_id>/sign", ["POST"], "signHandoverRecord", permission=False)
     def sign_record(self, device, body, record_id):
