@@ -7,7 +7,13 @@ from odoo import fields
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_CONFIRM, TIER_WRITE
-from odoo.addons.sol_assistant.operations.bookings import booking_answer
+from odoo.addons.sol_assistant.operations.bookings import (
+    PLACE_PROPERTIES,
+    asked_start,
+    booking_answer,
+    length_text,
+    slot_changes,
+)
 from odoo.addons.sol_assistant.operations.machines import utc_time
 from odoo.addons.sol_assistant.operations.planning import DEPARTMENT_ARGUMENT, plan_of, read_revision
 from odoo.addons.sol_assistant.operations.sample_tests import local_utc, me
@@ -109,50 +115,106 @@ def tester_slot(env, arguments):
                 person=person.name,
             )
         )
-    start = local_utc(env, arguments["start"], env._("The start"))
-    preview = env[MODEL_MACHINE_BOOKING_BOOK].get_preview(
-        booking.id, machine.id, person.id, fields.Datetime.to_string(start)
-    )
+    start, end = asked_start(env, booking, run_length(env, booking, machine, person, arguments), arguments)
+    if not start:
+        raise OperationRefused(env._("Give the start or the end the person asked for."))
+    preview = slot_preview(env, booking, machine, person, start)
     verdict = preview["verdict"]
-    if verdict == VERDICT_CONFLICT and preview.get("earliest"):
-        raise OperationRefused(
-            env._(
-                "%(why)s The earliest free start there is %(when)s.",
-                why=preview["message"],
-                when=spoken_time(env, fields.Datetime.to_datetime(preview["earliest"])),
-            )
-        )
     if verdict == VERDICT_CONFLICT:
-        raise OperationRefused(
-            env._(
-                "%(why)s No free start was found there in the next %(days)s days.",
-                why=preview["message"],
-                days=EARLIEST_FREE_HORIZON.days,
-            )
-        )
+        raise OperationRefused(free_instead(env, preview))
     if verdict == VERDICT_LATE:
         raise OperationRefused(
             env._("%s Change the test's internal due date first, or choose an earlier start.", preview["message"])
         )
     if verdict not in (VERDICT_FREE, VERDICT_JOINS):
         raise OperationRefused(preview.get("message") or env._("The slot could not be checked."))
-    return booking, person, machine, start, preview
+    return booking, person, machine, start, preview, bool(end)
+
+
+def slot_preview(env, booking, machine, person, start):
+    """Book Machine's verdict on the slot for the tester, which writes nothing."""
+    return env[MODEL_MACHINE_BOOKING_BOOK].get_preview(
+        booking.id, machine.id, person.id, fields.Datetime.to_string(start)
+    )
+
+
+def slot_length(preview):
+    """How long the slot of a preview runs, as Book Machine reckons the booking on that machine."""
+    return fields.Datetime.to_datetime(preview["end"]) - fields.Datetime.to_datetime(preview["start"])
+
+
+def run_length(env, booking, machine, person, arguments):
+    """How long the booking runs on the machine, read from Book Machine's preview of a slot there, so that the end
+    the person gave is worked back to a start. None when they gave a start."""
+    if not arguments.get("end") or arguments.get("start"):
+        return None
+    probe = slot_preview(env, booking, machine, person, local_utc(env, arguments["end"], env._("The end")))
+    if not probe.get("start"):
+        raise OperationRefused(probe.get("message") or env._("The slot could not be checked."))
+    return slot_length(probe)
+
+
+def free_instead(env, preview):
+    """Why the slot asked is not free, in the scheduler's words, with the earliest free slot it offers instead for
+    the person to choose."""
+    if not preview.get("earliest"):
+        return env._(
+            "%(why)s No free slot was found in the next %(days)s days. Tell the person; nothing was moved.",
+            why=preview["message"],
+            days=EARLIEST_FREE_HORIZON.days,
+        )
+    earliest = fields.Datetime.to_datetime(preview["earliest"])
+    choice = env._(
+        "from %(start)s, ending %(end)s",
+        start=spoken_time(env, earliest),
+        end=spoken_time(env, earliest + slot_length(preview)),
+    )
+    return env._(
+        "%(why)s Free instead: %(choices)s. Ask the person which they want, as a question with these choices; nothing "
+        "was moved.",
+        why=preview["message"],
+        choices=choice,
+    )
+
+
+def worked_out(env, start, end, by_end, check):
+    """What was worked out for the slot, in plain words: the run's length with the start worked out from the end the
+    person gave, or the end from their start, and what the scheduler's check found."""
+    words = {"length": length_text(env, end - start), "start": spoken_time(env, start), "end": spoken_time(env, end)}
+    if by_end:
+        detail = env._("%(length)s run, ends %(end)s, so starts %(start)s", **words)
+    else:
+        detail = env._("%(length)s run, starts %(start)s, so ends %(end)s", **words)
+    return [
+        {"label": env._("Working out the slot"), "done_label": env._("Worked out the slot"), "detail": detail},
+        {"label": env._("Checking the slot"), "done_label": env._("Checked the slot"), "detail": check},
+    ]
+
+
+def book_for_work(env, start, preview, by_end):
+    return worked_out(env, start, fields.Datetime.to_datetime(preview["end"]), by_end, preview["message"])
 
 
 def book_for_summary(env, arguments):
-    booking, person, machine, start, preview = tester_slot(env, arguments)
+    booking, person, machine, start, preview, by_end = tester_slot(env, arguments)
     summary = fields_summary(
         booking,
         [
             change(env._("Tester"), booking.task_id.assignee_id.name, person.name),
-            machine and change(env._("Machine"), booking.machine_id.display_name, machine.display_name),
-            change(env._("Start"), booking.starts_at and spoken_time(env, booking.starts_at), spoken_time(env, start)),
+            *slot_changes(env, booking, machine, start, fields.Datetime.to_datetime(preview["end"])),
             change(env._("Slot"), "", preview["message"]),
             arguments.get("reason") and change(env._("Reason"), "", arguments["reason"]),
         ],
     )
     slot = {name: utc_time(preview[name]) for name in ("start", "end", "due")}
-    return localized(env, {**summary, "slot": {"verdict": preview["verdict"], **slot}})
+    return localized(
+        env,
+        {
+            **summary,
+            "slot": {"verdict": preview["verdict"], **slot},
+            "work": book_for_work(env, start, preview, by_end),
+        },
+    )
 
 
 def booked_for(env, arguments, data):
@@ -177,15 +239,16 @@ def booked_for(env, arguments, data):
 @assistant_operation(
     "booking.book_for",
     "Book a proposed booking of a department the person plans for a tester authorized for its parameter, on a "
-    "machine linked to its method and at a start, as Book Machine does: the test's task goes to that tester, with a "
-    "reason when it moves from another, and the slot is reserved at once. MediLab checks the slot first: one that is "
-    "not free, or ends after the internal due date, is refused with why and the earliest free start.",
+    "machine linked to its method, at the start or the end the person gave, as Book Machine does: the test's task "
+    "goes to that tester, with a reason when it moves from another, and the slot is reserved at once. With an end, "
+    "MediLab works the start out from the booking's length. It checks the slot first: one that is not free is "
+    "refused with why and the free slot to offer instead, and one that ends after the internal due date is refused.",
     {
         "type": "object",
         "properties": {
             "booking_id": BOOKING_ARGUMENT,
             "person_id": {"type": "integer", "description": "The tester's id, from record.find of a person"},
-            "start": {"type": "string", "description": "YYYY-MM-DD HH:MM in the person's time zone"},
+            **PLACE_PROPERTIES,
             "machine_id": {
                 "type": "integer",
                 "description": "A machine linked to the booking's method, from record.find; the booking's own when "
@@ -193,7 +256,7 @@ def booked_for(env, arguments, data):
             },
             "reason": {"type": "string", "description": "Why the test's task moves from the person it is assigned to"},
         },
-        "required": ["booking_id", "person_id", "start"],
+        "required": ["booking_id", "person_id"],
         "additionalProperties": False,
     },
     lambda env, arguments: TIER_WRITE if tester_slot(env, arguments)[1] == me(env) else TIER_CONFIRM,
@@ -208,7 +271,7 @@ def booked_for(env, arguments, data):
     confirmation=booked_for,
 )
 def book_for_tester(env, arguments):
-    booking, person, machine, start, _preview = tester_slot(env, arguments)
+    booking, person, machine, start, preview, by_end = tester_slot(env, arguments)
     env[MODEL_MACHINE_BOOKING_BOOK].create(
         {
             "booking_id": booking.id,
@@ -218,7 +281,7 @@ def book_for_tester(env, arguments):
             "reason": arguments.get("reason"),
         }
     ).action_confirm()
-    return booking_answer(booking)
+    return {**booking_answer(booking), "work": book_for_work(env, start, preview, by_end)}
 
 
 BOOKING_ARGUMENTS = {
@@ -428,8 +491,13 @@ def push_back(env, arguments):
         "machine_id": arguments.get("machine_id")
         or dialogs.default_get(["booking_id", "machine_id"]).get("machine_id"),
     }
-    if "start" in arguments:
-        values["starts_at"] = local_utc(env, arguments["start"], env._("The start"))
+    length = None
+    if arguments.get("end") and not arguments.get("start"):
+        probe = dialogs.new(values)
+        length = probe._urgent_length(booking, probe.machine_id)
+    start, end = asked_start(env, booking, length, arguments)
+    if start:
+        values["starts_at"] = start
     if "shift_minutes" in arguments:
         values["shift_minutes"] = arguments["shift_minutes"]
     dialog = dialogs.new(values)
@@ -444,11 +512,11 @@ def push_back(env, arguments):
     plan = dialog._push_plan()
     if plan.problems:
         raise OperationRefused("\n".join(plan.problems))
-    return booking, dialog, values, plan
+    return booking, dialog, values, plan, bool(end)
 
 
 def push_summary(env, arguments):
-    booking, dialog, _values, plan = push_back(env, arguments)
+    booking, dialog, _values, plan, by_end = push_back(env, arguments)
     moves = [
         {
             "record": {"model": MODEL_MACHINE_BOOKING, "id": moved.id, "name": moved.display_name},
@@ -465,12 +533,20 @@ def push_summary(env, arguments):
         [
             change(env._("Machine"), "", dialog.machine_id.display_name),
             change(env._("Urgent test starts"), "", spoken_time(env, dialog.starts_at)),
+            change(env._("End"), "", spoken_time(env, dialog.starts_at + plan.length)),
+            change(env._("Length"), "", length_text(env, plan.length)),
             change(env._("Push back"), "", env._("%s minutes", dialog.shift_minutes)),
             change(env._("Bookings that move"), "", str(len(moves))),
         ],
         moves,
         {"shifted": len(moves), "held_back": 0, "conflicts": 0, "at_risk": 0},
-    )
+    ) | {"work": push_work(env, dialog, plan, by_end)}
+
+
+def push_work(env, dialog, plan, by_end):
+    """What was worked out for the urgent test's slot and the day behind it."""
+    check = env._("%s bookings move later; each still ends by its due date.", len(plan.moves))
+    return worked_out(env, dialog.starts_at, dialog.starts_at + plan.length, by_end, check)
 
 
 def pushed_back(env, arguments, data):
@@ -490,14 +566,15 @@ def pushed_back(env, arguments, data):
     "booking.push_back",
     "Fit an urgent proposed booking that has a tester in on a machine by pushing back the rest of that machine's "
     "day, as Push Back the Day does: every scheduled booking there that has not started moves later by the minutes "
-    "given, by default just enough. MediLab works out the start and the minutes when left out and refuses, naming "
-    "it, anything that does not fit. The moves of other departments wait for their heads.",
+    "given, by default just enough. The urgent test is placed at the start or the end the person gave; with an "
+    "end, MediLab works the start out from its length, and it works out the start and the minutes when left out. It "
+    "refuses, naming it, anything that does not fit. The moves of other departments wait for their heads.",
     {
         "type": "object",
         "properties": {
             "booking_id": BOOKING_ARGUMENT,
             "machine_id": {"type": "integer", "description": "The machine whose day is pushed back, from record.find"},
-            "start": {"type": "string", "description": "When the urgent test starts, YYYY-MM-DD HH:MM"},
+            **PLACE_PROPERTIES,
             "shift_minutes": {"type": "integer", "minimum": 0, "description": "How many minutes the day moves later"},
         },
         "required": ["booking_id"],
@@ -512,9 +589,10 @@ def pushed_back(env, arguments, data):
     confirmation=pushed_back,
 )
 def push_back_day(env, arguments):
-    booking, _dialog, values, _plan = push_back(env, arguments)
+    booking, dialog, values, plan, by_end = push_back(env, arguments)
+    work = push_work(env, dialog, plan, by_end)
     env[MODEL_MACHINE_BOOKING_PUSH].create(values).action_request()
-    return booking_answer(booking)
+    return {**booking_answer(booking), "work": work}
 
 
 def revision_to_decide(env, arguments):
