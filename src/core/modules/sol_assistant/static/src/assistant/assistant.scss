@@ -161,7 +161,7 @@ $o-assistant-space-4: 16px;
 
 .o_assistant_step {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: $o-assistant-space-2;
     min-width: 0;
     --oi-font-size: 16px;
@@ -172,6 +172,43 @@ $o-assistant-space-4: 16px;
 }
 
 // The steps the assistant runs, in a box while the reply is written.
+// A step's label and, for what was worked out, what it found in muted text under it.
+.o_assistant_step_text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    .o_assistant_step_label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_step_detail {
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+        overflow-wrap: anywhere;
+    }
+}
+
+// The steps that ran while a plan's step was in progress, under it.
+.o_assistant_plan_work {
+    padding-left: $o-assistant-space-4 + $o-assistant-space-2;
+    color: $ml-text-muted;
+    font-size: $ml-font-size-sm;
+
+    .o_assistant_steps_list {
+        margin: 0 0 $o-assistant-space-1;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_assistant_step {
+        margin-top: $o-assistant-space-1;
+        --oi-font-size: 14px;
+    }
+}
+
 .o_assistant_steps {
     margin: 0;
     padding: $o-assistant-space-1 $o-assistant-space-2;
@@ -613,6 +650,21 @@ $o-assistant-space-4: 16px;
         display: flex;
         flex-wrap: wrap;
         gap: $o-assistant-space-1;
+    }
+
+    // Do it and Wait, the running label with its spinner, then the confirmation: one place of the buttons' height at
+    // least, so the card keeps its height as the change is made.
+    .o_assistant_action_foot {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-height: 30px;
+        --oi-font-size: 16px;
+    }
+
+    .o_assistant_confirmation {
+        display: block;
+        padding-top: $o-assistant-space-1;
     }
 
     // An order's lines: each with its icon and name, struck through when removed, and its changed values under it.

@@ -5,6 +5,7 @@ import { useService } from "@web/core/utils/hooks";
 
 import { escape } from "../markdown";
 import { FileChip } from "../file_chip/file_chip";
+import { MarkdownText } from "../markdown_text/markdown_text";
 import { isImage } from "../files";
 import { clickedRecord, openRecord, recordKey, withChips } from "../records";
 import { readableDate, readableTime } from "../plain";
@@ -19,7 +20,7 @@ const LISTED = 10;
 // then the records it created or changed as chips and when the person made it.
 export class AssistantAction extends Component {
   static template = "sol_assistant.AssistantAction";
-  static components = { FileChip, RecordChip };
+  static components = { FileChip, MarkdownText, RecordChip };
   props = useProps({ action: t.object() });
 
   setup() {
@@ -73,6 +74,11 @@ export class AssistantAction extends Component {
     }
     const known = Object.values(this.assistant.state.current?.records || {});
     return markup(withChips(escape(readableDate(String(value))), known));
+  }
+
+  // The records of the conversation, which the confirmation names as chips.
+  get known() {
+    return Object.values(this.assistant.state.current?.records || {});
   }
 
   // The records the action created or changed that its changed values do not already show as chips, so the card names

@@ -86,13 +86,17 @@
                 </div>
             </t>
         </div>
-        <div t-if="this.open and this.local.busy" class="d-flex align-items-center gap-2 small">
+        <div t-if="this.open and this.local.busy" class="o_assistant_action_foot small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
-            <span class="o_assistant_shimmer">Making the change</span>
+            <span t-if="action.running_label" class="o_assistant_shimmer" t-out="action.running_label"/>
+            <span t-else="" class="o_assistant_shimmer">Making the change</span>
         </div>
-        <div t-elif="this.open" class="d-flex gap-2">
+        <div t-elif="this.open" class="o_assistant_action_foot">
             <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending or !this.acknowledged" t-on-click="() => this.decide('do')">Do it</button>
             <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.decide('wait')">Wait</button>
+        </div>
+        <div t-elif="action.state === 'done' and action.confirmation" class="o_assistant_action_foot o_assistant_confirmation">
+            <MarkdownText text="action.confirmation" records="this.known" statuses="this.known"/>
         </div>
         <div t-if="this.decided" class="o_assistant_action_by" t-out="this.decided"/>
     </div>

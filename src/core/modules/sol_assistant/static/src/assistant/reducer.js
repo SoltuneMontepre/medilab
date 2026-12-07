@@ -76,9 +76,19 @@ export function reduce(conversation, event) {
       const known = findStep(reply, event.id);
       if (known) {
         known.state = event.state;
+        known.detail = event.detail || known.detail;
       } else {
-        // A step run beside a question joins the steps before it: the question ends the reply.
-        const step = { id: event.id, label: event.label, doneLabel: event.done_label || event.label, state: event.state };
+        // A step run beside a question joins the steps before it: the question ends the reply. A step run while a plan
+        // is kept ticks under the plan's step in progress.
+        const step = {
+          id: event.id,
+          kind: event.kind || "read",
+          label: event.label,
+          doneLabel: event.done_label || event.label,
+          detail: event.detail || "",
+          state: event.state,
+          plan: reply.plan.findIndex((item) => item.state === "in_progress"),
+        };
         const last = reply.parts.findLast((part) => !part.question);
         if (last?.steps) {
           last.steps.push(step);

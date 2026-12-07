@@ -5,25 +5,29 @@ import { AssistantAction } from "../action/action";
 import { AssistantGuide } from "../guide/guide";
 import { AssistantSign } from "../sign/sign";
 import { MarkdownText } from "../markdown_text/markdown_text";
-import { AssistantPlan } from "../plan/plan";
+import { AssistantPlan, stepLabel } from "../plan/plan";
 import { AssistantQuestion } from "../question/question";
 import { recordKey } from "../records";
 
 // The states of a change the person has not made yet.
 const OPEN = ["proposed", "waiting"];
+// The blocks a reply can end in that its steps stay open above: a card or a question.
+const ENDINGS = ["action", "guide", "sign", "question"];
 
-// Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs. A refused step is
-// left out: it is a read the person did not ask for, or a call the assistant corrects itself, and a change the person
-// asked for that is refused shows on its card.
+// Consecutive reads that do the same thing, as one step with a count; it runs while one of them runs. What was worked
+// out or drafted stays a step of its own, with what it found. A refused step is left out: it is a read the person did
+// not ask for, or a call the assistant corrects itself, and a change the person asked for that is refused shows on its
+// card.
 function grouped(steps) {
   const groups = [];
   for (const step of steps.filter((found) => found.state !== "refused")) {
     const last = groups.at(-1);
-    if (last?.label === step.label) {
+    if (step.kind === "read" && last?.kind === "read" && last.label === step.label && last.plan === step.plan) {
       last.count += 1;
       last.states.push(step.state);
     } else {
-      groups.push({ id: step.id, label: step.label, doneLabel: step.doneLabel, count: 1, states: [step.state] });
+      const { state, ...shown } = step;
+      groups.push({ ...shown, count: 1, states: [state] });
     }
   }
   return groups.map(({ states, ...group }) => ({ ...group, state: states.includes("running") ? "running" : "done" }));
@@ -56,7 +60,8 @@ function isGuideEcho(part, previous) {
 }
 
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
-// state while it streams. A text written after a change is left out while the change waits, as the card speaks for it,
+// state while it streams. A done change is confirmed on its card. The steps are one checklist: under the plan's steps when the reply keeps a plan, otherwise
+// where they ran, left open above the card or question the reply ends in and folded into one line above a text. A text written after a change is left out while the change waits, as the card speaks for it,
 // and once the person made it. A done change is confirmed under its card by the system's sentence, worded from its
 // result, which names its records as chips; a record a card shows is not shown again as a chip in the model's texts
 // after it. A question ends the turn, so it ends the reply, after the steps run beside
@@ -80,9 +85,6 @@ export class AssistantReply extends Component {
     parts.forEach((part, index) => {
       if (part.action) {
         blocks.push({ key: index, action: part.action });
-        if (part.action.state === "done" && part.action.confirmation) {
-          blocks.push({ key: `${index}-confirmed`, text: part.action.confirmation, records: this.props.records });
-        }
         for (const record of part.action.records || []) {
           shown.add(recordKey(record));
         }
@@ -95,7 +97,7 @@ export class AssistantReply extends Component {
         questions.push({ key: index, question: part.question });
       } else if (part.steps) {
         const steps = grouped(part.steps);
-        if (steps.length) {
+        if (steps.length && !this.props.reply.plan.length) {
           blocks.push({
             key: index,
             steps,
@@ -117,13 +119,27 @@ export class AssistantReply extends Component {
     if (!questions.length && !this.props.reply.phase && !this.props.reply.error && last?.text?.trim().endsWith("?")) {
       questions.push({ key: "answers", question: { kind: "yes_no", text: "", records: [], options: [] } });
     }
-    return [...blocks, ...questions];
+    const all = [...blocks, ...questions];
+    const ending = all.at(-1);
+    const open = Boolean(ending && ENDINGS.some((kind) => ending[kind]));
+    for (const block of all) {
+      block.open = Boolean(block.steps) && open;
+    }
+    return all;
   }
 
-  // What a step does while it runs, or did once it is done, with how many times.
+  // The plan's steps, each with the steps that ran while it was in progress.
+  get plan() {
+    const steps = grouped(this.props.reply.parts.flatMap((part) => part.steps || []));
+    return this.props.reply.plan.map((item, index) => ({
+      ...item,
+      // A step run before the plan was kept ticks under its first step.
+      steps: steps.filter((step) => Math.max(step.plan, 0) === index),
+    }));
+  }
+
   stepLabel(step) {
-    const label = step.state === "running" ? step.label : step.doneLabel;
-    return step.count > 1 ? `${label} ×${step.count}` : label;
+    return stepLabel(step);
   }
 
   isOpen(key) {
