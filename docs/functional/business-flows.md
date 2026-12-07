@@ -248,13 +248,13 @@ flowchart TD
 - **Result:** the subcontractor's result is approved like any other result.
 - **Stories:** US-HD05, US-HD10, US-HD11, US-HD13, US-SD13, US-SUB01, US-SUB02, US-SUB03, US-SUB04, US-T09, US-HD08.
 - **Features:** [F-38](../reports/feature-list/readme.md#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches), [F-39](../reports/feature-list/readme.md#f-39-direct-outsourcing), [F-40](../reports/feature-list/readme.md#f-40-subcontractor-results).
-- **States:** sample test waiting or assigned → outsourced → result entered → approved (→ outsourced when rejected); dispatch draft → sent → received, or draft or sent → cancelled before any result.
+- **States:** sample test waiting, assigned or testing without a result → outsourced → result entered → approved (→ outsourced when rejected); dispatch draft → sent → received, or draft or sent → cancelled before any result.
 - **Starts from:** sample tests in WF-03 Testing assignment and scheduling that no in-house resource can finish before their due date, or that the head outsources urgently, and accredited subcontractors.
 - **Main path:** The system suggests a subcontracted way with the test's parameter and method; the head accepts it and puts the sample tests in a dispatch. When sample delivery staff take the dispatch to carry it, the system marks it sent, records the date sent, who took it and the expected date, which is the date sent plus the way's turnaround, and notifies the subcontractor's people. The subcontractor confirms receipt of the samples on the portal, which marks the dispatch received, and enters the results; the head is notified and approves them like any other result. When every remaining test of the sample is approved, the sample completes and goes to WF-06 Report signing, release and delivery. Outsourcing is internal: the subcontractor tests the parameter with the method the customer agreed, so the customer is neither told nor asked.
 - **Alternative paths:**
   - WF-05-A1: A dispatch goes by a delivery service; the sample delivery staff who hand it over record the service and its tracking number.
   - WF-05-A2: A lab QA enters the results the subcontractor sent back; for a subcontractor that does not use the portal, the head marks the dispatch received.
-  - WF-05-A3: The head outsources a waiting or assigned test straight away with a reason, to a subcontractor with the same method, without waiting for a suggestion.
+  - WF-05-A3: The head or the Lab Head outsources a waiting, assigned or in-testing test without a result straight away with a reason, to a subcontractor with the same method, without waiting for a suggestion.
 - **Exceptions:**
   - WF-05-E1: The head rejects the subcontractor's result; the test goes back to outsourced and a new result is entered.
   - WF-05-E2: A dispatch cannot proceed; it is cancelled before any result and its tests stay outsourced for another dispatch.

@@ -15311,7 +15311,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid ""
-"Only a waiting or assigned sample test can be outsourced straight away: %s"
+"Only a sample test that is waiting, assigned or in testing can be outsourced "
+"straight away: %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15866,6 +15867,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Outsource"
 msgstr ""
 
@@ -29982,4 +29984,15 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
 msgid "nong_do_ppb"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_outsource
+msgid "Can Outsource"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s already has a result, so it cannot be outsourced."
 msgstr ""

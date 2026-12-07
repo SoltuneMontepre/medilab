@@ -15747,9 +15747,11 @@ msgstr "Chỉ loại nhiệm vụ chuyển đến một vai trò mới ghi vai t
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid ""
-"Only a waiting or assigned sample test can be outsourced straight away: %s"
+"Only a sample test that is waiting, assigned or in testing can be outsourced "
+"straight away: %s"
 msgstr ""
-"Chỉ gửi thầu phụ ngay được chỉ tiêu của mẫu đang chờ hoặc đã phân công: %s"
+"Chỉ gửi thầu phụ ngay được chỉ tiêu của mẫu đang chờ, đã phân công hoặc "
+"đang thử nghiệm: %s"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -16349,6 +16351,7 @@ msgstr "Ngoài giờ làm việc"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Outsource"
 msgstr "Gửi thầu phụ"
 
@@ -30822,3 +30825,14 @@ msgstr "mau"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
 msgid "nong_do_ppb"
 msgstr "nong_do_ppb"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_outsource
+msgid "Can Outsource"
+msgstr "Có thể gửi thầu phụ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s already has a result, so it cannot be outsourced."
+msgstr "%s đã có kết quả nên không thể gửi thầu phụ."

@@ -215,6 +215,19 @@
                                         groups="sol_laboratory.group_permission_test_result_read_all"
                                     />
                                     <field name="result_outside_limit" column_invisible="1" />
+                                    <field
+                                        name="can_outsource"
+                                        column_invisible="1"
+                                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                    />
+                                    <button
+                                        name="action_open_outsource"
+                                        type="object"
+                                        string="Outsource"
+                                        class="btn-success"
+                                        invisible="not can_outsource"
+                                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                    />
                                 </list>
                             </field>
                         </page>

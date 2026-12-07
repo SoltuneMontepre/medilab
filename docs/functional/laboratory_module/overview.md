@@ -129,6 +129,7 @@ stateDiagram-v2
     assigned --> waiting: put back in the department queue
     waiting --> outsourced: sent to a subcontractor
     assigned --> outsourced: sent to a subcontractor
+    testing --> outsourced: sent to a subcontractor before any result
     assigned --> testing: test started
     waiting --> testing: test started before it is assigned
     testing --> result_entered: result entered and sent for approval

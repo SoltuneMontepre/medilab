@@ -65,14 +65,31 @@ class TestDirectOutsourcing(AuditLookup, DispatchCase):
 
         self.assertEqual(self.test.status, "assigned")
 
-    def test_a_test_in_testing_cannot_be_outsourced_straight_away(self):
+    def test_a_test_in_testing_without_a_result_is_outsourced_straight_away_and_its_measurement_ends(self):
         booking = self.schedule(self.test, self.tester)
         self.as_person(booking, self.tester).action_start()
+        task = self.test._testing_task()
+        self.assertEqual(self.test.status, "testing")
 
-        with self.assertRaises(UserError):
+        dispatch = self.outsource_now()
+
+        self.assertEqual(self.test.status, "outsourced")
+        self.assertEqual(booking.status, "done")
+        self.assertTrue(booking.finished_at)
+        self.assertEqual(task.status, "cancelled")
+        self.assertFalse(self.test.result_ids)
+        self.assertEqual(dispatch.sample_test_ids, self.test)
+
+    def test_a_test_in_testing_with_a_result_cannot_be_outsourced_straight_away(self):
+        booking = self.schedule(self.test, self.tester)
+        self.as_person(booking, self.tester).action_start()
+        self.enter()
+
+        with self.assertRaisesRegex(UserError, "already has a result"):
             self.outsource_now()
 
         self.assertEqual(self.test.status, "testing")
+        self.assertEqual(booking.status, "in_progress")
 
     def test_only_the_department_testing_it_outsources_a_test_straight_away(self):
         outsider = self.create_person(
