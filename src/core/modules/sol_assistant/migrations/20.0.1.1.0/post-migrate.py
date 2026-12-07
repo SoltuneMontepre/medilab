@@ -20,5 +20,5 @@ def migrate(cr, _version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     parameters = env[MODEL_IR_CONFIG_PARAMETER]
     for key, (earlier, default) in EARLIER_DEFAULTS.items():
-        if parameters.get_param(key) == earlier:
-            parameters.set_param(key, str(default))
+        if parameters.get_str(key) == earlier:
+            parameters.set_str(key, str(default))
