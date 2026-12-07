@@ -150,16 +150,30 @@
                                 <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>
                             </div>
                             <div class="card-body">
-                                <t t-set="decline_question">Decline this quotation?</t>
-                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" t-att-data-confirm="decline_question" onsubmit="return confirm(this.dataset.confirm);">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                                    <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
-                                    <div class="mb-3">
-                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
-                                        <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#quotation_decline_dialog"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
+                                <div class="modal fade" id="quotation_decline_dialog" tabindex="-1" aria-labelledby="quotation_decline_title" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <form class="modal-content" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                            <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
+                                            <div class="modal-header">
+                                                <h2 class="modal-title fs-5" id="quotation_decline_title">Decline quotation</h2>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+                                            </div>
+                                            <div class="modal-body">
+                                                <p><span>Quotation</span> <t t-out="quotation.code" /></p>
+                                                <p>Sales will be notified and the order stays open.</p>
+                                                <p t-if="advance">The advance payment request will be superseded.</p>
+                                                <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
+                                                <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep the quotation</button>
+                                                <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
-                                </form>
+                                </div>
                             </div>
                         </section>
                         <section class="card mb-4" aria-labelledby="medilab_quotation_revisions_title">

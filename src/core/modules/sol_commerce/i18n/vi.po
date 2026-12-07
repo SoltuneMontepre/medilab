@@ -9979,8 +9979,18 @@ msgstr "Đang sửa đổi"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "Decline this quotation?"
-msgstr "Từ chối báo giá này?"
+msgid "Keep the quotation"
+msgstr "Giữ báo giá"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Sales will be notified and the order stays open."
+msgstr "Nhân viên kinh doanh sẽ được thông báo và đơn hàng vẫn mở."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "The advance payment request will be superseded."
+msgstr "Yêu cầu thanh toán tạm ứng sẽ được thay thế."
 
 #. module: sol_commerce
 #: model:medilab.task.type,name:sol_commerce.task_type_order_confirmation
