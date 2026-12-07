@@ -9,6 +9,8 @@ function signIn(login) {
   cy.visit("/web/login");
   cy.get("input[name=login]").type(login);
   cy.get("input[name=password]").type(`${PASSWORD}{enter}`);
+  // The login asks demo people for a signing code; skipping it leaves the code to a signature.
+  cy.contains("button", "Skip").click();
   cy.location("pathname").should("match", /^\/odoo/);
 }
 

@@ -351,6 +351,8 @@ from . import (
     test_signed_pdf_verification,
     test_signing_browser,
     test_signing_certificates,
+    test_signing_code_at_login,
+    test_signing_confirmation_hours_migration,
     test_signing_levels,
     test_signing_process_migration,
     test_simulation_plan_agreement,

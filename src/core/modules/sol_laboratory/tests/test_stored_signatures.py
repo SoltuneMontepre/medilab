@@ -142,20 +142,26 @@ class TestStoredSignatures(ResultCase):
         step.action_confirm()
         self.assertEqual(result.status, "none")
 
-    def test_the_window_lasts_the_minutes_of_the_settings(self):
-        self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_minutes": 25}).execute()
+    def test_the_window_lasts_the_hours_of_the_settings(self):
+        self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_hours": 3}).execute()
         before = assert_instance(fields.Datetime.now(), datetime)
 
         self.confirm(self.request_sign(self.enter(), self.tester), self.tester, signing_code())
 
         until = assert_instance(self.tester.sudo().signing_confirmed_until, datetime)
-        self.assertGreaterEqual(until, before + timedelta(minutes=25) - timedelta(seconds=1))
-        self.assertLessEqual(until, assert_instance(fields.Datetime.now(), datetime) + timedelta(minutes=25))
+        self.assertGreaterEqual(until, before + timedelta(hours=3) - timedelta(seconds=1))
+        self.assertLessEqual(until, assert_instance(fields.Datetime.now(), datetime) + timedelta(hours=3))
 
-    def test_the_window_minutes_stay_between_one_and_sixty(self):
-        for minutes in (0, 61):
-            with self.subTest(minutes=minutes), self.assertRaises(ValidationError):
-                self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_minutes": minutes})
+    def test_the_window_lasts_a_working_day_by_default(self):
+        self.assertEqual(self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("signing_confirmation_hours"), 12)
+
+    def test_the_window_hours_stay_between_one_and_twenty_four(self):
+        for hours in (0, 25):
+            with self.subTest(hours=hours), self.assertRaises(ValidationError):
+                self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_hours": hours})
+        for hours in (1, 24):
+            with self.subTest(hours=hours):
+                self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_hours": hours})
 
     def test_an_expired_window_asks_for_a_code_again(self):
         self.tester.sudo().signing_confirmed_until = fields.Datetime.now() - timedelta(seconds=1)
