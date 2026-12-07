@@ -289,6 +289,15 @@ The system decides, checks and words what can be decided, checked and worded wit
 | Shown whole | As a text is checked before it is shown, a round's text appears once the round ends, not word by word; until then the reply shows **Writing** with a spinner. |
 | Busy | When Bedrock is busy, or times out before any text came, the turn waits a moment and calls the model once more. Only the model's call is tried again, never an operation. |
 
+#### Replay set
+
+Real requests, with what must happen, are replayed against Bedrock on the demo database before a change of the instructions, an operation or the model is delivered, so a fix of one request does not break another.
+
+- **Cases.** `sol_assistant/replay/cases/<area>.yaml`, one file per area of the [operations](#operations-of-the-first-version), in Vietnamese and English. A case names who asks, by a `sol_demo` login, the mode and its messages in order: a text, a click on a record or a button of the open question, or **Do it** on the change of an operation. Its expectations, for the whole case or one message: the operations called and not called, the tier reached (`read`, `question`, `proposed`, `signing`, `done`, `refused`), the kind of question, the names shown and not shown, the phrases and patterns the model may not write, the number of actions, questions and record chips, and whether a record of MediLab changed. Every reply also keeps the [Guard](#the-turn)'s rules: no id in brackets, operation name, date as stored, technical word or question in its text.
+- **Pending.** A case whose operations no module declares yet is reported pending, not run.
+- **Runner.** `task assistant:replay` starts an Odoo shell with the Bedrock key from Doppler. Each case opens a fresh conversation as its person and runs the same turn the routes run; every transaction the turn opens is a savepoint of the shell's, rolled back after the case, so cases do not affect each other and the database keeps nothing. It prints a table of each case's result, the first expectation it failed, its seconds and tokens, and a total, never a message's text unless `--verbose` asks for the conversation, and writes the same as JSON to `.local/assistant-replay/`. `--case`, `--area` and `--model` choose what runs; `task assistant:replay:check` only checks the case files.
+- **By hand.** It calls Bedrock, so it runs by hand and not in the pipeline, and is not part of the module's tests.
+
 ### Application guide and help
 
 What the model knows of MediLab itself is two kinds of content in `sol_assistant/data/`, written in English from the [functional documents](../functional/index.md), the [business documents](../business/readme.md) and the [glossary](../glossaries.md) and from nothing else. They state what the documents state and name no operation.
