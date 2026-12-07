@@ -55,7 +55,7 @@ def checked_documents(env, documents):
     if len(documents) > DOCUMENTS_PER_MESSAGE:
         raise TurnRefused(env._("A message holds at most %s documents.", DOCUMENTS_PER_MESSAGE))
     # sudo: the upload size is the server's setting, which every person's upload follows.
-    limit = int(env[MODEL_IR_CONFIG_PARAMETER].sudo().get_param("web.max_file_upload_size", UPLOAD_BYTES))
+    limit = env[MODEL_IR_CONFIG_PARAMETER].sudo().get_int("web.max_file_upload_size", UPLOAD_BYTES)
     checked = []
     for name, raw in documents:
         if name.rsplit(".", 1)[-1].lower() not in DOCUMENT_EXTENSIONS:
