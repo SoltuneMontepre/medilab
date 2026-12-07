@@ -50,7 +50,8 @@ SYSTEM_PROMPT = (
     "You name the test parameters of rows from a Vietnamese laboratory's list of accredited tests. "
     "For each row, give the analytes or properties it measures, one parameter each, with an English and a Vietnamese "
     "name. Split a row that names several analytes. Use a name from the catalog when one means the same. "
-    "Keep the rules' suggestion when it is right. Answer only with the rows you were given, by their key."
+    "Keep the rules' suggestion when it is right. Answer only with the rows you were given, by their key. "
+    "Give a reason of one short sentence for each row."
 )
 ROWS_SCHEMA = {
     "type": "object",
@@ -70,8 +71,9 @@ ROWS_SCHEMA = {
                             "additionalProperties": False,
                         },
                     },
+                    "reason": {"type": "string"},
                 },
-                "required": ["key", "parameters"],
+                "required": ["key", "parameters", "reason"],
                 "additionalProperties": False,
             },
         }
@@ -123,7 +125,9 @@ class TestParameterAi(OnboardingCase):
         def post(_url, **kwargs):
             answers = ((row["key"], answer(row)) for row in self.rows_of(kwargs))
             return message(
-                {"key": key, "parameters": parameters} for key, parameters in answers if parameters is not None
+                {"key": key, "parameters": parameters, "reason": "Named by the test"}
+                for key, parameters in answers
+                if parameters is not None
             )
 
         return self.post_with(post)
@@ -201,6 +205,7 @@ class TestParameterAi(OnboardingCase):
             ("ai", "freezing point", {"name": "Freezing point", "name_vi": "Điểm kết tinh"}),
         )
         self.assertEqual(set(lines.mapped("suggested_by")), {"ai"})
+        self.assertEqual(set(lines.mapped("suggestion_note")), {"AI: Named by the test"})
         self.assertIn("AI suggestions: 2 scope lines", run.log or "")
         self.assertNotIn(KEY, run.log or "")
         # Rows the AI left out keep the rules' suggestion.
@@ -561,15 +566,31 @@ class TestParameterAi(OnboardingCase):
 
     def test_an_answer_names_each_row(self):
         rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]
-        answer = message([{"key": "a", "parameters": named(("pH", "Độ pH"), ("", "Nhiệt độ"), ("", ""))}])
+        answer = message(
+            [
+                {
+                    "key": "a",
+                    "parameters": named(("pH", "Độ pH"), ("", "Nhiệt độ"), ("", "")),
+                    "reason": " Two  analytes ",
+                }
+            ]
+        )
 
         with patch(POST, return_value=answer):
             result = refine_parameters(KEY, rows, [])
 
         self.assertEqual(
-            {key: [(name.name_en, name.name_vi) for name in names] for key, names in result.items()},
+            {key: [(name.name_en, name.name_vi) for name in answer.parameters] for key, answer in result.items()},
             {"a": [("pH", "Độ pH"), ("Nhiệt độ", "Nhiệt độ")]},
         )
+        self.assertEqual(result["a"].reason, "Two analytes")
+
+    def test_a_long_reason_is_cut(self):
+        rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]
+        answer = message([{"key": "a", "parameters": named(("pH", "pH")), "reason": "x" * 300}])
+
+        with patch(POST, return_value=answer):
+            self.assertEqual(len(refine_parameters(KEY, rows, [])["a"].reason), 200)
 
     def test_settings_keep_the_key(self):
         self.env[MODEL_RES_CONFIG_SETTINGS].create({"onboarding_ai_api_key": KEY}).set_values()

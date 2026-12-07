@@ -69,6 +69,7 @@ class OnboardingStagedRecordStaging(models.Model, OnboardingStagedRecordStagingB
                     "sector_id": sectors[item.sector].id if item.sector else False,
                     "action": ACTION_CREATE,
                     "suggested_by": item.suggested_by or False,
+                    "suggestion_note": item.note or False,
                 }
             )
             superseded = existing.filtered(lambda old: old.state == STAGED_TO_REVIEW)

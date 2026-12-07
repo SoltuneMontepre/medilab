@@ -48,7 +48,7 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
 
     def _ask_ai(self) -> tuple[list, str]:
         """Ask Claude about the rows of these scope lines, batch by batch, and return its answers, each as (batch, the
-        parameters it names by row key), with why it stopped, empty when it answered every batch. The calls take at most
+        parameters and reason it gives by row key), with why it stopped, empty when it answered every batch. The calls take at most
         the time the AI gets for a page, each waiting only what is left of it, and hold no lock."""
         api_key = self._ai_key()
         rows = self._ai_rows()
@@ -136,8 +136,8 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
         """Give the lines of each row of the batch the parameters the AI named for it and return how many lines that
         refined. The parameters the rules staged for those lines that no line names any more are rejected, so that
         accepting every staged record does not put them into Laboratory."""
-        named = [(group, answered[row["key"]]) for row, group in batch if answered.get(row["key"])]
-        refined = self.browse().concat(group for group, _names in named)
+        named = [(group, answer) for row, group in batch if (answer := answered.get(row["key"])) and answer.parameters]
+        refined = self.browse().concat(group for group, _answer in named)
         replaced = refined.parameter_record_ids.filtered(
             lambda parameter: (
                 parameter.suggested_by == SUGGESTED_RULES
@@ -146,16 +146,23 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
             )
         )
         parameters_by_key, count = {}, 0
-        for group, names in named:
+        for group, answer in named:
             parameters = self.browse()
-            for name in names:
+            for name in answer.parameters:
                 key = name.name_en.lower()
                 # The first row to name a parameter sets its names; the others share it.
                 if key not in parameters_by_key:
                     parameters_by_key[key] = group[0]._ai_parameter(name, refined)
                 parameters |= parameters_by_key[key]
             if parameters:
-                group.write({"parameter_record_ids": [Command.set(parameters.ids)], "suggested_by": SUGGESTED_AI})
+                note = f"AI: {answer.reason}" if answer.reason else "AI"
+                group.write(
+                    {
+                        "parameter_record_ids": [Command.set(parameters.ids)],
+                        "suggested_by": SUGGESTED_AI,
+                        "suggestion_note": note,
+                    }
+                )
                 count += len(group)
         if replaced:
             linked = self.search(
