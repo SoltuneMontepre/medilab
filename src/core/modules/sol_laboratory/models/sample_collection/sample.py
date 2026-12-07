@@ -136,6 +136,8 @@ class Sample(models.Model, SampleBase):
         regulation_id = fields.Many2one(MODEL_REGULATION, ondelete="restrict", index="btree_not_null")
         # True when the sample's request comes from an order, so its type, regulation and tests stay as agreed.
         agreed_on_order = fields.Boolean(related="request_id.from_order")
+        # True while the test request has no agreed details to preserve.
+        request_in_draft = fields.Boolean(compute="_compute_request_in_draft")
         # Why the sample keeps a regulation that is no longer in force; empty while it is.
         regulation_notice = fields.Char(compute="_compute_regulation_notice")
         # Free notes about the sample.
@@ -242,6 +244,12 @@ class Sample(models.Model, SampleBase):
         )
 
     _code_unique = models.Constraint("UNIQUE(code)", "The lab code of a sample must be unique.")
+
+    @api.depends("request_id.status")
+    def _compute_request_in_draft(self):
+        for sample in self:
+            request = sample.request_id.sudo()
+            sample.request_in_draft = not request or request.status == "draft"
 
     @api.depends("regulation_id.valid_until")
     def _compute_regulation_notice(self):
