@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_medilab_assistant_conversation_own,medilab.assistant.conversation own,medilab.assistant.conversation,base.group_user,crud,"[('user_id', '=', user.id)]"
+access_medilab_assistant_message_own,medilab.assistant.message own,medilab.assistant.message,base.group_user,r,"[('conversation_id.user_id', '=', user.id)]"
+access_medilab_assistant_action_own,medilab.assistant.action own,medilab.assistant.action,base.group_user,r,"[('user_id', '=', user.id)]"
+access_medilab_assistant_action_read_all,medilab.assistant.action read all,medilab.assistant.action,sol_laboratory.group_permission_assistant_action_read_all,r,

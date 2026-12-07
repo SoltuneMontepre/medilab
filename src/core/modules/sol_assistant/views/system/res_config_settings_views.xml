@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_assistant" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sol_assistant</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sol_laboratory.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='sol_laboratory']" position="inside">
+                <block title="Assistant" name="assistant_setting_container" groups="sol_laboratory.group_role_administrator">
+                    <setting id="assistant_model_setting">
+                        <field name="assistant_model" />
+                    </setting>
+                    <setting id="assistant_daily_tokens_per_person_setting">
+                        <field name="assistant_daily_tokens_per_person" />
+                    </setting>
+                    <setting id="assistant_daily_tokens_laboratory_setting">
+                        <field name="assistant_daily_tokens_laboratory" />
+                    </setting>
+                    <setting id="assistant_retention_days_setting">
+                        <field name="assistant_retention_days" />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

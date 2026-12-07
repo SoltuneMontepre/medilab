@@ -1,0 +1,43 @@
+from typing import TYPE_CHECKING
+
+from odoo import fields, models
+
+from odoo.addons.sol_assistant.constants.assistant import ROLE_ASSISTANT, ROLE_OPERATION, ROLE_PERSON
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION, MODEL_ASSISTANT_MESSAGE
+from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_medilab_assistant_message as AssistantMessageBase
+else:
+    AssistantMessageBase = object
+
+
+# Tin Nhắn Của Cuộc Trò Chuyện
+class AssistantMessage(models.Model, AssistantMessageBase):
+    _name = MODEL_ASSISTANT_MESSAGE
+    _description = "Assistant Message"
+    _order = "id"
+
+    if not TYPE_CHECKING:
+        # The conversation the message belongs to.
+        conversation_id = fields.Many2one(
+            MODEL_ASSISTANT_CONVERSATION, required=True, readonly=True, ondelete="cascade", index=True
+        )
+        # Who wrote it: the person, the assistant or the operations it called.
+        role = fields.Selection(
+            [(ROLE_PERSON, "Person"), (ROLE_ASSISTANT, "Assistant"), (ROLE_OPERATION, "Operation")],
+            required=True,
+            readonly=True,
+        )
+        # What the person or the assistant wrote.
+        text = fields.Text(readonly=True)
+        # The images the person added to the message, attached to it.
+        image_ids = fields.Many2many(MODEL_IR_ATTACHMENT, string="Images", readonly=True)
+        # The operations the assistant called in the message, with their arguments, as Bedrock's tool use blocks.
+        calls = fields.Json(readonly=True)
+        # The answers of the operations to those calls, as Bedrock's tool result blocks.
+        answers = fields.Json(readonly=True)
+        # The tokens Bedrock read to write the message.
+        input_tokens = fields.Integer(readonly=True)
+        # The tokens Bedrock wrote in the message.
+        output_tokens = fields.Integer(readonly=True)
