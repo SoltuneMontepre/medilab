@@ -12,13 +12,13 @@ The customer hands over fewer physical samples than the expected samples calcula
 
 ## Ways out
 1. **Start another collection.** Who: Sales. Consequence: it opens a draft handover record without changing the sample's status; handing the missing samples over clears the shortfall. Needs first: the order has no other open collection task.
-2. **Cancel the missing part.** Who: Sales. Consequence: the part that came stays received and is tested. Needs first: nothing.
+2. **Cancel a test that cannot be done.** MediLab does not let Sales cancel the missing part of a sample yet. Who: the head of the testing department, or the Lab Head. Consequence: the test is cancelled with its reason; the part that came stays received and is tested. Needs first: a reason.
 
 ## Not allowed
 - Starting a collection while the order's collection task is open is refused.
 - Nobody types an amount or a unit; staff enter the number of physical samples and choose their packaging.
 
 ## Who decides
-Sales, who starts another collection or cancels the missing part.
+Sales starts another collection. A test that cannot be done for want of sample is cancelled by the head of its testing department or the Lab Head.
 
 Source: docs/functional/business-flows.md §WF-02-E3; docs/functional/laboratory_module/features/sample-delivery-staff.md §1. Collecting samples

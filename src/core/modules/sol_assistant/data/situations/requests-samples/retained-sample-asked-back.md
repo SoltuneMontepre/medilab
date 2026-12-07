@@ -6,7 +6,7 @@ A customer asks for untested sample material back: the extra samples they handed
 
 ## What MediLab does by itself
 - A kept sample is retained until its report date plus the retention days of its sample type. Testers get a daily to-do of samples whose retention ends soon or has ended, to record their disposal.
-- A sample that is not kept is disposed of right after its report.
+- MediLab does not remind anyone to dispose of a sample that is not kept, or of one whose request is cancelled, yet: testers record its disposal on the sample.
 - What nobody asks for is disposed of with the sample under its retention rules.
 
 ## Ways out

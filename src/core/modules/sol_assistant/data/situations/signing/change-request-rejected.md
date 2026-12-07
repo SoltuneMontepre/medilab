@@ -10,7 +10,7 @@ The approval chain of a change request rejects it with a reason. The request was
 - When the rejected request was a result correction linked to an approved report change request, the rejection lets that report change request go ahead: its replacement draft and signing task are created once every result the report prints is approved.
 
 ## Ways out
-1. **Raise another change request.** A rejected correction is corrected by another change request, with what to change and why. Who: a person who can edit that type of document, or deliver reports for a report. Consequence: it follows the change-request chain of the document's type again. Needs first: nothing.
+1. **Raise another change request.** A rejected correction is corrected by another change request, with what to change and why. Who: a person who can edit that type of document, or sample delivery staff for a report. Consequence: it follows the change-request chain of the document's type again. Needs first: nothing.
 
 ## Not allowed
 - Approval or rejection of a change request is final.

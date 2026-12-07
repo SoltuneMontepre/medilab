@@ -18,6 +18,6 @@ The move is held back and its booking keeps its slot. The other moves are recalc
 - Showing Sales a machine, tester or time.
 
 ## Who decides
-Sales asks the customer. When the customer refuses, the booking stays where it is and Sales handles a cancellation request for the part that cannot be done; nothing is cancelled automatically.
+Sales asks the customer. When the customer refuses, the booking stays where it is and nothing is cancelled automatically. MediLab does not cancel part of an order yet: Sales turns to the Head of Sales, and a test that will not be done is cancelled, with its reason, by the head of its testing department or the Lab Head.
 
 Source: docs/specs/scheduling.md §Plan revisions; docs/functional/business-flows.md §SF-10-E2, §SF-07-E1; docs/functional/laboratory_module/features/head-of-department.md §1. Work and schedule

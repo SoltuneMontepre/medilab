@@ -18,6 +18,6 @@ The test is flagged at risk. A changed expected return date recalculates only au
 - Approving a tester's slot that ends after the due date before the head moves the date.
 
 ## Who decides
-The head of the test's department, or the Lab Head in any department, decides the internal date. Sales decides the expected return date with the customer; a refusal leads to a cancellation request for the part that cannot be done.
+The head of the test's department, or the Lab Head in any department, decides the internal date. Sales decides the expected return date with the customer. When the customer refuses, MediLab does not cancel part of the order yet: Sales turns to the Head of Sales, and the head of the department cancels a test that will not be done, with its reason.
 
 Source: docs/specs/scheduling.md §Dates, §Feasibility check, §Bookings; docs/functional/business-flows.md §SF-07-A3, §SF-07-E1; docs/functional/laboratory_module/features/head-of-department.md §1. Work and schedule; docs/functional/laboratory_module/features/lab-head.md §5. Work of every department

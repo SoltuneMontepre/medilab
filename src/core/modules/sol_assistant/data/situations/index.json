@@ -1599,7 +1599,9 @@
       "module": "sol_laboratory",
       "roles": [
         "sample-delivery-staff",
-        "sales"
+        "sales",
+        "head-of-department",
+        "lab-head"
       ],
       "keywords": [
         "fewer samples",
@@ -1636,12 +1638,13 @@
           "who": "Sales"
         },
         {
-          "id": "cancel-missing-part",
-          "label": "Cancel the missing part",
+          "id": "cancel-test",
+          "label": "Cancel a test that cannot be done",
           "roles": [
-            "sales"
+            "head-of-department",
+            "lab-head"
           ],
-          "who": "Sales"
+          "who": "Head of the testing department, or the Lab Head"
         }
       ],
       "sources": [
@@ -2484,20 +2487,13 @@
       ],
       "ways_out": [
         {
-          "id": "retract",
-          "label": "Retract a sent result",
+          "id": "ask-lab-head",
+          "label": "Turn to the Lab Head",
           "roles": [
-            "tester"
+            "tester",
+            "head-of-department"
           ],
-          "who": "Its tester, while the head has not acted"
-        },
-        {
-          "id": "assess-again",
-          "label": "Assess the comparison again",
-          "roles": [
-            "tester"
-          ],
-          "who": "Tester"
+          "who": "Tester or head of department"
         },
         {
           "id": "change-request",
@@ -2948,7 +2944,7 @@
           "roles": [
             "tester"
           ],
-          "who": "A person who can edit that type of document, or deliver reports for a report"
+          "who": "A person who can edit that type of document, or sample delivery staff for a report"
         }
       ],
       "sources": [
@@ -3182,8 +3178,8 @@
       ],
       "ways_out": [
         {
-          "id": "confirm-basis",
-          "label": "Confirm the applicable basis",
+          "id": "ask-lab-head",
+          "label": "Turn to the Lab Head",
           "roles": [
             "lab-head"
           ],
@@ -3469,7 +3465,7 @@
           "roles": [
             "sample-delivery-staff"
           ],
-          "who": "Anyone who can deliver reports"
+          "who": "Sample delivery staff"
         },
         {
           "id": "result-change-request",
@@ -3646,7 +3642,7 @@
           "roles": [
             "tester"
           ],
-          "who": "A person who can edit that type of document, or deliver reports for a report"
+          "who": "A person who can edit that type of document, or sample delivery staff for a report"
         },
         {
           "id": "lab-head-rejects-report",
@@ -4136,14 +4132,6 @@
       ],
       "ways_out": [
         {
-          "id": "cancel-unfulfillable-part",
-          "label": "Cancel the unfulfillable part",
-          "roles": [
-            "sales"
-          ],
-          "who": "Sales; once the samples are collected, through a change request the Head of Sales approves"
-        },
-        {
           "id": "free-capacity",
           "label": "Free capacity",
           "roles": [
@@ -4208,14 +4196,6 @@
           "who": "Sales"
         },
         {
-          "id": "accept-unfulfillable-part",
-          "label": "Accept the unfulfillable part",
-          "roles": [
-            "sales"
-          ],
-          "who": "Sales"
-        },
-        {
           "id": "decline-with-reply",
           "label": "Decline with a reply",
           "roles": [
@@ -4258,8 +4238,7 @@
       ],
       "document_types": [
         "mail.notification",
-        "res.partner",
-        "medilab.task"
+        "res.partner"
       ],
       "ways_out": [
         {
@@ -5025,14 +5004,6 @@
             "head-of-department"
           ],
           "who": "Head of department"
-        },
-        {
-          "id": "cancel-unfulfillable-part",
-          "label": "Cancel the unfulfillable part",
-          "roles": [
-            "sales"
-          ],
-          "who": "Sales"
         }
       ],
       "sources": [

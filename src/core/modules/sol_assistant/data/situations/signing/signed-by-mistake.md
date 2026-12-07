@@ -9,7 +9,7 @@ Nothing: the signature stands until its signer withdraws it. A withdrawn signatu
 
 ## Ways out
 1. **Withdraw your own signature.** Who: the signer, even after losing the permission or role of their level. Consequence: the document can be edited again and must be signed again from that level; the withdrawal is audited and needs no authenticator code. On a report pending digital signing, it returns the report to signing or draft and makes its stamped PDF obsolete. Needs first: every signature given after yours is withdrawn, and the document's process is not completed.
-2. **Raise a change request.** Who: a person who can edit that type of document, or deliver reports for a report. Consequence: an approved request creates a new linked version. Needs first: the document's process is completed, such as a completed result or order or an issued report.
+2. **Raise a change request.** Who: a person who can edit that type of document, or sample delivery staff for a report. Consequence: an approved request creates a new linked version. Needs first: the document's process is completed, such as a completed result or order or an issued report.
 3. **The Lab Head rejects the unissued report.** For a result approval. Who: Lab Head. Consequence: the approvals of the results it names are withdrawn and go back to their head of department. Needs first: a reason.
 
 ## Not allowed

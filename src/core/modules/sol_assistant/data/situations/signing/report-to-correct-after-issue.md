@@ -11,7 +11,7 @@ Something an issued or sent report prints must change. Its signatures can no lon
 - Issuing the replacement, under a new number, marks the earlier report replaced and tells the customer the new PDF is ready.
 
 ## Ways out
-1. **Raise a change request on the report.** State what to change and why. Who: anyone who can deliver reports. Consequence: the Lab Head approves or rejects it; approval leads to a replacement report. Needs first: no other requested or approved change request on the report.
+1. **Raise a change request on the report.** State what to change and why. Who: sample delivery staff; anyone else asks them to raise it. Consequence: the Lab Head approves or rejects it; approval leads to a replacement report. Needs first: no other requested or approved change request on the report.
 2. **Correct a printed result.** Raise a change request on the result. Who: a person who can edit results, such as a tester. Consequence: the replacement waits for the corrected result's approval. Needs first: nothing.
 
 ## Not allowed
