@@ -57,6 +57,15 @@ export function readableDate(text) {
   });
 }
 
+// The time of a date and time written as the system stores it, as the person reads it, or nothing when it has none.
+export function readableTime(text) {
+  const found = [...text.matchAll(STORED_DATE)][0];
+  if (!found || found[4] === undefined) {
+    return "";
+  }
+  return DateTime.fromObject({ hour: Number(found[4]), minute: Number(found[5]) }).toLocaleString(DateTime.TIME_SIMPLE);
+}
+
 // A reply's text as the person reads it.
 export function plainText(text) {
   let plain = text.replace(BRACKETED_ID, "");

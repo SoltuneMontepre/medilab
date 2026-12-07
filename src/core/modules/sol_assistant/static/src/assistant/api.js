@@ -34,10 +34,14 @@ export const assistantApi = {
     return streamed("/sol_assistant/conversations/send", body);
   },
 
-  // Make an action with Do it; the response streams its card, then the turn going on after it.
-  doAction(actionId) {
+  // Make an action with Do it, with the indexes of the warnings the person ticked; the response streams its card, then
+  // the turn going on after it.
+  doAction(actionId, acknowledged = []) {
     const body = new FormData();
     body.append("action_id", actionId);
+    if (acknowledged.length) {
+      body.append("acknowledged", JSON.stringify(acknowledged));
+    }
     return streamed("/sol_assistant/actions/do", body);
   },
 };

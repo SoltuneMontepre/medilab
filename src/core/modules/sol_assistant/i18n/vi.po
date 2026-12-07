@@ -3802,3 +3802,51 @@ msgstr "Mục này không hiển thị ở trạng thái hiện tại của bả
 #: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
 msgid "You cannot change this now."
 msgstr "Bạn không thể thay đổi mục này lúc này."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Added"
+msgstr "Thêm mới"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Changed"
+msgstr "Thay đổi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Removed"
+msgstr "Bỏ đi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "On time"
+msgstr "Kịp hạn"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "At risk"
+msgstr "Có nguy cơ trễ"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Conflict"
+msgstr "Xung đột"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "and %s more"
+msgstr "và %s mục khác"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Open the schedule"
+msgstr "Mở lịch"

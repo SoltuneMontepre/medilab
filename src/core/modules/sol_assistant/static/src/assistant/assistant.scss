@@ -441,6 +441,100 @@ $o-assistant-space-4: 16px;
         gap: $o-assistant-space-1;
     }
 
+    // An order's lines: each with its icon and name, struck through when removed, and its changed values under it.
+    .o_assistant_lines,
+    .o_assistant_moves {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        --oi-font-size: 16px;
+    }
+
+    .o_assistant_line {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+
+        .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+    }
+
+    .o_assistant_line_added .oi {
+        color: $ml-success;
+    }
+
+    .o_assistant_line_removed {
+        .oi {
+            color: $ml-danger;
+        }
+
+        .o_assistant_line_label {
+            text-decoration: line-through;
+        }
+    }
+
+    .o_assistant_line_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_assistant_line_label {
+        font-weight: $font-weight-semibold;
+    }
+
+    // A schedule's moves: the record, its machine and its state on one row, then its slot before and after.
+    .o_assistant_move {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+    }
+
+    .o_assistant_move_head {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+
+        .o_assistant_status {
+            margin-left: auto;
+        }
+    }
+
+    // The warnings the person reads, and ticks when asked, before Do it.
+    .o_assistant_warnings {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        border-radius: $ml-radius-control;
+        background: $ml-warning-soft;
+    }
+
+    .o_assistant_warning {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+        margin: 0;
+        --oi-font-size: 16px;
+
+        .oi {
+            flex-shrink: 0;
+            color: darken($ml-warning, 14%);
+        }
+
+        .form-check-input {
+            flex-shrink: 0;
+            margin-top: 0.2em;
+        }
+    }
+
     .o_assistant_action_by {
         font-size: $ml-font-size-xs;
         color: $ml-text-muted;

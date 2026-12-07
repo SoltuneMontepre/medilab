@@ -3804,3 +3804,51 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
 msgid "You cannot change this now."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Added"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Changed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Removed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "On time"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "At risk"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Conflict"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "and %s more"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Open the schedule"
+msgstr ""

@@ -10,7 +10,7 @@
             <span class="o_assistant_action_label" t-out="action.label"/>
             <span t-attf-class="badge rounded-pill #{this.state.tone}" t-out="this.state.label"/>
         </div>
-        <a t-if="summary.document and !action.records?.length" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
+        <a t-if="summary.document and !action.records?.length and summary.kind !== 'schedule'" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
         <dl t-if="summary.changes?.length" class="o_assistant_changes small" t-on-click="(event) => this.openChip(event)">
             <t t-foreach="summary.changes" t-as="item" t-key="item_index">
                 <dt class="text-muted fw-normal" t-out="item.field"/>
@@ -21,17 +21,65 @@
                 </dd>
             </t>
         </dl>
+        <ul t-if="summary.lines?.length" class="o_assistant_lines small" t-on-click="(event) => this.openChip(event)">
+            <li t-foreach="this.lines.shown" t-as="line" t-key="line_index" t-attf-class="o_assistant_line o_assistant_line_#{line.state}">
+                <i class="oi" t-att-data-icon="this.lineStates[line.state]?.icon or 'edit'" role="img"
+                   t-att-aria-label="this.lineStates[line.state]?.label" t-att-title="this.lineStates[line.state]?.label"/>
+                <div class="o_assistant_line_text">
+                    <span class="o_assistant_line_label" t-out="line.label"/>
+                    <span t-foreach="line.changes or []" t-as="item" t-key="item_index" class="o_assistant_line_change text-muted">
+                        <t t-out="item.field"/>:
+                        <t t-if="item.before"><span class="o_assistant_before" t-out="this.readable(item.before)"/> → </t>
+                        <span class="text-body" t-out="this.readable(item.after) or '—'"/>
+                    </span>
+                </div>
+            </li>
+            <li t-if="this.lines.more" class="o_assistant_lines_more text-muted" t-out="this.lines.more"/>
+        </ul>
+        <t t-if="summary.kind === 'schedule'">
+            <ul t-if="summary.moves?.length" class="o_assistant_moves small" t-on-click="(event) => this.openChip(event)">
+                <li t-foreach="this.moves.shown" t-as="move" t-key="move_index" class="o_assistant_move">
+                    <div class="o_assistant_move_head">
+                        <RecordChip t-if="move.record?.model" record="move.record"/>
+                        <span t-if="move.machine" class="text-muted text-truncate" t-out="move.machine.name or move.machine"/>
+                        <span t-if="this.moveStates[move.state]" t-attf-class="o_assistant_status o_assistant_status_#{this.moveStates[move.state].tone}" t-out="this.moveStates[move.state].label"/>
+                    </div>
+                    <div class="o_assistant_move_times">
+                        <span class="o_assistant_before text-muted" t-out="this.period(move.from)"/>
+                        <i class="oi mx-1 text-muted" data-icon="arrow_forward" role="img" aria-label="becomes"/>
+                        <span class="fw-semibold" t-out="this.period(move.to)"/>
+                    </div>
+                </li>
+                <li t-if="this.moves.more" class="text-muted" t-out="this.moves.more"/>
+            </ul>
+            <div t-if="summary.document">
+                <button type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.openDocument()">Open the schedule</button>
+            </div>
+        </t>
         <t t-set="listed" t-value="action.confirmation ? [] : this.listedRecords"/>
         <div t-if="listed.length" class="o_assistant_chips">
             <RecordChip t-foreach="listed" t-as="record" t-key="record.model + record.id" record="record"/>
         </div>
         <div t-if="action.result?.refused" class="small text-danger" t-out="action.result.message or action.result.refused"/>
+        <div t-if="this.open and summary.warnings?.length" class="o_assistant_warnings small">
+            <t t-foreach="summary.warnings" t-as="warning" t-key="warning_index">
+                <label t-if="warning.acknowledge" class="o_assistant_warning">
+                    <input type="checkbox" class="form-check-input" t-att-checked="this.local.ticked.includes(warning_index)"
+                           t-att-disabled="this.local.busy" t-on-change="() => this.tick(warning_index)"/>
+                    <span t-out="warning.text"/>
+                </label>
+                <div t-else="" class="o_assistant_warning">
+                    <i class="oi" data-icon="warning" aria-hidden="true"/>
+                    <span t-out="warning.text"/>
+                </div>
+            </t>
+        </div>
         <div t-if="this.open and this.local.busy" class="d-flex align-items-center gap-2 small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
             <span class="o_assistant_shimmer">Making the change</span>
         </div>
         <div t-elif="this.open" class="d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending" t-on-click="() => this.decide('do')">Do it</button>
+            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending or !this.acknowledged" t-on-click="() => this.decide('do')">Do it</button>
             <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.decide('wait')">Wait</button>
         </div>
         <div t-if="this.decided" class="o_assistant_action_by" t-out="this.decided"/>

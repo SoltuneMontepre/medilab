@@ -5,12 +5,16 @@ import { useService } from "@web/core/utils/hooks";
 
 import { escape } from "../markdown";
 import { clickedRecord, openRecord, recordKey, withChips } from "../records";
-import { readableDate } from "../plain";
+import { readableDate, readableTime } from "../plain";
 import { RecordChip } from "../record_chip/record_chip";
 import { timeOf } from "../times";
 
-// A change the assistant proposes or made: what it changes, its state, Do it and Wait while the person decides, a spinner
-// while it is made, then the records it created or changed as chips and when the person made it.
+// The most lines of an order or moves of a schedule a card lists; the rest are counted.
+const LISTED = 10;
+
+// A change the assistant proposes or made: what it changes, as fields, an order's lines or a schedule's moves, its
+// state, the warnings the person ticks before Do it, Do it and Wait while the person decides, a spinner while it is made,
+// then the records it created or changed as chips and when the person made it.
 export class AssistantAction extends Component {
   static template = "sol_assistant.AssistantAction";
   static components = { RecordChip };
@@ -19,7 +23,19 @@ export class AssistantAction extends Component {
   setup() {
     this.assistant = useService("sol_assistant");
     this.actionService = useService("action");
-    this.local = proxy({ busy: false });
+    this.local = proxy({ busy: false, ticked: [] });
+    // How a line added, changed or removed is told apart: its icon, named for those who do not see it, and a removed
+    // line struck through.
+    this.lineStates = {
+      added: { icon: "add_circle", label: _t("Added") },
+      changed: { icon: "edit", label: _t("Changed") },
+      removed: { icon: "remove_circle", label: _t("Removed") },
+    };
+    this.moveStates = {
+      safe: { label: _t("On time"), tone: "success" },
+      at_risk: { label: _t("At risk"), tone: "warning" },
+      conflict: { label: _t("Conflict"), tone: "danger" },
+    };
     this.states = {
       proposed: { label: _t("To confirm"), tone: "text-bg-warning" },
       waiting: { label: _t("Waiting"), tone: "text-bg-secondary" },
@@ -73,6 +89,49 @@ export class AssistantAction extends Component {
     return (this.action.records || []).filter((record) => !named.has(recordKey(record)));
   }
 
+  // The first items of a list and how many more there are, as the person reads it.
+  listed(items) {
+    const shown = (items || []).slice(0, LISTED);
+    const rest = (items || []).length - shown.length;
+    return { shown, more: rest > 0 ? _t("and %s more", rest) : "" };
+  }
+
+  get lines() {
+    return this.listed(this.action.summary?.lines);
+  }
+
+  get moves() {
+    return this.listed(this.action.summary?.moves);
+  }
+
+  // A slot as the person reads it: its start, and its end's time, or its end's day too when it ends on another day.
+  period(slot) {
+    if (!slot?.start) {
+      return "";
+    }
+    const start = readableDate(slot.start);
+    if (!slot.end) {
+      return start;
+    }
+    const sameDay = slot.end.slice(0, 10) === slot.start.slice(0, 10);
+    return `${start} – ${(sameDay && readableTime(slot.end)) || readableDate(slot.end)}`;
+  }
+
+  // Whether every warning that asks to be ticked is ticked.
+  get acknowledged() {
+    const warnings = this.action.summary?.warnings || [];
+    return warnings.every((warning, index) => !warning.acknowledge || this.local.ticked.includes(index));
+  }
+
+  tick(index) {
+    const at = this.local.ticked.indexOf(index);
+    if (at === -1) {
+      this.local.ticked.push(index);
+    } else {
+      this.local.ticked.splice(at, 1);
+    }
+  }
+
   openChip(event) {
     const record = clickedRecord(event);
     if (record) {
@@ -88,7 +147,7 @@ export class AssistantAction extends Component {
   async decide(verb) {
     this.local.busy = true;
     try {
-      await this.assistant.decide(this.action, verb);
+      await this.assistant.decide(this.action, verb, [...this.local.ticked].sort((a, b) => a - b));
     } finally {
       this.local.busy = false;
     }

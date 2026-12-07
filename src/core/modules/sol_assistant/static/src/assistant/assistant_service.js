@@ -166,9 +166,10 @@ export const assistantService = {
 
     // Make an action with Do it, after which the card settles and the assistant goes on with the turn, or keep it for
     // later with Wait.
-    async function decide(action, verb) {
+    // Make the action with Do it, with the warnings the person ticked, or keep it waiting.
+    async function decide(action, verb, acknowledged = []) {
       if (verb === "do") {
-        await streamInto(state.current, () => assistantApi.doAction(action.id));
+        await streamInto(state.current, () => assistantApi.doAction(action.id, acknowledged));
       } else {
         Object.assign(action, await assistantApi.waitAction(action.id));
       }
