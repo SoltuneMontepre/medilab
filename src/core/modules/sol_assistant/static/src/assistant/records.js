@@ -110,9 +110,17 @@ function freeTexts(root) {
   return texts;
 }
 
-// Each word the pattern finds in the free text nodes, replaced by the HTML drawn for it.
-function replaceWords(root, pattern, draw) {
-  for (const node of freeTexts(root)) {
+// "Overdue" as the model writes it after a record, in English or Vietnamese, with the brackets around it.
+const OVERDUE = /(?<![\p{L}\p{N}_-])(\(?(?:overdue|quá hạn|trễ hạn)\)?)(?![\p{L}\p{N}_])/giu;
+
+// Whether a text is on the line of a record's chip.
+function withRecord(node) {
+  return Boolean(node.parentElement.closest("li, p, h6, td")?.querySelector(".o_assistant_chip"));
+}
+
+// Each word the pattern finds in the free text nodes, of those the filter keeps, replaced by the HTML drawn for it.
+function replaceWords(root, pattern, draw, keep = () => true) {
+  for (const node of freeTexts(root).filter(keep)) {
     // Split by the pattern's group, the odd pieces are the words found.
     const pieces = node.textContent.split(pattern);
     if (pieces.length === 1) {
@@ -126,8 +134,8 @@ function replaceWords(root, pattern, draw) {
 
 // The HTML of a reply's text with the codes and names of the records the answers gave turned into chips, and the
 // statuses the records gave, written as the person reads them, turned into status chips in the colour of their meaning.
-// Words in a link or a code block stay as they are; inline code that is only a code becomes its chip. A record's chip
-// leaves its status off when its line, such as an item of a list, shows that status as a chip.
+// Words in a link or a code block stay as they are. A record's chip leaves its status off when its line, such as an item
+// of a list, shows that status as a chip, and "overdue" on a record's line, with its brackets, is a red status chip.
 export function withChips(html, records, statusRecords = records) {
   const terms = namingTerms(records);
   const statuses = statusTerms(statusRecords);
@@ -137,21 +145,16 @@ export function withChips(html, records, statusRecords = records) {
   const root = document.createElement("div");
   root.innerHTML = html;
   if (terms.size) {
-    for (const code of [...root.querySelectorAll("code")]) {
-      const record = !code.closest("pre") && terms.get(code.textContent.trim().toLowerCase());
-      if (record) {
-        code.outerHTML = chipHtml(record);
-      }
-    }
     replaceWords(root, wordPattern(terms.keys(), "giu"), (word) => chipHtml(terms.get(word.toLowerCase())));
   }
   if (statuses.size) {
     // A status is found only as the records write it, so the same word in a sentence, such as "done", stays a word.
     replaceWords(root, wordPattern(statuses.keys(), "gu"), (label) => statusHtml(label, statuses.get(label)));
   }
+  replaceWords(root, OVERDUE, (word) => statusHtml(word.replace(/^\(|\)$/g, ""), "danger"), withRecord);
   for (const chip of [...root.querySelectorAll(".o_assistant_chip")]) {
     dropRepeatedStatus(chip);
-    keepWithNextWord(chip);
+    keepWithWords(chip);
   }
   return root.innerHTML;
 }
@@ -168,13 +171,15 @@ function dropRepeatedStatus(chip) {
   }
 }
 
-// A chip, a mark written against it such as an opening quote, and the word after it, kept on one line, so a chip never
-// ends a line alone.
-function keepWithNextWord(chip) {
+// A chip with the word before it, or a mark written against it such as an opening quote, and the word after it, kept on
+// one line, so a chip never stands on a line alone; the chip's name is cut first when they do not fit the line.
+function keepWithWords(chip) {
   const previous = chip.previousSibling;
   const next = chip.nextSibling;
-  const mark = previous?.nodeType === Node.TEXT_NODE && previous.textContent.match(/\S+$/);
-  const word = next?.nodeType === Node.TEXT_NODE && next.textContent.match(/^(\S*\s+\S+|\S+)/);
+  const mark = previous?.nodeType === Node.TEXT_NODE && previous.textContent.match(/\S+\s*$/);
+  // The word after it is left to a chip that follows it, which keeps it with its own words.
+  const followed = next?.nextSibling?.classList?.contains("o_assistant_chip");
+  const word = next?.nodeType === Node.TEXT_NODE && next.textContent.match(followed ? /^\S+/ : /^(\S*\s+\S+|\S+)/);
   if (!mark && !word) {
     return;
   }
@@ -183,11 +188,18 @@ function keepWithNextWord(chip) {
   chip.replaceWith(kept);
   if (mark) {
     previous.textContent = previous.textContent.slice(0, -mark[0].length);
-    kept.append(mark[0]);
+    kept.append(keptWord(mark[0]));
   }
   kept.append(chip);
   if (word) {
     next.textContent = next.textContent.slice(word[0].length);
-    kept.append(word[0]);
+    kept.append(keptWord(word[0]));
   }
+}
+
+function keptWord(text) {
+  const word = document.createElement("span");
+  word.className = "o_assistant_chip_word";
+  word.textContent = text;
+  return word;
 }

@@ -119,13 +119,27 @@ $o-assistant-space-4: 16px;
             margin: 0 0 $o-assistant-space-2;
         }
 
-        li + li {
-            margin-top: $o-assistant-space-1;
-        }
-
+        // A list: its items 4px apart, wrapped lines under the item's text, the bullet or number muted; a list in an
+        // item sits 4px under it.
         ul,
         ol {
             padding-left: $o-assistant-space-4 + $o-assistant-space-1;
+            list-style-position: outside;
+        }
+
+        li + li,
+        li > ul,
+        li > ol {
+            margin-top: $o-assistant-space-1;
+        }
+
+        li > ul,
+        li > ol {
+            margin-bottom: 0;
+        }
+
+        li::marker {
+            color: $ml-text-muted;
         }
 
         > :first-child {
@@ -470,23 +484,38 @@ $o-assistant-space-4: 16px;
     }
 }
 
-// A record as a chip: its type's icon, its code or name cut to the chip's width, and its status as a small badge. It
-// sits on the line's baseline as a word does, and keeps the word after it on its line.
+// A record as a chip: its type's icon, its code or name cut to the line's width, and its status as a small badge. It
+// sits on the line's baseline as a word does, and keeps the words around it on its line, its name cut first when they
+// do not fit.
 .o_assistant_chip_kept {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+    vertical-align: baseline;
     white-space: nowrap;
+
+    > .o_assistant_chip {
+        min-width: 0;
+    }
+}
+
+.o_assistant_chip_word {
+    flex-shrink: 0;
+    white-space: pre;
 }
 
 .o_assistant_chip {
     display: inline-flex;
     align-items: center;
     gap: $o-assistant-space-1;
-    max-width: #{"min(100%, 15rem)"};
+    max-width: 100%;
     padding: 0 $o-assistant-space-2;
     border: $border-width solid rgba($primary, 0.25);
     border-radius: $border-radius-pill;
     background: rgba($primary, 0.06);
     color: $body-color;
     font-size: $font-size-sm;
+    font-weight: normal;
     line-height: 1.6;
     vertical-align: baseline;
     text-decoration: none;
@@ -548,10 +577,6 @@ $o-assistant-status-tones: (
         background: nth($colors, 1);
         color: nth($colors, 2);
     }
-}
-
-.o_assistant_action .o_assistant_chip {
-    max-width: 100%;
 }
 
 // Where on the screens the person does what the assistant cannot: what they want, the record, the steps there, why

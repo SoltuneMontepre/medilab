@@ -6,14 +6,22 @@ export function escape(text) {
   return text.replace(/[&<>"']/g, (character) => ENTITIES[character]);
 }
 
-// The Markdown the model writes, as safe HTML: the text is escaped first, then headings, lists, code, bold, italics and
-// web links are turned into tags. Anything else stays as text.
+// The Markdown the model writes, as safe HTML: the text is escaped first, then headings, lists, code blocks, bold,
+// italics and web links are turned into tags. Inline code is plain text, as it reads as technical; a record's code in it
+// still becomes its chip. Anything else stays as text.
 function inline(text) {
   return text
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/`([^`]+)`/g, "$1")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+
+// A line in bold that ends with a colon, such as "**Stop the overruns:**", leads into what follows: it is ordinary
+// text, not a heading.
+function leadIn(line) {
+  const bold = line.match(/^\s*\*\*([^*]+?)\*\*\s*(:?)\s*$/);
+  return bold && (bold[1].endsWith(":") || bold[2]) ? `${bold[1]}${bold[2]}` : line;
 }
 
 export function renderMarkdown(source) {
@@ -55,7 +63,7 @@ export function renderMarkdown(source) {
       closeParagraph();
       closeLists();
       html.push("<hr/>");
-    } else if (heading) {
+    } else if (heading && !heading[2].trim().endsWith(":")) {
       closeParagraph();
       closeLists();
       html.push(`<h6 class="fw-bold mt-2">${inline(heading[2])}</h6>`);
@@ -81,7 +89,7 @@ export function renderMarkdown(source) {
       html.push(`<br/>${inline(line.trim())}`);
     } else {
       closeLists();
-      paragraph.push(line);
+      paragraph.push(leadIn(heading ? heading[2] : line));
     }
   }
   if (code !== null) {
