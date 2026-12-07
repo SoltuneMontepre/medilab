@@ -215,6 +215,22 @@ class TestCustomerPortal(HttpCase, OrderCase):
         self.assertFalse(lan.active)
         self.assertFalse(self.customer_record.default_contact_id)
 
+    def test_a_pickup_day_after_the_day_before_the_requested_date_is_refused_on_submit(self):
+        self.authenticate(self.portal.login, PASSWORD)
+        self.post("/catalog/add", {"product_tmpl_id": self.lead_product.id}, page="/catalog")
+        order = self.env["sale.order"].search([("customer_id", "=", self.customer.id)], order="id desc", limit=1)
+        days = order._collection_days()
+        order.sudo().requested_date = days[-3]
+
+        self.post(
+            "/cart/submit",
+            {"collection_method": "drop_off", "collection_date": days[-1].isoformat()},
+            page="/cart/details",
+        )
+
+        self.assertEqual(order.order_status, "draft")
+        self.assertIn("Choose a pickup day before the date you want the results.", self.url_open("/cart/details").text)
+
     def test_a_customer_uploads_a_logo_that_shows_on_new_documents_only(self):
         order = self.make_quotable_order()
         order.with_user(self.sales).action_send_quotation()

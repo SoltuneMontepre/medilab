@@ -143,15 +143,21 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         if "collection_note" in values:
             vals["collection_note"] = (values["collection_note"] or "").strip() or False
         if "collection_date" in values:
-            day = values["collection_date"]
-            chosen = fields.Date.to_date(day) if day and day.count("-") == 2 else False
+            chosen = self._portal_collection_day(values)
             if not chosen or self._pickup_day_allowed(chosen):
                 vals["expected_collection_date"] = chosen
         if vals:
             self.sudo().write(vals)
 
-    def _check_portal_collection(self):
-        """Refuse to submit a portal order whose collection is incomplete or whose day cannot be chosen."""
+    @staticmethod
+    def _portal_collection_day(values):
+        """The pickup day the customer sent; False for none."""
+        day = values.get("collection_date")
+        return fields.Date.to_date(day) if day and day.count("-") == 2 else False
+
+    def _check_portal_collection(self, values=None):
+        """Refuse to submit a portal order whose collection is incomplete or whose day cannot be chosen: the day sent
+        with the submit, which saving the details leaves out when it cannot be chosen, or else the day kept."""
         self.ensure_one()
         order = self.sudo()
         _ = self.env._
@@ -159,7 +165,8 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
             raise UserError(_("Choose how the samples reach the laboratory."))
         if order.collection_method == COLLECTION_PICKUP and not order.collection_address:
             raise UserError(_("Give the address the samples are picked up from."))
-        day = order.expected_collection_date
+        sent = values is not None and "collection_date" in values
+        day = self._portal_collection_day(values) if sent else order.expected_collection_date
         if day and day not in order._collection_days():
             raise UserError(_("Choose a working day within the next month for the samples."))
         if day and not order._pickup_day_allowed(day):
