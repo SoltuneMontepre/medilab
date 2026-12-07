@@ -23,6 +23,7 @@ def seed_preemptions(env):
         ("Bắp cải VinEco 1 kg, lô 2501", "Bắp cải VinEco 1 kg, lô 2502", "Bắp cải VinEco 1 kg, lô 2503"),
         False,
         False,
+        False,
     )
     # The orders Sales confirmed the requests from, so the salesperson hears of the preemption.
     seed_request_orders(env)

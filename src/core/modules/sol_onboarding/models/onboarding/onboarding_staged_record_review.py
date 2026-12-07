@@ -14,6 +14,7 @@ from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_STAGED_
 from odoo.addons.sol_onboarding.constants.onboarding import (
     ACTION_UPDATE,
     KIND_MODELS,
+    KIND_SCOPE_LINE,
     STAGED_REJECTED,
     STAGED_TO_REVIEW,
     VALUE_KEYS,
@@ -73,6 +74,8 @@ class OnboardingStagedRecordReview(models.Model, OnboardingStagedRecordReviewBas
         source_summary = fields.Text(string="Source Values Summary", compute="_compute_source_summary")
         # For an update, one "field: current → new" line per value that differs from the matched record.
         changes = fields.Text(string="Changes", compute="_compute_changes")
+        # How a suggested match was found, such as '82% similar to "Petrol"'; empty for any other match.
+        match_note = fields.Char(string="Why Matched", compute="_compute_match_note")
         # The Laboratory record it matches or became; setting it confirms the match.
         match_ref = fields.Reference(
             selection="_match_selection", string="Match", compute="_compute_match_ref", inverse="_inverse_match_ref"
@@ -175,6 +178,20 @@ class OnboardingStagedRecordReview(models.Model, OnboardingStagedRecordReviewBas
             matched = record._matched_record()
             record.match_ref = matched or False
 
+    @api.depends("record_model", "record_id", "match_suggested", "match_score")
+    def _compute_match_note(self):
+        for record in self:
+            matched = record._matched_record() if record.match_suggested else None
+            record.match_note = (
+                self.env._(
+                    '%(score)s%% similar to "%(name)s"',
+                    score=round(record.match_score * 100),
+                    name=matched.display_name,
+                )
+                if matched
+                else False
+            )
+
     def _inverse_match_ref(self):
         for record in self:
             matched = record.match_ref
@@ -200,6 +217,26 @@ class OnboardingStagedRecordReview(models.Model, OnboardingStagedRecordReviewBas
     def action_confirm_match(self):
         self._check_to_review()
         self.write({"match_suggested": False})
+
+    def _match_targets(self):
+        """The records whose suggested match a bulk confirm or clear acts on: the records, and the needs of the scope
+        lines among them, that are to review with a suggested match."""
+        lines = self.filtered(lambda record: record.kind == KIND_SCOPE_LINE)
+        needs = self.browse().union(*(line._unconfirmed_needs() for line in lines))
+        return ((self - lines) | needs).filtered(
+            lambda record: record.state == STAGED_TO_REVIEW and record.match_suggested
+        )
+
+    def action_confirm_matches(self):
+        """Confirm the suggested matches of the records, or of the needs of the scope lines among them."""
+        self._check_permission("edit")
+        self._match_targets().write({"match_suggested": False})
+
+    def action_clear_matches(self):
+        """Clear the suggested matches of the records, or of the needs of the scope lines among them, so each proposes
+        to create its record."""
+        self._check_permission("edit")
+        self._match_targets().match_ref = False
 
     def action_reject(self, reason):
         self._check_to_review()

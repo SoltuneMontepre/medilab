@@ -6,6 +6,7 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_SECTOR,
     MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_SOURCE,
+    MODEL_ONBOARDING_STAGED_LIMIT,
 )
 
 
@@ -19,5 +20,6 @@ class TestAuditDocuments(AuditLookup, TransactionCase):
                 MODEL_ONBOARDING_SECTOR,
                 MODEL_ONBOARDING_SNAPSHOT,
                 MODEL_ONBOARDING_SOURCE,
+                MODEL_ONBOARDING_STAGED_LIMIT,
             },
         )

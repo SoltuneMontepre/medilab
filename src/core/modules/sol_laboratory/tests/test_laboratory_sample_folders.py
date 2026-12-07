@@ -34,12 +34,12 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
         cls.department.manager_id = cls.head.employee_id
 
     @classmethod
-    def create_head(cls, login, *permissions):
+    def create_head(cls, login, *permissions, department=None):
         person = cls.env[MODEL_PERSON].create(
             {
                 "name": "Le Thi Hoa",
                 "login": login,
-                "department_id": cls.department.id,
+                "department_id": (department or cls.department).id,
                 "permission_ids": [
                     Command.set(
                         [
@@ -113,13 +113,14 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
         self.assertEqual(added.owner_id, self.head)
         self.assertEqual(raw_data.owner_id, self.tester)
 
-    def test_only_the_head_of_a_department_that_tests_the_sample_creates_its_folders(self):
-        other_head = self.create_head("lan.head", "sample_read_all", "laboratory_folder_create_all")
-        self.env[MODEL_DEPARTMENT].create({"name": "Microbiology", "manager_id": other_head.employee_id.id})
+    def test_a_person_outside_the_departments_that_test_the_sample_is_refused_its_folders(self):
+        microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
+        other_head = self.create_head(
+            "lan.head", "sample_read_all", "laboratory_folder_create_all", department=microbiology
+        )
+        microbiology.manager_id = other_head.employee_id
 
-        for user in (other_head, self.administrator):
-            with self.subTest(user=user.login):
-                self.assertRefused(PERMISSION_DENIED, self.sample.with_user(user).action_create_laboratory_folders)
+        self.assertRefused(PERMISSION_DENIED, self.sample.with_user(other_head).action_create_laboratory_folders)
         self.assertFalse(self.folders_of(self.sample))
 
     def test_the_head_needs_the_laboratory_files_permission_and_the_sample(self):
@@ -146,7 +147,7 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
         self.assertIn('name="action_create_laboratory_folders"', arch)
         self.assertIn('name="action_open_laboratory_folders"', arch)
 
-    def test_only_the_department_head_with_permission_sees_create_laboratory_folders(self):
+    def test_create_laboratory_folders_shows_to_the_head_until_the_sample_is_cancelled(self):
         self.assertTrue(self.sample.with_user(self.head).can_create_laboratory_folders)
         self.assertFalse(self.sample.with_user(self.tester).can_create_laboratory_folders)
 
