@@ -26788,42 +26788,14 @@ msgid "Website Link"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid ""
-"Signing sends this result for approval and completes your testing task."
+"<strong>Check this value before sending. You may still send it.</strong>"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid "Signing records your approval of this result."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid "Only a result awaiting approval can be retracted."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid ""
-"Retracting withdraws your signature, returns the result to draft and reopens"
-" testing."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
-msgid "This record changed. Open the confirmation again to review it."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version_signing.py:0
-msgid "Your signature applies to this file version and its exact content."
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<strong>Warning recorded when sent</strong>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -26836,35 +26808,26 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/system/workflow_confirmation.py:0
-msgid "This action is no longer available."
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "Only a result awaiting approval can be retracted."
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Check this value before sending. You may still send it."
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_summary
+msgid "Result Summary"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Warning recorded when sent"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
 msgid ""
-"This version stays in the file history and the tester who saved it is "
-"notified."
+"Retracting withdraws your signature, returns the result to draft and reopens"
+" testing."
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model,name:sol_laboratory.model_medilab_workflow_confirmation
-msgid "Workflow Confirmation"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__summary
-msgid "Summary"
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_needs_code
+msgid "Review Needs Code"
 msgstr ""
 
 #. module: sol_laboratory
@@ -26883,13 +26846,51 @@ msgid "Reviewed Write Date"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_needs_code
-msgid "Review Needs Code"
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "Signing records your approval of this result."
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_summary
-msgid "Result Summary"
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid ""
+"Signing sends this result for approval and completes your testing task."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__summary
+msgid "Summary"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/workflow_confirmation.py:0
+msgid "This action is no longer available."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "This record changed. Open the confirmation again to review it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
+msgid ""
+"This version stays in the file history and the tester who saved it is "
+"notified."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_workflow_confirmation
+msgid "Workflow Confirmation"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version_signing.py:0
+msgid "Your signature applies to this file version and its exact content."
 msgstr ""
 
 #. module: sol_laboratory

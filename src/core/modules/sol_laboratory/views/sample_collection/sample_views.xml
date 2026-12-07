@@ -178,7 +178,6 @@
                             <field name="customer_sample_name" readonly="agreed_on_order" />
                             <field name="sample_type_id" readonly="agreed_on_order or not request_in_draft" groups="sol_laboratory.group_permission_test_request_edit_all" />
                             <field name="sample_type_id" readonly="1" groups="!sol_laboratory.group_permission_test_request_edit_all" />
-                            <field name="physical_state" required="status == 'expected'" />
                             <field
                                 name="regulation_id"
                                 readonly="agreed_on_order"
@@ -193,6 +192,7 @@
                             <field name="regulation_id" readonly="1" invisible="not regulation_id" groups="!sol_laboratory.group_permission_test_request_read_all" />
                         </group>
                         <group>
+                            <field name="physical_state" required="status == 'expected'" />
                             <field
                                 name="storage_location"
                                 readonly="status not in ('expected', 'on_hold')"

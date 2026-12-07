@@ -27572,48 +27572,17 @@ msgid "Website Link"
 msgstr "Liên kết website"
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid ""
-"Signing sends this result for approval and completes your testing task."
+"<strong>Check this value before sending. You may still send it.</strong>"
 msgstr ""
-"Việc ký sẽ gửi kết quả này để phê duyệt và hoàn tất công việc thử nghiệm của"
-" bạn."
+"<strong>Hãy kiểm tra giá trị này trước khi gửi. Bạn vẫn có thể gửi kết "
+"quả.</strong>"
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid "Signing records your approval of this result."
-msgstr "Ký để ghi nhận việc bạn phê duyệt kết quả này."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid "Only a result awaiting approval can be retracted."
-msgstr "Chỉ có thể rút lại kết quả đang chờ phê duyệt."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid ""
-"Retracting withdraws your signature, returns the result to draft and reopens"
-" testing."
-msgstr ""
-"Rút lại sẽ thu hồi chữ ký của bạn, đưa kết quả về bản nháp và mở lại công "
-"việc thử nghiệm."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
-msgid "This record changed. Open the confirmation again to review it."
-msgstr "Bản ghi đã thay đổi. Hãy mở lại hộp thoại xác nhận để xem lại."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version_signing.py:0
-msgid "Your signature applies to this file version and its exact content."
-msgstr ""
-"Chữ ký của bạn gắn với phiên bản tệp này và nội dung của phiên bản đó."
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<strong>Warning recorded when sent</strong>"
+msgstr "<strong>Cảnh báo khi gửi</strong>"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -27627,38 +27596,29 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/system/workflow_confirmation.py:0
-msgid "This action is no longer available."
-msgstr "Không còn thực hiện được thao tác này."
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "Only a result awaiting approval can be retracted."
+msgstr "Chỉ có thể rút lại kết quả đang chờ phê duyệt."
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Check this value before sending. You may still send it."
-msgstr "Hãy kiểm tra giá trị này trước khi gửi. Bạn vẫn có thể gửi kết quả."
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_summary
+msgid "Result Summary"
+msgstr "Tóm tắt kết quả"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Warning recorded when sent"
-msgstr "Cảnh báo khi gửi"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
 msgid ""
-"This version stays in the file history and the tester who saved it is "
-"notified."
+"Retracting withdraws your signature, returns the result to draft and reopens"
+" testing."
 msgstr ""
-"Phiên bản này vẫn được lưu trong lịch sử tệp và người thử nghiệm đã lưu "
-"phiên bản sẽ nhận được thông báo."
+"Rút lại sẽ thu hồi chữ ký của bạn, đưa kết quả về bản nháp và mở lại công "
+"việc thử nghiệm."
 
 #. module: sol_laboratory
-#: model:ir.model,name:sol_laboratory.model_medilab_workflow_confirmation
-msgid "Workflow Confirmation"
-msgstr "Xác nhận thao tác"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__summary
-msgid "Summary"
-msgstr "Tóm tắt"
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_needs_code
+msgid "Review Needs Code"
+msgstr "Cần mã xác nhận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_summary
@@ -27676,14 +27636,57 @@ msgid "Reviewed Write Date"
 msgstr "Thời điểm cập nhật bản ghi đã xem"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__review_needs_code
-msgid "Review Needs Code"
-msgstr "Cần mã xác nhận"
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "Signing records your approval of this result."
+msgstr "Ký để ghi nhận việc bạn phê duyệt kết quả này."
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_summary
-msgid "Result Summary"
-msgstr "Tóm tắt kết quả"
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid ""
+"Signing sends this result for approval and completes your testing task."
+msgstr ""
+"Việc ký sẽ gửi kết quả này để phê duyệt và hoàn tất công việc thử nghiệm của"
+" bạn."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__summary
+msgid "Summary"
+msgstr "Tóm tắt"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/workflow_confirmation.py:0
+msgid "This action is no longer available."
+msgstr "Không còn thực hiện được thao tác này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "This record changed. Open the confirmation again to review it."
+msgstr "Bản ghi đã thay đổi. Hãy mở lại hộp thoại xác nhận để xem lại."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
+msgid ""
+"This version stays in the file history and the tester who saved it is "
+"notified."
+msgstr ""
+"Phiên bản này vẫn được lưu trong lịch sử tệp và người thử nghiệm đã lưu "
+"phiên bản sẽ nhận được thông báo."
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_workflow_confirmation
+msgid "Workflow Confirmation"
+msgstr "Xác nhận thao tác"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version_signing.py:0
+msgid "Your signature applies to this file version and its exact content."
+msgstr ""
+"Chữ ký của bạn gắn với phiên bản tệp này và nội dung của phiên bản đó."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__wednesday_location_id

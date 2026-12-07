@@ -2,8 +2,9 @@
 import { addLine, discardRefused, openTab, pick, save, saveAndWait } from "../../../support/form";
 import { callAs, callRefused, refAs, resolveRecord } from "../../../support/odoo";
 import { step } from "../../../support/steps";
+import { assignTests, confirmedOrder, readAs, receiveAndHandOver } from "../e2e-scenarios/setup";
 import { assignedSample } from "../wf-03-testing-scheduling/manual-setup";
-import { ADMINISTRATOR, book, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
+import { ADMINISTRATOR, book, ownTests, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
 import { api, refused, signOutDevices } from "../wf-07-laboratory-files/device";
 import { downloaded, fileAt, fixture, upload } from "../wf-07-laboratory-files/files";
 import { runTag, sharedResultFolder } from "../wf-07-laboratory-files/setup";
@@ -17,6 +18,18 @@ const PREVIEW = "Check this value before sending. You may still send it.";
 beforeEach(resetFixtures);
 afterEach(signOutDevices);
 afterEach(releaseFixtures);
+
+function assignedRegulatedLead() {
+  return confirmedOrder({ regulation: QCVN_6_1 }).then(({ request }) => {
+    const [sample] = request.samples;
+    const [test] = sample.tests;
+    ownTests([test.id]);
+    receiveAndHandOver(request, sample);
+    assignTests(sample.tests);
+    readAs(sample, ["customer_sample_name"]).then(({ customer_sample_name: name }) => Object.assign(sample, { name }));
+    return readAs(request, ["customer_id"]).then(({ customer_id: [, customer] }) => ({ ...sample, test, customer }));
+  });
+}
 
 // Enters a value, or a text with `text: true`, for the sample test through its form and saves the result.
 function enterResult(test, value, { text = false } = {}) {
@@ -186,7 +199,7 @@ describe("WF-04 manual test cases: result entry and approval", () => {
 describe("WF-04 manual test cases: unusual result warning", () => {
   it("MTC-WF04-022 warns of a result near the limit, sends it anyway and shows the head the warning", () => {
     const warning = "0.010 mg/L is within 10% of the regulation limit 0.010 mg/L.";
-    assignedSample({ regulation: QCVN_6_1 }).then((sample) => {
+    assignedRegulatedLead().then((sample) => {
       const { test } = sample;
       book(test).its("status").should("eq", "scheduled");
       step("The tester starts the booking of the Lead (Pb) test");
