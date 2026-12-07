@@ -145,13 +145,19 @@ describe("WF-01 Order to confirmed test request", () => {
     cy.get(".o_field_widget[name=product_line_ids] .o_data_row").should("contain", "280.000");
     save();
     step("The order comes from sales and is already claimed by its salesperson");
-    cy.location("pathname")
-      .then((path) => cy.readRecord({ model: "sale.order", id: Number(path.split("/").pop()) }, ["source", "order_status", "user_id"]))
-      .should((read) => {
+    cy.location("pathname").then((path) => {
+      const order = { model: "sale.order", id: Number(path.split("/").pop()) };
+      cy.readRecord(order, ["name", "source", "order_status", "user_id"]).then((read) => {
         expect(read.source).to.equal("sales");
         expect(read.order_status).to.equal("claimed");
         expect(read.user_id[1]).to.equal("Nguyễn Thị Thu");
+        cy.get(".o_field_widget[name=customer_status]:visible").should("not.exist");
+        cy.signInAs("customer");
+        cy.visit(`/orders?search=${encodeURIComponent(read.name)}`);
+        cy.get(`a[href^="/orders/${order.id}?"]`).should("not.exist");
+        cy.request({ url: `/orders/${order.id}`, failOnStatusCode: false }).its("status").should("eq", 404);
       });
+    });
   });
 
   it("TC-WF01-A2 lets a visitor who is not signed in submit a cart with their details", () => {
@@ -222,6 +228,9 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.get("form[action$='/quotation/decline'] textarea[name=reason]").type(REASON);
       cy.get("form[action$='/quotation/decline'] button").click();
       cy.contains("p", `Reason for declining: ${REASON}`);
+      cy.get("#medilab_payment_request").should("contain", "Superseded");
+      cy.visit("/orders?status=quoted");
+      cy.get(`a[href^="/orders/${order.id}?"]`).should("be.visible");
 
       step("Sales revises the quotation and sends the new version");
       cy.signInAs("sales");
@@ -234,6 +243,7 @@ describe("WF-01 Order to confirmed test request", () => {
       payAdvance(order);
       step("The first version is replaced, and the new one is accepted");
       cy.signInAs("sales");
+      cy.readRecord(order, ["customer_status"]).its("customer_status").should("eq", "quoted");
       call("medilab.quotation", "search_read", [[["order_id", "=", order.id]]], { fields: ["revision", "status"], order: "revision" }).should(
         (quotations) => expect(quotations.map((quotation) => quotation.status)).to.deep.equal(["replaced", "accepted"]),
       );
