@@ -26490,15 +26490,6 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại thử nghiệm."
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
-msgid ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
-"                            <span>Next run</span>"
-msgstr ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
-"                            <span>Lượt chạy tiếp theo</span>"
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Mark all as read"
