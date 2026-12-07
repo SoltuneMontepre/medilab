@@ -25,6 +25,25 @@ functional/<module>/features/<actor>.md
 
 The overview explains the module and links to the actor documents.
 
+## Assistant content
+
+The [assistant](../specs/assistant.md#application-guide-and-help) does not read `docs/`. It answers from content written from these documents and from the screens, kept in `src/core/modules/sol_assistant/data/`. That content is outdated the moment its source changes, and the assistant then tells people the old rule. So a change to a document or a screen updates the content that describes it in the same change.
+
+| When this changes | Update |
+| --- | --- |
+| What a document type is, its Vietnamese term, its statuses or its code format; the flow of an area; the words people use for it | The area's part in `data/guide/<module>/`, and `data/guide/index.json` when a part, a category or a keyword is added, renamed or removed |
+| What a role does or is answerable for | The role's guide in `data/guide/roles/`, and the profile's default categories in `data/guide/index.json` |
+| A rule or a procedure of an actor's feature document, a business rule or a shared requirement | The help topics written from it in `data/help/`, and `data/help/index.json` |
+| An alternative or exception flow, what the system does by itself in it, or the ways out a person has | The situation's guide in `data/situations/`, and `data/situations/index.json` |
+| A menu, a screen, a tab, a field or a button a person uses, or the conditions under which a button shows | The document type's entries in `data/howto/`, and `data/howto/index.json` |
+| A glossary term | The vocabulary of the guide part that uses it |
+
+- **Find what to update by its source.** Each help topic and situation ends with the documents it was written from, and its index entry lists them in `sources`: search the indexes for the path of the document being changed.
+- **Same rules as the documents.** The content states only what the documents and the screens say. A gap in the documents is a question in `questions/<topic>.md`, not a guess in the content.
+- **Operations follow too.** When a change adds something a person can do on a screen and the assistant should do it as well, add its operation; until then the how-to entry guides the person to the screen. When an operation is added for something a how-to entry describes, the entry stays: the assistant's load check marks it as done by an operation.
+- **A new feature** adds its part or its statements to the guide, its help topics, its situations and its how-to entries with the feature, as it adds its documents.
+- **Inventory** is left out of the assistant while it is [out of scope](../business/module-boundaries.md#menus): its content is tagged with its module and not loaded.
+
 ## Document format
 
 - One topic per file; the first line is `# Title`.

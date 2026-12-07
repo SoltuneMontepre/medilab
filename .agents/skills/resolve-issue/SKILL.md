@@ -12,6 +12,7 @@ Read [AGENTS.md](../../../AGENTS.md) and the docs index first; they override any
 - Read the issue's spec when it links one, and the questions file of its topic only.
 - Use what your environment offers: search tools or sub-agents for wide codebase searches, a browser for the check at `http://localhost:8069`, code review before the pull request, and the SonarQube and pull request tools for [Creating a pull request](../../../docs/workflows/creating-pr.md).
 - Sign in to the local app only with the local development account from the project's configuration; never with real credentials.
+- When the change alters a document, a rule, a term, a status or a screen, update the assistant's content that describes it in the same change: the guide, help topics, situation guides and how-to entries under `src/core/modules/sol_assistant/data/`, found by their `sources` in the indexes ([Assistant content](../../../docs/conventions/documentation.md#assistant-content)).
 - Ask the owner when the documents do not answer something, record what stays open in `questions/<topic>.md` with the story IDs it blocks, and do not guess.
 - Commits and the pull request carry no co-author or attribution lines.
 - Finish with the pull request link, the tests and browser checks that passed, the design choices the owner did not give, the questions added, and the issues unblocked.

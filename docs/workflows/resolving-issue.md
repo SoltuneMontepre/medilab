@@ -21,7 +21,7 @@ How an open feature issue is implemented, checked in the browser and opened as a
    - Open `http://localhost:8069` in the browser and sign in with the local development account.
    - Walk through every acceptance criterion in the interface, on the demo data and as the demo user of each role involved, including that a user without the permission does not see the action.
    - Check the screens in English and Vietnamese against the [UX and UI](../conventions/ux-ui.md#checking-a-screen) rules. Fix what does not work and test again.
-9. **Review.** Review the change for correctness and simplicity, and update every document the change makes outdated, including the [database diagrams](../infrastructure/readme.md).
+9. **Review.** Review the change for correctness and simplicity, and update every document the change makes outdated, including the [database diagrams](../infrastructure/readme.md), and the [assistant's content](../conventions/documentation.md#assistant-content) that describes what changed: its guide, help topics, situation guides and how-to entries.
 10. **Open the pull request.**
    - Commit and push. The title follows [Git](../conventions/git.md): `[feat] | #<issue number> <title>`.
    - The body summarises what was built, contains `Closes #<issue number>`, and says what was tested: the test run and the acceptance criteria checked in the browser.
