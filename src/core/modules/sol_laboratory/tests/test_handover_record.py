@@ -195,6 +195,7 @@ class TestHandoverRecord(RequestCase):
             self.assertEqual(line.sample_id, self.sample)
             self.assertEqual((line.expected_count, line.actual_count, line.missing_count), (1, 1, 0))
             line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
+            line.physical_state = "liquid"
             line.condition = "good"
 
     def test_handing_over_the_rest_settles_the_shortfall(self):
@@ -202,6 +203,7 @@ class TestHandoverRecord(RequestCase):
         form = self.new_record_form()
         with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
             line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
+            line.physical_state = "liquid"
             line.condition = "good"
         later = form.save()
 
@@ -221,6 +223,7 @@ class TestHandoverRecord(RequestCase):
             self.assertEqual(line.expected_count, 0)
             line.sample_id = self.sample
             line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
+            line.physical_state = "liquid"
             line.condition = "good"
             self.assertEqual(line.expected_count, 1)
 
@@ -252,6 +255,7 @@ class TestHandoverRecord(RequestCase):
         with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
             self.assertEqual(line.sample_id, self.sample)
             line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
+            line.physical_state = "liquid"
             line.condition = "good"
 
     def test_the_files_of_a_signed_record_cannot_be_replaced_or_deleted(self):
