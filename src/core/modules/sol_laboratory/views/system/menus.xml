@@ -145,6 +145,12 @@
         </menuitem>
         <menuitem id="menu_laboratory_reporting" name="Reporting" sequence="90">
             <menuitem
+                id="menu_testing_dashboard"
+                action="action_medilab_testing_dashboard"
+                sequence="5"
+                groups="group_permission_testing_statistic_read_all,group_permission_testing_statistic_read_own_department"
+            />
+            <menuitem
                 id="menu_testing_statistic"
                 action="action_medilab_testing_statistic_period"
                 sequence="10"
@@ -185,6 +191,12 @@
     <menuitem id="menu_reports_root" name="Reports" sequence="25">
         <menuitem id="menu_reports_overview" action="action_medilab_overview" sequence="1" />
         <menuitem id="menu_reports_testing" name="Testing Reports" sequence="10">
+            <menuitem
+                id="menu_reports_testing_dashboard"
+                action="action_medilab_testing_dashboard"
+                sequence="5"
+                groups="group_permission_testing_statistic_read_all,group_permission_testing_statistic_read_own_department"
+            />
             <!-- The last six months' statistics open as a page, so opening the app shows its menus rather than the
                  period dialog over the previous app. -->
             <menuitem

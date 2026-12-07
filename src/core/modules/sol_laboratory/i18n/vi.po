@@ -196,6 +196,7 @@ msgstr "%s phiên bản tệp chờ ký"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "%s h"
 msgstr "%s giờ"
 
@@ -1062,6 +1063,7 @@ msgstr "Tất cả nhiệm vụ"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "All departments"
 msgstr "Tất cả phòng ban"
 
@@ -1076,7 +1078,9 @@ msgid "All records"
 msgstr "Mọi bản ghi"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "All statuses"
 msgstr "Tất cả trạng thái"
 
@@ -1979,6 +1983,7 @@ msgstr "Nhận Lúc"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Clear filters"
 msgstr "Xóa bộ lọc"
 
@@ -2144,6 +2149,7 @@ msgid "Complete Name"
 msgstr "Tên đầy đủ"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__completed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_document_lock__release_reason__completed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_upload__status__completed
@@ -2151,6 +2157,9 @@ msgstr "Tên đầy đủ"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__status__completed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__completed
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Completed"
 msgstr "Hoàn thành"
 
@@ -2760,12 +2769,14 @@ msgstr "Phiên bản hiện hành"
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__customer_id
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Customer"
 msgstr "Khách Hàng"
 
@@ -3103,6 +3114,8 @@ msgstr "Ghi chú gửi phiếu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Department"
 msgstr "Phòng Ban"
 
@@ -3575,6 +3588,7 @@ msgstr "Tên giấy phép lái xe"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Due"
 msgstr "Hạn"
 
@@ -5051,8 +5065,12 @@ msgid "In maintenance"
 msgstr "Đang bảo trì"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__in_progress
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task__status__in_progress
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "In progress"
 msgstr "Đang thực hiện"
 
@@ -7158,6 +7176,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__parameter_id
@@ -7172,6 +7191,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_authorization_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Parameter"
 msgstr "Chỉ Tiêu"
 
@@ -8865,11 +8885,15 @@ msgid "Receipt Reminder"
 msgstr "Nhắc nhở nhận hàng"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_handover__status__received
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__received
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Received"
 msgstr "Đã nhận"
 
@@ -9473,9 +9497,11 @@ msgid "Retired"
 msgstr "Ngừng sử dụng"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Retry"
 msgstr "Thử lại"
 
@@ -9642,6 +9668,7 @@ msgstr "Cùng Phòng Ban"
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample
@@ -9654,6 +9681,7 @@ msgstr "Cùng Phòng Ban"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Sample"
 msgstr "Mẫu"
 
@@ -10445,6 +10473,8 @@ msgstr "Thống kê"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -10771,10 +10801,12 @@ msgid "Testing Schedule"
 msgstr "Lịch thử nghiệm"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Tests"
 msgstr "Chỉ tiêu"
 
@@ -11512,6 +11544,7 @@ msgstr "Độ lệch múi giờ"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
 msgid "Today"
 msgstr "Hôm nay"
 
@@ -11881,6 +11914,7 @@ msgstr "Số Visa"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
 msgid "W%(week)s"
 msgstr "T%(week)s"
 
@@ -15523,8 +15557,10 @@ msgid "Filters"
 msgstr "Bộ Lọc"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__date_from
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__date_from
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "From"
 msgstr "Từ Ngày"
 
@@ -15570,6 +15606,7 @@ msgstr "Giá Trị Cũ"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_report_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Period"
 msgstr "Kỳ Báo Cáo"
 
@@ -15619,14 +15656,18 @@ msgid "System events"
 msgstr "Sự kiện hệ thống"
 
 #. module: sol_laboratory
+#. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_audit_report_period_check
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_testing_statistic_period_period_check
+#: code:addons/sol_laboratory/models/testing/testing_statistic_dashboard.py:0
 msgid "The period must end on or after its first day."
 msgstr "Kỳ báo cáo phải kết thúc vào hoặc sau ngày bắt đầu."
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__date_to
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__date_to
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "To"
 msgstr "Đến Ngày"
 
@@ -20046,6 +20087,7 @@ msgstr "Đúng hạn (%)"
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/controllers/dispatch_portal.py:0
 #: code:addons/sol_laboratory/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__overdue
@@ -20053,6 +20095,9 @@ msgstr "Đúng hạn (%)"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__overdue
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Overdue"
 msgstr "Quá hạn"
 
@@ -23146,6 +23191,7 @@ msgstr "Phòng ban đã nhận"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Refresh"
 msgstr "Làm mới"
 
@@ -23205,6 +23251,7 @@ msgstr "Khóa xác thực"
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Close"
 msgstr "Đóng"
 
@@ -23365,7 +23412,9 @@ msgid "Replace"
 msgstr "Thay thế"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "Reset"
 msgstr "Đặt lại"
 
@@ -25114,6 +25163,7 @@ msgstr "%s (kế hoạch giữ chỗ)"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "%s bookings"
 msgstr "%s lượt đặt máy"
 
@@ -25759,6 +25809,7 @@ msgstr "Yêu cầu đặt máy"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
 msgid "No department"
 msgstr "Chưa có phòng ban"
 
@@ -26988,3 +27039,707 @@ msgstr "Thầu phụ của một phép thử đã ngừng hoạt động hoặc 
 #: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
 msgid "Way of testing setup"
 msgstr "Hoàn thiện thiết lập cách thử"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "%(from)s–%(to)s of %(total)s"
+msgstr "%(from)s–%(to)s trên %(total)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(sign)s%(amount)s vs previous period"
+msgstr "%(sign)s%(amount)s so với kỳ trước"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(tat)s of %(target)s days"
+msgstr "%(tat)s / %(target)s ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%s days"
+msgstr "%s ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%s pts"
+msgstr "%s điểm"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "+%s days"
+msgstr "+%s ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Actual TAT"
+msgstr "TAT thực tế"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "All figures"
+msgstr "Tất cả chỉ số"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Apply"
+msgstr "Áp dụng"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Average TAT"
+msgstr "TAT trung bình"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Avg TAT (days)"
+msgstr "TAT TB (ngày)"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Backlog over the period"
+msgstr "Tồn đọng trong kỳ"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Backlog: %s"
+msgstr "Tồn đọng: %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Booked hours per person"
+msgstr "Số giờ đặt máy theo người"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "By department"
+msgstr "Theo phòng ban"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "By first approval"
+msgstr "Theo lần phê duyệt đầu tiên"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "By sample receipt"
+msgstr "Theo ngày nhận mẫu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Click a department for its figures, volume and tests."
+msgstr "Chọn một phòng ban để xem chỉ số, khối lượng và các chỉ tiêu."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Completed in %s after their target turnaround"
+msgstr "Hoàn thành trong %s sau thời gian mục tiêu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Completion rate"
+msgstr "Tỷ lệ hoàn thành"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Current status of the tests received in the period."
+msgstr "Trạng thái hiện tại của các chỉ tiêu nhận trong kỳ."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Custom range"
+msgstr "Khoảng tùy chọn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Daily"
+msgstr "Theo ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Days"
+msgstr "Ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "Days overdue"
+msgstr "Số ngày quá hạn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Department performance"
+msgstr "Hiệu suất phòng ban"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Every test completed in the period met its target."
+msgstr "Mọi chỉ tiêu hoàn thành trong kỳ đều đạt mục tiêu."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Export CSV"
+msgstr "Xuất CSV"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Figure"
+msgstr "Chỉ số"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Figures"
+msgstr "Chỉ số"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Group by"
+msgstr "Nhóm theo"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "In progress at the end of %s"
+msgstr "Đang thực hiện tại cuối %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "Lab code"
+msgstr "Mã PTN"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last month"
+msgstr "Tháng trước"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last quarter"
+msgstr "Quý trước"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last week"
+msgstr "Tuần trước"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Last year"
+msgstr "Năm trước"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Monthly"
+msgstr "Theo tháng"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Next page"
+msgstr "Trang sau"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No bookings start in this period."
+msgstr "Không có lịch đặt máy nào bắt đầu trong kỳ này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No change"
+msgstr "Không đổi"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No comparison"
+msgstr "Không có số liệu so sánh"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No test matches these filters."
+msgstr "Không có chỉ tiêu nào khớp với bộ lọc."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests to show for this period."
+msgstr "Không có chỉ tiêu nào trong kỳ này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests were received in this period."
+msgstr "Không có chỉ tiêu nào được nhận trong kỳ này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "On time"
+msgstr "Đúng hạn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Over target"
+msgstr "Vượt mục tiêu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Over target TAT"
+msgstr "Vượt TAT mục tiêu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Previous page"
+msgstr "Trang trước"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Received in %(period)s · %(count)s tests, %(share)s"
+msgstr "Nhận trong %(period)s · %(count)s chỉ tiêu, %(share)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Reporting period"
+msgstr "Kỳ báo cáo"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Search lab code, sample or parameter"
+msgstr "Tìm mã PTN, mẫu hoặc chỉ tiêu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "See all"
+msgstr "Xem tất cả"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "TAT (days)"
+msgstr "TAT (ngày)"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Target TAT"
+msgstr "TAT mục tiêu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+#: model:ir.actions.client,name:sol_laboratory.action_medilab_testing_dashboard
+#: model:ir.ui.menu,name:sol_laboratory.menu_reports_testing_dashboard
+#: model:ir.ui.menu,name:sol_laboratory.menu_testing_dashboard
+msgid "Testing Dashboard"
+msgstr "Bảng Điều Khiển Thử Nghiệm"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests received, completed or in progress"
+msgstr "Chỉ tiêu đã nhận, hoàn thành hoặc đang thực hiện"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "The end date must be on or after the start date."
+msgstr "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "The figures could not be loaded"
+msgstr "Không tải được số liệu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "The figures could not be read."
+msgstr "Không đọc được số liệu."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This month"
+msgstr "Tháng này"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This quarter"
+msgstr "Quý này"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This week"
+msgstr "Tuần này"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "This year"
+msgstr "Năm nay"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Turnaround time"
+msgstr "Thời gian trả kết quả"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Week %(week)s: %(from)s – %(to)s"
+msgstr "Tuần %(week)s: %(from)s – %(to)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Weekly"
+msgstr "Theo tuần"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Workload and backlog"
+msgstr "Khối lượng công việc và tồn đọng"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/dashboard_measures.js:0
+msgid "Yesterday"
+msgstr "Hôm qua"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/testing_statistic_dashboard.py:0
+msgid "You cannot read the statistics of this department."
+msgstr "Bạn không được xem thống kê của phòng ban này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/testing_statistic_dashboard.py:0
+msgid "You cannot read the testing statistics."
+msgstr "Bạn không được xem thống kê thử nghiệm."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "compared with"
+msgstr "so với"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "to"
+msgstr "đến"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(completed)s of %(total)s"
+msgstr "%(completed)s / %(total)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(count)s of %(total)s tests"
+msgstr "%(count)s / %(total)s phép thử"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(current)s: %(value)s · Previous period %(previous)s: %(before)s"
+msgstr "%(current)s: %(value)s · Kỳ trước %(previous)s: %(before)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "%(hours)s h in %(bookings)s bookings"
+msgstr "%(hours)s giờ trong %(bookings)s lịch đặt máy"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Actual"
+msgstr "Thực tế"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "As of %s"
+msgstr "Tính đến %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "As of now"
+msgstr "Tính đến hiện tại"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid ""
+"Average days from receipt to first approval, by approval date, against the "
+"target set by each due date."
+msgstr ""
+"Số ngày trung bình từ khi nhận mẫu đến lần phê duyệt đầu tiên, theo ngày phê"
+" duyệt, so với mục tiêu theo hạn của từng phép thử."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Average days from the sample's receipt to the test's first approval, over "
+"the tests completed during the period."
+msgstr ""
+"Số ngày trung bình từ khi nhận mẫu đến lần phê duyệt đầu tiên của phép thử, "
+"trên các phép thử hoàn thành trong kỳ."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Completed among the tests completed or still in progress."
+msgstr "Số hoàn thành trên các phép thử đã hoàn thành hoặc đang thực hiện."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "During the period · %s"
+msgstr "Trong kỳ · %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Every test the period counts. Click a row to see it."
+msgstr "Mọi phép thử được tính trong kỳ. Bấm vào một dòng để xem."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "Met"
+msgstr "Đạt hạn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No completed tests to compare."
+msgstr "Không có phép thử hoàn thành để so sánh."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests are in progress."
+msgstr "Không có phép thử đang thực hiện."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No tests were completed during the previous period, %s."
+msgstr "Không có phép thử nào hoàn thành trong kỳ trước, %s."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "No tests were completed during this period."
+msgstr "Không có phép thử nào hoàn thành trong kỳ này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests were completed in this period."
+msgstr "Không có phép thử nào hoàn thành trong kỳ này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "No tests were received or completed in this period."
+msgstr "Không có phép thử nào được nhận hoặc hoàn thành trong kỳ này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
+msgid "On track"
+msgstr "Đúng tiến độ"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Received within the period from"
+msgstr "Nhận trong kỳ từ"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Sample tests first approved during the period. Sending a result back or "
+"correcting it later does not move it."
+msgstr ""
+"Phép thử được phê duyệt lần đầu trong kỳ. Trả lại hoặc sửa kết quả sau đó "
+"không làm thay đổi."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Sample tests that had reached their department and were neither approved nor"
+" cancelled at the end of the period, or now while it lasts."
+msgstr ""
+"Phép thử đã đến bộ phận, chưa được phê duyệt hay hủy vào cuối kỳ, hoặc hiện "
+"tại nếu kỳ chưa kết thúc."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Sample tests whose sample the laboratory received during the period."
+msgstr "Phép thử có mẫu được phòng thí nghiệm nhận trong kỳ."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Share of the tests completed during the period that were first approved by "
+"their internal due date."
+msgstr ""
+"Tỷ lệ phép thử hoàn thành trong kỳ được phê duyệt lần đầu trước hạn nội bộ."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Target"
+msgstr "Mục tiêu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Test records"
+msgstr "Danh sách phép thử"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Test volume"
+msgstr "Số lượng phép thử"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests completed"
+msgstr "Phép thử hoàn thành"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests in progress"
+msgstr "Phép thử đang thực hiện"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid ""
+"Tests in progress at the end of the period, or now, whose internal due date "
+"had passed. They are part of the tests in progress."
+msgstr ""
+"Phép thử đang thực hiện vào cuối kỳ, hoặc hiện tại, đã quá hạn nội bộ. Chúng"
+" nằm trong số phép thử đang thực hiện."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid ""
+"Tests in progress by department, overdue ones included. Click a bar for its "
+"tests."
+msgstr ""
+"Phép thử đang thực hiện theo bộ phận, gồm cả phép thử quá hạn. Bấm vào một "
+"cột để xem các phép thử."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests overdue"
+msgstr "Phép thử quá hạn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "Tests received"
+msgstr "Phép thử đã nhận"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "Tests received and completed. Click a bar to see its tests."
+msgstr "Phép thử đã nhận và hoàn thành. Bấm vào một cột để xem các phép thử."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "from %s samples"
+msgstr "từ %s mẫu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "of %s in progress"
+msgstr "trên %s đang thực hiện"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
+msgid "over %s completed tests"
+msgstr "trên %s phép thử hoàn thành"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+msgid "tests"
+msgstr "phép thử"

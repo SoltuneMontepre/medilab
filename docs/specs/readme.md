@@ -38,6 +38,7 @@ Stories: US-AD13, US-AD15
 - [Permissions](permissions.md): how permission, role and person records become Odoo groups and accesses, and how the own-department scope is applied
 - [Scheduled jobs](scheduled-jobs.md): how jobs, their item queues and runs work: handlers, claiming, retries, running by hand, the no-overlap rule, and the cleanup job with its archive files
 - [Scheduling](scheduling.md): how bookings of sample tests are planned, share a machine and free it, how priority and internal due dates order the plan, how plan revisions are approved without breaking an expected return date, the tables that hold it and how today's bookings are upgraded
+- [Testing dashboard](testing-dashboard.md): the period every figure, chart and table of the testing dashboard follows, which date each figure counts on, and how its details open over the page
 - [Signatures](signatures.md): how a person keeps their signature image, how an authenticator code confirms signing for a few minutes, what a signature keeps and how signed documents print their signatures
 - [Settings](settings.md): how a module declares a system parameter with its default, how features read it, who changes settings and how modules install and uninstall independently
 - [Stock costing and charges](stock-costing.md): how moves are costed, stock is valued and charged to cost centres, budgets are used up and charges are exported

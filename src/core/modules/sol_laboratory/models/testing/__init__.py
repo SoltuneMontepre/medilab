@@ -87,5 +87,6 @@ from . import (
     test_result_reject,
     test_result_review,
     testing_statistic,
+    testing_statistic_dashboard,
     testing_statistic_period,
 )
