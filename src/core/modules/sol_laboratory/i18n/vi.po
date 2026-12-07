@@ -1779,6 +1779,11 @@ msgid "Can Confirm Arrival"
 msgstr "Có thể xác nhận mẫu đã về"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__can_edit_online
+msgid "Can Edit Online"
+msgstr "Có thể chỉnh sửa trực tuyến"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_propose
 msgid "Can Propose"
 msgstr "Có Thể Đề Xuất"
@@ -3860,6 +3865,11 @@ msgstr "Sửa cách thử"
 #: model:medilab.permission,name:sol_laboratory.permission_parameter_method_edit_own_department
 msgid "Edit ways of testing of their department"
 msgstr "Sửa cách thử của phòng ban mình"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
+msgid "Edit Online"
+msgstr "Chỉnh sửa trực tuyến"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_version__source__edited_online
