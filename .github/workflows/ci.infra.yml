@@ -13,7 +13,7 @@ on:
 
 jobs:
   terraform:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
       contents: read
@@ -60,7 +60,7 @@ jobs:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
 
   ansible:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: read
@@ -109,7 +109,7 @@ jobs:
           python3 -m unittest discover -s tools/scripts -p test_origin_isolation.py
 
   cluster:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
       contents: read
@@ -137,7 +137,7 @@ jobs:
         run: python3 -m unittest discover -s tools/infrastructure/cluster -p 'test_*.py' -v
 
   onlyoffice:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
       contents: read
@@ -191,7 +191,7 @@ jobs:
             -f src/applications/medilab-sync/docker-compose.yml config --quiet
 
   cloudbeaver:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 25
     permissions:
       contents: read
@@ -250,7 +250,7 @@ jobs:
   infrastructure:
     needs: [terraform, ansible, cluster, onlyoffice, cloudbeaver]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 2
     steps:
       - name: Check the infrastructure jobs

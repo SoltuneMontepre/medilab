@@ -31,7 +31,7 @@ env:
 jobs:
   publish:
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 15
     permissions:
       contents: read
@@ -80,7 +80,7 @@ jobs:
   release:
     needs: publish
     if: ${{ !cancelled() && needs.publish.result != 'failure' }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: read
@@ -130,7 +130,7 @@ jobs:
   verify:
     needs: release
     if: needs.release.outputs.released == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 50
     outputs:
       synced: ${{ steps.wait.outputs.synced }}
@@ -161,7 +161,7 @@ jobs:
   rollback:
     needs: [release, verify]
     if: ${{ failure() && needs.verify.result == 'failure' && needs.verify.outputs.synced != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - name: Create the release app token

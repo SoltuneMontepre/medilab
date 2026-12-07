@@ -13,7 +13,7 @@ on:
 
 jobs:
   ai:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: read
@@ -64,9 +64,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: blacksmith-4vcpu-ubuntu-2404
             label: Linux
-          - os: windows-2025
+          - os: blacksmith-4vcpu-windows-2025
             label: Windows
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
@@ -105,9 +105,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: blacksmith-4vcpu-ubuntu-2404
             label: Linux
-          - os: windows-2025
+          - os: blacksmith-4vcpu-windows-2025
             label: Windows
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.label == 'Windows' && 30 || 15 }}
@@ -277,7 +277,7 @@ jobs:
 
   onlyoffice-docker:
     name: ONLYOFFICE Docker network
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: read
@@ -343,7 +343,7 @@ jobs:
   tools:
     needs: [ai, typecheck, logging, onlyoffice-docker]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 2
     steps:
       - name: Check the tooling jobs
