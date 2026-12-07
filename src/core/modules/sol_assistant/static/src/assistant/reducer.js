@@ -80,7 +80,7 @@ export function reduce(conversation, event) {
         known.state = event.state;
       } else {
         // A step run beside a question joins the steps before it: the question ends the reply.
-        const step = { id: event.id, label: event.label, state: event.state };
+        const step = { id: event.id, label: event.label, doneLabel: event.done_label || event.label, state: event.state };
         const last = reply.parts.findLast((part) => !part.question);
         if (last?.steps) {
           last.steps.push(step);

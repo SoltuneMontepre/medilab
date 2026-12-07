@@ -29,6 +29,7 @@ _lt = LazyTranslate(__name__)
     },
     TIER_READ,
     label=_lt("Looking up records"),
+    done_label=_lt("Looked up records"),
     records=lambda env, arguments, data: question_records(env, data),
 )
 def find_record(env, arguments):

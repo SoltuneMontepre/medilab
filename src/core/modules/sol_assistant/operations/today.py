@@ -102,6 +102,7 @@ def overview_counts(env):
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
     label=_lt("Reading your day"),
+    done_label=_lt("Read your day"),
     records=lambda env, arguments, data: [
         listed(env, MODEL_MACHINE_BOOKING, data["bookings_to_start"]["rows"]),
         listed(env, MODEL_MACHINE_BOOKING, data["bookings_running"]["rows"]),

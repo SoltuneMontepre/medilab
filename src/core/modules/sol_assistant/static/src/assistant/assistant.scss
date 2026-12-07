@@ -171,10 +171,17 @@ $o-assistant-space-4: 16px;
     }
 }
 
-// The steps of a finished reply, as one muted line that shows them when clicked.
+// The steps of a finished reply: one step as a muted line, several under a header of their count and names that shows
+// them when clicked, indented, smaller and each with its icon.
 .o_assistant_steps_done {
     font-size: $ml-font-size-sm;
     color: $ml-text-muted;
+
+    &.o_assistant_steps_list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
     .o_assistant_steps_line {
         display: flex;
@@ -199,8 +206,13 @@ $o-assistant-space-4: 16px;
 
     .o_assistant_steps_list {
         margin: $o-assistant-space-1 0 0;
-        padding: 0;
+        padding: 0 0 0 $o-assistant-space-3;
         list-style: none;
+        font-size: $ml-font-size-xs;
+
+        .o_assistant_step {
+            --oi-font-size: 14px;
+        }
 
         .o_assistant_step + .o_assistant_step {
             margin-top: $o-assistant-space-1;

@@ -67,6 +67,7 @@ def the_task(env, arguments, data):
     TIER_WRITE,
     summary=claim_summary,
     label=_lt("Claiming a task"),
+    done_label=_lt("Claimed a task"),
     records=the_task,
 )
 def claim_task(env, arguments):
@@ -81,6 +82,7 @@ def claim_task(env, arguments):
     TIER_WRITE,
     summary=lambda env, arguments: status_change(env, arguments, "in_progress"),
     label=_lt("Starting a task"),
+    done_label=_lt("Started a task"),
     records=the_task,
 )
 def start_task(env, arguments):
@@ -95,6 +97,7 @@ def start_task(env, arguments):
     TIER_WRITE,
     summary=lambda env, arguments: status_change(env, arguments, "done"),
     label=_lt("Finishing a task"),
+    done_label=_lt("Finished a task"),
     records=the_task,
 )
 def finish_task(env, arguments):
@@ -109,6 +112,7 @@ def finish_task(env, arguments):
     lambda env, arguments: TIER_WRITE if task_of(env, arguments).is_mine else TIER_CONFIRM,
     summary=lambda env, arguments: status_change(env, arguments, "cancelled"),
     label=_lt("Cancelling a task"),
+    done_label=_lt("Cancelled a task"),
     records=the_task,
 )
 def cancel_task(env, arguments):

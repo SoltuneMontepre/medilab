@@ -1,4 +1,5 @@
 import { Component, proxy, t, useProps } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 
 import { AssistantAction } from "../action/action";
 import { MarkdownText } from "../markdown_text/markdown_text";
@@ -20,10 +21,15 @@ function grouped(steps) {
       last.count += 1;
       last.states.push(step.state);
     } else {
-      groups.push({ id: step.id, label: step.label, count: 1, states: [step.state] });
+      groups.push({ id: step.id, label: step.label, doneLabel: step.doneLabel, count: 1, states: [step.state] });
     }
   }
   return groups.map(({ states, ...group }) => ({ ...group, state: states.includes("running") ? "running" : "done" }));
+}
+
+// The steps of a finished reply named in one line, such as "Read your tasks, looked up records ×2".
+function summarized(labels) {
+  return labels.map((label, index) => (index ? label.charAt(0).toLowerCase() + label.slice(1) : label)).join(", ");
 }
 
 // A line the assistant writes before it looks something up, such as what it is about to do, which the steps show, or
@@ -66,7 +72,12 @@ export class AssistantReply extends Component {
       } else if (part.steps) {
         const steps = grouped(part.steps);
         if (steps.length) {
-          blocks.push({ key: index, steps, summary: steps.map((step) => this.stepLabel(step)).join(" · ") });
+          blocks.push({
+            key: index,
+            steps,
+            count: _t("%s steps", steps.length),
+            summary: summarized(steps.map((step) => this.stepLabel(step))),
+          });
         }
         stale = false;
       } else if (!stale && !isPreamble(part, parts[index + 1])) {
@@ -83,8 +94,10 @@ export class AssistantReply extends Component {
     return [...blocks, ...questions];
   }
 
+  // What a step does while it runs, or did once it is done, with how many times.
   stepLabel(step) {
-    return step.count > 1 ? `${step.label} ×${step.count}` : step.label;
+    const label = step.state === "running" ? step.label : step.doneLabel;
+    return step.count > 1 ? `${label} ×${step.count}` : label;
   }
 
   isOpen(key) {

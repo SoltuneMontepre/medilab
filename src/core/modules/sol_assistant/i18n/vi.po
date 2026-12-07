@@ -28,6 +28,12 @@ msgid "%s is not a PNG, JPEG, GIF or WebP image."
 msgstr "%s không phải là ảnh PNG, JPEG, GIF hay WebP."
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/reply/reply.js:0
+msgid "%s steps"
+msgstr "%s bước"
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/history.py:0
 msgid "(An earlier image, %s, is no longer shown.)"
@@ -158,6 +164,12 @@ msgstr "Hỏi trợ lý"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Assigned a task"
+msgstr "Đã giao nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Assignee"
 msgstr "Người thực hiện"
@@ -243,6 +255,12 @@ msgstr "Đã hủy"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Cancelled a task"
+msgstr "Đã hủy nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Cancelling a task"
 msgstr "Đang hủy nhiệm vụ"
 
@@ -251,6 +269,12 @@ msgstr "Đang hủy nhiệm vụ"
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Change"
 msgstr "Thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Claimed a task"
+msgstr "Đã nhận nhiệm vụ"
 
 #. module: sol_assistant
 #. odoo-python
@@ -279,6 +303,12 @@ msgstr "Cài đặt cấu hình"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
 msgid "Conversation"
 msgstr "Cuộc Trò Chuyện"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Created a task"
+msgstr "Đã tạo nhiệm vụ"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
@@ -379,6 +409,12 @@ msgstr "Bạn đã thực hiện"
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
 msgid "Failed"
 msgstr "Thất bại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Finished a task"
+msgstr "Đã hoàn thành nhiệm vụ"
 
 #. module: sol_assistant
 #. odoo-python
@@ -489,6 +525,12 @@ msgstr "Dùng Lần Cuối"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
 msgid "Log"
 msgstr "Nhật Ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/records.py:0
+msgid "Looked up records"
+msgstr "Đã tìm bản ghi"
 
 #. module: sol_assistant
 #. odoo-python
@@ -651,6 +693,18 @@ msgstr "Chỉ Đọc"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/today.py:0
+msgid "Read your day"
+msgstr "Đã đọc ngày làm việc của bạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/tasks.py:0
+msgid "Read your tasks"
+msgstr "Đã đọc nhiệm vụ của bạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/today.py:0
 msgid "Reading your day"
 msgstr "Đang đọc ngày làm việc của bạn"
 
@@ -756,6 +810,12 @@ msgstr "Khác"
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "Something went wrong and the change was not made. If it happens again, give support the code %s."
 msgstr "Đã có lỗi xảy ra và thay đổi chưa được thực hiện. Nếu lỗi lặp lại, hãy gửi mã %s cho bộ phận hỗ trợ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Started a task"
+msgstr "Đã bắt đầu nhiệm vụ"
 
 #. module: sol_assistant
 #. odoo-python

@@ -17,10 +17,15 @@
             <ul t-if="block.steps and reply.phase" class="o_assistant_steps">
                 <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
             </ul>
+            <ul t-elif="block.steps and block.steps.length === 1" class="o_assistant_steps_done o_assistant_steps_list">
+                <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
+            </ul>
             <div t-elif="block.steps" class="o_assistant_steps_done">
                 <button type="button" class="o_assistant_steps_line" t-att-aria-expanded="this.isOpen(block.key) ? 'true' : 'false'" t-on-click="() => this.toggle(block.key)">
-                    <i class="oi" data-icon="check_circle" role="img" aria-label="Done"/>
-                    <span class="text-truncate" t-out="block.summary"/>
+                    <span class="text-truncate">
+                        <t t-out="block.count"/>
+                        <t t-if="!this.isOpen(block.key)"> · <t t-out="block.summary"/></t>
+                    </span>
                     <i class="oi" t-att-data-icon="this.isOpen(block.key) ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
                 </button>
                 <ul t-if="this.isOpen(block.key)" class="o_assistant_steps_list">

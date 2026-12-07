@@ -175,7 +175,7 @@ class Turn:
                 keep_message(self.messages(env), conversation, text, images, references)
             self.title = conversation.title
             self.offered = offered_operations(env, conversation.mode)
-            self.labels = {name: operation.label_in(env) for name, operation in self.offered.items()}
+            self.labels = {name: operation.labels_in(env) for name, operation in self.offered.items()}
             stored = self.messages(env).search([("conversation_id", "=", conversation.id)])
             answers = [answer for message in stored for answer in message.answers or ()]
             now = actions.current(env, answers)
@@ -269,8 +269,8 @@ class Turn:
         answers = []
         for call in calls:
             operation = self.offered.get(call["operation"])
-            label = self.labels.get(call["operation"], call["operation"])
-            yield from events.call_started(operation, call, label)
+            labels = self.labels.get(call["operation"], (call["operation"], call["operation"]))
+            yield from events.call_started(operation, call, labels)
             answer = dispatch(self.environment, self.offered, call, self.scope)
             if self.named:
                 with self.environment(commit=False) as env:
@@ -282,7 +282,7 @@ class Turn:
             if answer.get("records"):
                 with self.environment(commit=False) as env:
                     shown = chips(env, kept_records(env, answer["records"]))
-            yield from events.call_answered(operation, call, label, answer, shown)
+            yield from events.call_answered(operation, call, labels, answer, shown)
         self.keep({"role": ROLE_OPERATION, "answers": answers})
         self.history.add(ROLE_OPERATION, [{"answer": answer} for answer in answers])
         return any(question_of(answer) for answer in answers)

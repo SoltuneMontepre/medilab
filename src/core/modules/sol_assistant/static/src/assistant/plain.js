@@ -3,9 +3,9 @@ import { session } from "@web/session";
 const { DateTime } = luxon;
 
 // What the panel takes out of a reply's text before showing it, in case the model writes it despite its rules: a record's
-// id in brackets, an operation's name, and a date written as the system stores it.
+// id in brackets, such as "(ID 369)" or "(task 272)", an operation's name, and a date written as the system stores it.
 
-const BRACKETED_ID = /\s*\(\s*id\s*[:#]?\s*\d+\s*\)/gi;
+const BRACKETED_ID = /\s*\(\s*(?:id|task|record)\s*(?:id)?\s*[:#]?\s*\d+\s*\)/gi;
 const STORED_DATE = /\b(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?(?![\d:])/g;
 
 function escapeRegExp(text) {

@@ -34,9 +34,10 @@ def text(written):
     return {"type": "text", "text": written}
 
 
-def step(call_id, label, state):
-    """A call the assistant runs, shown by what it does; a later event of the same id changes its state."""
-    return {"type": "step", "id": call_id, "label": label, "state": state}
+def step(call_id, labels, state):
+    """A call the assistant runs, shown by what it does while it runs and once it is done; a later event of the same
+    id changes its state."""
+    return {"type": "step", "id": call_id, "label": labels[0], "done_label": labels[1], "state": state}
 
 
 def plan(steps):
@@ -84,15 +85,15 @@ def done(usage):
     return {"type": "done", "usage": usage}
 
 
-def call_started(operation, call, label):
-    """The events of a call the model made, before it runs: a step by its label, unless its operation is shown
+def call_started(operation, call, labels):
+    """The events of a call the model made, before it runs: a step by its labels, unless its operation is shown
     otherwise or changes something, which shows as its action once it is kept."""
     if operation is not None and (operation.shown in (SHOWN_PLAN, SHOWN_QUESTION) or operation.changes):
         return []
-    return [step(call["id"], label, STEP_RUNNING)]
+    return [step(call["id"], labels, STEP_RUNNING)]
 
 
-def call_answered(operation, call, label, answer, shown=()):
+def call_answered(operation, call, labels, answer, shown=()):
     """The events of a call once it has its answer: its action, the step done or refused, or the plan it answered,
     then the chips `shown` of the records it is about and the question it asks."""
     if "action" in answer:
@@ -103,7 +104,7 @@ def call_answered(operation, call, label, answer, shown=()):
     elif operation is not None and operation.shown == SHOWN_PLAN:
         answered = [] if refused else [plan(answer["data"]["steps"])]
     else:
-        answered = [step(call["id"], label, STEP_REFUSED if refused else STEP_DONE)]
+        answered = [step(call["id"], labels, STEP_REFUSED if refused else STEP_DONE)]
     asked = question_of(answer)
     return [
         *answered,

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 18:09+0000\n"
-"PO-Revision-Date: 2026-12-07 18:09+0000\n"
+"POT-Creation-Date: 2026-12-07 18:34+0000\n"
+"PO-Revision-Date: 2026-12-07 18:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -29,6 +29,12 @@ msgstr ""
 #: code:addons/sol_assistant/services/turn/intake.py:0
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "%s is not a PNG, JPEG, GIF or WebP image."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/reply/reply.js:0
+msgid "%s steps"
 msgstr ""
 
 #. module: sol_assistant
@@ -169,6 +175,12 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Assigned a task"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Assignee"
 msgstr ""
@@ -257,6 +269,12 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Cancelled a task"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Cancelling a task"
 msgstr ""
 
@@ -264,6 +282,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Change"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Claimed a task"
 msgstr ""
 
 #. module: sol_assistant
@@ -293,6 +317,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
 msgid "Conversation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "Created a task"
 msgstr ""
 
 #. module: sol_assistant
@@ -410,6 +440,12 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__failed
 msgid "Failed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Finished a task"
 msgstr ""
 
 #. module: sol_assistant
@@ -533,6 +569,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
 msgid "Log"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/records.py:0
+msgid "Looked up records"
 msgstr ""
 
 #. module: sol_assistant
@@ -705,6 +747,18 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/today.py:0
+msgid "Read your day"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/tasks.py:0
+msgid "Read your tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/today.py:0
 msgid "Reading your day"
 msgstr ""
 
@@ -813,6 +867,12 @@ msgstr ""
 msgid ""
 "Something went wrong and the change was not made. If it happens again, give "
 "support the code %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_changes.py:0
+msgid "Started a task"
 msgstr ""
 
 #. module: sol_assistant

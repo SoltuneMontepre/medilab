@@ -85,6 +85,7 @@ def assign_summary(env, arguments):
     assign_tier,
     summary=assign_summary,
     label=_lt("Assigning a task"),
+    done_label=_lt("Assigned a task"),
     records=lambda env, arguments, data: [
         *the_task(env, arguments, data),
         env[MODEL_TASK].browse(data["id"]).department_id,
@@ -148,6 +149,7 @@ def create_summary(env, arguments):
     lambda env, arguments: TIER_WRITE if creating_for(env, arguments) == me(env) else TIER_CONFIRM,
     summary=create_summary,
     label=_lt("Creating a task"),
+    done_label=_lt("Created a task"),
     records=the_task,
 )
 def create_task(env, arguments):

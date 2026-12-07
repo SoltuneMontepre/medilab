@@ -53,6 +53,7 @@ class AssistantOperation:
     summary: Handler | None
     shown: str
     label: Any
+    done_label: Any
     available: Availability | None
     records: Records | None
 
@@ -68,6 +69,14 @@ class AssistantOperation:
     def label_in(self, env: Environment) -> str:
         """What a step of the operation does, in the person's language; its name when it has no label."""
         return env._(self.label) if self.label else self.name
+
+    def done_label_in(self, env: Environment) -> str:
+        """What a finished step of the operation did, in the person's language."""
+        return env._(self.done_label) if self.done_label else self.label_in(env)
+
+    def labels_in(self, env: Environment) -> tuple[str, str]:
+        """What a step of the operation does while it runs and once it is done."""
+        return self.label_in(env), self.done_label_in(env)
 
     def tier_for(self, env: Environment, arguments: dict) -> str:
         tier = self.tier(env, arguments) if callable(self.tier) else self.tier
@@ -100,11 +109,12 @@ def assistant_operation(
     summary: Handler | None = None,
     shown: str = SHOWN_STEP,
     label: Any = None,
+    done_label: Any = None,
     available: Availability | None = None,
     records: Records | None = None,
 ) -> Callable[[Handler], Handler]:
     """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls, and
-    `label`, a lazy translation, what a step of it does in words; `available` says whether it exists in a database,
+    `label` and `done_label`, lazy translations, what a step of it does in words while it runs and once it is done; `available` says whether it exists in a database,
     such as installed(), and leaves it out of the others; `records` gives, from the arguments and the answer, the
     records the answer is about, which the panel shows as chips."""
     if not NAME.fullmatch(name):
@@ -115,6 +125,8 @@ def assistant_operation(
         raise ValueError(f"Operation {name} changes something and has no summary.")
     if input_schema.get("type") != "object":
         raise ValueError(f"Operation {name} takes an object of arguments.")
+    if bool(label) != bool(done_label):
+        raise ValueError(f"Operation {name} has a label without the label of its finished step, or the other way.")
     if shown not in SHOWN:
         raise ValueError(f"Operation {name} is shown as the unknown {shown!r}.")
 
@@ -126,7 +138,7 @@ def assistant_operation(
         ):
             raise ValueError(f"Operation {name} is declared twice.")
         _OPERATIONS[name] = AssistantOperation(
-            name, description, input_schema, tier, handler, summary, shown, label, available, records
+            name, description, input_schema, tier, handler, summary, shown, label, done_label, available, records
         )
         declared_operations.cache_clear()
         return handler
