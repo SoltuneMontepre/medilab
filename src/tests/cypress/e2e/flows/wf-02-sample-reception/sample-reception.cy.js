@@ -4,6 +4,7 @@ import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/
 import { call, callAs, callRefused, refAs } from "../../../support/odoo";
 import { BOTTLE, handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
+import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
 import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, signedRecord, staffRequest, testingTasks } from "./setup";
 
@@ -82,7 +83,9 @@ function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.acti
 
 // A department's receipt of a sample, once its label has been scanned; the scan opens again for the next label.
 function scanned(code, open) {
+  cy.intercept("POST", "/web/dataset/call_button/medilab.sample.scan/action_confirm").as("sampleScan");
   scanLabel(code, open);
+  cy.wait("@sampleScan", { responseTimeout: 60000 });
   cy.contains(".o_notification", code).should("be.visible");
 }
 
@@ -280,6 +283,53 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
+  it("keeps Tasks search clear of the Timeline switch at tablet and desktop widths", () => {
+    cy.signInAs("sample_delivery_staff");
+    cy.visit("/odoo/my-tasks");
+    for (const view of ["list", "timeline"]) {
+      cy.get(`.o_cp_switch_buttons_left button.o_${view}`).click().should("have.attr", "aria-pressed", "true");
+      for (const width of [1024, 1440]) {
+        cy.viewport(width, 900);
+        cy.get(".o_control_panel").should(($panel) => {
+          const timeline = $panel.find(".o_cp_switch_buttons_left button.o_timeline")[0];
+          const searchBar = $panel.find(".o_cp_searchview")[0];
+          expect(timeline, "Timeline switch").to.exist;
+          expect(searchBar, "Search bar").to.exist;
+          const switchBounds = timeline.getBoundingClientRect();
+          const searchBounds = searchBar.getBoundingClientRect();
+          expect(switchBounds.width, "Timeline switch width").to.be.greaterThan(0);
+          expect(searchBounds.width, "Search bar width").to.be.greaterThan(0);
+          const overlaps =
+            switchBounds.left < searchBounds.right && switchBounds.right > searchBounds.left &&
+            switchBounds.top < searchBounds.bottom && switchBounds.bottom > searchBounds.top;
+          expect(overlaps, `${view} overlap at ${width}px`).to.equal(false);
+        });
+      }
+    }
+  });
+
+  it("Sales sees sample statuses before scheduling collection and cancelling the test request", () => {
+    orderAt("paid").then((order) => {
+      cy.viewport(960, 720);
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").click();
+      cy.contains(".modal th", "Trạng Thái").should("be.visible");
+      cy.contains(".modal td", "Đang chờ mẫu").should("be.visible");
+      cy.get(".modal .modal-footer .btn-secondary").click();
+
+      cy.readRecord(order, ["test_request_id"]).then(({ test_request_id: [id] }) => {
+        const request = { model: "medilab.test.request", id };
+        cy.openRecord(request);
+        cy.get(".o_statusbar_buttons button[name=action_open_request_cancellation]").click();
+        cy.contains(".modal .o_data_row", "Đang chờ mẫu").should("be.visible");
+        cy.readRecord(request, ["status"]).its("status").should("eq", "confirmed");
+        cy.get(".modal button[name=action_confirm]").click();
+        cy.readRecord(request, ["status"]).its("status").should("eq", "cancelled");
+      });
+    });
+  });
+
   it("TC-WF02-E9 ends a collection on which the customer hands nothing over as failed, and the salesperson starts another", () => {
     orderCollectionTask().then(({ request, task }) => {
       step("Sample delivery staff claim and start the collection");
@@ -457,7 +507,7 @@ describe("WF-02 Sample reception and handover", () => {
   });
 
   it("TC-WF02-A4 puts an insufficient sample on hold until more is collected", () => {
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       step("Staff find the sample insufficient, which puts it on hold");
       receive(sample, "insufficient", "Chỉ có 50 ml.");
@@ -520,7 +570,7 @@ describe("WF-02 Sample reception and handover", () => {
 
   it("TC-WF02-E1 rejects an unusable sample with its condition note and opens no testing task", () => {
     const note = "Chai bị nứt, mẫu bị rò rỉ.";
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       step("Sample delivery staff find the sample unusable");
       cy.signInAs("sample_delivery_staff");

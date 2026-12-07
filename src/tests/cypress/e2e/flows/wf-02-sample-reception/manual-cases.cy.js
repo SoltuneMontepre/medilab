@@ -294,7 +294,7 @@ describe("WF-02 manual test cases", () => {
   });
 
   it("MTC-WF02-033 lets only the head of a testing department ask once for more, and receiving more needs the number of samples", () => {
-    staffRequest().then(({ samples: [sample] }) => {
+    orderRequest().then(({ samples: [sample] }) => {
       receive(sample, "insufficient", "Chỉ có 50 ml.");
       callAs(STAFF, "medilab.sample", "read", [[sample.id], ["status"]]).its("0.status").should("eq", "on_hold");
       step("A Chemistry tester who is not the head is refused");
