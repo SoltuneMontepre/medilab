@@ -24,6 +24,7 @@ from odoo.addons.sol_assistant.constants.operations import (
     TIER_READ,
     TIERS,
 )
+from odoo.addons.sol_assistant.services.bedrock_client import tool_name
 from odoo.addons.sol_assistant.services.guide.index import categories
 from odoo.addons.sol_assistant.services.records import records_in
 
@@ -233,6 +234,12 @@ def installed(module: str) -> Availability:
 def declared_operations() -> Mapping[str, AssistantOperation]:
     """Every declared operation, by name, sorted; built once after the last declaration."""
     return MappingProxyType(dict(sorted(_OPERATIONS.items())))
+
+
+def declared_name(name: str) -> str:
+    """The operation a call names, also when the model wrote a tool's name of an operation it was not given, such as
+    order_list for order.list."""
+    return {tool_name(declared): declared for declared in declared_operations()}.get(name, name)
 
 
 def offered_operations(env: Environment, mode: str, chosen: Any = None) -> dict[str, AssistantOperation]:

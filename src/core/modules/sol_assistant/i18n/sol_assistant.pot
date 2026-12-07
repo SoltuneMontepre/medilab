@@ -1124,6 +1124,30 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "Looking something up"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "Looked something up"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "No more areas can be opened in this turn: go on with what you have."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "This is in an area the person does not work in, or it is not installed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr ""
@@ -1289,12 +1313,6 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__administrator
 msgid "Administrator"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/services/turn/turn.py:0
-msgid "Another area was opened in this turn already: go on with what you have."
 msgstr ""
 
 #. module: sol_assistant

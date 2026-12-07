@@ -4,6 +4,7 @@ in the text."""
 
 from odoo.addons.sol_assistant.constants.records import (
     DEFAULT_ICON,
+    NAMED_BY_NAME,
     RECORD_ICONS,
     RECORDS_PER_ANSWER,
     STATUS_FIELDS,
@@ -25,7 +26,7 @@ def chip(record):
         # sudo: the name of the document type, which every internal user sees on the screen.
         "type": record.env["ir.model"].sudo()._get(record._name).name or record._description,
         "icon": RECORD_ICONS.get(record._name, DEFAULT_ICON),
-        "code": document_code(record),
+        "code": "" if record._name in NAMED_BY_NAME else document_code(record),
         "name": chip_name(record.env, record),
         "status": selection_label(record, status, record[status]) if status else "",
         "status_tone": status_tone(record),

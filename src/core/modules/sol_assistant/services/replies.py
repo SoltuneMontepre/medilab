@@ -6,7 +6,7 @@ from odoo import fields
 from odoo.addons.sol_assistant.constants.assistant import ROLE_OPERATION, ROLE_PERSON
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_MESSAGE
 from odoo.addons.sol_assistant.services import actions
-from odoo.addons.sol_assistant.services.operations import declared_operations
+from odoo.addons.sol_assistant.services.operations import declared_name, declared_operations
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
 
@@ -25,6 +25,7 @@ def replayed(env, messages):
     call that was never answered, such as one of a stopped turn, is left out."""
     operations = declared_operations()
     labels = {}
+    unknown = (env._("Looking something up"), env._("Looked something up"))
     stored = [answer for message in messages for answer in message.answers or ()]
     now = actions.current(env, stored)
     answers = {answer["id"]: actions.answer_now(answer, now) for answer in stored}
@@ -52,11 +53,10 @@ def replayed(env, messages):
             answer = answers.get(call["id"])
             if answer is None:
                 continue
+            call = {**call, "operation": declared_name(call["operation"])}
             operation = operations.get(call["operation"])
             if call["operation"] not in labels:
-                labels[call["operation"]] = (
-                    operation.labels_in(env) if operation else (call["operation"], call["operation"])
-                )
+                labels[call["operation"]] = operation.labels_in(env) if operation else unknown
             replay += events.call_started(operation, call, labels[call["operation"]])
             shown = chips(env, kept_records(env, answer.get("records")))
             replay += events.call_answered(operation, call, labels[call["operation"]], answer, shown)

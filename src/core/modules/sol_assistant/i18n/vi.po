@@ -1122,6 +1122,30 @@ msgstr "Thứ tự trong kế hoạch"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "Looking something up"
+msgstr "Đang tra cứu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "Looked something up"
+msgstr "Đã tra cứu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "No more areas can be opened in this turn: go on with what you have."
+msgstr "Không thể mở thêm khu vực trong lượt này: hãy tiếp tục với những gì đã có."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "This is in an area the person does not work in, or it is not installed."
+msgstr "Việc này thuộc khu vực người dùng không làm việc, hoặc chưa được cài đặt."
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr "Thay đổi này đang được thực hiện."
@@ -1288,12 +1312,6 @@ msgstr "Kế Toán"
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__administrator
 msgid "Administrator"
 msgstr "Quản Trị Viên"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/services/turn/turn.py:0
-msgid "Another area was opened in this turn already: go on with what you have."
-msgstr "Lượt này đã mở một mảng khác: hãy tiếp tục với những gì đang có."
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile

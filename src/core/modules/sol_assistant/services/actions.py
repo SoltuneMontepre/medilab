@@ -23,9 +23,11 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_SKIPPED,
     ACTION_WAITING,
     ORIGIN_WEB,
+    ROLE_PERSON,
 )
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION, MODEL_ASSISTANT_MESSAGE
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIERS
+from odoo.addons.sol_assistant.services.language import latest_language, spoken_in
 from odoo.addons.sol_assistant.services.operations import OperationRefused, declared_operations
 from odoo.addons.sol_assistant.services.parts import summaries
 from odoo.addons.sol_assistant.services.records import chips, documents_of, kept_records
@@ -36,6 +38,8 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
 _logger = logging.getLogger(__name__)
 
 REFUSALS = (OperationRefused, UserError, AccessError, ValidationError)
+# How many of the person's latest messages tell the language the system writes its sentences in.
+SPOKEN_MESSAGES = 5
 
 
 def refusal_text(refusal):
@@ -253,12 +257,28 @@ def locked(env, action_id):
     return action
 
 
-def made_values(person, operation, arguments, result):
+def speaking(person, action):
+    """The person's environment in the language their latest messages of the action's conversation are written in,
+    for the sentences the system writes them; in their interface's when none tells or it is not installed."""
+    texts = (
+        person[MODEL_ASSISTANT_MESSAGE]
+        .search(
+            [("conversation_id", "=", action.conversation_id.id), ("role", "=", ROLE_PERSON), ("text", "!=", False)],
+            order="id desc",
+            limit=SPOKEN_MESSAGES,
+        )
+        .mapped("text")
+    )
+    return spoken_in(person, latest_language(reversed(texts)))
+
+
+def made_values(person, operation, action, result):
     """What an action keeps once it is made: the records it created or changed, and the system's sentence that says
-    so. An operation's confirmation is its text, or a sentence of `confirmations.sentence`, whose records are kept
-    with the others so they show as chips."""
+    so, in the language of the person's messages. An operation's confirmation is its text, or a sentence of
+    `confirmations.sentence`, whose records are kept with the others so they show as chips."""
+    arguments = action.arguments
     documents = documents_of(operation.records(person, arguments, result) if operation.records else [])
-    confirmation = operation.confirmation(person, arguments, result)
+    confirmation = operation.confirmation(speaking(person, action), arguments, result)
     if isinstance(confirmation, dict):
         named = [{"model": chip["model"], "id": chip["id"]} for chip in confirmation["records"]]
         documents += [document for document in named if document not in documents]
@@ -299,7 +319,7 @@ def run(env, action_id, check_summary=False, acknowledged=None):
     try:
         with env.cr.savepoint():
             result = as_json(operation.run(person, action.arguments))
-            made = made_values(person, operation, action.arguments, result)
+            made = made_values(person, operation, action, result)
         action.write({"state": ACTION_DONE, "result": result, **made})
     except REFUSALS as refusal:
         action.write({"state": ACTION_REFUSED, "result": refused_result(env, refusal)})
@@ -355,7 +375,7 @@ def end_signing(env, action_id):
         return action
     person = env(context={**env.context, ACTION_CONTEXT: action.id})
     result = action.result or {}
-    action.write({"state": ACTION_DONE, **made_values(person, operation, action.arguments, result)})
+    action.write({"state": ACTION_DONE, **made_values(person, operation, action, result)})
     return action
 
 

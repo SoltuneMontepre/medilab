@@ -40,6 +40,8 @@ ORIGIN_PHONE = "phone"
 # A turn makes at most this many rounds of calls and lasts at most this many seconds.
 TURN_ROUNDS = 8
 TURN_SECONDS = 90
+# A turn opens at most this many areas besides those it started with, by tools.more or by calling an operation of one.
+AREAS_PER_TURN = 2
 # The longest a single call to Bedrock waits.
 CALL_SECONDS = 60
 # The longest the calls of Understand and of the reviewer wait, each.

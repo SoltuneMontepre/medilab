@@ -8,6 +8,8 @@ from odoo.addons.sol_assistant.services.lookup import fold
 VIETNAMESE = "vi"
 ENGLISH = "en"
 LANGUAGE_NAMES = {VIETNAMESE: "Vietnamese", ENGLISH: "English"}
+# The interface language of each language a text is written in.
+INTERFACE_LANGUAGES = {VIETNAMESE: "vi_VN", ENGLISH: "en_US"}
 
 MARKED = re.compile(r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]")
 WORD = re.compile(r"[^\W\d_]+")
@@ -66,3 +68,17 @@ def language_of(text):
     if marked < ENGLISH_SHARE and len(words) >= 3:
         return ENGLISH
     return None
+
+
+def latest_language(texts):
+    """The language of the newest of `texts`, oldest first, that tells one, or None."""
+    return next((found for found in map(language_of, reversed(list(texts))) if found), None)
+
+
+def spoken_in(env, language):
+    """The environment in the interface language of `language`, for the sentences the system writes the person; as it
+    is when there is none or it is not installed."""
+    lang = INTERFACE_LANGUAGES.get(language)
+    if not lang or lang == env.lang or lang not in dict(env["res.lang"].get_installed()):
+        return env
+    return env(context={**env.context, "lang": lang})

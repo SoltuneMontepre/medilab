@@ -12,7 +12,9 @@ from odoo import api, fields
 from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_DONE,
     ACTION_OPEN_STATES,
+    AREAS_PER_TURN,
     CALL_SECONDS,
+    MODE_READ_ONLY,
     RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
@@ -52,8 +54,8 @@ from odoo.addons.sol_assistant.services.guide import selection as guide_selectio
 from odoo.addons.sol_assistant.services.guide.index import categories
 from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
-from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
-from odoo.addons.sol_assistant.services.operations import declared_operations, offered_operations
+from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of, latest_language, spoken_in
+from odoo.addons.sol_assistant.services.operations import declared_name, declared_operations, offered_operations
 from odoo.addons.sol_assistant.services.parts import resolve, shape, signing, understand
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
@@ -170,8 +172,8 @@ class Turn:
         self.acknowledged = list(acknowledged)
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
-        # Whether the turn was given another area's operations already, which it is once.
-        self.more_given = False
+        # How many other areas the turn was given, at most AREAS_PER_TURN.
+        self.areas_given = 0
         # Whether the turn read the guide or found a help topic already, which it does once.
         self.looked_up = False
         # The answer written again after the reply check that calls operations, which the turn goes on with.
@@ -372,7 +374,8 @@ class Turn:
                 self.text if self.action_id is None else "",
                 self.understanding.categories if self.understanding else None,
             )
-            self.facts.language = language_of(self.text)
+            # A message too short to tell, or the Do it that goes on, is in the language of the person's earlier ones.
+            self.facts.language = latest_language(message.text for message in stored if message.role == ROLE_PERSON)
             self.facts.interface_language = VIETNAMESE if (env.lang or "").startswith(VIETNAMESE) else ENGLISH
             self.facts.administrator = PROFILE_ADMINISTRATOR in self.guide.profiles
             self.load(env, conversation)
@@ -426,15 +429,36 @@ class Turn:
         self.guide.log()
         self.system = system_blocks(env, self.guide)
         self.offered = offered_operations(env, conversation.mode, self.guide.categories)
-        self.labels = {name: operation.labels_in(env) for name, operation in self.offered.items()}
+        self.labels = {name: operation.labels_in(env) for name, operation in declared_operations().items()}
+        self.unknown_labels = (env._("Looking something up"), env._("Looked something up"))
         self.facts.operations = {name for operation in self.offered for name in (operation, tool_name(operation))}
 
     def give(self, area):
         """Give the turn the operations and the guide of another area, from its next call of the model on."""
-        self.more_given = True
+        self.areas_given += 1
         with self.environment() as env:
             self.guide.add(area, guide_selection.WHY_ASKED)
             self.load(env, self.conversation(env))
+
+    def reach(self, call):
+        """Open the area of an operation the model called that the turn was not given, so the call runs, when the
+        person works in that area and the turn may open another; why it cannot run otherwise, or None."""
+        name = call["operation"]
+        operation = declared_operations().get(name)
+        if name in self.offered or operation is None:
+            return None
+        with self.environment(commit=False) as env:
+            if self.scope.mode == MODE_READ_ONLY and operation.changes:
+                return env._("This conversation is in Read only, so nothing is changed.")
+            if not operation.available_in(env) or operation.category not in guide_selection.candidates(env):
+                return env._("This is in an area the person does not work in, or it is not installed.")
+            if self.areas_given >= AREAS_PER_TURN:
+                return env._("No more areas can be opened in this turn: go on with what you have.")
+        _logger.info(
+            "The model called %s, of the area %s it was not given: the area is opened", name, operation.category
+        )
+        self.give(operation.category)
+        return None
 
     def left(self):
         return self.deadline - time.monotonic()
@@ -496,6 +520,7 @@ class Turn:
             yield events.limit(reached)
         elif stopped or not self.shown:
             with self.environment(commit=False) as env:
+                env = spoken_in(env, self.facts.language)
                 if stopped:
                     note = env._("I stopped here, because the answer took too long. Ask me to go on.")
                 else:
@@ -540,9 +565,10 @@ class Turn:
             yield event
 
     def reached(self):
-        """The daily limit the person or the laboratory is past, as limits.reached() gives it, or None."""
+        """The daily limit the person or the laboratory is past, as limits.reached() gives it in the language of the
+        person's messages, or None."""
         with self.environment(commit=False) as env:
-            return limits.reached(env, self.limits)
+            return limits.reached(spoken_in(env, self.facts.language), self.limits)
 
     def answer(self, messages, notes=()):
         """One call of the model, asked once more when Bedrock was busy or took too long: nothing of it was shown.
@@ -612,6 +638,7 @@ class Turn:
             rewritten, [call["operation"] for call in again.calls], 2
         )
         if again.calls and again.stop is not None:
+            again.calls = [{**call, "operation": declared_name(call["operation"])} for call in again.calls]
             self.recalled = again
             return repaired_again, again.usage
         return (repaired_again if rewritten.strip() else repaired), again.usage
@@ -630,13 +657,15 @@ class Turn:
         if kept := stages.left_out(text, failed):
             return kept
         with self.environment(commit=False) as env:
-            return env._("I couldn't find this in MediLab's guide.")
+            return spoken_in(env, self.facts.language)._("I couldn't find this in MediLab's guide.")
 
     def ask(self):
         """One call of the model; shows its text once it is checked, keeps its message and counts the tokens it used.
-        Calls it made after the turn's time ran out are not kept, as they do not run. The text of a call that proposes a
-        change is left out: the change's card says what it will do, and MediLab says what it did."""
+        Calls it made after the turn's time ran out are not kept, as they do not run. The text beside a change's call
+        is shown, as the answer to what else the person asked: the reply check leaves out a sentence that says the
+        change was made."""
         answered = yield from self.answer(self.history.for_call(), self.extra_notes)
+        answered.calls = [{**call, "operation": declared_name(call["operation"])} for call in answered.calls]
         calls = answered.calls if answered.stop is not None else []
         text = "".join(answered.text)
         self.raw = {"text": text[:RAW_LOGGED], "calls": [call["operation"] for call in answered.calls]}
@@ -644,16 +673,12 @@ class Turn:
         if calls and {call["operation"] for call in calls} <= HELP_OPERATIONS and verify.answers_already(text):
             _logger.info("The model answered from the guide and looked it up too: the look-up is not run")
             calls = answered.calls = []
-        if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
-            text = ""
         if text:
             text, again = yield from self.checked(text, [call["operation"] for call in calls])
             usage = {key: usage[key] + again[key] for key in usage}
             if self.recalled is not None:
                 answered, self.recalled = self.recalled, None
                 calls = answered.calls
-                if any(self.offered[call["operation"]].changes for call in calls if call["operation"] in self.offered):
-                    text = ""
             text = self.reviewed(text, calls)
             if text:
                 yield events.text(text)
@@ -681,14 +706,15 @@ class Turn:
         )
         held = []
         for call in calls:
+            unreached = self.reach(call)
             operation = self.offered.get(call["operation"])
-            labels = self.labels.get(call["operation"], (call["operation"], call["operation"]))
+            labels = self.labels.get(call["operation"], self.unknown_labels)
             yield from events.call_started(operation, call, labels)
-            if call["operation"] == TOOLS_MORE and self.more_given:
+            if unreached:
+                answer = refused(call, unreached)
+            elif call["operation"] == TOOLS_MORE and self.areas_given >= AREAS_PER_TURN:
                 with self.environment(commit=False) as env:
-                    answer = refused(
-                        call, env._("Another area was opened in this turn already: go on with what you have.")
-                    )
+                    answer = refused(call, env._("No more areas can be opened in this turn: go on with what you have."))
             elif call["operation"] in LOOKUPS and self.looked_up:
                 with self.environment(commit=False) as env:
                     answer = refused(call, env._("You looked this up in this turn already: answer from what you have."))

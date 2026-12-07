@@ -8,6 +8,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
+    MODEL_SAMPLE_TYPE,
     MODEL_TASK,
     MODEL_TEST_REPORT,
     MODEL_TEST_REQUEST,
@@ -31,6 +32,9 @@ RECORD_ICONS = {
     "sale.order": "receipt_long",
 }
 DEFAULT_ICON = "description"
+# The document types people name by their name, not their code, such as Nước uống for the sample type LM.0011: their
+# chips have no code, so they show and are named by their name.
+NAMED_BY_NAME = {MODEL_SAMPLE_TYPE}
 # The fields that hold a record's status, the first one a record has being shown.
 STATUS_FIELDS = ("status", "state")
 # The most chips an answer gives.
