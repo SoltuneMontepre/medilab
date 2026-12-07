@@ -166,6 +166,17 @@ export function reduce(conversation, event) {
       reply.plan = event.steps;
       reply.phase = "thinking";
       break;
+    case "limit": {
+      // A limit reached: its block says MediLab's sentence, which the text that ends a turn crossing it carries too,
+      // so the text leaves it out while the block shows.
+      const last = reply.parts.at(-1);
+      if (last?.text?.trimEnd().endsWith(event.message)) {
+        last.text = last.text.trimEnd().slice(0, -event.message.length).trimEnd();
+      }
+      reply.parts.push({ limit: { ...event } });
+      reply.phase = "written";
+      break;
+    }
     case "error":
       reply.error = event.message;
       break;

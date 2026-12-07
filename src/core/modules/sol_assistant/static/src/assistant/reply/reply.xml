@@ -9,6 +9,7 @@
             <AssistantAction t-elif="block.action" action="block.action"/>
             <AssistantGuide t-elif="block.guide" guide="block.guide"/>
             <AssistantSign t-elif="block.sign" sign="block.sign"/>
+            <AssistantLimit t-elif="block.limit" limit="block.limit"/>
             <AssistantQuestion t-elif="block.question" question="block.question" reply="reply"/>
             <MarkdownText t-else="" text="block.text" records="block.records" statuses="this.props.records"/>
         </t>

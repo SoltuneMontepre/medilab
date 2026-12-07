@@ -1204,3 +1204,57 @@ $o-assistant-status-tones: (
         }
     }
 }
+
+// A daily limit reached, as a block of the conversation with the border of the other cards, or as the meter's
+// popover: what was used and when the count starts again, then asking an administrator for more.
+.o_assistant_limit {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+
+    &.o_assistant_limit_block {
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-surface;
+        background: $white;
+    }
+
+    &.o_assistant_limit_popover {
+        width: 280px;
+        max-width: 100%;
+        font-size: $ml-font-size-sm;
+    }
+
+    .o_assistant_limit_head,
+    .o_assistant_limit_state {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+
+        > .oi {
+            flex-shrink: 0;
+            --oi-font-size: 18px;
+        }
+    }
+
+    .o_assistant_limit_ask {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+    }
+
+    .o_assistant_limit_buttons {
+        display: flex;
+        gap: $o-assistant-space-2;
+    }
+}
+
+.o_assistant_usage_open {
+    display: inline-flex;
+    border-radius: 50%;
+
+    &:focus-visible {
+        outline: 0;
+        box-shadow: $ml-focus-ring;
+    }
+}

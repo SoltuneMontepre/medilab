@@ -5,11 +5,13 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { humanSize } from "@web/core/utils/binary";
+import { usePopover } from "@web/core/popover/popover_hook";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
 
 import { FileChip } from "../file_chip/file_chip";
 import { ACCEPTED, isDocument, isImage, uploadLimit } from "../files";
+import { AssistantLimit } from "../limit/limit";
 import { PAGE_RECORDS } from "../page/page";
 import { RecordChip } from "../record_chip/record_chip";
 import { recordAddress, recordKey } from "../records";
@@ -43,6 +45,7 @@ export class AssistantComposer extends Component {
     this.local = proxy({ draft: "", images: [], files: [], tagged: [], mention: null });
     this.search = useDebounced((query) => this.searchRecords(query), SEARCH_DELAY);
     useBus(this.assistant.bus, "records-changed", () => this.readTags());
+    this.limitPopover = usePopover(AssistantLimit, { position: "top" });
     this.accepted = ACCEPTED;
     this.keptOnly = _t("Kept to attach to a record: the assistant does not read it.");
     this.modes = [
@@ -163,9 +166,10 @@ export class AssistantComposer extends Component {
   }
 
   // The meter of today's use, a still ring filled by the share used: the person's share of their limit, or the
-  // laboratory's when that is larger, which its tooltip says. It turns yellow, then red, as the limit comes near.
+  // laboratory's when that is larger, which its tooltip says. It turns yellow, then red, as the limit comes near. Near
+  // the person's limit, or once an administrator decided their request for more, it opens the limit's popover.
   get usage() {
-    const { person, laboratory } = this.state.usage || {};
+    const { person, laboratory, near, request } = this.state.usage || {};
     if (person == null && laboratory == null) {
       return null;
     }
@@ -175,7 +179,16 @@ export class AssistantComposer extends Component {
       ? _t("The laboratory used %s of its daily limit of the assistant.", `${laboratory}%`)
       : _t("You used %s of your daily limit of the assistant.", `${person}%`);
     const tone = percent >= 90 ? "text-danger" : percent >= 70 ? "text-warning" : "text-primary";
-    return { percent, title, tone, arc: Math.max(Math.min(percent, 100), 0) };
+    const decided = ["granted", "declined"].includes(request?.state) && !this.assistant.seenLimitRequest(request.id);
+    return { percent, title, tone, arc: Math.max(Math.min(percent, 100), 0), opens: Boolean(near || decided) };
+  }
+
+  toggleLimit(event) {
+    if (this.limitPopover.isOpen) {
+      this.limitPopover.close();
+    } else {
+      this.limitPopover.open(event.currentTarget, {});
+    }
   }
 
   get mode() {
@@ -279,7 +292,7 @@ export class AssistantComposer extends Component {
     if (!this.canSend || this.state.sending) {
       return;
     }
-    const { images, files } = this.local;
+    const { images, files, tagged } = this.local;
     const tags = this.tags;
     this.local.draft = "";
     this.local.images = [];
@@ -289,7 +302,11 @@ export class AssistantComposer extends Component {
     if (this.input()) {
       this.input().style.height = "";
     }
-    await this.assistant.send(text, images, tags, files);
+    const kept = await this.assistant.send(text, images, tags, files);
+    // A message refused at once at a limit comes back to the box, unless the person started another.
+    if (kept === false && !this.local.draft && !this.local.images.length && !this.local.files.length) {
+      Object.assign(this.local, { draft: text, images, files, tagged });
+    }
   }
 
   onKey(event) {

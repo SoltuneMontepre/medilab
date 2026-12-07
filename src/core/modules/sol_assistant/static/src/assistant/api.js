@@ -13,6 +13,8 @@ async function streamed(url, body) {
 // The assistant's routes for the signed-in person's own conversations.
 export const assistantApi = {
   usage: () => rpc("/sol_assistant/usage", {}),
+  // Ask an administrator for more of today's limit, with a reason; the request and the usage reading.
+  requestLimit: (reason) => rpc("/sol_assistant/limit/request", { reason }),
   conversations: (query) => rpc("/sol_assistant/conversations", { query: query || null }),
   read: (conversationId) => rpc("/sol_assistant/conversations/read", { conversation_id: conversationId }),
   create: (mode) => rpc("/sol_assistant/conversations/create", { mode }),

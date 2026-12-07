@@ -2,6 +2,7 @@ import { Component, t, useProps } from "@odoo/owl";
 
 import { AssistantAction } from "../action/action";
 import { AssistantGuide } from "../guide/guide";
+import { AssistantLimit } from "../limit/limit";
 import { AssistantSign } from "../sign/sign";
 import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantQuestion } from "../question/question";
@@ -82,6 +83,8 @@ export function replyBlocks(reply, records = [], shownRecords = []) {
       blocks.push({ key: index, guide: part.guide });
     } else if (part.sign) {
       blocks.push({ key: index, sign: part.sign });
+    } else if (part.limit) {
+      blocks.push({ key: index, limit: part.limit });
     } else if (part.question) {
       questions.push({ key: index, question: part.question });
     } else if (part.steps) {
@@ -121,7 +124,7 @@ export function showsAnything(reply) {
 // without its answers, is given Yes and No, so a reply never stops at a question the person cannot answer with a click.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
-  static components = { AssistantAction, AssistantGuide, AssistantQuestion, AssistantSign, AssistantTimeline, MarkdownText };
+  static components = { AssistantAction, AssistantGuide, AssistantLimit, AssistantQuestion, AssistantSign, AssistantTimeline, MarkdownText };
   props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
 
   get blocks() {

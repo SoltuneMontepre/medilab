@@ -1,5 +1,7 @@
-import { EventBus, proxy } from "@odoo/owl";
+import { EventBus, proxy, usePlugin } from "@odoo/owl";
+import { BusPlugin } from "@bus/services/bus_plugin";
 
+import { browser } from "@web/core/browser/browser";
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -11,6 +13,11 @@ import { reduce, replay, settle } from "./reducer";
 import { streamedEvents } from "./stream";
 
 const { DateTime } = luxon;
+
+// The notification of a new usage reading, sent when an administrator decides the person's request for more.
+const USAGE_NOTIFICATION = "sol_assistant.usage";
+// The request for more whose decision the person saw, kept in the browser.
+const SEEN_REQUEST = "sol_assistant.limit_request_seen";
 
 // The states of a change once it was made or refused, after which the main screen shows it.
 const ENDED = ["done", "failed"];
@@ -46,6 +53,8 @@ export const assistantService = {
       loadingHistory: false,
       error: "",
       usage: null,
+      // The request for more whose decision the person saw, so the meter stops opening for it.
+      seenRequest: browser.localStorage.getItem(SEEN_REQUEST) || "",
       // What the main screen shows, as its document type and record ids, the chips of those the person can tag, and
       // those they took off, which stay off until the screen shows other records.
       page: null,
@@ -63,6 +72,12 @@ export const assistantService = {
     let unsavedCards = [];
     // Tells the message box that records changed, so it reads its tags again.
     const bus = new EventBus();
+    // A decision on the person's request for more fills the meter again without a reload.
+    const busPlugin = usePlugin(BusPlugin);
+    busPlugin.subscribe(USAGE_NOTIFICATION, (usage) => {
+      state.usage = usage;
+    });
+    busPlugin.start();
 
     function pageKey(page) {
       return page ? `${page.model}:${page.ids.join(",")}` : "";
@@ -235,6 +250,22 @@ export const assistantService = {
       state.usage = await assistantApi.usage();
     }
 
+    // Ask an administrator for more of today's limit; the meter and every limit block then say it waits.
+    async function requestMore(reason) {
+      const answer = await assistantApi.requestLimit(reason);
+      state.usage = answer.usage;
+      return answer.request;
+    }
+
+    function seenLimitRequest(id) {
+      return Boolean(id) && state.seenRequest === String(id);
+    }
+
+    function seeLimitRequest(id) {
+      state.seenRequest = String(id);
+      browser.localStorage.setItem(SEEN_REQUEST, state.seenRequest);
+    }
+
     async function loadConversations() {
       state.loadingHistory = true;
       try {
@@ -358,8 +389,9 @@ export const assistantService = {
         records,
         at,
       });
+      const person = conversation.messages.at(-1);
       reduce(conversation, { type: "reply", id: `assistant-${sentAt}`, at });
-      await streamInto(conversation, () =>
+      const first = await streamInto(conversation, () =>
         assistantApi.send(
           conversation.id,
           text,
@@ -368,6 +400,13 @@ export const assistantService = {
           files.map((file) => file.file)
         )
       );
+      // A message refused at once at a limit is not kept: its bubble goes, the message box gets it back, and the
+      // reply holds the limit's block.
+      if (first === "limit") {
+        conversation.messages.splice(conversation.messages.indexOf(person), 1);
+        return false;
+      }
+      return true;
     }
 
     // Reduce the events a request streams into the conversation, while the panel shows it is sending. Sending ends at
@@ -377,6 +416,7 @@ export const assistantService = {
       state.sending = true;
       state.error = "";
       let ended = [];
+      let first = null;
       const showEnded = () => {
         if (ended.length) {
           showChanges(ended);
@@ -385,6 +425,7 @@ export const assistantService = {
       };
       try {
         for await (const event of streamedEvents(await request())) {
+          first ||= event.type;
           if (event.type === "done") {
             state.usage = event.usage;
             break;
@@ -410,6 +451,7 @@ export const assistantService = {
         settle(conversation);
         showEnded();
       }
+      return first;
     }
 
     // Make an action with Do it, after which the card settles and the assistant goes on with the turn, or keep it for
@@ -432,6 +474,9 @@ export const assistantService = {
       showChanges,
       reloadPage,
       loadUsage,
+      requestMore,
+      seenLimitRequest,
+      seeLimitRequest,
       loadConversations,
       loadWaiting,
       doWaiting,

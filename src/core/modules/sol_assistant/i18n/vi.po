@@ -1276,6 +1276,7 @@ msgstr "Bạn không được phép thực hiện thay đổi này."
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.js:0
 msgid "You used %s of your daily limit of the assistant."
 msgstr "Bạn đã dùng %s giới hạn trợ lý trong ngày."
 
@@ -3917,6 +3918,7 @@ msgstr "Thay đổi đang chờ"
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.xml:0
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -8740,3 +8742,51 @@ msgstr "Công việc %(task)s đang ở trạng thái %(status)s nên không nh�
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s waits in a queue you do not belong to."
 msgstr "Công việc %s đang chờ trong hàng đợi mà bạn không thuộc về."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.js:0
+msgid "You used %(used)s of %(limit)s tokens today."
+msgstr "Bạn đã dùng %(used)s/%(limit)s token hôm nay."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.js:0
+msgid "Your count starts again at %s."
+msgstr "Số lượng của bạn được tính lại từ %s."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.js:0
+msgid "An administrator gave you more for today."
+msgstr "Quản trị viên đã cấp thêm cho bạn hôm nay."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.js:0
+msgid "An administrator declined your request for more."
+msgstr "Quản trị viên đã từ chối yêu cầu thêm của bạn."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.xml:0
+msgid "Asked, waiting for an administrator."
+msgstr "Đã yêu cầu, đang chờ quản trị viên."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.xml:0
+msgid "Why you need more today"
+msgstr "Vì sao bạn cần thêm hôm nay"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.xml:0
+msgid "Ask"
+msgstr "Gửi yêu cầu"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/limit/limit.xml:0
+msgid "Ask for more"
+msgstr "Yêu cầu thêm"
