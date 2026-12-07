@@ -8,6 +8,7 @@ from .test_medilab_mobile_collection import AT_SITE, SIGNATURE, STAFF_PERMISSION
 from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
 from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD, MODEL_TASK
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 
 @tagged("post_install", "-at_install")
@@ -41,7 +42,9 @@ class TestMedilabMobileHandoverCorrection(PhoneCalls, RequestCase):
     def at_site(self, record_id, values):
         path = f"/handover-records/{record_id}/samples/{self.sample.id}"
         bottle = self.env.ref("sol_laboratory.packaging_type_bottle")
-        return self.answered(self.on_phone(self.staff, "PUT", path, {**AT_SITE, "packaging_type_id": bottle.id, **values}))
+        return self.answered(
+            self.on_phone(self.staff, "PUT", path, {**AT_SITE, "packaging_type_id": bottle.id, **values})
+        )
 
     def signed_trip(self):
         """Start the trip on the phone, record the sample as solid at the site and have the customer sign the record."""
@@ -95,7 +98,7 @@ class TestMedilabMobileHandoverCorrection(PhoneCalls, RequestCase):
         colleague = self.correct(signed["id"], self.colleague)
         reader = self.correct(signed["id"], self.reader)
         arrived = self.correct(signed["id"])
-        missing = self.correct(self.env[MODEL_HANDOVER_RECORD].search([], order="id desc", limit=1).id + 1)
+        missing = self.correct(persisted_id(self.env[MODEL_HANDOVER_RECORD].search([], order="id desc", limit=1)) + 1)
 
         self.assertFalse(seen["can_correct"])
         self.assertApiRefused(ACTION_REFUSED, colleague)

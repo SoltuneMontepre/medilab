@@ -8,6 +8,19 @@ from .test_medilab_mobile_collection import STAFF_PERMISSIONS
 from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD, MODEL_TASK
 
 
+def held(record):
+    """What the record's only line holds of its sample."""
+    line = record.sample_ids
+    return (
+        line.sample_id,
+        line.physical_state,
+        line.packaging_type_id,
+        line.condition,
+        line.condition_note,
+        line.actual_count,
+    )
+
+
 @tagged("post_install", "-at_install")
 class TestHandoverRecordCorrection(RequestCase):
     """Sample delivery staff correct the handover record the customer signed at the site while the trip's samples have
@@ -63,11 +76,7 @@ class TestHandoverRecordCorrection(RequestCase):
             (correction.request_id, correction.received_by_id, correction.handed_over_by_name),
             (record.request_id, record.received_by_id, record.handed_over_by_name),
         )
-        fields = ["sample_id", "physical_state", "packaging_type_id", "condition", "condition_note", "actual_count"]
-        self.assertEqual(
-            correction.sample_ids.read(fields, load=False)[0] | {"id": False},
-            record.sample_ids.read(fields, load=False)[0] | {"id": False},
-        )
+        self.assertEqual(held(correction), held(record))
         # The task opens the draft correction until the customer signs it.
         self.assertEqual(self.task._trip_record(), correction)
 
@@ -76,7 +85,12 @@ class TestHandoverRecordCorrection(RequestCase):
         correction = self.correct(record)
         bottle = self.env.ref("sol_laboratory.packaging_type_bottle")
         correction.sample_ids.write(
-            {"physical_state": "liquid", "condition_note": "Two caps", "actual_count": 3, "packaging_type_id": bottle.id}
+            {
+                "physical_state": "liquid",
+                "condition_note": "Two caps",
+                "actual_count": 3,
+                "packaging_type_id": bottle.id,
+            }
         )
 
         sign_shown(correction, SIGNATURE_PNG)

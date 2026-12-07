@@ -156,12 +156,16 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
             if not draft:
                 request = samples.request_id[:1]
                 contact = request.report_recipient_id or request.customer_id.partner_id
-                draft = self.env[MODEL_HANDOVER_RECORD].sudo().create(
-                    {
-                        "request_id": request.id,
-                        "handed_over_by_name": contact.name or request.customer_id.display_name,
-                        "received_by_id": task.assignee_id.id,
-                    }
+                draft = (
+                    self.env[MODEL_HANDOVER_RECORD]
+                    .sudo()
+                    .create(
+                        {
+                            "request_id": request.id,
+                            "handed_over_by_name": contact.name or request.customer_id.display_name,
+                            "received_by_id": task.assignee_id.id,
+                        }
+                    )
                 )
             draft._list_samples(samples)
         return result
