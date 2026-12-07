@@ -186,7 +186,7 @@ The card settles at once: a spinner while the action is made, then **Done**, **R
 
 #### Record chips
 
-A record is shown as one chip wherever the panel names it: on an action's card, as a tag of a message, and in a reply. The chip shows the icon of the record's document type, its code, or its name when it has none, and its status; a record with no code whose own name would be another document's is named in words, the answers giving it the same name: a payment by its amount, its customer as stored and the day it was received, with its order's number where the person reads the order, a cancellation request and a priority review by their order; hovering shows the type and the name. Clicking it opens the record's form in the main screen; the panel stays open with its conversation.
+A record is shown as one chip wherever the panel names it: on an action's card, as a tag of a message, and in a reply. The chip shows the icon of the record's document type, its code, or its name when it has none, and its status; a record with no code whose own name would be another document's is named in words, the answers giving it the same name: a payment by its amount, its customer as stored and the day it was received, with its order's number where the person reads the order, a cancellation request and a priority review by their order; hovering shows the type and the name. In a reply's text, a record's name written inside a longer name, next to another capitalised word on its line, such as a sample type's in "Công ty TNHH Nước Uống Sạch", stays text, while its code is always its chip. Clicking it opens the record's form in the main screen; the panel stays open with its conversation.
 
 | Rule | Description |
 | --- | --- |

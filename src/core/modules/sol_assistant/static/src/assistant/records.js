@@ -127,6 +127,17 @@ function statusTerms(records) {
   return statuses;
 }
 
+// A capitalised word of letters written on the same line right before or after a text, which makes the text part of a
+// longer name, such as "Nước Uống" in "Công ty TNHH Nước Uống Sạch". A code, with its digits, is not such a word, nor
+// the first word of a sentence before it.
+const NAME_BEFORE = /[^\s.!?:;][ \t\u00a0]+\p{Lu}\p{L}*[ \t\u00a0]+$/u;
+const NAME_AFTER = /^[ \t\u00a0]+\p{Lu}\p{L}*(?![\p{N}_-])/u;
+
+// Whether a record's name found in a text is only part of a longer name the text writes.
+function inLongerName(before = "", after = "") {
+  return NAME_BEFORE.test(before) || NAME_AFTER.test(after);
+}
+
 // The words as whole words, the longest first.
 function wordPattern(words, flags) {
   const sorted = [...words].sort((a, b) => b.length - a.length).map(escapeRegExp);
@@ -154,7 +165,8 @@ function withRecord(node) {
   return Boolean(node.parentElement.closest("li, p, h6, td")?.querySelector(".o_assistant_chip"));
 }
 
-// Each word the pattern finds in the free text nodes, of those the filter keeps, replaced by the HTML drawn for it.
+// Each word the pattern finds in the free text nodes, of those the filter keeps, replaced by the HTML drawn for it from
+// the word and the texts before and after it; a word drawn as nothing stays as it is.
 function replaceWords(root, pattern, draw, keep = () => true) {
   for (const node of freeTexts(root).filter(keep)) {
     // Split by the pattern's group, the odd pieces are the words found.
@@ -163,12 +175,15 @@ function replaceWords(root, pattern, draw, keep = () => true) {
       continue;
     }
     const holder = document.createElement("template");
-    holder.innerHTML = pieces.map((piece, index) => (index % 2 ? draw(piece) : escape(piece))).join("");
+    holder.innerHTML = pieces
+      .map((piece, index) => (index % 2 && draw(piece, pieces[index - 1], pieces[index + 1])) || escape(piece))
+      .join("");
     node.replaceWith(holder.content);
   }
 }
 
-// The HTML of a reply's text with the codes and names of the records the answers gave turned into chips, and the
+// The HTML of a reply's text with the codes and names of the records the answers gave turned into chips, a name written
+// inside a longer name left as it is, and the
 // statuses the records gave, written as the person reads them, turned into status chips in the colour of their meaning.
 // Words in a link or a code block stay as they are. A record's chip leaves its status off when its line, such as an item
 // of a list, shows that status as a chip, and "overdue" on a record's line, with its brackets, is a red status chip.
@@ -181,7 +196,12 @@ export function withChips(html, records, statusRecords = records) {
   const root = document.createElement("div");
   root.innerHTML = html;
   if (terms.size) {
-    replaceWords(root, wordPattern(terms.keys(), "giu"), (word) => chipHtml(terms.get(word.toLowerCase())));
+    // A record's name inside a longer name, such as a sample type's in a customer's, is not that record.
+    replaceWords(root, wordPattern(terms.keys(), "giu"), (word, before, after) => {
+      const record = terms.get(word.toLowerCase());
+      const byCode = record.code?.toLowerCase() === word.toLowerCase();
+      return byCode || !inLongerName(before, after) ? chipHtml(record) : "";
+    });
   }
   if (statuses.size) {
     // A status is found only as the records write it, so the same word in a sentence, such as "done", stays a word.
