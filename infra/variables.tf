@@ -34,17 +34,6 @@ variable "cloudflare_zone_name" {
   default     = "soltunemontepre.tech"
 }
 
-variable "mail_dns_records" {
-  description = "The records Brevo shows when it authenticates the sending domain notify.<zone>: the brevo-code TXT, the DKIM record and the _dmarc TXT, keyed by a label. Never proxied."
-  type = map(object({
-    name    = string
-    type    = string
-    content = string
-    ttl     = optional(number, 1)
-  }))
-  default = {}
-}
-
 variable "release" {
   description = "How cd-core releases: mode is continuous or window, days such as Mon-Sun or Sat,Sun, and hours such as 23-5 in Asia/Ho_Chi_Minh"
   type = object({

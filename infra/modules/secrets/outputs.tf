@@ -40,6 +40,12 @@ output "cloudflare_api_token" {
   sensitive   = true
 }
 
+output "brevo_api_key" {
+  description = "Brevo API key that adds and authenticates the sending domain; empty until Brevo is set up"
+  value       = lookup(data.doppler_secrets.this.map, "BREVO_API_KEY", "")
+  sensitive   = true
+}
+
 output "argocd_auth_token" {
   description = "Token of the Argo CD release account, published as the ARGOCD_AUTH_TOKEN Actions secret"
   value       = data.doppler_secrets.this.map["ARGOCD_AUTH_TOKEN"]
