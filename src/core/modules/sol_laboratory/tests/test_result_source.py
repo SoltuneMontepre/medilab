@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RESULT_FILE_FORMAT,
 )
 from odoo.addons.sol_laboratory.constants.result_files import DECIMAL_COMMA, SEMICOLON
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 # What a member of the sample's folders needs: the laboratory files permission and the sample.
 MEMBER_PERMISSIONS = ("sample.read.all", "laboratory_folder.create.all")
@@ -79,7 +80,7 @@ class TestResultSource(ResultCase):
         result.action_read_file_value(file.id)
 
     def link(self, result, file):
-        file.with_context(test_result_id=result.id).action_link_to_result()
+        file.with_user(self.tester.user_id).with_context(test_result_id=result.id).action_link_to_result()
 
     def table(self, *rows):
         return "mau,dien_tich,nong_do_ppb\n" + "".join(f"{row}\n" for row in rows)
@@ -96,7 +97,7 @@ class TestResultSource(ResultCase):
     def test_column_names_without_diacritics_and_lab_codes_without_dots(self):
         self.format.write({"delimiter": SEMICOLON, "decimal_separator": DECIMAL_COMMA, "sample_column": "Mẫu"})
         self.column.column = "Nồng độ (ppb)"
-        code = self.sample.code.replace(".", "-")
+        code = assert_instance(self.sample.code, str).replace(".", "-")
         result = self.measured()
         self.read(result, self.save(f"mau;dien_tich;nong_do_ppb\n{code};918;3,02\n"))
         self.assertAlmostEqual(result.value, 0.00302, places=12)
@@ -120,7 +121,7 @@ class TestResultSource(ResultCase):
         result = self.measured()
         file = self.save(self.table(f"{self.sample.code},918,3.02"))
         self.read(result, file)
-        result.file_version_ids = [Command.unlink(file.current_version_id.id)]
+        result.file_version_ids = [Command.unlink(assert_instance(file.current_version_id.id, int))]
         self.assertFalse(result.source_version_id)
         self.assertAlmostEqual(result.value, 0.00302, places=12)
 

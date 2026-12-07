@@ -64,7 +64,7 @@ class TestResultSource(models.Model, TestResultBase):
             # A typed value, or unlinking the file the value was read from, forgets where the value came from.
             typed = "value" in vals
             self.sudo().filtered(
-                lambda result: (
+                lambda result: bool(
                     result.source_version_id and (typed or result.source_version_id not in result.file_version_ids)
                 )
             ).write({"source_version_id": False, "source_line": False})

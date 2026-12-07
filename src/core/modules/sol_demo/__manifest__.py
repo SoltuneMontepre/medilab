@@ -33,6 +33,7 @@
         "data/sol_laboratory/accreditation_scope_line.xml",
         "data/sol_laboratory/machine.xml",
         "data/sol_laboratory/result_file_format.xml",
+        "data/sol_laboratory/result_file_column.xml",
         "data/sol_laboratory/machine_service.xml",
         "data/sol_laboratory/machine_method.xml",
         "data/sol_laboratory/chemical.xml",

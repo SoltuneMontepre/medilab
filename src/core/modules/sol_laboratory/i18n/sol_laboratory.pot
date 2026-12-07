@@ -2916,6 +2916,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__active
 msgid "Active"
 msgstr ""
 
@@ -3810,6 +3811,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_unit_category_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_unit_category_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_search
 msgid "Archived"
 msgstr ""
 
@@ -6890,6 +6893,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -7011,6 +7016,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_date
 msgid "Created on"
 msgstr ""
 
@@ -8288,6 +8295,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -9212,6 +9221,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_message
 msgid "Editing Lock"
 msgstr ""
 
@@ -11115,6 +11126,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__id
 msgid "ID"
 msgstr ""
 
@@ -12291,6 +12304,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -12412,6 +12427,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -12820,6 +12837,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_partner__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__log_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__log_ids
 msgid "Log"
 msgstr ""
 
@@ -12995,6 +13014,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form_master_data
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__machine_ids
 msgid "Machines"
 msgstr ""
 
@@ -13742,6 +13762,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_field_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__name
 msgid "Name"
 msgstr ""
 
@@ -15901,6 +15922,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_authorization_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__parameter_id
 msgid "Parameter"
 msgstr ""
 
@@ -26099,6 +26121,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__unit_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__unit_id
 msgid "Unit"
 msgstr ""
 
@@ -26742,6 +26765,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_watched
 msgid "Watching Lock"
 msgstr ""
 
@@ -29132,7 +29157,9 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_source.py:0
-msgid "%(file)s has %(count)s rows for %(code)s, on lines %(lines)s: enter the result yourself."
+msgid ""
+"%(file)s has %(count)s rows for %(code)s, on lines %(lines)s: enter the "
+"result yourself."
 msgstr ""
 
 #. module: sol_laboratory
@@ -29168,7 +29195,9 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_source.py:0
-msgid "%s requires the raw data the result was measured into: link its file before sending the result."
+msgid ""
+"%s requires the raw data the result was measured into: link its file before "
+"sending the result."
 msgstr ""
 
 #. module: sol_laboratory
@@ -29255,7 +29284,9 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_source.py:0
-msgid "Line %(line)s holds \"%(text)s\", which is not a number: enter the result yourself."
+msgid ""
+"Line %(line)s holds \"%(text)s\", which is not a number: enter the result "
+"yourself."
 msgstr ""
 
 #. module: sol_laboratory
@@ -29362,12 +29393,15 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_source.py:0
-msgid "The column's unit %(unit)s does not convert to the result's unit %(target)s."
+msgid ""
+"The column's unit %(unit)s does not convert to the result's unit %(target)s."
 msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "The file the value was read from was saved again after the version read; check that the value still matches it."
+msgid ""
+"The file the value was read from was saved again after the version read; "
+"check that the value still matches it."
 msgstr ""
 
 #. module: sol_laboratory
@@ -29379,7 +29413,9 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_source.py:0
-msgid "The machine of %s has no result file format, so its value is entered by hand."
+msgid ""
+"The machine of %s has no result file format, so its value is entered by "
+"hand."
 msgstr ""
 
 #. module: sol_laboratory

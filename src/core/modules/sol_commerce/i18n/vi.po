@@ -10214,3 +10214,8 @@ msgstr ""
 "<span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\">\n"
 "                        <i class=\"oi\" data-icon=\"warning\" title=\"Cảnh báo\" aria-hidden=\"true\"/>\n"
 "                    </span>"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_machine_booking
+msgid "Machine Booking"
+msgstr "Lịch Đặt Máy"
