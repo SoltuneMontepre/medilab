@@ -21,6 +21,9 @@ export function statusHtml(label, meaning) {
   return `<span class="o_assistant_status o_assistant_status_${meaning}">${escape(label)}</span>`;
 }
 
+// The icon of a record given without its type's, such as a schedule's booking.
+const DEFAULT_ICON = "description";
+
 // The chip's HTML; a click on it is given to openRecord by the element that shows it.
 export function chipHtml(record) {
   const title = [record.type, record.code && record.name !== record.code ? record.name : "", record.status]
@@ -31,7 +34,7 @@ export function chipHtml(record) {
     : "";
   return (
     `<a href="#" class="o_assistant_chip" data-model="${escape(record.model)}" data-id="${record.id}" title="${escape(title)}">` +
-    `<i class="oi" data-icon="${escape(record.icon)}" role="img" aria-label="${escape(record.type)}"></i>` +
+    `<i class="oi" data-icon="${escape(record.icon || DEFAULT_ICON)}" role="img" aria-label="${escape(record.type || "")}"></i>` +
     `<span class="o_assistant_chip_label">${escape(record.code || record.name)}</span>${status}</a>`
   );
 }
