@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantComposer">
+    <footer class="o_assistant_composer p-2" t-on-dragover.prevent="" t-on-drop.prevent="(ev) => this.addImages(ev.dataTransfer.files)">
+        <div class="o_assistant_box border rounded-4 bg-view px-2 pt-2 pb-1">
+            <div t-if="this.local.images.length" class="o_assistant_attached d-flex flex-wrap gap-2 mb-1">
+                <div t-foreach="this.local.images" t-as="image" t-key="image.url" class="o_assistant_attached_image position-relative">
+                    <img class="rounded border" t-att-src="image.url" t-att-alt="image.file.name" t-att-title="image.file.name"/>
+                    <button type="button" class="btn btn-sm o_assistant_unattach" title="Remove" t-on-click="() => this.removeImage(image)">
+                        <i class="oi" data-icon="close" role="img" aria-label="Remove"/>
+                    </button>
+                </div>
+            </div>
+            <textarea class="form-control border-0 shadow-none bg-transparent px-1 o_assistant_input" rows="1" placeholder="Ask the assistant" t-ref="this.input" t-att-value="this.local.draft" t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKey(ev)" t-on-paste="(ev) => this.onPaste(ev)" t-att-disabled="this.state.sending"/>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-sm btn-link text-reset o_assistant_attach" title="Add images" t-att-disabled="this.state.sending" t-on-click="() => this.fileInput().click()">
+                    <i class="oi" data-icon="add" role="img" aria-label="Add images"/>
+                </button>
+                <input type="file" class="d-none" accept="image/png,image/jpeg,image/gif,image/webp" multiple="multiple" t-ref="this.fileInput" t-on-change="(ev) => this.onFiles(ev)"/>
+                <select class="form-select form-select-sm border-0 bg-transparent shadow-none w-auto text-muted o_assistant_mode" aria-label="Mode" t-on-change="(ev) => this.onMode(ev)">
+                    <option t-foreach="this.modes" t-as="mode" t-key="mode.value" t-att-value="mode.value"
+                            t-att-selected="(this.state.current?.mode or 'read_only') === mode.value"
+                            t-att-disabled="this.isLater(mode)"
+                            t-out="this.isLater(mode) ? mode.label + ' (later)' : mode.label"/>
+                </select>
+                <span class="flex-grow-1"/>
+                <span t-if="this.usage" class="o_assistant_usage d-inline-flex align-items-center me-1" t-att-title="this.usage.title">
+                    <svg width="16" height="16" viewBox="0 0 36 36" role="img" t-att-aria-label="this.usage.title">
+                        <circle class="o_assistant_usage_track" cx="18" cy="18" r="15" fill="none" stroke-width="5"/>
+                        <circle cx="18" cy="18" r="15" fill="none" stroke-width="5" pathLength="100" stroke-linecap="round"
+                                transform="rotate(-90 18 18)"
+                                t-attf-class="o_assistant_usage_used #{this.usage.percent >= 90 ? 'text-danger' : this.usage.percent >= 70 ? 'text-warning' : 'text-primary'}"
+                                t-att-stroke-dasharray="this.usage.percent + ' 100'"/>
+                    </svg>
+                </span>
+                <button type="button" class="btn btn-primary rounded-circle o_assistant_send" title="Send" t-att-disabled="this.state.sending or !this.canSend" t-on-click="() => this.send()">
+                    <i class="oi" data-icon="arrow_upward" role="img" aria-label="Send"/>
+                </button>
+            </div>
+        </div>
+    </footer>
+</t>
+
+</templates>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantPlan">
+    <div class="o_assistant_plan">
+        <div class="small text-muted mb-1">Plan</div>
+        <ul class="list-unstyled mb-0">
+            <li t-foreach="this.props.steps" t-as="step" t-key="step_index" t-attf-class="o_assistant_plan_step o_assistant_plan_#{step.state} d-flex align-items-center gap-2">
+                <i t-if="step.state === 'completed'" class="oi oi-filled" data-icon="check_circle" role="img" aria-label="Completed"/>
+                <i t-elif="step.state === 'in_progress' and this.props.streaming" class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="In progress"/>
+                <i t-elif="step.state === 'in_progress'" class="oi text-primary" data-icon="radio_button_checked" role="img" aria-label="In progress"/>
+                <span t-else="" class="o_assistant_plan_pending_icon" role="img" aria-label="Pending"/>
+                <span t-out="step.title"/>
+            </li>
+        </ul>
+    </div>
+</t>
+
+</templates>

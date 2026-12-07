@@ -1,0 +1,86 @@
+// The panel builds a conversation's messages from the server's events, the same way while a turn streams and when a
+// conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts
+// and lists of steps in order. Its phase, while it streams, is thinking until words or a step come, reading while a
+// step runs, then writing.
+
+function lastReply(conversation) {
+  return conversation.messages.findLast((message) => message.role === "assistant");
+}
+
+function findStep(reply, id) {
+  return reply.parts.flatMap((part) => part.steps || []).find((step) => step.id === id);
+}
+
+export function reduce(conversation, event) {
+  const reply = lastReply(conversation);
+  switch (event.type) {
+    case "person":
+      conversation.messages.push({ id: event.id, role: "person", text: event.text, images: event.images });
+      break;
+    case "reply":
+      conversation.messages.push({ id: event.id, role: "assistant", plan: [], parts: [], phase: "thinking", error: "" });
+      break;
+    case "text": {
+      // The words of a later round, after a step, start a new part.
+      const last = reply.parts.at(-1);
+      if (reply.phase === "writing" && last?.text !== undefined) {
+        last.text += event.text;
+      } else {
+        reply.parts.push({ text: event.text });
+      }
+      reply.phase = "writing";
+      break;
+    }
+    case "step": {
+      const known = findStep(reply, event.id);
+      if (known) {
+        known.state = event.state;
+      } else {
+        const step = { id: event.id, label: event.label, state: event.state };
+        const last = reply.parts.at(-1);
+        if (last?.steps) {
+          last.steps.push(step);
+        } else {
+          reply.parts.push({ steps: [step] });
+        }
+      }
+      reply.phase = event.state === "running" ? "reading" : "thinking";
+      break;
+    }
+    case "plan":
+      reply.plan = event.steps;
+      reply.phase = "thinking";
+      break;
+    case "error":
+      reply.error = event.message;
+      break;
+    case "title":
+      conversation.title = event.title;
+      break;
+  }
+}
+
+// The end of a reply: it no longer streams, and a reply that shows nothing is left out.
+export function settle(conversation) {
+  const reply = lastReply(conversation);
+  if (!reply) {
+    return;
+  }
+  reply.phase = null;
+  if (!reply.parts.length && !reply.plan.length && !reply.error) {
+    conversation.messages.splice(conversation.messages.indexOf(reply), 1);
+  }
+}
+
+// A stored conversation's messages, built from its events.
+export function replay(conversation, events) {
+  conversation.messages = [];
+  for (const event of events) {
+    if (event.type === "person") {
+      settle(conversation);
+    }
+    reduce(conversation, event);
+  }
+  settle(conversation);
+  return conversation;
+}

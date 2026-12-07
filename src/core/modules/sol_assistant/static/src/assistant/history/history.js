@@ -1,0 +1,52 @@
+import { Component, proxy } from "@odoo/owl";
+
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
+
+// The person's conversations, with search, rename and delete.
+export class AssistantHistory extends Component {
+  static template = "sol_assistant.AssistantHistory";
+
+  setup() {
+    this.assistant = useService("sol_assistant");
+    this.dialog = useService("dialog");
+    this.local = proxy({ renaming: null, title: "" });
+  }
+
+  get state() {
+    return this.assistant.state;
+  }
+
+  async search(event) {
+    this.state.query = event.target.value;
+    await this.assistant.loadConversations();
+  }
+
+  startRename(conversation) {
+    this.local.renaming = conversation.id;
+    this.local.title = conversation.title;
+  }
+
+  async rename(conversation) {
+    await this.assistant.rename(conversation, this.local.title);
+    this.local.renaming = null;
+  }
+
+  onRenameKey(event, conversation) {
+    if (event.key === "Enter") {
+      this.rename(conversation);
+    } else if (event.key === "Escape") {
+      this.local.renaming = null;
+    }
+  }
+
+  remove(conversation) {
+    this.dialog.add(ConfirmationDialog, {
+      body: _t("Delete the conversation “%s”? It cannot be brought back.", conversation.title),
+      confirmLabel: _t("Delete"),
+      confirm: () => this.assistant.remove(conversation),
+      cancel: () => {},
+    });
+  }
+}

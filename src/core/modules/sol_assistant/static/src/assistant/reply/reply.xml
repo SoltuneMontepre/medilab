@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantReply">
+    <t t-set="reply" t-value="this.props.reply"/>
+    <div class="o_assistant_reply">
+        <AssistantPlan t-if="reply.plan.length" steps="reply.plan" streaming="!!reply.phase"/>
+        <t t-foreach="reply.parts" t-as="part" t-key="part_index">
+            <ul t-if="part.steps" class="o_assistant_steps small">
+                <li t-foreach="part.steps" t-as="step" t-key="step.id" t-attf-class="o_assistant_step o_assistant_step_#{step.state}">
+                    <i t-if="step.state === 'running'" class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
+                    <i t-elif="step.state === 'refused'" class="oi text-warning" data-icon="block" role="img" aria-label="Refused"/>
+                    <i t-else="" class="oi text-success" data-icon="check_circle" role="img" aria-label="Done"/>
+                    <span t-attf-class="#{step.state === 'running' ? 'o_assistant_shimmer' : step.state === 'refused' ? 'text-muted text-decoration-line-through' : ''}" t-out="step.label"/>
+                </li>
+            </ul>
+            <MarkdownText t-else="" text="part.text" streaming="reply.phase === 'writing' and part_last"/>
+        </t>
+        <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
+            <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Thinking"/>
+            <span class="o_assistant_shimmer">Thinking</span>
+        </div>
+        <div t-if="reply.error" class="o_assistant_failed d-flex gap-1 text-muted">
+            <i class="oi text-warning" data-icon="error" role="img" aria-label="Unavailable"/>
+            <span t-out="reply.error"/>
+        </div>
+    </div>
+</t>
+
+</templates>

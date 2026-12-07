@@ -1,9 +1,12 @@
 import { proxy } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
-import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
+
+import { assistantApi } from "./api";
+import { reduce, replay, settle } from "./reducer";
+import { streamedEvents } from "./stream";
 
 // The modes the assistant works in so far; the others are shown and say they come later.
 export const WORKING_MODES = ["read_only"];
@@ -28,13 +31,13 @@ export const assistantService = {
     });
 
     async function loadUsage() {
-      state.usage = await rpc("/sol_assistant/usage", {});
+      state.usage = await assistantApi.usage();
     }
 
     async function loadConversations() {
       state.loadingHistory = true;
       try {
-        state.conversations = await rpc("/sol_assistant/conversations", { query: state.query || null });
+        state.conversations = await assistantApi.conversations(state.query);
       } finally {
         state.loadingHistory = false;
       }
@@ -45,7 +48,8 @@ export const assistantService = {
       state.error = "";
       state.loading = true;
       try {
-        state.current = await rpc("/sol_assistant/conversations/read", { conversation_id: conversationId });
+        const { events, ...conversation } = await assistantApi.read(conversationId);
+        state.current = replay(conversation, events);
       } finally {
         state.loading = false;
       }
@@ -73,7 +77,7 @@ export const assistantService = {
     }
 
     async function rename(conversation, title) {
-      const renamed = await rpc("/sol_assistant/conversations/rename", { conversation_id: conversation.id, title });
+      const renamed = await assistantApi.rename(conversation.id, title);
       Object.assign(conversation, renamed);
       if (state.current?.id === conversation.id) {
         state.current.title = renamed.title;
@@ -81,7 +85,7 @@ export const assistantService = {
     }
 
     async function remove(conversation) {
-      await rpc("/sol_assistant/conversations/delete", { conversation_id: conversation.id });
+      await assistantApi.remove(conversation.id);
       state.conversations = state.conversations.filter((found) => found.id !== conversation.id);
       if (state.current?.id === conversation.id) {
         state.current = null;
@@ -97,7 +101,7 @@ export const assistantService = {
       if (!state.current?.id) {
         return;
       }
-      const changed = await rpc("/sol_assistant/conversations/mode", { conversation_id: state.current.id, mode });
+      const changed = await assistantApi.setMode(state.current.id, mode);
       state.current.mode = changed.mode;
     }
 
@@ -108,94 +112,39 @@ export const assistantService = {
       }
       const conversation = state.current;
       if (!conversation.id) {
-        Object.assign(conversation, await rpc("/sol_assistant/conversations/create", {}));
+        Object.assign(conversation, await assistantApi.create());
       }
-      conversation.messages.push({
-        id: `person-${Date.now()}`,
-        role: "person",
+      const sentAt = Date.now();
+      reduce(conversation, {
+        type: "person",
+        id: `person-${sentAt}`,
         text,
         images: images.map((image) => ({ url: image.url, name: image.file.name })),
       });
-      // The reply's plan is the checklist the assistant keeps for a request of several steps; its parts are its texts
-      // and its lists of steps, in order. phase: thinking until words or a step come,
-      // reading while a step runs, then writing.
-      const answer = { id: `assistant-${Date.now()}`, role: "assistant", plan: [], parts: [], phase: "thinking", error: "" };
-      conversation.messages.push(answer);
-      const shown = conversation.messages.at(-1);
+      reduce(conversation, { type: "reply", id: `assistant-${sentAt}` });
       state.sending = true;
       state.error = "";
       try {
-        const body = new FormData();
-        body.append("conversation_id", conversation.id);
-        body.append("text", text);
-        for (const image of images) {
-          body.append("images", image.file, image.file.name);
-        }
-        body.append("csrf_token", odoo.csrf_token);
-        const response = await fetch("/sol_assistant/conversations/send", { method: "POST", body });
-        if (!response.ok) {
-          throw new Error(response.statusText);
-        }
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let pending = "";
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) {
-            break;
-          }
-          pending += decoder.decode(value, { stream: true });
-          const lines = pending.split("\n");
-          pending = lines.pop();
-          for (const line of lines.filter(Boolean)) {
-            const event = JSON.parse(line);
-            if (event.type === "text") {
-              // The words of a later round, after a step, start a new part.
-              const last = shown.parts.at(-1);
-              if (shown.phase === "writing" && last?.text !== undefined) {
-                last.text += event.text;
-              } else {
-                shown.parts.push({ text: event.text });
-              }
-              shown.phase = "writing";
-            } else if (event.type === "operation" && event.state === "running") {
-              const last = shown.parts.at(-1);
-              if (last?.steps) {
-                last.steps.push({ name: event.name, state: "running" });
-              } else {
-                shown.parts.push({ steps: [{ name: event.name, state: "running" }] });
-              }
-              shown.phase = "reading";
-            } else if (event.type === "operation") {
-              const step = shown.parts
-                .flatMap((part) => part.steps || [])
-                .findLast((found) => found.name === event.name && found.state === "running");
-              if (step) {
-                step.state = event.state;
-              }
-              shown.phase = "thinking";
-            } else if (event.type === "plan") {
-              shown.plan = event.steps;
-              shown.phase = "thinking";
-            } else if (event.type === "error") {
-              shown.error = event.message;
-            } else if (event.type === "done") {
-              state.usage = event.usage;
-            }
+        const response = await assistantApi.send(
+          conversation.id,
+          text,
+          images.map((image) => image.file)
+        );
+        for await (const event of streamedEvents(response)) {
+          if (event.type === "done") {
+            state.usage = event.usage;
+          } else {
+            reduce(conversation, event);
           }
         }
       } catch {
-        shown.error = _t("The model is unavailable: the assistant could not be reached. Try again.");
+        reduce(conversation, {
+          type: "error",
+          message: _t("The model is unavailable: the assistant could not be reached. Try again."),
+        });
       } finally {
         state.sending = false;
-        shown.phase = null;
-        if (!shown.parts.length && !shown.plan.length && !shown.error) {
-          conversation.messages.splice(conversation.messages.indexOf(shown), 1);
-        }
-        const fresh = await rpc("/sol_assistant/conversations/read", { conversation_id: conversation.id });
-        if (state.current?.id === conversation.id) {
-          state.current.title = fresh.title;
-        }
+        settle(conversation);
       }
     }
 

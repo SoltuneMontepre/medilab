@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantMessageList">
+    <div class="o_assistant_messages flex-grow-1 overflow-auto px-3 py-2">
+        <div t-if="this.props.loading" class="placeholder-glow o_assistant_skeleton">
+            <div class="d-flex justify-content-end mb-3"><span class="placeholder col-7 rounded-3 o_assistant_skeleton_bubble"/></div>
+            <span class="placeholder col-11 rounded mb-2"/>
+            <span class="placeholder col-9 rounded mb-2"/>
+            <span class="placeholder col-6 rounded mb-4"/>
+            <div class="d-flex justify-content-end mb-3"><span class="placeholder col-5 rounded-3 o_assistant_skeleton_bubble"/></div>
+            <span class="placeholder col-10 rounded mb-2"/>
+            <span class="placeholder col-8 rounded"/>
+        </div>
+        <div t-elif="!this.props.conversation?.messages?.length" class="text-muted o_assistant_empty">
+            Ask about your tasks and your day, such as “What should I do first today?”
+        </div>
+        <div t-foreach="this.props.loading ? [] : (this.props.conversation?.messages or [])" t-as="message" t-key="message.id"
+             t-attf-class="o_assistant_message o_assistant_message_#{message.role} mb-3">
+            <t t-if="message.role === 'person'">
+                <div t-if="message.images?.length" class="o_assistant_images d-flex flex-wrap justify-content-end gap-1 mb-1">
+                    <a t-foreach="message.images" t-as="image" t-key="image.id or image.url" t-att-href="image.url or ('/web/image/' + image.id)" target="_blank" t-att-title="image.name">
+                        <img class="o_assistant_image rounded border" t-att-src="image.url or ('/web/image/' + image.id)" t-att-alt="image.name"/>
+                    </a>
+                </div>
+                <div t-if="message.text" class="o_assistant_text" t-out="message.text"/>
+            </t>
+            <AssistantReply t-else="" reply="message"/>
+        </div>
+        <div t-ref="this.end"/>
+    </div>
+</t>
+
+</templates>
