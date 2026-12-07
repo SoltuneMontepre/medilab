@@ -58,49 +58,55 @@ class SamplePortion(models.Model, SamplePortionBase):
         it and each sampling group its testing methods form there, sized by their sampling requirements as they stand
         now. A test accepted on a subcontracted way goes to the department of the default way, which outsources it, but
         is sized by the method the customer accepted. Cancelled tests and tests without a department are left out."""
-        requirements = self.env[MODEL_SAMPLING_REQUIREMENT].sudo()
-        portions = self.sudo()
         samples = self.env[MODEL_SAMPLE].browse(sample_ids).sudo()
         for sample in samples.filtered(lambda sample: not sample.portion_ids):
-            department_of, method_of = {}, {}
-            for test, way in sample._way_by_test().items():
-                if way.department_id and test.status != "cancelled":
-                    department_of[test] = way.department_id
-                    method_of[test] = test.accepted_method_id.method_id or way.method_id
-            planned = []
-            for department in sorted(set(department_of.values()), key=lambda dept: dept.name or ""):
-                tests = sample.test_ids.filtered(
-                    lambda test, department=department: department_of.get(test) == department
-                )
-                rows, missing = requirements._sampling_rows(
-                    sample.sample_type_id, tests.mapped(lambda test: method_of[test])
-                )
-                for row in rows:
-                    planned.append(
-                        (department, row, tests.filtered(lambda test, row=row: method_of[test] in row["methods"]))
-                    )
-                if missing:
-                    planned.append(
-                        (department, None, tests.filtered(lambda test, missing=missing: method_of[test] in missing))
-                    )
-            if len(planned) < 2:
-                continue
-            # ponytail: a sampling group whose methods state amounts in two units gives a portion per unit.
-            for number, (department, row, tests) in enumerate(planned, start=1):
-                requirement = row["requirements"][:1] if row else requirements
-                portion = portions.create(
-                    {
-                        "sample_id": sample.id,
-                        "number": number,
-                        "code": f"{sample.code}-{number}",
-                        "department_id": department.id,
-                        "group_number": row["group"] if row else 0,
-                        "container_type": requirement.container_type,
-                        "preservation": requirement.preservation,
-                        "amount": row["amount"] if row else 0,
-                        "unit_id": row["unit"].id if row else False,
-                        "method_ids": (row["methods"] if row else tests.mapped(lambda test: method_of[test])).ids,
-                        "test_ids": tests.ids,
-                    }
-                )
-                portion._copy_translations(requirement)
+            planned = self._plan_portions(sample)
+            if len(planned) > 1:
+                self._create_portions(sample, planned)
+
+    @api.model
+    def _plan_portions(self, sample):
+        """The department, sampling group row (None for methods without a sampling requirement), testing methods and
+        tests of each portion the sample splits into."""
+        department_of, method_of = {}, {}
+        for test, way in sample._way_by_test().items():
+            if way.department_id and test.status != "cancelled":
+                department_of[test] = way.department_id
+                method_of[test] = test.accepted_method_id.method_id or way.method_id
+        requirements = self.env[MODEL_SAMPLING_REQUIREMENT].sudo()
+        planned = []
+        for department in sorted(set(department_of.values()), key=lambda dept: dept.name or ""):
+            tests = sample.test_ids.filtered(lambda test, department=department: department_of.get(test) == department)
+            rows, missing = requirements._sampling_rows(
+                sample.sample_type_id, tests.mapped(lambda test: method_of[test])
+            )
+            groups = [(row, row["methods"]) for row in rows] + ([(None, missing)] if missing else [])
+            planned += [
+                (department, row, methods, tests.filtered(lambda test, methods=methods: method_of[test] in methods))
+                for row, methods in groups
+            ]
+        return planned
+
+    @api.model
+    def _create_portions(self, sample, planned):
+        """Create the planned portions of the sample, numbered in order."""
+        requirements = self.env[MODEL_SAMPLING_REQUIREMENT].sudo()
+        # ponytail: a sampling group whose methods state amounts in two units gives a portion per unit.
+        for number, (department, row, methods, tests) in enumerate(planned, start=1):
+            requirement = row["requirements"][:1] if row else requirements
+            portion = self.sudo().create(
+                {
+                    "sample_id": sample.id,
+                    "number": number,
+                    "code": f"{sample.code}-{number}",
+                    "department_id": department.id,
+                    "group_number": row["group"] if row else 0,
+                    "container_type": requirement.container_type,
+                    "preservation": requirement.preservation,
+                    "amount": row["amount"] if row else 0,
+                    "unit_id": row["unit"].id if row else False,
+                    "method_ids": methods.ids,
+                    "test_ids": tests.ids,
+                }
+            )
+            portion._copy_translations(requirement)

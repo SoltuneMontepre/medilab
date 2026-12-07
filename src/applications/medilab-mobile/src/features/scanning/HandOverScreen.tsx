@@ -140,6 +140,10 @@ export function HandOverScreen() {
     });
   }
 
+  function remove(code: string) {
+    setItems((current) => current.filter((each) => each.code !== code));
+  }
+
   return (
     <Screen
       title={t("handOver.title")}
@@ -192,7 +196,7 @@ export function HandOverScreen() {
                   accessibilityLabel={t("handOver.remove", { code: item.code })}
                   testID={`hand-over-remove-${department.id}-${item.code}`}
                   style={styles.remove}
-                  onPress={() => setItems((current) => current.filter((each) => each.code !== item.code))}
+                  onPress={() => remove(item.code)}
                 >
                   <Icon name="close" />
                 </Pressable>

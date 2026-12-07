@@ -200,7 +200,7 @@ class TestDepartmentHandover(RequestCase):
         self.hand_over_as_staff(sample, self.department)
         samples = self.env[MODEL_SAMPLE].with_user(self.staff.user_id)
 
-        opened = samples.browse(sample.id).action_open_department_handover()
+        opened = samples.browse(sample.ids).action_open_department_handover()
         self.assertEqual(opened["res_model"], MODEL_DEPARTMENT_HANDOVER)
         self.assertEqual(opened["context"], {"active_model": MODEL_SAMPLE, "active_ids": sample.ids})
         with self.assertRaisesRegex(UserError, f"{sample.code} and {other.code} have no department left in common"):
