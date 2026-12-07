@@ -24,6 +24,32 @@ METHODS = ("email", "in_person", "post")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_ORDER, "_current_report"),
+    (MODEL_ORDER, "partner_id"),
+    (MODEL_TEST_REPORT, "_check_start_delivery"),
+    (MODEL_TEST_REPORT, "_start_delivery_refusal"),
+    (MODEL_TEST_REPORT, "_check_deliverable"),
+    (MODEL_TEST_REPORT, "_check_permission"),
+    (MODEL_TEST_REPORT, "can_record_delivery"),
+    (MODEL_TEST_REPORT, "delivery_method"),
+    (MODEL_TEST_REPORT, "delivery_started_at"),
+    (MODEL_TEST_REPORT, "request_id"),
+    (MODEL_TEST_REPORT, "status"),
+    (MODEL_TEST_REPORT_DELIVERY_START, "action_start"),
+    (MODEL_TEST_REPORT_DELIVERY_START, "report_id"),
+    (MODEL_TEST_REPORT_DELIVERY_START, "delivery_method"),
+    (MODEL_TEST_REPORT_DELIVERY_START, "recipient_id"),
+    (MODEL_TEST_REPORT_DELIVERY_START, "postal_address"),
+    (MODEL_TEST_REPORT_DELIVERY_START, "pickup_at"),
+    (MODEL_TEST_REPORT_DELIVER, "action_confirm"),
+    (MODEL_TEST_REPORT_DELIVER, "report_id"),
+    (MODEL_TEST_REPORT_DELIVER, "received_by_name"),
+    (MODEL_TEST_REPORT_DELIVER, "delivered_at"),
+    (MODEL_RES_PARTNER, "email_bounced"),
+]
+
 
 def may_deliver(env):
     return env[MODEL_TEST_REPORT]._has_permission("deliver")

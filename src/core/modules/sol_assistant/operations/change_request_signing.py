@@ -13,6 +13,16 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_CHANGE_REQUEST
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_CHANGE_REQUEST, "approval_can_sign"),
+    (MODEL_CHANGE_REQUEST, "document_name"),
+    (MODEL_CHANGE_REQUEST, "requested_change"),
+    (MODEL_CHANGE_REQUEST, "reason"),
+    (MODEL_CHANGE_REQUEST, "requested_by_id"),
+    (MODEL_CHANGE_REQUEST, "status"),
+]
+
 
 def request_to_approve(env, arguments):
     """The change request, checked as its Approve button checks it before the signing code is asked."""

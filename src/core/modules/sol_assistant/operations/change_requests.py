@@ -30,6 +30,17 @@ REQUEST_ARGUMENTS = {
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_CHANGE_REQUEST, "_mobile_waiting"),
+    (MODEL_CHANGE_REQUEST, "_mobile_values"),
+    (MODEL_CHANGE_REQUEST, "_mobile_detail"),
+    (MODEL_CHANGE_REQUEST, "report_change_request_id"),
+    (MODEL_CHANGE_REQUEST, "result_change_request_ids"),
+    (MODEL_CHANGE_REQUEST, "requested_by_id"),
+    (MODEL_CHANGE_REQUEST, "status"),
+]
+
 
 def request_of(env, request_id):
     return find_readable(env, MODEL_CHANGE_REQUEST, request_id)

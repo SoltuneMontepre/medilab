@@ -17,6 +17,22 @@ STAGES = ("waiting", "held", "pickup", "posting", "sent")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_ORDER, "report_delivery_stage"),
+    (MODEL_ORDER, "report_delivery_late"),
+    (MODEL_ORDER, "report_code"),
+    (MODEL_ORDER, "report_issued_at"),
+    (MODEL_ORDER, "report_waiting_days"),
+    (MODEL_ORDER, "report_recipient"),
+    (MODEL_ORDER, "report_pickup_at"),
+    (MODEL_ORDER, "report_delivery_started_at"),
+    (MODEL_ORDER, "report_delivery_started_by"),
+    (MODEL_ORDER, "report_delivered_at"),
+    (MODEL_ORDER, "report_delivered_by"),
+    (MODEL_ORDER, "can_start_report_delivery"),
+]
+
 
 def appointment(order, value):
     """The pickup appointment in the person's time zone, as YYYY-MM-DD HH:MM."""

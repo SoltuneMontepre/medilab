@@ -12,6 +12,14 @@ from odoo.addons.sol_laboratory.models.testing.sample_test import OPEN_STATUSES
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_SAMPLE_TEST, "action_cancel"),
+    (MODEL_SAMPLE_TEST, "_cancels"),
+    (MODEL_SAMPLE_TEST, "_check_permission"),
+    (MODEL_SAMPLE_TEST, "status"),
+]
+
 
 def test_to_cancel(env, arguments):
     """The sample test and the reason, checked as cancelling checks them, so no card offers what would be refused."""
