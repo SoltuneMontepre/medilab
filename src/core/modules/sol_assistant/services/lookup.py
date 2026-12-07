@@ -32,6 +32,8 @@ TELEX_DOUBLED = re.compile(r"([aeo])\1")
 TELEX_HORN = re.compile(r"([aou])w")
 # A VNI tone or mark: digits after a vowel or d, or at the end of a word.
 VNI_KEYS = re.compile(r"(?<=[aeiouyd])[1-9]+|(?<=[a-z])[1-9]+(?=\s|$)")
+# The marks around a word that are not part of it.
+WORD_MARKS = ":;,.!?()[]\"'"
 CODE_SEPARATORS = re.compile(r"[\s\-_./]")
 LIKE_WILDCARDS = re.compile(r"([%_\\])")
 
@@ -70,15 +72,21 @@ def ratio(first, second):
     return SequenceMatcher(None, first, second).ratio()
 
 
+def words_of(text):
+    """The words of a folded text, without the marks around them, such as the colon of "Report posting:"."""
+    return [word for word in (word.strip(WORD_MARKS) for word in text.split()) if word]
+
+
 def name_score(reading, name):
-    """How close a folded reading is to a folded name: 1 when they are the same, WORDS_SCORE when each word of the
-    reading is one of the name's, else the share of its words close to one of the name's, each counted by how close,
-    or how close the whole texts are when they are close, such as a name written without its spaces."""
-    if reading == name:
-        return 1.0
-    words, name_words = reading.split(), name.split()
+    """How close a folded reading is to a folded name: 1 when they are the same, without the marks around their
+    words, WORDS_SCORE when each word of the reading is one of the name's, else the share of its words close to one
+    of the name's, each counted by how close, or how close the whole texts are when they are close, such as a name
+    written without its spaces."""
+    words, name_words = words_of(reading), words_of(name)
     if not words or not name_words:
         return 0.0
+    if words == name_words:
+        return 1.0
     if set(words) <= set(name_words):
         return WORDS_SCORE
     closest = (max(ratio(word, known) for known in name_words) for word in words)

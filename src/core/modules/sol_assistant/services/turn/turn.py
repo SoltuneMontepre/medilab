@@ -616,9 +616,10 @@ class Turn:
                 time.sleep(RETRY_PAUSE_SECONDS)
 
     def help_answer(self, called):
-        """Whether a text answers how MediLab works: the turn called only the guide and help, and made no change, as
-        one that goes on after Do it did."""
-        return not self.facts.changed and called <= HELP_OPERATIONS
+        """Whether a text answers how MediLab works: the turn called only the guide and help and made no change, as
+        one that goes on after Do it did, and its message does not answer which record a name or code is."""
+        chose = bool(self.answered and self.answered.get("about"))
+        return not self.facts.changed and called <= HELP_OPERATIONS and not chose
 
     def shape_facts(self, text, called):
         """What the reply's shape is held to: the person's request and language, and what the turn shows beside

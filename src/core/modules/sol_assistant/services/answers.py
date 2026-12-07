@@ -48,6 +48,9 @@ REPEATED_NOTE = (
 # What the model is told of a message that answers its question with a no.
 DECLINED_NOTE = "That is a No: ask me with question_ask, kind value, who or which one I mean, and never look up the same words again."
 
+# What the model is told of a message that answers MediLab's question of which record a name or code is.
+CHOSEN_NOTE = "Do now what my message before your question asked, with the record I chose: call its operation."
+
 
 def asking(messages):
     """The answer whose question ends the conversation's stored messages, which the person has not answered yet, or
@@ -77,10 +80,12 @@ def asked_in(message):
 
 
 def answering(asked, text):
-    """What the model is told of the person's message that follows its question: which question it answers, and what
-    to do when it is a no."""
+    """What the model is told of the person's message that follows its question: which question it answers, what to
+    do when it is a no, and to act on the earlier request when it chooses the record MediLab asked about."""
     note = f'My message answers your question "{asked["text"]}".'
-    return f"{note} {DECLINED_NOTE}" if plain(text or "") in NO_WORDS else note
+    if plain(text or "") in NO_WORDS:
+        return f"{note} {DECLINED_NOTE}"
+    return f"{note} {CHOSEN_NOTE}" if asked.get("about") else note
 
 
 def plain(text):
