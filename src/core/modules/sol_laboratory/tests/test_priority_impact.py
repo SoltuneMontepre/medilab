@@ -117,7 +117,23 @@ class TestPriorityClassification(SchedulingCase):
             with self.subTest(requested=requested, rows=rows):
                 self.assertEqual(self.classify(requested, rows)["impact"], impact)
 
-    def test_an_infeasible_date_gives_the_earliest_date_without_moving_scheduled_bookings(self):
+    def test_an_infeasible_date_carries_the_earliest_arrangement_for_the_head_of_laboratory(self):
         result = self.classify(date(2026, 10, 12))
 
-        self.assertEqual((result["date"], result["reason"]), (date(2026, 10, 14), REASON_NOT_BEFORE_DATE))
+        self.assertEqual((result["date"], result["reason"]), (date(2026, 10, 13), REASON_NOT_BEFORE_DATE))
+        self.assertEqual(result["rows"], [{"kind": "commitment"}])
+
+    def test_an_infeasible_date_keeps_the_ahead_run_when_lifting_reaches_no_earlier_date(self):
+        runs = self.runs([{"kind": "shifted"}]) | {"lifted": date(2026, 10, 15)}
+
+        result = self.env[MODEL_TEST_REQUEST]._classify_priority(runs, date(2026, 10, 12))
+
+        self.assertEqual((result["impact"], result["date"]), (IMPACT_INFEASIBLE, date(2026, 10, 14)))
+        self.assertEqual(result["rows"], [{"kind": "shifted"}])
+
+    def test_an_infeasible_date_falls_back_to_the_behind_run(self):
+        runs = self.runs([]) | {"ahead": False, "lifted": False, "incoming": [{"kind": "incoming"}]}
+
+        result = self.env[MODEL_TEST_REQUEST]._classify_priority(runs, date(2026, 10, 12))
+
+        self.assertEqual((result["date"], result["rows"]), (date(2026, 10, 16), [{"kind": "incoming"}]))

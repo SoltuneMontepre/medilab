@@ -108,9 +108,10 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
 
     def _answer_date(self):
         """The date the answers are for: a draft's requested date, or its expected return date when the customer gave
-        none; a sent quotation's expected return date, as it was sent."""
+        none or it is an accepted priority order; a sent quotation's expected return date, as it was sent."""
         self.ensure_one()
-        if self.state == "draft" and self not in self._frozen_by_quotation() and self.requested_date:
+        draft = self.state == "draft" and self not in self._frozen_by_quotation()
+        if draft and self.requested_date and not self.priority:
             return self.requested_date
         return self.committed_date
 

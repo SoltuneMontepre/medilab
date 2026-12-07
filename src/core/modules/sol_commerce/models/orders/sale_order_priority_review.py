@@ -31,6 +31,7 @@ ASSESSMENT_FIELDS = (
     "priority_impact",
     "priority_earliest_date",
     "priority_signature",
+    "priority_checked_on",
     "priority_review_status",
     "priority_review_note",
 )
@@ -48,6 +49,8 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
         priority_earliest_date = fields.Date(string="Earliest Date", readonly=True, copy=False)
         # What the order's tests and dates were when the schedule was checked, to tell a stale check.
         priority_signature = fields.Char(readonly=True, copy=False)
+        # The day the schedule was last checked, since a check from an earlier day no longer holds.
+        priority_checked_on = fields.Date(string="Schedule Checked on", readonly=True, copy=False)
         # Where the Head of Laboratory's review of the request stands; empty when none was asked for.
         priority_review_status = fields.Selection(
             REVIEW_SELECTION, string="Head of Laboratory Review", readonly=True, copy=False
@@ -82,6 +85,7 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
         "priority_review_note",
         "priority_approval_path",
         "priority_signature",
+        "priority_checked_on",
         "requested_date",
         "expected_collection_date",
         "order_line.parameter_method_id",
@@ -97,11 +101,16 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
             order.priority_outcome, order.priority_outcome_tone, order.priority_next = order._priority_outcome()
 
     def _priority_check_stale(self):
-        """Whether the order's tests or dates changed since the schedule was checked, before it is even saved."""
+        """Whether the order's tests or dates changed since the schedule was checked, before it is even saved, or the
+        check is from an earlier day while no review of it waits or was approved."""
         self.ensure_one()
         if self.priority_request != "requested" or not self.priority_impact or not self.priority_signature:
             return False
-        return self._priority_signature() != self.priority_signature
+        if self._priority_signature() != self.priority_signature:
+            return True
+        reviewed = self.priority_review_status in (REVIEW_PENDING, REVIEW_APPROVED)
+        checked_on = self.priority_checked_on
+        return not reviewed and (not checked_on or checked_on < fields.Date.context_today(self))
 
     def _priority_outcome(self):
         """The priority card's sentence, its tone and what Sales can do next: while the request waits for Sales, and how
@@ -128,7 +137,16 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
                 "wait",
             )
         if status == REVIEW_APPROVED:
-            return _("The Head of Laboratory approved %s; accept or decline it.", requested), "success", "accept"
+            if impact == IMPACT_INFEASIBLE and earliest:
+                text = _(
+                    "The Head of Laboratory approved returning the results on %(earliest)s instead of %(requested)s; "
+                    "accept or decline it.",
+                    earliest=earliest,
+                    requested=requested,
+                )
+            else:
+                text = _("The Head of Laboratory approved %s; accept or decline it.", requested)
+            return text, "success", "accept"
         if status == REVIEW_REFUSED:
             if earliest:
                 text = _(
@@ -192,6 +210,7 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
                 "priority_impact": result["impact"],
                 "priority_earliest_date": result["date"] or False,
                 "priority_signature": self._priority_signature(),
+                "priority_checked_on": fields.Date.context_today(self),
             }
         )
 
@@ -250,22 +269,17 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
     def action_accept_priority(self):
         """Accept the customer's priority request after checking the schedule once more. A request that fits the
         schedule is accepted directly; one the Head of Laboratory approved is accepted while the schedule is no worse
-        than what was approved. Otherwise the new answer is kept and Sales is told to look at it."""
+        than what was approved, for the date approved. Otherwise the new answer is kept and Sales is told to look at
+        it."""
         self.check_access("write")
         stale = self.browse()
         for order in self:
             order._check_priority_request()
             result = order._priority_assessment()
             approved = order.priority_review_status == REVIEW_APPROVED
-            same_order = order._priority_signature() == order.priority_signature
-            no_worse = (
-                approved
-                and same_order
-                and result["impact"] != IMPACT_INFEASIBLE
-                and IMPACTS.index(result["impact"]) <= IMPACTS.index(order.priority_impact or IMPACT_INFEASIBLE)
-            )
-            if result["impact"] == IMPACT_NONE or no_worse:
-                review = order._priority_reviews().filtered(lambda item: item.status == REVIEW_APPROVED)[:1]
+            review = order._priority_reviews().filtered(lambda item: item.status == REVIEW_APPROVED)[:1]
+            promised = order._priority_promised_date(result, review if approved else review.browse())
+            if promised:
                 order.sudo().with_context(**{SYNCING_PRIORITY: True}).write(
                     {
                         "priority_approval_path": PATH_REVIEW if approved else PATH_DIRECT,
@@ -273,7 +287,7 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
                         "priority_approved_at": review.decided_at if approved else False,
                     }
                 )
-                order.write({"priority_request": "accepted", "committed_date": order.requested_date})
+                order.write({"priority_request": "accepted", "committed_date": promised})
                 order._post_priority_note(order._priority_accepted_text())
                 continue
             order._clear_priority_review()
@@ -295,6 +309,21 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
                 },
             }
         return True
+
+    def _priority_promised_date(self, result, review):
+        """The date accepting the request promises from a new check and the approved review, if any: the requested
+        date when it fits the schedule, or when the Head of Laboratory approved it and the schedule is no worse; the
+        approved later date of a request that cannot be met while the new check still reaches it. False otherwise."""
+        self.ensure_one()
+        if result["impact"] == IMPACT_NONE:
+            return self.requested_date
+        if not review or self._priority_signature() != self.priority_signature:
+            return False
+        approved_impact = self.priority_impact or IMPACT_INFEASIBLE
+        if result["impact"] != IMPACT_INFEASIBLE:
+            return self.requested_date if IMPACTS.index(result["impact"]) <= IMPACTS.index(approved_impact) else False
+        reached = result["date"] and review.earliest_date and result["date"] <= review.earliest_date
+        return review.earliest_date if approved_impact == IMPACT_INFEASIBLE and reached else False
 
     def action_decline_priority(self):
         """Decline the priority request; the schedule stays as it is and the surcharge goes."""
@@ -342,7 +371,14 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
         self.with_context(**{SYNCING_PRIORITY: True}).write(
             {"priority_review_status": review.status, "priority_review_note": review.decision_note}
         )
-        if review.status == REVIEW_APPROVED:
+        if review.status == REVIEW_APPROVED and review.impact == IMPACT_INFEASIBLE and review.earliest_date:
+            body = self.env._(
+                "The Head of Laboratory approved returning the results on %(earliest)s instead of %(requested)s; "
+                "accept or decline the priority request.",
+                earliest=format_date(self.env, review.earliest_date),
+                requested=format_date(self.env, review.requested_date),
+            )
+        elif review.status == REVIEW_APPROVED:
             body = self.env._(
                 "The Head of Laboratory approved %s; accept or decline the priority request.",
                 format_date(self.env, review.requested_date),
