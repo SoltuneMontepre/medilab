@@ -11,7 +11,7 @@ Onboarding fills the laboratory's master data from public data that trusted sour
 **Staged records** (bản ghi chờ duyệt) are proposed master data, each traced to the page it came from: accreditation certificate, testing field, testing method, sample type, test parameter, way of testing and scope line. Each is to review, accepted, rejected or superseded by a later run with other values.
 
 - **Matching**: a certificate matches by number and a method by standard code; a field, sample type or parameter by name, as a suggestion with how similar it is, which the administrator confirms or clears. A record proposes to create, link or update.
-- **Scope lines**: each row of a list becomes a line per method, with suggested parameters marked **Rules**, from the test name and limit, or **AI**, refined by Claude. The administrator confirms the parameters and picks the sample types, unit and department; a line needs at least one parameter and one sample type.
+- **Scope lines**: each row of a list becomes a line per method, with suggested parameters marked **Rules**, from the test name and limit, or **AI**, refined by the assistant's model. The administrator confirms the parameters and picks the sample types, unit and department; a line needs at least one parameter and one sample type.
 - **Accepting** follows the catalog's rules and accepts what a record needs first, such as a way's parameter and method; what the source lacks, such as a department, is asked once. A refused record stays to review with its message.
 - **Rejecting** takes an optional reason; the record is not staged again while the source is unchanged, and can be reopened.
 

@@ -192,11 +192,6 @@ msgid "Another collection run is running; start this one when it ends."
 msgstr ""
 
 #. module: sol_onboarding
-#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__onboarding_ai_api_key
-msgid "Anthropic API Key"
-msgstr ""
-
-#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__asked_for
 msgid "Asked For"
 msgstr ""
@@ -310,21 +305,8 @@ msgid "Collection run ended"
 msgstr ""
 
 #. module: sol_onboarding
-#: model:ir.model.fields,help:sol_onboarding.field_res_config_settings__onboarding_ai_api_key
-msgid ""
-"Collection runs send the rows of a list of accredited tests to Claude, which"
-" refines the parameters the rules suggest for them. Leave it empty to use "
-"the rules only."
-msgstr ""
-
-#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__scope_line_complete
 msgid "Complete"
-msgstr ""
-
-#. module: sol_onboarding
-#: model:ir.model,name:sol_onboarding.model_res_config_settings
-msgid "Config Settings"
 msgstr ""
 
 #. module: sol_onboarding
@@ -425,7 +407,6 @@ msgid "Department Needed"
 msgstr ""
 
 #. module: sol_onboarding
-#: model:ir.model.fields,field_description:sol_onboarding.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_accreditation_certificate__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__display_name
@@ -442,7 +423,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_test_parameter__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__display_name
-#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__display_name
 msgid "Display Name"
 msgstr ""
@@ -535,7 +515,6 @@ msgid "Host"
 msgstr ""
 
 #. module: sol_onboarding
-#: model:ir.model.fields,field_description:sol_onboarding.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_accreditation_certificate__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__id
@@ -552,7 +531,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_test_parameter__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__id
-#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__id
 msgid "ID"
 msgstr ""
@@ -735,7 +713,6 @@ msgstr ""
 
 #. module: sol_onboarding
 #: model:ir.ui.menu,name:sol_onboarding.menu_master_data_onboarding
-#: model_terms:ir.ui.view,arch_db:sol_onboarding.res_config_settings_view_form_onboarding
 msgid "Onboarding"
 msgstr ""
 
@@ -1227,11 +1204,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__state__superseded
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
 msgid "Superseded"
-msgstr ""
-
-#. module: sol_onboarding
-#: model:ir.model,name:sol_onboarding.model_ir_config_parameter
-msgid "System Parameter"
 msgstr ""
 
 #. module: sol_onboarding

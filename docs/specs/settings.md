@@ -4,7 +4,7 @@ Stories: SH-01, SH-02, SH-03
 
 ## Goal
 
-Every value a laboratory may change is a system parameter with a default, declared once by the module that needs it, shown in that module's block of the settings screen and changed only by administrators. Secrets never enter the database, except the key of an outside service that an administrator enters in Settings because the module ships on the Odoo marketplace, which has no server environment of its own: today only the Anthropic API key of Onboarding. A module can be installed and uninstalled without touching the data of the modules it depends on.
+Every value a laboratory may change is a system parameter with a default, declared once by the module that needs it, shown in that module's block of the settings screen and changed only by administrators. Secrets never enter the database. A module can be installed and uninstalled without touching the data of the modules it depends on.
 
 ## Design
 

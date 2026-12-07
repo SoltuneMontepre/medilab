@@ -65,6 +65,9 @@ REFUSED_CODES = {
 }
 TIMEOUT_CODES = {"ModelTimeoutException"}
 
+# The key under which a call's arguments that are not JSON are kept as the model wrote them.
+UNREADABLE_ARGUMENTS = "__unreadable__"
+
 BEARER = re.compile(r"Bearer [^'\",\s}]+")
 
 
@@ -188,7 +191,7 @@ def parsed_arguments(arguments):
     try:
         return json.loads(arguments) if arguments else {}
     except ValueError:
-        return {"__unreadable__": arguments}
+        return {UNREADABLE_ARGUMENTS: arguments}
 
 
 class BedrockClient:
@@ -202,16 +205,19 @@ class BedrockClient:
         """Whether the key and the region are both set; the assistant is off while one is missing."""
         return bool(os.environ.get(API_KEY_VARIABLE)) and bool(os.environ.get(REGION_VARIABLE))
 
-    def converse_stream(self, system, messages, operations, timeout) -> Iterator[dict]:
+    def converse_stream(
+        self, system, messages, operations, timeout, must_call=False, max_tokens=MAX_OUTPUT_TOKENS
+    ) -> Iterator[dict]:
         """The model's answer to the conversation, as the assistant's own events; the system prompt is a text or a list
         of {"text": str} and {"cache_point": True} blocks, and operations are the AssistantOperation the model may
-        call."""
+        call. With `must_call` the model answers only by calling one of them, and `max_tokens` is the longest answer
+        it writes."""
         operation_by_tool = {tool_name(operation.name): operation.name for operation in operations}
         request = {
             "modelId": self.model,
             "system": system_blocks(system),
             "messages": bedrock_messages(messages),
-            "inferenceConfig": {"maxTokens": MAX_OUTPUT_TOKENS},
+            "inferenceConfig": {"maxTokens": max_tokens},
         }
         if operations:
             request["toolConfig"] = {
@@ -226,6 +232,8 @@ class BedrockClient:
                     for operation in operations
                 ]
             }
+            if must_call:
+                request["toolConfig"]["toolChoice"] = {"any": {}}
         response = self._send(request, timeout)
         call = None
         try:

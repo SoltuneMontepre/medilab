@@ -1,7 +1,7 @@
 """The assistant's reads of onboarding: the collection runs with their state and log, and the staged records they
 bring with their suggested matches, so an administrator learns what waits for review and opens it. Accepting,
 rejecting and every other change stay on onboarding's own screens. Only while Onboarding is installed and the person
-may read its runs. The Settings of onboarding, such as its AI key, are never read."""
+may read its runs."""
 
 from odoo.fields import Domain
 from odoo.tools.translate import LazyTranslate

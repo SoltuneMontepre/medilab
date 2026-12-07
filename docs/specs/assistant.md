@@ -52,9 +52,9 @@ Every rule of this document belongs to one stage:
 
 ### Module
 
-The assistant is built on top of the other modules and is wholly in `sol_assistant`: the registry of operations and every operation, the conversations, messages and actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only, and no other module holds any of its code or knows about it.
+The assistant is built on top of the other modules and is wholly in `sol_assistant`: the registry of operations and every operation, the conversations, messages and actions, the turn, the Bedrock client, the panel, the routes, the settings, the limits and the daily summary. It depends on `sol_laboratory` only, and no other module holds any of its code or depends on it. Onboarding alone asks its model for an answer, [outside a conversation](#outside-a-conversation), where the assistant is installed.
 
-The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. The E-commerce operations are in `operations/orders.py`, `order_changes.py` and `payments.py`, and each is declared available only where `sol_commerce` is installed and the person may read its documents, so the assistant installs without E-commerce. Creating an order or changing a draft of the person's own is `write`; every other order and payment change is `confirm`. The summary of each refuses what the order form's buttons and dialogs would refuse, from `operations/order_checks.py`, so no card is offered for it. The assistant leaves Inventory out while it is [out of scope](../business/module-boundaries.md#menus): `LEFT_OUT_MODULES` in `constants/guide.py` lists `sol_inventory`, and the guide and help loaders, the candidates, `guide.read`, `help.find` and the areas the model is told of leave out its parts, its operations, the help topics written from `docs/functional/inventory_module/` and the lines of a part that name it.
+The operations are in `sol_assistant/operations/`, one file per area, such as `tasks.py` and `planning.py`. The E-commerce operations are in `operations/orders.py`, `order_changes.py` and `payments.py`, and each is declared available only where `sol_commerce` is installed and the person may read its documents, so the assistant installs without E-commerce. Creating an order or changing a draft of the person's own is `write`; every other order and payment change is `confirm`. The summary of each refuses what the order form's buttons and dialogs would refuse, from `operations/order_checks.py`, so no card is offered for it. The operations of Onboarding are in `operations/onboarding.py` and are declared available only where `sol_onboarding` is installed and the person may read its runs or staged records; they name its models by their names, as the assistant does not depend on it. The assistant leaves Inventory out while it is [out of scope](../business/module-boundaries.md#menus): `LEFT_OUT_MODULES` in `constants/guide.py` lists `sol_inventory`, and the guide and help loaders, the candidates, `guide.read`, `help.find` and the areas the model is told of leave out its parts, its operations, the help topics written from `docs/functional/inventory_module/` and the lines of a part that name it.
 
 ### Operations
 
@@ -415,6 +415,7 @@ When the assistant cannot do something, it says where the person does it on Medi
 | Priority | The order's feasibility answers, the priority request check, a priority review | Check a priority request again, ask for a review, accept or decline it, offer the earliest date, approve or refuse a priority review |
 | Payments and invoices | Payments waiting for the accountant or all, by order or period; a payment; an invoice or an order's invoices with what is still owed | Confirm or reject a payment, as the accountant; record cash or a transfer received for an order, as Sales |
 | Signing | What waits for the person's signature | Open the signing dialog of a result, a report, a change request or a quotation |
+| Onboarding | Where Onboarding is installed: the collection runs by state, and one run with its counts, log, the records it staged by kind and state and what accepting those still to review would create, link or update; the staged records of a run, a kind or a state, with a match to confirm or by a text; one staged record with its suggested match and why, what it changes, the source's values and page and its children, and for a scope line its row of the list, whether the rules or the AI suggested its parameters, what was picked and the lines the certificate already has for its method | None: accepting, rejecting and starting a run stay on the screen |
 
 `plan.update`, `record.find`, `question.ask`, `guide.read`, `guide.where`, `help.find`, `situation.find` and `tools.more` are of the `always` category, given on every turn and in every mode.
 
@@ -430,6 +431,17 @@ Every date, slot, capacity and impact comes from the method the screen calls: th
 - **Caching.** Bedrock reads the operations, then the instructions, then the conversation. The instructions are sent with a cache checkpoint after the rules, the areas and the guide's core, and one after the role guides and the parts, and the conversation with one at the end of its earlier turns and one at its end, Bedrock's four, so a turn's later rounds and the next turn reuse what was sent. A conversation keeps its categories, so its operations stay the same between turns. Bedrock caches a prompt only from about 4,096 tokens for Claude Haiku 4.5, so a checkpoint before that is not cached.
 - **Timeouts.** 60 seconds for a call, or what is left of the turn's 90 seconds when that is less.
 - **Audit.** A turn writes no integration entry of its own; the tokens it used are kept on its messages, and each action it took is audited.
+
+#### Outside a conversation
+
+Another module asks the model for one answer of a given shape through `medilab.assistant.answer`, a model without a table that it finds in the registry where the assistant is installed, so it needs no dependency on the assistant. Onboarding asks it for the [parameters of a list's rows](onboarding-crawler.md#ai-suggestions).
+
+| Rule | Description |
+| --- | --- |
+| Available | The model says whether it can be asked: the key and the region are set. |
+| The call | The asker gives the instructions, a text, the JSON schema of the answer, a timeout and the longest answer in tokens. The schema is the input of the one operation the model is given and must call, so the answer comes back as that call's arguments. It uses the model of the settings, and no guide, history or cache checkpoint. |
+| The answer | The answer and, when there is none, why, as a short reason that holds neither the key nor what was sent: Bedrock's reason with its error code, `timed_out` past the timeout, `daily limit reached`, or `unreadable answer` when the model did not call the operation or its arguments are not JSON. It never raises. |
+| Limits | The tokens count on the [laboratory's daily limit](#limits), under the user who asks, such as the user a scheduled job works as. Once the laboratory's limit is reached nothing is sent. A person's limit does not apply. |
 
 ### Routes
 
@@ -497,5 +509,6 @@ The cluster lets Odoo reach `bedrock-runtime.<region>.amazonaws.com` over HTTPS 
 - [Medilab Mobile](medilab-mobile.md)
 - [Laboratory files](laboratory-files.md)
 - [Scheduled jobs](scheduled-jobs.md)
+- [Onboarding crawler](onboarding-crawler.md)
 - [Settings](settings.md)
 - [Secrets](../infrastructure/secrets.md)

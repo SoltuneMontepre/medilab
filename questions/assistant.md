@@ -17,6 +17,7 @@
 - **Region.** Decided: the calls go to Singapore, `ap-southeast-1`, as `BEDROCK_REGION`.
 - **Default limits.** Decided: 500,000 tokens a day for a person and 10,000,000 for the laboratory, both settings an administrator changes.
 - **A change left waiting.** Decided: it stays as long as its conversation, so at most the retention period.
+- **Onboarding.** Decided: Onboarding asks the assistant's model for its suggested parameters where the Assistant is installed, without depending on it, and has no key of its own; the assistant reads Onboarding's runs and staged records and changes none.
 - **Schedule changes on a phone.** Decided: the phone's list of each booking's slot before and after is enough to confirm the moves of a plan revision.
 
 ## Related documents
