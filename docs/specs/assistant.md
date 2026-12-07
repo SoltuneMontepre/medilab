@@ -297,7 +297,7 @@ The events a turn sends, and replays from the stored messages when a conversatio
 | `title` | `title` of the conversation |
 | `done` | `usage`: the share of today's limits used |
 
-The session info gives the panel `assistant.referenceable`, the list of the model names a message can reference, so it offers the open form's record or a list's selected records as a tag without a request.
+The panel reads the document types a message can reference once, from `/sol_assistant/referenceable`, to offer the open form's record or a list's selected records as a tag.
 
 ### Questions
 
