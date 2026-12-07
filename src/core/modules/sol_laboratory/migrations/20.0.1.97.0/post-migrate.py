@@ -1,14 +1,10 @@
-from odoo.addons.sol_laboratory.constants.models import MODEL_IR_UI_VIEW
-from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
+from odoo import api
+from odoo.api import SUPERUSER_ID
 
-CHANGED = [
-    (MODEL_IR_UI_VIEW, "portal_notifications"),
-    (MODEL_IR_UI_VIEW, "notification_bell"),
-    (MODEL_IR_UI_VIEW, "notification_summary"),
-    (MODEL_IR_UI_VIEW, "portal_settings"),
-    (MODEL_IR_UI_VIEW, "portal_subcontractor_preferences"),
-]
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
 
 
 def migrate(cr, _version):
-    reload_vietnamese(cr, "sol_laboratory", CHANGED)
+    # A sample rejected at the customer's site kept its tests waiting; a rejected sample gets no testing task.
+    env = api.Environment(cr, SUPERUSER_ID, {})
+    env[MODEL_SAMPLE].search([("status", "=", "rejected")]).test_ids._cancel()
