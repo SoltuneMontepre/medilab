@@ -19,10 +19,11 @@ export class AssistantSign extends Component {
   setup() {
     this.orm = useService("orm");
     this.actionService = useService("action");
-    // Whether the document waits for the person's signature now, and whether they signed it from this block.
-    this.local = proxy({ waiting: false, signed: false, busy: false });
+    // Whether the document waits for the person's signature now, and whether the signing was done or closed unsigned,
+    // as the action's state says.
+    this.local = proxy({ waiting: false, state: this.sign.state || "signing", busy: false });
     onWillStart(async () => {
-      if (!this.sign.blocked) {
+      if (!this.sign.blocked && this.local.state === "signing") {
         this.local.waiting = await this.canSign();
       }
     });
@@ -33,8 +34,11 @@ export class AssistantSign extends Component {
   }
 
   get outcome() {
-    if (this.local.signed) {
+    if (this.local.state === "done") {
       return { label: _t("Signed"), tone: "success" };
+    }
+    if (this.local.state === "cancelled") {
+      return { label: _t("Not signed"), tone: "muted" };
     }
     return this.local.waiting ? null : { label: _t("Not waiting for your signature"), tone: "muted" };
   }
@@ -54,8 +58,8 @@ export class AssistantSign extends Component {
         await new Promise((resolve) => this.actionService.doAction(dialog, { onClose: resolve }));
       }
       const action = await assistantApi.signedAction(this.sign.actionId);
-      this.local.signed = action?.state === "done";
-      this.local.waiting = !this.local.signed && (await this.canSign());
+      this.local.state = action?.state || "signing";
+      this.local.waiting = this.local.state === "signing" && (await this.canSign());
     } finally {
       this.local.busy = false;
     }

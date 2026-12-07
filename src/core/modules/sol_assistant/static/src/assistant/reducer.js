@@ -136,6 +136,7 @@ export function reduce(conversation, event) {
           title: event.title,
           blocked: event.blocked,
           needs: event.needs,
+          state: event.state,
         },
       });
       break;

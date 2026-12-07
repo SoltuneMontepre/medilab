@@ -21,7 +21,7 @@
                 <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openMySignature()">Open My Signature</button>
             </div>
         </t>
-        <div t-elif="this.local.waiting">
+        <div t-elif="this.local.waiting and this.local.state === 'signing'">
             <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.local.busy" t-on-click="() => this.open()">Sign</button>
         </div>
     </div>

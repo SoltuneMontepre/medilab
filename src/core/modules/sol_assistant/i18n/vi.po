@@ -7193,3 +7193,9 @@ msgstr "Khóa đã hết hạn; khóa được ghi nhận là đã hết hạn."
 #: code:addons/sol_assistant/operations/laboratory_devices.py:0
 msgid "This installation can never sign in again; its person keeps their folders and signs in anew from another installation."
 msgstr "Bản cài đặt này không bao giờ đăng nhập lại được; người dùng vẫn giữ các thư mục và đăng nhập lại từ bản cài đặt khác."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
+msgid "Not signed"
+msgstr "Chưa ký"

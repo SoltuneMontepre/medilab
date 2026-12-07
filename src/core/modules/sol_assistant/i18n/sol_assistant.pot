@@ -7128,3 +7128,9 @@ msgstr ""
 #: code:addons/sol_assistant/operations/laboratory_devices.py:0
 msgid "This installation can never sign in again; its person keeps their folders and signs in anew from another installation."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
+msgid "Not signed"
+msgstr ""
