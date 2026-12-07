@@ -3,6 +3,7 @@ import { _t } from "@web/core/l10n/translation";
 
 import { AssistantAction } from "../action/action";
 import { AssistantGuide } from "../guide/guide";
+import { AssistantSign } from "../sign/sign";
 import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantPlan } from "../plan/plan";
 import { AssistantQuestion } from "../question/question";
@@ -49,7 +50,7 @@ function isPreamble(part, next) {
 // No, so a reply never stops at a question the person cannot answer with a click.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
-  static components = { AssistantAction, AssistantGuide, AssistantPlan, AssistantQuestion, MarkdownText };
+  static components = { AssistantAction, AssistantGuide, AssistantPlan, AssistantQuestion, AssistantSign, MarkdownText };
   props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
 
   setup() {
@@ -74,6 +75,8 @@ export class AssistantReply extends Component {
         stale = Boolean(part.action.decidedAt) || OPEN.includes(part.action.state);
       } else if (part.guide) {
         blocks.push({ key: index, guide: part.guide });
+      } else if (part.sign) {
+        blocks.push({ key: index, sign: part.sign });
       } else if (part.question) {
         questions.push({ key: index, question: part.question });
       } else if (part.steps) {

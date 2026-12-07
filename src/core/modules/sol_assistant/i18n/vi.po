@@ -4013,3 +4013,27 @@ msgstr "%(file)s không thuộc loại tệp mà %(place)s nhận."
 #: code:addons/sol_assistant/services/parts/attach.py:0
 msgid "%(file)s is larger than %(size)s MiB."
 msgstr "%(file)s lớn hơn %(size)s MiB."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.xml:0
+msgid "Sign"
+msgstr "Ký"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
+msgid "Signed"
+msgstr "Đã ký"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
+msgid "Not waiting for your signature"
+msgstr "Không chờ chữ ký của bạn"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.xml:0
+msgid "Open My Signature"
+msgstr "Mở Chữ ký của tôi"

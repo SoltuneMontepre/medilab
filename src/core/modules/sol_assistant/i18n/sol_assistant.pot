@@ -4015,3 +4015,27 @@ msgstr ""
 #: code:addons/sol_assistant/services/parts/attach.py:0
 msgid "%(file)s is larger than %(size)s MiB."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.xml:0
+msgid "Sign"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
+msgid "Signed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.js:0
+msgid "Not waiting for your signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/sign/sign.xml:0
+msgid "Open My Signature"
+msgstr ""

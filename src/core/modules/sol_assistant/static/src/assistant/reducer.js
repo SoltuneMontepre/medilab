@@ -1,6 +1,6 @@
 // The panel builds a conversation's messages from the server's events, the same way while a turn streams and when a
 // conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts,
-// lists of steps, actions, guides to where on the screens the person does what the assistant cannot, and the questions it asks the person, in order. Its phase, while it streams, is thinking until
+// lists of steps, actions, guides to where on the screens the person does what the assistant cannot, documents to sign, and the questions it asks the person, in order. Its phase, while it streams, is thinking until
 // a step or a text comes, reading while a step runs, writing while a text is checked, then written. The conversation keeps the records the answers and the
 // actions gave, by model and id, which its texts show as chips. The person's message that makes a change with Do it is
 // not shown: its card shows when they made it.
@@ -126,6 +126,11 @@ export function reduce(conversation, event) {
       addRecords(conversation, event.records);
       break;
     }
+    case "sign":
+      reply.parts.push({
+        sign: { model: event.model, id: event.id, title: event.title, blocked: event.blocked, needs: event.needs },
+      });
+      break;
     case "guide":
       reply.parts.push({ guide: event.guide });
       break;

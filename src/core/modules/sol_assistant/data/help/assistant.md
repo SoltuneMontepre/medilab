@@ -12,7 +12,7 @@ The assistant is a panel beside every screen of the application, on the web and 
 
 In every mode it asks you to confirm a change that affects someone else, such as work another person holds, and asks when it is unclear which record or value you mean. Choose **Do it** or **Wait** on the change shown. A change left waiting stays in the conversation to do later.
 
-**It never signs.** For signing or approving, it prepares the document and opens its signing dialog, where you sign yourself. Rejecting and withdrawing stay with you on the document.
+**It never signs.** For signing or approving, it shows the document with **Sign**, which opens its signing dialog, where you sign yourself. When something stops the signature, such as a missing signature image, it says what to set up first, with **Open My Signature**. Rejecting and withdrawing stay with you on the document.
 
 **What it cannot do.** When it cannot do something for you, it shows where you do it: the steps on the screen and **Show me**, which opens the screen and points to the place.
 

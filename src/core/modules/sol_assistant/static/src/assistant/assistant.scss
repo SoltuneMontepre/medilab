@@ -718,6 +718,53 @@ $o-assistant-status-tones: (
     }
 }
 
+// A document the person signs themselves: its title and whether it was signed, then Sign, or what refuses the signature
+// and what to set up first.
+.o_assistant_sign {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+
+    .o_assistant_sign_head {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        font-weight: 600;
+        --oi-font-size: 18px;
+
+        .o_assistant_status {
+            margin-left: auto;
+        }
+    }
+
+    .o_assistant_sign_title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_assistant_sign_blocked {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-1;
+        color: darken($ml-warning, 14%);
+        --oi-font-size: 16px;
+    }
+
+    .o_assistant_sign_needs {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+        margin: 0;
+        padding-left: $o-assistant-space-4 + $o-assistant-space-1;
+    }
+}
+
 // Where on the screens the person does what the assistant cannot: what they want, the record's chip, the steps there,
 // why they cannot do it now, and the button that opens the place.
 .o_assistant_guide {
