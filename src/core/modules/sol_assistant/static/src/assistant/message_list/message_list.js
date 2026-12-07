@@ -4,7 +4,7 @@ import { useService } from "@web/core/utils/hooks";
 
 import { FileChip } from "../file_chip/file_chip";
 import { chipMarkup, clickedRecord, openRecord } from "../records";
-import { AssistantReply } from "../reply/reply";
+import { AssistantReply, showsAnything } from "../reply/reply";
 import { timeOf } from "../times";
 
 function holdsAction(reply, actionId) {
@@ -58,12 +58,13 @@ export class AssistantMessageList extends Component {
   }
 
   // The messages as shown. The person's message of a Do it is left out, its card shows it; the reply that goes on after
-  // it reads as the end of the reply that showed the card, which then shows no time of its own.
+  // it reads as the end of the reply that showed the card, which then shows no time of its own. A reply that shows
+  // nothing is left out.
   get entries() {
     const messages = this.props.loading ? [] : this.props.conversation?.messages || [];
     const entries = [];
     messages.forEach((message, index) => {
-      if (message.action) {
+      if (message.action || (message.role === "assistant" && !showsAnything(message))) {
         return;
       }
       const before = messages[index - 1];

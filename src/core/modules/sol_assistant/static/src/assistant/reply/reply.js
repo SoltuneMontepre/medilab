@@ -59,6 +59,69 @@ function isGuideEcho(part, previous) {
   return Boolean(previous?.guide) && !part.text.trim().includes("\n");
 }
 
+// The blocks a reply shows, in order: its steps, cards, guides, documents to sign and texts, then its questions; a
+// text that is blank, leads in to what follows or speaks for a card is left out.
+export function replyBlocks(reply, records = [], shownRecords = []) {
+  const parts = reply.parts;
+  const shown = new Set(shownRecords.map(recordKey));
+  const blocks = [];
+  const questions = [];
+  let stale = false;
+  parts.forEach((part, index) => {
+    if (part.action) {
+      blocks.push({ key: index, action: part.action });
+      for (const record of part.action.records || []) {
+        shown.add(recordKey(record));
+      }
+      stale = Boolean(part.action.decidedAt) || OPEN.includes(part.action.state);
+    } else if (part.guide) {
+      blocks.push({ key: index, guide: part.guide });
+    } else if (part.sign) {
+      blocks.push({ key: index, sign: part.sign });
+    } else if (part.question) {
+      questions.push({ key: index, question: part.question });
+    } else if (part.steps) {
+      const steps = grouped(part.steps);
+      if (steps.length && !reply.plan.length) {
+        blocks.push({
+          key: index,
+          steps,
+          count: _t("%s steps", steps.length),
+          summary: summarized(steps.map((step) => stepLabel(step))),
+        });
+      }
+      stale = false;
+    } else if (
+      part.text?.trim() &&
+      !stale &&
+      !isPreamble(part, parts[index + 1]) &&
+      !isGuideEcho(part, parts[index - 1])
+    ) {
+      const named = shown.size ? records.filter((record) => !shown.has(recordKey(record))) : records;
+      const next = parts[index + 1];
+      const text = next?.guide || next?.steps ? withoutLeadIn(part.text) : part.text;
+      blocks.push({ key: index, text, last: index === parts.length - 1, records: named });
+    }
+  });
+  const last = blocks.at(-1);
+  if (!questions.length && !reply.phase && !reply.error && last?.text?.trim().endsWith("?")) {
+    questions.push({ key: "answers", question: { kind: "yes_no", text: "", records: [], options: [] } });
+  }
+  const all = [...blocks, ...questions];
+  const ending = all.at(-1);
+  const open = Boolean(ending && ENDINGS.some((kind) => ending[kind]));
+  for (const block of all) {
+    block.open = Boolean(block.steps) && open;
+  }
+  return all;
+}
+
+// Whether a reply shows anything: what it is doing while it streams, its plan, a block or why it failed. A reply
+// that shows nothing is not drawn.
+export function showsAnything(reply) {
+  return Boolean(reply.phase || reply.error || reply.plan.length || replyBlocks(reply).length);
+}
+
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
 // state while it streams. A done change is confirmed on its card. The steps are one checklist: under the plan's steps when the reply keeps a plan, otherwise
 // where they ran, left open above the card or question the reply ends in and folded into one line above a text. A text written after a change is left out while the change waits, as the card speaks for it,
@@ -77,55 +140,7 @@ export class AssistantReply extends Component {
   }
 
   get blocks() {
-    const parts = this.props.reply.parts;
-    const shown = new Set(this.props.shown.map(recordKey));
-    const blocks = [];
-    const questions = [];
-    let stale = false;
-    parts.forEach((part, index) => {
-      if (part.action) {
-        blocks.push({ key: index, action: part.action });
-        for (const record of part.action.records || []) {
-          shown.add(recordKey(record));
-        }
-        stale = Boolean(part.action.decidedAt) || OPEN.includes(part.action.state);
-      } else if (part.guide) {
-        blocks.push({ key: index, guide: part.guide });
-      } else if (part.sign) {
-        blocks.push({ key: index, sign: part.sign });
-      } else if (part.question) {
-        questions.push({ key: index, question: part.question });
-      } else if (part.steps) {
-        const steps = grouped(part.steps);
-        if (steps.length && !this.props.reply.plan.length) {
-          blocks.push({
-            key: index,
-            steps,
-            count: _t("%s steps", steps.length),
-            summary: summarized(steps.map((step) => this.stepLabel(step))),
-          });
-        }
-        stale = false;
-      } else if (!stale && !isPreamble(part, parts[index + 1]) && !isGuideEcho(part, parts[index - 1])) {
-        const records = shown.size
-          ? this.props.records.filter((record) => !shown.has(recordKey(record)))
-          : this.props.records;
-        const next = parts[index + 1];
-        const text = next?.guide || next?.steps ? withoutLeadIn(part.text) : part.text;
-        blocks.push({ key: index, text, last: index === parts.length - 1, records });
-      }
-    });
-    const last = blocks.at(-1);
-    if (!questions.length && !this.props.reply.phase && !this.props.reply.error && last?.text?.trim().endsWith("?")) {
-      questions.push({ key: "answers", question: { kind: "yes_no", text: "", records: [], options: [] } });
-    }
-    const all = [...blocks, ...questions];
-    const ending = all.at(-1);
-    const open = Boolean(ending && ENDINGS.some((kind) => ending[kind]));
-    for (const block of all) {
-      block.open = Boolean(block.steps) && open;
-    }
-    return all;
+    return replyBlocks(this.props.reply, this.props.records, this.props.shown);
   }
 
   // The plan's steps, each with the steps that ran while it was in progress.
