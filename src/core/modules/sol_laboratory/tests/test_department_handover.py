@@ -1,6 +1,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tests import Form, tagged
+from odoo.tests.form import M2MProxy
 
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, sign_shown
@@ -18,6 +19,7 @@ from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_TEST_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 # What sample delivery staff may do in the central store, as the demo staff may.
 STAFF_PERMISSIONS = (
@@ -180,7 +182,7 @@ class TestDepartmentHandover(RequestCase):
         opened = Form(wizards.with_context(active_model=sample._name, active_ids=sample.ids))
         chosen = Form(wizards)
         self.assertFalse(chosen.department_id)
-        chosen.sample_ids.add(sample)
+        assert_instance(chosen.sample_ids, M2MProxy).add(sample)
 
         self.assertEqual(opened.department_id, self.microbiology)
         self.assertEqual(chosen.department_id, self.microbiology)
