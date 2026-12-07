@@ -18,7 +18,15 @@ from odoo.addons.sol_assistant.operations.sample_tests import (
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.lookup import fold
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
-from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
+from odoo.addons.sol_assistant.services.summaries import (
+    LINE_ADDED,
+    LINE_CHANGED,
+    change,
+    fields_summary,
+    line,
+    selection_label,
+    warning,
+)
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REJECTED, STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
@@ -292,11 +300,6 @@ def check_conclusion(env, result, test):
         )
 
 
-def warning(text, acknowledge):
-    """A warning of a card; the person ticks one to acknowledge before Do it."""
-    return {"text": text, "acknowledge": acknowledge}
-
-
 def warnings_of(env, result, entry):
     """What the result form would warn about: the sanity check and a value outside the limit assessed as a pass, which
     the person acknowledges, and a missing limit and a value below the LOD or LOQ whose suggested text is not used,
@@ -370,7 +373,7 @@ def enter_summary(env, arguments):
     for entry, test in entries:
         changed, changes, found = entry_card(env, entry, test)
         name = test.parameter_id.display_name
-        lines.append({"state": "changed" if changed else "added", "label": name, "changes": changes})
+        lines.append(line(LINE_CHANGED if changed else LINE_ADDED, name, changes))
         warnings += [{**item, "text": f"{name}: {item['text']}"} for item in found]
     sample = entries[0][1].sudo().sample_id.with_env(env)
     return {**fields_summary(sample, []), "lines": lines, "warnings": warnings}

@@ -6689,3 +6689,99 @@ msgstr "Phiên ký đang mở"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__acknowledged
 msgid "Acknowledged"
 msgstr "Đã xác nhận cảnh báo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s giờ %(minutes)s phút"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s h"
+msgstr "%s giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s min"
+msgstr "%s phút"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Length"
+msgstr "Thời lượng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Give the start or the end the person asked for, not both."
+msgstr "Hãy đưa giờ bắt đầu hoặc giờ kết thúc mà người dùng yêu cầu, không đưa cả hai."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Give the start or the end the person asked for."
+msgstr "Hãy đưa giờ bắt đầu hoặc giờ kết thúc mà người dùng yêu cầu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s has no length on its machine yet, so its start cannot be worked out from an end."
+msgstr "%s chưa có thời lượng trên máy của nó, nên không thể tính giờ bắt đầu từ giờ kết thúc."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s takes %(length)s, so to end %(end)s it would have to start %(start)s, which has passed. Tell the person and ask what they want instead."
+msgstr "%(booking)s mất %(length)s, nên để kết thúc %(end)s thì phải bắt đầu %(start)s, mà thời điểm đó đã qua. Hãy báo cho người dùng và hỏi họ muốn làm gì thay thế."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "from %(start)s, ending %(end)s"
+msgstr "từ %(start)s, kết thúc %(end)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s No free slot was found in the next %(days)s days. Tell the person; nothing was moved."
+msgstr "%(why)s Không tìm thấy khung giờ trống nào trong %(days)s ngày tới. Hãy báo cho người dùng; chưa có gì được dời."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s Free instead: %(choices)s. Ask the person which they want, as a question with these choices; nothing was moved."
+msgstr "%(why)s Khung giờ trống thay thế: %(choices)s. Hãy hỏi người dùng muốn chọn khung nào, bằng một câu hỏi với các lựa chọn này; chưa có gì được dời."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s is being measured. When the person says how long it will run, report the overrun with booking.report_overrun and the end they gave."
+msgstr "%s đang được đo. Khi người dùng cho biết phép đo sẽ chạy đến khi nào, hãy báo vượt giờ bằng booking.report_overrun với giờ kết thúc họ đưa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s was missed: its start passed without being started. Move it with booking.reschedule and the start or end the person gave."
+msgstr "%s đã bị lỡ: giờ bắt đầu đã qua mà chưa được bắt đầu. Hãy dời nó bằng booking.reschedule với giờ bắt đầu hoặc giờ kết thúc người dùng đưa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s has not started and its start has not passed. Move it with booking.book and the start or end the person gave."
+msgstr "%s chưa bắt đầu và giờ bắt đầu chưa qua. Hãy dời nó bằng booking.book với giờ bắt đầu hoặc giờ kết thúc người dùng đưa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is booked until %(booked)s, so it already ends by %(end)s; nothing needs reporting."
+msgstr "%(booking)s được đặt đến %(booked)s, nên đã kết thúc trước %(end)s; không cần báo gì."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is booked until %(booked)s; a measurement running longer is reported once that end has passed. Tell the person."
+msgstr "%(booking)s được đặt đến %(booked)s; phép đo chạy lâu hơn chỉ được báo sau khi giờ kết thúc đó đã qua. Hãy báo cho người dùng."

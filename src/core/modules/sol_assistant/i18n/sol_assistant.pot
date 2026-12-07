@@ -6623,3 +6623,100 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__acknowledged
 msgid "Acknowledged"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(hours)s h %(minutes)s min"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s h"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s min"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Length"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Give the start or the end the person asked for, not both."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Give the start or the end the person asked for."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s has no length on its machine yet, so its start cannot be worked out from an end."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s takes %(length)s, so to end %(end)s it would have to start %(start)s, which has passed. Tell the person and ask what they want instead."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "from %(start)s, ending %(end)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s No free slot was found in the next %(days)s days. Tell the person; nothing was moved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s Free instead: %(choices)s. Ask the person which they want, as a question with these choices; nothing was moved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s is being measured. When the person says how long it will run, report the overrun with booking.report_overrun and the end they gave."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s was missed: its start passed without being started. Move it with booking.reschedule and the start or end the person gave."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s has not started and its start has not passed. Move it with booking.book and the start or end the person gave."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is booked until %(booked)s, so it already ends by %(end)s; nothing needs reporting."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is booked until %(booked)s; a measurement running longer is reported once that end has passed. Tell the person."
+msgstr ""
+

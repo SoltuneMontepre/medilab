@@ -1,5 +1,7 @@
 """The assistant's reads and changes of the person's own machine bookings, through the operations board's rows, Book
-Machine with its own check of the slot, the overrun report and the rescheduling of a missed start."""
+Machine with its own check of the slot, the overrun report and the rescheduling of a missed start. A time the person
+gives is never ignored: a slot is placed by its start, or by its end with the start worked out from the booking's
+length, and which change applies follows the booking's state."""
 
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -22,7 +24,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_OPERATIONS_BOARD,
     MODEL_TASK,
 )
-from odoo.addons.sol_laboratory.models.testing.machine_booking import EARLIEST_FREE_HORIZON, HORIZON_DAYS
+from odoo.addons.sol_laboratory.models.testing.machine_booking import (
+    EARLIEST_FREE_HORIZON,
+    HORIZON_DAYS,
+    SLOT_MINUTES,
+)
 from odoo.addons.sol_laboratory.models.testing.machine_booking_book_preview import (
     VERDICT_CONFLICT,
     VERDICT_FREE,
@@ -111,11 +117,22 @@ def list_bookings(env, arguments):
     return {"count": len(found), "bookings": shown}
 
 
+PLACE_PROPERTIES = {
+    "start": {
+        "type": "string",
+        "description": "When it starts, YYYY-MM-DD HH:MM in the person's time zone, when the person gave a start",
+    },
+    "end": {
+        "type": "string",
+        "description": "When it ends, YYYY-MM-DD HH:MM in the person's time zone, when the person gave an end, such as "
+        "will run until 17:00; MediLab works out the start from the booking's length. Never both start and end",
+    },
+}
 BOOK_ARGUMENTS = {
     "type": "object",
     "properties": {
         "booking_id": {"type": "integer", "description": "The person's booking, from booking.list"},
-        "start": {"type": "string", "description": "YYYY-MM-DD HH:MM in the person's time zone"},
+        **PLACE_PROPERTIES,
         "machine_id": {
             "type": "integer",
             "description": "Another machine linked to the booking's testing method, from record.find; the booking's "
@@ -123,14 +140,130 @@ BOOK_ARGUMENTS = {
         },
         "reason": {"type": "string", "description": "Why a booking already reserved moves, which its move asks for"},
     },
-    "required": ["booking_id", "start"],
+    "required": ["booking_id"],
     "additionalProperties": False,
 }
+
+
+def length_text(env, length):
+    """A booking's length as hours and minutes, such as 2 h or 1 h 30 min."""
+    minutes = int(length.total_seconds() // 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours and minutes:
+        return env._("%(hours)s h %(minutes)s min", hours=hours, minutes=minutes)
+    return env._("%s h", hours) if hours else env._("%s min", minutes)
+
+
+def asked_start(env, booking, length, arguments):
+    """The start the person asked for: as written, or worked out from the end they gave as Book Machine reckons the
+    booking: the end less its length, on the scheduler's slot boundary so it still ends by then. None when they gave
+    neither, with the end asked."""
+    if arguments.get("start") and arguments.get("end"):
+        raise OperationRefused(env._("Give the start or the end the person asked for, not both."))
+    if arguments.get("start"):
+        return local_utc(env, arguments["start"], env._("The start")), None
+    if not arguments.get("end"):
+        return None, None
+    end = local_utc(env, arguments["end"], env._("The end"))
+    if not length:
+        raise OperationRefused(
+            env._(
+                "%s has no length on its machine yet, so its start cannot be worked out from an end.",
+                booking.display_name,
+            )
+        )
+    start = end - length
+    start -= timedelta(minutes=start.minute % SLOT_MINUTES, seconds=start.second, microseconds=start.microsecond)
+    if start < fields.Datetime.now():
+        raise OperationRefused(
+            env._(
+                "%(booking)s takes %(length)s, so to end %(end)s it would have to start %(start)s, which has passed. "
+                "Tell the person and ask what they want instead.",
+                booking=booking.display_name,
+                length=length_text(env, length),
+                end=spoken_time(env, end),
+                start=spoken_time(env, start),
+            )
+        )
+    return start, end
+
+
+def slot_refusal(env, booking, machine, length, preview, end):
+    """Why the slot asked is not free, in the scheduler's words, with the slots it offers instead for the person to
+    choose: the earliest that still ends by the end asked, and the earliest free start after the slot asked."""
+    choices = []
+    if end:
+        sudo = booking.sudo()
+        way = sudo._proposed_way()
+        by_end = sudo._free_slot(
+            machine,
+            length,
+            sudo.person_id,
+            end,
+            ignore=sudo,
+            rooms=sudo._room_steps(way),
+            way=way,
+            sample=sudo.sample_test_id.sample_id,
+        )
+        if by_end:
+            choices.append(
+                env._(
+                    "from %(start)s, ending %(end)s",
+                    start=spoken_time(env, by_end),
+                    end=spoken_time(env, by_end + length),
+                )
+            )
+    earliest = preview.get("earliest")
+    if earliest:
+        earliest = fields.Datetime.to_datetime(earliest)
+        choices.append(
+            env._(
+                "from %(start)s, ending %(end)s",
+                start=spoken_time(env, earliest),
+                end=spoken_time(env, earliest + length),
+            )
+        )
+    if not choices:
+        return env._(
+            "%(why)s No free slot was found in the next %(days)s days. Tell the person; nothing was moved.",
+            why=preview["message"],
+            days=EARLIEST_FREE_HORIZON.days,
+        )
+    return env._(
+        "%(why)s Free instead: %(choices)s. Ask the person which they want, as a question with these choices; nothing "
+        "was moved.",
+        why=preview["message"],
+        choices="; ".join(choices),
+    )
+
+
+def state_refusal(env, booking):
+    """Which change fits the booking's state, when it is not the one asked: an overrun for a measurement in
+    progress, a reschedule for a missed start, a booking for one not started."""
+    if booking.status == "in_progress":
+        return env._(
+            "%s is being measured. When the person says how long it will run, report the overrun with "
+            "booking.report_overrun and the end they gave.",
+            booking.display_name,
+        )
+    if booking.is_missed:
+        return env._(
+            "%s was missed: its start passed without being started. Move it with booking.reschedule and the start or "
+            "end the person gave.",
+            booking.display_name,
+        )
+    return env._(
+        "%s has not started and its start has not passed. Move it with booking.book and the start or end the person "
+        "gave.",
+        booking.display_name,
+    )
 
 
 def booking_slot(env, arguments):
     """The booking, the machine and the start chosen, and Book Machine's verdict on them, which writes nothing."""
     booking = booking_of(env, arguments)
+    if booking.status == "in_progress" or booking.is_missed:
+        raise OperationRefused(state_refusal(env, booking))
     booking._check_bookable_again()
     wizard = env[MODEL_MACHINE_BOOKING_BOOK].new({"booking_id": booking.id})
     machine = booking.machine_id
@@ -144,32 +277,40 @@ def booking_slot(env, arguments):
                     machines=", ".join(wizard.available_machine_ids.mapped("display_name")),
                 )
             )
-    start = local_utc(env, arguments["start"], env._("The start"))
-    preview = env[MODEL_MACHINE_BOOKING_BOOK].get_preview(
-        booking.id, machine.id, booking.person_id.id, fields.Datetime.to_string(start)
-    )
+    sudo = booking.sudo()
+    length = sudo._method_length(machine, sudo._proposed_way())
+    start, end = asked_start(env, booking, length, arguments)
+    if not start:
+        raise OperationRefused(env._("Give the start or the end the person asked for."))
+    preview = slot_preview(env, booking, machine, start)
     if preview["verdict"] == VERDICT_CONFLICT:
-        earliest = preview.get("earliest")
-        if earliest:
-            raise OperationRefused(
-                env._(
-                    "%(why)s The earliest free start is %(when)s.",
-                    why=preview["message"],
-                    when=spoken_time(env, fields.Datetime.to_datetime(earliest)),
-                )
-            )
-        raise OperationRefused(
-            env._(
-                "%(why)s No free start was found in the next %(days)s days.",
-                why=preview["message"],
-                days=EARLIEST_FREE_HORIZON.days,
-            )
-        )
+        raise OperationRefused(slot_refusal(env, booking, machine, length, preview, end))
     if preview["verdict"] not in (VERDICT_FREE, VERDICT_JOINS, VERDICT_LATE):
         raise OperationRefused(preview.get("message") or env._("The slot cannot be checked."))
     if booking.status == "scheduled" and not booking.can_book and not arguments.get("reason"):
         raise OperationRefused(env._("Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."))
     return booking, machine, start, preview
+
+
+def slot_preview(env, booking, machine, start):
+    """Book Machine's verdict on the slot, which writes nothing."""
+    return env[MODEL_MACHINE_BOOKING_BOOK].get_preview(
+        booking.id, machine.id, booking.person_id.id, fields.Datetime.to_string(start)
+    )
+
+
+def slot_changes(env, booking, machine, start, end):
+    """The card's lines of a slot: the machine, both ends before and after, and the length."""
+    return [
+        change(
+            env._("Machine"),
+            "" if machine == booking.machine_id else booking.machine_id.display_name,
+            machine.display_name,
+        ),
+        change(env._("Start"), booking.starts_at and spoken_time(env, booking.starts_at), spoken_time(env, start)),
+        change(env._("End"), booking.ends_at and spoken_time(env, booking.ends_at), spoken_time(env, end)),
+        change(env._("Length"), "", length_text(env, end - start)),
+    ]
 
 
 def book_tier(env, arguments):
@@ -185,8 +326,7 @@ def book_summary(env, arguments):
     return fields_summary(
         booking,
         [
-            change(env._("Machine"), booking.machine_id.display_name, machine.display_name),
-            change(env._("Start"), booking.starts_at and spoken_time(env, booking.starts_at), spoken_time(env, start)),
+            *slot_changes(env, booking, machine, start, fields.Datetime.to_datetime(preview["end"])),
             change(env._("Slot"), "", preview["message"]),
             preview.get("approval") and change(env._("Approval"), "", preview["approval"]),
             arguments.get("reason") and change(env._("Reason"), "", arguments["reason"]),
@@ -229,8 +369,9 @@ def booking_answer(booking):
 @assistant_operation(
     "booking.book",
     "Book a slot, and another machine linked to its method when the person asks, for one of the person's own bookings "
-    "that has not started. A free slot that ends by the due date is reserved at once; a later one waits for the head; "
-    "a reserved booking only asks the Lab Head to move it, with a reason, and keeps its slot until then.",
+    "that has not started and whose start has not passed, at the start or the end the person gave. A free slot that "
+    "ends by the due date is reserved at once; a later one waits for the head; a reserved booking only asks the Lab "
+    "Head to move it, with a reason, and keeps its slot until then.",
     BOOK_ARGUMENTS,
     book_tier,
     summary=book_summary,
@@ -271,10 +412,30 @@ OVERRUN_ARGUMENTS = {
 
 
 def overrun_of(env, arguments):
+    """The person's measurement past its end and the end they expect; a measurement still within its slot, or one not
+    started, is refused with what applies instead."""
     booking = booking_of(env, arguments)
-    if not booking.can_report_overrun:
-        raise OperationRefused(env._("Only a measurement of yours in progress past its end has an overrun to report."))
     end = arguments.get("estimated_end") and local_utc(env, arguments["estimated_end"], env._("The estimated end"))
+    if booking.status != "in_progress":
+        raise OperationRefused(state_refusal(env, booking))
+    if not booking.can_report_overrun:
+        if end and booking.ends_at and end <= booking.ends_at:
+            raise OperationRefused(
+                env._(
+                    "%(booking)s is booked until %(booked)s, so it already ends by %(end)s; nothing needs reporting.",
+                    booking=booking.display_name,
+                    booked=spoken_time(env, booking.ends_at),
+                    end=spoken_time(env, end),
+                )
+            )
+        raise OperationRefused(
+            env._(
+                "%(booking)s is booked until %(booked)s; a measurement running longer is reported once that end has "
+                "passed. Tell the person.",
+                booking=booking.display_name,
+                booked=spoken_time(env, booking.ends_at),
+            )
+        )
     return booking, end
 
 
@@ -289,7 +450,11 @@ def overrun_summary(env, arguments):
                 selection_label(booking, "overrun_state", booking.overrun_state),
                 selection_label(booking, "overrun_state", state or "awaiting_review"),
             ),
-            change(env._("Expected end"), "", spoken_time(env, end) if end else env._("Cannot be estimated yet")),
+            change(
+                env._("End"),
+                spoken_time(env, booking.ends_at),
+                spoken_time(env, end) if end else env._("Cannot be estimated yet"),
+            ),
             arguments.get("note") and change(env._("Note"), "", arguments["note"]),
         ],
     )
@@ -308,8 +473,9 @@ def overrun_reported(env, arguments, data):
 
 @assistant_operation(
     "booking.report_overrun",
-    "Report when one of the person's measurements past its end is expected to end, or that they cannot tell, with a "
-    "note; the head of department reviews it and the machine is held until then.",
+    "Report when one of the person's measurements in progress past its end is expected to end, as the end the person "
+    "gave, or that they cannot tell, with a note; the head of department reviews it and the machine is held until "
+    "then.",
     OVERRUN_ARGUMENTS,
     TIER_WRITE,
     summary=overrun_summary,
@@ -333,11 +499,20 @@ def report_overrun(env, arguments):
 
 
 def missed_of(env, arguments):
-    """The person's missed booking and the earliest slot free now for them, its machine and rooms, found as
-    rescheduling finds it."""
+    """The person's missed booking and its new start: the one asked, checked by Book Machine, or else the earliest slot
+    free now for them, its machine and rooms, found as rescheduling finds it."""
     booking = booking_of(env, arguments)
     if not booking.is_missed:
-        raise OperationRefused(env._("Only a scheduled booking whose start has passed can be rescheduled."))
+        raise OperationRefused(state_refusal(env, booking))
+    length = booking.ends_at - booking.starts_at
+    start, end = asked_start(env, booking, length, arguments)
+    if start:
+        preview = slot_preview(env, booking, booking.machine_id, start)
+        if preview["verdict"] == VERDICT_CONFLICT:
+            raise OperationRefused(slot_refusal(env, booking, booking.machine_id, length, preview, end))
+        if preview["verdict"] not in (VERDICT_FREE, VERDICT_JOINS, VERDICT_LATE):
+            raise OperationRefused(preview.get("message") or env._("The slot cannot be checked."))
+        return booking, start
     way = booking.sample_test_id.parameter_method_id
     slot = booking._free_slot(
         booking.machine_id,
@@ -363,18 +538,20 @@ def missed_of(env, arguments):
 def reschedule_summary(env, arguments):
     booking, slot = missed_of(env, arguments)
     return fields_summary(
-        booking,
-        [change(env._("Start"), spoken_time(env, booking.starts_at), spoken_time(env, slot))],
+        booking, slot_changes(env, booking, booking.machine_id, slot, slot + (booking.ends_at - booking.starts_at))
     )
 
 
 @assistant_operation(
     "booking.reschedule",
-    "Move one of the person's missed bookings, whose start passed without being started, to the earliest slot free "
-    "now for them, its machine and its rooms.",
+    "Move one of the person's missed bookings, whose start passed without being started, to the start or the end the "
+    "person gave, or, only when they gave no time, to the earliest slot free now for them, its machine and its rooms.",
     {
         "type": "object",
-        "properties": {"booking_id": {"type": "integer", "description": "The person's missed booking"}},
+        "properties": {
+            "booking_id": {"type": "integer", "description": "The person's missed booking"},
+            **PLACE_PROPERTIES,
+        },
         "required": ["booking_id"],
         "additionalProperties": False,
     },
@@ -391,6 +568,9 @@ def reschedule_summary(env, arguments):
     category=CATEGORY,
 )
 def reschedule_booking(env, arguments):
-    booking, _slot = missed_of(env, arguments)
-    booking.action_reschedule()
+    booking, slot = missed_of(env, arguments)
+    if arguments.get("start") or arguments.get("end"):
+        booking._move(slot, missed=True)
+    else:
+        booking.action_reschedule()
     return booking_answer(booking)
