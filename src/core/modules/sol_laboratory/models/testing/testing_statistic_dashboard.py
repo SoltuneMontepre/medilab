@@ -1,5 +1,5 @@
 from datetime import date, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -21,6 +21,8 @@ from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GRO
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_testing_statistic as TestingStatisticDashboardBase
+
+    from odoo.orm.identifiers import IdType
 else:
     TestingStatisticDashboardBase = object
 
@@ -66,7 +68,7 @@ class TestingStatisticDashboard(models.Model, TestingStatisticDashboardBase):
     _inherit = MODEL_TESTING_STATISTIC
 
     @api.model
-    def get_dashboard_data(self, date_from, date_to, department_id=False):
+    def get_dashboard_data(self, date_from: str, date_to: str, department_id: "IdType | Literal[False]" = False):
         """The figures of the testing dashboard for the period from date_from to date_to, both ISO days, and the
         sample tests behind them, limited to the departments the person may read, or to department_id."""
         first, last = date.fromisoformat(date_from), date.fromisoformat(date_to)

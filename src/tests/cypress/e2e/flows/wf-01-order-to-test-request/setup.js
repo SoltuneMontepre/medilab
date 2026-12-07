@@ -73,9 +73,9 @@ export const clearCarts = helper("clearCarts", function clearCarts(customer) {
     .then((ids) => ids.length && callAs(HEAD_OF_SALES, "sale.order", "action_sales_cancel", [ids]));
 });
 
-function addSample(order) {
+function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water") {
   let sampleTypeId;
-  return refAs(SALES, "sol_demo.demo_sample_type_bottled_water")
+  return refAs(SALES, sampleType)
     .then(({ id }) => {
       sampleTypeId = id;
       return callAs(SALES, "medilab.order.sample", "create", [
@@ -151,11 +151,11 @@ function chooseAdvance(step, advance, terms = {}) {
   return login;
 }
 
-function queueOrderProgress(order, stage, { customer, advance, sample }, step) {
+function queueOrderProgress(order, stage, { customer, advance, sample, sampleType }, step) {
   const reached = (name) => STAGES.indexOf(stage) >= STAGES.indexOf(name);
   if (reached("claimed")) {
     step(SALES, "action_claim");
-    if (sample) cy.then(() => addSample(order));
+    if (sample) cy.then(() => addSample(order, sampleType));
     if (stage === "claimed") chooseAdvance(step, advance);
   }
   if (reached("sent")) {
@@ -176,7 +176,7 @@ function queueOrderProgress(order, stage, { customer, advance, sample }, step) {
 // actor who does it. Without `advance` the Head of Sales sends the quotation and the customer accepts it on the portal.
 export const orderAt = helper("orderAt", function orderAt(
   stage,
-  { customer = CUSTOMERS.nuocSach, advance = true, sample = true, lines = [["sol_demo.demo_test_parameter_lead", 1]] } = {},
+  { customer = CUSTOMERS.nuocSach, advance = true, sample = true, sampleType, lines = [["sol_demo.demo_test_parameter_lead", 1]] } = {},
 ) {
   if (!STAGES.includes(stage)) expect(STAGES, "order stage").to.include(stage);
   const order = { model: "sale.order" };
@@ -200,7 +200,7 @@ export const orderAt = helper("orderAt", function orderAt(
     ]),
   ).then((id) => (order.id = id));
   const step = (login, method, args = []) => cy.then(() => callAs(login, "sale.order", method, [[order.id], ...args]));
-  queueOrderProgress(order, stage, { customer, advance, sample }, step);
+  queueOrderProgress(order, stage, { customer, advance, sample, sampleType }, step);
   return cy.then(() => order);
 });
 

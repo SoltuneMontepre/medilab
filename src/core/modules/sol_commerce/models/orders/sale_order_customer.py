@@ -9,6 +9,7 @@ from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     FINISHED_STATUSES,
     PORTAL_SUMMARY_ITEMS,
+    SOURCE_SALES,
     STATUS_CANCELLED,
     STATUS_COMPLETED,
     STATUS_CONFIRMED,
@@ -53,7 +54,7 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
     _inherit = MODEL_SALE_ORDER
 
     if not TYPE_CHECKING:
-        # The status shown to the customer: draft, submitted, quoted, then waiting, testing, completed or cancelled.
+        # Progress shown to the customer, empty for a Sales order before its first quotation is sent.
         customer_status = fields.Selection(
             CUSTOMER_STATUSES, compute="_compute_customer_status", search="_search_customer_status"
         )
@@ -86,13 +87,15 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
             self.partner_id.invalidate_recordset(["display_name"])
         return super().web_read(specification)
 
-    @api.depends("order_status", "quotation_ids", "quotation_ids.status", "test_request_id.status")
+    @api.depends("source", "order_status", "quotation_ids", "test_request_id.status")
     def _compute_customer_status(self):
         for order in self:
             order.customer_status = order._customer_status()
 
     def _customer_status(self):
         self.ensure_one()
+        if self.source == SOURCE_SALES and not self.sudo().quotation_ids:
+            return False
         if self.order_status in (STATUS_DRAFT, STATUS_COMPLETED, STATUS_CANCELLED):
             return self.order_status
         if self.order_status == STATUS_CONFIRMED:
@@ -102,7 +105,9 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
     def _search_customer_status(self, operator, value):
         if operator not in ("in", "not in"):
             return NotImplemented
-        matching = Domain.OR(self._customer_status_domain(status) for status in value)
+        matching = self._customer_visibility_domain() & Domain.OR(
+            self._customer_status_domain(status) for status in value
+        )
         return matching if operator == "in" else ~matching
 
     @api.model
@@ -142,9 +147,14 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
         return facts
 
     @api.model
+    def _customer_visibility_domain(self):
+        return Domain("source", "!=", SOURCE_SALES) | Domain("quotation_ids", "!=", False)
+
+    @api.model
     def _portal_orders_domain(self, user):
         commercial = user.partner_id.commercial_partner_id
-        return ["|", ("customer_id", "child_of", commercial.id), ("partner_id", "child_of", commercial.id)]
+        owned = Domain("customer_id", "child_of", commercial.id) | Domain("partner_id", "child_of", commercial.id)
+        return owned & self._customer_visibility_domain()
 
     @api.model
     def _portal_filter_domain(self, status=None, search=None):

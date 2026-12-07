@@ -118,7 +118,7 @@ class TestQuotationApproval(OrderCase):
         ).action_decline()
 
         self.assertEqual(order.quotation_approval, "rejected")
-        self.assertEqual(order.approval_waiting_for, "Head of Sales")
+        self.assertFalse(order.approval_waiting_for)
         notices = order.message_ids.filtered(lambda message: "below the cost" in (message.body or ""))
         self.assertEqual(notices.partner_ids, self.sales.partner_id)
         with self.assertRaises(UserError):
