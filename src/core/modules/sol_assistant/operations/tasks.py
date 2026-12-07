@@ -65,14 +65,19 @@ def due_domain(env, due):
 
 @assistant_operation(
     "task.list",
-    "List the person's own open or finished tasks, or the open tasks of the queues they can claim from, optionally "
-    "only those overdue, due today or due in the coming 7 days. Each task says who it is assigned to: you, a person, "
-    "or nobody while it waits in a queue; a task assigned to nobody is not the person's until they claim it. Returns "
-    "at most 50 tasks with the count of all.",
+    "List the person's own open or finished tasks, or their queue: the open tasks nobody has claimed in the queues "
+    "they can claim from, such as a new sample collection. What waits for the person is their open tasks and their "
+    "queue. Optionally only those overdue, due today or due in the coming 7 days. Each task says who it is assigned "
+    "to: you, a person, or nobody while it waits in a queue; a task assigned to nobody is not the person's until they "
+    "claim it. Returns at most 50 tasks with the count of all.",
     {
         "type": "object",
         "properties": {
-            "list": {"type": "string", "enum": list(TASK_LISTS), "description": "open, finished or queue"},
+            "list": {
+                "type": "string",
+                "enum": list(TASK_LISTS),
+                "description": "open or finished: the person's own; queue: those nobody has claimed",
+            },
             "due": {"type": "string", "enum": ["any", "overdue", "today", "coming"]},
             "offset": {"type": "integer", "minimum": 0, "description": "How many tasks to skip, for the next page"},
         },

@@ -5,6 +5,7 @@ ends, is `services/parts/shape.py`'s."""
 import logging
 import re
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 
 from odoo.addons.sol_assistant.constants.guide import ANSWERED_WORDS
 from odoo.addons.sol_assistant.services.lookup import code_key, fold
@@ -22,6 +23,7 @@ RULE_ECHO = "request_repeated"
 RULE_FILLER = "closing_filler"
 RULE_BUILT = "how_medilab_is_built"
 RULE_TERM = "word_corrected"
+RULE_UNREAD = "unread_fact"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -35,6 +37,8 @@ RULE_NOTES = {
     RULE_FILLER: 'It ends with a closing line, such as "Let me know if you need anything else".',
     RULE_BUILT: "It speaks of how MediLab is built or set up, such as its modules, menus or scope.",
     RULE_TERM: "It tells the person their word is not MediLab's: answer what they meant.",
+    RULE_UNREAD: "It states a record's status or assignee that no answer of this turn gave, or an amount or a date "
+    "that nothing of the conversation gave: read the record first, or say you do not know.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
 DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER}
@@ -122,6 +126,37 @@ FAMILIES = {
 }
 NAME = re.compile(r"\b([A-ZĐ][\wÀ-ỹ]*(?:\s+[A-ZĐ][\wÀ-ỹ]*){1,4})")
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+# A sentence that says who a record is for, compared without accents.
+ASSIGNEE_CLAIM = re.compile(
+    r"\b(?:un)?(?:assigned|claimed)\b|\bnobody (?:has|is)\b|\bno one (?:has|is)\b|\bis (?:already |still )?yours\b"
+    r"|\b(?:da|chua|dang)\s+(?:duoc\s+)?(?:giao|nhan)\b|\bchua co (?:ai|nguoi)\b"
+)
+# A sentence that says what state a record is in, compared without accents.
+STATUS_CLAIM = re.compile(
+    r"\b(?:is|are|was|were|s|stays?|remains?)\s+(?:already\s+|still\s+|now\s+|currently\s+|not\s+(?:yet\s+)?)?"
+    r"(?:open|confirmed|unconfirmed|approved|signed|cancell?ed|done|finished|completed|started|in progress|pending"
+    r"|waiting|draft|sent|paid|unpaid|received|ready|closed|on hold|rejected|expired|delivered|collected)\b"
+    r"|\b(?:da|dang|chua|van)\s+(?:duoc\s+)?(?:xac nhan|duyet|ky|huy|hoan thanh|dong|gui|thanh toan|bat dau|cho)\b"
+)
+# The fields of an answer that say who a record is for, or what state it is in.
+ASSIGNEE_FIELDS = re.compile(
+    r'"(?:assignee|assigned_[a-z_]*|claim|responsible|in_my_queue|is_yours|you_may_claim)"\s*:'
+)
+STATUS_FIELDS = re.compile(r'"[a-z_]*(?:status|state)[a-z_]*"\s*:')
+# A sentence that says it does not know or supposes, which states nothing, compared without accents.
+UNSURE = re.compile(
+    r"\b(?:don'?t|do not|can'?t|cannot|could not|couldn'?t) (?:know|tell|see|find)\b|\bwhether\b|\bnot sure\b|\bif\b"
+    r"|\bonce\b|\bwhen\b|\bafter\b|\buntil\b|\bkhong (?:biet|ro|thay|tim thay)\b|\bchua (?:ro|biet)\b|\bneu\b|\bkhi\b"
+    r"|\bhay khong\b"
+)
+# An amount of money, such as 1.500.000 đ or $20.
+AMOUNT = re.compile(r"[$₫]\s?(\d[\d.,]*)|\b(\d[\d.,]*)\s?(?:vnd|vnđ|đ|₫|dong|đồng|usd|\$)(?!\w)", re.IGNORECASE)
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+# A day as it is written, compared without accents: 15/12, 5/1/2027, 15 Dec, Dec 15, ngay 15 thang 12, or stored.
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+DAY_MONTH = re.compile(r"\b(\d{1,2})/(\d{1,2})/\d{2,4}\b|\b(\d{2})/(\d{2})\b|\bngay (\d{1,2}) thang (\d{1,2})\b")
+DAY_NAMED = re.compile(rf"\b(\d{{1,2}}) ({'|'.join(MONTHS)})[a-z]*\b|\b({'|'.join(MONTHS)})[a-z]* (\d{{1,2}})\b")
+STORED_DAY = re.compile(r"\b\d{4}-(\d{2})-(\d{2})(t)?")
 LIST_MARK = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 
 
@@ -140,6 +175,8 @@ class Facts:
     # The operations the turn called.
     called: set = field(default_factory=set)
     known: list = field(default_factory=list)
+    # The answers of this turn's operations, as JSON, which a record's status or assignee is taken from.
+    read: list = field(default_factory=list)
 
     @property
     def asked_detail(self):
@@ -156,6 +193,27 @@ class Facts:
         if text:
             self.known.append(fold(text))
             self.known.append(code_key(text))
+
+    def answered(self, text):
+        """Remember an answer of this turn's operations, which the conversation gave too."""
+        self.read.append(text)
+        self.learn(text)
+
+    def read_fields(self, fields):
+        """Whether an answer of this turn gave one of the fields."""
+        return any(fields.search(text) for text in self.read)
+
+    def knows_amount(self, amount):
+        value = digits(amount)
+        return any(digits(number) == value for text in self.given for number in NUMBER.findall(text))
+
+    def knows_day(self, day):
+        return day in days_in(self.given, stored=True)
+
+    @property
+    def given(self):
+        """The texts the conversation gave, with the person's request."""
+        return [fold(self.request), *self.known]
 
     def knows_name(self, name):
         folded = fold(name)
@@ -191,11 +249,50 @@ def broken_rules(sentence, facts, first=False, last=False):
         rules.append(RULE_TERM)
     if sentence.rstrip(" *_)").endswith("?"):
         rules.append(RULE_QUESTION)
+    if RULE_CONFIRMED_AGAIN not in rules and RULE_UNCONFIRMED not in rules and unread(sentence, folded, facts):
+        rules.append(RULE_UNREAD)
     if first and repeats(sentence, facts.request):
         rules.append(RULE_ECHO)
     if last and FILLER.search(folded):
         rules.append(RULE_FILLER)
     return rules
+
+
+def unread(sentence, folded, facts):
+    """Whether a sentence states a record's status or assignee that no answer of this turn gave, or an amount or a
+    day that nothing of the conversation gave."""
+    if UNSURE.search(folded):
+        return False
+    if ASSIGNEE_CLAIM.search(folded) and not facts.read_fields(ASSIGNEE_FIELDS):
+        return True
+    if STATUS_CLAIM.search(folded) and not facts.read_fields(STATUS_FIELDS):
+        return True
+    if any(not facts.knows_amount(first or second) for first, second in AMOUNT.findall(sentence)):
+        return True
+    return any(not facts.knows_day(day) for day in days_in([folded]))
+
+
+def digits(number):
+    """A number's digits without separators or zero decimals, such as 1500000 for 1.500.000 or 1500000.0."""
+    return re.sub(r"[.,]0{1,2}$", "", number).replace(".", "").replace(",", "").lstrip("0")
+
+
+def days_in(texts, stored=False):
+    """The days, as day and month, that folded texts write; with stored, also those stored as 2026-12-15, where a
+    stored time may fall on the day before or after in the person's time zone."""
+    days = set()
+    for text in texts:
+        for match in DAY_MONTH.finditer(text):
+            day, month = (int(part) for part in match.groups() if part)
+            days.add((day, month))
+        for match in DAY_NAMED.finditer(text):
+            day = int(match.group(1) or match.group(4))
+            days.add((day, MONTHS.index(match.group(2) or match.group(3)) + 1))
+        for month, day, time in STORED_DAY.findall(text) if stored else ():
+            for shift in (-1, 0, 1) if time else (0,):
+                near = date(2000, int(month), int(day)) + timedelta(days=shift)
+                days.add((near.day, near.month))
+    return {(day, month) for day, month in days if 1 <= day <= 31 and 1 <= month <= 12}
 
 
 def people_named(sentence):

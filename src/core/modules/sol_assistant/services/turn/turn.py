@@ -380,7 +380,9 @@ class Turn:
             self.facts.administrator = PROFILE_ADMINISTRATOR in self.guide.profiles
             self.load(env, conversation)
             now = actions.current(env, answers)
-            self.history = History(stored, turn_context(env, conversation.mode, self.facts.language), now)
+            context = turn_context(env, conversation.mode, self.facts.language)
+            self.facts.learn(context)
+            self.history = History(stored, context, now)
             self.scope = CallScope(conversation.id, conversation.mode)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
@@ -398,9 +400,10 @@ class Turn:
         dates = resolve.dates(env, [found["text"] for found in self.understanding.dates], message=self.text)
         resolution = resolve.records(env, self.understanding, self.named)
         self.resolved_question = resolve.question(env, resolution)
-        self.facts.learn(json.dumps(resolution.found, ensure_ascii=False))
+        self.facts.answered(json.dumps(resolution.found, ensure_ascii=False))
         if notes := resolve.facts_for_model(resolution, dates):
             self.notes.append(notes)
+            self.facts.learn(notes)
 
     def ask_first(self):
         """Ask the question Resolve found, as the answer of a question of its own, before the model is called: the
@@ -729,7 +732,7 @@ class Turn:
             answer = repeated(answer, self.answered)
             self.scope.learn(answer)
             self.facts.called.add(call["operation"])
-            self.facts.learn(json.dumps(answer, ensure_ascii=False))
+            self.facts.answered(json.dumps(answer, ensure_ascii=False))
             self.facts.changed |= answer.get("action", {}).get("state") == ACTION_DONE
             self.proposed |= answer.get("action", {}).get("state") in ACTION_OPEN_STATES
             answers.append(answer)
@@ -737,7 +740,7 @@ class Turn:
             if answer.get("records"):
                 with self.environment(commit=False) as env:
                     shown = chips(env, kept_records(env, answer["records"]))
-                self.facts.learn(json.dumps(shown, ensure_ascii=False))
+                self.facts.answered(json.dumps(shown, ensure_ascii=False))
             if planned > 1 and in_plan(answer):
                 held.append(answer["action"]["id"])
                 continue
