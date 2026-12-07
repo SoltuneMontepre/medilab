@@ -1,0 +1,57 @@
+"""A conversation as the panel shows it, for the web's routes and Medilab Mobile's: its details, and its stored
+messages as the same events a turn streams, which the panel builds the replies from."""
+
+from odoo import fields
+
+from odoo.addons.sol_assistant.constants.assistant import ROLE_OPERATION, ROLE_PERSON
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_MESSAGE
+from odoo.addons.sol_assistant.services.operations import declared_operations
+from odoo.addons.sol_assistant.services.turn import events
+
+
+def conversation_values(conversation):
+    return {
+        "id": conversation.id,
+        "title": conversation.title,
+        "mode": conversation.mode,
+        "last_used_at": fields.Datetime.to_string(conversation.last_used_at),
+    }
+
+
+def replayed(env, messages):
+    """The events of stored messages: each message of the person, then one reply for all the rounds of its turn. A
+    call that was never answered, such as one of a stopped turn, is left out."""
+    operations = declared_operations()
+    labels = {}
+    answers = {answer["id"]: answer for message in messages for answer in message.answers or ()}
+    replay, replying = [], False
+    for message in messages:
+        if message.role == ROLE_PERSON:
+            images = [{"id": image.id, "name": image.name} for image in message.image_ids.sorted("id")]
+            replay.append(events.person(message.id, message.text or "", images))
+            replying = False
+            continue
+        if message.role == ROLE_OPERATION:
+            continue
+        if not replying:
+            replay.append(events.reply(message.id))
+            replying = True
+        if message.text:
+            replay.append(events.text(message.text))
+        for call in message.calls or ():
+            answer = answers.get(call["id"])
+            if answer is None:
+                continue
+            operation = operations.get(call["operation"])
+            if call["operation"] not in labels:
+                labels[call["operation"]] = operation.label_in(env) if operation else call["operation"]
+            label = labels[call["operation"]]
+            replay += events.call_started(operation, call, label)
+            replay += events.call_answered(operation, call, label, answer)
+    return replay
+
+
+def conversation_read(env, conversation):
+    """The conversation's details and the events of its messages."""
+    messages = env[MODEL_ASSISTANT_MESSAGE].search([("conversation_id", "=", conversation.id)])
+    return {**conversation_values(conversation), "events": replayed(env, messages)}

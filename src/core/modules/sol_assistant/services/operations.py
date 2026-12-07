@@ -1,6 +1,7 @@
 """The registry of the operations through which the assistant reaches MediLab. Each is declared with
 assistant_operation() in a file of the operations folder."""
 
+import functools
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -49,6 +50,7 @@ class AssistantOperation:
     handler: Handler
     summary: Handler | None
     shown: str
+    label: Any
     available: Availability | None
 
     @property
@@ -59,6 +61,10 @@ class AssistantOperation:
     def available_in(self, env: Environment) -> bool:
         """Whether the operation exists in the person's database, such as one of E-commerce while it is installed."""
         return self.available is None or self.available(env)
+
+    def label_in(self, env: Environment) -> str:
+        """What a step of the operation does, in the person's language; its name when it has no label."""
+        return env._(self.label) if self.label else self.name
 
     def tier_for(self, env: Environment, arguments: dict) -> str:
         tier = self.tier(env, arguments) if callable(self.tier) else self.tier
@@ -75,8 +81,6 @@ class AssistantOperation:
 
 
 _OPERATIONS: dict[str, AssistantOperation] = {}
-# The operations by name, sorted, built once after the last declaration.
-_declared: Mapping[str, AssistantOperation] | None = None
 
 
 def assistant_operation(
@@ -86,10 +90,12 @@ def assistant_operation(
     tier: Tier,
     summary: Handler | None = None,
     shown: str = SHOWN_STEP,
+    label: Any = None,
     available: Availability | None = None,
 ) -> Callable[[Handler], Handler]:
-    """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls;
-    `available` says whether it exists in a database, such as installed(), and leaves it out of the others."""
+    """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls, and
+    `label`, a lazy translation, what a step of it does in words; `available` says whether it exists in a database,
+    such as installed(), and leaves it out of the others."""
     if not NAME.fullmatch(name):
         raise ValueError(f"Operation name {name!r} is not <document type>.<verb>.")
     if not (callable(tier) or tier in TIERS):
@@ -102,15 +108,16 @@ def assistant_operation(
         raise ValueError(f"Operation {name} is shown as the unknown {shown!r}.")
 
     def register(handler: Handler) -> Handler:
-        global _declared
         known = _OPERATIONS.get(name)
         if known and (known.handler.__module__, known.handler.__qualname__) != (
             handler.__module__,
             handler.__qualname__,
         ):
             raise ValueError(f"Operation {name} is declared twice.")
-        _OPERATIONS[name] = AssistantOperation(name, description, input_schema, tier, handler, summary, shown, available)
-        _declared = None
+        _OPERATIONS[name] = AssistantOperation(
+            name, description, input_schema, tier, handler, summary, shown, label, available
+        )
+        declared_operations.cache_clear()
         return handler
 
     return register
@@ -121,12 +128,10 @@ def installed(module: str) -> Availability:
     return lambda env: module in env.registry._init_modules
 
 
+@functools.cache
 def declared_operations() -> Mapping[str, AssistantOperation]:
-    """Every declared operation, by name."""
-    global _declared
-    if _declared is None:
-        _declared = MappingProxyType(dict(sorted(_OPERATIONS.items())))
-    return _declared
+    """Every declared operation, by name, sorted; built once after the last declaration."""
+    return MappingProxyType(dict(sorted(_OPERATIONS.items())))
 
 
 def offered_operations(env: Environment, mode: str) -> dict[str, AssistantOperation]:

@@ -1,4 +1,5 @@
-"""The instructions the model is given at the start of each call of a turn."""
+"""What the model is told besides the conversation: the rules, the same for every call so the prompt cache keeps
+them, and the context of the turn, which starts the person's latest message."""
 
 from zoneinfo import ZoneInfo
 
@@ -16,8 +17,9 @@ MODE_RULES = {
 }
 
 RULES = """\
-You are the assistant of MediLab, the laboratory management system of a testing laboratory. You help the person below \
-with their work in MediLab, and only with it.
+You are the assistant of MediLab, the laboratory management system of a testing laboratory. You help the person with \
+their work in MediLab, and only with it. Their latest message starts with its context: who they are, the time, their \
+language and the mode of the conversation.
 
 - A request that needs two or more operations starts with a plan: your first call is plan_update alone, with \
 every step, the first in_progress. Call it again with the whole list each time a step is completed, and mark the \
@@ -35,15 +37,15 @@ Give a reason with each suggestion.
 - Answer in the person's language, briefly, in Markdown with short lists and bold where they help."""
 
 
-def instructions(env, mode):
-    """The rules, the person, their day and time, their language and the mode."""
-    person = env[MODEL_PERSON].search([("user_id", "=", env.uid)], limit=1)
+def turn_context(env, mode):
+    """The context of a turn: the person, their department, team and roles, the time, their language and the mode."""
+    # sudo: the person's own department, team and roles, which they may not read among the people of the laboratory.
+    person = env[MODEL_PERSON].sudo().search([("user_id", "=", env.uid)], limit=1)
     zone_name = env.user.tz or env.company.tz or "UTC"
     now = fields.Datetime.now().replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo(zone_name))
     language = env["res.lang"]._lang_get(env.lang or "en_US")
     lines = [
-        RULES,
-        "",
+        "Context:",
         f"Person: {env.user.name}",
         f"Department: {person.department_id.name or 'none'}",
         f"Team: {person.team_id.name or 'none'}",

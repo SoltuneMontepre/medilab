@@ -29,15 +29,17 @@ class AssistantMessage(models.Model, AssistantMessageBase):
             required=True,
             readonly=True,
         )
-        # What the person or the assistant wrote.
-        text = fields.Text(readonly=True)
+        # What the person or the assistant wrote; the history's search looks for words in it.
+        text = fields.Text(readonly=True, index="trigram")
         # The images the person added to the message, attached to it.
         image_ids = fields.Many2many(MODEL_IR_ATTACHMENT, string="Images", readonly=True)
-        # The operations the assistant called in the message, with their arguments, as Bedrock's tool use blocks.
+        # The operations the assistant called in the message, each as its call's id, the operation's name and the
+        # arguments.
         calls = fields.Json(readonly=True)
-        # The answers of the operations to those calls, as Bedrock's tool result blocks.
+        # The answers of the operations to those calls, each as the call's id, the operation's name and its data or why
+        # it was refused.
         answers = fields.Json(readonly=True)
-        # The tokens Bedrock read to write the message.
+        # The tokens Bedrock read to write the message, with those it read from or wrote to its prompt cache.
         input_tokens = fields.Integer(readonly=True)
         # The tokens Bedrock wrote in the message.
         output_tokens = fields.Integer(readonly=True)

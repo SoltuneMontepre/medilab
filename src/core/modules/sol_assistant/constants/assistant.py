@@ -38,6 +38,17 @@ IMAGE_BYTES = 3_750_000
 # How many of the conversation's latest images the model is given; older ones are named, not sent again.
 IMAGES_PER_TURN = 8
 
+# How many of the conversation's latest turns the model is given at most; older ones are left out.
+HISTORY_TURNS = 20
+# Older turns are left out this many at a time, so the start of the history, which the prompt cache keeps, stays the
+# same for several turns.
+HISTORY_STEP = 5
+# The longest answer of an operation of an earlier turn that the model is given again whole; a longer one is replaced
+# by a note to call the operation again.
+ANSWER_KEPT_CHARS = 2000
+# Bedrock bills a token read from its cache at a tenth of an input token; the daily limits count it the same way.
+CACHE_READ_SHARE = 10
+
 # The environment variables holding the Bedrock API key and the region the calls go to.
 API_KEY_VARIABLE = "BEDROCK_API_KEY"
 REGION_VARIABLE = "BEDROCK_REGION"

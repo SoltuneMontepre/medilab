@@ -46,7 +46,17 @@ class AssistantUsage(models.Model, AssistantUsageBase):
         )
 
     @api.model
-    def _used(self, day, user_id=None):
-        """The tokens used on a day, by one person or by the laboratory."""
-        domain = [("day", "=", day)] + ([("user_id", "=", user_id)] if user_id else [])
-        return sum(self.sudo().search(domain).mapped("tokens"))
+    def _used(self, day, user_id):
+        """The tokens used on a day by one person and by the whole laboratory, summed in one statement."""
+        self.env.cr.execute(
+            SQL(
+                """
+                SELECT COALESCE(SUM(tokens) FILTER (WHERE user_id = %s), 0), COALESCE(SUM(tokens), 0)
+                  FROM medilab_assistant_usage
+                 WHERE day = %s
+                """,
+                user_id,
+                day,
+            )
+        )
+        return self.env.cr.fetchone()

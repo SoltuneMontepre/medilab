@@ -1,63 +1,17 @@
 import json
 
-from odoo import fields
 from odoo.exceptions import UserError
 from odoo.http import Controller, Response, request, route
 
-from odoo.addons.sol_assistant.constants.assistant import (
-    ROLE_ASSISTANT,
-    ROLE_OPERATION,
-    ROLE_PERSON,
-    TITLE_LENGTH,
-    WORKING_MODES,
-)
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION, MODEL_ASSISTANT_MESSAGE
-from odoo.addons.sol_assistant.operations.plan import PLAN_UPDATE, plan_steps
+from odoo.addons.sol_assistant.constants.assistant import TITLE_LENGTH, WORKING_MODES
+from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION
 from odoo.addons.sol_assistant.services import limits
-from odoo.addons.sol_assistant.services.turn import STATUS_ERROR, Turn
+from odoo.addons.sol_assistant.services.replies import conversation_read, conversation_values
+from odoo.addons.sol_assistant.services.turn import Turn
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 # How many conversations the history lists at most.
 HISTORY_LIMIT = 100
-
-
-def conversation_values(conversation):
-    return {
-        "id": conversation.id,
-        "title": conversation.title,
-        "mode": conversation.mode,
-        "last_used_at": fields.Datetime.to_string(conversation.last_used_at),
-    }
-
-
-def shown_messages(messages):
-    """The conversation as the panel shows it: the person's messages, and one reply for all the rounds of a turn, made
-    of its latest plan and its texts and steps in order. A step is refused when its operation's answer was an error."""
-    shown, steps = [], {}
-    for message in messages:
-        if message.role == ROLE_PERSON:
-            images = [{"id": image.id, "name": image.name} for image in message.image_ids.sorted("id")]
-            shown.append({"id": message.id, "role": ROLE_PERSON, "text": message.text or "", "images": images})
-            continue
-        if message.role == ROLE_OPERATION:
-            for answer in message.answers or ():
-                if answer.get("status") == STATUS_ERROR and answer["toolUseId"] in steps:
-                    steps[answer["toolUseId"]]["state"] = "refused"
-            continue
-        if not shown or shown[-1]["role"] != ROLE_ASSISTANT:
-            shown.append({"id": message.id, "role": ROLE_ASSISTANT, "plan": [], "parts": [], "error": ""})
-        parts = shown[-1]["parts"]
-        if message.text:
-            parts.append({"text": message.text})
-        for call in message.calls or ():
-            if Turn.operation_name(call["name"]) == PLAN_UPDATE:
-                shown[-1]["plan"] = plan_steps(call["input"])
-                continue
-            step = steps[call["toolUseId"]] = {"name": Turn.operation_name(call["name"]), "state": "done"}
-            if not parts or "steps" not in parts[-1]:
-                parts.append({"steps": []})
-            parts[-1]["steps"].append(step)
-    return shown
 
 
 class AssistantController(Controller):
@@ -85,9 +39,7 @@ class AssistantController(Controller):
 
     @route("/sol_assistant/conversations/read", type="jsonrpc", auth="user", readonly=True)
     def read(self, conversation_id):
-        conversation = self._conversation(conversation_id)
-        messages = request_env()[MODEL_ASSISTANT_MESSAGE].search([("conversation_id", "=", conversation.id)])
-        return {**conversation_values(conversation), "messages": shown_messages(messages)}
+        return conversation_read(request_env(), self._conversation(conversation_id))
 
     @route("/sol_assistant/usage", type="jsonrpc", auth="user", readonly=True)
     def usage(self):
