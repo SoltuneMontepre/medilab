@@ -33,6 +33,7 @@ export type IpcCommandName =
   | "get_client_migration"
   | "open_client_download"
   | "check_update"
+  | "open_update_installer"
   | "download_and_install_update"
   | "dismiss_update_session";
 

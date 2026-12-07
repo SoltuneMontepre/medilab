@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useT } from "../../locale";
-import { downloadAndInstallUpdate, dismissUpdateSession, type UpdateAvailable } from "../../lib/tauri";
+import { downloadAndInstallUpdate, dismissUpdateSession, openUpdateInstaller, type UpdateAvailable } from "../../lib/tauri";
 
 type Phase = "confirm" | "downloading" | "ready" | "error";
 
@@ -26,10 +26,15 @@ export function UpdateDialog({ info, onDismiss }: UpdateDialogProps) {
   async function handleInstall() {
     setPhase("downloading");
     try {
+      if (info.manual_install) {
+        await openUpdateInstaller(info.new_version);
+        onDismiss();
+        return;
+      }
       await downloadAndInstallUpdate();
       setPhase("ready");
     } catch (err) {
-      setErrorMsg(String(err));
+      setErrorMsg(info.manual_install ? t("update.downloadFailed") : String(err));
       setPhase("error");
     }
   }
@@ -72,7 +77,7 @@ export function UpdateDialog({ info, onDismiss }: UpdateDialogProps) {
               className="btn btn-primary"
               onClick={() => void handleInstall()}
             >
-              {t("update.installNow")}
+              {t(info.manual_install ? "update.downloadInstaller" : "update.installNow")}
             </button>
           </div>
         ) : null}
