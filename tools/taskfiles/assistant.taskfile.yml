@@ -1,0 +1,14 @@
+version: "3"
+
+tasks:
+  assistant:replay:
+    desc: "Replay the assistant's cases against Bedrock on the local demo database; options after --: --case <id>, --area <area>, --model [stage=]<model>, --verbose"
+    silent: true
+    cmds:
+      - "{{.DOPPLER_RUN}} python tools/scripts/assistant_replay.py {{.CLI_ARGS}}"
+
+  assistant:replay:check:
+    desc: "Check the assistant's replay cases without running them; options after --: --case <id>, --area <area>"
+    silent: true
+    cmds:
+      - python tools/scripts/assistant_replay.py --dry-run {{.CLI_ARGS}}
