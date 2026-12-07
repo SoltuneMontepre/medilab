@@ -28,7 +28,7 @@ class AssistantAction(models.Model, AssistantActionBase):
         )
         # The change as it was shown to the person, one line per changed value.
         summary_text = fields.Text(string="Summary Text", compute="_compute_summary_text")
-        # Why it was refused or failed, as the person was told.
+        # The system's confirmation once it was done, or why it was refused or failed, as the person was told.
         result_text = fields.Text(string="Result Text", compute="_compute_result_text")
         # The names of the records it created or changed that the reader may read.
         document_names = fields.Text(string="Document Names", compute="_compute_document_names")
@@ -64,11 +64,12 @@ class AssistantAction(models.Model, AssistantActionBase):
         for action in self:
             action.summary_text = summary_text(action.summary)
 
-    @api.depends("result", "state")
+    @api.depends("result", "confirmation")
     def _compute_result_text(self):
         for action in self:
             result = action.result
-            action.result_text = result.get("message", "") if isinstance(result, dict) else ""
+            message = result.get("message", "") if isinstance(result, dict) else ""
+            action.result_text = action.confirmation or message
 
     @api.depends("documents")
     def _compute_document_names(self):
