@@ -10,8 +10,8 @@ if TYPE_CHECKING:
 else:
     SampleShortfallBase = object
 
-# The statuses of a sample still waiting for its first handover.
-AWAITING_HANDOVER_STATUSES = ("expected", "collecting")
+# The statuses of a sample still waiting for its first handover, including counter-received samples awaiting signature.
+AWAITING_HANDOVER_STATUSES = ("expected", "collecting", "received")
 
 
 # Mẫu: the physical samples still missing after the customer's signed handover records.

@@ -10027,7 +10027,9 @@ msgstr "Kích thước"
 msgid ""
 "%s ends when its samples arrive, with Samples Arrived, or as a failed "
 "collection."
-msgstr "%s kết thúc khi mẫu về đến đơn vị, bằng nút Mẫu đã về đến đơn vị, hoặc khi lấy mẫu thất bại."
+msgstr ""
+"%s kết thúc khi mẫu về đến đơn vị, bằng nút Mẫu đã về đến đơn vị, hoặc khi "
+"lấy mẫu thất bại."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
@@ -10072,14 +10074,19 @@ msgstr "Hãy bắt đầu đi lấy mẫu cho %s trước khi ghi nhận lấy m
 msgid ""
 "The customer signed a handover record of %s: confirm the samples' arrival "
 "with Samples Arrived instead."
-msgstr "Khách hàng đã ký biên bản giao nhận mẫu của %s: hãy xác nhận mẫu đã về bằng nút Mẫu đã về đến đơn vị."
+msgstr ""
+"Khách hàng đã ký biên bản giao nhận mẫu của %s: hãy xác nhận mẫu đã về bằng "
+"nút Mẫu đã về đến đơn vị."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
 msgid ""
 "The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
 "                    salesperson is told to arrange another collection."
-msgstr "Các mẫu của chuyến lại chờ được lấy, biên bản giao nhận mẫu nháp của chuyến bị xóa và nhân viên kinh doanh của đơn hàng được báo để sắp xếp lần lấy mẫu khác."
+msgstr ""
+"Các mẫu của chuyến lại chờ được lấy, biên bản giao nhận mẫu nháp của chuyến "
+"bị xóa và nhân viên kinh doanh của đơn hàng được báo để sắp xếp lần lấy mẫu "
+"khác."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__can_correct
@@ -10112,7 +10119,9 @@ msgstr "Sửa Biên Bản"
 msgid ""
 "Handover record %(record)s is corrected by %(correction)s; correct that "
 "record instead."
-msgstr "Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(correction)s; hãy sửa biên bản đó."
+msgstr ""
+"Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(correction)s; hãy sửa "
+"biên bản đó."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -10120,13 +10129,16 @@ msgstr "Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(co
 msgid ""
 "Handover record %s is corrected only while its samples are still on your "
 "started collection."
-msgstr "Chỉ sửa được biên bản giao nhận mẫu %s khi mẫu của biên bản vẫn đang trong chuyến lấy mẫu bạn đã bắt đầu."
+msgstr ""
+"Chỉ sửa được biên bản giao nhận mẫu %s khi mẫu của biên bản vẫn đang trong "
+"chuyến lấy mẫu bạn đã bắt đầu."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
 msgid "Only a signed handover record is corrected; change the draft instead."
-msgstr "Chỉ biên bản giao nhận mẫu đã ký mới cần sửa; hãy sửa trực tiếp bản nháp."
+msgstr ""
+"Chỉ biên bản giao nhận mẫu đã ký mới cần sửa; hãy sửa trực tiếp bản nháp."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -10230,7 +10242,9 @@ msgstr "Nhập số mẫu nhận."
 msgid ""
 "Enter the physical state, the number of physical samples received, their packaging and the\n"
 "                        condition under Receipt, then press Receive."
-msgstr "Nhập trạng thái vật lý, số mẫu nhận, bao bì và tình trạng mẫu ở mục Tiếp nhận, rồi bấm Tiếp nhận."
+msgstr ""
+"Nhập trạng thái vật lý, số mẫu nhận, bao bì và tình trạng mẫu ở mục Tiếp "
+"nhận, rồi bấm Tiếp nhận."
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__returnable__extras
@@ -25917,14 +25931,16 @@ msgstr "Đã ghi nhận %s đã gửi khách hàng."
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "%s was emailed to its recipient; its delivery cannot be revoked."
-msgstr "%s đã được gửi email cho người nhận; không thể hủy ghi nhận giao phiếu."
+msgstr ""
+"%s đã được gửi email cho người nhận; không thể hủy ghi nhận giao phiếu."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid ""
 "A change request was raised on %s; its delivery can no longer be revoked."
-msgstr "Đã có yêu cầu thay đổi trên %s; không thể hủy ghi nhận giao phiếu nữa."
+msgstr ""
+"Đã có yêu cầu thay đổi trên %s; không thể hủy ghi nhận giao phiếu nữa."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -25937,7 +25953,10 @@ msgstr "Không thể ghi nhận giao phiếu vào thời điểm chưa tới."
 msgid ""
 "Confirming emails the report's PDF to its recipient and marks the report and its test request sent\n"
 "                    to the customer. An emailed report cannot be revoked."
-msgstr "Xác nhận sẽ gửi email tệp PDF của phiếu kết quả cho người nhận và đánh dấu phiếu kết quả và yêu cầu thử nghiệm của phiếu đã gửi khách hàng. Phiếu đã gửi email thì không thể hủy ghi nhận giao phiếu."
+msgstr ""
+"Xác nhận sẽ gửi email tệp PDF của phiếu kết quả cho người nhận và đánh dấu "
+"phiếu kết quả và yêu cầu thử nghiệm của phiếu đã gửi khách hàng. Phiếu đã "
+"gửi email thì không thể hủy ghi nhận giao phiếu."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_deliver_form
@@ -25945,7 +25964,10 @@ msgid ""
 "Confirming marks the report and its test request sent to the customer and takes the report off the\n"
 "                    list waiting for delivery. Only you can revoke it afterwards, until a change request is raised on\n"
 "                    the report."
-msgstr "Xác nhận sẽ đánh dấu phiếu kết quả và yêu cầu thử nghiệm của phiếu đã gửi khách hàng, đồng thời đưa phiếu ra khỏi danh sách chờ giao. Sau đó chỉ bạn mới hủy được ghi nhận này, cho đến khi có yêu cầu thay đổi trên phiếu."
+msgstr ""
+"Xác nhận sẽ đánh dấu phiếu kết quả và yêu cầu thử nghiệm của phiếu đã gửi "
+"khách hàng, đồng thời đưa phiếu ra khỏi danh sách chờ giao. Sau đó chỉ bạn "
+"mới hủy được ghi nhận này, cho đến khi có yêu cầu thay đổi trên phiếu."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_revocable
@@ -25985,7 +26007,9 @@ msgstr "Hủy ghi nhận giao phiếu"
 msgid ""
 "Revoke the delivery you recorded? The report goes back to Issued and waits "
 "for delivery again, and its test request goes back to Reported."
-msgstr "Hủy ghi nhận giao phiếu bạn đã ghi? Phiếu kết quả trở về Đã phát hành và chờ giao lại, yêu cầu thử nghiệm của phiếu trở về Đã phát hành phiếu."
+msgstr ""
+"Hủy ghi nhận giao phiếu bạn đã ghi? Phiếu kết quả trở về Đã phát hành và chờ"
+" giao lại, yêu cầu thử nghiệm của phiếu trở về Đã phát hành phiếu."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_filename
@@ -26028,7 +26052,9 @@ msgstr "Văn bản của %s phải là file PDF."
 msgid ""
 "The document's PDF is missing. The laboratory may not work under a document "
 "it cannot show: upload the file."
-msgstr "Hồ sơ này chưa có file PDF. Phòng thí nghiệm không được hoạt động theo một văn bản không xuất trình được: hãy tải file lên."
+msgstr ""
+"Hồ sơ này chưa có file PDF. Phòng thí nghiệm không được hoạt động theo một "
+"văn bản không xuất trình được: hãy tải file lên."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_checksum
@@ -26423,8 +26449,12 @@ msgstr "Có thể tạo thư mục phòng thí nghiệm"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_cancel_form
-msgid "Cancelling this test removes it from testing and excludes it from the report."
-msgstr "Hủy chỉ tiêu này sẽ loại bỏ khỏi quá trình thử nghiệm và không đưa vào phiếu kết quả."
+msgid ""
+"Cancelling this test removes it from testing and excludes it from the "
+"report."
+msgstr ""
+"Hủy chỉ tiêu này sẽ loại bỏ khỏi quá trình thử nghiệm và không đưa vào phiếu"
+" kết quả."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
@@ -26443,13 +26473,20 @@ msgstr "Chưa có điều chỉnh kế hoạch"
 
 #. module: sol_laboratory
 #: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_plan_revision
-msgid "Plan revisions appear here when urgent work or combined runs propose moving scheduled bookings."
-msgstr "Các điều chỉnh kế hoạch sẽ xuất hiện tại đây khi công việc khẩn cấp hoặc gộp lượt chạy đề xuất dời lịch đặt máy."
+msgid ""
+"Plan revisions appear here when urgent work or combined runs propose moving "
+"scheduled bookings."
+msgstr ""
+"Các điều chỉnh kế hoạch sẽ xuất hiện tại đây khi công việc khẩn cấp hoặc gộp"
+" lượt chạy đề xuất dời lịch đặt máy."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "Reject this unusable sample and cancel its tests? This cannot be undone."
-msgstr "Từ chối mẫu không sử dụng được này và hủy các chỉ tiêu của mẫu? Thao tác này không thể hoàn tác."
+msgid ""
+"Reject this unusable sample and cancel its tests? This cannot be undone."
+msgstr ""
+"Từ chối mẫu không sử dụng được này và hủy các chỉ tiêu của mẫu? Thao tác này"
+" không thể hoàn tác."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
@@ -26553,7 +26590,8 @@ msgstr "Cần Trưởng phòng thí nghiệm duyệt. Bạn vẫn giữ lịch %
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
 msgid "Only the Lab Head approves or refuses a move."
-msgstr "Chỉ Trưởng phòng thí nghiệm mới duyệt hoặc từ chối được việc dời lịch."
+msgstr ""
+"Chỉ Trưởng phòng thí nghiệm mới duyệt hoặc từ chối được việc dời lịch."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26587,7 +26625,8 @@ msgstr "Rủi ro"
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
 msgid "The Lab Head approved or refused moving your booking"
-msgstr "Trưởng phòng thí nghiệm đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
+msgstr ""
+"Trưởng phòng thí nghiệm đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -26610,13 +26649,17 @@ msgstr ""
 msgid ""
 "%s has started or is not scheduled; only a booking that has not started "
 "moves."
-msgstr "%s đã bắt đầu hoặc chưa được xếp lịch; chỉ lịch đặt máy chưa bắt đầu mới được dời."
+msgstr ""
+"%s đã bắt đầu hoặc chưa được xếp lịch; chỉ lịch đặt máy chưa bắt đầu mới "
+"được dời."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%s moves only to an earlier start; a plan revision moves it later."
-msgstr "%s chỉ được dời lên giờ bắt đầu sớm hơn; phương án xếp lại lịch mới dời nó muộn hơn."
+msgstr ""
+"%s chỉ được dời lên giờ bắt đầu sớm hơn; phương án xếp lại lịch mới dời nó "
+"muộn hơn."
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -26652,7 +26695,9 @@ msgstr "Hoàn thành lúc %s"
 #: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid ""
 "Only the Lab Head moves a scheduled booking or run on the planning board."
-msgstr "Chỉ Trưởng phòng thí nghiệm mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch trên bảng lập kế hoạch."
+msgstr ""
+"Chỉ Trưởng phòng thí nghiệm mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch "
+"trên bảng lập kế hoạch."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26689,7 +26734,8 @@ msgid ""
 "Frees %(resources)s from %(start)s to %(end)s; %(test)s goes back to the "
 "plan."
 msgstr ""
-"Giải phóng %(resources)s từ %(start)s đến %(end)s; %(test)s trở lại kế hoạch."
+"Giải phóng %(resources)s từ %(start)s đến %(end)s; %(test)s trở lại kế "
+"hoạch."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26722,3 +26768,37 @@ msgstr "Lịch đặt máy khác"
 #: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
 msgid "later bookings not shown"
 msgstr "lịch đặt máy sau đó không hiển thị"
+
+#: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
+msgid "A confirmed test request awaits sample drop-off at the laboratory"
+msgstr "Yêu cầu thử nghiệm đã xác nhận đang chờ nhận mẫu tại phòng thí nghiệm"
+
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_post
+msgid "A test report is queued for postal delivery"
+msgstr "Phiếu kết quả đang chờ gửi qua bưu điện"
+
+#: model:mail.message.subtype,name:sol_laboratory.event_test_request_counter_reception
+msgid "Counter reception expected"
+msgstr "Chờ nhận mẫu tại phòng thí nghiệm"
+
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %(report)s of %(customer)s is ready to post."
+msgstr "Phiếu kết quả %(report)s của %(customer)s đã sẵn sàng gửi bưu điện."
+
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_post
+msgid "Report to post"
+msgstr "Phiếu kết quả cần gửi bưu điện"
+
+#: model:medilab.task.type,name:sol_laboratory.task_type_sample_reception
+msgid "Sample reception"
+msgstr "Tiếp nhận mẫu"
+
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
+msgstr ""
+"Yêu cầu thử nghiệm %(code)s của %(customer)s đang chờ tiếp nhận mẫu tại "
+"phòng thí nghiệm."
+
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "You may not record planned OverTime."
+msgstr "Bạn không có quyền lập kế hoạch tăng ca."

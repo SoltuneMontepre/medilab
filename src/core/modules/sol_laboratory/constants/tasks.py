@@ -13,6 +13,9 @@ POST_ACTION = "post"
 # The ways Sales starts the delivery of an issued report: the request's other way is agreed as one of them.
 START_DELIVERY_METHODS = ("email", "in_person", "post")
 SAMPLE_COLLECTION_CODE = "sample_collection"
+SAMPLE_RECEPTION_CODE = "sample_reception"
+SAMPLE_RECEPTION_TRIGGER = "counter_reception_expected"
+SAMPLE_RECEPTION_ACTION = "receive_counter"
 SAMPLE_TEST_CODE = "sample_test"
 SAMPLE_RETENTION_CODE = "sample_retention"
 FINAL_STATUSES = ("done", "cancelled")

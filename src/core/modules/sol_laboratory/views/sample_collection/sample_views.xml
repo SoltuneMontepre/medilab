@@ -112,6 +112,38 @@
                         class="btn-secondary"
                         invisible="not label_ready or not label_printed_at or status not in ('received', 'in_department', 'testing')"
                     />
+                    <field name="can_start_collection" invisible="1" />
+                    <field name="can_open_trip_record" invisible="1" />
+                    <field name="can_confirm_collection_arrival" invisible="1" />
+                    <field name="can_fail_collection" invisible="1" />
+                    <button
+                        name="action_start_collection"
+                        type="object"
+                        string="Start Collection"
+                        class="btn-primary"
+                        invisible="not can_start_collection"
+                    />
+                    <button
+                        name="action_open_collection_arrival"
+                        type="object"
+                        string="Samples Arrived"
+                        class="btn-success"
+                        invisible="not can_confirm_collection_arrival"
+                    />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Handover Record"
+                        class="btn-secondary"
+                        invisible="not can_open_trip_record"
+                    />
+                    <button
+                        name="action_open_collection_failure"
+                        type="object"
+                        string="Collection Failed"
+                        class="btn-danger"
+                        invisible="not can_fail_collection"
+                    />
                     <button
                         name="action_dispose"
                         type="object"

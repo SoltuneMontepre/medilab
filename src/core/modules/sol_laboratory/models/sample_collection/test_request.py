@@ -18,9 +18,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
+    MODEL_TASK,
     MODEL_TEST_REPORT,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEPTION_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT, TEST_REPORT_READER_GROUP
 
 if TYPE_CHECKING:
@@ -313,6 +315,7 @@ class TestRequest(models.Model, TestRequestBase):
         self._set_status("cancelled")
         # Editing the request is the permission that matters; its samples and sample tests follow with full rights.
         self.sudo().sample_ids._cancel()
+        self.env[MODEL_TASK]._cancel_for_document(self, SAMPLE_RECEPTION_ACTION)
 
     def action_print_labels(self):
         samples = self.sample_ids._samples_for_labels(allow_partial=True)

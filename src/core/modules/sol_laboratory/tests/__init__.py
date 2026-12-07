@@ -10,6 +10,7 @@ from . import (
     test_action_paths,
     test_administrator_person,
     test_administrator_role,
+    test_alternative_flow_fixes,
     test_amount_in_words,
     test_approval_chain,
     test_archiving_and_deleting,

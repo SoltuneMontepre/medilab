@@ -70,6 +70,7 @@
         "views/orders/priority_review_views.xml",
         "views/orders/customer_sales_terms_views.xml",
         "views/orders/customer_views.xml",
+        "views/orders/res_partner_views.xml",
         "views/orders/res_config_settings_views.xml",
         "views/orders/sale_order_report.xml",
         "views/portal/account_templates.xml",

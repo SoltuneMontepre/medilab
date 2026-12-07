@@ -814,6 +814,13 @@ export class PlanningBoard extends Component {
     }
   }
 
+  async planOvertime(personId = null) {
+    const action = await this.orm.call(PLANNING_MODEL, "action_plan_overtime", personId ? [personId] : []);
+    if (action) {
+      await this.action.doAction(action, { onClose: () => this.load() });
+    }
+  }
+
   async approve(bookingId, method = "action_approve") {
     const action = await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
     if (action && action.type) {

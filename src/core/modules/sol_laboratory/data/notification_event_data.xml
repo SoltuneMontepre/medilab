@@ -275,6 +275,28 @@
         <field name="enabled" eval="True" />
     </record>
 
+    <record id="event_test_report_to_post" model="mail.message.subtype">
+        <field name="name">Report to post</field>
+        <field name="description">A test report is queued for postal delivery</field>
+        <field name="code">test_report.to_post</field>
+        <field name="res_model">medilab.test.report</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <record id="event_test_request_counter_reception" model="mail.message.subtype">
+        <field name="name">Counter reception expected</field>
+        <field name="description">A confirmed test request awaits sample drop-off at the laboratory</field>
+        <field name="code">test_request.counter_reception</field>
+        <field name="res_model">medilab.test.request</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
     <record id="event_change_request_approved" model="mail.message.subtype">
         <field name="name">Change request approved</field>
         <field name="description">A change request you raised was approved and its new version created</field>

@@ -5,7 +5,9 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.notifications import EVENT_QUOTATION_APPROVAL_REQUESTED
 from odoo.addons.sol_commerce.constants.settings import APPROVAL_DISCOUNT_PARAMETER, APPROVAL_TOTAL_PARAMETER
+from odoo.addons.sol_commerce.constants.tasks import QUOTATION_APPROVAL_ACTION, QUOTATION_APPROVAL_TRIGGER
 from odoo.addons.sol_commerce.constants.xml_ids import ALL_ORDERS_GROUP
 from odoo.addons.sol_laboratory.constants.approvals import (
     DECISION_SIGNED,
@@ -14,7 +16,13 @@ from odoo.addons.sol_laboratory.constants.approvals import (
     STATE_REJECTED,
     STATE_REQUESTED,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_LEVEL, MODEL_IR_CONFIG_PARAMETER, MODEL_PERSON
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_APPROVAL_LEVEL,
+    MODEL_IR_CONFIG_PARAMETER,
+    MODEL_MAIL_MESSAGE,
+    MODEL_PERSON,
+    MODEL_TASK,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderApprovalBase
@@ -171,8 +179,35 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
             discount, total = self._approval_figures()
             values.update(approved_discount=discount, approved_total=total)
         self.write(values)
+        tasks = self.env[MODEL_TASK]
+        if state == STATE_REQUESTED:
+            tasks._cancel_for_document(self, QUOTATION_APPROVAL_ACTION)
+            task = tasks._create_for_event(QUOTATION_APPROVAL_TRIGGER, document=self)
+            self._notify_approval_requested(task)
+        elif state in (STATE_APPROVED, STATE_REJECTED):
+            tasks._close_for_document(self, QUOTATION_APPROVAL_ACTION)
         if state == STATE_APPROVED:
             self._approval_notify(self.env._("The quotation is approved and can be sent."))
+
+    def _notify_approval_requested(self, task):
+        """Notify the active holders of the signing level's role (or the task type's role) that a quotation needs
+        approval."""
+        self.ensure_one()
+        role = self._approval_signing_level().role_id or task.type_id[:1].role_id
+        people = role.sudo().person_ids.filtered(lambda person: person.active and person.user_id)
+        partners = people.user_id.partner_id - self.env.user.partner_id
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_QUOTATION_APPROVAL_REQUESTED,
+            self.sudo(),
+            f"quotation_approval:{self.id}:{self.document_version}:requested",
+            lambda env: env._(
+                "Quotation %(order)s of %(customer)s needs your approval before it can be sent.",
+                order=self.name,
+                customer=self.customer_id.name,
+            ),
+            subject=self.name,
+            partners=partners,
+        )
 
     def _approval_notify_rejected(self, reason):
         self._approval_notify(self.env._("The approval of the quotation was declined: %s", reason))

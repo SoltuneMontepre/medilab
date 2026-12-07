@@ -69,7 +69,13 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         # Name of the customer's person who handed the samples over and signed.
         handed_over_by_name = fields.Char(string="Handed Over By", required=True)
         # Sample delivery staff who took the samples.
-        received_by_id = fields.Many2one(MODEL_PERSON, string="Received By", required=True, ondelete="restrict")
+        received_by_id = fields.Many2one(
+            MODEL_PERSON,
+            string="Received By",
+            required=True,
+            default=lambda self: self.env[MODEL_PERSON]._current(),
+            ondelete="restrict",
+        )
         # Whether the customer has signed: draft or signed.
         status = fields.Selection(
             [("draft", "Draft"), ("signed", "Signed")], required=True, default="draft", readonly=True, copy=False
@@ -135,12 +141,72 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             raise UserError(self.env._("A handover record is signed only by having the customer sign it."))
         return super().write(vals)
 
+    @api.model
+    def _default_handed_over_by(self, request):
+        request = request.sudo()
+        contact = request.report_recipient_id or request.customer_id.partner_id
+        return contact.name or request.customer_id.display_name or False
+
+    @api.model
+    def _sample_line_vals(self, sample):
+        """Values for a handover record line, pre-filling receipt details when the sample was already received."""
+        vals = {"sample_id": sample.id}
+        if sample.received_count:
+            vals["actual_count"] = sample.received_count
+        if sample.physical_state:
+            vals["physical_state"] = sample.physical_state
+        if sample.packaging_type_id:
+            vals["packaging_type_id"] = sample.packaging_type_id.id
+        if sample.condition:
+            vals["condition"] = sample.condition
+        if sample.condition_note:
+            vals["condition_note"] = sample.condition_note
+        return vals
+
     # Lists the request's samples still to be handed over, so staff only fill in what they received. A sample a signed
     # record handed over short stays listed for the next collection, even once received.
     @api.onchange("request_id")
     def _onchange_request_id(self):
+        if self.request_id:
+            if not self.handed_over_by_name:
+                self.handed_over_by_name = self._default_handed_over_by(self.request_id)
+            if not self.received_by_id:
+                self.received_by_id = self.env[MODEL_PERSON]._current()
         samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
-        self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
+        self.sample_ids = [Command.clear()] + [Command.create(self._sample_line_vals(sample)) for sample in samples]
+
+    @api.model
+    def _ensure_counter_handover(self, request, samples, receiver=None):
+        """Ensure a draft handover record exists for counter-received unsigned samples, pre-filled with their receipt
+        details so staff can immediately have the customer sign it."""
+        if not samples:
+            return self.browse()
+        draft = self.search([("request_id", "=", request.id), ("status", "=", "draft")], order="id desc", limit=1)
+        if not draft:
+            person = receiver or self.env[MODEL_PERSON]._current()
+            if not person:
+                return self.browse()
+            draft = self.create(
+                {
+                    "request_id": request.id,
+                    "handed_over_by_name": self._default_handed_over_by(request) or request.code,
+                    "received_by_id": person.id,
+                }
+            )
+        existing_by_sample = {line.sample_id.id: line for line in draft.sample_ids}
+        to_add = []
+        for sample in samples:
+            vals = self._sample_line_vals(sample)
+            line = existing_by_sample.get(sample.id)
+            if line:
+                updates = {k: v for k, v in vals.items() if k != "sample_id" and not line[k]}
+                if updates:
+                    line.write(updates)
+            else:
+                to_add.append(Command.create(vals))
+        if to_add:
+            draft.write({"sample_ids": to_add})
+        return draft
 
     def _list_samples(self, samples):
         """Add a line for each of the samples the draft record does not list yet, for staff to record at the
