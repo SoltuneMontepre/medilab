@@ -41,8 +41,8 @@ WHOLE_SCORE = 0.9
 # A record this close, and closer by LOOKUP_MARGIN than every other, is taken as the one meant.
 CLOSE_SCORE = 0.8
 LOOKUP_MARGIN = 0.1
-# The least score of a suggested record.
-SUGGEST_SCORE = 0.5
+# The least score of a suggested record: one word of a name of four alike.
+SUGGEST_SCORE = 0.25
 # What the model is told of the question of which record the person means.
 FIND_NOTE = (
     "MediLab asked the person which record they mean, with these choices, which ended the turn. Their next message "

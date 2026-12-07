@@ -192,7 +192,8 @@ def not_found(env, kind, text):
 
 def find(env, kind, text):
     """The record the text names, as found, when one matches clearly; otherwise the question of which record the
-    person means, with the closest records as its choices, or of whom they mean when none is close. A choice's id is
+    person means, with the closest records as its choices, then the others alike, such as those sharing a word, or of
+    whom they mean when none is alike. A choice's id is
     given as suggested_id, which does not count as a record the conversation has read: a suggestion is only a
     question, so a change to one is shown to the person until they choose it."""
     models = [model for model in LOOKUP_KINDS[kind] if model in env]
@@ -204,7 +205,8 @@ def find(env, kind, text):
     record = chosen(found)
     if record:
         return {"found": {**described(record), "id": record.id}}
-    choices = [record for _value, record in closest(found)][:SUGGESTIONS]
+    nearest = closest(found)
+    choices = [record for _value, record in [*nearest, *(pair for pair in found if pair not in nearest)]][:SUGGESTIONS]
     if len(choices) == 1:
         asking = question(QUESTION_YES_NO, env._("Did you mean %s?", choices[0].display_name), records=choices)
     elif choices:
