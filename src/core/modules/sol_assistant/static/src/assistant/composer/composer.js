@@ -45,16 +45,20 @@ export class AssistantComposer extends Component {
     return Boolean(this.local.draft.trim() || this.local.images.length);
   }
 
-  // The meter of today's use: the person's share of their limit, or the laboratory's when that is larger.
+  // The meter of today's use, a still ring filled by the share used: the person's share of their limit, or the
+  // laboratory's when that is larger, which its tooltip says. It turns yellow, then red, as the limit comes near.
   get usage() {
     const { person, laboratory } = this.state.usage || {};
     if (person == null && laboratory == null) {
       return null;
     }
-    if (laboratory != null && laboratory > (person ?? -1)) {
-      return { percent: laboratory, title: _t("The laboratory used %s of its daily limit of the assistant.", `${laboratory}%`) };
-    }
-    return { percent: person, title: _t("You used %s of your daily limit of the assistant.", `${person}%`) };
+    const lab = laboratory != null && laboratory > (person ?? -1);
+    const percent = lab ? laboratory : person;
+    const title = lab
+      ? _t("The laboratory used %s of its daily limit of the assistant.", `${laboratory}%`)
+      : _t("You used %s of your daily limit of the assistant.", `${person}%`);
+    const tone = percent >= 90 ? "text-danger" : percent >= 70 ? "text-warning" : "text-primary";
+    return { percent, title, tone, arc: Math.max(Math.min(percent, 100), 0) };
   }
 
   get mode() {
