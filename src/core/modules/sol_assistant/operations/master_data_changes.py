@@ -1,7 +1,7 @@
 """The assistant's changes to the laboratory's master data, made by the same create and write as their forms and the
 same Archive and Unarchive actions, so the forms' checks and the person's permissions apply. Each change is confirmed
-by the person first, with every field before and after and both ends of a link. A record the documents keep and only
-archive is never removed; only the links and rows a form removes are."""
+by the person first, with every field before and after and both ends of a link. Master data is never deleted; only a
+person's authorization to test a parameter is removed."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -123,7 +123,6 @@ EDITABLES = (
         },
         required=("method_id", "sequence", "duration_minutes", "instruction"),
         ends=("method_id",),
-        remove=True,
     ),
     Editable(
         "measurement_unit",
@@ -176,7 +175,6 @@ EDITABLES = (
         {"machine_id": RECORD, "method_id": RECORD, "duration_minutes": WHOLE, "capacity": WHOLE},
         required=("machine_id", "method_id", "duration_minutes", "capacity"),
         ends=("machine_id", "method_id"),
-        remove=True,
         laboratory=True,
     ),
     Editable(
@@ -227,7 +225,6 @@ EDITABLES = (
         },
         required=("regulation_id", "parameter_id", "sample_type_id"),
         ends=("regulation_id", "parameter_id", "sample_type_id"),
-        remove=True,
     ),
     Editable(
         "subcontractor",
