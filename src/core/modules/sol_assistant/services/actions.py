@@ -434,17 +434,20 @@ def signed_since(env, document, since):
 
 def end_signing(env, action_id):
     """The end of the document's signing dialog, as the client reports it: the action is done, with its confirmation
-    read back from the document, when the person's signature now stands, and cancelled otherwise. What the client
-    says is not trusted: the document is read again."""
+    read back from the document, when the person's signature now stands, and cancelled otherwise. A cancelled signing
+    is read again, so a signature made after its dialog closed, or from the document's own screen, still makes it done.
+    What the client says is not trusted: the document is read again."""
     action = locked(env, action_id)
-    if action.state != ACTION_SIGNING:
+    signing = action.state == ACTION_SIGNING
+    if not (signing or (action.state == ACTION_CANCELLED and (action.summary or {}).get("kind") == "sign")):
         return action
     step = action.summary or {}
     model = step.get("model")
     document = env[model].browse(step.get("id")).exists() if model in env else None
     operation = declared_operations().get(action.operation)
     if not (operation and hasattr(document, "_approval_open_rows") and signed_since(env, document, action.create_date)):
-        action.state = ACTION_CANCELLED
+        if signing:
+            action.state = ACTION_CANCELLED
         return action
     person = env(context={**env.context, ACTION_CONTEXT: action.id})
     result = action.result or {}
