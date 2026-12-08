@@ -79,8 +79,9 @@ DETAILS = {
     "collect_samples_at": {
         "type": "string",
         "enum": list(COLLECTION_METHODS),
-        "description": "drop_off: the customer brings the samples to the laboratory; pickup: they are picked up at the "
-        "customer's",
+        "description": "How the samples reach the laboratory. pickup: MediLab's staff go to the customer and collect "
+        "the samples there, as in 'we collect the samples at the customer' or 'pick them up at their site'; drop_off: "
+        "the customer brings or sends the samples to the laboratory themselves",
     },
     "pickup_address": {"type": "string", "description": "Where the samples are picked up, for a pickup"},
     "pickup_day": {
