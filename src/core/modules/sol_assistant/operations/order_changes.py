@@ -13,8 +13,8 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.commerce import (
     ADVANCE_MODES,
     BALANCE_DUE,
-    COLLECTION_METHODS,
     COLLECTION_PICKUP,
+    COLLECTION_PLACES,
     COLLECTION_TIMES,
     MODEL_COLLECTION_START,
     MODEL_ORDER,
@@ -78,10 +78,11 @@ DETAILS = {
     "requested_date": {"type": "string", "description": "YYYY-MM-DD, the date the customer wants the results"},
     "collect_samples_at": {
         "type": "string",
-        "enum": list(COLLECTION_METHODS),
-        "description": "How the samples reach the laboratory. pickup: MediLab's staff go to the customer and collect "
-        "the samples there, as in 'we collect the samples at the customer' or 'pick them up at their site'; drop_off: "
-        "the customer brings or sends the samples to the laboratory themselves",
+        "enum": list(COLLECTION_PLACES),
+        "description": "Where the samples are collected. customer_site: MediLab's staff go to the customer and pick "
+        "the samples up there, a pickup, as in 'we collect the samples at the customer' or 'pick them up at their "
+        "site'; laboratory: the customer brings or sends the samples to the laboratory, a drop-off, as in 'they bring "
+        "them to us'",
     },
     "pickup_address": {"type": "string", "description": "Where the samples are picked up, for a pickup"},
     "pickup_day": {
@@ -194,7 +195,7 @@ def details_of(env, arguments):
     if "requested_date" in arguments:
         values["requested_date"] = date_of(env, arguments["requested_date"], "requested_date")
     if "collect_samples_at" in arguments:
-        values["collection_method"] = arguments["collect_samples_at"]
+        values["collection_method"] = COLLECTION_PLACES[arguments["collect_samples_at"]]
     if "pickup_address" in arguments:
         values["collection_address"] = arguments["pickup_address"].strip()
     if "pickup_day" in arguments:
@@ -291,7 +292,7 @@ def payment_summary(env, order, arguments):
 
 def pickup_address_summary(env, order, arguments):
     """The customer's address a pickup starts at, when the change names no address and the order has none."""
-    if arguments.get("collect_samples_at") != COLLECTION_PICKUP or "pickup_address" in arguments:
+    if COLLECTION_PLACES.get(arguments.get("collect_samples_at")) != COLLECTION_PICKUP or "pickup_address" in arguments:
         return []
     if order.collection_address or not order.customer_id:
         return []

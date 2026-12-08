@@ -36,7 +36,9 @@ BILLING_GROUPS = ("account.group_account_invoice", "base.group_system")
 RECORDED_METHODS = ("bank_transfer", "cash")
 # How the samples of an order reach the laboratory.
 COLLECTION_PICKUP = "pickup"
-COLLECTION_METHODS = ("drop_off", COLLECTION_PICKUP)
+COLLECTION_DROP_OFF = "drop_off"
+# Where the samples are collected, as the assistant names it, and the order's way they reach the laboratory.
+COLLECTION_PLACES = {"customer_site": COLLECTION_PICKUP, "laboratory": COLLECTION_DROP_OFF}
 # The part of the day the customer prefers for the pickup or the drop-off.
 COLLECTION_TIMES = ("morning", "afternoon", "any")
 # The periods an order list is narrowed to, and the date it is narrowed by.

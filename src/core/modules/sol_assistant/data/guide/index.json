@@ -1277,9 +1277,13 @@
         "cancellation request",
         "yêu cầu hỗ trợ",
         "yeu cau ho tro",
-        "support request"
+        "support request",
+        "pickup",
+        "drop-off",
+        "lấy mẫu",
+        "lay mau"
       ],
-      "tokens": 412
+      "tokens": 450
     },
     {
       "id": "role-accountant",
