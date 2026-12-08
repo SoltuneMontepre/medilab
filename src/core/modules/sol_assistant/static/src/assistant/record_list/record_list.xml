@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantRecordList">
+    <div class="o_assistant_record_list">
+        <ul class="list-unstyled m-0">
+            <li t-foreach="this.shown" t-as="record" t-key="this.recordKey(record)" class="o_assistant_record_row">
+                <div class="o_assistant_record_head">
+                    <RecordChip record="record"/>
+                    <span t-if="record.flag" t-attf-class="o_assistant_status o_assistant_status_#{this.toneOf(record.flag.tone)}" t-out="record.flag.text"/>
+                </div>
+                <div t-if="record.facts?.length" class="o_assistant_record_facts">
+                    <span t-foreach="record.facts" t-as="fact" t-key="fact_index" class="o_assistant_record_fact">
+                        <span class="text-muted"><t t-out="fact.label"/>:</span> <t t-out="fact.value"/>
+                    </span>
+                </div>
+            </li>
+        </ul>
+        <button t-if="this.more" type="button" class="btn btn-link p-0 o_assistant_record_all" t-on-click="() => this.local.all = !this.local.all">
+            <t t-out="this.toggle"/>
+        </button>
+    </div>
+</t>
+
+</templates>

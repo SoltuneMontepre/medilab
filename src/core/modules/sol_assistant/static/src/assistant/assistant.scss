@@ -996,6 +996,39 @@ $o-assistant-status-tones: (
     }
 }
 
+// The records of an answer's list, one a row: its chip and its flag on the first line, its facts on a line under it,
+// each as its label and value, wrapping as text. Past 8 records the rest open with Show all.
+.o_assistant_record_list {
+    .o_assistant_record_row + .o_assistant_record_row {
+        margin-top: $o-assistant-space-2;
+    }
+
+    .o_assistant_record_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $o-assistant-space-1 $o-assistant-space-2;
+        min-width: 0;
+    }
+
+    .o_assistant_record_facts {
+        margin-top: $o-assistant-space-1;
+        padding-left: $o-assistant-space-2;
+        font-size: $font-size-sm;
+        overflow-wrap: anywhere;
+    }
+
+    .o_assistant_record_fact + .o_assistant_record_fact::before {
+        content: " · ";
+        color: $ml-text-muted;
+    }
+
+    .o_assistant_record_all {
+        margin-top: $o-assistant-space-2;
+        font-size: $font-size-sm;
+    }
+}
+
 // The changes of every conversation left waiting, above the history: each with what it does and its conversation,
 // which opens it, and Do it.
 .o_assistant_waiting {

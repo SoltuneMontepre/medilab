@@ -128,9 +128,15 @@ export function reduce(conversation, event) {
       addRecords(conversation, event.action.records);
       break;
     }
-    case "records":
+    case "records": {
       addRecords(conversation, event.records);
+      // An answer's records with their facts or flag show as a list under the call that read them.
+      const listed = (event.records || []).filter((record) => record.facts?.length || record.flag);
+      if (reply && listed.length) {
+        reply.parts.push({ list: listed });
+      }
       break;
+    }
     case "question":
       reply.parts.push({
         question: {

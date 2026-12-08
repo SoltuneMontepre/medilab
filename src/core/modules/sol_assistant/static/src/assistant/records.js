@@ -45,8 +45,13 @@ export function recordAddress(text, origin) {
 // The meanings a status is drawn in, as the screens draw them; a status the server gave no meaning is grey.
 const TONES = new Set(["warning", "info", "success", "danger", "muted"]);
 
+// A tone as one the panel draws, grey for one it does not know.
+export function toneOf(value) {
+  return TONES.has(value) ? value : "muted";
+}
+
 function tone(record) {
-  return TONES.has(record.status_tone) ? record.status_tone : "muted";
+  return toneOf(record.status_tone);
 }
 
 // A status as a small chip in the colour of its meaning.

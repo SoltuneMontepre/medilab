@@ -818,6 +818,18 @@ msgstr "Gửi"
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/record_list/record_list.js:0
+msgid "Show all %s"
+msgstr "Hiện tất cả %s"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/record_list/record_list.js:0
+msgid "Show fewer"
+msgstr "Thu gọn"
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Shows every change for you to confirm"
 msgstr "Hiển thị mọi thay đổi để bạn xác nhận"

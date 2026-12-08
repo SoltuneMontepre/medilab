@@ -6,6 +6,7 @@ import { AssistantLimit } from "../limit/limit";
 import { AssistantSign } from "../sign/sign";
 import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantQuestion } from "../question/question";
+import { AssistantRecordList } from "../record_list/record_list";
 import { recordKey } from "../records";
 import { AssistantTimeline, timelineOf } from "../timeline/timeline";
 
@@ -85,6 +86,11 @@ export function replyBlocks(reply, records = [], shownRecords = []) {
       blocks.push({ key: index, sign: part.sign });
     } else if (part.limit) {
       blocks.push({ key: index, limit: part.limit });
+    } else if (part.list) {
+      blocks.push({ key: index, list: part.list });
+      for (const record of part.list) {
+        shown.add(recordKey(record));
+      }
     } else if (part.question) {
       questions.push({ key: index, question: part.question });
     } else if (part.steps) {
@@ -124,7 +130,16 @@ export function showsAnything(reply) {
 // without its answers, is given Yes and No, so a reply never stops at a question the person cannot answer with a click.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
-  static components = { AssistantAction, AssistantGuide, AssistantLimit, AssistantQuestion, AssistantSign, AssistantTimeline, MarkdownText };
+  static components = {
+    AssistantAction,
+    AssistantGuide,
+    AssistantLimit,
+    AssistantQuestion,
+    AssistantRecordList,
+    AssistantSign,
+    AssistantTimeline,
+    MarkdownText,
+  };
   props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
 
   get blocks() {
