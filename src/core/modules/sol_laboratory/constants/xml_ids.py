@@ -27,6 +27,11 @@ EXPECTED_SAMPLING_READER_GROUP = "sol_laboratory.group_permission_expected_sampl
 HANDOVER_RECORD_SAMPLE_READER_GROUP = "sol_laboratory.group_permission_handover_record_sample_read_all"
 # Only people who can read sample returns see what was returned to the customer, and to whom.
 SAMPLE_RETURN_READER_GROUP = "sol_laboratory.group_permission_sample_return_read_all"
+# Only people who can read sample portions, of every department or of their own, see the portions a sample is split into.
+SAMPLE_PORTION_READER_GROUPS = (
+    "sol_laboratory.group_permission_sample_portion_read_all,"
+    "sol_laboratory.group_permission_sample_portion_read_own_department"
+)
 # The laboratory files permission: its holders sign computers in and work in the folders they are members of.
 LABORATORY_FILES_GROUP = "sol_laboratory.group_permission_laboratory_folder_create_all"
 # Folder administration: every folder, its owner, members and rules, turning it off and archiving it.
@@ -49,6 +54,8 @@ TEST_REPORT_REPORT = "sol_laboratory.action_report_test_report"
 REPORT_TEMPLATES_FOLDER = "sol_laboratory.laboratory_folder_report_templates"
 REPORT_DRAFTS_FOLDER = "sol_laboratory.laboratory_folder_report_drafts"
 DEPARTMENTS_MENU = "hr.menu_hr_department_kanban"
+# The wizard handing the samples selected on the web over to a department.
+DEPARTMENT_HANDOVER_ACTION = "sol_laboratory.action_medilab_department_handover"
 # The lists the overview counts and opens.
 SAMPLE_ACTION = "sol_laboratory.action_medilab_sample"
 SAMPLE_HANDOVER_ACTION = "sol_laboratory.action_medilab_sample_handover"

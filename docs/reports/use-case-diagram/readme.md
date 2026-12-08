@@ -216,7 +216,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Complete Collection | Collect Samples | US-SD03 |  |
 | Photograph Samples | Collect Samples | US-SD04 |  |
 | Record Customer Handover | Collect Samples | US-SD05 |  |
-| Receive Samples |  |  | [Sample Delivery Staff §2](../../functional/laboratory_module/features/sample-delivery-staff.md#2-receiving-samples-us-sd07-to-us-sd12-us-sd19) |
+| Receive Samples |  |  | [Sample Delivery Staff §2](../../functional/laboratory_module/features/sample-delivery-staff.md#2-receiving-samples-us-sd07-to-us-sd12-us-sd19-us-sd21) |
 | View Expected Samples | Receive Samples | US-SD07 |  |
 | Print Sample Labels | Receive Samples | US-SD08 |  |
 | Record Sample Receipt | Receive Samples | US-SD09 |  |
@@ -302,7 +302,7 @@ The Lab Head inherits the use cases of the Head of Department, so its stories of
 | Move or Cancel Booking | Plan Testing Work | US-T03, US-T31 |  |
 | Mark Test Urgent | Plan Testing Work | US-T19 |  |
 | Check Machine Warnings | Plan Testing Work | US-T21 |  |
-| Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) |
+| Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36) |
 | Enter Result | Record Results | US-T05 |  |
 | Assess Regulation Limits | Record Results | US-T06 |  |
 | Send and Sign Result | Record Results | US-T07 |  |

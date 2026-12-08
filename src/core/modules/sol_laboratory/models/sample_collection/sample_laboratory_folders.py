@@ -18,8 +18,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
+    MODEL_WORKFLOW_CONFIRMATION,
 )
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -89,8 +91,20 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
         """Add the raw-data and result folders the sample does not have yet, owned by the person who creates them."""
         self.ensure_one()
         self._check_can_create_laboratory_folders()
+        if self.env.context.get("review_laboratory_folders"):
+            return self._review_laboratory_folders()
         self._create_laboratory_folders(self.env.user)
         return self.action_open_laboratory_folders()
+
+    def _review_laboratory_folders(self):
+        return self.env[MODEL_WORKFLOW_CONFIRMATION]._open(
+            self.env._("Create Folders"),
+            self.env._(
+                "Create the missing Raw Data and Results folders for %(sample)s. You will own the new folders.",
+                sample=self.display_name,
+            ),
+            sample_id=persisted_id(self),
+        )
 
     def action_open_laboratory_folders(self):
         self.ensure_one()

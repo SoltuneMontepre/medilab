@@ -18,9 +18,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
+    MODEL_TASK,
     MODEL_TEST_REPORT,
     MODEL_TEST_REQUEST,
+    MODEL_TEST_REQUEST_CANCELLATION,
 )
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEPTION_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT, TEST_REPORT_READER_GROUP
 
 if TYPE_CHECKING:
@@ -60,6 +63,7 @@ class TestRequest(models.Model, TestRequestBase):
         "action_print_labels",
         "action_open_collection_tasks",
         "action_start_collection",
+        "action_open_start_collection",
         "action_open_collection_arrival",
         "action_open_collection_failure",
         "action_open_trip_record",
@@ -309,10 +313,23 @@ class TestRequest(models.Model, TestRequestBase):
                     )
                 )
 
+    def action_open_request_cancellation(self):
+        self.ensure_one()
+        self.check_access("write")
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Cancel Test Request"),
+            "res_model": MODEL_TEST_REQUEST_CANCELLATION,
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_request_id": self.id},
+        }
+
     def action_cancel(self):
         self._set_status("cancelled")
         # Editing the request is the permission that matters; its samples and sample tests follow with full rights.
         self.sudo().sample_ids._cancel()
+        self.env[MODEL_TASK]._cancel_for_document(self, SAMPLE_RECEPTION_ACTION)
 
     def action_print_labels(self):
         samples = self.sample_ids._samples_for_labels(allow_partial=True)

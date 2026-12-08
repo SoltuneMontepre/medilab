@@ -59,7 +59,7 @@ class TestPackagingTypes(RequestCase):
         fields = list(receipt.iter("field"))
         self.assertEqual([field.get("name") for field in fields][:2], ["received_count", "packaging_type_id"])
         packaging = next(field for field in fields if field.get("name") == "packaging_type_id")
-        self.assertEqual(packaging.get("required"), "status == 'expected'")
+        self.assertEqual(packaging.get("required"), "status == 'expected' and not can_start_collection")
         self.assertNotIn("received_quantity", self.env["medilab.sample"]._fields)
 
     def test_a_handover_line_needs_its_packaging_once_recorded_and_shows_the_expected_sampling(self):
@@ -76,6 +76,16 @@ class TestPackagingTypes(RequestCase):
         line.packaging_type_id = False
         with self.assertRaisesRegex(UserError, "Choose the packaging"):
             sign_shown(record, b"signature-bytes")
+
+    def test_expected_sampling_reads_in_the_language_of_the_handover_view(self):
+        sampling = self.env[MODEL_EXPECTED_SAMPLING].create(
+            {"sample_id": self.sample.id, "group_number": 1, "container_type": "PET bottle", "amount": 500.5}
+        )
+        sampling.with_context(lang="vi_VN").container_type = "Chai PET"
+        line = self.handover_for(self.sample).sample_ids
+
+        self.assertEqual(line.with_context(lang="vi_VN").expected_sampling, "500,5 (Chai PET)")
+        self.assertEqual(line.with_context(lang="en_US").expected_sampling, "500.5 (PET bottle)")
 
     def test_extra_samples_handed_over_add_no_test(self):
         self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "group_number": 1})

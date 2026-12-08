@@ -49,6 +49,8 @@ class TestPortalBellDispatch(HttpCase, DispatchCase):
         self.assertEqual(len(notice), 1)
         self.assertEqual(count(page), "1")
         self.assertIn(f'id="bell-notification-{notice.id}"', page)
+        self.assertIn("Test result rejected", notice._portal_title())
+        self.assertIn("Test result rejected", page)
 
     def test_choosing_the_rejection_opens_its_dispatch_with_the_reason(self):
         dispatch, notice = self.rejected()

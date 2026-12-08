@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.22.0
+  version: 1.24.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -1475,15 +1475,16 @@ paths:
     get:
       operationId: lookUpSample
       tags: [Samples]
-      summary: Gives the sample of a scanned or typed lab code, as the person may see it.
+      summary: Gives the sample of a scanned or typed lab code or portion code, as the person may see it.
       description: |
         With its handover to the person's department and the unassigned testing tasks of their department's queue on
-        it. A code of no sample, or of a sample the person may not read, answers `not_found`.
+        it. A portion's code gives its sample with that portion, and only the portion's department to hand it over to.
+        A code of no sample, or of a sample the person may not read, answers `not_found`.
       parameters:
         - name: code
           in: query
           required: true
-          description: The lab code read from the sample's label.
+          description: The lab code read from the sample's label, or the portion code read from a portion's label.
           schema:
             type: string
             minLength: 1
@@ -1515,9 +1516,9 @@ paths:
       tags: [Samples]
       summary: Records that the person's department received the sample of the scanned code.
       description: |
-        A sample not handed over to the person's department, a person in no department or a code of no sample the
-        person may read is refused with `action_refused` and records nothing. Scanning a received sample again keeps
-        the first receipt.
+        A sample not handed over to the person's department, a portion of another department, a person in no department
+        or a code of no sample the person may read is refused with `action_refused` and records nothing. Scanning a
+        received sample again keeps the first receipt.
       requestBody:
         required: true
         content:
@@ -1552,9 +1553,11 @@ paths:
       summary: Hands the scanned samples over to a department that tests them.
       description: |
         Creates one handover of each sample to the department, delivering until a person of the department scans the
-        label. A sample whose label was not printed, that is not received, that the department tests none of the
-        parameters of or that the department already has is refused with `action_refused` and nothing is handed over.
-        A person who may not hand samples over is refused with `permission_denied`.
+        label. The samples are given by their ids or by the codes of the scanned labels: a sample's lab code or a
+        portion's code, and several codes of one sample hand it over once. A code of no sample the person may read, a
+        portion of another department, a sample whose label was not printed, that is not received, that the department
+        tests none of the parameters of or that the department already has is refused with `action_refused` and nothing
+        is handed over. A person who may not hand samples over is refused with `permission_denied`.
       requestBody:
         required: true
         content:
@@ -1631,7 +1634,10 @@ paths:
       description: |
         Every task must be an unassigned testing task of the sample in the person's own department's queue; the claim
         takes all of them or none. A task someone else claimed first is refused with `already_claimed`; any other task
-        with `action_refused`.
+        with `action_refused`. A sample opened by a scanned label sends its code and gets the sample with that label's
+        portion, as `/samples/lookup` gives it.
+      parameters:
+        - $ref: "#/components/parameters/ScannedLabel"
       requestBody:
         required: true
         content:
@@ -1640,7 +1646,7 @@ paths:
               $ref: "#/components/schemas/SampleTaskClaim"
       responses:
         "200":
-          description: The sample, without the tasks now the person's.
+          description: The sample, without the tasks now the person's, with the scanned portion.
           content:
             application/json:
               schema:
@@ -1675,10 +1681,13 @@ paths:
         delivery to a subcontractor failed; it then waits on hold and a collection task goes to the queue of sample
         delivery staff, as `action_request_recollection()` schedules on the web. Anyone else, or a sample that is not
         to be collected again, is refused with `action_refused`, and a person who may not edit samples with
-        `permission_denied`. A sample the person may not read answers `not_found`.
+        `permission_denied`. A sample the person may not read answers `not_found`. A sample opened by a scanned label
+        sends its code and gets the sample with that label's portion, as `/samples/lookup` gives it.
+      parameters:
+        - $ref: "#/components/parameters/ScannedLabel"
       responses:
         "200":
-          description: The sample, waiting on hold for its collection.
+          description: The sample, waiting on hold for its collection, with the scanned portion.
           content:
             application/json:
               schema:
@@ -4246,6 +4255,17 @@ paths:
           $ref: "#/components/responses/Unavailable"
 components:
   parameters:
+    ScannedLabel:
+      name: code
+      in: query
+      required: false
+      description: >-
+        The label the sample was opened by: its lab code or one of its portions' codes. A code of neither is refused
+        with `action_refused` and changes nothing.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -5126,6 +5146,7 @@ components:
         - can_add_photos
         - tests_samples
         - label_printed
+        - portion
         - handover_departments
         - can_collect_again
       properties:
@@ -5177,10 +5198,16 @@ components:
         label_printed:
           description: Whether the sample's label was printed, which handing it over to a department needs.
           type: boolean
+        portion:
+          description: The portion whose label was scanned to look the sample up; null for the sample's own label.
+          oneOf:
+            - $ref: "#/components/schemas/SamplePortion"
+            - type: "null"
         handover_departments:
           description: >-
             The departments the person may hand the sample over to: those that test it and do not have it yet, while it
-            is labelled and received; empty for a person who may not hand samples over.
+            is labelled and received, and only the portion's department when a portion's label was scanned; empty for a
+            person who may not hand samples over.
           type: array
           items:
             $ref: "#/components/schemas/HandoverDepartment"
@@ -5198,11 +5225,34 @@ components:
           type: integer
         name:
           type: string
-    SampleHandoverRequest:
-      description: The scanned samples and the department they are handed over to.
+    SamplePortion:
+      description: A portion the laboratory split a sample into for one of the departments that test it.
       type: object
       additionalProperties: false
-      required: [sample_ids, department_id]
+      required: [code, department, tests, own]
+      properties:
+        code:
+          description: The portion's code on its label, the lab code followed by its number.
+          type: string
+        department:
+          $ref: "#/components/schemas/HandoverDepartment"
+        tests:
+          description: The parameters of the sample tests the portion is for that are not cancelled, in the person's language.
+          type: array
+          items:
+            type: string
+        own:
+          description: Whether the portion is of the person's department; false for a person in no department.
+          type: boolean
+    SampleHandoverRequest:
+      description: >-
+        The scanned samples, by their ids or by the codes of their labels, and the department they are handed over to.
+      type: object
+      additionalProperties: false
+      required: [department_id]
+      oneOf:
+        - required: [sample_ids]
+        - required: [codes]
       properties:
         sample_ids:
           type: array
@@ -5210,6 +5260,15 @@ components:
           maxItems: 100
           items:
             type: integer
+        codes:
+          description: The lab codes or portion codes read from the scanned labels.
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
         department_id:
           type: integer
     HandedOverSamples:
@@ -5278,7 +5337,9 @@ components:
           description: The person who recorded the receipt; empty while it is on its way.
           type: string
         can_receive:
-          description: Whether the person may record the receipt now, the handover being not received yet.
+          description: >-
+            Whether the person may record the receipt now, the handover being not received yet and the scanned label
+            being the sample's or a portion of the person's department.
           type: boolean
     SampleLabel:
       type: object
@@ -6675,7 +6736,7 @@ components:
         number:
           type: integer
         source:
-          enum: [synced, conflict, restored, edited_online, generated]
+          enum: [synced, uploaded, conflict, restored, edited_online, generated]
         size:
           type: integer
           minimum: 0

@@ -76,7 +76,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("form.o_medilab_details_form");
   if (form) {
     showPickup(form);
-    // The chosen day shows even when it is further along the row.
-    form.querySelector(".o_medilab_day_chips .btn-check:checked + label")?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 });

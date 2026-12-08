@@ -14,6 +14,7 @@ from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_NONE
 from odoo.addons.sol_laboratory.constants.laboratory_files import MEMBER_ROLE, RAW_DATA, SYNCED
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_AUDIT_ENTRY,
     MODEL_LABORATORY_FILE,
     MODEL_LABORATORY_FILE_VERSION,
     MODEL_SAMPLE_TEST,
@@ -67,6 +68,33 @@ class TestUnitWf04(ResultCase):
 
     def cancel(self, test, reason=REASON):
         self.as_person(test, self.head).action_cancel(reason)
+
+    def test_wf04_tester_reads_but_cannot_edit_sample_request_type_or_regulation_in_the_form(self):
+        sample = self.as_person(self.sample, self.tester)
+        arch = etree.fromstring(sample.get_view(view_type="form")["arch"])
+
+        for name in ("request_id", "sample_type_id", "regulation_id"):
+            with self.subTest(field=name):
+                (field,) = assert_instance(arch.xpath(f"//sheet/group/group/field[@name='{name}']"), list)
+                self.assertEqual(field.get("readonly"), "1")
+
+    def test_wf04_audit_names_the_result_and_shows_a_missing_measurement_as_blank(self):
+        result = self.enter(value=0.5)
+        entry = self.env[MODEL_AUDIT_ENTRY].create(
+            {
+                "source": "screen",
+                "action": "edit",
+                "document_model": result._name,
+                "document_id": result.id,
+                "change_ids": [Command.create({"field_name": "value", "old_value": "False", "new_value": "0.5"})],
+            }
+        )
+
+        self.assertEqual(entry.document_name, result.display_name)
+        self.assertEqual(entry.change_ids.display_name, "Value: — → 0.5")
+        arch = etree.fromstring(entry.get_view(view_type="form")["arch"])
+        self.assertTrue(arch.xpath("//field[@name='document_name']"))
+        self.assertFalse(arch.xpath("//field[@name='document_id' or @name='document_model' or @name='parent_id']"))
 
     def cancel_test_shown(self, test):
         """Whether the head's sample test form shows Cancel Test for the test."""

@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TEST_REQUEST,
+    MODEL_TEST_REQUEST_CANCELLATION,
 )
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
@@ -43,6 +44,21 @@ class TestTestRequestPriorityAndCollection(RequestCase):
         self.assertFalse(search_arch.xpath(".//field[@name='order_number']"))
         self.assertTrue(form_arch.xpath(".//button[@name='action_open_collection_tasks']"))
         self.assertTrue(form_arch.xpath(".//field[@name='collection_appointment_display']"))
+
+    def test_cancellation_preview_lists_the_samples_before_changing_anything(self):
+        request = self.standalone_request()
+        request.action_confirm()
+        action = request.action_open_request_cancellation()
+        wizard = self.env[MODEL_TEST_REQUEST_CANCELLATION].with_context(**action["context"]).create({})
+
+        self.assertEqual(action["res_model"], MODEL_TEST_REQUEST_CANCELLATION)
+        self.assertEqual(wizard.sample_ids, request.sample_ids)
+        self.assertEqual(request.status, "confirmed")
+        self.assertEqual(set(wizard.sample_ids.mapped("status")), {"expected"})
+
+        wizard.action_confirm()
+        self.assertEqual(request.status, "cancelled")
+        self.assertEqual(set(wizard.sample_ids.mapped("status")), {"cancelled"})
 
     def test_standalone_request_auto_computes_turnaround_priority_and_sorts_first(self):
         self.parameter.method_ids.turnaround_days = 5

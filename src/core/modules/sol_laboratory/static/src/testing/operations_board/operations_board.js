@@ -33,9 +33,6 @@ const WORK_MINUTES_PER_DAY = (DAY_LAST_HOUR - DAY_FIRST_HOUR) * 60;
 const LANE_HEIGHT = 28;
 const LOOKAHEAD_DAYS = 7;
 const DUE_SHOWN = 3;
-const ATTENTION_INITIAL = 5;
-const MACHINES_INITIAL = 6;
-const ORDERS_INITIAL = 8;
 const RANGE_DAYS = { day: 1, three: 3, week: 7 };
 const UNAVAILABLE = ["maintenance", "calibration_overdue", "under_repair", "retired"];
 const MACHINE_STATES = {
@@ -84,6 +81,8 @@ export class OperationsBoard extends Component {
   setup() {
     this.orm = useService("orm");
     this.action = useService("action");
+    this.alive = true;
+    this.reloadOnClose = (closeParams) => (!closeParams?.noReload && this.alive ? this.load() : undefined);
     this.state = proxy({
       data: null,
       now: DateTime.local(),
@@ -95,9 +94,6 @@ export class OperationsBoard extends Component {
       capacityFilter: "all",
       focusedMachineId: null,
       showTimeline: false,
-      showAllAttention: false,
-      showAllMachines: false,
-      showAllOrders: false,
       orderFilter: "all",
       orderSort: "urgency",
       expandedOrders: {},
@@ -121,6 +117,7 @@ export class OperationsBoard extends Component {
       document.addEventListener("keydown", this.onKeydown);
     });
     onWillUnmount(() => {
+      this.alive = false;
       clearInterval(this.clock);
       clearInterval(this.refresh);
       document.removeEventListener("keydown", this.onKeydown);
@@ -128,7 +125,13 @@ export class OperationsBoard extends Component {
   }
 
   async load() {
+    if (!this.alive) {
+      return;
+    }
     const data = await this.orm.call(BOARD_MODEL, "get_board_data", []);
+    if (!this.alive) {
+      return;
+    }
     if (!data.scope) {
       await this.action.doAction(MY_TASKS_ACTION, { stackPosition: "replaceCurrentAction" });
       return;
@@ -455,22 +458,6 @@ export class OperationsBoard extends Component {
     });
   }
 
-  get visibleMachineCapacities() {
-    const list = this.filteredMachineCapacities;
-    if (this.state.showAllMachines || this.state.capacityFilter !== "all" || this.state.query.trim()) {
-      return list;
-    }
-    return list.slice(0, MACHINES_INITIAL);
-  }
-
-  get hiddenMachineCount() {
-    return Math.max(0, this.filteredMachineCapacities.length - this.visibleMachineCapacities.length);
-  }
-
-  get expandMachinesLabel() {
-    return this.state.showAllMachines ? _t("Show fewer") : _t("Show %s more machines", this.hiddenMachineCount);
-  }
-
   focusMachine(machine) {
     this.state.focusedMachineId = this.state.focusedMachineId === machine.id ? null : machine.id;
     this.state.showTimeline = true;
@@ -700,22 +687,6 @@ export class OperationsBoard extends Component {
       .sort((a, b) => a.rank - b.rank);
   }
 
-  get visibleInterventions() {
-    const list = this.interventions;
-    if (this.state.showAllAttention || this.state.query.trim()) {
-      return list;
-    }
-    return list.slice(0, ATTENTION_INITIAL);
-  }
-
-  get hiddenInterventionCount() {
-    return Math.max(0, this.interventions.length - this.visibleInterventions.length);
-  }
-
-  get expandAttentionLabel() {
-    return this.state.showAllAttention ? _t("Show fewer") : _t("Show %s more", this.hiddenInterventionCount);
-  }
-
   // Workload and Deadline Overview (Order-Aggregated)
 
   get orderFilterOptions() {
@@ -766,22 +737,6 @@ export class OperationsBoard extends Component {
       });
     }
     return filtered;
-  }
-
-  get visibleOrders() {
-    const list = this.filteredOrders;
-    if (this.state.showAllOrders || this.state.orderFilter !== "all" || this.state.query.trim()) {
-      return list;
-    }
-    return list.slice(0, ORDERS_INITIAL);
-  }
-
-  get hiddenOrderCount() {
-    return Math.max(0, this.filteredOrders.length - this.visibleOrders.length);
-  }
-
-  get expandOrdersLabel() {
-    return this.state.showAllOrders ? _t("Show fewer") : _t("Show %s more orders", this.hiddenOrderCount);
   }
 
   toggleOrder(orderId) {
@@ -1429,7 +1384,7 @@ export class OperationsBoard extends Component {
   async run(model, method, id) {
     const action = await this.orm.call(model, method, [[id]]);
     if (action && typeof action === "object") {
-      await this.action.doAction(action, { onClose: () => this.load() });
+      await this.action.doAction(action, { onClose: this.reloadOnClose });
     } else {
       await this.load();
     }

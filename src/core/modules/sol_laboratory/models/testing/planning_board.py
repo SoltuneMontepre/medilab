@@ -90,6 +90,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "people": self._person_rows(people, window_start, window_end),
             "requests": self._request_rows(department),
             "unrouted": self._unrouted_rows(),
+            "can_plan_overtime": self.env[MODEL_OVERTIME]._has_permission("create"),
         }
 
     def _unrouted_rows(self):

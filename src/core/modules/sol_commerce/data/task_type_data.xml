@@ -27,6 +27,16 @@
         <field name="role_id" ref="sol_laboratory.role_administrator" />
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_quotation_approval" model="medilab.task.type">
+        <field name="code">quotation_approval</field>
+        <field name="name">Quotation approval</field>
+        <field name="trigger">quotation_approval_requested</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">approve_quotation</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="sol_laboratory.role_administrator" />
+        <field name="deadline_hours">24</field>
+    </record>
     <record id="task_type_quotation_follow_up" model="medilab.task.type">
         <field name="code">quotation_follow_up</field>
         <field name="name">Quotation follow-up</field>

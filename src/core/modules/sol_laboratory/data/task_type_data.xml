@@ -14,6 +14,16 @@
         <field name="document_model">medilab.sample</field>
         <field name="action">collect</field>
     </record>
+    <record id="task_type_sample_reception" model="medilab.task.type">
+        <field name="code">sample_reception</field>
+        <field name="name">Sample reception</field>
+        <field name="trigger">counter_reception_expected</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.test.request</field>
+        <field name="action">receive_counter</field>
+        <field name="deadline_hours">24</field>
+    </record>
     <record id="task_type_sample_test" model="medilab.task.type">
         <field name="code">sample_test</field>
         <field name="name">Sample test</field>
@@ -85,6 +95,16 @@
         <field name="role_id" ref="role_administrator" />
         <field name="document_model">medilab.test.report</field>
         <field name="action">post</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_subcontract_dispatch" model="medilab.task.type">
+        <field name="code">subcontract_dispatch</field>
+        <field name="name">Carry subcontract dispatch</field>
+        <field name="trigger">dispatch_drafted</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.subcontract.dispatch</field>
+        <field name="action">carry</field>
         <field name="deadline_hours">24</field>
     </record>
 </odoo>

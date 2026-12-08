@@ -1,6 +1,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
+from odoo.tests.form import M2MProxy
 
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, sign_shown
@@ -10,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION,
     MODEL_PERSON,
+    MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
@@ -18,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_TEST_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 # What sample delivery staff may do in the central store, as the demo staff may.
 STAFF_PERMISSIONS = (
@@ -170,6 +173,43 @@ class TestDepartmentHandover(RequestCase):
         alone.action_confirm()
         self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
         self.assertEqual(other.handover_ids.department_id, self.department)
+
+    def test_the_web_wizard_leaves_out_departments_that_have_the_sample_and_fills_in_the_one_left(self):
+        sample = self.receive()
+        sample._mark_labels_printed()
+        self.hand_over_as_staff(sample, self.department)
+        wizards = self.env[MODEL_DEPARTMENT_HANDOVER].with_user(self.staff.user_id)
+
+        opened = Form(wizards.with_context(active_model=sample._name, active_ids=sample.ids))
+        chosen = Form(wizards)
+        self.assertFalse(chosen.department_id)
+        assert_instance(chosen.sample_ids, M2MProxy).add(sample)
+
+        self.assertEqual(opened.department_id, self.microbiology)
+        self.assertEqual(chosen.department_id, self.microbiology)
+        self.assertEqual(opened.save().department_ids, self.microbiology)
+        chosen.save().action_confirm()
+        self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
+
+    def test_hand_over_is_refused_up_front_for_samples_with_no_department_left(self):
+        sample = self.receive()
+        other = self.create_request().sample_ids
+        other.request_id.action_confirm()
+        self.receive(other)
+        (sample | other)._mark_labels_printed()
+        self.hand_over_as_staff(sample, self.department)
+        samples = self.env[MODEL_SAMPLE].with_user(self.staff.user_id)
+
+        opened = samples.browse(sample.ids).action_open_department_handover()
+        self.assertEqual(opened["res_model"], MODEL_DEPARTMENT_HANDOVER)
+        self.assertEqual(opened["context"], {"active_model": MODEL_SAMPLE, "active_ids": sample.ids})
+        with self.assertRaisesRegex(UserError, f"{sample.code} and {other.code} have no department left in common"):
+            samples.browse((sample | other).ids).action_open_department_handover()
+
+        self.hand_over_as_staff(sample, self.microbiology)
+        self.assertFalse(sample.awaiting_handover)
+        with self.assertRaisesRegex(UserError, f"No department is left to hand {sample.code} over to."):
+            samples.browse((sample | other).ids).action_open_department_handover()
 
     def test_a_person_who_may_not_hand_samples_over_is_refused(self):
         sample = self.receive()

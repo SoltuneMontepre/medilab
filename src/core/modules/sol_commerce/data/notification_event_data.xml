@@ -69,6 +69,16 @@
         <field name="mandatory" eval="False" />
         <field name="enabled" eval="True" />
     </record>
+    <record id="event_quotation_approval_requested" model="mail.message.subtype">
+        <field name="name">Quotation approval requested</field>
+        <field name="description">A quotation needs your approval before it can be sent</field>
+        <field name="code">quotation.approval_requested</field>
+        <field name="res_model">sale.order</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="True" />
+        <field name="enabled" eval="True" />
+    </record>
     <record id="event_result_released" model="mail.message.subtype">
         <field name="name">Results released</field>
         <field name="description">The results of an order were released</field>

@@ -13,6 +13,8 @@ MAIN_COMPANY = "base.main_company"
 # The service product of the surcharge line an accepted priority order adds.
 PRIORITY_SURCHARGE_PRODUCT = "sol_commerce.product_priority_surcharge"
 PAYMENT_RECEIPT_REPORT = "account.action_report_payment_receipt"
+# The sequence PayOS order codes are taken from.
+PAYOS_ORDER_SEQUENCE = "sol_commerce.seq_payos_order"
 PUBLIC_PARTNER = "base.public_partner"
 QUOTATION_REPORT = "sale.action_report_saleorder"
 RECONCILIATION_DAY_REPORT = "sol_commerce.action_report_reconciliation_day"

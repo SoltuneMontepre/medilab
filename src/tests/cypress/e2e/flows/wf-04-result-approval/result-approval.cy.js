@@ -116,6 +116,8 @@ describe("WF-04 Result entry and approval", () => {
       cy.signInAs("tester");
       cy.openRecord(result);
       cy.signRecord("action_withdraw");
+      cy.get(".modal:visible [name=summary]").should("contain", test.code).and("contain", "returns the result to draft");
+      cy.get(".modal:visible button[name=action_confirm]").click();
       cy.get(`${ACTIONS} button[name=action_withdraw]`).should("not.exist");
       step("The result is back with the tester, who has their testing task again");
       cy.readRecord(result, ["status"]).its("status").should("eq", "none");

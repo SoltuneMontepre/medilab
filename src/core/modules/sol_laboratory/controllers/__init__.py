@@ -40,6 +40,7 @@ from . import (
     laboratory_sync_updates,
     login,
     medilab_sync_setup,
+    pdf_viewer,
     portal,
     portal_notifications,
     report,

@@ -135,7 +135,7 @@ class SampleTest(models.Model, SampleTestBase):
             MODEL_PARAMETER_METHOD, string="Agreed Subcontracted Ways", compute="_compute_subcontracted_method_ids"
         )
         # True when the current person belongs to the department of the test's testing task, which may outsource it
-        # straight away.
+        # straight away; the Lab Head belongs to every department.
         tested_by_my_department = fields.Boolean(compute="_compute_tested_by_my_department")
         # True when the head may move the outsourced test to another subcontractor: no dispatch holds it, such as after
         # its dispatch was cancelled.
@@ -294,9 +294,8 @@ class SampleTest(models.Model, SampleTestBase):
     @api.depends("parameter_method_id", "parameter_id", "sample_id.sample_type_id")
     def _compute_way_id(self):
         for test in self:
-            test.way_id = (
-                test.parameter_method_id
-                or (test.parameter_id._default_way(test.sudo().sample_id.sample_type_id) if test.parameter_id else False)
+            test.way_id = test.parameter_method_id or (
+                test.parameter_id._default_way(test.sudo().sample_id.sample_type_id) if test.parameter_id else False
             )
 
     @api.depends(
@@ -357,9 +356,10 @@ class SampleTest(models.Model, SampleTestBase):
 
     @api.depends_context("uid")
     def _compute_tested_by_my_department(self):
+        lab_head = self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
         person = self.env[MODEL_PERSON]._current()
         for test in self:
-            test.tested_by_my_department = test._tested_by_department_of(person)
+            test.tested_by_my_department = lab_head or test._tested_by_department_of(person)
 
     @api.depends(
         "status",
@@ -389,8 +389,8 @@ class SampleTest(models.Model, SampleTestBase):
 
     def _result_refusal(self):
         """Why no result can be entered for the test now; empty when one can. A test the laboratory measures takes
-        results only from the person who claimed its testing task. An outsourced test takes results once its
-        subcontractor received its dispatch, while no reported result awaits approval or is approved."""
+        results only from the person who claimed its testing task, or from the Lab Head. An outsourced test takes results
+        once its subcontractor received its dispatch, while no reported result awaits approval or is approved."""
         self.ensure_one()
         test = self.sudo()
         if test.status not in MEASURABLE_STATUSES or test.sample_id.status not in OPEN_SAMPLE_STATUSES:
@@ -401,7 +401,11 @@ class SampleTest(models.Model, SampleTestBase):
             )
         if test.status != "outsourced":
             assignee = test._testing_task().assignee_id
-            if self.env.su or (assignee and assignee == self.env[MODEL_PERSON]._current()):
+            if (
+                self.env.su
+                or (assignee and assignee == self.env[MODEL_PERSON]._current())
+                or self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
+            ):
                 return ""
             return self.env._("Claim the testing task of %s before entering its result.", test.display_name)
         if not test.dispatch_ids.filtered(lambda dispatch: dispatch.status == "received"):
@@ -557,24 +561,33 @@ class SampleTest(models.Model, SampleTestBase):
         """Send a test suggested for outsourcing to the subcontractor of the way of testing."""
         self.ensure_one()
         self._check_permission("edit")
-        if not self.outsourcing_suggested or self.status not in ("waiting", "assigned"):
+        if not self.outsourcing_suggested or self.status not in OPEN_STATUSES:
             raise UserError(self.env._("%s is not suggested for outsourcing.", self.display_name))
+        self._check_no_result()
         return self._send_to_subcontractor(way)
 
+    def _check_no_result(self):
+        """A test is sent to a subcontractor only before any result is entered for it."""
+        if self.sudo().result_ids:
+            raise UserError(self.env._("%s already has a result, so it cannot be outsourced.", self.display_name))
+
     def _outsource_now(self, way, reason):
-        """The department testing a waiting or assigned test sends it to the subcontractor of the way of testing straight
-        away in an emergency, with a reason, without an outsourcing suggestion."""
+        """The department testing a waiting, assigned or started test without a result, or the Lab Head, sends it to the
+        subcontractor of the way of testing straight away in an emergency, with a reason, without an outsourcing
+        suggestion."""
         self.ensure_one()
         if not ((reason or "").strip()):
             raise UserError(self.env._("Give a reason for outsourcing the test straight away."))
         self._check_permission("edit")
-        if self.status not in ("waiting", "assigned"):
+        if self.status not in OPEN_STATUSES:
             raise UserError(
                 self.env._(
-                    "Only a waiting or assigned sample test can be outsourced straight away: %s", self.display_name
+                    "Only a sample test that is waiting, assigned or in testing can be outsourced straight away: %s",
+                    self.display_name,
                 )
             )
-        if not self._tested_by_department_of(self.env[MODEL_PERSON]._current()):
+        self._check_no_result()
+        if not self.tested_by_my_department:
             raise UserError(
                 self.env._("Only the department testing %s can outsource it straight away.", self.display_name)
             )
@@ -593,6 +606,27 @@ class SampleTest(models.Model, SampleTestBase):
                 )
             )
         return self._send_to_subcontractor(way, self.emergency_outsource_reason)
+
+    def action_new_dispatch(self):
+        """Create a draft dispatch for an outsourced test that no active dispatch holds, and open it."""
+        self.ensure_one()
+        self._check_permission("edit")
+        if self.status != "outsourced" or not self.subcontractor_id:
+            raise UserError(self.env._("%s is not outsourced to a subcontractor.", self.display_name))
+        if self._active_dispatches():
+            raise UserError(self.env._("%s is already in an active dispatch.", self.display_name))
+        dispatch = self.env[MODEL_SUBCONTRACT_DISPATCH].create(
+            {
+                "subcontractor_id": self.subcontractor_id.id,
+                "sample_test_ids": [Command.link(persisted_id(self))],
+            }
+        )
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": dispatch._name,
+            "res_id": dispatch.id,
+            "views": [(False, "form")],
+        }
 
     def _cancels(self, person):
         """True when the person is the Lab Head or belongs to the department of the test's testing task."""
@@ -635,8 +669,9 @@ class SampleTest(models.Model, SampleTestBase):
         )
         if test.status != "outsourced":
             test._progress("outsourced")
-            # Once outsourced, the test leaves its department's plan.
+            # Once outsourced, the test leaves its department's plan, and a measurement it started ends unrecorded.
             test._release_bookings()
+            test._end_measurements()
         # The subcontractor or a lab QA enters its result, so no in-house testing task stays open; the test still
         # belongs to the department of its latest testing task.
         self.env[MODEL_TASK]._cancel_for_document(test, TESTING_ACTION)
@@ -694,6 +729,14 @@ class SampleTest(models.Model, SampleTestBase):
         bookings = self.sudo().booking_ids._open().filtered(lambda booking: booking.status != "in_progress")
         if bookings:
             bookings._set({"status": "cancelled"})
+            bookings._plan(bookings.department_id)
+
+    def _end_measurements(self):
+        """End the measurements of the tests in progress, which frees their machines from now on. Nothing measured is
+        recorded: the tests have no result."""
+        bookings = self.sudo().booking_ids.filtered(lambda booking: booking.status == "in_progress")
+        if bookings:
+            bookings._set({"status": "done"})
             bookings._plan(bookings.department_id)
 
     def _work_status(self):

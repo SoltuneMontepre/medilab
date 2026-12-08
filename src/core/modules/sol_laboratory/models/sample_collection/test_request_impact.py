@@ -79,10 +79,10 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
         """The impact of accepting the order for the requested date from its runs: no impact when it fits behind the held
         work, safe when going ahead moves only work that still finishes in time, a risk when that leaves work late or
         moves a scheduled booking, infeasible otherwise. Returns the impact, the earliest feasible date, the reason
-        group Sales sees and the rows of the moves and the order's own slots."""
+        group Sales sees and the rows of the moves and the order's own slots. An infeasible date carries the best
+        arrangement, which the Head of Laboratory may still approve."""
         if runs.get("reason"):
             return {"impact": IMPACT_INFEASIBLE, "date": False, "reason": runs["reason"], "rows": []}
-        earliest = runs["ahead"] or runs["behind"] or False
         if runs["behind"] and requested_date and runs["behind"] <= requested_date:
             return {"impact": IMPACT_NONE, "date": runs["behind"], "reason": False, "rows": runs["incoming"]}
         if runs["ahead"] and requested_date and runs["ahead"] <= requested_date:
@@ -102,7 +102,24 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
                 "rows": runs["lifted_incoming"] + rows,
             }
         reason = REASON_OVERRUN_UNESTIMATED if runs.get("overrun") else REASON_NOT_BEFORE_DATE
-        return {"impact": IMPACT_INFEASIBLE, "date": earliest, "reason": reason, "rows": []}
+        earliest, rows = self._best_arrangement(runs)
+        return {"impact": IMPACT_INFEASIBLE, "date": earliest, "reason": reason, "rows": rows}
+
+    @api.model
+    def _best_arrangement(self, runs):
+        """The earliest date of the runs, with the order's slots and the moves of the run that reaches it: the Ahead
+        run, the Lifted run when it is earlier, or the Behind run when neither reaches a date. False and no rows when
+        no run does."""
+        arrangements = [
+            (runs["ahead"], runs["ahead_incoming"] + runs["ahead_rows"]),
+            (runs["lifted"], runs.get("lifted_incoming", []) + runs["lifted_rows"]),
+        ]
+        reached = [arrangement for arrangement in arrangements if arrangement[0]]
+        if reached:
+            return min(reached, key=lambda arrangement: arrangement[0])
+        if runs["behind"]:
+            return runs["behind"], runs["incoming"]
+        return False, []
 
     @api.model
     def _impact_of(self, rows):

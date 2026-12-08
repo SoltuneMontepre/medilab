@@ -25,6 +25,7 @@ The administrator maintains the master data of the Laboratory module: test param
 - **US-AD10** As an administrator, I want to record which testing methods each machine can run, with how long a booking on it takes and how many samples it holds at once, so that a test is planned on a suitable machine.
 - **US-AD11** As an administrator, I want to maintain chemicals with their identity, storage conditions and the methods that use them, so that the laboratory knows what each method needs.
 - **US-AD42** As an administrator, I want adding a machine, linking it to a testing method, changing its capacity or recording its calibration or maintenance to recalculate the plans and order answers that use it, so that waiting and urgent tests take the new capacity at once.
+- **US-AD43** As an administrator, I want to describe the files a machine saves, which column holds the lab code and which holds each parameter in which unit, and to mark the machines whose results need their raw data, so that a tester reads a result from its file and sends it with its evidence.
 
 ### Subcontractors
 
@@ -132,7 +133,7 @@ Acceptance criteria:
 - A test parameter, a parameter and method pair or a subcontractor cannot be deleted, only archived, not even when nothing refers to it.
 - The Ways of Testing list on the parameter form does not offer deleting a pair; a pair that is no longer used is archived with its Active toggle and can be restored the same way.
 
-### 2. Machines and chemicals (US-AD09 to US-AD11, US-AD42)
+### 2. Machines and chemicals (US-AD09 to US-AD11, US-AD42, US-AD43)
 
 | Rule            | Description                                                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -142,6 +143,8 @@ Acceptance criteria:
 | Maintenance | A maintenance interval in days determines the next due date from completed maintenance. Planned maintenance reserves an unavailable time interval on the machine schedule. Once maintenance is overdue, new bookings are blocked until completion is recorded. |
 | Machine use | Each link of a machine and a testing method gives the booking duration on that machine, covering preparation, measurement and time to repeat a failed measurement, and its capacity in samples, 1 by default. A way of testing needs a machine when its method is linked to at least one machine. Bookings whose ways use the same method share the machine only for exactly the same interval, up to that capacity; several parameters of one sample measured together take one place. For example, an ICP-MS linked to a metals method with capacity 20 measures Pb, Cd and As on 20 samples in one shared interval. A way that needs no machine has its own duration and capacity, with capacity 1 by default; its duration follows the total minutes of its method's steps whenever they change and can be adjusted, and a method without steps leaves it as entered; its bookings still reserve the tester and required locations. |
 | Recalculating | Adding a machine in use with methods, changing a machine's status, archiving it or its maintenance interval, adding, changing or removing a link to a method, and recording, changing or deleting a calibration, maintenance or downtime recalculate at once the plans of the departments that use the machine's methods or have bookings on it, and the answers of open orders ([Machine changes](../../../specs/scheduling.md#machine-changes)). |
+| Raw data | A machine marked Requires Raw Data sends a result measured on it from the web only once a file of its sample's folders is linked to the result ([Tester](tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36)). It is off for a new machine. |
+| Result file format | A result file format, under Master Data › Machines and Chemicals, describes the table a machine saves as text: the character between its columns, comma, semicolon or tab, its decimal separator, point or comma, the header of the column holding each row's lab code, and for each parameter the header of its column and the unit of its values, empty when they are in the result's unit. A format has one column per parameter. A machine names the format its files are read in; several machines may share one. A format in use by a machine cannot be deleted; it can be archived. Its permissions are those of master data. |
 | Chemical        | A chemical has a code, name, CAS number, formula, grade, storage conditions and the testing methods that use it. Stock, expiry, suppliers and how much of a chemical one test uses belong to the [Inventory module](../../../business/module-boundaries.md). |
 
 Acceptance criteria:
@@ -156,6 +159,8 @@ Acceptance criteria:
 - A machine with a proposed, scheduled or running booking cannot be archived; once its bookings are done or cancelled, it can be archived.
 - A machine that is in use, has any booking or service record, or is linked to a testing method cannot be deleted.
 - A chemical cannot be deleted while a testing method uses it.
+- A result file format has at most one column per parameter, and a format named by a machine cannot be deleted.
+- A column whose unit belongs to another category than the result's unit is refused when a value is read, and a column without a unit is read in the result's unit.
 - Creating a calibrated machine in use linked to a testing method, linking a calibrated machine to that method, increasing a link's capacity or recording a valid calibration recalculates every department using the method: waiting and urgent tests take slots on the machine and their at-risk and outsourcing flags clear, while departments that do not use it are not recalculated.
 - The Can be performed and In time answers and the expected return date of a draft order using that method turn yes or move earlier as soon as the machine and its link are saved.
 
@@ -169,6 +174,7 @@ A subcontractor is a company contact with the details the laboratory needs to se
 | Turnaround            | A subcontracted way of testing states its turnaround in days, transport and processing included. A dispatch's expected date is the date sent plus the longest turnaround of its ways of testing, unless the head enters one. |
 | Contact person        | A subcontractor has a default contact person, usually one of its people; any person contact is allowed. People with the subcontractor permission create and edit the subcontractor's own contact people. Archiving the default contact warns, and a draft dispatch to that subcontractor cannot be sent until another default contact is chosen. |
 | Two roles             | A company may be both a customer and a subcontractor; a test of its own test request is never outsourced to it. |
+| Parameters            | A subcontractor's form lists the parameters it tests in its Parameters tab: each of its ways of testing in use, by parameter, method and turnaround. The list is read-only; ways are added and changed on the parameter form. |
 | Contract              | The laboratory keeps only a subcontractor's contract reference; contracts, their values and expiry are not managed. |
 | Choosing the tester | Sales chooses a way of testing before quotation acceptance; otherwise its sample type's default is used. The customer sees a way on the quotation by its parameter and method only, never whether a department or a subcontractor performs it. Once accepted, changing the method requires a revised quotation and customer agreement; the head of department may outsource the test to a subcontracted way with the same parameter and method without the customer. When a department and a subcontractor test the parameter and sample type with the same method, the order keeps the default way if it uses that method, otherwise the in-house way. No portal page, quotation or report marks a test as performed by a subcontractor. Scheduling chooses resources for the agreed way. |
 

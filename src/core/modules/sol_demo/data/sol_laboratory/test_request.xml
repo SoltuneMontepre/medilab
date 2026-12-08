@@ -108,4 +108,12 @@
         <field name="committed_date" eval="(DateTime.today() + relativedelta(days=8)).strftime('%Y-%m-%d')" />
         <field name="status">sample_received</field>
     </record>
+    <!-- Its domestic water sample is tested by Chemistry in two sampling groups and by Microbiology, so the laboratory
+         splits it into three portions. -->
+    <record id="demo_test_request_portions" model="medilab.test.request">
+        <field name="customer_id" ref="demo_customer_an_phu" />
+        <field name="request_date" eval="DateTime.today().strftime('%Y-%m-%d')" />
+        <field name="committed_date" eval="(DateTime.today() + relativedelta(days=7)).strftime('%Y-%m-%d')" />
+        <field name="status">sample_received</field>
+    </record>
 </odoo>
