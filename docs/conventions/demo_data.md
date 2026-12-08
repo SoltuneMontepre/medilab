@@ -20,6 +20,8 @@ How the `sol_demo` module seeds data for demos and browser checks.
 - Record XML ids are `demo_<model>_<short name>`, such as `demo_test_parameter_lead`. Records that seeding code creates in Python follow the same rule. The parent Odoo creates for a delegated record, such as a product's template, keeps the name Odoo gives it: the record's id followed by the parent model.
 - Data files use `noupdate="1"`, so upgrading the module does not overwrite records changed during a demo. Function calls stay outside it, so every upgrade runs them: a seeding function, which adds only what is missing, or a call that records loaded after it need, such as flagging Odoo's stock location as the central store, because an upgrade leaves the records of other modules unchanged.
 - A demo role's permissions are linked by a `write` function call outside the `noupdate` block of `role.xml`, not set on the role's record. Every upgrade links the permissions each role lists and unlinks none, so a database created before a permission was added gets it, and permissions given by hand stay.
+- A scenario built through the business flow, such as a test request received, handed over and assigned, reaches an installed database through a migration that runs it in its own savepoint. A scenario the database refuses, because people changed the records it builds on, is logged and skipped, so it never stops the upgrade; on a fresh install the error stops the installation.
+- Files stored in laboratory folders are generated in code, a PDF in Odoo's bundled Noto Sans and a PNG drawn with Pillow, a few kilobytes each, and are seeded only while the laboratory files bucket answers.
 
 ## Laboratory catalog
 
