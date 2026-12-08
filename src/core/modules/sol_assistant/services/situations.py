@@ -94,7 +94,7 @@ def find(env, words, categories=None, model=None):
     """The situations that best match the person's words, best first, at most SITUATIONS_FOUND. A situation about the
     document type of the record they name, or in one of the `categories` of their conversation, scores more."""
     # Imported here: the operations import this service, and help.find scores help topics the same way.
-    from odoo.addons.sol_assistant.operations.guide import score  # noqa: PLC0415
+    from odoo.addons.sol_assistant.operations.guide import score  # ruff: ignore[import-outside-top-level]
 
     text = Words(words)
     profiles = acting_profiles(env)
