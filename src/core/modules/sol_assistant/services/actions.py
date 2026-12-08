@@ -1,6 +1,7 @@
 """The actions of the assistant: each call of an operation that changes something, kept before anything runs, then
 made at once or on the person's Do it. An action runs once: its row is locked and its state checked first."""
 
+import contextlib
 import hashlib
 import json
 import logging
@@ -175,27 +176,48 @@ def linked(env, action_ids):
     return lead
 
 
+def summary_now(env, action):
+    """The summary of the action's change as it would be made now; None when its operation no longer exists."""
+    operation = declared_operations().get(action.operation)
+    if operation is None:
+        return None
+    return as_json(operation.summary(env(context={**env.context, ACTION_CONTEXT: action.id}), action.arguments))
+
+
+def changed_result(env):
+    """The result of a plan's action whose change differs now from the one shown."""
+    return {
+        "refused": "The record changed since this change was shown.",
+        "message": env._("This change differs now from the one shown. Ask me again."),
+    }
+
+
 def run_in_plan(env, action_id, acknowledged=None):
     """Make one action of a plan: one that cannot be made, whose change differs now from the one shown, or that
     waits for a tick, is refused with the reason, so the plan stops there. One another request is making is refused
-    as a whole."""
-    locked(env, action_id)
+    as a whole. Before the first is made, every change of the plan is checked against the one shown; once one is
+    made, the next is shown as it reads after it, so a change an earlier action of the plan made is not a
+    difference."""
+    action = locked(env, action_id)
     try:
+        later = plan_of(action)[1:].filtered(lambda member: member.state in ACTION_OPEN_STATES)
+        if any(summary_now(env, member) != member.summary for member in later):
+            action.write({"state": ACTION_REFUSED, "result": changed_result(env)})
+            return action
         action = run(env, action_id, check_summary=True, acknowledged=acknowledged)
     except REFUSALS as refusal:
         action = stored(env).browse(action_id)
         action.write({"state": ACTION_REFUSED, "result": refused_result(env, refusal)})
         return action
     if action.state in ACTION_OPEN_STATES:
-        action.write(
-            {
-                "state": ACTION_REFUSED,
-                "result": {
-                    "refused": "The record changed since this change was shown.",
-                    "message": env._("This change differs now from the one shown. Ask me again."),
-                },
-            }
-        )
+        action.write({"state": ACTION_REFUSED, "result": changed_result(env)})
+    elif action.state == ACTION_DONE:
+        plan = plan_of(action.plan_id or action)
+        following = plan[list(plan).index(action) + 1 :][:1].filtered(lambda member: member.state in ACTION_OPEN_STATES)
+        if following:
+            # One that cannot be shown now is refused with its reason when it runs.
+            with contextlib.suppress(*REFUSALS):
+                following.summary = summary_now(env, following) or following.summary
     return action
 
 
@@ -451,10 +473,16 @@ def answer_now(answer, actions):
         return answer
     action = actions[answer["action"]["id"]]
     now = {"id": answer["id"], "operation": answer["operation"], "action": action}
-    if action["state"] == ACTION_DONE:
-        return {**now, "data": action["result"]}
-    if action["state"] in (ACTION_REFUSED, ACTION_FAILED):
-        return {**now, "refused": action["result"]["refused"]}
-    if action["state"] == ACTION_SKIPPED:
+    state = action["state"]
+    if action.get("actions"):
+        # A plan's card has the plan's state; its first line is the first action's own, never skipped but cancelled.
+        state = action["actions"][0]["state"]
+        state = ACTION_CANCELLED if state == ACTION_SKIPPED else state
+    result = action["result"] or {}
+    if state == ACTION_DONE:
+        return {**now, "data": result}
+    if state in (ACTION_REFUSED, ACTION_FAILED):
+        return {**now, "refused": result.get("refused") or result.get("message", "")}
+    if state == ACTION_SKIPPED:
         return {**now, "refused": "It was not attempted, because an earlier change of its plan was not made."}
     return {**answer, "action": action}
