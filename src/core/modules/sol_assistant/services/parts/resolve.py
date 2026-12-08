@@ -236,7 +236,8 @@ def records(env, understanding, references, asked=(), known="", groups=(), messa
     one looked up as the person through the assistant's record lookup. A phrase that names several records, such as
     "Cadmium and Lead tests of PTN.26.12.0126", is resolved one record at a time when it names none as a whole. A
     phrase that names a test's parameter, such as "my Lead test", is that test when the message names its sample by
-    its whole lab code; a person's name is so only when it names no person. A text in `asked`, which MediLab asked about before, is not asked about again, and one with no record that `known`,
+    its whole lab code. A name read as a person's that names no person clearly but names a record other than a
+    person that the conversation knows, such as Lead for a Lead test it listed, is that record. A text in `asked`, which MediLab asked about before, is not asked about again, and one with no record that `known`,
     the assistant's replies and the answers of their calls, or a referenced record names is not asked about. When
     the message points at records named before, such as with these or them, the records of the conversation's
     latest answer or change are noted.
@@ -269,6 +270,8 @@ def records(env, understanding, references, asked=(), known="", groups=(), messa
             continue
         if not (found or offered):
             found, offered = _found(env, text, kinds)
+        if kinds == PERSON_KINDS and not found:
+            found, offered = _known(text, remembered) or (found, offered)
         parts = [text] if found or kinds is coded else known_records.pieces(text)
         if len(parts) > 1:
             split = [(part, *_piece(env, part, kinds, referenced, remembered, carried, sampled)) for part in parts]
@@ -736,6 +739,19 @@ def _remembered(text, kinds, referenced, remembered, carried, coded=False):
             for record in allowed
             if known_records.describes(text, record, _carried_of(record, carried) if kinds == RECORD_KINDS else "")
         ]
+    return _by_model(matched)
+
+
+def _known(text, remembered):
+    """The records other than people the conversation knows that a name read as a person's names by their code or
+    the words of their name, such as Lead for the Lead test, as _by_model gives them; None when it names none."""
+    records = [record for record in remembered if record._name not in LOOKUP_KINDS["person"]]
+    matched = _named(text, records) or [record for record in records if known_records.describes(text, record)]
+    return _by_model(matched) if matched else None
+
+
+def _by_model(matched):
+    """The records found, one of each kind, or those offered when several are of one kind."""
     by_model = {}
     for record in matched:
         by_model.setdefault(record._name, []).append(record)
@@ -765,7 +781,10 @@ def _piece(env, text, kinds, referenced, remembered, carried, sampled):
         return [tested], []
     if found or offered:
         return found, offered
-    return _found(env, known_records.content(text), kinds)
+    found, offered = _found(env, known_records.content(text), kinds)
+    if kinds == PERSON_KINDS and not found:
+        return _known(text, remembered) or (found, offered)
+    return found, offered
 
 
 def _sampled(env, texts):
