@@ -49,7 +49,7 @@ class TestDemoMasterData(TransactionCase):
         for field_name, value in COMPANY.items():
             with self.subTest(field=field_name):
                 self.assertEqual(company[field_name], value)
-        self.assertTrue(company.email.endswith(".example"))
+        self.assertRegex(company.email or "", r"\.example$")
 
     def test_vietnamese_customers_use_vietnamese_but_the_one_the_browser_tests_sign_in_as(self):
         for name in CUSTOMERS:
@@ -81,11 +81,11 @@ class TestDemoMasterData(TransactionCase):
         for xml_id in ("demo_subcontractor_southern_residue", "demo_subcontractor_saigon_analytical"):
             subcontractor = self.ref(MODEL_SUBCONTRACTOR, xml_id)
             with self.subTest(subcontractor=subcontractor.name):
-                self.assertTrue(subcontractor.email.endswith(".example"))
+                self.assertRegex(subcontractor.email or "", r"\.example$")
                 self.assertTrue(subcontractor.phone and subcontractor.contract_reference)
-                self.assertTrue(subcontractor.contact_person_id.email.endswith(".example"))
+                self.assertRegex(subcontractor.contact_person_id.email or "", r"\.example$")
         coastal = self.ref(MODEL_SUBCONTRACTOR, "demo_subcontractor_coastal_analytics")
-        self.assertTrue(coastal.email.endswith(".example"))
+        self.assertRegex(coastal.email or "", r"\.example$")
         self.assertFalse(self.ref(MODEL_SUBCONTRACTOR, "demo_subcontractor_southern_residue").accreditation_expiry)
         self.assertFalse(self.ref(MODEL_SUBCONTRACTOR, "demo_subcontractor_mekong_food_testing").active)
 
