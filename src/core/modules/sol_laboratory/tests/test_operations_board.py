@@ -1,10 +1,13 @@
+from datetime import timedelta
+
 from freezegun import freeze_time
 
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from .result_case import ResultCase
 from .scheduling_case import MONDAY
-from odoo.addons.sol_laboratory.constants.models import MODEL_LOCATION, MODEL_OPERATIONS_BOARD
+from odoo.addons.sol_laboratory.constants.models import MODEL_LOCATION, MODEL_MACHINE, MODEL_OPERATIONS_BOARD
 
 
 @freeze_time(MONDAY)
@@ -19,6 +22,7 @@ class TestOperationsBoard(ResultCase):
             {"code": "LAB-1", "name": "Chemistry room", "department_id": cls.department.id}
         )
         cls.fast.location_id = room
+        cls.room = room
 
     def setUp(self):
         super().setUp()
@@ -56,6 +60,31 @@ class TestOperationsBoard(ResultCase):
         row = next(row for row in data["bookings"] if row["id"] == self.booking.id)
         self.assertEqual(row["person"], self.tester.name)
         self.assertIn(self.department.name, [department["name"] for department in data["departments"]])
+
+    def test_the_department_counts_its_machines_out_of_use_by_their_live_state(self):
+        self.slow.write(
+            {
+                "location_id": self.room.id,
+                "service_ids": [
+                    Command.create(
+                        {
+                            "kind": "maintenance",
+                            "downtime_start": MONDAY - timedelta(hours=1),
+                            "downtime_end": MONDAY + timedelta(hours=3),
+                        }
+                    )
+                ],
+            }
+        )
+        self.env[MODEL_MACHINE].create(
+            {"code": "AAS-OLD", "name": "AAS old", "location_id": self.room.id, "status": "retired"}
+        )
+
+        data = self.board(self.head)
+
+        row = next(row for row in data["departments"] if row["name"] == self.department.name)
+        self.assertEqual(row["machine_count"], 2)
+        self.assertEqual(row["unavailable_machines"], 1)
 
     def test_a_person_outside_the_laboratory_has_no_board(self):
         outsider = self.create_person("Tran Van Giang", login="giang.tran")

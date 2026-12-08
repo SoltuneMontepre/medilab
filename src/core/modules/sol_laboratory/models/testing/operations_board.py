@@ -74,7 +74,9 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             data["proposals"] = self._proposal_rows(scope)
             data["move_requests"] = self._move_request_rows(scope)
             data["unrouted"] = self._unrouted_test_rows(scope)
-            data["departments"] = self._department_overview_rows(scope, bookings, data["orders"], machines, day_start)
+            data["departments"] = self._department_overview_rows(
+                scope, bookings, data["orders"], data["machines"], day_start
+            )
         return data
 
     def _work_counts(self):
