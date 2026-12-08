@@ -56,6 +56,18 @@ msgid "0 turns the limit off. A person form can set a person's own limit."
 msgstr "0 là không giới hạn. Hồ sơ nhân sự có thể đặt giới hạn riêng của nhân sự đó."
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "1 change"
+msgstr "1 thay đổi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "1 change made"
+msgstr "Đã thực hiện 1 thay đổi"
+
+#. module: sol_assistant
 #: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_action_key_unique
 msgid "A call of the model makes one action."
 msgstr "Mỗi lần gọi của mô hình tạo một thao tác."
@@ -535,6 +547,12 @@ msgstr "Dùng Lần Cuối"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
 msgid "Log"
 msgstr "Nhật Ký"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "Looked at 1 thing"
+msgstr "Đã xem 1 mục"
 
 #. module: sol_assistant
 #. odoo-python

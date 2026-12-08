@@ -58,6 +58,18 @@ msgid "0 turns the limit off. A person form can set a person's own limit."
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "1 change"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "1 change made"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_action_key_unique
 msgid "A call of the model makes one action."
 msgstr ""
@@ -536,6 +548,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
 msgid "Log"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "Looked at 1 thing"
 msgstr ""
 
 #. module: sol_assistant

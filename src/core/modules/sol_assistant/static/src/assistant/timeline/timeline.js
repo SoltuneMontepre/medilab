@@ -83,7 +83,7 @@ function stepRows(steps) {
     return {
       ...row,
       state: row.children.some((child) => child.state === "running") ? "running" : "done",
-      label: _t("Looked at %s things", count),
+      label: count === 1 ? _t("Looked at 1 thing") : _t("Looked at %s things", count),
       detail: "",
     };
   });
@@ -162,12 +162,17 @@ export function timelineOf(reply, card) {
     note = counted.length ? _t("%(done)s of %(total)s", { done: making, total: counted.length }) : "";
   } else if (state === "pending") {
     title = card.label;
-    note = _t("%s changes", changes.length);
+    note = changes.length === 1 ? _t("1 change") : _t("%s changes", changes.length);
   } else if (changes.length) {
     title =
       done === changes.length
-        ? _t("%s changes made", done)
+        ? done === 1
+          ? _t("1 change made")
+          : _t("%s changes made", done)
         : _t("%(done)s of %(total)s made, %(failed)s refused", { done, total: changes.length, failed });
+  } else if (rows.length === 1) {
+    // One row, such as the fold of reads, is its own title: "Looked at 2 things".
+    title = rows[0].label;
   } else {
     title = _t("%s steps", rows.length);
     note = summarized(rows.map((row) => row.label));
