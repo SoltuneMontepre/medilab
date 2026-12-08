@@ -2,31 +2,38 @@
 <odoo noupdate="1">
     <record id="demo_person_administrator" model="medilab.person">
         <field name="user_id" ref="demo_res_users_administrator" />
+        <field name="job_title">Quản trị viên hệ thống</field>
         <field name="role_ids" eval="[Command.set([ref('sol_laboratory.role_administrator')])]" />
     </record>
     <record id="demo_person_sales" model="medilab.person">
         <field name="user_id" ref="demo_res_users_sales" />
+        <field name="job_title">Nhân viên kinh doanh</field>
         <field name="role_ids" eval="[Command.set([ref('demo_role_sales')])]" />
     </record>
     <record id="demo_person_sales_2" model="medilab.person">
         <field name="user_id" ref="demo_res_users_sales_2" />
+        <field name="job_title">Nhân viên kinh doanh</field>
         <field name="role_ids" eval="[Command.set([ref('demo_role_sales')])]" />
     </record>
     <record id="demo_person_head_of_sales" model="medilab.person">
         <field name="user_id" ref="demo_res_users_head_of_sales" />
+        <field name="job_title">Trưởng phòng Kinh doanh</field>
         <field name="role_ids" eval="[Command.set([ref('demo_role_head_of_sales')])]" />
     </record>
     <record id="demo_person_accountant" model="medilab.person">
         <field name="user_id" ref="demo_res_users_accountant" />
+        <field name="job_title">Kế toán</field>
         <field name="role_ids" eval="[Command.set([ref('demo_role_accountant')])]" />
     </record>
     <record id="demo_person_sample_delivery_staff" model="medilab.person">
         <field name="user_id" ref="demo_res_users_sample_delivery_staff" />
+        <field name="job_title">Nhân viên giao nhận mẫu</field>
         <field name="department_id" ref="demo_hr_department_sample_reception" />
         <field name="role_ids" eval="[Command.set([ref('demo_role_sample_delivery_staff')])]" />
     </record>
     <record id="demo_person_tester" model="medilab.person">
         <field name="user_id" ref="demo_res_users_tester" />
+        <field name="job_title">Tổ trưởng Dư lượng thuốc bảo vệ thực vật</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="team_id" ref="demo_hr_department_pesticide_residues" />
         <field name="role_ids" eval="[Command.set([ref('demo_role_tester')])]" />
@@ -40,19 +47,23 @@
     </record>
     <record id="demo_person_head_of_department" model="medilab.person">
         <field name="user_id" ref="demo_res_users_head_of_department" />
+        <field name="job_title">Trưởng phòng Hóa học</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="role_ids" eval="[Command.set([ref('demo_role_head_of_department'), ref('demo_role_tester')])]" />
     </record>
     <record id="demo_person_lab_head" model="medilab.person">
         <field name="user_id" ref="demo_res_users_lab_head" />
+        <field name="job_title">Trưởng phòng thí nghiệm</field>
         <field name="role_ids" eval="[Command.set([ref('demo_role_lab_head')])]" />
     </record>
     <record id="demo_person_auditor" model="medilab.person">
         <field name="user_id" ref="demo_res_users_auditor" />
+        <field name="job_title">Kiểm toán viên</field>
         <field name="role_ids" eval="[Command.set([ref('demo_role_auditor')])]" />
     </record>
     <record id="demo_person_microbiology_tester" model="medilab.person">
         <field name="name">Ngô Thị Mai</field>
+        <field name="job_title">Tổ trưởng Vi sinh vật gây bệnh</field>
         <field name="user_id" ref="demo_res_users_microbiology_tester" />
         <field name="work_contact_id" ref="demo_res_partner_microbiology_tester" />
         <field name="department_id" ref="demo_hr_department_microbiology" />
@@ -61,6 +72,7 @@
     </record>
     <record id="demo_person_chemistry_tester" model="medilab.person">
         <field name="name">Lý Văn Hùng</field>
+        <field name="job_title">Tổ trưởng Kim loại nặng</field>
         <field name="user_id" ref="demo_res_users_chemistry_tester" />
         <field name="work_contact_id" ref="demo_res_partner_chemistry_tester" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
@@ -69,6 +81,7 @@
     </record>
     <record id="demo_person_head_of_microbiology" model="medilab.person">
         <field name="name">Trần Thị Bích</field>
+        <field name="job_title">Trưởng phòng Vi sinh</field>
         <field name="user_id" ref="demo_res_users_head_of_microbiology" />
         <field name="work_contact_id" ref="demo_res_partner_head_of_microbiology" />
         <field name="department_id" ref="demo_hr_department_microbiology" />
@@ -77,9 +90,13 @@
     <!-- The deputy head of Chemistry holds no role of their own and backs up the head while the head is away. -->
     <record id="demo_person_backup_signer" model="medilab.person">
         <field name="name">Phan Thị Thu</field>
+        <field name="job_title">Phó phòng Hóa học</field>
         <field name="user_id" ref="demo_res_users_backup_signer" />
         <field name="work_contact_id" ref="demo_res_partner_backup_signer" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
+    </record>
+    <record id="sol_laboratory.person_administrator" model="medilab.person">
+        <field name="job_title">Quản trị viên hệ thống</field>
     </record>
     <record id="demo_hr_department_chemistry" model="hr.department">
         <field

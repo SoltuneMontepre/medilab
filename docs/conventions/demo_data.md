@@ -22,6 +22,10 @@ How the `sol_demo` module seeds data for demos and browser checks.
 - A demo role's permissions are linked by a `write` function call outside the `noupdate` block of `role.xml`, not set on the role's record. Every upgrade links the permissions each role lists and unlinks none, so a database created before a permission was added gets it, and permissions given by hand stay.
 - A scenario built through the business flow, such as a test request received, handed over and assigned, reaches an installed database through a migration that runs it in its own savepoint. A scenario the database refuses, because people changed the records it builds on, is logged and skipped, so it never stops the upgrade; on a fresh install the error stops the installation.
 - Files stored in laboratory folders are generated in code, a PDF in Odoo's bundled Noto Sans and a PNG drawn with Pillow, a few kilobytes each, and are seeded only while the laboratory files bucket answers.
+- The demo company has a fictitious tax code, address, telephone and `.example` e-mail, which quotations, invoices and reports print. Every demo person has a job title of their role.
+- Vietnamese customers and contacts use Vietnamese. The browser tests sign in as An Phú (`portal.anphu`) and as the contacts of `demo.customer` and `demo.registered` and read English screens, so these stay in English.
+- Every parameter a customer can order has a price, a turnaround on its ways and two authorized testers, and every subcontracted way in use has a cost.
+- An upgrade gives an installed database the values the data files now hold only where a field is still empty or keeps the value the demo gave before. A record it adds may already exist there, made by hand: a seeding function looks for it by its natural key before creating it, and a data-file record with a unique key gets its XML id on the existing record in a `pre-migrate.py`, so loading the file does not create a second one.
 
 ## Laboratory catalog
 
