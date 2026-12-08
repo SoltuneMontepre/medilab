@@ -26,7 +26,7 @@ class MedilabLogin(Home):
             return f"{SIGNING_CODE_PAGE}?{urlencode({'redirect': url})}"
         return url
 
-    @http.route(SIGNING_CODE_PAGE, type="http", auth="user", methods=["GET", "POST"], sitemap=False, **FRONTEND_PAGE)
+    @http.route(SIGNING_CODE_PAGE, type="http", auth="user", methods=["GET", "POST"], **FRONTEND_PAGE)
     def web_login_signing(self, redirect=None, code=None, skip=None, **_kw):
         """The signing code asked after login, which opens the session's signing window; skipping it leaves the code
         to the first signature."""

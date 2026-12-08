@@ -67,11 +67,10 @@ class TestSigningCodeAtLogin(HttpCase, RequestCase):
         return self.url_open("/web/login", data=data, allow_redirects=False).headers["Location"]
 
     def send(self, location, **data):
-        """Post the signing code step at the location and give where it sends the browser, or the page it shows."""
+        """Post the signing code step at the location and give its response, before any redirect it asks for."""
         page = self.url_open(location)
         self.assertIn("Signing Code", page.text)
-        response = self.url_open(page.url, data={**data, "csrf_token": self.form_token(page)}, allow_redirects=False)
-        return response.headers.get("Location") or response
+        return self.url_open(page.url, data={**data, "csrf_token": self.form_token(page)}, allow_redirects=False)
 
     def assert_step(self, location):
         self.assertEqual(urlsplit(location).path, STEP)
@@ -98,7 +97,7 @@ class TestSigningCodeAtLogin(HttpCase, RequestCase):
         step = self.log_in("lan.login.code")
         self.assert_step(step)
 
-        self.assertEqual(urlsplit(self.send(step, code=signing_code())).path, DESTINATION)
+        self.assertEqual(urlsplit(self.send(step, code=signing_code()).headers["Location"]).path, DESTINATION)
 
         self.assertEqual(self.code_entries().mapped("note"), ["Good signing code"])
         self.assertEqual(self.open_customer_signing()["res_model"], MODEL_HANDOVER_RECORD_SIGNING)
@@ -106,7 +105,7 @@ class TestSigningCodeAtLogin(HttpCase, RequestCase):
     def test_skipping_continues_and_the_first_signature_asks_for_the_code(self):
         step = self.log_in("lan.login.code")
 
-        self.assertEqual(urlsplit(self.send(step, skip="1")).path, DESTINATION)
+        self.assertEqual(urlsplit(self.send(step, skip="1").headers["Location"]).path, DESTINATION)
 
         self.assertFalse(self.code_entries())
         self.assertEqual(self.open_customer_signing()["res_model"], MODEL_SIGNING_CONFIRMATION)
@@ -128,7 +127,7 @@ class TestSigningCodeAtLogin(HttpCase, RequestCase):
 
         self.assertIn("Too many wrong codes.", self.url_open(step).text)
         self.assertIn("Too many wrong codes.", self.send(step, code=signing_code()).text)
-        self.assertEqual(urlsplit(self.send(step, skip="1")).path, DESTINATION)
+        self.assertEqual(urlsplit(self.send(step, skip="1").headers["Location"]).path, DESTINATION)
         self.assertEqual(self.open_customer_signing()["res_model"], MODEL_SIGNING_CONFIRMATION)
 
     def test_the_step_is_not_asked_again_while_the_session_window_is_open(self):
