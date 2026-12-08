@@ -184,36 +184,136 @@ $o-assistant-space-4: 16px;
             white-space: pre-wrap;
         }
 
-        // A table: its headings muted, its rows split by a line, a cell's chip and words kept on one line; it scrolls
-        // sideways when it is wider than the panel.
+        // A table, as a list of its rows: each row a block split by a line, its first cell the title, its other cells
+        // on one line split by dots, or, when they do not fit on one, each on a line after its heading; a column whose
+        // heading has no words is a sign at the row's end. A word is never broken unless it alone is wider than the
+        // text. Rows past the eighth wait for Show all.
         .o_assistant_table {
             margin: 0 0 $o-assistant-space-2;
-            overflow-x: auto;
-        }
-
-        table {
-            border-collapse: collapse;
             font-size: $ml-font-size-sm;
+            overflow-wrap: break-word;
+
+            table,
+            tbody,
+            tr {
+                display: block;
+            }
+
+            thead,
+            .o_assistant_table_empty {
+                display: none;
+            }
+
+            tr {
+                position: relative;
+                padding: $o-assistant-space-2 0;
+                border-bottom: 1px solid $ml-border;
+
+                &:has(.o_assistant_table_flag:not(:empty)) {
+                    padding-right: $o-assistant-space-4 + $o-assistant-space-2;
+                }
+            }
+
+            td {
+                padding: 0;
+            }
+
+            .o_assistant_table_title {
+                display: block;
+                font-weight: 500;
+            }
+
+            .o_assistant_table_value {
+                display: inline;
+            }
+
+            &:not(.o_assistant_table_grid)
+                tr:not(.o_assistant_table_lines)
+                .o_assistant_table_value:not(.o_assistant_table_empty)
+                ~ .o_assistant_table_value::before {
+                content: " · ";
+                color: $ml-text-muted;
+            }
+
+            .o_assistant_table_lines .o_assistant_table_value {
+                display: block;
+
+                &::before {
+                    content: attr(data-label) ": ";
+                    color: $ml-text-muted;
+                }
+            }
+
+            .o_assistant_table_flag {
+                position: absolute;
+                top: $o-assistant-space-2;
+                right: 0;
+            }
+
+            .o_assistant_table_all {
+                margin-top: $o-assistant-space-1;
+                padding: 0;
+                font-size: $ml-font-size-sm;
+            }
         }
 
-        th,
-        td {
-            padding: $o-assistant-space-1 $o-assistant-space-2;
-            border-bottom: 1px solid $ml-border;
-            text-align: left;
-            vertical-align: top;
-            overflow-wrap: normal;
-            white-space: nowrap;
+        // A table every column of which fits at its own width is a grid: its headings muted, its rows split by a line.
+        .o_assistant_table.o_assistant_table_grid {
+            table {
+                display: table;
+                width: max-content;
+                border-collapse: collapse;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tbody {
+                display: table-row-group;
+            }
+
+            tr {
+                display: table-row;
+                padding: 0;
+            }
+
+            th,
+            td,
+            .o_assistant_table_title,
+            .o_assistant_table_value,
+            .o_assistant_table_empty,
+            .o_assistant_table_flag {
+                display: table-cell;
+                position: static;
+                padding: $o-assistant-space-1 $o-assistant-space-2;
+                border-bottom: 1px solid $ml-border;
+                text-align: left;
+                vertical-align: top;
+                white-space: nowrap;
+            }
+
+            th {
+                font-weight: 600;
+                color: $ml-text-muted;
+            }
+
+            th:first-child,
+            td:first-child {
+                padding-left: 0;
+            }
+
+            .o_assistant_table_title {
+                font-weight: 400;
+            }
+
+            .o_assistant_table_value::before {
+                content: none;
+            }
         }
 
-        th {
-            font-weight: 600;
-            color: $ml-text-muted;
-        }
-
-        th:first-child,
-        td:first-child {
-            padding-left: 0;
+        .o_assistant_table:not(.o_assistant_table_open) .o_assistant_table_more {
+            display: none;
         }
     }
 }

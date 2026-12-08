@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="sol_assistant.MarkdownText">
-    <div class="o_assistant_text" t-on-click="(event) => this.open(event)" t-out="this.html"/>
+    <div class="o_assistant_text" t-ref="this.root" t-on-click="(event) => this.open(event)" t-out="this.html"/>
 </t>
 
 </templates>

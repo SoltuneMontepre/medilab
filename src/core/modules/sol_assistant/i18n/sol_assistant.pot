@@ -819,6 +819,18 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/markdown.js:0
+msgid "Show all %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/markdown.js:0
+msgid "Show fewer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Shows every change for you to confirm"
 msgstr ""

@@ -1,5 +1,7 @@
 import { markup } from "@odoo/owl";
 
+import { _t } from "@web/core/l10n/translation";
+
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
 export function escape(text) {
@@ -7,8 +9,8 @@ export function escape(text) {
 }
 
 // The Markdown the model writes, as safe HTML: the text is escaped first, then headings, lists, tables, code blocks,
-// bold, italics and web links are turned into tags. Inline code is plain text, as it reads as technical; a record's
-// code in it still becomes its chip. Anything else stays as text.
+// bold, italics and web links are turned into tags. Inline code is plain text, as it reads as technical; a record's code in it
+// still becomes its chip. Anything else stays as text.
 function inline(text) {
   return text
     .replace(/`([^`]+)`/g, "$1")
@@ -26,19 +28,61 @@ function leadIn(line) {
 
 const TABLE_ROW = /^\s*\|.*\|\s*$/;
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+// The rows a table shows before Show all.
+const TABLE_ROWS = 8;
+const WORDS = /[\p{L}\p{N}]/u;
 
 function cells(line) {
-  return line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => inline(cell.trim()));
+  return line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
 }
 
-// A table: a row of headings, a rule of dashes under it, then its rows, each cell between bars. It scrolls sideways
-// when it is wider than the panel.
+// A cell of a column whose heading has no words, such as a warning sign's: its sign at the row's end, with its words,
+// else the heading's, as its tooltip.
+function flagCell(value, heading) {
+  const sign = value.replace(/[\p{L}\p{N}][^]*$/u, "").trim();
+  const words = value.slice(sign.length).trim();
+  if (!value) {
+    return '<td class="o_assistant_table_flag"></td>';
+  }
+  if (!sign) {
+    return `<td class="o_assistant_table_flag text-muted">${inline(words)}</td>`;
+  }
+  const title = words || (WORDS.test(heading) ? heading : "");
+  return `<td class="o_assistant_table_flag"${title ? ` title="${title}"` : ""}>${sign}</td>`;
+}
+
+// A table: a row of headings, a rule of dashes under it, then its rows, each cell between bars. The panel draws it as
+// a grid only when every column fits at its own width; otherwise each row is a block: its first cell is its title, the
+// others follow on one line when they fit and as heading: value lines when they do not, and a column whose heading has
+// no words is a sign at the row's end. Past 8 rows the rest open with Show all.
 function table(lines) {
   const [head, , ...rows] = lines.map(cells);
-  const row = (values, tag) => `<tr>${values.map((value) => `<${tag}>${value}</${tag}>`).join("")}</tr>`;
+  const flags = head.map((heading) => !WORDS.test(heading));
+  const headings = head.map((heading, index) =>
+    flags[index] ? `<th class="o_assistant_table_flag"${heading ? ` title="${heading}"` : ""}>${heading}</th>` : `<th>${inline(heading)}</th>`
+  );
+  const body = rows.map((values, rowIndex) => {
+    const row = head.map((heading, index) => {
+      const value = values[index] ?? "";
+      if (flags[index]) {
+        return flagCell(value, heading);
+      }
+      if (!index) {
+        return `<td class="o_assistant_table_title">${inline(value)}</td>`;
+      }
+      const empty = value ? "" : " o_assistant_table_empty";
+      return `<td class="o_assistant_table_value${empty}" data-label="${heading}">${inline(value)}</td>`;
+    });
+    return `<tr${rowIndex >= TABLE_ROWS ? ' class="o_assistant_table_more"' : ""}>${row.join("")}</tr>`;
+  });
+  const more =
+    rows.length > TABLE_ROWS
+      ? `<button type="button" class="btn btn-link o_assistant_table_all" data-fewer="${escape(_t("Show fewer"))}">` +
+        `${escape(_t("Show all %s", rows.length))}</button>`
+      : "";
   return (
-    `<div class="o_assistant_table"><table><thead>${row(head, "th")}</thead>` +
-    `<tbody>${rows.map((values) => row(head.map((_, index) => values[index] ?? ""), "td")).join("")}</tbody></table></div>`
+    `<div class="o_assistant_table"><table><thead><tr>${headings.join("")}</tr></thead>` +
+    `<tbody>${body.join("")}</tbody></table>${more}</div>`
   );
 }
 
