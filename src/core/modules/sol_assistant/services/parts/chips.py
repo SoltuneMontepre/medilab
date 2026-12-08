@@ -1,6 +1,6 @@
-"""What a record's chip adds to its code and status: its name when it has no code of its own, the tone of its status,
-by what the status means as the list views colour it, and one short fact that tells two records apart in a choice, from
-what the person may see."""
+"""What a record's chip is made of beside its status: its code, which for a task says what the task is about, its
+name when it has no code of its own, the tone of its status, by what the status means as the list views colour it, and
+one short fact that tells two records apart in a choice, from what the person may see."""
 
 from odoo import fields
 from odoo.exceptions import AccessError
@@ -21,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.services.document_code import document_code
 
 # The tones of a status: it waits for someone, the work moves, it is finished, it stopped, or anything else.
 TONE_WARNING = "warning"
@@ -106,6 +107,46 @@ def status_tone(record):
     """
     name = next((name for name in STATUS_FIELDS if name in record._fields), None)
     return tone_of(record._name, record[name]) if name else TONE_MUTED
+
+
+def task_subject(task):
+    """What tells a task from the others of its document, whose code they share: the parameter of the test it is
+    about, and for any task but the testing itself its type, such as a review. The parameter is read as the task
+    gives it or as the person reads the task's document; a task of another document says its type alone.
+
+    task_subject(testing_task)  # "Cadmium (Cd)"
+    task_subject(collection_task)  # "Sample collection"
+    """
+    parameter = task._parameter()
+    if parameter:
+        return parameter.display_name or ""
+    kind = task.type_id.name or ""
+    if not task.document_model:
+        return kind
+    try:
+        document = task.env[task.document_model].browse(task.document_id)
+        if task.document_model == MODEL_TEST_RESULT:
+            document = document.sample_test_id
+        if document._name == MODEL_SAMPLE_TEST:
+            parameter = document.parameter_id.display_name
+    except (AccessError, KeyError):
+        parameter = ""
+    return " · ".join(part for part in (parameter, kind) if part)
+
+
+def chip_code(record):
+    """The code a chip shows and a sentence names a record by: its document code, and for a task that code with
+    what the task is about, since the tasks of one document share its code. Empty when the record has no code.
+
+    chip_code(sample)  # "PTN.26.12.0126"
+    chip_code(testing_task)  # "PTN.26.12.0126 · Cadmium (Cd)"
+    chip_code(review_task)  # "PTN.26.12.0126 · Cadmium (Cd) · Review result"
+    """
+    code = document_code(record)
+    if record._name != MODEL_TASK or not code:
+        return code
+    subject = task_subject(record)
+    return f"{code} · {subject}" if subject else code
 
 
 def detail_of(env, record):

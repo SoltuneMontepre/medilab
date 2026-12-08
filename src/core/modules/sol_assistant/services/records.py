@@ -9,9 +9,8 @@ from odoo.addons.sol_assistant.constants.records import (
     RECORDS_PER_ANSWER,
     STATUS_FIELDS,
 )
-from odoo.addons.sol_assistant.services.parts.chips import chip_name, detail, status_tone
+from odoo.addons.sol_assistant.services.parts.chips import chip_code, chip_name, detail, status_tone
 from odoo.addons.sol_assistant.services.summaries import selection_label
-from odoo.addons.sol_laboratory.services.document_code import document_code
 
 
 def chip(record):
@@ -26,7 +25,7 @@ def chip(record):
         # sudo: the name of the document type, which every internal user sees on the screen.
         "type": record.env["ir.model"].sudo()._get(record._name).name or record._description,
         "icon": RECORD_ICONS.get(record._name, DEFAULT_ICON),
-        "code": "" if record._name in NAMED_BY_NAME else document_code(record),
+        "code": "" if record._name in NAMED_BY_NAME else chip_code(record),
         "name": chip_name(record.env, record),
         "status": selection_label(record, status, record[status]) if status else "",
         "status_tone": status_tone(record),

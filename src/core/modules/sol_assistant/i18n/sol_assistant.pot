@@ -8797,3 +8797,45 @@ msgstr ""
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "%(amount)s has more decimals than %(currency)s, which has %(digits)s. Give the amount as a plain number, without a dot or comma between thousands."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "At most %s tasks are assigned at once."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "A task named was not found among those you may read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Say who takes the tasks."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Tasks %(tasks)s were given to %(to)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Not assigned: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Assigning tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Assigned tasks"
+msgstr ""

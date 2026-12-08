@@ -8863,3 +8863,45 @@ msgstr "Khách hàng đã ký nhận %(signed)s mẫu vật lý của %(sample)s
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "%(amount)s has more decimals than %(currency)s, which has %(digits)s. Give the amount as a plain number, without a dot or comma between thousands."
 msgstr "%(amount)s có nhiều chữ số thập phân hơn %(currency)s, vốn có %(digits)s. Hãy ghi số tiền dưới dạng số thuần, không có dấu chấm hay dấu phẩy ngăn cách hàng nghìn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "At most %s tasks are assigned at once."
+msgstr "Mỗi lần giao tối đa %s nhiệm vụ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "A task named was not found among those you may read."
+msgstr "Không tìm thấy một nhiệm vụ được nêu trong số những nhiệm vụ bạn được xem."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Say who takes the tasks."
+msgstr "Hãy cho biết ai nhận các nhiệm vụ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Tasks %(tasks)s were given to %(to)s."
+msgstr "Các nhiệm vụ %(tasks)s đã được giao cho %(to)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Not assigned: %s"
+msgstr "Chưa giao: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Assigning tasks"
+msgstr "Đang giao nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+msgid "Assigned tasks"
+msgstr "Đã giao nhiệm vụ"

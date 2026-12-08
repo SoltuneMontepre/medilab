@@ -10,6 +10,7 @@ from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WR
 from odoo.addons.sol_assistant.operations.task_changes import changed_task, detail, me, task_of, the_task
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
+from odoo.addons.sol_assistant.services.parts.chips import chip_code
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_TASK
 
@@ -82,7 +83,7 @@ def assigned(env, arguments, data):
     """Whom the task went to, as MediLab holds it now."""
     task = changed_task(env, data)
     to = task.assignee_id.name or task.department_id.name
-    return env._("Task %(task)s was given to %(to)s.", task=task.name, to=to)
+    return env._("Task %(task)s was given to %(to)s.", task=chip_code(task) or task.name, to=to)
 
 
 def created(env, arguments, data):
@@ -104,7 +105,8 @@ def created(env, arguments, data):
 @assistant_operation(
     "task.assign",
     "Assign or reassign a task to a person, or give it to a department's queue, with the reason a task that moves "
-    "away asks for. Find the person or department with record.find first.",
+    "away asks for. Find the person or department with record.find first. For several tasks to one person, use "
+    "task.assign_many, never this once for each.",
     ASSIGN_ARGUMENTS,
     assign_tier,
     category="tasks",

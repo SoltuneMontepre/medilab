@@ -8,6 +8,7 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.parts.chips import chip_code
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.models.tasks.task_mobile import TASK_LISTS
@@ -20,6 +21,8 @@ _lt = LazyTranslate(__name__)
 
 # What the model is told with every task, so that a task nobody holds is never taken for the person's.
 OWNERSHIP_NOTE = (
+    "called is how to name each task to the person: the code of its document with what the task is about, since the "
+    "tasks of one sample share its code. "
     "assigned_to says who holds each task: you, a person's name, or nobody while it waits in a queue. A task assigned "
     "to nobody is not the person's until they claim it; you_may_claim says whether they may."
 )
@@ -42,6 +45,7 @@ def with_ownership(env, rows):
     return [
         {
             **{key: value for key, value in row.items() if key != "assignee"},
+            "called": chip_code(tasks[row["id"]]) or row.get("name") or "",
             "assigned_to": held_by(tasks[row["id"]], row.get("assignee")),
             "is_yours": tasks[row["id"]].is_mine,
             "you_may_claim": tasks[row["id"]].in_my_queue,
