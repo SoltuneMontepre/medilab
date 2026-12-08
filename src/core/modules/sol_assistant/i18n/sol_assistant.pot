@@ -1148,6 +1148,12 @@ msgid "This is in an area the person does not work in, or it is not installed."
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.xml:0
+msgid "Use these"
+msgstr ""
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
 msgid "Which packaging did the samples come in?"

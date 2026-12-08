@@ -1,4 +1,4 @@
-import { Component, markup, t, useEffect, useProps } from "@odoo/owl";
+import { Component, markup, proxy, t, useEffect, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -25,9 +25,10 @@ function datePicks() {
 // A question the assistant asks, with its answers: Yes and No, the records to choose from with None of these, the
 // values with Something else, or, for a value to write, the message box focused and quick picks of a date. A click sends
 // the answer as the person's next message and the turn goes on. The records to choose from are rows with a radio mark,
-// the record's name and a muted detail, and an icon that opens the record without choosing it: a chip always opens. The
-// question is answered once: its answers turn off once the person answered or wrote something else, the one they chose
-// marked.
+// the record's name and a muted detail, and an icon that opens the record without choosing it: a chip always opens. A
+// question of several records has a check mark on each row instead, those the server chose ticked at first, and Use
+// these sends the ticked ones as one message. The question is answered once: its answers turn off once the person
+// answered or wrote something else, those they chose marked.
 export class AssistantQuestion extends Component {
   static template = "sol_assistant.AssistantQuestion";
   props = useProps({ question: t.object(), reply: t.object() });
@@ -36,6 +37,8 @@ export class AssistantQuestion extends Component {
     this.assistant = useService("sol_assistant");
     this.actionService = useService("action");
     this.state = this.assistant.state;
+    // The records ticked of a question of several, by key.
+    this.local = proxy({ ticked: new Set((this.props.question.chosen || []).map(recordKey)) });
     useEffect(() => {
       if (this.open && this.props.question.kind === "value") {
         requestAnimationFrame(focusComposer);
@@ -101,6 +104,41 @@ export class AssistantQuestion extends Component {
     return value === "date" ? datePicks() : [];
   }
 
+  get multiple() {
+    return this.question.kind === "records" && Boolean(this.question.multiple);
+  }
+
+  // The records ticked, in the question's order.
+  get ticked() {
+    return (this.question.records || []).filter((record) => this.local.ticked.has(recordKey(record)));
+  }
+
+  // Whether a choice shows its mark: the person's answer once answered, else, for several records, its tick.
+  marked(answer) {
+    if (this.answer || !this.multiple || !answer.record) {
+      return this.chosen(answer);
+    }
+    return this.local.ticked.has(answer.key);
+  }
+
+  // The mark of a choice: a radio mark, or a check mark for a question of several records.
+  markIcon(answer) {
+    const marked = this.marked(answer);
+    if (this.multiple && answer.record) {
+      return marked ? "check_box" : "check_box_outline_blank";
+    }
+    return marked ? "radio_button_checked" : "radio_button_unchecked";
+  }
+
+  // Sends the ticked records as one message, their names joined.
+  useTicked() {
+    const records = this.ticked;
+    if (!this.open || !records.length) {
+      return;
+    }
+    this.assistant.send(records.map((record) => record.name || record.code).join(", "), [], records);
+  }
+
   // Whether the person's answer was this one: the record they chose, or the words of the button.
   chosen(answer) {
     const given = this.answer;
@@ -123,6 +161,15 @@ export class AssistantQuestion extends Component {
     }
     if (answer.focus) {
       focusComposer();
+      return;
+    }
+    if (this.multiple && answer.record) {
+      const ticked = this.local.ticked;
+      if (ticked.has(answer.key)) {
+        ticked.delete(answer.key);
+      } else {
+        ticked.add(answer.key);
+      }
       return;
     }
     this.assistant.send(answer.text, [], answer.records || []);

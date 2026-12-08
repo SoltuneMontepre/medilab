@@ -1146,6 +1146,12 @@ msgid "This is in an area the person does not work in, or it is not installed."
 msgstr "Việc này thuộc khu vực người dùng không làm việc, hoặc chưa được cài đặt."
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.xml:0
+msgid "Use these"
+msgstr "Dùng các mục này"
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
 msgid "Which packaging did the samples come in?"

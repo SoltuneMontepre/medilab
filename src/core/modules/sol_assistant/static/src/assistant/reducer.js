@@ -141,6 +141,8 @@ export function reduce(conversation, event) {
           options: event.options,
           value: event.value,
           placeholder: event.placeholder,
+          multiple: Boolean(event.multiple),
+          chosen: event.chosen || [],
         },
       });
       break;
