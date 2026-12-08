@@ -35,6 +35,8 @@ Records = Callable[[Environment, dict, Any], list]
 Confirmation = Callable[[Environment, dict, Any], str | dict]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
+INTEGER_TEXT = re.compile(r"-?\d+")
+BOOLEAN_TEXT = {"true": True, "false": False}
 PACKAGE = "odoo.addons.sol_assistant."
 
 _logger = logging.getLogger(__name__)
@@ -260,9 +262,26 @@ def offered_operations(env: Environment, mode: str, chosen: Any = None) -> dict[
     }
 
 
+def coerced(expected: dict, value: Any) -> Any:
+    """The value as the type its schema wants, where only one reading is possible: digits as an integer, true or
+    false as a boolean, a number as a string and a single value as a list of it; otherwise the value as it is."""
+    kind = expected.get("type")
+    if kind == "integer" and isinstance(value, str) and INTEGER_TEXT.fullmatch(value.strip()):
+        return int(value)
+    if kind == "boolean" and isinstance(value, str) and value.strip().lower() in BOOLEAN_TEXT:
+        return BOOLEAN_TEXT[value.strip().lower()]
+    if kind == "string" and isinstance(value, int | float) and not isinstance(value, bool):
+        return str(value)
+    if kind == "array" and value is not None:
+        items = expected.get("items", {})
+        return [coerced(items, item) for item in (value if isinstance(value, list) else [value])]
+    return value
+
+
 def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
     """Refuse arguments that do not match an operation's schema: its required properties, their types and choices,
-    no property it does not name, and no record id below 1."""
+    no property it does not name, and no record id below 1. A value is first taken as the type its schema wants
+    where only one reading is possible, such as "4" as 4, in the arguments themselves."""
     if not isinstance(arguments, dict):
         raise OperationRefused(env._("The arguments must be an object."))
     properties = schema.get("properties", {})
@@ -272,8 +291,9 @@ def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
     unknown = [name for name in arguments if name not in properties]
     if unknown:
         raise OperationRefused(env._("Unknown arguments: %s.", ", ".join(unknown)))
-    for name, value in arguments.items():
+    for name, value in list(arguments.items()):
         expected = properties[name]
+        value = arguments[name] = coerced(expected, value)
         kind = JSON_TYPES.get(expected.get("type", ""), object)
         # A boolean is an int in Python, so it is told apart from an integer.
         if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):

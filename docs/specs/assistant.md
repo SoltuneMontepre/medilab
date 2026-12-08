@@ -68,7 +68,7 @@ An operation is the only way the assistant reaches MediLab. The Assistant module
 | --- | --- |
 | Name | `<document type>.<verb>`, such as `task.assign` or `machine.status`, unique in the registry |
 | Description | What it does and when to use it, in English, for the model |
-| Input | A JSON schema of its arguments; an argument that names a record takes its id or its code |
+| Input | A JSON schema of its arguments; an argument that names a record takes its id or its code. Before they are checked against it, the model's arguments are taken as the types it wants where only one reading is possible: digits as an integer, such as "4" as 4, true or false as a boolean, a number as a string and a single value as a list of it |
 | Tier | One of the tiers below |
 | Handler | A function of the environment and the arguments that calls the model method the screen or the phone's route calls, and returns a JSON value |
 | Summary | For an operation that changes something: a function that gives the change to show, as the fields before and after, or as a view of the tier's kind, without changing anything |
