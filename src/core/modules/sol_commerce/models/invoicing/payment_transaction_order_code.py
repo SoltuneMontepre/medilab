@@ -42,6 +42,8 @@ class PaymentTransactionOrderCode(models.Model, PaymentTransactionBase):
         """Raise the order-code sequence to the first code of this database. It is never lowered."""
         sequence = self._payos_order_sequence()
         first = self._payos_first_order_code()
+        # Odoo keeps the next number it read earlier in the transaction, which a code taken since has passed.
+        sequence.invalidate_recordset(["number_next_actual"])
         if sequence.number_next_actual < first:
             sequence.write({"number_next": first})
 

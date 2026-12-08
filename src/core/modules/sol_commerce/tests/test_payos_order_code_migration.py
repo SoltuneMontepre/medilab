@@ -29,7 +29,7 @@ class TestPayosOrderCodeMigration(InvoicingCase):
         load_script(str(POST_MIGRATE), "payos_order_codes_post").migrate(self.env.cr, "20.0.1.41.0")
         self.env.invalidate_all()
 
-    def link(self, status, error=False):
+    def link(self, status: str, error: str | None = None):
         """A draft link whose call ended with this status."""
         transaction = self.transactions._create_payos_transaction(self.invoice)
         item = self.env["medilab.job.item"].search(

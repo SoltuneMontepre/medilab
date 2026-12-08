@@ -35,6 +35,11 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
     def created_at(self, moment):
         self.env["ir.config_parameter"].set_str(DATABASE_CREATED_PARAMETER, moment)
 
+    def next_number(self):
+        """The next number of the sequence, read again from the database."""
+        self.sequence.invalidate_recordset(["number_next_actual"])
+        return self.sequence.number_next_actual
+
     def transaction(self):
         return self.transactions._create_payos_transaction(self.invoice)
 
@@ -68,7 +73,7 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
         self.assertLessEqual(len(str(self.transactions._payos_first_order_code())), PAYOS_DESCRIPTION_LIMIT)
 
     def test_installing_started_the_sequence_at_the_creation_of_this_database(self):
-        self.assertGreaterEqual(self.sequence.number_next_actual, self.transactions._payos_first_order_code())
+        self.assertGreaterEqual(self.next_number(), self.transactions._payos_first_order_code())
 
     def test_the_sequence_is_raised_to_the_first_code_and_never_lowered(self):
         self.created_at("2026-12-08 09:00:00")
@@ -79,12 +84,12 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
 
         self.assertEqual(transaction.reference, "29494800")
         self.assertEqual(transaction.provider_reference, "29494800")
-        self.assertEqual(self.sequence.number_next_actual, 29_494_801)
+        self.assertEqual(self.next_number(), 29_494_801)
 
         self.created_at("2026-06-01 00:00:00")
         self.transactions._payos_start_order_codes()
 
-        self.assertEqual(self.sequence.number_next_actual, 29_494_801)
+        self.assertEqual(self.next_number(), 29_494_801)
 
     def test_a_taken_order_code_moves_the_payment_to_the_next_code(self):
         transaction = self.transaction()
@@ -95,7 +100,7 @@ class TestPayosOrderCodes(AuditLookup, InvoicingCase):
         def request(method, path, payload=None):
             if method == "POST":
                 posted.append(payload)
-                return {"data": {"checkoutUrl": "https://pay.example/free", **payload}}
+                return {"data": {"checkoutUrl": "https://pay.example/free", **(payload or {})}}
             order_code = int(path.rsplit("/", 1)[-1])
             return self.other_order(order_code) if str(order_code) == taken else None
 
