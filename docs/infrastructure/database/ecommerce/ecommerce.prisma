@@ -691,6 +691,8 @@ model SaleOrderLine {
   manual_price    Boolean         @default(false)
   /// Discount on the line in percent.
   discount        Decimal         @default(0) @db.Decimal
+  /// The percentage a discount line on the whole quotation takes off the ordered lines; 0 on any other line.
+  quotation_discount_percent Decimal @default(0) @db.Decimal
   /// Line total excluding VAT, after its discount.
   price_subtotal  Decimal         @db.Decimal
   /// VAT of the line.

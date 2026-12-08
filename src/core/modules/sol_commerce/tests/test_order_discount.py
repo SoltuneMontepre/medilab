@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tests import Form, tagged
 from odoo.tests.form import O2MProxy
 
@@ -113,6 +116,50 @@ class TestOrderDiscount(OrderCase):
 
         self.assertEqual(order._latest_quotation().amount_total, order.amount_total)
         self.assertEqual(order.order_status, "confirmed")
+
+    def start_price_period(self, price):
+        """The parameter's catalog price changes to the given one from yesterday."""
+        yesterday = fields.Date.context_today(self.lead_price) - timedelta(days=1)
+        self.lead_price.period_ids.valid_until = yesterday - timedelta(days=1)
+        self.lead_price.period_ids = [Command.create({"list_price": price, "valid_from": yesterday})]
+
+    def test_a_first_send_at_new_prices_calculates_the_discount_line_again(self):
+        order = self.make_quotable_order()
+        order.date_order = fields.Datetime.now() - timedelta(days=10)
+        self.start_price_period(160000)
+        self.discount(order, "so_discount", 0.05)
+        self.assertEqual(order._discount_lines().price_subtotal, -7500)
+
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(order._catalog_lines().price_unit, 160000)
+        self.assertEqual(order._discount_lines().price_subtotal, -8000)
+        self.assertEqual(order.amount_untaxed, 152000)
+        self.assertEqual(order._latest_quotation().amount_total, order.amount_total)
+
+    def test_each_discount_line_keeps_its_own_percentage_at_new_prices(self):
+        order = self.make_quotable_order()
+        order.date_order = fields.Datetime.now() - timedelta(days=10)
+        self.start_price_period(160000)
+        self.discount(order, "so_discount", 0.05)
+        self.discount(order, "so_discount", 0.1)
+
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(sorted(order._discount_lines().mapped("price_subtotal")), [-16000, -8000])
+
+    def test_a_price_set_by_hand_keeps_its_discount_line_on_the_first_send(self):
+        order = self.make_quotable_order()
+        order.date_order = fields.Datetime.now() - timedelta(days=10)
+        order._catalog_lines().price_unit = 100000
+        self.start_price_period(160000)
+        self.discount(order, "so_discount", 0.05)
+        line = order._discount_lines()
+
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(order._discount_lines(), line)
+        self.assertEqual(line.price_subtotal, -5000)
 
     def test_only_percentage_discounts_are_offered(self):
         kinds = self.env[MODEL_SALE_ORDER_DISCOUNT]._fields["discount_type"].get_values(self.env)

@@ -1469,6 +1469,11 @@ msgid "All orders"
 msgstr "Tất cả đơn hàng"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__quotation_discount_percent
+msgid "Quotation Discount Percent"
+msgstr "Phần trăm chiết khấu báo giá"
+
+#. module: sol_commerce
 #: model:res.groups,name:sol_commerce.group_sales_work
 msgid "Sales work"
 msgstr "Công việc kinh doanh"

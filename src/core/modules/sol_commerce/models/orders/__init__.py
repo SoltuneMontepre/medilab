@@ -42,6 +42,7 @@ from . import (
     sale_order_freeze,
     sale_order_line,
     sale_order_line_accreditation,
+    sale_order_line_discount,
     sale_order_line_downpayment,
     sale_order_line_lists,
     sale_order_line_package,
