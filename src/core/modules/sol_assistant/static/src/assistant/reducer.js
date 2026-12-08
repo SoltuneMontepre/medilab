@@ -5,7 +5,7 @@
 // actions gave, by model and id, which its texts show as chips. The person's message that makes a change with Do it is
 // not shown: its card shows when they made it.
 
-import { recordKey } from "./records";
+import { eventChips, freshenChips, recordKey } from "./records";
 
 function lastReply(conversation) {
   return conversation.messages.findLast((message) => message.role === "assistant");
@@ -33,6 +33,13 @@ function findStep(reply, id) {
 }
 
 export function reduce(conversation, event) {
+  // A chip an event brings shows its record as it is now, so the chips drawn before of the same record take its status;
+  // a message the person sent keeps its tags as they were.
+  const fresh = eventChips(event);
+  freshenChips(
+    [conversation.records, conversation.messages.filter((message) => message.role !== "person")],
+    fresh
+  );
   const reply = lastReply(conversation);
   switch (event.type) {
     case "person": {

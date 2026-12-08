@@ -8,7 +8,7 @@ import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 
 import { assistantApi } from "./api";
-import { recordKey } from "./records";
+import { eventChips, freshenChips, recordKey } from "./records";
 import { reduce, replay, settle } from "./reducer";
 import { streamedEvents } from "./stream";
 
@@ -470,6 +470,8 @@ export const assistantService = {
           }
           replied ||= event.type === "reply";
           reduce(conversation, event.type === "action" && !replied ? { ...event, decided: true } : event);
+          // The page's tags show their records as the event brings them too.
+          freshenChips(state.pageTags, eventChips(event));
           if (event.type === "action" && ENDED.includes(event.action.state)) {
             const card = cardOf(conversation, event.action.id);
             if (card && !ended.includes(card)) {

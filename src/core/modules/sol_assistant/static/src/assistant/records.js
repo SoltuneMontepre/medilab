@@ -42,6 +42,39 @@ export function recordAddress(text, origin) {
   return shown.includes(".") ? { model: shown, id } : { action: shown, id };
 }
 
+// The chips an event brings, as the records are now, by key: its records, and those an action made or changed.
+export function eventChips(event) {
+  const chips = [
+    ...(event.records || []),
+    ...(event.action?.records || []),
+    ...(event.action?.actions || []).flatMap((line) => line.records || []),
+  ];
+  return new Map(chips.filter((chip) => chip?.model && chip.id).map((chip) => [recordKey(chip), chip]));
+}
+
+// Gives every chip under a value the status the fresh chips of its record have, so a chip drawn earlier shows its
+// record as it is now.
+export function freshenChips(value, fresh, seen = new Set()) {
+  if (!fresh.size || !value || typeof value !== "object" || seen.has(value)) {
+    return;
+  }
+  seen.add(value);
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      freshenChips(item, fresh, seen);
+    }
+    return;
+  }
+  const chip = value.model && value.id ? fresh.get(recordKey(value)) : null;
+  if (chip && chip !== value) {
+    value.status = chip.status;
+    value.status_tone = chip.status_tone;
+  }
+  for (const item of Object.values(value)) {
+    freshenChips(item, fresh, seen);
+  }
+}
+
 // The meanings a status is drawn in, as the screens draw them; a status the server gave no meaning is grey.
 const TONES = new Set(["warning", "info", "success", "danger", "muted"]);
 
