@@ -17,7 +17,8 @@ class SampleTestOutsourcing(models.Model, SampleTestOutsourcingBase):
 
     if not TYPE_CHECKING:
         # True when the current user may outsource the test now: it is waiting, assigned or started without a result and
-        # has a subcontracted way, they create dispatches, and it is suggested for outsourcing or their department tests it.
+        # has a subcontracted way, they create dispatches, and it is suggested for outsourcing or their department, or
+        # the Lab Head, tests it.
         can_outsource = fields.Boolean(compute="_compute_can_outsource")
 
     @api.depends_context("uid")
