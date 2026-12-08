@@ -185,6 +185,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Assignee"
 msgstr ""
 
@@ -1969,6 +1970,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Total"
 msgstr ""
 
@@ -1990,6 +1992,7 @@ msgstr ""
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/order_templates.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Customer"
 msgstr ""
 
@@ -2184,6 +2187,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Method"
 msgstr ""
 
@@ -4838,6 +4842,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Test request"
 msgstr ""
 
@@ -8940,4 +8945,88 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Orders are not available here."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "%s missing"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Due"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Entered"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Issued"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "More than owed"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Outside the limit"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Overdue"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Parameter"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Return"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Review"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Sent with a warning"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Stored at"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Type"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Value"
 msgstr ""

@@ -39,3 +39,5 @@ NAMED_BY_NAME = {MODEL_SAMPLE_TYPE}
 STATUS_FIELDS = ("status", "state")
 # The most chips an answer gives.
 RECORDS_PER_ANSWER = 60
+# The most facts a chip shows under it in a list.
+FACTS_PER_CHIP = 3

@@ -814,8 +814,9 @@ class Turn:
             shown = []
             if answer.get("records"):
                 with self.environment(commit=False) as env:
-                    shown = chips(env, kept_records(env, answer["records"]))
+                    shown = chips(env, kept_records(env, answer["records"]), facts=True)
                 self.facts.answered(json.dumps(shown, ensure_ascii=False))
+                self.facts.list_shown(shown)
             if planned > 1 and in_plan(answer):
                 held.append(answer["action"]["id"])
                 continue

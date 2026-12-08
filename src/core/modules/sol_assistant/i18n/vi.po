@@ -183,6 +183,7 @@ msgstr "Đã giao nhiệm vụ"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Assignee"
 msgstr "Người thực hiện"
 
@@ -1967,6 +1968,7 @@ msgstr "Gửi tới"
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Total"
 msgstr "Tổng tiền"
 
@@ -1988,6 +1990,7 @@ msgstr "Hạn thanh toán"
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/order_templates.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Customer"
 msgstr "Khách hàng"
 
@@ -2182,6 +2185,7 @@ msgstr "Số tiền"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Method"
 msgstr "Hình thức"
 
@@ -4836,6 +4840,7 @@ msgstr "%(record)s là bản nháp đính chính %(corrected)s; hãy sửa chỗ
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Test request"
 msgstr "Yêu cầu thử nghiệm"
 
@@ -9007,3 +9012,87 @@ msgstr "Ký số phiếu %s"
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Orders are not available here."
 msgstr "Không dùng được đơn hàng ở đây."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "%s missing"
+msgstr "Thiếu %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Due"
+msgstr "Hạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Entered"
+msgstr "Người nhập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Issued"
+msgstr "Ngày phát hành"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "More than owed"
+msgstr "Vượt số còn nợ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Outside the limit"
+msgstr "Vượt giới hạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Overdue"
+msgstr "Quá hạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Parameter"
+msgstr "Chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Return"
+msgstr "Ngày trả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Review"
+msgstr "Xem xét"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Sent with a warning"
+msgstr "Gửi kèm cảnh báo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Stored at"
+msgstr "Nơi lưu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Type"
+msgstr "Loại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/facts.py:0
+msgid "Value"
+msgstr "Giá trị"

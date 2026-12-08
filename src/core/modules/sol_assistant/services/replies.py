@@ -58,7 +58,7 @@ def replayed(env, messages):
             if call["operation"] not in labels:
                 labels[call["operation"]] = operation.labels_in(env) if operation else unknown
             replay += events.call_started(operation, call, labels[call["operation"]])
-            shown = chips(env, kept_records(env, answer.get("records")))
+            shown = chips(env, kept_records(env, answer.get("records")), facts=True)
             replay += events.call_answered(operation, call, labels[call["operation"]], answer, shown)
     return replay
 

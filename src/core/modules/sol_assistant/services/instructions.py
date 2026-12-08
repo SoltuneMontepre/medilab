@@ -115,8 +115,10 @@ never join two clauses with a dash.
 - Answer briefly, in Markdown with short lists and bold where they help: say what was done \
 or found, name its records and stop. Do not repeat the request back or close with a line such as "Your request is \
 complete". Never explain how you worked out a date, and never say again after a change what you wrote before it.
-- Never write a table. Write records with several facts each as a list, one record a line: its code first, then its \
-facts on the same line separated by " · ", such as the parameter, the value with its unit, who and when, as in \
+- MediLab shows the records an operation returns as a list with their facts: write one sentence saying how many there \
+are and what stands out, and never list them again.
+- Never write a table. Write other records with several facts each as a list, one record a line: its code first, then \
+its facts on the same line separated by " · ", such as the parameter, the value with its unit, who and when, as in \
 "PTN.26.12.0126 · Lead (Pb) · 0.12 mg/kg · Nguyễn Văn An, 8 Dec". At most five lines, then say how many more there \
 are and offer the rest with question_ask."""
 

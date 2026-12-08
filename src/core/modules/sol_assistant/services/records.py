@@ -10,6 +10,7 @@ from odoo.addons.sol_assistant.constants.records import (
     STATUS_FIELDS,
 )
 from odoo.addons.sol_assistant.services.parts.chips import chip_code, chip_name, detail, status_tone
+from odoo.addons.sol_assistant.services.parts.facts import record_facts
 from odoo.addons.sol_assistant.services.summaries import selection_label
 
 
@@ -52,16 +53,16 @@ def records_in(env, value):
     return [env[model].browse(ids) for model, ids in found.items()]
 
 
-def chips(env, recordsets):
+def chips(env, recordsets, facts=False):
     """The chips of the records, each once and at most RECORDS_PER_ANSWER; a record the environment may not read is
-    left out."""
+    left out. With `facts`, as an answer's list shows them, each has the facts and the flag of its type."""
     shown, seen = [], set()
     for records in recordsets:
         for record in records.with_env(env).exists()._filtered_access("read"):
             if (record._name, record.id) in seen:
                 continue
             seen.add((record._name, record.id))
-            shown.append(chip(record))
+            shown.append({**chip(record), **(record_facts(env, record) if facts else {})})
             if len(shown) == RECORDS_PER_ANSWER:
                 return shown
     return shown

@@ -25,6 +25,7 @@ RULE_FILLER = "closing_filler"
 RULE_BUILT = "how_medilab_is_built"
 RULE_TERM = "word_corrected"
 RULE_UNREAD = "unread_fact"
+RULE_LISTED = "rows_repeated"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -40,9 +41,12 @@ RULE_NOTES = {
     RULE_TERM: "It tells the person their word is not MediLab's: answer what they meant.",
     RULE_UNREAD: "It states a record's status or assignee that no answer of this turn gave, or an amount or a date "
     "that nothing of the conversation gave: read the record first, or say you do not know.",
+    RULE_LISTED: "It lists records with their facts that MediLab shows as a list: say only how many there are.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
-DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER}
+DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_LISTED}
+# A row of a Markdown table.
+TABLE_ROW = re.compile(r"^\s*\|")
 
 CHANGE_WORDS = (
     "created|assigned|reassigned|changed|updated|claimed|started|finished|completed|cancell?ed|booked|approved|signed"
@@ -110,6 +114,8 @@ FILLER = re.compile(
     r"let me know|anything else|hope (?:this|that) helps|feel free|happy to help|request is complete"
     r"|ban can gi them|neu ban can them|cho toi biet neu",
 )
+# The shortest name of a record that a sentence is taken to name.
+LISTED_NAME = 4
 # A code as MediLab writes them: capitals and digits, such as TR-2026-0001.
 CODE = re.compile(r"\b(?=[A-Z0-9\-/]*\d)(?=[A-Z0-9\-/]*[A-Z])[A-Z][A-Z0-9]*(?:[-/][A-Z0-9]+)+\b")
 # A person's name as it is written in Vietnamese: a family name, then one to four more capitalised words.
@@ -194,6 +200,23 @@ class Facts:
     numbers: set = field(default_factory=set)
     # The answers of this turn's operations, as JSON, which a record's status or assignee is taken from.
     read: list = field(default_factory=list)
+    # The records the turn shows as a list with their facts, each as its code, or its name when it has none.
+    listed: set = field(default_factory=set)
+
+    def list_shown(self, shown):
+        """Remember the chips an answer shows with their facts, which the text need not list again."""
+        for chip in shown:
+            if chip.get("facts") or chip.get("flag"):
+                self.listed.add(("code", code_key(chip["code"])) if chip.get("code") else ("name", fold(chip["name"])))
+
+    def names_listed(self, sentence):
+        """How many of the records the turn shows as a list with their facts a sentence names."""
+        key, folded = code_key(sentence), fold(sentence)
+        return sum(
+            1
+            for kind, value in self.listed
+            if value and (value in key if kind == "code" else len(value) >= LISTED_NAME and value in folded)
+        )
 
     @property
     def asked_detail(self):
@@ -378,15 +401,21 @@ def sentences(text):
 
 def checked(text, facts, kept_rules=()):
     """The rules the text breaks, and the text without what the model wrapped in a tag, such as MediLab's working
-    notes, and the sentences that break one, other than `kept_rules`."""
+    notes, and the sentences that break one, other than `kept_rules`. Once an answer shows records as a list with
+    their facts, a list item or a table row that names one of them, or a sentence that names two or more, is left out:
+    the lead sentence with their count stays."""
     lines = sentences(TAGGED.sub("", text))
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
     kept_lines = []
     for mark, parts in lines:
         kept = []
+        # A list item or a table row repeats a record the list shows; a sentence of prose, two or more of them.
+        row = bool(mark) or bool(parts and TABLE_ROW.match(parts[0]))
         for sentence in parts:
             rules = broken_rules(sentence, facts, first=sentence is said[0], last=sentence is said[-1])
+            if facts.names_listed(sentence) >= (1 if row else 2):
+                rules.append(RULE_LISTED)
             broken.update(rules)
             if not set(rules) - set(kept_rules):
                 kept.append(sentence)
