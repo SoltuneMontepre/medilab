@@ -27,6 +27,7 @@ from . import (
     test_demo_sample_names_migration,
     test_demo_sample_portions,
     test_demo_sampling_requirements,
+    test_demo_subcontracted_ways,
     test_demo_testing_tasks,
     test_demo_turnaround_migration,
     test_invoice_demo,

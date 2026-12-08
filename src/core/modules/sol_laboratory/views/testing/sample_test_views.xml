@@ -173,7 +173,7 @@
                         </group>
                         <group
                             string="Outsourcing"
-                            invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids"
+                            invisible="not outsourcing_suggested or status not in ('waiting', 'assigned', 'testing') or not outsourcing_method_ids"
                         >
                             <field name="outsourcing_suggested" invisible="1" />
                             <field name="can_outsource" invisible="1" />
