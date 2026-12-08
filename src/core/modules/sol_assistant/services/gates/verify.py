@@ -68,8 +68,14 @@ TECHNICAL = re.compile(
     r"|\bdatabase\b|\btool[ _]?(?:call|use)s?\b|\barguments?\b|\b(?:records?|ban ghi) (?:is |la |number )?\d+\b",
     re.IGNORECASE,
 )
-# MediLab's working notes to the model, or a tag of them, which the model may write back: never shown.
-WORKING_NOTES = re.compile(r"<working_notes\b[^>]*>.*?</working_notes\s*>|</?working_notes\b[^>]*>", re.DOTALL)
+# A tag, such as <working_notes source="resolve">, <thinking> or </plan>: a name and attributes with their values.
+TAG_NAME = r"[A-Za-z][\w-]*"
+TAG_ATTRIBUTES = r"""(?:\s+[\w-]+=(?:"[^"]*"|'[^']*'))*\s*"""
+# Text the model wrapped in a tag, such as MediLab's working notes written back or its own thinking or plan, and a
+# tag left alone: never shown nor kept, whatever the tag's name.
+TAGGED = re.compile(
+    rf"<(?P<tag>{TAG_NAME}){TAG_ATTRIBUTES}>.*?</(?P=tag)\s*>|</?{TAG_NAME}{TAG_ATTRIBUTES}/?>", re.DOTALL
+)
 # A key of an answer whose number is a record's id, and an id a text names, such as "id 41".
 ID_KEY = re.compile(r"(?:^|_)ids?$")
 ID_TEXT = re.compile(r"\bids?\s*[:#=]?\s*(\d+)", re.IGNORECASE)
@@ -371,9 +377,9 @@ def sentences(text):
 
 
 def checked(text, facts, kept_rules=()):
-    """The rules the text breaks, and the text without MediLab's working notes and the sentences that break one,
-    other than `kept_rules`."""
-    lines = sentences(WORKING_NOTES.sub("", text))
+    """The rules the text breaks, and the text without what the model wrapped in a tag, such as MediLab's working
+    notes, and the sentences that break one, other than `kept_rules`."""
+    lines = sentences(TAGGED.sub("", text))
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
     kept_lines = []
