@@ -7,7 +7,6 @@ from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import RESULT, UPLOADED
 from odoo.addons.sol_laboratory.constants.models import (
-    MODEL_DEPARTMENT,
     MODEL_LABORATORY_CONTENT,
     MODEL_LABORATORY_FILE,
     MODEL_LABORATORY_FILE_VERSION,
@@ -106,11 +105,7 @@ class SubcontractDispatchFiles(models.Model, SubcontractDispatchFilesBase):
         if folder:
             return folder
         tests = self.sample_test_ids.filtered(lambda test: test.sample_id == sample)
-        departments = sample._department_by_test()
-        nobody = self.env[MODEL_DEPARTMENT]
-        heads = self.env[MODEL_RES_USERS].union(
-            *((test._tested_by() or departments.get(test, nobody)).manager_id.user_id for test in tests)
-        )
+        heads = self.env[MODEL_RES_USERS].union(*(test._testing_department().manager_id.user_id for test in tests))
         owner = (
             self.env[MODEL_RES_USERS]
             .sudo()
