@@ -76,6 +76,12 @@ export class AssistantAction extends Component {
     this.assistant.state.timelines[key] = !this.assistant.state.timelines[key];
   }
 
+  // Whether a plan card's timeline shows what is being made: once a change of it runs, its row spins there, so the card
+  // does not say it again under the rows.
+  get ticking() {
+    return this.props.foot && (this.action.actions || []).some((line) => line.state && line.state !== "proposed");
+  }
+
   // What the card shows while it is made: the running change's label, else the card's own.
   get runningLabel() {
     const changes = this.action.actions || [];

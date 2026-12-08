@@ -156,8 +156,10 @@ export function timelineOf(reply, card) {
   let title;
   let note = "";
   if (state === "running") {
+    // It counts the change or plan's step being made, else those done.
+    const making = counted.findIndex((row) => row.state === "running") + 1 || done;
     title = (running || rows.at(-1)).label;
-    note = counted.length ? _t("%(done)s of %(total)s", { done, total: counted.length }) : "";
+    note = counted.length ? _t("%(done)s of %(total)s", { done: making, total: counted.length }) : "";
   } else if (state === "pending") {
     title = card.label;
     note = _t("%s changes", changes.length);

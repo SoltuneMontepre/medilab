@@ -111,10 +111,12 @@
                 </div>
             </t>
         </div>
-        <div t-if="this.open and this.local.busy" class="o_assistant_action_foot small">
-            <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
-            <span class="o_assistant_shimmer" t-out="this.runningLabel"/>
-        </div>
+        <t t-if="this.open and this.local.busy">
+            <div t-if="!this.ticking" class="o_assistant_action_foot small">
+                <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
+                <span class="o_assistant_shimmer" t-out="this.runningLabel"/>
+            </div>
+        </t>
         <div t-elif="this.open" class="o_assistant_action_foot">
             <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending or !this.acknowledged" t-on-click="() => this.decide('do')">Do it</button>
             <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.decide('wait')">Wait</button>
