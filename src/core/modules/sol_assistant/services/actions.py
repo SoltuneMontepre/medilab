@@ -25,6 +25,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_WAITING,
     ORIGIN_WEB,
     ROLE_PERSON,
+    SUMMARY_SIGN,
 )
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION, MODEL_ASSISTANT_MESSAGE
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIERS
@@ -432,14 +433,29 @@ def signed_since(env, document, since):
     )
 
 
+def replaced_signing(env, action):
+    """Whether another signing of the conversation names the action's document and is newer or done, such as the card
+    that withdrew it, so a signature counts for that one only."""
+    step = action.summary or {}
+    others = stored(env).search([("conversation_id", "=", action.conversation_id.id), ("id", "!=", action.id)])
+    return any(
+        (other.summary or {}).get("kind") == SUMMARY_SIGN
+        and (other.summary or {}).get("model") == step.get("model")
+        and (other.summary or {}).get("id") == step.get("id")
+        and (other.id > action.id or other.state == ACTION_DONE)
+        for other in others
+    )
+
+
 def end_signing(env, action_id):
     """The end of the document's signing dialog, as the client reports it: the action is done, with its confirmation
     read back from the document, when the person's signature now stands, and cancelled otherwise. A cancelled signing
-    is read again, so a signature made after its dialog closed, or from the document's own screen, still makes it done.
-    What the client says is not trusted: the document is read again."""
+    no other signing of its document replaced is read again, so a signature made after its dialog closed, or from the
+    document's own screen, still makes it done. What the client says is not trusted: the document is read again."""
     action = locked(env, action_id)
     signing = action.state == ACTION_SIGNING
-    if not (signing or (action.state == ACTION_CANCELLED and (action.summary or {}).get("kind") == "sign")):
+    cancelled = action.state == ACTION_CANCELLED and (action.summary or {}).get("kind") == SUMMARY_SIGN
+    if not (signing or (cancelled and not replaced_signing(env, action))):
         return action
     step = action.summary or {}
     model = step.get("model")
