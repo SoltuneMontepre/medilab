@@ -18,6 +18,7 @@ from odoo.addons.sol_commerce.constants.priority import (
     REVIEW_SELECTION,
     REVIEW_TRIGGER,
 )
+from odoo.addons.sol_laboratory.constants.feasibility import IMPACT_INFEASIBLE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_DEPARTMENT,
@@ -51,7 +52,8 @@ class PriorityReview(models.Model, PriorityReviewBase):
         requested_by_id = fields.Many2one("res.users", string="Requested by", readonly=True, ondelete="set null")
         # The date the customer asked for the results.
         requested_date = fields.Date(readonly=True)
-        # The earliest date the laboratory can return the results without moving any scheduled booking.
+        # The earliest date the laboratory can return the results; for a request that cannot be met, the date the review's
+        # changes reach instead.
         earliest_date = fields.Date(string="Earliest Date", readonly=True)
         # What accepting the request does to the laboratory's work.
         impact = fields.Selection(IMPACT_SELECTION, required=True, readonly=True)
@@ -172,7 +174,8 @@ class PriorityReview(models.Model, PriorityReviewBase):
 
     @api.model
     def _changes_differ(self, review, result):
-        """True when a new result moves other work differently than the review shows."""
+        """True when a new result moves other work differently than the review shows, or reaches another date for a
+        request that cannot be met."""
         shown = {
             (move.kind, move.label, move.machine_id.id, move.starts_at)
             for move in review.move_ids
@@ -188,7 +191,8 @@ class PriorityReview(models.Model, PriorityReviewBase):
             for row in result["rows"]
             if row["kind"] != "incoming"
         }
-        return review.impact != result["impact"] or shown != found
+        moved_date = result["impact"] == IMPACT_INFEASIBLE and review.earliest_date != (result["date"] or False)
+        return review.impact != result["impact"] or shown != found or moved_date
 
     def action_refuse(self):
         """Refuse the changes the order makes, with a note telling Sales why."""
