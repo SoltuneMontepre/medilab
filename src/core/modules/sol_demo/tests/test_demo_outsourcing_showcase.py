@@ -20,7 +20,7 @@ SENDERS = {
     "lead_assigned": {"head_of_department", "lab_head"},
     "lead_with_result": set(),
     "coliforms": {"head_of_microbiology", "lab_head"},
-    "cadmium_delivering": {"lab_head"},
+    "cadmium_delivering": {"head_of_department", "lab_head"},
 }
 # The subcontracted way with the method each test was accepted on, by the end of the test's xml id.
 WAYS = {
@@ -95,15 +95,16 @@ class TestDemoOutsourcingShowcase(TransactionCase):
         self.assertEqual(dispatch.status, "draft")
         self.assertIn(test, dispatch.sample_test_ids)
 
-    def test_only_the_lab_head_sends_the_cadmium_test_on_its_way_to_chemistry(self):
+    def test_the_head_of_chemistry_sends_the_cadmium_test_before_chemistry_received_it(self):
         test = self.showcase_test("cadmium_delivering")
         way = reference_as(self.env[MODEL_PARAMETER_METHOD], "sol_demo.demo_parameter_method_cadmium_subcontracted")
 
         with self.assertRaisesRegex(UserError, "Only the department testing"):
-            test.with_user(self.user("head_of_department"))._outsource_now(way, REASON)
-        test.with_user(self.user("lab_head"))._outsource_now(way, REASON)
+            test.with_user(self.user("head_of_microbiology"))._outsource_now(way, REASON)
+        test.with_user(self.user("head_of_department"))._outsource_now(way, REASON)
 
         self.assertEqual(test.status, "outsourced")
+        self.assertFalse(test._testing_task())
 
     def test_nobody_sends_the_lead_test_with_a_result_nor_chemistry_the_coliforms_test(self):
         lead = reference_as(self.env[MODEL_PARAMETER_METHOD], "sol_demo.demo_parameter_method_lead_aas_subcontracted")

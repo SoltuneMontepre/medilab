@@ -40,8 +40,9 @@ def seed_outsourcing_showcase(env):
     """A test request of Công ty TNHH Nước Uống Sạch whose Tests tab shows each rule of Send to Subcontractor: a lead test
     assigned in Chemistry, which the head of Chemistry and the Lab Head send; a lead test with a draft result, which
     nobody sends; a coliforms test assigned in Microbiology, which the head of Microbiology and the Lab Head send; and a
-    cadmium test whose sample is on its way to Chemistry, which only the Lab Head sends. Each test was accepted on the
-    in-house way of its order, which Phương Bắc also tests by, and none is suggested for outsourcing."""
+    cadmium test whose sample is on its way to Chemistry, which the head of Chemistry, the department of its accepted
+    way, and the Lab Head send before Chemistry received it. Each test was accepted on the in-house way of its order,
+    which Phương Bắc also tests by, and none is suggested for outsourcing."""
     if env.ref(SHOWCASE_REQUEST, raise_if_not_found=False):
         return
     ways = env[MODEL_PARAMETER_METHOD]
