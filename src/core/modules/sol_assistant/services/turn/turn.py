@@ -242,6 +242,7 @@ class Turn:
             )
             if not found:
                 raise TurnRefused(env._("This change was not found."))
+            first = None
             try:
                 lead = actions.locked(env, (found.plan_id or found).id)
                 made = lead.state in ACTION_OPEN_STATES

@@ -235,7 +235,7 @@ class BedrockClient:
             if must_call:
                 request["toolConfig"]["toolChoice"] = {"any": {}}
         response = self._send(request, timeout)
-        call = None
+        call: dict = {}
         try:
             for event in response["stream"]:
                 if "contentBlockStart" in event:
@@ -251,11 +251,11 @@ class BedrockClient:
                     delta = event["contentBlockDelta"]["delta"]
                     if "text" in delta:
                         yield {"text": delta["text"]}
-                    elif "toolUse" in delta and call is not None:
+                    elif "toolUse" in delta and call:
                         call["arguments"] += delta["toolUse"].get("input", "")
-                elif "contentBlockStop" in event and call is not None:
+                elif "contentBlockStop" in event and call:
                     yield {"call": {**call, "arguments": parsed_arguments(call["arguments"])}}
-                    call = None
+                    call = {}
                 elif "messageStop" in event:
                     reason = event["messageStop"].get("stopReason")
                     yield {"stop": STOP_CALLS if reason == BEDROCK_STOP_CALLS else reason}
