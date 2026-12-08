@@ -55,7 +55,7 @@ def payment_values(env, arguments, target):
     """What the payment form holds once the person chose what the payment is for, the method, the amount and when
     it was received, as the form fills the rest in."""
     payments = env[MODEL_PAYMENT]
-    values = payments._payment_values(target, amount_of(env, arguments), arguments["method"])
+    values = payments._payment_values(target, amount_of(env, arguments, target), arguments["method"])
     values["received_at"] = payments._receipt_time(received_at_of(env, arguments["received_at"]))
     if arguments.get("reference"):
         values["memo"] = arguments["reference"]
@@ -77,7 +77,7 @@ def record_summary(env, arguments):
     return fields_summary(
         target,
         [
-            change(env._("Amount"), "", money(target, amount_of(env, arguments))),
+            change(env._("Amount"), "", money(target, amount_of(env, arguments, target))),
             change(env._("Method"), "", selection_label(env[MODEL_PAYMENT], "method", arguments["method"])),
             change(env._("Received"), "", arguments["received_at"]),
             arguments.get("reference") and change(env._("Reference"), "", arguments["reference"]),
@@ -96,7 +96,11 @@ def record_summary(env, arguments):
         "properties": {
             "payment_request_id": {"type": "integer"},
             "invoice_id": {"type": "integer"},
-            "amount": {"type": "number", "description": "The amount received, in the request's or invoice's currency"},
+            "amount": {
+                "type": "number",
+                "description": "The amount received, in the request's or invoice's currency, as a plain number without "
+                "a separator between thousands: 324.775 ₫ is 324775",
+            },
             "method": {"type": "string", "enum": list(RECORDED_METHODS)},
             "received_at": {"type": "string", "description": "YYYY-MM-DD HH:MM"},
             "reference": {"type": "string", "description": "The bank or cash reference"},

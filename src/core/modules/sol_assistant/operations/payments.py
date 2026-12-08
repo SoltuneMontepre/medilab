@@ -2,6 +2,7 @@
 transfer payment with the buttons of the payment form, and Sales records one with the order's Record payment dialog.
 Every change of a payment is confirmed by the person first."""
 
+import math
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -340,13 +341,26 @@ def received_at_of(env, text):
     return local.replace(tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
 
 
-def amount_of(env, arguments):
+def amount_of(env, arguments, record):
+    """The amount received, in the currency of the record it is for; refused with more decimals than the currency
+    has, such as 324.775 ₫ read with the dot between thousands as a decimal point."""
     try:
         amount = float(arguments["amount"])
     except (TypeError, ValueError) as error:
         raise OperationRefused(env._("Enter an amount greater than zero.")) from error
     if amount <= 0:
         raise OperationRefused(env._("Enter an amount greater than zero."))
+    currency = record.currency_id
+    if currency and not math.isclose(amount, currency.round(amount), abs_tol=currency.rounding / 1000):
+        raise OperationRefused(
+            env._(
+                "%(amount)s has more decimals than %(currency)s, which has %(digits)s. Give the amount as a plain "
+                "number, without a dot or comma between thousands.",
+                amount=arguments["amount"],
+                currency=currency.name,
+                digits=currency.decimal_places,
+            )
+        )
     return amount
 
 
@@ -364,7 +378,7 @@ def record_summary(env, arguments):
     return fields_summary(
         order,
         [
-            change(env._("Amount"), "", money(order, amount_of(env, arguments))),
+            change(env._("Amount"), "", money(order, amount_of(env, arguments, order))),
             change(env._("Method"), "", selection_label(env[MODEL_PAYMENT], "method", arguments["method"])),
             arguments.get("received_at") and change(env._("Received"), "", arguments["received_at"]),
             arguments.get("reference") and change(env._("Reference"), "", arguments["reference"]),
@@ -380,7 +394,11 @@ def record_summary(env, arguments):
         "type": "object",
         "properties": {
             "order_id": {"type": "integer"},
-            "amount": {"type": "number", "description": "The amount received, in the order's currency"},
+            "amount": {
+                "type": "number",
+                "description": "The amount received, in the order's currency, as a plain number without a separator between "
+                "thousands: 324.775 ₫ is 324775",
+            },
             "method": {"type": "string", "enum": list(RECORDED_METHODS)},
             "received_at": {"type": "string", "description": "YYYY-MM-DD HH:MM; now when not given"},
             "reference": {"type": "string", "description": "The bank or cash reference"},
@@ -397,7 +415,7 @@ def record_summary(env, arguments):
     records=lambda env, arguments, data: [env[MODEL_ORDER].browse(data["id"])],
     confirmation=lambda env, arguments, data: env._(
         "A payment of %(amount)s for order %(order)s is recorded and waits for the accountant's confirmation.",
-        amount=money(order_of(env, arguments), amount_of(env, arguments)),
+        amount=money(order_of(env, arguments), amount_of(env, arguments, order_of(env, arguments))),
         order=data["name"],
     ),
 )
@@ -406,6 +424,6 @@ def record_payment(env, arguments):
     received_at = received_at_of(env, arguments["received_at"]) if arguments.get("received_at") else None
     # The dialog's Record button passes its fields to the order's method; an empty time is now.
     order.action_record_collection(
-        amount_of(env, arguments), arguments["method"], received_at, arguments.get("reference")
+        amount_of(env, arguments, order), arguments["method"], received_at, arguments.get("reference")
     )
     return order_detail(order)
