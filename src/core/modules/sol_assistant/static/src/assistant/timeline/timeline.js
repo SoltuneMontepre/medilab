@@ -113,8 +113,9 @@ export function opens(row) {
 
 /**
  * A reply's timeline: the steps of its plan with the steps that ran under each, or its steps, then the changes of its
- * plan card; a header of its state, a title and how far it is; and whether it is open by default. One step that opens
- * to nothing is a single line, and a reply without steps or changes has none.
+ * plan card; a header of its state, a title and how far it is; and whether it is open by default. One step with no
+ * steps under it is a single line, one with steps under it is the title of those steps, and a reply without steps or
+ * changes has none.
  *
  * Example: timelineOf(reply, card) -> {rows: [...], state: "running", title: "Updating the order", note: "2 of 3",
  * open: true}
@@ -134,7 +135,7 @@ export function timelineOf(reply, card) {
   if (!rows.length) {
     return null;
   }
-  if (rows.length === 1 && !card && !plan.length && !opens(rows[0])) {
+  if (rows.length === 1 && !card && !plan.length && !rows[0].children.length) {
     return { single: rows[0] };
   }
   const counted = changes.length ? changes : plan;
@@ -155,6 +156,7 @@ export function timelineOf(reply, card) {
   }
   let title;
   let note = "";
+  let listed = rows;
   if (state === "running") {
     // It counts the change or plan's step being made, else those done.
     const making = counted.findIndex((row) => row.state === "running") + 1 || done;
@@ -171,13 +173,14 @@ export function timelineOf(reply, card) {
           : _t("%s changes made", done)
         : _t("%(done)s of %(total)s made, %(failed)s refused", { done, total: changes.length, failed });
   } else if (rows.length === 1) {
-    // One row, such as the fold of reads, is its own title: "Looked at 2 things".
+    // One row, such as the fold of reads, is the title, and the steps under it are the rows: "Looked at 2 things".
     title = rows[0].label;
+    listed = rows[0].children.length ? rows[0].children : rows;
   } else {
     title = _t("%s steps", rows.length);
     note = summarized(rows.map((row) => row.label));
   }
-  return { rows, state, title, note, open: ["running", "pending", "failed"].includes(state) || waiting };
+  return { rows: listed, state, title, note, open: ["running", "pending", "failed"].includes(state) || waiting };
 }
 
 // A reply's steps and the changes of its plan card on one line of dots, under a header of its state, title and how far
