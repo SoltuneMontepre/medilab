@@ -361,8 +361,8 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "starts_at": fields.Datetime.to_string(booking.starts_at),
                     "ends_at": fields.Datetime.to_string(booking.ends_at),
                     "machine": booking.machine_id.display_name or "",
-                    "person": booking.person_id.name or "",
-                    "booked_by": booking.booked_by_id.name or "",
+                    "person": booking.sudo().person_id.name or "",
+                    "booked_by": booking.sudo().booked_by_id.name or "",
                     "status": booking.status or "",
                     "status_label": booking_statuses.get(booking.status or "", booking.status or ""),
                 }
