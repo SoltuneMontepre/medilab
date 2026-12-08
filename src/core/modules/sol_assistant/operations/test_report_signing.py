@@ -14,7 +14,7 @@ from odoo.addons.sol_assistant.operations.test_reports import (
     signing_state,
 )
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
-from odoo.addons.sol_assistant.services.parts.signing import signing_step
+from odoo.addons.sol_assistant.services.parts.signing import signing_answer
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 from odoo.addons.sol_laboratory.models.testing.test_report import OPEN_STATUSES
@@ -107,4 +107,4 @@ def signed(env, arguments, data):
 )
 def sign_report(env, arguments):
     report, candidate = report_to_sign(env, arguments)
-    return {**signing_step(env, report), "opens": OPENS_DOCUMENT, "candidate_id": candidate.id}
+    return {**signing_answer(env, report), "opens": OPENS_DOCUMENT, "candidate_id": candidate.id}

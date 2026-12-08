@@ -99,6 +99,16 @@ def signing_step(env, record):
     return step
 
 
+def signing_answer(env, record):
+    """What a sign operation answers for the document the person signs: its signing step, and the document named
+    under `sign`, by which the turn keeps the action signing and opens the document's own signing dialog.
+
+    {"sign": {"model": "medilab.test.result", "id": 12}, "model": "medilab.test.result", "id": 12, "ready": True, ...}
+    """
+    step = signing_step(env, record)
+    return {**step, "sign": {"model": step["model"], "id": step["id"]}}
+
+
 def dialog_event(step):
     """What the client needs to open the document's own signing dialog, from a signing step.
 

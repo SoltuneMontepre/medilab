@@ -8,7 +8,7 @@ from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.operations.next_steps import signer_steps, task_steps, with_next
 from odoo.addons.sol_assistant.operations.sample_tests import CATEGORY
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
-from odoo.addons.sol_assistant.services.parts.signing import signing_step
+from odoo.addons.sol_assistant.services.parts.signing import signing_answer
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label, warning
 from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_REPORT, MODEL_TEST_RESULT
@@ -155,4 +155,4 @@ def approved(env, arguments, data):
     category=CATEGORY,
 )
 def approve_result(env, arguments):
-    return signing_step(env, result_to_approve(env, arguments))
+    return signing_answer(env, result_to_approve(env, arguments))

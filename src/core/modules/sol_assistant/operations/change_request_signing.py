@@ -6,7 +6,7 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.operations import TIER_SIGN
 from odoo.addons.sol_assistant.operations.change_requests import CATEGORY, REQUEST_ARGUMENTS, request_of
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
-from odoo.addons.sol_assistant.services.parts.signing import signing_step
+from odoo.addons.sol_assistant.services.parts.signing import signing_answer
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
 from odoo.addons.sol_laboratory.constants.approvals import STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.models import MODEL_CHANGE_REQUEST
@@ -67,4 +67,4 @@ def approved(env, arguments, data):
     category=CATEGORY,
 )
 def approve_change_request(env, arguments):
-    return signing_step(env, request_to_approve(env, arguments))
+    return signing_answer(env, request_to_approve(env, arguments))
