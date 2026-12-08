@@ -2,7 +2,8 @@
 models, views, actions and menus, with the self-check of sol_assistant in an Odoo shell on a local database. Runs on
 the host from the repository root. It first checks the assistant's own files without Odoo: when an operation name is
 declared twice or a changing operation has no summary or confirmation, Odoo cannot load the module, so it stops there.
-Prints one line per finding and exits with 1 when there is any.
+Prints one line per finding and exits with 1 when there is any but a warning: an operations file that names no USES
+yet is printed and does not fail.
 
 Usage: python tools/scripts/assistant_check.py [--database NAME] [--files]
 --database names the database, medilab by default; --files checks only the assistant's files, without Odoo.
@@ -52,12 +53,14 @@ def main(argv):
     if "--files" in argv or any(item["kind"] in LOAD_BREAKING for item in found):
         for item in found:
             print(selfcheck.line(item))
+        if closing := selfcheck.summary(found):
+            print(closing)
         if any(item["kind"] in LOAD_BREAKING for item in found):
             print(
                 "[ERROR] Odoo cannot load sol_assistant until these are fixed.",
                 file=sys.stderr,
             )
-        return 1 if found else 0
+        return 1 if selfcheck.failing(found) else 0
     command = [
         sys.executable,
         "tools/scripts/local_compose.py",

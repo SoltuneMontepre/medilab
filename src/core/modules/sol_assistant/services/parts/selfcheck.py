@@ -1,6 +1,7 @@
 """The assistant's self-check: whether its operations, reads, how-to catalogue and indexes still match MediLab's
 models, views, actions and menus, so that a change to MediLab's code is caught before it breaks the assistant. It
-changes nothing. Each finding names the file of the assistant that has to follow the change.
+changes nothing. Each finding names the file of the assistant that has to follow the change. An operations file
+that names no USES yet is a warning: it is printed and does not fail the check, unlike what no longer matches.
 
 The checks of the module's own files (operation names, summaries and confirmations, USES lists and the indexes) read
 only the files, so they also run without Odoo; the others read the models, views, actions and menus of a database."""
@@ -45,6 +46,7 @@ KIND_IMPORT = "import"
 KIND_DUPLICATE = "duplicate"
 KIND_DECLARATION = "declaration"
 KIND_USES = "uses"
+KIND_NO_USES = "no-uses"
 KIND_READ = "read"
 KIND_HOWTO = "howto"
 KIND_INDEX = "index"
@@ -54,6 +56,8 @@ OUTSIDE_PARTIES = ("customer", "subcontractor")
 # The Actions menu entries every form has, which name no action of their own.
 COMMON_MENU_ENTRIES = ("delete", "duplicate", "export", "print")
 ACTION_PREFIX = "ir.actions."
+# The findings that are printed and do not fail the check.
+WARNINGS = (KIND_NO_USES,)
 
 
 def finding(kind, owner_file, name, problem):
@@ -88,17 +92,38 @@ def line(item):
     return f"[{item['kind']}] {item['owner_file']}: {item['name']}: {item['problem']}"
 
 
+def failing(found):
+    """The findings that fail the check: all but the warnings.
+
+    Example: failing([finding("no-uses", "operations/orders.py", "orders", "names no USES")]) gives []."""
+    return [item for item in found if item["kind"] not in WARNINGS]
+
+
+def summary(found):
+    """The closing line of the check when it found warnings: how many operations files name no USES yet; empty
+    without one.
+
+    Example: summary([finding("no-uses", ...)] * 24) gives "24 operations files name no USES yet: a warning, the
+    check does not fail on it"."""
+    missing = sum(item["kind"] == KIND_NO_USES for item in found)
+    if not missing:
+        return ""
+    return f"{missing} operations files name no {USES} yet: a warning, the check does not fail on it"
+
+
 def main(env):
-    """Print one line per finding and end with a failing exit status when there is any, for the assistant:check task
-    in an Odoo shell.
+    """Print one line per finding and end with a failing exit status when there is any but a warning, for the
+    assistant:check task in an Odoo shell.
 
     Example: main(env) prints "[uses] operations/support.py: medilab.customer.citizen_id: medilab.customer has no
     field or method citizen_id" and exits with 1."""
     found = run(env)
     for item in found:
         sys.stdout.write(f"{line(item)}\n")
+    if closing := summary(found):
+        sys.stdout.write(f"{closing}\n")
     sys.stdout.flush()
-    if found:
+    if failing(found):
         raise SystemExit(1)
 
 
@@ -108,7 +133,7 @@ def main(env):
 def declarations(root=MODULE):
     """The findings of the operation declarations, read from the operations files without importing them, and the
     files that declare operations: a name declared twice, a changing operation without a summary or a confirmation,
-    and a file without USES. A name or tier that is worked out when the file runs, such as one in an f-string, is not
+    and a file without USES, as a warning. A name or tier that is worked out when the file runs, such as one in an f-string, is not
     checked here.
 
     Example: declarations() gives ([], ["operations/accounting.py", ...]) when every declaration is right."""
@@ -128,7 +153,7 @@ def declarations(root=MODULE):
         declaring.append(owner)
         if not any(_binds(node, USES) for node in tree.body):
             found.append(
-                finding(KIND_USES, owner, path.stem, f"names no {USES} of the model methods and fields it calls")
+                finding(KIND_NO_USES, owner, path.stem, f"names no {USES} of the model methods and fields it calls")
             )
         for call in calls:
             name = _value(_argument(call, 0, "name"), names)

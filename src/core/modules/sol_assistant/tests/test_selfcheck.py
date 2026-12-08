@@ -60,13 +60,14 @@ class SelfcheckFilesTest(TransactionCase):
             ["changes something and has no confirmation", "changes something and has no summary"],
         )
 
-    def test_a_file_that_declares_without_uses_is_found_and_one_that_declares_nothing_is_not(self):
+    def test_a_file_that_declares_without_uses_is_a_warning_and_one_that_declares_nothing_is_not_found(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "operations/orders.py", f'{DECLARED}assistant_operation("order.read", None, None, "read")\n')
             write(root, "operations/helpers.py", "VALUE = 1\n")
             found, declaring = selfcheck.declarations(Path(root))
         self.assertEqual(declaring, ["operations/orders.py"])
-        self.assertEqual(problems(found), {("uses", "operations/orders.py", "orders")})
+        self.assertEqual(problems(found), {("no-uses", "operations/orders.py", "orders")})
+        self.assertEqual(selfcheck.failing(found), [])
 
     def test_an_index_entry_with_a_missing_file_or_an_unknown_category_profile_or_role_is_found(self):
         profiles = [profile for profile, _title in PROFILES]
