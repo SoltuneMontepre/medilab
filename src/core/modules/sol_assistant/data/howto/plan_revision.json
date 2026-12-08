@@ -1,0 +1,572 @@
+{
+  "document_type": "plan_revision",
+  "model": "medilab.plan.revision",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "plan revision",
+    "vi": "phương án xếp lại lịch"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "plan_revision.find",
+      "phrasings": {
+        "en": [
+          "open the plan revisions",
+          "plan revisions waiting for me",
+          "which revisions do I need to approve",
+          "show the proposed plan changes"
+        ],
+        "vi": [
+          "mở phương án xếp lại lịch",
+          "mo phuong an xep lai lich",
+          "phương án xếp lại lịch chờ duyệt",
+          "phuong an xep lai lich cho duyet",
+          "các phương án cần tôi duyệt",
+          "cac phuong an can toi duyet"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Laboratory · Schedule · Plan Revisions lists the proposed revisions first, with their department, kind, reason and status; filters show combined runs and those holding moves back.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_held_back",
+      "phrasings": {
+        "en": [
+          "which moves are waiting for the customer",
+          "revisions with moves held back",
+          "held back moves"
+        ],
+        "vi": [
+          "lịch đặt bị giữ lại chờ khách hàng",
+          "lich dat bi giu lai cho khach hang",
+          "phương án có lịch dời bị giữ lại",
+          "phuong an co lich doi bi giu lai"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_plan_revision",
+        "name": "held_back"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Held Back filter lists the proposed revisions with a move that would finish after its internal due date, whose booking keeps its slot until Sales records the customer's agreement to a later date.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_schedule_diff",
+      "phrasings": {
+        "en": [
+          "what does this revision change",
+          "show the moves before and after",
+          "see the schedule diff"
+        ],
+        "vi": [
+          "phương án này thay đổi gì",
+          "phuong an nay thay doi gi",
+          "xem lịch trước và sau khi dời",
+          "xem lich truoc va sau khi doi",
+          "so sánh lịch cũ và mới",
+          "so sanh lich cu va moi"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_plan_revision",
+        "name": "schedule_diff"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Above the moves, the revision shows each booking moving from its old slot to its new one on the machines it touches, marked safe, at risk or in conflict; another department's booking shows only that the machine is taken.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision_diff.py:get_schedule_diff"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_moves",
+      "phrasings": {
+        "en": [
+          "which bookings does the revision move",
+          "list the moved bookings",
+          "new slots of the bookings"
+        ],
+        "vi": [
+          "phương án dời những lịch đặt nào",
+          "phuong an doi nhung lich dat nao",
+          "danh sách lịch đặt được dời",
+          "danh sach lich dat duoc doi",
+          "khung giờ mới của các lịch đặt",
+          "khung gio moi cua cac lich dat"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "move_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The moves list each booking with its tester, department, previous and new start, new end, machine, internal due date, expected return date and status.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_move_status",
+      "phrasings": {
+        "en": [
+          "is this move held back",
+          "why is the move in conflict",
+          "status of each move"
+        ],
+        "vi": [
+          "lịch dời này có bị giữ lại không",
+          "lich doi nay co bi giu lai khong",
+          "vì sao lịch dời bị xung đột",
+          "vi sao lich doi bi xung dot",
+          "trạng thái từng lịch dời",
+          "trang thai tung lich doi"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "move_ids",
+        "name": "status"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Each move shows Proposed, Approved, Held Back when it would pass its due date, Conflict when it would move a booking placed by hand, or Applied.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_who_approved",
+      "phrasings": {
+        "en": [
+          "who approved this move",
+          "which head approved the moves",
+          "show who approved"
+        ],
+        "vi": [
+          "ai đã duyệt lịch dời này",
+          "ai da duyet lich doi nay",
+          "trưởng bộ phận nào đã duyệt",
+          "truong bo phan nao da duyet"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "move_ids",
+        "name": "approved_by_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": "The Approved By column is hidden by default; show it from the list's optional columns."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Approved By names the head who approved each move of their department.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision.py:action_approve"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_reason",
+      "phrasings": {
+        "en": [
+          "why was the plan recalculated",
+          "what urgent work is this for",
+          "reason of the revision"
+        ],
+        "vi": [
+          "vì sao kế hoạch được tính lại",
+          "vi sao ke hoach duoc tinh lai",
+          "phương án này cho việc khẩn nào",
+          "phuong an nay cho viec khan nao",
+          "lý do của phương án",
+          "ly do cua phuong an"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "reason"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Reason names the urgent work the revision makes room for, the runs it combines, or the push-back asked for.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision.py:_renew"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_runs_saved",
+      "phrasings": {
+        "en": [
+          "how many runs does combining save",
+          "runs saved by the combination",
+          "how many fewer machine starts"
+        ],
+        "vi": [
+          "gộp lượt chạy tiết kiệm bao nhiêu lượt",
+          "gop luot chay tiet kiem bao nhieu luot",
+          "số lượt chạy được tiết kiệm",
+          "so luot chay duoc tiet kiem"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "runs_saved"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads plan revisions: the heads of the affected departments and the Lab Head",
+        "other": "Shown only on a revision that combines runs."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Runs Saved says how many runs the combination empties.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.approve",
+      "phrasings": {
+        "en": [
+          "approve the plan revision",
+          "approve the moves of my department",
+          "accept the new plan"
+        ],
+        "vi": [
+          "duyệt phương án xếp lại lịch",
+          "duyet phuong an xep lai lich",
+          "duyệt các lịch dời của bộ phận tôi",
+          "duyet cac lich doi cua bo phan toi",
+          "chấp nhận kế hoạch mới",
+          "chap nhan ke hoach moi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_approve"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "",
+        "who": "The head of a department the revision moves bookings of, or the Lab Head",
+        "other": "Only while a move of their department waits; a combination is worked out again first and replaced when it changed."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Approve Moves approves the moves of the head's department, or all of them for the Lab Head; once no move waits, the bookings move together and their testers are told, while held-back moves keep their slots.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision.py:action_approve",
+        "sol_laboratory/models/testing/plan_revision.py:_apply_when_approved",
+        "sol_laboratory/models/testing/plan_revision_move.py:_of_my_departments"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.approve_push_back",
+      "phrasings": {
+        "en": [
+          "allow the push back of my bookings",
+          "approve pushing back the day",
+          "agree to move my bookings for urgent work"
+        ],
+        "vi": [
+          "đồng ý lùi lịch trong ngày",
+          "dong y lui lich trong ngay",
+          "duyệt lùi lịch cho việc khẩn",
+          "duyet lui lich cho viec khan"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_approve"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "",
+        "who": "The head of a department whose bookings the push-back moves, or the Lab Head",
+        "other": "A head is notified when another department's head pushes back a machine their bookings use."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Approve Moves on a Push Back revision moves the rest of the machine's day once every affected head approved, then reserves the urgent test in the freed slot.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision.py:action_approve",
+        "sol_laboratory/models/testing/plan_revision_push.py:_after_moves",
+        "sol_laboratory/models/testing/plan_revision_push.py:_notify_push_back"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.reject",
+      "phrasings": {
+        "en": [
+          "reject the plan revision",
+          "keep the bookings where they are",
+          "say no to the new plan"
+        ],
+        "vi": [
+          "từ chối phương án xếp lại lịch",
+          "tu choi phuong an xep lai lich",
+          "giữ nguyên các lịch đặt",
+          "giu nguyen cac lich dat",
+          "không đồng ý kế hoạch mới",
+          "khong dong y ke hoach moi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_reject"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "",
+        "who": "The head of a department the revision moves bookings of, or the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Reject leaves every booking in its slot and the same recalculation is not proposed again; urgent work it made room for stays at risk.",
+      "source": [
+        "sol_laboratory/views/testing/plan_revision_views.xml",
+        "sol_laboratory/models/testing/plan_revision.py:action_reject"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.see_history",
+      "phrasings": {
+        "en": [
+          "who approved or rejected this revision",
+          "history of the plan revision",
+          "when was the revision applied"
+        ],
+        "vi": [
+          "ai đã duyệt hoặc từ chối phương án",
+          "ai da duyet hoac tu choi phuong an",
+          "lịch sử phương án xếp lại lịch",
+          "lich su phuong an xep lai lich"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the audit trail",
+        "other": ""
+      },
+      "roles": [
+        "lab-head",
+        "administrator"
+      ],
+      "result": "History lists who approved, rejected or applied the revision and its moves, and when.",
+      "source": [
+        "sol_laboratory/models/mixins/audit_mixin.py:_add_history_button",
+        "sol_laboratory/models/testing/plan_revision.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the plan revision back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả phương án xếp lại lịch về như cũ", "hoan tac", "hoan tac viec vua lam", "tra phuong an xep lai lich ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The head of a department the revision moves bookings of, or the Lab Head",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the revision's status.",
+      "by_state": [
+        {"states": ["applied"], "instead": {"en": "An applied revision cannot be undone; the head of the department moves a booking again, which pins it.", "vi": "Phương án đã áp dụng không hoàn tác được; trưởng bộ phận dời lại từng lịch đặt, việc này ghim lịch đó."}, "operation": "booking.move"},
+        {"states": ["rejected", "cancelled"], "instead": {"en": "A rejected or cancelled revision cannot be reopened, and the same recalculation is not proposed again.", "vi": "Phương án bị từ chối hoặc đã huỷ không mở lại được, và lần tính lại giống hệt không được đề xuất lại."}}
+      ],
+      "source": ["sol_laboratory/views/testing/plan_revision_views.xml", "sol_laboratory/models/testing/plan_revision.py:action_reject", "sol_laboratory/models/testing/machine_booking.py:_move"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "plan_revision.delete",
+      "phrasings": {
+        "en": [
+          "delete a plan revision",
+          "delete the plan revision",
+          "remove the plan revision",
+          "cancel the plan revision"
+        ],
+        "vi": [
+          "xoá phương án xếp lại lịch",
+          "xoa phuong an xep lai lich",
+          "xóa phương án xếp lại lịch",
+          "bỏ phương án xếp lại lịch",
+          "hủy phương án xếp lại lịch",
+          "huy phuong an xep lai lich"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab makes and ends plan revisions.",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The revision is approved or rejected, and stays with its moves.",
+      "by_state": [
+        {
+          "states": [
+            "proposed"
+          ],
+          "instead": {
+            "en": "A plan revision is not deleted: the head of each affected department approves or rejects its moves, and a newer recalculation cancels one not yet applied.",
+            "vi": "Phương án xếp lại lịch không bị xoá: trưởng mỗi bộ phận bị ảnh hưởng duyệt hoặc từ chối các lịch dời, và lần tính lại mới hơn huỷ phương án chưa áp dụng."
+          },
+          "operation": "plan_revision.decide",
+          "target": {
+            "kind": "button",
+            "name": "action_reject"
+          }
+        },
+        {
+          "states": [
+            "applied",
+            "rejected",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A finished plan revision stays with its moves as its record.",
+            "vi": "Phương án đã kết thúc được giữ cùng các lịch dời làm hồ sơ."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/specs/scheduling.md"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

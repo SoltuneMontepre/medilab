@@ -18,6 +18,8 @@ The MediLab look (colours, navigation, icons, login page and app icons) is a fou
 
 A fifth optional module, **Onboarding** (`sol_onboarding`), fills the Laboratory master data of a new installation from trusted public sources, such as the accreditation registry of the Bureau of Accreditation, as staged records an administrator reviews. See [Onboarding Module](./onboarding_module/overview.md).
 
+A sixth optional module, **Assistant** (`sol_assistant`), adds an assistant that the laboratory's people ask about their work and have act for them, with their own permissions. See [SH-16 Assistant](./shared.md#sh-16-assistant).
+
 [E-commerce Module](./ecommerce_module/overview.md): The E-commerce module allows users to manage their laboratory sales processes, including creating and managing sales orders, invoices, quotations, and customer information. It also provides tools for tracking sales performance and generating reports.
 
 [Inventory Module](./inventory_module/overview.md): The Inventory module provides tools for managing laboratory inventory, including tracking chemical stock levels, managing expiration dates, managing internal movement of materials, and generating reports on inventory performance. It also allows users to manage suppliers.

@@ -30,6 +30,7 @@ import type { IconName } from "../shared/Icon";
 import { Facts, type Fact as FactRow } from "../shared/Facts";
 import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
+import { AskAssistant } from "../assistant/AskAssistant";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { Fact } from "./TaskRow";
@@ -137,6 +138,7 @@ export function TaskScreen() {
   return (
     <Screen
       title={task?.document?.code || task?.name || t("tasks.title")}
+      actions={task && <AskAssistant document={{ model: "medilab.task", id: task.id, name: task.document?.code || task.name }} />}
       footer={
         task && (
           <ActionBar actions={actions}>

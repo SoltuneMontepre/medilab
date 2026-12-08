@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_role_form_assistant" model="ir.ui.view">
+        <field name="name">medilab.role.form.inherit.sol_assistant</field>
+        <field name="model">medilab.role</field>
+        <field name="inherit_id" ref="sol_laboratory.view_medilab_role_form" />
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="assistant_profile" groups="sol_laboratory.group_role_administrator" />
+            </field>
+        </field>
+    </record>
+</odoo>

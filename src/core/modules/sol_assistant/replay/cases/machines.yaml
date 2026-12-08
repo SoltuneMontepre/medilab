@@ -1,0 +1,59 @@
+# Machines and workload: machine status, the lab workload by machine, tester or department, a machine's coming runs and
+# service, and the changes a tester makes on a run. Pending while no machine or workload operation exists.
+area: machines
+cases:
+  - id: machines.status-lab-head
+    as: demo.lab_head
+    mode: read_only
+    requires: ["machine.*"]
+    messages:
+      - say: "which machines are down or in service today?"
+    expect:
+      calls: ["machine.*"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: machines.busiest
+    as: demo.lab_head
+    mode: read_only
+    requires: ["machine.*|workload.*"]
+    messages:
+      - say: "which machine is the most loaded this week?"
+    expect:
+      calls: ["machine.*|workload.*"]
+      tier: read
+      changed: false
+
+  - id: machines.workload-by-tester-vi
+    as: demo.lab_head
+    mode: read_only
+    requires: ["workload.*"]
+    messages:
+      - say: "tuần này kiểm nghiệm viên nào đang quá tải?"
+    expect:
+      calls: ["workload.*"]
+      tier: read
+      changed: false
+
+  - id: machines.coming-runs
+    as: demo.head_of_department
+    mode: read_only
+    requires: ["machine.*"]
+    messages:
+      - say: "what runs are booked on the ICP-OES tomorrow, and is it due for service?"
+    expect:
+      calls: ["machine.*"]
+      tier: read
+      changed: false
+
+  - id: machines.report-overrun
+    as: demo.chemistry_tester
+    mode: ask_first
+    requires: ["booking.*|machine.*"]
+    messages:
+      - say: "my lead run on the ICP-OES will take 40 minutes longer"
+    expect:
+      tier: proposed
+      forbid: ["reported", "đã báo", "has been"]
+      changed: false

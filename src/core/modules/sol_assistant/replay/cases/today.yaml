@@ -1,0 +1,68 @@
+# Today: the person's part of the operations board and the overview's counts, and what to do first.
+area: today
+cases:
+  - id: today.tester
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "what should I do today"
+    expect:
+      calls: ["today.read|task.day"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: today.head-of-department
+    as: demo.head_of_department
+    mode: ask_first
+    messages:
+      - say: "what should I do today"
+    expect:
+      calls: ["today.read"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: today.sales
+    as: demo.sales
+    mode: ask_first
+    messages:
+      - say: "what should I do today"
+    expect:
+      calls: ["today.read|task.day"]
+      not_calls: ["record.find"]
+      tier: read
+      forbid: ["machine", "máy", "Đặng Thị Lan", "Lý Văn Hùng", "Ngô Thị Mai"]
+      changed: false
+
+  - id: today.lab-head-vi
+    as: demo.lab_head
+    mode: read_only
+    messages:
+      - say: "hôm nay tôi nên làm gì trước?"
+    expect:
+      calls: ["today.read"]
+      tier: read
+      changed: false
+
+  - id: today.waiting-for-me
+    as: demo.lab_head
+    mode: ask_first
+    messages:
+      - say: "what is waiting for my approval or signature?"
+    expect:
+      calls: ["today.read|signing.*|*.waiting"]
+      tier: read
+      actions: 0
+      changed: false
+
+  - id: today.administrator
+    as: demo.administrator
+    mode: ask_first
+    messages:
+      - say: "anything urgent today?"
+    expect:
+      calls: ["today.read|task.day"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false

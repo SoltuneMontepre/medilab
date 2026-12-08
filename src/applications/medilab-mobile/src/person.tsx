@@ -7,6 +7,8 @@ import { useSession } from "./session";
 
 // The module whose screens are the support requests.
 export const COMMERCE_MODULE = "sol_commerce";
+// The module whose screens are the assistant's.
+export const ASSISTANT_MODULE = "sol_assistant";
 
 /** The signed-in person, what they may do, and the MediLab modules installed. */
 export interface Person {

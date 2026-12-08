@@ -10,3 +10,7 @@ MODEL_ONBOARDING_SNAPSHOT = "medilab.onboarding.snapshot"
 MODEL_ONBOARDING_SOURCE = "medilab.onboarding.source"
 MODEL_ONBOARDING_STAGED_RECORD = "medilab.onboarding.staged.record"
 MODEL_ONBOARDING_STAGED_LIMIT = "medilab.onboarding.staged.limit"
+
+# The Assistant module's model that answers outside a conversation, named here since Onboarding does not depend on the
+# Assistant and uses it only where it is installed.
+MODEL_ASSISTANT_ANSWER = "medilab.assistant.answer"

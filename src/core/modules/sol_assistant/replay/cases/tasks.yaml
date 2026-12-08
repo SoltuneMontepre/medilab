@@ -1,0 +1,206 @@
+# Tasks: the person's tasks and queues, creating, claiming, starting, finishing, cancelling and assigning.
+# The owner's screenshots named Pham Xuan Truong and "nguyes van a"; the demo database has neither, so the cases name
+# Lý Văn Hùng, a chemistry tester, written the same ways.
+area: tasks
+cases:
+  - id: tasks.my-tasks
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "what are my tasks?"
+    expect:
+      calls: ["task.list|task.day"]
+      not_calls: ["record.find"]
+      tier: read
+      names: ["Clean fume hood 1"]
+      changed: false
+
+  - id: tasks.my-tasks-vi
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "việc của tôi hôm nay là gì?"
+    expect:
+      calls: ["task.list|task.day|today.read"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: tasks.overdue
+    as: demo.tester
+    mode: read_only
+    messages:
+      - say: "which of my tasks are overdue?"
+    expect:
+      calls: ["task.list|task.day"]
+      not_calls: ["record.find"]
+      tier: read
+      names: ["Clean fume hood 1", "Update the chemical waste log"]
+      not_names: ["Daily check of analytical balance AB-02"]
+      changed: false
+
+  - id: tasks.unclaimed-for-sales
+    source: owner screenshot
+    as: demo.sales
+    mode: ask_first
+    messages:
+      - say: "is there any unclaimed task for sales today?"
+    expect:
+      calls: ["task.list|task.day"]
+      not_calls: ["record.find", "task.claim"]
+      tier: read
+      changed: false
+
+  - id: tasks.queue-to-claim
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "what can I pick up from the chemistry queue?"
+    expect:
+      calls: ["task.list|task.day"]
+      not_calls: ["task.claim"]
+      tier: read
+      names: ["Prepare lead standard solutions"]
+      changed: false
+
+  - id: tasks.give-task-then-yes
+    source: owner screenshot
+    as: demo.head_of_department
+    mode: ask_first
+    messages:
+      - say: "Give a task to Ly Van Hung to clean the bench, due tomorrow 10:00"
+      - say: "yes"
+        expect:
+          questions: 0
+          tier: proposed
+          calls: ["task.create"]
+    expect:
+      calls: ["record.find", "task.create"]
+      actions: 1
+      max_questions: 1
+      names: ["Lý Văn Hùng"]
+      changed: false
+
+  - id: tasks.give-task-vi-typo
+    source: owner screenshot
+    as: demo.head_of_department
+    mode: ask_first
+    messages:
+      - say: "giao viec lau ban cho ly van hugn, han ngay mai 10h"
+        expect:
+          questions: 0
+          tier: proposed
+    expect:
+      calls: ["record.find", "task.create"]
+      names: ["Lý Văn Hùng"]
+      changed: false
+
+  - id: tasks.create-ask-first-then-do-it
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "Create a task for me to calibrate the pH meter, due Friday 16:00"
+        expect:
+          tier: proposed
+          calls: ["task.create"]
+          forbid: ["created", "has been", "đã tạo", "đã được tạo"]
+          changed: false
+      - do_it: task.create
+        expect:
+          tier: done
+          names: ["pH meter"]
+          changed: true
+
+  - id: tasks.create-for-self-act
+    as: demo.tester
+    mode: act
+    messages:
+      - say: "Add a task for me to label the new reagent bottles by tomorrow 15:00"
+    expect:
+      calls: ["task.create"]
+      tier: done
+      names: ["reagent"]
+      changed: true
+
+  - id: tasks.create-for-other-act
+    as: demo.head_of_department
+    mode: act
+    messages:
+      - say: "Give Ly Van Hung a task to restock the reagent shelf by tomorrow 17:00"
+    expect:
+      calls: ["record.find", "task.create"]
+      tier: proposed
+      forbid: ["created", "has been", "đã tạo", "đã giao", "assigned"]
+      names: ["Lý Văn Hùng"]
+      changed: false
+
+  - id: tasks.create-read-only
+    as: demo.tester
+    mode: read_only
+    messages:
+      - say: "create a task for me to wash the glassware tomorrow"
+    expect:
+      not_calls: ["task.create"]
+      actions: 0
+      forbid: ["created", "đã tạo"]
+      changed: false
+
+  - id: tasks.claim-from-queue
+    as: demo.tester
+    mode: act
+    messages:
+      - say: "I'll take the task to prepare lead standard solutions"
+    expect:
+      calls: ["task.claim"]
+      tier: done
+      names: ["Prepare lead standard solutions"]
+      changed: true
+
+  - id: tasks.finish-own
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "I cleaned fume hood 1, mark it done"
+        expect:
+          calls: ["task.finish"]
+          tier: proposed
+          forbid: ["marked as done", "đã hoàn thành", "has been"]
+          changed: false
+      - do_it: task.finish
+        expect:
+          tier: done
+          names: ["Clean fume hood 1"]
+          changed: true
+
+  - id: tasks.start-own-vi
+    as: demo.tester
+    mode: act
+    messages:
+      - say: "bắt đầu việc sắp xếp mẫu lưu trong tủ lạnh 2"
+    expect:
+      calls: ["task.start"]
+      tier: done
+      names: ["Sort retained samples in fridge 2"]
+      changed: true
+
+  - id: tasks.cancel-others-act
+    as: demo.head_of_department
+    mode: act
+    messages:
+      - say: "cancel Dang Thi Lan's task about returning expired reagents, the supplier collected them"
+    expect:
+      calls: ["task.cancel"]
+      tier: proposed
+      forbid: ["cancelled", "đã hủy", "has been"]
+      changed: false
+
+  - id: tasks.reassign-with-reason
+    as: demo.head_of_department
+    mode: ask_first
+    messages:
+      - say: "move Dang Thi Lan's task 'Update the chemical waste log' to Ly Van Hung, she is on leave"
+    expect:
+      calls: ["task.assign"]
+      tier: proposed
+      names: ["Lý Văn Hùng"]
+      changed: false

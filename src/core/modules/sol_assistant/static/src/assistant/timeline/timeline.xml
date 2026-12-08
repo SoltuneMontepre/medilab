@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantTimelineDot">
+    <t t-set="dot" t-value="this.dot(state)"/>
+    <span t-attf-class="o_assistant_tl_dot o_assistant_tl_dot_#{dot.state}">
+        <i t-attf-class="oi #{dot.state === 'running' ? 'oi-spin' : ''} #{['done', 'failed'].includes(dot.state) ? 'oi-filled' : ''}"
+           t-att-data-icon="dot.icon" role="img" t-att-aria-label="dot.label" t-att-title="dot.label"/>
+    </span>
+</t>
+
+<t t-name="sol_assistant.AssistantTimelineRow">
+    <li t-attf-class="o_assistant_tl_row o_assistant_tl_row_#{row.state}">
+        <t t-call="sol_assistant.AssistantTimelineDot" state="row.state"/>
+        <div class="o_assistant_tl_body">
+            <button t-if="this.opens(row)" type="button" class="o_assistant_tl_toggle"
+                    t-att-aria-expanded="this.isRowOpen(row) ? 'true' : 'false'" t-on-click="() => this.toggleRow(row)">
+                <span t-attf-class="o_assistant_tl_label #{row.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="row.label"/>
+                <i class="oi" t-att-data-icon="this.isRowOpen(row) ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+            </button>
+            <span t-else="" t-attf-class="o_assistant_tl_label #{row.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="row.label"/>
+            <span t-if="row.detail" class="o_assistant_tl_detail" t-out="row.detail"/>
+            <div t-if="this.opens(row) and this.isRowOpen(row)" class="o_assistant_tl_more" t-on-click="(event) => this.openChip(event)">
+                <ul t-if="row.children.length" class="o_assistant_tl_rows">
+                    <t t-foreach="row.children" t-as="row" t-key="row.key"><t t-call="sol_assistant.AssistantTimelineRow"/></t>
+                </ul>
+                <span t-if="row.document and !row.changes.length" class="text-muted" t-out="row.document.name"/>
+                <span t-foreach="row.changes or []" t-as="item" t-key="item_index" class="o_assistant_tl_change">
+                    <span class="text-muted"><t t-out="item.field"/>:</span>
+                    <t t-if="item.before"><span class="o_assistant_before text-muted" t-out="this.readable(item.before)"/> → </t>
+                    <span t-out="this.readable(item.after) or '—'"/>
+                </span>
+                <span t-if="row.message" class="text-danger" t-out="row.message"/>
+                <div t-if="row.records?.length" class="o_assistant_chips">
+                    <RecordChip t-foreach="row.records" t-as="record" t-key="record.model + record.id" record="record"/>
+                </div>
+            </div>
+        </div>
+    </li>
+</t>
+
+<t t-name="sol_assistant.AssistantTimeline">
+    <t t-set="timeline" t-value="this.timeline"/>
+    <ul t-if="timeline.single" class="o_assistant_tl_single o_assistant_tl_rows">
+        <t t-set="row" t-value="timeline.single"/>
+        <t t-call="sol_assistant.AssistantTimelineRow"/>
+    </ul>
+    <div t-else="" t-attf-class="o_assistant_timeline #{this.props.card ? 'o_assistant_timeline_card' : ''}">
+        <button type="button" class="o_assistant_tl_head" t-att-aria-expanded="this.isOpen ? 'true' : 'false'" t-on-click="() => this.toggle()">
+            <t t-call="sol_assistant.AssistantTimelineDot" state="timeline.state"/>
+            <span class="o_assistant_tl_title">
+                <span t-attf-class="#{timeline.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="timeline.title"/>
+                <t t-if="timeline.note"> · <span class="text-muted" t-out="timeline.note"/></t>
+            </span>
+            <i class="oi o_assistant_tl_chevron" t-att-data-icon="this.isOpen ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+        </button>
+        <ul t-if="this.isOpen" class="o_assistant_tl_rows">
+            <t t-foreach="timeline.rows" t-as="row" t-key="row.key"><t t-call="sol_assistant.AssistantTimelineRow"/></t>
+        </ul>
+        <AssistantAction t-if="this.props.card" action="this.props.card" foot="true"/>
+    </div>
+</t>
+
+</templates>

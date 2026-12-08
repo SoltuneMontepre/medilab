@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantPanel">
+    <aside t-if="this.state.open" class="o_assistant_panel d-flex flex-column border-start bg-view">
+        <header class="o_assistant_header d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+            <t t-call="sol_assistant.Sparkle"/>
+            <strong class="flex-grow-1 text-truncate" t-out="this.state.current?.title or 'Assistant'"/>
+            <t t-if="this.state.available">
+                <button class="btn btn-link btn-sm o_assistant_new" title="New conversation" t-on-click="() => this.assistant.start()">
+                    <i class="oi" data-icon="add" role="img" aria-label="New conversation"/>
+                </button>
+                <button class="btn btn-link btn-sm o_assistant_history_toggle" title="History" t-on-click="() => this.showHistory()">
+                    <i class="oi" data-icon="history" role="img" aria-label="History"/>
+                </button>
+            </t>
+            <button class="btn btn-link btn-sm o_assistant_close" title="Close" t-on-click="() => this.assistant.toggle()">
+                <i class="oi" data-icon="close" role="img" aria-label="Close"/>
+            </button>
+        </header>
+
+        <div t-if="!this.state.available" class="o_assistant_not_set_up p-3 text-muted">
+            The assistant is not set up. Set BEDROCK_API_KEY and BEDROCK_REGION in the environment of Odoo to turn it on.
+        </div>
+        <AssistantHistory t-elif="this.state.showHistory"/>
+        <t t-else="">
+            <AssistantMessageList conversation="this.state.current or undefined" loading="this.state.loading"/>
+            <div t-if="this.state.error" class="alert alert-warning mx-2 mb-2 py-2 o_assistant_error" role="alert" t-out="this.state.error"/>
+            <AssistantComposer/>
+        </t>
+    </aside>
+</t>
+
+</templates>

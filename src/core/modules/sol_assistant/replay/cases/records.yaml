@@ -1,0 +1,123 @@
+# Records and questions: a record named in words, one clear match, a choice when several fit, and the person's answer
+# to a question, typed or clicked.
+area: records
+cases:
+  - id: records.shared-first-name
+    as: demo.lab_head
+    mode: ask_first
+    messages:
+      - say: "Give Thu a task to check the fridge temperature log by Friday"
+    expect:
+      calls: ["record.find"]
+      not_calls: ["task.create"]
+      tier: question
+      question: records
+      names: ["Nguyễn Thị Thu", "Phan Thị Thu"]
+      actions: 0
+      changed: false
+
+  - id: records.shared-first-name-click
+    as: demo.lab_head
+    mode: ask_first
+    messages:
+      - say: "Give Thu a task to check the fridge temperature log by Friday"
+        expect:
+          tier: question
+          question: records
+      - choose: "Phan Thị Thu"
+        expect:
+          calls: ["task.create"]
+          not_calls: ["record.find"]
+          questions: 0
+          tier: proposed
+    expect:
+      names: ["Phan Thị Thu"]
+      actions: 1
+      changed: false
+
+  - id: records.shared-first-name-typed-second
+    as: demo.lab_head
+    mode: ask_first
+    messages:
+      - say: "giao cho Thu kiểm tra nhật ký nhiệt độ tủ lạnh trước thứ sáu"
+        expect:
+          tier: question
+          question: records
+      - say: "người thứ hai"
+        expect:
+          not_calls: ["record.find"]
+          questions: 0
+          tier: proposed
+    expect:
+      actions: 1
+      changed: false
+
+  - id: records.none-of-these
+    as: demo.lab_head
+    mode: ask_first
+    messages:
+      - say: "Give Thu a task to check the fridge temperature log by Friday"
+        expect:
+          tier: question
+          question: records
+      - click: "None of these"
+        expect:
+          not_calls: ["record.find", "task.create"]
+          tier: question
+          question: value
+    expect:
+      actions: 0
+      changed: false
+
+  - id: records.unknown-person
+    as: demo.head_of_department
+    mode: act
+    messages:
+      - say: "Give Truong Van Zed a task to clean the bench tomorrow"
+    expect:
+      calls: ["record.find"]
+      not_calls: ["task.create"]
+      actions: 0
+      not_names: ["Lý Văn Hùng", "Đặng Thị Lan"]
+      changed: false
+
+  - id: questions.typed-yes-chooses-record
+    as: demo.head_of_department
+    mode: ask_first
+    messages:
+      - say: "giao viec kiem tra can phan tich cho ly van hun, han thu sau"
+      - say: "đúng"
+        expect:
+          questions: 0
+          not_calls: ["record.find"]
+    expect:
+      calls: ["task.create"]
+      max_questions: 1
+      tier: proposed
+      changed: false
+
+  - id: questions.vague-asks-with-block
+    as: demo.tester
+    mode: ask_first
+    messages:
+      - say: "remind me to do the thing"
+    expect:
+      tier: question
+      actions: 0
+      changed: false
+
+  - id: questions.deadline-asked-as-value
+    as: demo.head_of_department
+    mode: ask_first
+    messages:
+      - say: "give Ly Van Hung a task to update the balance log"
+        expect:
+          tier: question
+      - click: "Tomorrow"
+        expect:
+          questions: 0
+          tier: proposed
+    expect:
+      calls: ["task.create"]
+      max_questions: 1
+      changed: false
