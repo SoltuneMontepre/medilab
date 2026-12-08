@@ -29996,3 +29996,11 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "%s already has a result, so it cannot be outsourced."
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"%s is outsourced only once its sample has reached the laboratory, not while "
+"it is expected, being collected or on hold."
+msgstr ""
