@@ -5,10 +5,10 @@
 
 ## Flow
 
-1. When no in-house slot meets the due date, or urgently with a reason, the head of department sends tests to a subcontractor with the same parameter and method in a dispatch. The sample test becomes outsourced.
+1. When no in-house slot meets the due date, or urgently with a reason, the head of department sends tests to a subcontractor with the same parameter and method in a dispatch. The sample test becomes outsourced. A test is sent only once the laboratory holds its sample, not while it is expected, being collected or on hold; before a department received the sample, the head of the department it belongs to and the Lab Head may send it.
 2. Sample delivery staff carry the dispatch. A sample whose delivery to the subcontractor failed goes on hold and is collected again.
 3. The subcontractor confirms receipt and enters the results on the portal, knowing each sample only by its lab code.
-4. The head of department assesses any requested regulation comparison of a result the subcontractor entered, then approves it like any result.
+4. The head of the department the test belongs to assesses any requested regulation comparison of a result the subcontractor entered, then approves it like any result. A test sent before a department received its sample belongs to the department of the way the customer accepted, else of the default in-house way, else of the way the Lab Head routed it to; with none of them, the Lab Head approves it.
 
 The customer is neither told nor asked about outsourcing.
 
