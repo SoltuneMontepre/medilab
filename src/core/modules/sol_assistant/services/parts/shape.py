@@ -29,8 +29,10 @@ RULE_CANNOT = "cannot_without_guide"
 RULE_NEXT_STEP = "no_next_step"
 RULE_DASH = "em_dash"
 RULE_META = "meta"
+RULE_TABLE = "table"
 RULES = (
     RULE_LANGUAGE,
+    RULE_TABLE,
     RULE_HEADING,
     RULE_META,
     RULE_LIST,
@@ -52,9 +54,16 @@ SYLLABLES_PER_WORD = 1.5
 PLAIN_VIETNAMESE_SHARE = 0.8
 # The longest sentence a note to the model quotes.
 QUOTED = 160
+# What separates the facts of one record on its line of a list.
+FACTS_SEPARATOR = " · "
+# What says how many records a list leaves out, in the reply's language.
+MORE = {VIETNAMESE: "Và {count} mục khác.", ENGLISH: "And {count} more."}
 
 # What the model is told of each rule its reply broke.
 RULE_NOTES = {
+    RULE_TABLE: f"It has a table: write the records as a list, one record a line, its code first and then its "
+    f"facts on the same line separated by {FACTS_SEPARATOR.strip()!r}, at most {LIST_ITEMS} lines, and offer the rest "
+    "with question_ask.",
     RULE_LIST: "A paragraph lists three or more things of one kind: write them as a list, one short item a line.",
     RULE_LONG: f"It is too long: at most {HELP_WORDS} words of prose unless the person asked for detail, at most "
     f"{LIST_ITEMS} list items or steps of at most {ITEM_WORDS} words each. Offer the rest instead of writing it.",
@@ -78,6 +87,11 @@ NOTE = (
 )
 
 WORD = re.compile(r"[^\W\d_]+")
+# A row of a Markdown table, and the row under its header that marks its columns, such as | --- | :--: |.
+TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
+TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
+# A cell that says nothing, such as a dash for no value.
+EMPTY_CELL = re.compile(r"^[\s\-—–]*$")
 LIST_MARK = re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+")
 SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
 HEADING = re.compile(r"^\s*#{1,6}\s+\S")
@@ -217,6 +231,42 @@ def sentence_list(text):
 
     Example: sentence_list("A test. B test.\\n- C") is ["A test.", "B test.", "C"]."""
     return [sentence for line in lines_of(text) for sentence in split_sentences(line.body)]
+
+
+def tables(lines):
+    """The Markdown tables of the reply, each as the index of its first and last line: a header row, the row that
+    marks its columns, and its rows."""
+    found, index = [], 0
+    while index < len(lines) - 1:
+        first, second = lines[index], lines[index + 1]
+        if not first.item and TABLE_ROW.match(first.body) and TABLE_RULE.match(second.body):
+            last = index + 1
+            while last + 1 < len(lines) and not lines[last + 1].item and TABLE_ROW.match(lines[last + 1].body):
+                last += 1
+            found.append((index, last))
+            index = last + 1
+        else:
+            index += 1
+    return found
+
+
+def cells(row):
+    """The cells of a table row that say something."""
+    return [cell.strip() for cell in row.strip().strip("|").split("|") if not EMPTY_CELL.match(cell)]
+
+
+def table_list(lines, start, end, language):
+    """A table as a list, one record a line: its first cell, such as the record's code, then the others on the same
+    line separated by FACTS_SEPARATOR, at most LIST_ITEMS lines, then how many it leaves out.
+
+    Example: the table "| Sample | Value |\\n| --- | --- |\\n| PTN.26.12.0126 | 0.12 mg/kg |" is
+    [Line("- ", "PTN.26.12.0126 · 0.12 mg/kg")]."""
+    rows = [cells(line.body) for line in lines[start + 2 : end + 1]]
+    rows = [row for row in rows if row]
+    listed = [Line("- ", FACTS_SEPARATOR.join(row)) for row in rows[:LIST_ITEMS]]
+    if len(rows) > LIST_ITEMS:
+        listed.append(Line("", MORE.get(language, MORE[ENGLISH]).format(count=len(rows) - LIST_ITEMS)))
+    return listed
 
 
 def is_heading(line):
@@ -376,6 +426,8 @@ def check(text, facts):
     written = written_language(BACKTICKS.sub("", text))
     if expected and written and written != expected:
         fail(RULE_LANGUAGE, note=RULE_NOTES[RULE_LANGUAGE].format(language=LANGUAGE_NAMES.get(expected, expected)))
+    for start, _end in tables(lines):
+        fail(RULE_TABLE, lines[start].body.strip())
     for line in lines:
         if is_heading(line):
             fail(RULE_HEADING, line.body.strip())
@@ -389,7 +441,8 @@ def check(text, facts):
         if len(items) > LIST_ITEMS:
             fail(RULE_LONG)
         for item in items:
-            if word_count(item, language) > ITEM_WORDS:
+            # A record's line is held to the length of each of its facts.
+            if max(word_count(fact, language) for fact in item.split(FACTS_SEPARATOR)) > ITEM_WORDS:
                 fail(RULE_LONG, item.strip())
     sentences = sentence_list(text)
     for sentence in sentences:
@@ -442,15 +495,18 @@ def undashed(sentence):
     return DASH.sub(", ", sentence)
 
 
-def repair(text, failures):
-    """The reply with the fixes code can make safely, for the rules it broke: heading lines and sentences about the
-    exchange dropped, backticks
-    stripped, a dash written as two sentences and an unfinished end dropped. Everything else is left for the model.
+def repair(text, failures, language=None):
+    """The reply with the fixes code can make safely, for the rules it broke: a table written as a list in `language`,
+    heading lines and sentences about the exchange dropped, backticks stripped, a dash written as two sentences and an
+    unfinished end dropped. Everything else is left for the model.
 
     Example: repair("**Tasks**\\nOpen it — then press Start.", [Failure("heading", ...), Failure("em_dash", ...)])
     is "Open it. Then press Start."."""
     rules = {failure.rule for failure in failures}
     lines = lines_of(text)
+    if RULE_TABLE in rules:
+        for start, end in reversed(tables(lines)):
+            lines[start : end + 1] = table_list(lines, start, end, language)
     if RULE_HEADING in rules:
         lines = [line for line in lines if not is_heading(line)]
     if RULE_META in rules:

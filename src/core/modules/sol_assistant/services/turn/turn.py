@@ -683,7 +683,7 @@ class Turn:
         and the faults left for the model; each fault is logged with its rule, never the text."""
         broken, kept = verify.checked(text, self.facts)
         facts = self.shape_facts(kept, called)
-        repaired = shape.repair(kept, shape.check(kept, facts))
+        repaired = shape.repair(kept, shape.check(kept, facts), facts.language or facts.interface_language)
         failures = [
             *shape.check(repaired, facts),
             *(shape.Failure(rule, "", verify.RULE_NOTES[rule]) for rule in broken if rule not in verify.DROPPED),
