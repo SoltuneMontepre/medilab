@@ -7683,6 +7683,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/order_reports.py:0
 #: code:addons/sol_assistant/operations/orders.py:0
 msgid "No order %s was found."
 msgstr ""
@@ -8915,7 +8916,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Give either the order or the test request."
+msgid "No order or test request %s was found."
 msgstr ""
 
 #. module: sol_assistant
@@ -8946,10 +8947,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Digital signature of %s"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Orders are not available here."
 msgstr ""

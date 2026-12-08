@@ -7749,6 +7749,7 @@ msgstr "Hãy nêu đơn hàng."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/order_reports.py:0
 #: code:addons/sol_assistant/operations/orders.py:0
 msgid "No order %s was found."
 msgstr "Không tìm thấy đơn hàng %s."
@@ -8981,8 +8982,8 @@ msgstr "Ký số phiếu %s, hệ thống tự thử lại"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Give either the order or the test request."
-msgstr "Hãy cho biết đơn hàng hoặc yêu cầu thử nghiệm."
+msgid "No order or test request %s was found."
+msgstr "Không tìm thấy đơn hàng hoặc yêu cầu thử nghiệm %s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -9013,9 +9014,3 @@ msgstr "Xem lại tệp PDF của phiếu %s và ký"
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Digital signature of %s"
 msgstr "Ký số phiếu %s"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Orders are not available here."
-msgstr "Không dùng được đơn hàng ở đây."
