@@ -15,6 +15,7 @@ FILLER_WORDS = frozenset(
     {"the", "a", "an", "of", "for", "from", "in", "on", "to", "my", "his", "her", "their", "its", "our", "your"}
     | {"test", "tests", "task", "tasks", "sample", "samples", "request", "requests", "report", "reports"}
     | {"order", "orders", "booking", "bookings", "machine", "machines", "record", "records", "two", "both"}
+    | {"result", "results", "parameter", "parameters"}
     | {"cua", "cho", "cac", "nhung", "hai", "chi", "tieu", "nhiem", "vu", "viec", "mau", "phep", "thu", "don"}
     | {"hang", "yeu", "cau", "bao", "cao", "may", "lich", "ket", "qua", "thuoc", "trong", "anh", "chi", "em"}
 )

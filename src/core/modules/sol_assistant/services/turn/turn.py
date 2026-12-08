@@ -370,13 +370,17 @@ class Turn:
             recent = [
                 answer.get("operation") for message in stored[-RECENT_MESSAGES:] for answer in message.answers or ()
             ]
+            # The Do it that goes on, and an answer to the open question, keep the areas of the turn that led to them.
+            going_on = self.action_id is not None or (
+                self.answered is not None and (self.understanding is None or self.understanding.kind == "answer")
+            )
             self.guide = guide_selection.select(
                 env,
                 conversation.guide_categories,
                 [reference["model"] for reference in self.named],
                 recent,
-                self.text if self.action_id is None else "",
-                self.understanding.categories if self.understanding else None,
+                "" if going_on else self.text,
+                None if going_on or self.understanding is None else self.understanding.categories,
             )
             # A message too short to tell, or the Do it that goes on, is in the language of the person's earlier ones.
             self.facts.language = latest_language(message.text for message in stored if message.role == ROLE_PERSON)
