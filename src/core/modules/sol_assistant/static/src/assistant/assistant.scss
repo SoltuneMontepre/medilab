@@ -183,6 +183,38 @@ $o-assistant-space-4: 16px;
             border-radius: $ml-radius-control;
             white-space: pre-wrap;
         }
+
+        // A table: its headings muted, its rows split by a line, a cell's chip and words kept on one line; it scrolls
+        // sideways when it is wider than the panel.
+        .o_assistant_table {
+            margin: 0 0 $o-assistant-space-2;
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: $ml-font-size-sm;
+        }
+
+        th,
+        td {
+            padding: $o-assistant-space-1 $o-assistant-space-2;
+            border-bottom: 1px solid $ml-border;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: normal;
+            white-space: nowrap;
+        }
+
+        th {
+            font-weight: 600;
+            color: $ml-text-muted;
+        }
+
+        th:first-child,
+        td:first-child {
+            padding-left: 0;
+        }
     }
 }
 
