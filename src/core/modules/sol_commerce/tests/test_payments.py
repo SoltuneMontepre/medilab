@@ -378,9 +378,7 @@ class TestPayments(InvoicingCase):
             {"order_id": self.order.id, "quotation_id": quotation.id, "kind": "advance", "amount": 2_000_000}
         )
         self.assertEqual(request.display_name, request.quotation_id.display_name)
-        self.assertIn(
-            request, self.env["medilab.payment.request"].search([("display_name", "=", request.display_name)])
-        )
+        self.assertIn(request, self.env["medilab.payment.request"].search([("display_name", "=", request.display_name)]))
         req_payment = self.env["account.payment"].new({"payment_request_id": request.id})
         req_payment._onchange_payment_request_id()
         self.assertEqual(req_payment.partner_id, request.partner_id)
@@ -724,49 +722,6 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
         self.assertFalse(refused.headers.get("Location"))
         self.assertEqual(len(transaction), 1)
         self.assertFalse(transaction.payment_id)
-
-    def test_a_link_that_cannot_be_created_is_explained_and_the_next_click_starts_another(self):
-        provider = self.env.ref("sol_commerce.payment_provider_payos")
-        method = self.env.ref("sol_commerce.payment_method_payos_qr")
-        provider.is_published = True
-        method.active = True
-        self.authenticate(self.customer.login, self.customer.login)
-        client = PayosClient("id", "key", "checksum-key")
-        # Every code PayOS is asked about belongs to an order of another database.
-        client.request = lambda method, path, payload=None: {
-            "data": {"amount": 61_600, "orderCode": int(path.rsplit("/", 1)[-1]), "status": "PAID"}
-        }
-        environment = patch.dict(
-            "os.environ",
-            {"PAYOS_CLIENT_ID": "id", "PAYOS_API_KEY": "key", "PAYOS_CHECKSUM_KEY": "checksum-key"},
-        )
-        client_from_env = "odoo.addons.sol_commerce.models.invoicing.scheduled_job.payos_client_from_env"
-
-        with environment, patch(client_from_env, return_value=client):
-            refused = self._pay(self.invoice, "payos")
-
-        stuck = self.env["payment.transaction"].search(
-            [("invoice_ids", "in", self.invoice.id), ("provider_code", "=", "payos")]
-        )
-        self.assertEqual(refused.status_code, 200)
-        self.assertIn('id="payos-unavailable"', refused.text)
-        self.assertIn("The payment link could not be created. Go back to the payment and try again.", refused.text)
-        self.assertNotIn("does not match", refused.text)
-        self.assertEqual(stuck.mapped("state"), ["error"])
-
-        client.request = lambda method, path, payload=None: (
-            None if method == "GET" else {"data": {"checkoutUrl": "https://pay.example/second"}}
-        )
-        with environment, patch(client_from_env, return_value=client):
-            opened = self._pay(self.invoice, "payos")
-
-        transactions = self.env["payment.transaction"].search(
-            [("invoice_ids", "in", self.invoice.id), ("provider_code", "=", "payos")]
-        )
-        self.assertEqual(opened.status_code, 303)
-        self.assertEqual(opened.headers["Location"], "https://pay.example/second")
-        self.assertEqual((transactions - stuck).state, "pending")
-        self.assertEqual(stuck.state, "error")
 
     def test_a_finished_payos_job_without_a_link_stays_pending(self):
         provider = self.env.ref("sol_commerce.payment_provider_payos")

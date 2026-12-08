@@ -297,31 +297,4 @@
         <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
     </record>
-    <!-- Công ty TNHH Kiểm nghiệm Phương Bắc also tests with methods the laboratory runs in-house, so a test the
-         customer accepted in-house can be outsourced to it without a revised quotation. Its lead by GF-AAS covers
-         bottled and domestic water only: on surface water no subcontractor tests lead with that method. -->
-    <record id="demo_parameter_method_lead_aas_subcontracted" model="medilab.parameter.method">
-        <field name="turnaround_days">6</field>
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="subcontractor_id" ref="demo_subcontractor_northern_testing" />
-    </record>
-    <record id="demo_parameter_method_cadmium_subcontracted" model="medilab.parameter.method">
-        <field name="turnaround_days">6</field>
-        <field name="parameter_id" ref="demo_test_parameter_cadmium" />
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
-        <field name="subcontractor_id" ref="demo_subcontractor_northern_testing" />
-    </record>
-    <record id="demo_parameter_method_coliforms_subcontracted" model="medilab.parameter.method">
-        <field name="turnaround_days">5</field>
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
-        <field name="subcontractor_id" ref="demo_subcontractor_northern_testing" />
-    </record>
-    <record id="demo_parameter_method_e_coli_subcontracted" model="medilab.parameter.method">
-        <field name="turnaround_days">5</field>
-        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
-        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
-        <field name="subcontractor_id" ref="demo_subcontractor_northern_testing" />
-    </record>
 </odoo>

@@ -4,12 +4,11 @@ import { ACTIONS, ADMINISTRATOR, PARAMETERS, REASON, TESTER, assignedTest, openO
 
 describe("F-39 Direct outsourcing", () => {
   it("TC-F39-02 refuses to outsource a test with another method than the one the customer accepted → it keeps its accepted way", () => {
-    const sample = { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" };
-    assignedTest("lead", { days: 30, sample, accepted: PARAMETERS.lead.inHouse }).then((test) => {
+    assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.inHouse }).then((test) => {
       step("The head of department opens a test whose customer accepted a method no subcontractor tests");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
-      // No subcontractor tests lead in surface water by GF-AAS, the method the customer accepted.
+      // Phương Bắc tests lead by ICP-OES; the customer accepted GF-AAS.
       cy.get(".o_form_view").should("contain", "outsourcing it with another method needs a revised quotation the customer accepts.");
       cy.contains(`${ACTIONS} button`, "Outsource").should("not.exist");
       step("Outsourcing it with another method is refused, and it keeps its accepted way");
@@ -29,7 +28,7 @@ describe("F-39 Direct outsourcing", () => {
     });
   });
 
-  it("TC-F39-03 refuses outsourcing straight away without a reason, or a test that has a result", () => {
+  it("TC-F39-03 refuses outsourcing straight away without a reason, or a test already in testing", () => {
     assignedTest("lead", { days: 30 }).then((test) => {
       step("Outsourcing straight away without a reason is refused");
       cy.signInAs("head_of_department");
@@ -48,7 +47,7 @@ describe("F-39 Direct outsourcing", () => {
       cy.readRecord(test, ["status"]).its("status").should("eq", "assigned");
     });
     assignedTest("lead", { days: 30 }).then((test) => {
-      step("Outsourcing a test that has a result is refused");
+      step("Outsourcing a test already in testing is refused");
       callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: test.id, value: 2.5 }]);
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["status"]).its("status").should("eq", "testing");
@@ -58,7 +57,7 @@ describe("F-39 Direct outsourcing", () => {
       outsourceDialog(test, { reason: REASON }).then((wizard) =>
         callRefused("medilab.sample.test.outsource", "action_outsource", [[wizard]]).should(
           "match",
-          /already has a result, so it cannot be outsourced\.$/,
+          /^Only a waiting or assigned sample test can be outsourced straight away: /,
         ),
       );
     });

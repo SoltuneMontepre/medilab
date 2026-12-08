@@ -22,7 +22,6 @@ from . import (
     payment_reject,
     payment_request,
     payment_transaction,
-    payment_transaction_order_code,
     payment_transaction_reconciliation,
     receivable_report,
     reconciliation_day,

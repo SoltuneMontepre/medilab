@@ -7,7 +7,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
-SIGNED = ("signed", "fewer", "excess", "collected", "label_scan", "portions")
+SIGNED = ("signed", "fewer", "excess", "collected")
 
 
 @tagged("post_install", "-at_install")

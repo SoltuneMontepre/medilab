@@ -3,7 +3,6 @@ from datetime import timedelta
 from odoo import fields
 from odoo.fields import Command
 
-from .demo_handover_signatures import sign_split_samples
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_MODEL_DATA,
     MODEL_PERSON,
@@ -182,9 +181,7 @@ def _receive(env, request):
 
 
 def hand_over(env, samples):
-    """Sample delivery staff print the received samples' labels and hand each over to the departments that test it.
-    The customer first signs the handover record of a sample its labels split into portions."""
-    sign_split_samples(env, samples)
+    """Sample delivery staff print the received samples' labels and hand each over to the departments that test it."""
     samples._mark_labels_printed()
     handovers = env[MODEL_SAMPLE_HANDOVER].with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff"))
     for sample in samples:

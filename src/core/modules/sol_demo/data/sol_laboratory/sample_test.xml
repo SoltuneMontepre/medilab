@@ -223,16 +223,4 @@
         <field name="status">assigned</field>
         <field name="parameter_method_id" ref="demo_parameter_method_nitrite_spectrometry" />
     </record>
-    <record id="demo_sample_test_portions_three_lead" model="medilab.sample.test">
-        <field name="sample_id" ref="demo_sample_portions_three" />
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-    </record>
-    <record id="demo_sample_test_portions_three_ph" model="medilab.sample.test">
-        <field name="sample_id" ref="demo_sample_portions_three" />
-        <field name="parameter_id" ref="demo_test_parameter_ph" />
-    </record>
-    <record id="demo_sample_test_portions_three_coliforms" model="medilab.sample.test">
-        <field name="sample_id" ref="demo_sample_portions_three" />
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-    </record>
 </odoo>

@@ -72,8 +72,6 @@ from . import (
     test_payment_request_reviews,
     test_payments,
     test_payos,
-    test_payos_order_code_migration,
-    test_payos_order_codes,
     test_payos_return,
     test_portal_amounts,
     test_portal_bell_orders,

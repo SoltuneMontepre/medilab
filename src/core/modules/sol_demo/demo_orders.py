@@ -91,18 +91,14 @@ def seed_orders(env):
         _xml_id(env, xml_id, record)
 
 
-def seed_request_orders(env, requests=None):
+def seed_request_orders(env):
     """Give every demo test request the order sales confirmed it from, for the tested parameters: completed once its
-    report is issued, cancelled with the request, confirmed otherwise. Given requests, only those get their order, so
-    an upgrade leaves the requests people created since the installation as they are."""
+    report is issued, cancelled with the request, confirmed otherwise."""
     orders = env[MODEL_SALE_ORDER]
     taken = orders.search([("test_request_id", "!=", False)]).test_request_id
     sales = env.ref("sol_demo.demo_res_users_sales")
     lead = _product(env, "parameter_id", env.ref("sol_demo.demo_test_parameter_lead").id)
-    domain = [("id", "not in", taken.ids)]
-    if requests is not None:
-        domain.append(("id", "in", requests.ids))
-    for request in env[MODEL_TEST_REQUEST].search(domain, order="id"):
+    for request in env[MODEL_TEST_REQUEST].search([("id", "not in", taken.ids)], order="id"):
         products = [
             _product(env, "parameter_id", parameter.id) for parameter in request.sample_ids.test_ids.parameter_id
         ]
