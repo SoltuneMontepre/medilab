@@ -306,6 +306,18 @@ With Inventory installed, `sol_inventory` adds routes for scanning a container's
 
 `GET /containers/{container_id}/label` answers the label of an opened bottle or a prepared solution as a PDF, rendered by the report the web prints. The app opens it in the phone's system dialog to print or share.
 
+### Assistant
+
+With the Assistant module installed, `sol_assistant` adds the routes of the [assistant](assistant.md#routes), which `GET /modules` names. They run a turn exactly as the web does, with the phone as the origin of its actions. A turn answers once it ends, with its events in the web's shapes; the app adds the person's message and the reply under way itself, as the web's panel does, and builds the reply from the events with a port of the web's reducer.
+
+- **Menu.** The Menu tab opens the assistant's history: the changes the person kept for later, each opening its conversation, then the conversations newest first, each renamed or deleted from its menu. **+** starts a new conversation, in the mode of the newest one.
+- **Conversation.** The person's messages are bubbles on the right, with the records they name as chips. A reply shows its plan as a checklist, its text in Markdown (headings, lists, bold and code), its steps as one muted line, the step under way or what the steps did, its change cards, its questions and its error, with **Thinking** while it is under way and **Writing** while a text is checked. A record the text names, of those the conversation's answers gave, is a link to its screen. Under the replies are the mode, as three pills with a line on what it does, and the message box.
+- **Changes.** A card shows each value before, struck through, and after, a date in the person's language, each booking's slot before and after for a change to a schedule, then **Do it** and, while it is proposed, **Wait**, a spinner while it is made, its chips, the refusal and when the person made it. Once done, the system's sentence under the card confirms it and names its records as chips in place of the card's. A step that is a signature opens the app's signing screen of its document, a result, test report, change request or handover record; any other document says it is signed on the web.
+- **Questions.** Yes and No, the records to choose from as rows with a button that opens each one's screen, with **None of these**, the values with **Something else**, which puts the person in the message box, or quick picks of a date. An answer is sent as the person's next message with the records it chose.
+- **Chips.** A chip opens the record's screen in the app, for a task, sample, sample test, result, test request, test report, change request, handover record or support request, and is otherwise its code alone.
+- **Documents.** The navbar of a task, sample, test request, test report or change request asks the assistant about it: a new conversation whose next message names the document, shown above the message box until it is sent or removed.
+- **Without a connection.** A message or **Do it** that does not reach MediLab leaves the conversation as it was, with the app's usual message and its retry, and is not kept to send later. A send waits up to 120 seconds for its turn.
+
 ### Updates
 
 Every update is mandatory and signed ([Updates](../functional/laboratory_module/applications/medilab-mobile.md#updates)). An update is either a code update, which `expo-updates` downloads and restarts into, or a new install, an APK the app downloads before opening Android's installer. The version is a semantic version; the runtime version names the native build a code update runs on.

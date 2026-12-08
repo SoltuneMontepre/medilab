@@ -4,4 +4,5 @@ sol_commerce
 sol_inventory
 sol_theme
 sol_onboarding
+sol_assistant
 sol_demo

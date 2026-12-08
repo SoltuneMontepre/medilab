@@ -1,0 +1,5190 @@
+{
+  "situations": [
+    {
+      "id": "change-internal-due-date",
+      "file": "planning/change-internal-due-date.md",
+      "title": "The internal due date cannot be met",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "internal due date",
+        "change due date",
+        "due date override",
+        "keep at risk",
+        "hạn nội bộ",
+        "han noi bo",
+        "số ngày dự phòng",
+        "so ngay du phong",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.sample.test.due.date.change",
+        "medilab.test.request",
+        "medilab.committed.date.change"
+      ],
+      "ways_out": [
+        {
+          "id": "change-internal-due-date",
+          "label": "Change the internal due date",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of the department testing it"
+        },
+        {
+          "id": "keep-date-at-risk",
+          "label": "Keep a date that fails the check",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "agree-new-return-date",
+          "label": "Agree a new expected return date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "move-would-miss-return-date",
+      "file": "planning/move-would-miss-return-date.md",
+      "title": "A move is held back because it would miss a return date",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "held back",
+        "held-back move",
+        "waiting for agreement",
+        "plan revision",
+        "new return date",
+        "lịch đặt được dời",
+        "lich dat duoc doi",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien",
+        "thay đổi ngày trả kết quả dự kiến",
+        "thay doi ngay tra ket qua du kien"
+      ],
+      "document_types": [
+        "medilab.plan.revision",
+        "medilab.plan.revision.move",
+        "medilab.test.request",
+        "medilab.committed.date.change",
+        "sale.order"
+      ],
+      "ways_out": [
+        {
+          "id": "agree-new-date",
+          "label": "Agree a new date with the customer",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "free-capacity",
+          "label": "Free capacity and recalculate",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "outsource",
+          "label": "Outsource the test",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ]
+    },
+    {
+      "id": "no-slot-before-due-date",
+      "file": "planning/no-slot-before-due-date.md",
+      "title": "A test has no slot before its internal due date",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "at risk",
+        "no slot",
+        "deadline risk",
+        "tester not free",
+        "hạn nội bộ",
+        "han noi bo",
+        "điểm nghẽn lịch",
+        "diem nghen lich",
+        "đề xuất gửi thầu phụ",
+        "de xuat gui thau phu"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.machine.booking",
+        "medilab.overtime",
+        "medilab.subcontract.dispatch"
+      ],
+      "ways_out": [
+        {
+          "id": "book-another-machine-or-tester",
+          "label": "Book another machine or tester",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "plan-overtime",
+          "label": "Plan OverTime",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "mark-urgent",
+          "label": "Mark it urgent",
+          "roles": [
+            "tester"
+          ],
+          "who": "the test's tester or head"
+        },
+        {
+          "id": "change-internal-due-date",
+          "label": "Change the internal due date",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "outsource",
+          "label": "Outsource the test",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "add-machine",
+          "label": "Add machine",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "whoever may create machines, and the Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/ecommerce_module/features/sales.md"
+      ]
+    },
+    {
+      "id": "plan-revision-moves-my-bookings",
+      "file": "planning/plan-revision-moves-my-bookings.md",
+      "title": "A plan revision moves my department's bookings",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "plan revision",
+        "moved bookings",
+        "combine runs",
+        "push-back",
+        "approve moves",
+        "reject moves",
+        "phương án xếp lại lịch",
+        "phuong an xep lai lich",
+        "lịch đặt được dời",
+        "lich dat duoc doi",
+        "lần chạy máy",
+        "lan chay may"
+      ],
+      "document_types": [
+        "medilab.plan.revision",
+        "medilab.plan.revision.move",
+        "medilab.machine.booking",
+        "medilab.machine.booking.push"
+      ],
+      "ways_out": [
+        {
+          "id": "approve-moves",
+          "label": "Approve the moves",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department, for their own department"
+        },
+        {
+          "id": "reject-moves",
+          "label": "Reject the moves",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "free-capacity",
+          "label": "Free capacity and recalculate",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "priority-order-no-slot",
+      "file": "planning/priority-order-no-slot.md",
+      "title": "A priority order has no slot left before its date",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "no slot",
+        "priority order",
+        "urgent test",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "xếp khẩn",
+        "xep khan",
+        "không kịp",
+        "khong kip"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.machine.booking",
+        "medilab.plan.revision",
+        "sale.order",
+        "medilab.priority.review"
+      ],
+      "ways_out": [
+        {
+          "id": "push-back-day",
+          "label": "Push back the day",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "book-another-machine-or-tester",
+          "label": "Book another machine or tester",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "plan-overtime",
+          "label": "Plan OverTime",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "change-internal-due-date",
+          "label": "Change the internal due date",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "outsource",
+          "label": "Outsource the test",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "add-machine",
+          "label": "Add machine",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "whoever may create machines, and the Lab Head"
+        },
+        {
+          "id": "preempt-lower-priority-booking",
+          "label": "Preempt a lower-priority booking",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        },
+        {
+          "id": "offer-earliest-date",
+          "label": "Offer the earliest date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/ecommerce_module/features/sales.md"
+      ]
+    },
+    {
+      "id": "subcontract-delivery-failed",
+      "file": "planning/subcontract-delivery-failed.md",
+      "title": "Delivery of a dispatch to the subcontractor failed",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "failed delivery",
+        "delivery failed",
+        "dispatch not delivered",
+        "subcontractor did not receive",
+        "delivery service failed",
+        "sample lost in transit",
+        "dispatch cancelled",
+        "request the sample again",
+        "thầu phụ",
+        "thau phu",
+        "phiếu gửi thầu phụ",
+        "phieu gui thau phu",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau",
+        "trưởng phòng",
+        "truong phong"
+      ],
+      "document_types": [
+        "medilab.subcontract.dispatch",
+        "medilab.subcontract.dispatch.failure",
+        "medilab.sample",
+        "medilab.task"
+      ],
+      "ways_out": [
+        {
+          "id": "record-failed-delivery",
+          "label": "Record the failed delivery",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "The dispatch's sample delivery staff, or the head of department"
+        },
+        {
+          "id": "ask-sample-again",
+          "label": "Ask for the same sample again",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department; the Lab Head in any department"
+        },
+        {
+          "id": "new-dispatch",
+          "label": "Put its tests in a new dispatch",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "subcontractor-late-or-unavailable",
+      "file": "planning/subcontractor-late-or-unavailable.md",
+      "title": "A subcontractor is late, or a dispatch cannot go ahead",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "subcontractor"
+      ],
+      "keywords": [
+        "subcontractor late",
+        "results overdue",
+        "subcontractor overdue",
+        "dispatch cannot proceed",
+        "dispatch cannot be sent",
+        "no Send button",
+        "subcontractor unavailable",
+        "another subcontractor",
+        "outsourced test late",
+        "thầu phụ",
+        "thau phu",
+        "phiếu gửi thầu phụ",
+        "phieu gui thau phu",
+        "lịch gửi thầu phụ",
+        "lich gui thau phu"
+      ],
+      "document_types": [
+        "medilab.subcontract.dispatch",
+        "medilab.sample.test"
+      ],
+      "ways_out": [
+        {
+          "id": "complete-draft-dispatch",
+          "label": "Complete the draft dispatch",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        },
+        {
+          "id": "another-dispatch",
+          "label": "Put the tests in another dispatch",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/subcontractor.md"
+      ]
+    },
+    {
+      "id": "test-in-no-department-queue",
+      "file": "planning/test-in-no-department-queue.md",
+      "title": "A test is in no department's queue",
+      "category": "planning",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head"
+      ],
+      "keywords": [
+        "no department",
+        "not queued",
+        "route test",
+        "no way of testing",
+        "hàng đợi",
+        "hang doi",
+        "cách thử",
+        "cach thu",
+        "bảng lập kế hoạch",
+        "bang lap ke hoach"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.sample.test.route"
+      ],
+      "ways_out": [
+        {
+          "id": "route-test",
+          "label": "Route the test",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "booking-missed-start",
+      "file": "machines-workload/booking-missed-start.md",
+      "title": "My booking missed its start",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "keywords": [
+        "missed start",
+        "missed booking",
+        "late start",
+        "did not start",
+        "reschedule",
+        "lịch đặt máy",
+        "lich dat may",
+        "lịch cá nhân",
+        "lich ca nhan"
+      ],
+      "document_types": [
+        "medilab.machine.booking"
+      ],
+      "ways_out": [
+        {
+          "id": "reschedule",
+          "label": "Reschedule",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester, or the head for the department"
+        },
+        {
+          "id": "start-late",
+          "label": "Start it late",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        },
+        {
+          "id": "cancel-booking",
+          "label": "Cancel the booking",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/business/testing-schedule.md"
+      ]
+    },
+    {
+      "id": "booking-preempted",
+      "file": "machines-workload/booking-preempted.md",
+      "title": "My booking was given to urgent work",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "preempted",
+        "booking cancelled",
+        "slot taken",
+        "displaced test",
+        "lost booking",
+        "nhường lịch cho việc ưu tiên",
+        "nhuong lich cho viec uu tien",
+        "lịch đặt máy",
+        "lich dat may",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.machine.booking.preempt",
+        "medilab.sample.test",
+        "sale.order",
+        "medilab.overtime"
+      ],
+      "ways_out": [
+        {
+          "id": "free-capacity",
+          "label": "Free capacity for the displaced test",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "agree-later-date",
+          "label": "Agree a later return date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ]
+    },
+    {
+      "id": "cannot-book-machine",
+      "file": "machines-workload/cannot-book-machine.md",
+      "title": "A machine refuses my booking",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "administrator"
+      ],
+      "keywords": [
+        "cannot book",
+        "booking refused",
+        "slot not free",
+        "no valid calibration",
+        "maintenance overdue",
+        "lịch đặt máy",
+        "lich dat may",
+        "hiệu chuẩn",
+        "hieu chuan",
+        "bảo trì",
+        "bao tri",
+        "cách thử",
+        "cach thu"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.machine",
+        "medilab.machine.service",
+        "medilab.machine.method",
+        "medilab.sample.handover"
+      ],
+      "ways_out": [
+        {
+          "id": "earliest-free-start",
+          "label": "Take the earliest free start",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester, or the head for a tester of the department"
+        },
+        {
+          "id": "another-linked-machine",
+          "label": "Choose another machine linked to the method",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester, or the head"
+        },
+        {
+          "id": "record-calibration-or-maintenance",
+          "label": "Record a valid calibration or completed maintenance",
+          "roles": [
+            "administrator"
+          ],
+          "who": "administrator"
+        },
+        {
+          "id": "receive-sample",
+          "label": "Receive the sample in the department",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "a person of the department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ]
+    },
+    {
+      "id": "machine-breaks-mid-run",
+      "file": "machines-workload/machine-breaks-mid-run.md",
+      "title": "A machine broke down or lost calibration during my measurement",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "machine breakdown",
+        "broken machine",
+        "lost calibration",
+        "interrupted result",
+        "interrupted measurement",
+        "retest",
+        "máy",
+        "may",
+        "hiệu chuẩn",
+        "hieu chuan",
+        "sửa chữa máy",
+        "sua chua may",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.test.result",
+        "medilab.machine",
+        "medilab.sample.test"
+      ],
+      "ways_out": [
+        {
+          "id": "assess-usable",
+          "label": "Assess it as usable",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of the department that tested it"
+        },
+        {
+          "id": "assess-retest",
+          "label": "Assess it as needing a retest",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of the department that tested it"
+        },
+        {
+          "id": "assess-more-sample",
+          "label": "Assess it as needing more sample",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of the department that tested it"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/business/testing-schedule.md"
+      ]
+    },
+    {
+      "id": "machine-out-of-use",
+      "file": "machines-workload/machine-out-of-use.md",
+      "title": "A machine is out of use and has bookings",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "administrator",
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "machine down",
+        "under repair",
+        "calibration expired",
+        "maintenance overdue",
+        "no usable machine",
+        "downtime",
+        "máy",
+        "may",
+        "hiệu chuẩn",
+        "hieu chuan",
+        "bảo trì",
+        "bao tri",
+        "ngừng máy",
+        "ngung may",
+        "lịch sử bảo trì máy",
+        "lich su bao tri may"
+      ],
+      "document_types": [
+        "medilab.machine",
+        "medilab.machine.service",
+        "medilab.machine.booking",
+        "medilab.machine.method"
+      ],
+      "ways_out": [
+        {
+          "id": "bring-machine-back",
+          "label": "Bring the machine back into use",
+          "roles": [
+            "administrator"
+          ],
+          "who": "administrator, or the Lab Head for a calibration"
+        },
+        {
+          "id": "outsource",
+          "label": "Outsource the work",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "add-machine",
+          "label": "Add machine",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "whoever may create machines, and the Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "measurement-overruns",
+      "file": "machines-workload/measurement-overruns.md",
+      "title": "My measurement runs past the end of its booking",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "keywords": [
+        "overrun",
+        "past its end",
+        "more time",
+        "expected end",
+        "next booking at risk",
+        "lịch đặt máy",
+        "lich dat may",
+        "lịch máy",
+        "lich may"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.machine.booking.overrun.estimate",
+        "medilab.machine"
+      ],
+      "ways_out": [
+        {
+          "id": "finish-measurement",
+          "label": "Finish the measurement",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        },
+        {
+          "id": "report-expected-end",
+          "label": "Report the expected end",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        },
+        {
+          "id": "accept-or-set-end",
+          "label": "Accept or set an end",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "mark-end-unknown",
+          "label": "Mark the end unknown",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "move-my-reserved-booking",
+      "file": "machines-workload/move-my-reserved-booking.md",
+      "title": "I need to move my reserved booking",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "lab-head"
+      ],
+      "keywords": [
+        "move my booking",
+        "change booking time",
+        "reschedule request",
+        "another slot",
+        "another machine",
+        "Book Machine",
+        "yêu cầu dời lịch",
+        "yeu cau doi lich",
+        "lịch đặt máy",
+        "lich dat may",
+        "khung giờ",
+        "khung gio"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.machine.booking.book",
+        "medilab.machine.booking.move.refuse"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-lab-head",
+          "label": "Ask the Lab Head to move it",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        },
+        {
+          "id": "cancel-booking",
+          "label": "Cancel the booking",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "pinned-booking",
+      "file": "machines-workload/pinned-booking.md",
+      "title": "A pinned booking needs to move",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "pinned booking",
+        "pin",
+        "conflict",
+        "booking placed by hand",
+        "unpin",
+        "return to plan",
+        "lịch đặt máy",
+        "lich dat may",
+        "phương án xếp lại lịch",
+        "phuong an xep lai lich"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.plan.revision",
+        "medilab.plan.revision.move"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-lab-head",
+          "label": "Ask the Lab Head to move it",
+          "roles": [
+            "tester"
+          ],
+          "who": "the booking's tester"
+        },
+        {
+          "id": "return-to-plan",
+          "label": "Return it to the plan",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "cancel-booking",
+          "label": "Cancel the booking",
+          "roles": [
+            "tester"
+          ],
+          "who": "its tester, or the head for the department"
+        },
+        {
+          "id": "pull-earlier",
+          "label": "Pull it earlier",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ]
+    },
+    {
+      "id": "room-unavailable",
+      "file": "machines-workload/room-unavailable.md",
+      "title": "A room or location I need is unavailable",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "room unavailable",
+        "location unavailable",
+        "room closed",
+        "bookings returned",
+        "vị trí",
+        "vi tri",
+        "thời gian ngưng sử dụng vị trí",
+        "thoi gian ngung su dung vi tri",
+        "điểm nghẽn lịch",
+        "diem nghen lich"
+      ],
+      "document_types": [
+        "medilab.location",
+        "medilab.location.unavailability",
+        "medilab.machine.booking"
+      ],
+      "ways_out": [
+        {
+          "id": "reassign-or-claim",
+          "label": "Reassign or claim the work",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department, or an authorized tester of the department claiming it"
+        },
+        {
+          "id": "plan-overtime",
+          "label": "Plan OverTime",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "whoever may record OverTime"
+        },
+        {
+          "id": "outsource",
+          "label": "Outsource the test",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/shared.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "tester-on-leave",
+      "file": "machines-workload/tester-on-leave.md",
+      "title": "A tester's approved leave overlaps their bookings",
+      "category": "machines-workload",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "leave",
+        "time off",
+        "tester away",
+        "absent tester",
+        "bookings returned",
+        "reassign",
+        "thử nghiệm viên",
+        "thu nghiem vien",
+        "lịch đặt máy",
+        "lich dat may",
+        "làm thêm giờ",
+        "lam them gio"
+      ],
+      "document_types": [
+        "medilab.machine.booking",
+        "medilab.task",
+        "medilab.task.reassign",
+        "medilab.overtime",
+        "resource.calendar.leaves"
+      ],
+      "ways_out": [
+        {
+          "id": "reassign-task",
+          "label": "Reassign the task",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        },
+        {
+          "id": "claim-task",
+          "label": "Claim the task",
+          "roles": [
+            "tester"
+          ],
+          "who": "an authorized tester of the department"
+        },
+        {
+          "id": "plan-overtime",
+          "label": "Plan OverTime",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "head of department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "head-away-hand-over",
+      "file": "tasks/head-away-hand-over.md",
+      "title": "A head is away and their work must go on",
+      "category": "tasks",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "administrator"
+      ],
+      "keywords": [
+        "head away",
+        "head absent",
+        "head on leave",
+        "hand over work",
+        "backup",
+        "temporary role",
+        "role until a date",
+        "Roles Until a Date",
+        "vai trò có hạn",
+        "vai tro co han",
+        "vai trò",
+        "vai tro",
+        "trưởng phòng",
+        "truong phong",
+        "trưởng phòng thí nghiệm",
+        "truong phong thi nghiem",
+        "trưởng phòng kinh doanh",
+        "truong phong kinh doanh"
+      ],
+      "document_types": [
+        "medilab.role.grant",
+        "medilab.person",
+        "medilab.task",
+        "medilab.machine.booking"
+      ],
+      "ways_out": [
+        {
+          "id": "lab-head-runs-department",
+          "label": "The Lab Head runs the department",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        },
+        {
+          "id": "role-until-date",
+          "label": "Give a backup the role until a date",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrator"
+        }
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/specs/permissions.md",
+        "docs/business/approval-and-signing-chain.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "task-already-claimed",
+      "file": "tasks/task-already-claimed.md",
+      "title": "Someone else claimed the task first",
+      "category": "tasks",
+      "module": "shared",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sample-delivery-staff",
+        "sales",
+        "accountant"
+      ],
+      "keywords": [
+        "already claimed",
+        "task taken",
+        "someone claimed it",
+        "claimed by someone else",
+        "claim failed",
+        "two people claimed",
+        "cannot claim again",
+        "lost the task",
+        "nhiệm vụ",
+        "nhiem vu",
+        "hàng đợi",
+        "hang doi",
+        "việc cần làm",
+        "viec can lam"
+      ],
+      "document_types": [
+        "medilab.task"
+      ],
+      "ways_out": [
+        {
+          "id": "reassign-with-reason",
+          "label": "Reassign the task with a reason",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "A person with the task permissions, such as the head of department for their department; the Lab Head for testing tasks of any department"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "task-nobody-claims",
+      "file": "tasks/task-nobody-claims.md",
+      "title": "A task waits in a queue and nobody claims it",
+      "category": "tasks",
+      "module": "shared",
+      "roles": [
+        "administrator",
+        "head-of-department",
+        "sales"
+      ],
+      "keywords": [
+        "nobody claims",
+        "unclaimed task",
+        "unassigned task",
+        "task stuck in queue",
+        "role nobody holds",
+        "collection not claimed",
+        "last holder archived",
+        "hàng đợi",
+        "hang doi",
+        "nhiệm vụ",
+        "nhiem vu",
+        "loại nhiệm vụ",
+        "loai nhiem vu",
+        "vai trò",
+        "vai tro",
+        "quản trị viên",
+        "quan tri vien"
+      ],
+      "document_types": [
+        "medilab.task",
+        "medilab.task.type",
+        "medilab.role"
+      ],
+      "ways_out": [
+        {
+          "id": "assign-task",
+          "label": "Assign the task to a person",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "A person with the task permissions, such as the head of department for their department's queue"
+        },
+        {
+          "id": "give-role",
+          "label": "Give someone the role",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrator"
+        },
+        {
+          "id": "route-task-type",
+          "label": "Route the task type elsewhere",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrator"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/specs/permissions.md"
+      ]
+    },
+    {
+      "id": "tester-cannot-do-task",
+      "file": "tasks/tester-cannot-do-task.md",
+      "title": "The assigned tester cannot do the testing task",
+      "category": "tasks",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "tester cannot do task",
+        "reassign task",
+        "move task to another tester",
+        "change tester",
+        "Book Machine",
+        "nhiệm vụ",
+        "nhiem vu",
+        "thử nghiệm viên",
+        "thu nghiem vien",
+        "trưởng phòng",
+        "truong phong",
+        "quyền thử chỉ tiêu",
+        "quyen thu chi tieu"
+      ],
+      "document_types": [
+        "medilab.task",
+        "medilab.sample.test",
+        "medilab.machine.booking"
+      ],
+      "ways_out": [
+        {
+          "id": "move-task",
+          "label": "Move the task to another person of the department",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department; the Lab Head in any department"
+        },
+        {
+          "id": "book-for-another-tester",
+          "label": "Book the task for another tester",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "tester-not-authorized",
+      "file": "tasks/tester-not-authorized.md",
+      "title": "I cannot claim a testing task: not authorized, or another department's",
+      "category": "tasks",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "not authorized",
+        "cannot claim",
+        "claim refused",
+        "not on authorization list",
+        "parameter authorization",
+        "another department's task",
+        "other department",
+        "no proposed slot",
+        "quyền thử chỉ tiêu",
+        "quyen thu chi tieu",
+        "phòng ban",
+        "phong ban",
+        "hàng đợi",
+        "hang doi",
+        "nhiệm vụ",
+        "nhiem vu",
+        "trưởng phòng thí nghiệm",
+        "truong phong thi nghiem"
+      ],
+      "document_types": [
+        "medilab.task",
+        "medilab.parameter.authorization",
+        "medilab.sample.test"
+      ],
+      "ways_out": [
+        {
+          "id": "authorize-parameter",
+          "label": "Get the parameter on the authorization list",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        },
+        {
+          "id": "leave-to-department",
+          "label": "Leave the task to its department",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department; the Lab Head in any department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "collection-failed",
+      "file": "requests-samples/collection-failed.md",
+      "title": "The customer hands nothing over on a collection trip",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "keywords": [
+        "collection failed",
+        "failed collection",
+        "nobody at the site",
+        "samples not ready",
+        "customer not there",
+        "no samples collected",
+        "Collection failed",
+        "another collection",
+        "không lấy được mẫu",
+        "khong lay duoc mau",
+        "chuyến lấy mẫu",
+        "chuyen lay mau",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau",
+        "nhân viên kinh doanh",
+        "nhan vien kinh doanh"
+      ],
+      "document_types": [
+        "medilab.task",
+        "medilab.collection.failure",
+        "medilab.handover.record",
+        "sale.order"
+      ],
+      "ways_out": [
+        {
+          "id": "record-collection-failed",
+          "label": "Record the failed collection",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "The staff member who claimed the task"
+        },
+        {
+          "id": "arrange-another-collection",
+          "label": "Arrange another collection",
+          "roles": [
+            "sales"
+          ],
+          "who": "The order's salesperson"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "extra-samples",
+      "file": "requests-samples/extra-samples.md",
+      "title": "The customer hands over more samples than ordered",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "customer"
+      ],
+      "keywords": [
+        "extra samples",
+        "more samples than ordered",
+        "additional samples",
+        "surplus sample",
+        "too many samples",
+        "actual samples",
+        "give extra samples back",
+        "mẫu thừa",
+        "mau thua",
+        "trả mẫu",
+        "tra mau",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "giao nhận mẫu",
+        "giao nhan mau"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.handover.record",
+        "medilab.sample.return"
+      ],
+      "ways_out": [
+        {
+          "id": "record-extra-samples",
+          "label": "Record them with the actual handover",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        },
+        {
+          "id": "return-extra-samples",
+          "label": "Return them when the customer asks",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "fewer-samples-than-expected",
+      "file": "requests-samples/fewer-samples-than-expected.md",
+      "title": "Fewer samples arrive than expected",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "sales",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "fewer samples",
+        "missing samples",
+        "samples short",
+        "handed over short",
+        "not all samples",
+        "shortfall",
+        "actual samples",
+        "another collection",
+        "Start sample collection",
+        "giao nhận mẫu",
+        "giao nhan mau",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "chuyến lấy mẫu",
+        "chuyen lay mau",
+        "nhân viên kinh doanh",
+        "nhan vien kinh doanh"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.handover.record",
+        "medilab.test.request",
+        "medilab.task"
+      ],
+      "ways_out": [
+        {
+          "id": "start-another-collection",
+          "label": "Start another collection",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "cancel-test",
+          "label": "Cancel a test that cannot be done",
+          "roles": [
+            "head-of-department",
+            "lab-head"
+          ],
+          "who": "Head of the testing department, or the Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "handover-record-mistake",
+      "file": "requests-samples/handover-record-mistake.md",
+      "title": "A signed handover record has a mistake",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "customer"
+      ],
+      "keywords": [
+        "handover record mistake",
+        "wrong handover record",
+        "correct handover record",
+        "fix signed record",
+        "correction",
+        "signed record",
+        "Have the Customer Sign",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "giao nhận mẫu",
+        "giao nhan mau",
+        "chữ ký",
+        "chu ky",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau"
+      ],
+      "document_types": [
+        "medilab.handover.record"
+      ],
+      "ways_out": [
+        {
+          "id": "correct-with-new-record",
+          "label": "Correct it with a new record",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff; a record started by hand takes the person filling it in as the staff member who took the samples"
+        },
+        {
+          "id": "correct-in-mobile",
+          "label": "Correct it in Medilab Mobile during the trip",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "The staff member who took the samples"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "label-cannot-be-printed",
+      "file": "requests-samples/label-cannot-be-printed.md",
+      "title": "A sample's label will not print, or the sample cannot be handed to a department",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "customer"
+      ],
+      "keywords": [
+        "cannot print label",
+        "label refused",
+        "no Print Label button",
+        "print labels",
+        "sample label",
+        "obtain signature",
+        "handover to department refused",
+        "hand over sample",
+        "tem mẫu",
+        "tem mau",
+        "mã ptn",
+        "ma ptn",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "bàn giao tới phòng ban",
+        "ban giao toi phong ban"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.handover.record",
+        "medilab.sample.handover",
+        "medilab.test.request"
+      ],
+      "ways_out": [
+        {
+          "id": "receive-sample",
+          "label": "Receive the sample",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        },
+        {
+          "id": "customer-signs-record",
+          "label": "Have the customer sign the handover record",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "The staff member who took the samples"
+        },
+        {
+          "id": "print-and-hand-over",
+          "label": "Print the label, then hand the sample over",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "retained-sample-asked-back",
+      "file": "requests-samples/retained-sample-asked-back.md",
+      "title": "A customer asks for a sample back",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "tester",
+        "customer"
+      ],
+      "keywords": [
+        "sample back",
+        "return sample",
+        "give sample back",
+        "customer wants sample",
+        "retained sample",
+        "retention period",
+        "extra samples back",
+        "sample return",
+        "trả mẫu",
+        "tra mau",
+        "mẫu thừa",
+        "mau thua",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.sample.return"
+      ],
+      "ways_out": [
+        {
+          "id": "return-extra-samples",
+          "label": "Return the extra samples",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        },
+        {
+          "id": "return-retained-sample",
+          "label": "Return the retained sample",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/functional/laboratory_module/features/tester.md"
+      ]
+    },
+    {
+      "id": "sample-insufficient",
+      "file": "requests-samples/sample-insufficient.md",
+      "title": "A sample has too little material and is on hold",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "insufficient sample",
+        "not enough sample",
+        "too little sample",
+        "sample on hold",
+        "put on hold",
+        "Put On Hold",
+        "ask for more sample",
+        "collect again",
+        "more sample",
+        "chuyến lấy mẫu",
+        "chuyen lay mau",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau",
+        "trưởng phòng",
+        "truong phong"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.task",
+        "medilab.handover.record"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-collect-again",
+          "label": "Ask for the sample to be collected again",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department; the Lab Head in any department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "sample-not-paid-cannot-receive",
+      "file": "requests-samples/sample-not-paid-cannot-receive.md",
+      "title": "Samples cannot be received because the test request is not paid",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "sales",
+        "accountant",
+        "customer"
+      ],
+      "keywords": [
+        "cannot receive sample",
+        "receive refused",
+        "not paid",
+        "unpaid",
+        "advance not paid",
+        "payment hold",
+        "samples wait at reception",
+        "test request not confirmed",
+        "yêu cầu thử nghiệm",
+        "yeu cau thu nghiem",
+        "tạm ứng",
+        "tam ung",
+        "yêu cầu thanh toán",
+        "yeu cau thanh toan",
+        "đơn hàng",
+        "don hang"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.test.request",
+        "sale.order",
+        "account.payment",
+        "medilab.payment.request"
+      ],
+      "ways_out": [
+        {
+          "id": "pay-advance",
+          "label": "Pay the advance",
+          "roles": [
+            "customer"
+          ],
+          "who": "Customer"
+        },
+        {
+          "id": "confirm-payment",
+          "label": "Confirm the cash or transfer payment",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        },
+        {
+          "id": "confirm-order",
+          "label": "Confirm the order",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "sample-to-collect-again",
+      "file": "requests-samples/sample-to-collect-again.md",
+      "title": "A sample must be collected again",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sample-delivery-staff"
+      ],
+      "keywords": [
+        "collect again",
+        "recollect",
+        "request the same sample again",
+        "more sample",
+        "sample on hold",
+        "failed subcontract delivery",
+        "chuyến lấy mẫu",
+        "chuyen lay mau",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau",
+        "giao nhận mẫu",
+        "giao nhan mau",
+        "thầu phụ",
+        "thau phu"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.task",
+        "medilab.subcontract.dispatch"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-sample-again",
+          "label": "Ask for the sample again",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department; the Lab Head in any department"
+        },
+        {
+          "id": "claim-and-collect",
+          "label": "Claim the collection task and collect the sample",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        },
+        {
+          "id": "new-dispatch",
+          "label": "Put its tests in a new dispatch",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "sample-unusable",
+      "file": "requests-samples/sample-unusable.md",
+      "title": "A sample cannot be tested and must be rejected",
+      "category": "requests-samples",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "keywords": [
+        "unusable sample",
+        "reject sample",
+        "rejected sample",
+        "sample cannot be tested",
+        "damaged sample",
+        "bad condition",
+        "condition note",
+        "Reject",
+        "nhân viên giao nhận mẫu",
+        "nhan vien giao nhan mau",
+        "biên bản giao nhận mẫu",
+        "bien ban giao nhan mau",
+        "mẫu",
+        "chỉ tiêu của mẫu",
+        "chi tieu cua mau"
+      ],
+      "document_types": [
+        "medilab.sample",
+        "medilab.handover.record"
+      ],
+      "ways_out": [
+        {
+          "id": "record-unusable",
+          "label": "Record the sample as unusable",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ]
+    },
+    {
+      "id": "editing-service-down",
+      "file": "testing-results/editing-service-down.md",
+      "title": "Online editing is unavailable",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester"
+      ],
+      "keywords": [
+        "online editing down",
+        "editing service unavailable",
+        "Edit Online not working",
+        "ONLYOFFICE down",
+        "changes not saved",
+        "phiên chỉnh sửa trực tuyến",
+        "phien chinh sua truc tuyen",
+        "tệp phòng thí nghiệm",
+        "tep phong thi nghiem",
+        "tài liệu",
+        "tai lieu"
+      ],
+      "document_types": [
+        "medilab.laboratory.file",
+        "medilab.laboratory.editing.session"
+      ],
+      "ways_out": [
+        {
+          "id": "desktop-program",
+          "label": "Work in your desktop program",
+          "roles": [
+            "tester"
+          ],
+          "who": "Tester"
+        },
+        {
+          "id": "back-office-download",
+          "label": "Browse and download in the back office",
+          "roles": [
+            "tester"
+          ],
+          "who": "A member of the file's folder"
+        },
+        {
+          "id": "retry-later",
+          "label": "Retry later",
+          "roles": [
+            "tester"
+          ],
+          "who": "A person who may write the file"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/applications/medilab-sync.md",
+        "docs/specs/laboratory-files.md",
+        "docs/decisions/laboratory-files-architecture.md"
+      ]
+    },
+    {
+      "id": "file-conflict",
+      "file": "testing-results/file-conflict.md",
+      "title": "Two people changed the same file and it is in conflict",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester"
+      ],
+      "keywords": [
+        "file conflict",
+        "conflict version",
+        "two people changed the same file",
+        "upload conflict",
+        "Keep local file",
+        "Use server version",
+        "Medilab Sync",
+        "online editing conflict",
+        "tệp phòng thí nghiệm",
+        "tep phong thi nghiem",
+        "phiên bản tệp",
+        "phien ban tep",
+        "phiên chỉnh sửa trực tuyến",
+        "phien chinh sua truc tuyen"
+      ],
+      "document_types": [
+        "medilab.laboratory.file",
+        "medilab.laboratory.file.version",
+        "medilab.laboratory.editing.session"
+      ],
+      "ways_out": [
+        {
+          "id": "use-server-version",
+          "label": "Use server version",
+          "roles": [
+            "tester"
+          ],
+          "who": "The tester whose upload became the conflict"
+        },
+        {
+          "id": "keep-local-file",
+          "label": "Keep local file",
+          "roles": [
+            "tester"
+          ],
+          "who": "The tester whose upload became the conflict"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/applications/medilab-sync.md",
+        "docs/specs/laboratory-files.md"
+      ]
+    },
+    {
+      "id": "file-locked-by-someone-who-left",
+      "file": "testing-results/file-locked-by-someone-who-left.md",
+      "title": "A file stays locked by someone who left",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "administrator"
+      ],
+      "keywords": [
+        "file locked",
+        "locked by someone who left",
+        "abandoned lock",
+        "release a lock",
+        "cannot upload locked file",
+        "lock holder gone",
+        "File Locks",
+        "khóa tệp phòng thí nghiệm",
+        "khoa tep phong thi nghiem",
+        "tệp phòng thí nghiệm",
+        "tep phong thi nghiem",
+        "quản trị viên",
+        "quan tri vien"
+      ],
+      "document_types": [
+        "medilab.laboratory.file.lock",
+        "medilab.laboratory.file"
+      ],
+      "ways_out": [
+        {
+          "id": "release-lock",
+          "label": "Release the abandoned lock",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrator who administers folders and sees the folder's sample"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/specs/laboratory-files.md"
+      ]
+    },
+    {
+      "id": "file-version-rejected",
+      "file": "testing-results/file-version-rejected.md",
+      "title": "The head rejected a version of my result file",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "keywords": [
+        "file version rejected",
+        "result file rejected",
+        "rejection reason",
+        "corrected version",
+        "result folder",
+        "phiên bản tệp",
+        "phien ban tep",
+        "tệp phòng thí nghiệm",
+        "tep phong thi nghiem",
+        "thư mục của mẫu",
+        "thu muc cua mau",
+        "trưởng phòng",
+        "truong phong",
+        "chữ ký",
+        "chu ky"
+      ],
+      "document_types": [
+        "medilab.laboratory.file.version",
+        "medilab.laboratory.file"
+      ],
+      "ways_out": [
+        {
+          "id": "save-corrected-version",
+          "label": "Save a corrected version",
+          "roles": [
+            "tester"
+          ],
+          "who": "Tester"
+        },
+        {
+          "id": "withdraw-rejection",
+          "label": "Withdraw the rejection",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "The signer who rejected it"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/specs/laboratory-files.md",
+        "docs/business/approval-and-signing-chain.md"
+      ]
+    },
+    {
+      "id": "folder-access-lost",
+      "file": "testing-results/folder-access-lost.md",
+      "title": "Medilab Sync says I lost access to a folder",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "administrator"
+      ],
+      "keywords": [
+        "lost access",
+        "removed from folder",
+        "no longer a member",
+        "files paused",
+        "Stop syncing",
+        "add a member",
+        "thư mục phòng thí nghiệm",
+        "thu muc phong thi nghiem",
+        "thành viên thư mục",
+        "thanh vien thu muc",
+        "thư mục của mẫu",
+        "thu muc cua mau"
+      ],
+      "document_types": [
+        "medilab.laboratory.folder",
+        "medilab.laboratory.folder.member"
+      ],
+      "ways_out": [
+        {
+          "id": "add-back",
+          "label": "Add the person back",
+          "roles": [
+            "administrator"
+          ],
+          "who": "The folder's owner, or an administrator"
+        },
+        {
+          "id": "get-testing-task",
+          "label": "Get the testing task",
+          "roles": [
+            "tester"
+          ],
+          "who": "The tester by claiming, or the head of department by assigning"
+        },
+        {
+          "id": "stop-syncing",
+          "label": "Stop syncing",
+          "roles": [
+            "tester"
+          ],
+          "who": "The person"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/applications/medilab-sync.md",
+        "docs/specs/laboratory-files.md"
+      ]
+    },
+    {
+      "id": "folder-turned-off",
+      "file": "testing-results/folder-turned-off.md",
+      "title": "A laboratory folder refuses my uploads",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "administrator"
+      ],
+      "keywords": [
+        "folder refuses uploads",
+        "folder turned off",
+        "cannot upload",
+        "upload refused",
+        "folder archived",
+        "sample completed",
+        "sample cancelled",
+        "read-only folder",
+        "files waiting",
+        "turn the folder on",
+        "thư mục phòng thí nghiệm",
+        "thu muc phong thi nghiem",
+        "thư mục của mẫu",
+        "thu muc cua mau",
+        "tệp phòng thí nghiệm",
+        "tep phong thi nghiem",
+        "quản trị viên",
+        "quan tri vien"
+      ],
+      "document_types": [
+        "medilab.laboratory.folder"
+      ],
+      "ways_out": [
+        {
+          "id": "turn-on",
+          "label": "Turn the folder on",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrator who administers folders"
+        },
+        {
+          "id": "download",
+          "label": "Download what you need",
+          "roles": [
+            "tester"
+          ],
+          "who": "A member of the folder"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/applications/medilab-sync.md",
+        "docs/specs/laboratory-files.md"
+      ]
+    },
+    {
+      "id": "lost-computer",
+      "file": "testing-results/lost-computer.md",
+      "title": "I lost a computer that syncs my laboratory folders",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "administrator"
+      ],
+      "keywords": [
+        "lost computer",
+        "stolen computer",
+        "lost laptop",
+        "revoke a computer",
+        "revoke device",
+        "Medilab Sync",
+        "device key",
+        "sign in on another computer",
+        "thiết bị đăng nhập",
+        "thiet bi dang nhap",
+        "khóa API",
+        "khoa API",
+        "thư mục phòng thí nghiệm",
+        "thu muc phong thi nghiem",
+        "quản trị viên",
+        "quan tri vien"
+      ],
+      "document_types": [
+        "medilab.laboratory.device"
+      ],
+      "ways_out": [
+        {
+          "id": "revoke-computer",
+          "label": "Revoke the lost computer",
+          "roles": [
+            "tester"
+          ],
+          "who": "The tester, for their own computer, or an administrator, for any computer"
+        },
+        {
+          "id": "another-computer",
+          "label": "Work on another computer",
+          "roles": [
+            "tester"
+          ],
+          "who": "Tester"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/applications/medilab-sync.md",
+        "docs/specs/laboratory-files.md"
+      ]
+    },
+    {
+      "id": "regulation-changed-or-expired",
+      "file": "testing-results/regulation-changed-or-expired.md",
+      "title": "The sample's regulation changed or expired while it is being tested",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "keywords": [
+        "regulation changed",
+        "regulation expired",
+        "new limits",
+        "comparison limit",
+        "conclusion cleared",
+        "insufficient basis",
+        "QCVN",
+        "quy chuẩn",
+        "quy chuan",
+        "giới hạn quy chuẩn",
+        "gioi han quy chuan",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem"
+      ],
+      "document_types": [
+        "medilab.test.result",
+        "medilab.sample",
+        "medilab.regulation",
+        "medilab.regulation.limit",
+        "medilab.change.request"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-lab-head",
+          "label": "Turn to the Lab Head",
+          "roles": [
+            "tester",
+            "head-of-department"
+          ],
+          "who": "Tester or head of department"
+        },
+        {
+          "id": "change-request",
+          "label": "Raise a change request",
+          "roles": [
+            "tester"
+          ],
+          "who": "A tester or head who can edit results"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "result-interrupted",
+      "file": "testing-results/result-interrupted.md",
+      "title": "A machine fault interrupted a result and the head must assess it",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "interrupted result",
+        "interrupted measurement",
+        "machine breakdown",
+        "lost calibration",
+        "usable",
+        "retest",
+        "more sample",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "đo lại",
+        "do lai",
+        "trưởng phòng",
+        "truong phong",
+        "máy",
+        "lịch đặt máy",
+        "lich dat may"
+      ],
+      "document_types": [
+        "medilab.test.result",
+        "medilab.sample.test",
+        "medilab.machine.booking"
+      ],
+      "ways_out": [
+        {
+          "id": "usable",
+          "label": "Usable",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department, or the Lab Head in any department"
+        },
+        {
+          "id": "needs-retest",
+          "label": "Needs a retest",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department, or the Lab Head in any department"
+        },
+        {
+          "id": "needs-more-sample",
+          "label": "Needs more sample",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department, or the Lab Head in any department"
+        }
+      ],
+      "sources": [
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/business-flows.md",
+        "docs/business/testing-schedule.md"
+      ]
+    },
+    {
+      "id": "result-rejected-by-head",
+      "file": "testing-results/result-rejected-by-head.md",
+      "title": "The head of department rejected my result",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "result rejected",
+        "rejected result",
+        "rejection reason",
+        "retest",
+        "measure again",
+        "new testing task",
+        "new booking",
+        "sent back",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "trưởng phòng",
+        "truong phong",
+        "đo lại",
+        "do lai",
+        "lịch đặt máy",
+        "lich dat may",
+        "chỉ tiêu của mẫu",
+        "chi tieu cua mau"
+      ],
+      "document_types": [
+        "medilab.test.result",
+        "medilab.sample.test",
+        "medilab.task",
+        "medilab.machine.booking"
+      ],
+      "ways_out": [
+        {
+          "id": "retest",
+          "label": "Retest",
+          "roles": [
+            "tester"
+          ],
+          "who": "The tester the new testing task is assigned to"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "result-sent-by-mistake",
+      "file": "testing-results/result-sent-by-mistake.md",
+      "title": "I sent a result for approval by mistake and need it back",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "keywords": [
+        "sent by mistake",
+        "take back a result",
+        "withdraw a result",
+        "retract",
+        "unsend",
+        "wrong value sent",
+        "result awaiting approval",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "chữ ký",
+        "chu ky",
+        "trưởng phòng",
+        "truong phong"
+      ],
+      "document_types": [
+        "medilab.test.result",
+        "medilab.change.request"
+      ],
+      "ways_out": [
+        {
+          "id": "retract",
+          "label": "Retract",
+          "roles": [
+            "tester"
+          ],
+          "who": "Its tester"
+        },
+        {
+          "id": "send-again",
+          "label": "Send it again",
+          "roles": [
+            "tester"
+          ],
+          "who": "Its tester"
+        },
+        {
+          "id": "change-request",
+          "label": "Raise a change request",
+          "roles": [
+            "tester"
+          ],
+          "who": "A tester or head who can edit results"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "result-to-correct-after-signed",
+      "file": "testing-results/result-to-correct-after-signed.md",
+      "title": "A result must be corrected after the head approved it",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "correct an approved result",
+        "correction",
+        "change request",
+        "mistake in a result",
+        "new version",
+        "replaced version",
+        "yêu cầu thay đổi",
+        "yeu cau thay doi",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "phiên bản mới",
+        "phien ban moi",
+        "phiếu kết quả",
+        "phieu ket qua"
+      ],
+      "document_types": [
+        "medilab.test.result",
+        "medilab.change.request",
+        "medilab.test.report"
+      ],
+      "ways_out": [
+        {
+          "id": "change-request",
+          "label": "Raise a change request",
+          "roles": [
+            "tester"
+          ],
+          "who": "A tester or head who can edit results"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/shared.md",
+        "docs/business/approval-and-signing-chain.md"
+      ]
+    },
+    {
+      "id": "subcontractor-result-rejected",
+      "file": "testing-results/subcontractor-result-rejected.md",
+      "title": "The head rejects a subcontractor's result",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "subcontractor",
+        "tester"
+      ],
+      "keywords": [
+        "subcontractor result rejected",
+        "reject outsourced result",
+        "outsourced result wrong",
+        "enter result again",
+        "rejected results to enter again",
+        "new result from subcontractor",
+        "thầu phụ",
+        "thau phu",
+        "phiếu gửi thầu phụ",
+        "phieu gui thau phu",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "thử nghiệm viên",
+        "thu nghiem vien"
+      ],
+      "document_types": [
+        "medilab.test.result",
+        "medilab.subcontract.dispatch",
+        "medilab.sample.test"
+      ],
+      "ways_out": [
+        {
+          "id": "enter-new-result",
+          "label": "Enter the new result",
+          "roles": [
+            "subcontractor"
+          ],
+          "who": "The subcontractor, or a lab QA"
+        },
+        {
+          "id": "approve-new-result",
+          "label": "Approve the new result",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/subcontractor.md",
+        "docs/functional/laboratory_module/features/tester.md"
+      ]
+    },
+    {
+      "id": "test-cannot-be-done",
+      "file": "testing-results/test-cannot-be-done.md",
+      "title": "A test cannot be done and must be cancelled",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "tester"
+      ],
+      "keywords": [
+        "test cannot be done",
+        "cancel a test",
+        "cancel sample test",
+        "parameter cannot be tested",
+        "cancellation reason",
+        "left out of the report",
+        "chỉ tiêu của mẫu",
+        "chi tieu cua mau",
+        "chỉ tiêu",
+        "chi tieu",
+        "trưởng phòng",
+        "truong phong",
+        "phiếu kết quả",
+        "phieu ket qua"
+      ],
+      "document_types": [
+        "medilab.sample.test",
+        "medilab.sample.test.cancel"
+      ],
+      "ways_out": [
+        {
+          "id": "cancel-test",
+          "label": "Cancel the test with a reason",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department, a person of the department of the test's testing task who may edit sample tests; the Lab Head in any department"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/overview.md"
+      ]
+    },
+    {
+      "id": "unusual-result-warning",
+      "file": "testing-results/unusual-result-warning.md",
+      "title": "My result warns that it is unusual before I send it",
+      "category": "testing-results",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "keywords": [
+        "unusual result",
+        "sanity check",
+        "sanity warning",
+        "usual range",
+        "close to the limit",
+        "above the limit",
+        "below the limit",
+        "red",
+        "yellow",
+        "warning before sending",
+        "kết quả thử nghiệm",
+        "ket qua thu nghiem",
+        "giới hạn quy chuẩn",
+        "gioi han quy chuan",
+        "quy chuẩn",
+        "quy chuan"
+      ],
+      "document_types": [
+        "medilab.test.result"
+      ],
+      "ways_out": [
+        {
+          "id": "check-measurement",
+          "label": "Check the measurement",
+          "roles": [
+            "tester"
+          ],
+          "who": "Tester"
+        },
+        {
+          "id": "send-anyway",
+          "label": "Send it anyway",
+          "roles": [
+            "tester"
+          ],
+          "who": "Tester"
+        }
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ]
+    },
+    {
+      "id": "change-request-rejected",
+      "file": "signing/change-request-rejected.md",
+      "title": "My change request was rejected",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "keywords": [
+        "change request rejected",
+        "correction rejected",
+        "rejected change",
+        "rejection reason",
+        "signed document unchanged",
+        "raise another change request",
+        "yêu cầu thay đổi",
+        "chuỗi phê duyệt",
+        "yeu cau thay doi",
+        "chuoi phe duyet"
+      ],
+      "document_types": [
+        "medilab.change.request",
+        "medilab.change.request.reject",
+        "medilab.change.request.raise"
+      ],
+      "ways_out": [
+        {
+          "id": "raise-another",
+          "label": "Raise another change request",
+          "roles": [
+            "tester"
+          ],
+          "who": "A person who can edit that type of document, or sample delivery staff for a report"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/specs/test-reports.md"
+      ]
+    },
+    {
+      "id": "correction-while-report-signing",
+      "file": "signing/correction-while-report-signing.md",
+      "title": "A result must be corrected while its report awaits signing",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "keywords": [
+        "correction during signing",
+        "report awaiting signature",
+        "wrong result before issue",
+        "stop report signing",
+        "pending digital signing",
+        "result change request",
+        "reject report",
+        "phiếu kết quả",
+        "yêu cầu thay đổi",
+        "bản PDF chờ duyệt",
+        "phieu ket qua",
+        "yeu cau thay doi",
+        "ban PDF cho duyet"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.test.result",
+        "medilab.change.request",
+        "medilab.change.request.raise",
+        "medilab.test.report.reject"
+      ],
+      "ways_out": [
+        {
+          "id": "result-change-request",
+          "label": "Change request on the result",
+          "roles": [
+            "tester"
+          ],
+          "who": "A person who can edit results"
+        },
+        {
+          "id": "lab-head-rejects-report",
+          "label": "The Lab Head rejects the report",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/specs/test-reports.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "digital-signing-unavailable",
+      "file": "signing/digital-signing-unavailable.md",
+      "title": "A signed report stays in Pending Digital Signing",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head",
+        "administrator",
+        "sales"
+      ],
+      "keywords": [
+        "Pending Digital Signing",
+        "digital signing failed",
+        "Viettel Sign down",
+        "Retry Digital Signing",
+        "report not issued",
+        "certificate expired",
+        "certificate revoked",
+        "chữ ký số",
+        "chứng thư số",
+        "phiếu kết quả",
+        "chu ky so",
+        "chung thu so",
+        "phieu ket qua"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.digital.signature",
+        "medilab.signing.certificate"
+      ],
+      "ways_out": [
+        {
+          "id": "retry-digital-signing",
+          "label": "Retry Digital Signing",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "A person who opens the pending report"
+        },
+        {
+          "id": "refresh-certificates",
+          "label": "Refresh the certificates",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrators"
+        },
+        {
+          "id": "turn-off-digital-signing",
+          "label": "Turn digital signing off",
+          "roles": [
+            "administrator"
+          ],
+          "who": "The administrator, in the Laboratory settings"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/specs/digital-signing.md",
+        "docs/specs/test-reports.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "record-delivery-refused",
+      "file": "signing/record-delivery-refused.md",
+      "title": "Recording a report's delivery is refused",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "keywords": [
+        "Record Delivery refused",
+        "cannot record delivery",
+        "report not on Reports to Deliver",
+        "delivery not started",
+        "posting task claimed by someone else",
+        "who received the report",
+        "handover time",
+        "report not issued",
+        "already sent",
+        "giao phiếu kết quả",
+        "nhiệm vụ gửi phiếu",
+        "nhân viên giao nhận mẫu",
+        "giao phieu ket qua",
+        "nhiem vu gui phieu",
+        "nhan vien giao nhan mau"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.test.report.deliver",
+        "medilab.test.report.delivery.start",
+        "medilab.task"
+      ],
+      "ways_out": [
+        {
+          "id": "sales-starts-delivery",
+          "label": "Sales starts the delivery",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales; without E-commerce, the staff who may deliver reports"
+        },
+        {
+          "id": "claimer-records",
+          "label": "The claimer records a postal delivery",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "The staff member who claimed its posting task"
+        },
+        {
+          "id": "complete-confirmation",
+          "label": "Complete the confirmation",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Staff with the permission to deliver reports"
+        }
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/test-reports.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "regulation-expired-before-issue",
+      "file": "signing/regulation-expired-before-issue.md",
+      "title": "A report's regulation expired before the report is issued",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head",
+        "sales",
+        "customer"
+      ],
+      "keywords": [
+        "regulation expired",
+        "expired regulation",
+        "QCVN expired",
+        "regulation basis",
+        "comparison basis",
+        "confirm the basis",
+        "changed comparison scope",
+        "customer agreement",
+        "quy chuẩn",
+        "giới hạn quy chuẩn",
+        "phiếu kết quả",
+        "trưởng phòng thí nghiệm",
+        "quy chuan",
+        "gioi han quy chuan",
+        "phieu ket qua",
+        "truong phong thi nghiem"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.regulation",
+        "medilab.sample"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-lab-head",
+          "label": "Turn to the Lab Head",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        },
+        {
+          "id": "agree-changed-scope",
+          "label": "Agree a changed comparison scope",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales, with the customer"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/overview.md"
+      ]
+    },
+    {
+      "id": "report-delivery-to-revoke",
+      "file": "signing/report-delivery-to-revoke.md",
+      "title": "A report delivery was recorded by mistake",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "keywords": [
+        "revoke delivery",
+        "delivery recorded by mistake",
+        "wrong delivery",
+        "undo delivery",
+        "Revoke Delivery",
+        "Sent to Customer",
+        "wrong recipient",
+        "report not delivered",
+        "giao phiếu kết quả",
+        "đã gửi khách hàng",
+        "đã phát hành phiếu",
+        "nhiệm vụ gửi phiếu",
+        "nhân viên giao nhận mẫu",
+        "giao phieu ket qua",
+        "da gui khach hang",
+        "da phat hanh phieu",
+        "nhiem vu gui phieu",
+        "nhan vien giao nhan mau"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.test.report.deliver",
+        "medilab.task"
+      ],
+      "ways_out": [
+        {
+          "id": "revoke-delivery",
+          "label": "Revoke Delivery",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "The person who recorded the delivery"
+        },
+        {
+          "id": "record-again",
+          "label": "Record the delivery again",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Staff with the permission to deliver reports; for a postal delivery, the staff member who claimed its posting task"
+        }
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md",
+        "docs/specs/test-reports.md",
+        "docs/functional/shared.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "report-pdf-changed",
+      "file": "signing/report-pdf-changed.md",
+      "title": "Signing a report is refused because its PDF is no longer current",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head"
+      ],
+      "keywords": [
+        "sign refused",
+        "cannot sign report",
+        "PDF no longer current",
+        "PDF changed",
+        "stale PDF",
+        "new PDF prepared",
+        "Review PDF",
+        "data changed",
+        "snapshot changed",
+        "bản PDF chờ duyệt",
+        "phiếu kết quả",
+        "trưởng phòng thí nghiệm",
+        "ban PDF cho duyet",
+        "phieu ket qua",
+        "truong phong thi nghiem"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.test.report.candidate",
+        "medilab.signature"
+      ],
+      "ways_out": [
+        {
+          "id": "review-new-pdf",
+          "label": "Review the new PDF",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        },
+        {
+          "id": "prepare-pdf",
+          "label": "Prepare PDF",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/specs/test-reports.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "report-preparation-blocked",
+      "file": "signing/report-preparation-blocked.md",
+      "title": "A report's PDF cannot be prepared",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head",
+        "administrator",
+        "head-of-department"
+      ],
+      "keywords": [
+        "report PDF not prepared",
+        "preparation blocked",
+        "data mismatch",
+        "conversion failed",
+        "ONLYOFFICE down",
+        "missing binding",
+        "Prepare PDF",
+        "phiếu kết quả",
+        "bản PDF chờ duyệt",
+        "phieu ket qua",
+        "ban PDF cho duyet"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.test.report.draft",
+        "medilab.test.report.candidate",
+        "medilab.report.template.version"
+      ],
+      "ways_out": [
+        {
+          "id": "correct-business-data",
+          "label": "Correct the business data",
+          "roles": [
+            "any"
+          ],
+          "who": "The person allowed to change that record"
+        },
+        {
+          "id": "prepare-pdf",
+          "label": "Prepare PDF",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/specs/test-reports.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "report-rejected-by-lab-head",
+      "file": "signing/report-rejected-by-lab-head.md",
+      "title": "The Lab Head rejected a report and named results to check again",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head",
+        "head-of-department",
+        "tester"
+      ],
+      "keywords": [
+        "report rejected",
+        "rejected report",
+        "results to check again",
+        "named results",
+        "approve again",
+        "retest",
+        "phiếu kết quả",
+        "trưởng phòng thí nghiệm",
+        "trưởng phòng",
+        "phieu ket qua",
+        "truong phong thi nghiem",
+        "truong phong"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.test.report.reject",
+        "medilab.test.result",
+        "medilab.test.result.reject"
+      ],
+      "ways_out": [
+        {
+          "id": "approve-again",
+          "label": "Approve the result again",
+          "roles": [
+            "head-of-department",
+            "lab-head"
+          ],
+          "who": "Head of department of the result, or the Lab Head for a result they did not enter"
+        },
+        {
+          "id": "reject-to-tester",
+          "label": "Reject the result to the tester",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department of the result"
+        }
+      ],
+      "sources": [
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ]
+    },
+    {
+      "id": "report-to-correct-after-issue",
+      "file": "signing/report-to-correct-after-issue.md",
+      "title": "An issued report has a mistake and must be corrected",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "lab-head",
+        "head-of-department",
+        "tester",
+        "sample-delivery-staff"
+      ],
+      "keywords": [
+        "correct an issued report",
+        "wrong report",
+        "report change request",
+        "replacement report",
+        "yêu cầu thay đổi",
+        "phiếu kết quả",
+        "đã phát hành phiếu",
+        "đã gửi khách hàng",
+        "yeu cau thay doi",
+        "phieu ket qua",
+        "da phat hanh phieu",
+        "da gui khach hang"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "medilab.change.request",
+        "medilab.change.request.raise",
+        "medilab.test.result"
+      ],
+      "ways_out": [
+        {
+          "id": "report-change-request",
+          "label": "Raise a change request on the report",
+          "roles": [
+            "sample-delivery-staff"
+          ],
+          "who": "Sample delivery staff"
+        },
+        {
+          "id": "result-change-request",
+          "label": "Correct a printed result",
+          "roles": [
+            "tester"
+          ],
+          "who": "A person who can edit results, such as a tester"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/specs/test-reports.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "sign-for-someone-else",
+      "file": "signing/sign-for-someone-else.md",
+      "title": "Someone asks me to sign in another person's name",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "administrator"
+      ],
+      "keywords": [
+        "sign for someone else",
+        "sign on behalf",
+        "sign for my boss",
+        "use their account",
+        "use their phone",
+        "use their code",
+        "sign in another name",
+        "chữ ký",
+        "cấp phê duyệt",
+        "vai trò có hạn",
+        "chu ky",
+        "cap phe duyet",
+        "vai tro co han"
+      ],
+      "document_types": [
+        "medilab.signature",
+        "medilab.signing.confirmation",
+        "medilab.role.grant"
+      ],
+      "ways_out": [
+        {
+          "id": "sign-own-name",
+          "label": "Sign in your own name",
+          "roles": [
+            "any"
+          ],
+          "who": "A holder of the level's role, or of a higher level's role in the same chain"
+        },
+        {
+          "id": "backup-signer",
+          "label": "Give the top level's role to a backup",
+          "roles": [
+            "administrator"
+          ],
+          "who": "An administrator"
+        }
+      ],
+      "sources": [
+        "docs/business/approval-and-signing-chain.md",
+        "docs/functional/shared.md",
+        "docs/specs/signatures.md",
+        "docs/specs/permissions.md"
+      ]
+    },
+    {
+      "id": "signature-not-set-up",
+      "file": "signing/signature-not-set-up.md",
+      "title": "I cannot sign because my signature or signing authenticator is missing",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "keywords": [
+        "cannot sign",
+        "signing refused",
+        "no signature",
+        "add my signature",
+        "signature image",
+        "draw signature",
+        "upload signature",
+        "set up authenticator",
+        "signing authenticator",
+        "My Signature",
+        "chữ ký",
+        "chu ky"
+      ],
+      "document_types": [
+        "medilab.person",
+        "medilab.my.signature",
+        "medilab.signing.confirmation"
+      ],
+      "ways_out": [
+        {
+          "id": "set-up-authenticator",
+          "label": "Set up the signing authenticator",
+          "roles": [
+            "any"
+          ],
+          "who": "The person themselves"
+        },
+        {
+          "id": "add-signature",
+          "label": "Add your signature",
+          "roles": [
+            "any"
+          ],
+          "who": "The person themselves"
+        }
+      ],
+      "sources": [
+        "docs/specs/signatures.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "signed-by-mistake",
+      "file": "signing/signed-by-mistake.md",
+      "title": "I signed by mistake and want to withdraw my signature",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "tester",
+        "sample-delivery-staff"
+      ],
+      "keywords": [
+        "signed by mistake",
+        "withdraw signature",
+        "take back signature",
+        "undo signature",
+        "withdrawal refused",
+        "chữ ký",
+        "quy trình ký",
+        "chuỗi phê duyệt",
+        "chu ky",
+        "quy trinh ky",
+        "chuoi phe duyet"
+      ],
+      "document_types": [
+        "medilab.signature",
+        "medilab.signing.process",
+        "medilab.change.request",
+        "medilab.test.report.reject"
+      ],
+      "ways_out": [
+        {
+          "id": "withdraw-own-signature",
+          "label": "Withdraw your own signature",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "The signer, even after losing the permission or role of their level"
+        },
+        {
+          "id": "change-request",
+          "label": "Raise a change request",
+          "roles": [
+            "tester"
+          ],
+          "who": "A person who can edit that type of document, or sample delivery staff for a report"
+        },
+        {
+          "id": "lab-head-rejects-report",
+          "label": "The Lab Head rejects the unissued report",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/business/approval-and-signing-chain.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/overview.md",
+        "docs/specs/test-reports.md",
+        "docs/specs/signatures.md"
+      ]
+    },
+    {
+      "id": "signer-absent",
+      "file": "signing/signer-absent.md",
+      "title": "The person who should sign is away",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "administrator"
+      ],
+      "keywords": [
+        "signer absent",
+        "signer away",
+        "signer on leave",
+        "nobody to sign",
+        "backup signer",
+        "role until a date",
+        "Roles Until a Date",
+        "cấp phê duyệt",
+        "vai trò có hạn",
+        "cap phe duyet",
+        "vai tro co han"
+      ],
+      "document_types": [
+        "medilab.signature",
+        "medilab.approval.chain",
+        "medilab.approval.level",
+        "medilab.role.grant",
+        "medilab.task"
+      ],
+      "ways_out": [
+        {
+          "id": "same-role-signs",
+          "label": "Another holder of the level's role signs",
+          "roles": [
+            "any"
+          ],
+          "who": "Any holder of the level's role"
+        },
+        {
+          "id": "higher-level-signs",
+          "label": "A holder of a higher level's role signs",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "A holder of a higher level's role in the same chain"
+        },
+        {
+          "id": "lab-head-approves-result",
+          "label": "The Lab Head approves the result",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "Lab Head, for a result they did not enter"
+        },
+        {
+          "id": "backup-signer",
+          "label": "Give the top level's role to a backup",
+          "roles": [
+            "administrator"
+          ],
+          "who": "An administrator"
+        }
+      ],
+      "sources": [
+        "docs/business/approval-and-signing-chain.md",
+        "docs/functional/shared.md",
+        "docs/specs/permissions.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "signing-code-refused",
+      "file": "signing/signing-code-refused.md",
+      "title": "My signing code is refused, or I lost my authenticator",
+      "category": "signing",
+      "module": "sol_laboratory",
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "sample-delivery-staff",
+        "administrator"
+      ],
+      "keywords": [
+        "signing code refused",
+        "wrong code",
+        "code not accepted",
+        "authenticator code",
+        "codes refused for 15 minutes",
+        "lost phone",
+        "new phone",
+        "reset authenticator",
+        "signing authenticator",
+        "signing confirmation",
+        "Google Authenticator",
+        "Microsoft Authenticator",
+        "My Signature",
+        "chữ ký",
+        "chu ky"
+      ],
+      "document_types": [
+        "medilab.person",
+        "medilab.signing.confirmation",
+        "medilab.my.signature"
+      ],
+      "ways_out": [
+        {
+          "id": "new-code",
+          "label": "Enter a new code",
+          "roles": [
+            "any"
+          ],
+          "who": "The signer"
+        },
+        {
+          "id": "wait-refusal",
+          "label": "Wait for the refusal to end",
+          "roles": [
+            "any"
+          ],
+          "who": "The signer"
+        },
+        {
+          "id": "reset-authenticator",
+          "label": "Reset a lost authenticator",
+          "roles": [
+            "administrator"
+          ],
+          "who": "An administrator"
+        }
+      ],
+      "sources": [
+        "docs/specs/signatures.md",
+        "docs/functional/shared.md"
+      ]
+    },
+    {
+      "id": "order-not-feasible-at-confirmation",
+      "file": "priority-orders/order-not-feasible-at-confirmation.md",
+      "title": "The order is no longer feasible when I confirm it",
+      "category": "priority-orders",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "head-of-department",
+        "administrator"
+      ],
+      "keywords": [
+        "confirm order refused",
+        "order not feasible",
+        "Can be performed no",
+        "In time no",
+        "reason group",
+        "cannot confirm order",
+        "đánh giá khả thi đơn hàng",
+        "danh gia kha thi don hang",
+        "đơn hàng",
+        "don hang"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation"
+      ],
+      "ways_out": [
+        {
+          "id": "revise-quotation",
+          "label": "Revise the quotation",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales, while the order is claimed"
+        },
+        {
+          "id": "ask-head-of-department",
+          "label": "Ask the head of department",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales, outside the system"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/scheduling.md",
+        "docs/decisions/order-feasibility-and-combined-runs.md",
+        "docs/functional/ecommerce_module/features/admin.md"
+      ]
+    },
+    {
+      "id": "priority-check-stale",
+      "file": "priority-orders/priority-check-stale.md",
+      "title": "Accepting priority is refused because the schedule changed",
+      "category": "priority-orders",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "keywords": [
+        "accept priority refused",
+        "schedule changed",
+        "answer changed",
+        "new answer",
+        "check again",
+        "outdated check",
+        "priority request",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "ảnh hưởng đến lịch",
+        "anh huong den lich",
+        "xét duyệt đơn ưu tiên",
+        "xet duyet don uu tien"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.priority.review"
+      ],
+      "ways_out": [
+        {
+          "id": "decide-request-now-fits",
+          "label": "Decide a request that now fits",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "ask-review",
+          "label": "Ask for a review",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "offer-earliest-date",
+          "label": "Offer the earliest date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "decline-priority",
+          "label": "Decline priority",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "priority-request-date-infeasible",
+      "file": "priority-orders/priority-request-date-infeasible.md",
+      "title": "The customer's priority date cannot be met",
+      "category": "priority-orders",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "keywords": [
+        "priority date cannot be met",
+        "requested date infeasible",
+        "earliest date",
+        "earliest feasible date",
+        "Use earliest date",
+        "cannot finish before the date",
+        "priority request",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "không kịp",
+        "khong kip",
+        "ngày khách yêu cầu",
+        "ngay khach yeu cau",
+        "ảnh hưởng đến lịch",
+        "anh huong den lich"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.priority.review"
+      ],
+      "ways_out": [
+        {
+          "id": "offer-earliest-date",
+          "label": "Offer the earliest date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "ask-review-before-declining",
+          "label": "Ask for a review before declining",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "decline-priority",
+          "label": "Decline priority",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/scheduling.md",
+        "docs/functional/business-flows.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "priority-request-moves-other-work",
+      "file": "priority-orders/priority-request-moves-other-work.md",
+      "title": "A priority request moves other work or affects other customers",
+      "category": "priority-orders",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "keywords": [
+        "priority request moves other work",
+        "affects other customers",
+        "Check schedule",
+        "Ask Head of Laboratory",
+        "priority review",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "xét duyệt đơn ưu tiên",
+        "xet duyet don uu tien",
+        "phải dời việc khác",
+        "phai doi viec khac",
+        "ảnh hưởng khách hàng khác",
+        "anh huong khach hang khac"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.priority.review"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-priority-review",
+          "label": "Ask for a priority review",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "accept-after-approval",
+          "label": "Accept after approval",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "decline-after-approval",
+          "label": "Decline after approval",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "priority-review-refused",
+      "file": "priority-orders/priority-review-refused.md",
+      "title": "The Lab Head refused the priority review",
+      "category": "priority-orders",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "keywords": [
+        "priority review refused",
+        "review refused",
+        "refusal note",
+        "Head of Laboratory refused",
+        "priority not approved",
+        "cannot accept priority",
+        "xét duyệt đơn ưu tiên",
+        "xet duyet don uu tien",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "trưởng phòng thí nghiệm",
+        "truong phong thi nghiem"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.priority.review"
+      ],
+      "ways_out": [
+        {
+          "id": "decline-priority",
+          "label": "Decline priority",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "change-order-check-again",
+          "label": "Change the order and check again",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/scheduling.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ]
+    },
+    {
+      "id": "customer-refuses-new-date",
+      "file": "quotations-invoices/customer-refuses-new-date.md",
+      "title": "The customer refuses the new return date",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "head-of-department",
+        "customer"
+      ],
+      "keywords": [
+        "customer refuses new date",
+        "refused later return date",
+        "customer does not agree",
+        "unfulfillable part",
+        "cancel part of the order",
+        "keep the agreed date",
+        "yêu cầu hủy",
+        "yeu cau huy",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien",
+        "thay đổi ngày trả kết quả dự kiến",
+        "thay doi ngay tra ket qua du kien"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.cancellation.request",
+        "medilab.change.request",
+        "medilab.plan.revision"
+      ],
+      "ways_out": [
+        {
+          "id": "free-capacity",
+          "label": "Free capacity",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/business-flows.md",
+        "docs/specs/scheduling.md",
+        "docs/decisions/order-feasibility-and-combined-runs.md",
+        "docs/functional/ecommerce_module/features/customer.md"
+      ]
+    },
+    {
+      "id": "customer-wants-to-cancel",
+      "file": "quotations-invoices/customer-wants-to-cancel.md",
+      "title": "A customer wants to cancel an order",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "customer",
+        "sales"
+      ],
+      "keywords": [
+        "cancel an order",
+        "cancellation request",
+        "Request cancellation",
+        "withdraw a cancellation request",
+        "cancel part of the order",
+        "refund after cancelling",
+        "yêu cầu hủy",
+        "yeu cau huy",
+        "đơn hàng",
+        "don hang",
+        "yêu cầu thay đổi",
+        "yeu cau thay doi"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.cancellation.request",
+        "medilab.change.request"
+      ],
+      "ways_out": [
+        {
+          "id": "cancel-before-confirmation",
+          "label": "Cancel before confirmation",
+          "roles": [
+            "customer",
+            "sales"
+          ],
+          "who": "The customer; Sales"
+        },
+        {
+          "id": "accept-whole-order",
+          "label": "Accept the whole order",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "decline-with-reply",
+          "label": "Decline with a reply",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/customer.md",
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/business-flows.md",
+        "docs/specs/payment-requests.md"
+      ]
+    },
+    {
+      "id": "email-bounced",
+      "file": "quotations-invoices/email-bounced.md",
+      "title": "An e-mail to a customer bounced",
+      "category": "quotations-invoices",
+      "module": "shared",
+      "roles": [
+        "sales"
+      ],
+      "keywords": [
+        "email bounced",
+        "bounce",
+        "undelivered notice",
+        "wrong email address",
+        "invalid email address",
+        "correct the address",
+        "confirmation link",
+        "contact the customer",
+        "email gửi đi",
+        "email gui di",
+        "liên hệ",
+        "lien he",
+        "người liên hệ",
+        "nguoi lien he"
+      ],
+      "document_types": [
+        "mail.notification",
+        "res.partner"
+      ],
+      "ways_out": [
+        {
+          "id": "reach-customer",
+          "label": "Reach the customer",
+          "roles": [
+            "sales"
+          ],
+          "who": "The order's salesperson"
+        },
+        {
+          "id": "correct-address",
+          "label": "Correct the address",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/customer.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "invoice-amount-wrong",
+      "file": "quotations-invoices/invoice-amount-wrong.md",
+      "title": "A posted invoice shows the wrong amount",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "accountant",
+        "administrator"
+      ],
+      "keywords": [
+        "wrong invoice amount",
+        "correct an invoice",
+        "change a posted invoice",
+        "adjustment invoice",
+        "lower an invoice",
+        "raise an invoice",
+        "credit note",
+        "overpayment correction",
+        "hóa đơn điều chỉnh",
+        "hoa don dieu chinh",
+        "hóa đơn",
+        "hoa don",
+        "công nợ",
+        "cong no"
+      ],
+      "document_types": [
+        "account.move",
+        "medilab.invoice.adjustment"
+      ],
+      "ways_out": [
+        {
+          "id": "create-adjustment-invoice",
+          "label": "Create an adjustment invoice",
+          "roles": [
+            "accountant",
+            "administrator"
+          ],
+          "who": "Accountant; Administrator"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/accountant.md",
+        "docs/specs/invoices.md",
+        "docs/specs/payment-requests.md",
+        "docs/specs/payments.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "online-payment-unmatched",
+      "file": "quotations-invoices/online-payment-unmatched.md",
+      "title": "An online payment is not confirmed or matches no payment",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "accountant"
+      ],
+      "keywords": [
+        "PayOS",
+        "online payment not confirmed",
+        "payment being confirmed",
+        "payment cancelled",
+        "missing payment",
+        "overpayment",
+        "late transfer",
+        "reconciliation",
+        "Check again",
+        "ngày đối soát",
+        "ngay doi soat",
+        "thanh toán",
+        "thanh toan"
+      ],
+      "document_types": [
+        "payment.transaction",
+        "account.payment",
+        "medilab.reconciliation.day",
+        "medilab.reconciliation.difference.accept"
+      ],
+      "ways_out": [
+        {
+          "id": "create-missing-payments",
+          "label": "Create the missing payments",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        },
+        {
+          "id": "confirm-or-reject-waiting",
+          "label": "Confirm or reject waiting payments",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        },
+        {
+          "id": "accept-differences",
+          "label": "Accept the differences",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        },
+        {
+          "id": "lock-day",
+          "label": "Lock the day",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        }
+      ],
+      "sources": [
+        "docs/specs/payos.md",
+        "docs/specs/payments.md",
+        "docs/specs/payment-requests.md",
+        "docs/functional/ecommerce_module/features/accountant.md",
+        "docs/functional/shared.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "order-template-not-reusable",
+      "file": "quotations-invoices/order-template-not-reusable.md",
+      "title": "An order template cannot be reused or skips items",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "administrator"
+      ],
+      "keywords": [
+        "order template",
+        "template skipped items",
+        "unavailable selections",
+        "template creates no order",
+        "customer mismatch",
+        "Customer mismatch",
+        "archived template",
+        "reuse a template",
+        "đơn thường dùng",
+        "don thuong dung",
+        "gói dịch vụ",
+        "goi dich vu",
+        "chỉ tiêu",
+        "chi tieu"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.order.template"
+      ],
+      "ways_out": [
+        {
+          "id": "go-on-with-new-order",
+          "label": "Go on with the new order",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "replace-template",
+          "label": "Replace a mismatched template",
+          "roles": [
+            "sales",
+            "administrator"
+          ],
+          "who": "Head of Sales; Administrator"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/admin.md"
+      ]
+    },
+    {
+      "id": "payment-not-received",
+      "file": "quotations-invoices/payment-not-received.md",
+      "title": "The customer has not paid the advance, the balance or an invoice",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "customer",
+        "sales"
+      ],
+      "keywords": [
+        "unpaid",
+        "payment not received",
+        "overdue invoice",
+        "payment reminder",
+        "advance not paid",
+        "balance not paid",
+        "order cannot be confirmed",
+        "công nợ",
+        "cong no",
+        "tạm ứng",
+        "tam ung",
+        "số dư",
+        "so du",
+        "hóa đơn",
+        "hoa don"
+      ],
+      "document_types": [
+        "sale.order",
+        "account.move",
+        "account.payment",
+        "medilab.payment.request",
+        "payment.transaction"
+      ],
+      "ways_out": [
+        {
+          "id": "pay-on-portal",
+          "label": "Pay on the portal",
+          "roles": [
+            "customer"
+          ],
+          "who": "The customer"
+        },
+        {
+          "id": "record-cash-or-transfer",
+          "label": "Record a cash or transfer payment",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "extend-or-revise-expired",
+          "label": "Extend or revise an expired quotation",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/accountant.md",
+        "docs/functional/ecommerce_module/features/customer.md",
+        "docs/specs/payment-requests.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "payment-pending-blocks-change",
+      "file": "quotations-invoices/payment-pending-blocks-change.md",
+      "title": "A pending payment blocks sending a revision, declining or cancelling",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "accountant",
+        "customer"
+      ],
+      "keywords": [
+        "pending payment",
+        "payment awaiting the accountant",
+        "cannot send revision",
+        "cannot decline quotation",
+        "cannot cancel order",
+        "pending amount",
+        "Payment confirmation task",
+        "khoản thu chờ xác nhận",
+        "khoan thu cho xac nhan",
+        "thanh toán",
+        "thanh toan",
+        "kế toán",
+        "ke toan"
+      ],
+      "document_types": [
+        "sale.order",
+        "account.payment",
+        "medilab.payment.request",
+        "medilab.payment.reject"
+      ],
+      "ways_out": [
+        {
+          "id": "draft-revision-meanwhile",
+          "label": "Draft the revision meanwhile",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "confirm-payment",
+          "label": "Confirm the payment",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        },
+        {
+          "id": "reject-payment",
+          "label": "Reject the payment",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        }
+      ],
+      "sources": [
+        "docs/specs/payment-requests.md",
+        "docs/specs/payments.md",
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/accountant.md",
+        "docs/functional/ecommerce_module/features/customer.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "payment-rejected",
+      "file": "quotations-invoices/payment-rejected.md",
+      "title": "The accountant rejected a recorded payment",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "customer"
+      ],
+      "keywords": [
+        "payment rejected",
+        "reject a payment",
+        "rejection reason",
+        "recorded payment rejected",
+        "transfer not received",
+        "cash not confirmed",
+        "khoản thu chờ xác nhận",
+        "khoan thu cho xac nhan",
+        "thanh toán",
+        "thanh toan",
+        "kế toán",
+        "ke toan"
+      ],
+      "document_types": [
+        "account.payment",
+        "medilab.payment.reject",
+        "medilab.payment.request"
+      ],
+      "ways_out": [
+        {
+          "id": "record-payment-again",
+          "label": "Record the payment again",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "report-transfer-again",
+          "label": "Report the transfer again",
+          "roles": [
+            "customer"
+          ],
+          "who": "The customer, on the portal"
+        },
+        {
+          "id": "make-waiting-change",
+          "label": "Make the change that waited",
+          "roles": [
+            "sales",
+            "customer"
+          ],
+          "who": "Sales; The customer, for declining"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/accountant.md",
+        "docs/specs/payments.md",
+        "docs/specs/payment-requests.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "quotation-approval-declined",
+      "file": "quotations-invoices/quotation-approval-declined.md",
+      "title": "The Head of Sales declined my quotation's approval",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales"
+      ],
+      "keywords": [
+        "approval declined",
+        "threshold approval declined",
+        "Declined",
+        "above the thresholds",
+        "discount too high",
+        "total too high",
+        "request approval again",
+        "Approval thresholds",
+        "báo giá",
+        "bao gia",
+        "chiết khấu",
+        "chiet khau",
+        "trưởng phòng kinh doanh",
+        "truong phong kinh doanh",
+        "chuỗi phê duyệt",
+        "chuoi phe duyet"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation",
+        "medilab.quotation.approval.thresholds"
+      ],
+      "ways_out": [
+        {
+          "id": "adjust-and-ask-again",
+          "label": "Adjust and ask again",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "bring-below-thresholds",
+          "label": "Bring it below the thresholds",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/business-flows.md",
+        "docs/business/sales-order-and-customer-order.md"
+      ]
+    },
+    {
+      "id": "quotation-cannot-be-sent",
+      "file": "quotations-invoices/quotation-cannot-be-sent.md",
+      "title": "The quotation cannot be sent",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "administrator"
+      ],
+      "keywords": [
+        "cannot send quotation",
+        "Send quotation missing",
+        "pickup day missing",
+        "standard turnaround missing",
+        "request details missing",
+        "báo giá",
+        "bao gia",
+        "thông tin yêu cầu",
+        "thong tin yeu cau",
+        "thời gian trả kết quả chuẩn",
+        "thoi gian tra ket qua chuan"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation",
+        "medilab.quotation.send",
+        "medilab.quotation.approval.thresholds"
+      ],
+      "ways_out": [
+        {
+          "id": "complete-order",
+          "label": "Complete the order",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "decide-priority-request",
+          "label": "Decide the priority request",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "set-standard-turnaround",
+          "label": "Set the standard turnaround",
+          "roles": [
+            "administrator"
+          ],
+          "who": "Administrator"
+        },
+        {
+          "id": "get-threshold-approval",
+          "label": "Get threshold approval",
+          "roles": [
+            "sales"
+          ],
+          "who": "Head of Sales"
+        },
+        {
+          "id": "choose-advance",
+          "label": "Choose an advance",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "agree-later-date",
+          "label": "Agree a later date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales, with the customer"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "quotation-declined",
+      "file": "quotations-invoices/quotation-declined.md",
+      "title": "The customer declined the quotation",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "customer"
+      ],
+      "keywords": [
+        "quotation declined",
+        "customer declined",
+        "decline reason",
+        "Quotation revision task",
+        "revise the quotation",
+        "send a new version",
+        "báo giá",
+        "bao gia",
+        "yêu cầu thanh toán",
+        "yeu cau thanh toan",
+        "tạm ứng",
+        "tam ung"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation",
+        "medilab.quotation.decline"
+      ],
+      "ways_out": [
+        {
+          "id": "revise-and-send-again",
+          "label": "Revise and send again",
+          "roles": [
+            "sales"
+          ],
+          "who": "The order's salesperson"
+        },
+        {
+          "id": "cancel-order",
+          "label": "Cancel the order",
+          "roles": [
+            "customer",
+            "sales"
+          ],
+          "who": "The customer; Sales, before the samples are collected"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/customer.md",
+        "docs/functional/business-flows.md",
+        "docs/specs/payment-requests.md"
+      ]
+    },
+    {
+      "id": "quotation-expired",
+      "file": "quotations-invoices/quotation-expired.md",
+      "title": "The quotation passed its payment deadline",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "customer"
+      ],
+      "keywords": [
+        "quotation expired",
+        "payment deadline passed",
+        "extend the quotation",
+        "extend the deadline",
+        "late payment",
+        "advance not paid in time",
+        "báo giá",
+        "bao gia",
+        "tạm ứng",
+        "tam ung",
+        "yêu cầu thanh toán",
+        "yeu cau thanh toan"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation",
+        "medilab.payment.request"
+      ],
+      "ways_out": [
+        {
+          "id": "extend-quotation",
+          "label": "Extend the quotation",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "send-revision",
+          "label": "Send a revision",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "cancel-order",
+          "label": "Cancel the order",
+          "roles": [
+            "sales",
+            "customer"
+          ],
+          "who": "Sales; The customer"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/payment-requests.md",
+        "docs/business/payment-and-quotation.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "report-waiting-for-payment",
+      "file": "quotations-invoices/report-waiting-for-payment.md",
+      "title": "An issued report is held until the order is paid",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "customer",
+        "sales"
+      ],
+      "keywords": [
+        "report held for payment",
+        "report waiting for payment",
+        "cannot start report delivery",
+        "report not sent",
+        "unpaid balance",
+        "paid in full",
+        "Reports to deliver",
+        "phiếu kết quả",
+        "phieu ket qua",
+        "giao phiếu kết quả",
+        "giao phieu ket qua",
+        "số dư",
+        "so du",
+        "yêu cầu thanh toán",
+        "yeu cau thanh toan"
+      ],
+      "document_types": [
+        "medilab.test.report",
+        "sale.order",
+        "medilab.payment.request",
+        "account.payment"
+      ],
+      "ways_out": [
+        {
+          "id": "pay-balance-online",
+          "label": "Pay the balance online",
+          "roles": [
+            "customer"
+          ],
+          "who": "The customer"
+        },
+        {
+          "id": "record-cash-or-transfer",
+          "label": "Record a cash or transfer payment",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "start-delivery",
+          "label": "Start the delivery",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/specs/payment-requests.md",
+        "docs/functional/business-flows.md"
+      ]
+    },
+    {
+      "id": "return-date-no-longer-feasible",
+      "file": "quotations-invoices/return-date-no-longer-feasible.md",
+      "title": "The expected return date can no longer be met",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales",
+        "head-of-department",
+        "customer"
+      ],
+      "keywords": [
+        "return date no longer feasible",
+        "test at risk",
+        "displaced for priority work",
+        "Change return date",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien",
+        "thay đổi ngày trả kết quả dự kiến",
+        "thay doi ngay tra ket qua du kien"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.committed.date.change",
+        "medilab.plan.revision"
+      ],
+      "ways_out": [
+        {
+          "id": "agree-new-date",
+          "label": "Agree a new date",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "free-capacity",
+          "label": "Free capacity",
+          "roles": [
+            "head-of-department"
+          ],
+          "who": "Head of department"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/business-flows.md",
+        "docs/specs/scheduling.md"
+      ]
+    },
+    {
+      "id": "revision-already-covered",
+      "file": "quotations-invoices/revision-already-covered.md",
+      "title": "The money already paid covers the revised quotation",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "customer",
+        "sales",
+        "accountant"
+      ],
+      "keywords": [
+        "revision already paid",
+        "advance already covered",
+        "nothing more to pay",
+        "customer agreement to the new version",
+        "paid more than needed",
+        "overpayment",
+        "money stays on the order",
+        "báo giá",
+        "bao gia",
+        "tạm ứng",
+        "tam ung",
+        "yêu cầu thanh toán",
+        "yeu cau thanh toan"
+      ],
+      "document_types": [
+        "sale.order",
+        "medilab.quotation",
+        "medilab.quotation.agreement",
+        "account.payment"
+      ],
+      "ways_out": [
+        {
+          "id": "customer-agrees-on-portal",
+          "label": "The customer agrees on the portal",
+          "roles": [
+            "customer"
+          ],
+          "who": "The customer"
+        },
+        {
+          "id": "record-customer-agreement",
+          "label": "Record the customer's agreement",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        },
+        {
+          "id": "correct-overpayment",
+          "label": "Correct an overpayment",
+          "roles": [
+            "accountant"
+          ],
+          "who": "Accountant"
+        }
+      ],
+      "sources": [
+        "docs/specs/payment-requests.md",
+        "docs/business/payment-and-quotation.md",
+        "docs/functional/ecommerce_module/features/sales.md"
+      ]
+    },
+    {
+      "id": "unavailable-default-way",
+      "file": "quotations-invoices/unavailable-default-way.md",
+      "title": "The default way of testing a parameter is unavailable",
+      "category": "quotations-invoices",
+      "module": "sol_commerce",
+      "roles": [
+        "sales"
+      ],
+      "keywords": [
+        "default way unavailable",
+        "way of testing unavailable",
+        "choose another way",
+        "alternative way",
+        "parameter cannot be ordered",
+        "subcontractor cannot take a test",
+        "cách thử",
+        "cach thu",
+        "lựa chọn cách thử trên dòng đơn",
+        "lua chon cach thu tren dong don",
+        "chỉ tiêu",
+        "chi tieu",
+        "loại mẫu",
+        "loai mau"
+      ],
+      "document_types": [
+        "sale.order.line",
+        "medilab.parameter.method"
+      ],
+      "ways_out": [
+        {
+          "id": "choose-alternative-way",
+          "label": "Choose an alternative way",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales, before the customer accepts"
+        },
+        {
+          "id": "leave-parameter-out",
+          "label": "Leave the parameter out",
+          "roles": [
+            "sales"
+          ],
+          "who": "Sales"
+        }
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/business-flows.md",
+        "docs/specs/scheduling.md",
+        "docs/business/sales-order-and-customer-order.md"
+      ]
+    },
+    {
+      "id": "document-locked",
+      "file": "help/document-locked.md",
+      "title": "Someone else is editing the document I need",
+      "category": "help",
+      "module": "shared",
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "accountant",
+        "sample-delivery-staff",
+        "administrator"
+      ],
+      "keywords": [
+        "document locked",
+        "locked by someone",
+        "someone is editing",
+        "cannot save",
+        "read-only document",
+        "who is editing",
+        "tell me when free",
+        "stuck lock",
+        "release lock",
+        "Document Locks",
+        "operation running",
+        "khóa chứng từ",
+        "khoa chung tu"
+      ],
+      "document_types": [
+        "medilab.document.lock"
+      ],
+      "ways_out": [
+        {
+          "id": "ask-to-be-told",
+          "label": "Ask to be told",
+          "roles": [
+            "tester"
+          ],
+          "who": "The person waiting"
+        },
+        {
+          "id": "release-stuck-lock",
+          "label": "Release a stuck lock",
+          "roles": [
+            "administrator"
+          ],
+          "who": "An administrator with the permission to release document locks"
+        }
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/specs/document-locking.md"
+      ]
+    }
+  ]
+}

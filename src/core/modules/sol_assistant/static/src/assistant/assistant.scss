@@ -1,0 +1,1449 @@
+$o-assistant-width: 400px;
+// The panel's one spacing scale.
+$o-assistant-space-1: 4px;
+$o-assistant-space-2: 8px;
+$o-assistant-space-3: 12px;
+$o-assistant-space-4: 16px;
+
+// The panel sits under the top bar, above the page and below the apps menu, dialogs, popovers, notifications and the
+// file viewer. From 1200 pixels it docks: the page narrows beside it and its rows wrap instead of being cut. Narrower,
+// it lies over the page.
+.o_assistant_panel {
+    position: fixed;
+    top: var(--o-assistant-top, 46px);
+    right: 0;
+    bottom: 0;
+    width: $o-assistant-width;
+    max-width: 100vw;
+    z-index: $zindex-fixed - 1;
+    box-shadow: $box-shadow-sm;
+}
+
+@include media-breakpoint-up(xl) {
+    .o_assistant_open {
+        .o_action_manager {
+            margin-right: $o-assistant-width;
+        }
+
+        .o_notification_manager {
+            margin-right: $o-assistant-width;
+        }
+
+        .o-mail-ChatHub-bubbles,
+        .o-mail-ChatWindow {
+            translate: (-$o-assistant-width) 0;
+        }
+
+        .o_form_view .o_form_statusbar,
+        .o_form_view .o_form_statusbar .o_statusbar_buttons,
+        .o_control_panel .o_control_panel_breadcrumbs {
+            flex-wrap: wrap;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+
+        .o_form_view .o_form_statusbar .o_statusbar_status {
+            max-width: 100%;
+            flex-wrap: wrap !important;
+        }
+    }
+}
+
+.o_assistant_sparkle {
+    flex-shrink: 0;
+}
+
+.o_assistant_systray {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+
+    &.active {
+        background: rgba($white, 0.15);
+    }
+}
+
+.o_assistant_text {
+    overflow-wrap: anywhere;
+}
+
+// Messages sit 16px apart; a reply that goes on after Do it sits as a block of the reply above it. The person's message
+// is a bubble on the right as wide as its words; the assistant's reply is plain text beside its sparkle. Each shows when
+// it was sent below its last block.
+.o_assistant_message + .o_assistant_message {
+    margin-top: $o-assistant-space-4;
+
+    &.o_assistant_continued {
+        margin-top: $o-assistant-space-2;
+    }
+}
+
+.o_assistant_message_person {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    .o_assistant_text {
+        max-width: 85%;
+        white-space: pre-wrap;
+        background: rgba($primary, 0.1);
+        border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+    }
+
+    .o_assistant_images {
+        margin-bottom: $o-assistant-space-1;
+    }
+}
+
+.o_assistant_time {
+    margin-top: $o-assistant-space-1;
+    font-size: $ml-font-size-xs;
+    color: $ml-text-muted;
+}
+
+.o_assistant_avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: $gray-100;
+
+    .o_assistant_sparkle {
+        width: 16px;
+        height: 16px;
+    }
+
+    &.o_assistant_avatar_space {
+        visibility: hidden;
+    }
+}
+
+// The blocks of a reply, its plan, texts, steps and cards, share one left edge and one width, 8px apart.
+.o_assistant_reply {
+    padding-top: $o-assistant-space-1;
+
+    > * + * {
+        margin-top: $o-assistant-space-2;
+    }
+
+    .o_assistant_text {
+        p,
+        ul,
+        ol,
+        pre,
+        blockquote,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            margin: 0 0 $o-assistant-space-2;
+        }
+
+        // A list: its items 4px apart, wrapped lines under the item's text, the bullet or number muted; a list in an
+        // item sits 4px under it.
+        ul,
+        ol {
+            padding-left: $o-assistant-space-4 + $o-assistant-space-1;
+            list-style-position: outside;
+        }
+
+        li + li,
+        li > ul,
+        li > ol {
+            margin-top: $o-assistant-space-1;
+        }
+
+        li > ul,
+        li > ol {
+            margin-bottom: 0;
+        }
+
+        li::marker {
+            color: $ml-text-muted;
+        }
+
+        > :first-child {
+            margin-top: 0;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        pre {
+            padding: $o-assistant-space-2;
+            background: $gray-100;
+            border-radius: $ml-radius-control;
+            white-space: pre-wrap;
+        }
+
+        // A table, as a list of its rows: each row a block split by a line, its first cell the title, its other cells
+        // on one line split by dots, or, when they do not fit on one, each on a line after its heading; a column whose
+        // heading has no words is a sign at the row's end. A word is never broken unless it alone is wider than the
+        // text. Rows past the eighth wait for Show all.
+        .o_assistant_table {
+            margin: 0 0 $o-assistant-space-2;
+            font-size: $ml-font-size-sm;
+            overflow-wrap: break-word;
+
+            table,
+            tbody,
+            tr {
+                display: block;
+            }
+
+            thead,
+            .o_assistant_table_empty {
+                display: none;
+            }
+
+            tr {
+                position: relative;
+                padding: $o-assistant-space-2 0;
+                border-bottom: 1px solid $ml-border;
+
+                &:has(.o_assistant_table_flag:not(:empty)) {
+                    padding-right: $o-assistant-space-4 + $o-assistant-space-2;
+                }
+            }
+
+            td {
+                padding: 0;
+            }
+
+            .o_assistant_table_title {
+                display: block;
+                font-weight: 500;
+            }
+
+            .o_assistant_table_value {
+                display: inline;
+            }
+
+            &:not(.o_assistant_table_grid)
+                tr:not(.o_assistant_table_lines)
+                .o_assistant_table_value:not(.o_assistant_table_empty)
+                ~ .o_assistant_table_value::before {
+                content: " · ";
+                color: $ml-text-muted;
+            }
+
+            .o_assistant_table_lines .o_assistant_table_value {
+                display: block;
+
+                &::before {
+                    content: attr(data-label) ": ";
+                    color: $ml-text-muted;
+                }
+            }
+
+            .o_assistant_table_flag {
+                position: absolute;
+                top: $o-assistant-space-2;
+                right: 0;
+            }
+
+            .o_assistant_table_all {
+                margin-top: $o-assistant-space-1;
+                padding: 0;
+                font-size: $ml-font-size-sm;
+            }
+        }
+
+        // A table every column of which fits at its own width is a grid: its headings muted, its rows split by a line.
+        .o_assistant_table.o_assistant_table_grid {
+            table {
+                display: table;
+                width: max-content;
+                border-collapse: collapse;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tbody {
+                display: table-row-group;
+            }
+
+            tr {
+                display: table-row;
+                padding: 0;
+            }
+
+            th,
+            td,
+            .o_assistant_table_title,
+            .o_assistant_table_value,
+            .o_assistant_table_empty,
+            .o_assistant_table_flag {
+                display: table-cell;
+                position: static;
+                padding: $o-assistant-space-1 $o-assistant-space-2;
+                border-bottom: 1px solid $ml-border;
+                text-align: left;
+                vertical-align: top;
+                white-space: nowrap;
+            }
+
+            th {
+                font-weight: 600;
+                color: $ml-text-muted;
+            }
+
+            th:first-child,
+            td:first-child {
+                padding-left: 0;
+            }
+
+            .o_assistant_table_title {
+                font-weight: 400;
+            }
+
+            .o_assistant_table_value::before {
+                content: none;
+            }
+        }
+
+        .o_assistant_table:not(.o_assistant_table_open) .o_assistant_table_more {
+            display: none;
+        }
+    }
+}
+
+// A reply's timeline: a header of its state, title and how far it is, which opens and closes it, then a row for each
+// step or change on a vertical line of dots: hollow while it waits, a spinner while it runs, then a tick, a cross or a
+// dash. A row that opens to more is a button. A timeline that holds a plan card is drawn as a card, with Do it and Wait
+// under its rows.
+.o_assistant_timeline {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    font-size: $ml-font-size-sm;
+
+    &.o_assistant_timeline_card {
+        padding: $o-assistant-space-3;
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-surface;
+        background: $white;
+    }
+}
+
+.o_assistant_tl_head,
+.o_assistant_tl_toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: $o-assistant-space-2;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: $ml-radius-control;
+    background: none;
+    color: inherit;
+    text-align: left;
+
+    &:hover {
+        color: $body-color;
+    }
+
+    &:focus-visible {
+        outline: 0;
+        box-shadow: $ml-focus-ring;
+    }
+
+    > .oi {
+        flex-shrink: 0;
+        color: $ml-text-muted;
+        --oi-font-size: 16px;
+    }
+}
+
+.o_assistant_tl_head {
+    width: 100%;
+    color: $ml-text-secondary;
+
+    .o_assistant_tl_title {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-weight: $font-weight-semibold;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_assistant_tl_rows {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.o_assistant_tl_row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: $o-assistant-space-2;
+    min-width: 0;
+
+    // The line from this row's dot down to the next row's.
+    &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        top: 19px;
+        bottom: -$o-assistant-space-2 + 1px;
+        left: 8px;
+        width: 1px;
+        background: $ml-border-strong;
+    }
+}
+
+.o_assistant_tl_dot {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    color: $ml-text-muted;
+    --oi-font-size: 17px;
+}
+
+.o_assistant_tl_dot_pending {
+    color: $ml-border-strong;
+}
+
+.o_assistant_tl_dot_running {
+    color: $primary;
+}
+
+.o_assistant_tl_dot_done {
+    color: $ml-success;
+}
+
+.o_assistant_tl_dot_failed {
+    color: $ml-danger;
+}
+
+.o_assistant_tl_body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: $o-assistant-space-1;
+    min-width: 0;
+}
+
+.o_assistant_tl_label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.o_assistant_tl_row_done > .o_assistant_tl_body,
+.o_assistant_tl_row_skipped > .o_assistant_tl_body {
+    color: $ml-text-muted;
+}
+
+.o_assistant_tl_detail {
+    color: $ml-text-muted;
+    font-size: $ml-font-size-xs;
+    overflow-wrap: anywhere;
+}
+
+// What a row opens to: the reads it folds, smaller, then the values it changes, why it failed and its records.
+.o_assistant_tl_more {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-1;
+    color: $body-color;
+
+    .o_assistant_tl_rows {
+        gap: $o-assistant-space-1;
+        font-size: $ml-font-size-xs;
+    }
+
+    .o_assistant_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $o-assistant-space-1;
+    }
+}
+
+.o_assistant_tl_change {
+    overflow-wrap: anywhere;
+
+    .o_assistant_before {
+        text-decoration: line-through;
+    }
+}
+
+// A reply of one step that opens to nothing: that step as one line.
+.o_assistant_tl_single {
+    font-size: $ml-font-size-sm;
+}
+
+.o_assistant_images .o_assistant_image {
+    max-width: 120px;
+    max-height: 120px;
+    object-fit: cover;
+}
+
+.o_assistant_box:focus-within {
+    border-color: $primary !important;
+}
+
+.o_assistant_input {
+    resize: none;
+    min-height: 0;
+    max-height: 160px;
+}
+
+.o_assistant_attached_image {
+    img {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+    }
+
+    .o_assistant_unattach {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        padding: 0;
+        width: 18px;
+        height: 18px;
+        line-height: 1;
+        border-radius: 50%;
+        background: $gray-700;
+        color: $white;
+        --oi-font-size: 12px;
+    }
+}
+
+.o_assistant_attach {
+    --oi-font-size: 20px;
+}
+
+// A file that is not an image, as a chip of the record chip's height: its type's icon, its name, cut when long, and
+// its size, and a button that takes it off a message not sent yet.
+.o_assistant_file {
+    display: inline-flex;
+    align-items: center;
+    gap: $o-assistant-space-1;
+    max-width: 100%;
+    padding: 2px $o-assistant-space-2;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-control;
+    background: $white;
+    font-size: $font-size-sm;
+    --oi-font-size: 16px;
+
+    > .oi {
+        flex-shrink: 0;
+        color: $ml-text-muted;
+    }
+
+    .o_assistant_file_name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_file_size {
+        flex-shrink: 0;
+        color: $ml-text-muted;
+    }
+
+    .o_assistant_file_remove {
+        flex-shrink: 0;
+        padding: 0;
+        color: $ml-text-muted;
+        line-height: 1;
+        --oi-font-size: 14px;
+
+        &:hover {
+            color: $body-color;
+        }
+    }
+}
+
+// The records a message is about, as tags above its text: each the record's chip with a button that takes it off.
+.o_assistant_tags,
+.o_assistant_sent_tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-1;
+}
+
+.o_assistant_sent_tags {
+    justify-content: flex-end;
+    margin-bottom: $o-assistant-space-1;
+}
+
+.o_assistant_tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+
+    .o_assistant_untag {
+        flex-shrink: 0;
+        padding: 0 0 0 2px;
+        color: $ml-text-muted;
+        line-height: 1;
+        --oi-font-size: 14px;
+
+        &:hover {
+            color: $body-color;
+        }
+    }
+}
+
+// The records found for the text typed after @, above the message box: each with its type's icon, its code or name, a
+// muted detail and its type; the one the arrow keys are on is lit.
+.o_assistant_mention {
+    position: absolute;
+    right: $o-assistant-space-2;
+    bottom: 100%;
+    left: $o-assistant-space-2;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: $o-assistant-space-1;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+
+    .o_assistant_mention_note {
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        color: $ml-text-muted;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_mention_item {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        border: 0;
+        border-radius: $ml-radius-control;
+        background: transparent;
+        color: $body-color;
+        text-align: left;
+        --oi-font-size: 18px;
+
+        > .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+
+        &:hover,
+        &.o_assistant_mention_active {
+            background: $ml-primary-light;
+        }
+    }
+
+    .o_assistant_mention_text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_assistant_mention_label,
+    .o_assistant_mention_detail {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_assistant_mention_detail,
+    .o_assistant_mention_type {
+        color: $ml-text-muted;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_mention_type {
+        flex-shrink: 0;
+    }
+}
+
+// The files of a message or a change: thumbnails and file chips in one wrapping row.
+.o_assistant_files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-2;
+
+    &.o_assistant_sent_files {
+        justify-content: flex-end;
+        margin-bottom: $o-assistant-space-1;
+    }
+
+    .o_assistant_file_image {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+    }
+}
+
+// Where a change attaches its files: the record as its chip and the place's label.
+.o_assistant_files_to {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-2;
+}
+
+// A round button: the theme's buttons have a minimum height, which would make it an oval.
+.btn.o_assistant_send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    min-height: 0;
+    padding: 0;
+    flex-shrink: 0;
+    --oi-font-size: 18px;
+}
+
+// Today's use as a meter: a short bar and its share.
+// The share of today's limit used as a still ring: a grey track and an arc from the top, clockwise.
+.o_assistant_usage {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+
+    svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+    }
+
+    circle {
+        fill: none;
+        stroke-width: 3;
+    }
+
+    .o_assistant_usage_track {
+        stroke: $gray-300;
+    }
+
+    .o_assistant_usage_used {
+        stroke: currentColor;
+        stroke-linecap: round;
+    }
+}
+
+// The words of a step in progress shimmer, as the answer is being made.
+.o_assistant_shimmer {
+    background: linear-gradient(90deg, $gray-500 0%, $gray-500 40%, $gray-900 50%, $gray-500 60%, $gray-500 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: o_assistant_shimmer 1.6s linear infinite;
+}
+
+@keyframes o_assistant_shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+
+.o_assistant_skeleton .placeholder {
+    display: block;
+    min-height: 0.9em;
+}
+
+.o_assistant_skeleton_bubble {
+    min-height: 2.2em !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_assistant_shimmer {
+        animation: none;
+    }
+
+    .o_assistant_shimmer {
+        color: $gray-600;
+    }
+}
+
+// The mode: a small button above its menu, each mode with what it does.
+.btn.o_assistant_mode {
+    min-height: 0;
+    padding: 2px map-get($spacers, 2);
+    color: $text-muted !important;
+    --oi-font-size: 16px;
+
+    .o_assistant_caret {
+        --oi-font-size: 14px;
+    }
+}
+
+.o_assistant_modes {
+    min-width: 260px;
+
+    .o_assistant_mode_item {
+        white-space: normal;
+        --oi-font-size: 18px;
+
+        &.o_assistant_mode_current {
+            background: rgba($primary, 0.08);
+        }
+    }
+}
+
+// A change the assistant proposes or made, as a card: its icon, label and state in one row, then what it changes, the
+// records as chips, its buttons and who made it, 8px apart.
+.o_assistant_action {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+
+    .o_assistant_action_head {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        --oi-font-size: 18px;
+
+        .oi {
+            flex-shrink: 0;
+        }
+
+        .badge {
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+    }
+
+    .o_assistant_action_label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-weight: $font-weight-semibold;
+    }
+
+    .o_assistant_changes {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: $o-assistant-space-3;
+        row-gap: $o-assistant-space-1;
+        margin: 0;
+        --oi-font-size: 14px;
+
+        dd {
+            margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .o_assistant_before {
+        text-decoration: line-through;
+    }
+
+    .o_assistant_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $o-assistant-space-1;
+    }
+
+    // Do it and Wait, the running label with its spinner, then the confirmation: one place of the buttons' height at
+    // least, so the card keeps its height as the change is made.
+    .o_assistant_action_foot {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-height: 30px;
+        --oi-font-size: 16px;
+    }
+
+    .o_assistant_confirmation {
+        display: block;
+        padding-top: $o-assistant-space-1;
+    }
+
+    // An order's lines: each with its icon and name, struck through when removed, and its changed values under it.
+    .o_assistant_lines,
+    .o_assistant_moves {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        --oi-font-size: 16px;
+    }
+
+    .o_assistant_line {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+
+        .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+    }
+
+    .o_assistant_line_added .oi {
+        color: $ml-success;
+    }
+
+    .o_assistant_line_removed {
+        .oi {
+            color: $ml-danger;
+        }
+
+        .o_assistant_line_label {
+            text-decoration: line-through;
+        }
+    }
+
+    .o_assistant_line_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_assistant_line_label {
+        font-weight: $font-weight-semibold;
+    }
+
+    // A plan card's foot inside its timeline: no frame of its own.
+    &.o_assistant_action_foot_only {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    // A schedule's moves: the record, its machine and its state on one row, then its slot before and after.
+    .o_assistant_move {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+    }
+
+    .o_assistant_move_head {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+
+        .o_assistant_status {
+            margin-left: auto;
+        }
+    }
+
+    // The warnings the person reads, and ticks when asked, before Do it.
+    .o_assistant_warnings {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        border-radius: $ml-radius-control;
+        background: $ml-warning-soft;
+    }
+
+    .o_assistant_warning {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+        margin: 0;
+        --oi-font-size: 16px;
+
+        .oi {
+            flex-shrink: 0;
+            color: darken($ml-warning, 14%);
+        }
+
+        .form-check-input {
+            flex-shrink: 0;
+            margin-top: 0.2em;
+        }
+    }
+
+    .o_assistant_action_by {
+        font-size: $ml-font-size-xs;
+        color: $ml-text-muted;
+    }
+
+    // The open form was not reloaded, as it holds changes the person has not saved.
+    .o_assistant_action_unsaved {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: $o-assistant-space-1 $o-assistant-space-2;
+        color: $ml-text-secondary;
+    }
+}
+
+// A record as a chip: its type's icon, its code or name cut to the line's width, and its status as a small badge. It
+// sits on the line's baseline as a word does, and keeps the words around it on its line, its name cut first when they
+// do not fit.
+.o_assistant_chip_kept {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+    vertical-align: baseline;
+    white-space: nowrap;
+
+    > .o_assistant_chip {
+        min-width: 0;
+    }
+}
+
+.o_assistant_chip_word {
+    flex-shrink: 0;
+    white-space: pre;
+}
+
+.o_assistant_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: $o-assistant-space-1;
+    max-width: 100%;
+    padding: 0 $o-assistant-space-2;
+    border: $border-width solid rgba($primary, 0.25);
+    border-radius: $border-radius-pill;
+    background: rgba($primary, 0.06);
+    color: $body-color;
+    font-size: $font-size-sm;
+    font-weight: normal;
+    line-height: 1.6;
+    vertical-align: baseline;
+    text-decoration: none;
+    white-space: nowrap;
+    --oi-font-size: 14px;
+
+    &:hover {
+        background: rgba($primary, 0.14);
+        color: $body-color;
+    }
+
+    .oi {
+        flex-shrink: 0;
+        color: $primary;
+    }
+
+    .o_assistant_chip_label {
+        // The chip's baseline is its label's, so it sits on the line of the text around it.
+        align-self: baseline;
+        min-width: 0;
+        font-weight: $font-weight-semibold;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_assistant_chip_status {
+        flex-shrink: 0;
+        margin-right: -$o-assistant-space-1;
+        padding: 0 $o-assistant-space-1;
+        border-radius: $ml-radius-pill;
+        font-size: $ml-font-size-xs;
+        line-height: 1.4;
+    }
+}
+
+// A status as a small chip in the colour of its meaning, as the screens' statuses: waiting yellow, moving forward blue,
+// done green, stopped or refused red, anything else grey. Its label says the same, so the colour is never the only sign.
+.o_assistant_status {
+    display: inline-block;
+    padding: 0 $o-assistant-space-2;
+    border-radius: $ml-radius-pill;
+    font-size: $ml-font-size-xs;
+    font-weight: $font-weight-semibold;
+    line-height: 1.6;
+    vertical-align: baseline;
+    white-space: nowrap;
+}
+
+$o-assistant-status-tones: (
+    "warning": ($ml-warning-soft, darken($ml-warning, 14%)),
+    "info": ($ml-primary-light, $ml-primary),
+    "success": ($ml-success-soft, $ml-success),
+    "danger": ($ml-danger-soft, $ml-danger),
+    "muted": ($ml-secondary-light, $ml-text-muted),
+);
+
+@each $tone, $colors in $o-assistant-status-tones {
+    .o_assistant_status_#{$tone} {
+        background: nth($colors, 1);
+        color: nth($colors, 2);
+    }
+}
+
+// The changes of every conversation left waiting, above the history: each with what it does and its conversation,
+// which opens it, and Do it.
+.o_assistant_waiting {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+
+    .o_assistant_waiting_title {
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+        font-weight: $font-weight-semibold;
+    }
+
+    .o_assistant_waiting_item {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+    }
+
+    .o_assistant_waiting_open {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding: 0;
+        color: $body-color;
+        text-align: start;
+        text-decoration: none;
+
+        > span {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        > .o_assistant_waiting_label {
+            display: -webkit-box;
+            white-space: normal;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+    }
+
+    .o_assistant_waiting_more {
+        align-self: flex-start;
+        padding: 0;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_waiting_conversation {
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+    }
+}
+
+// A document the person signs themselves: its title and whether it was signed, then Sign, or what refuses the signature
+// and what to set up first.
+.o_assistant_sign {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+
+    .o_assistant_sign_head {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        font-weight: 600;
+        --oi-font-size: 18px;
+
+        .o_assistant_status {
+            margin-left: auto;
+        }
+    }
+
+    .o_assistant_sign_title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_assistant_sign_blocked {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-1;
+        color: darken($ml-warning, 14%);
+        --oi-font-size: 16px;
+    }
+
+    .o_assistant_sign_needs {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+        margin: 0;
+        padding-left: $o-assistant-space-4 + $o-assistant-space-1;
+    }
+}
+
+// Where on the screens the person does what the assistant cannot: what they want, the record's chip, what applies in
+// its state, the steps there, why they cannot do it now, and the button that opens the place.
+.o_assistant_guide {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+
+    .o_assistant_guide_head {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        font-weight: 600;
+        --oi-font-size: 18px;
+    }
+
+    .o_assistant_guide_steps {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+        margin: 0;
+        padding-left: $o-assistant-space-4;
+    }
+
+    .o_assistant_guide_instead {
+        margin: 0;
+    }
+
+    .o_assistant_guide_blocked {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-1;
+        color: darken($ml-warning, 14%);
+        --oi-font-size: 16px;
+    }
+}
+
+// The place Show me brought into view on the main screen, lit for a moment.
+.o_assistant_spotlight {
+    outline: 2px solid $ml-primary;
+    outline-offset: 2px;
+    border-radius: $ml-radius-control;
+}
+
+// A question, then its answers right under it: Yes and No or values as buttons in a wrapping row, or the records to
+// choose from as full-width rows, each with a radio mark, its name, a muted detail and an icon that opens it, then
+// None of these.
+.o_assistant_question {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+
+    .o_assistant_question_text {
+        margin: 0;
+    }
+
+    .o_assistant_question_answers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $o-assistant-space-2;
+    }
+
+    .o_assistant_question_other {
+        padding: 0;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_choices {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+    }
+
+    .o_assistant_choice {
+        display: flex;
+        align-items: center;
+        border: $border-width solid $ml-border-control;
+        border-radius: $ml-radius-control;
+        background: $white;
+
+        &:has(.o_assistant_choice_pick:not(:disabled):hover) {
+            border-color: $primary;
+            background: $ml-primary-light;
+        }
+
+        &.o_assistant_question_chosen {
+            border-color: $primary;
+        }
+    }
+
+    .o_assistant_choice_pick {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+        border: 0;
+        background: transparent;
+        color: $body-color;
+        text-align: left;
+        --oi-font-size: 18px;
+
+        &:disabled {
+            cursor: default;
+        }
+
+        .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+    }
+
+    .o_assistant_choice_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_assistant_choice_name,
+    .o_assistant_choice_detail {
+        display: -webkit-box;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .o_assistant_choice_detail {
+        color: $ml-text-muted;
+        font-size: $font-size-sm;
+    }
+
+    .o_assistant_choice_open {
+        flex-shrink: 0;
+        margin-right: $o-assistant-space-1;
+        padding: $o-assistant-space-1 $o-assistant-space-2;
+        color: $ml-text-muted;
+
+        &:hover {
+            color: $primary;
+        }
+    }
+
+    // Answers are off while the reply streams, at full strength; once answered, all but the chosen one fade.
+    .btn:disabled {
+        opacity: 1;
+    }
+
+    &.o_assistant_question_answered {
+        .o_assistant_question_answers .btn:not(.o_assistant_question_chosen),
+        .o_assistant_choice:not(.o_assistant_question_chosen) .o_assistant_choice_pick {
+            opacity: 0.5;
+        }
+    }
+}
+
+// A daily limit reached, as a block of the conversation with the border of the other cards, or as the meter's
+// popover: what was used and when the count starts again, then asking an administrator for more.
+.o_assistant_limit {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+
+    &.o_assistant_limit_block {
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-surface;
+        background: $white;
+    }
+
+    &.o_assistant_limit_popover {
+        width: 280px;
+        max-width: calc(100vw - #{2 * $o-assistant-space-4});
+        font-size: $ml-font-size-sm;
+    }
+
+    .o_assistant_limit_head,
+    .o_assistant_limit_state {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+
+        > .oi {
+            flex-shrink: 0;
+            --oi-font-size: 18px;
+        }
+    }
+
+    .o_assistant_limit_ask {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+    }
+
+    .o_assistant_limit_buttons {
+        display: flex;
+        gap: $o-assistant-space-2;
+    }
+}
+
+.o_assistant_usage_open {
+    display: inline-flex;
+    border-radius: 50%;
+
+    &:focus-visible {
+        outline: 0;
+        box-shadow: $ml-focus-ring;
+    }
+}
+
+// A change made, folded to one quiet row: a tick, what it did, its records and a chevron that opens the card.
+.o_assistant_action_row {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    font-size: $ml-font-size-sm;
+}
+
+.o_assistant_action_row_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $o-assistant-space-2;
+    min-width: 0;
+
+    > .o_assistant_tl_head {
+        width: auto;
+        min-width: 0;
+    }
+}
+
+.o_assistant_action_row_more.o_assistant_tl_head {
+    width: auto;
+    margin-left: auto;
+}
+
+.o_assistant_action_head .o_assistant_action_row_more.o_assistant_tl_head {
+    margin-left: 0;
+}

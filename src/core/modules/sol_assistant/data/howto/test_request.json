@@ -1,0 +1,1428 @@
+{
+  "document_type": "test_request",
+  "model": "medilab.test.request",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "test request",
+    "vi": "yêu cầu thử nghiệm"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "test_request.find",
+      "phrasings": {
+        "en": [
+          "find a test request",
+          "search test requests by customer",
+          "list of test requests",
+          "which requests are still awaiting samples",
+          "show the requests with samples short"
+        ],
+        "vi": [
+          "tìm yêu cầu thử nghiệm",
+          "tim yeu cau thu nghiem",
+          "danh sách yêu cầu thử nghiệm",
+          "danh sach yeu cau thu nghiem",
+          "yêu cầu nào còn chờ mẫu",
+          "yeu cau nao con cho mau"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read test requests",
+        "other": "Filters: Open, Priority, Awaiting Samples, Samples Collecting, Samples Received, Samples in Departments, Samples Short, Cancelled; group by status or customer."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff",
+        "lab-head",
+        "head-of-department"
+      ],
+      "result": "The Test Requests list (Laboratory · Requests · Test Requests) shows the requests, priority ones first, with their customer, dates and status.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml:view_medilab_test_request_search",
+        "sol_laboratory/views/system/menus.xml:menu_test_request"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_return_calendar",
+      "phrasings": {
+        "en": [
+          "calendar of expected return dates",
+          "which requests are due this month",
+          "show test requests on a calendar"
+        ],
+        "vi": [
+          "lịch ngày trả kết quả dự kiến",
+          "lich ngay tra ket qua du kien",
+          "yêu cầu nào trả kết quả tháng này",
+          "yeu cau nao tra ket qua thang nay"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_test_request",
+        "name": "calendar"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read test requests",
+        "other": ""
+      },
+      "roles": [
+        "sales",
+        "lab-head",
+        "sample-delivery-staff"
+      ],
+      "result": "The calendar view of Test Requests places each request on its expected return date, coloured by status.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml:view_medilab_test_request_calendar"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.create",
+      "phrasings": {
+        "en": [
+          "create a test request",
+          "new test request",
+          "register a request for a walk-in customer"
+        ],
+        "vi": [
+          "tạo yêu cầu thử nghiệm",
+          "tao yeu cau thu nghiem",
+          "thêm yêu cầu thử nghiệm mới",
+          "them yeu cau thu nghiem moi"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "Sample delivery staff, only when E-commerce is not installed",
+        "other": "With E-commerce the list and form offer no New: every test request comes from a confirmed order."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "A draft test request is created with its code from the sequence when left empty; add its samples and parameters, then confirm it.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml:view_medilab_test_request_form",
+        "sol_commerce/views/orders/test_request_views.xml",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#2-receiving-samples-us-sd07-to-us-sd12-us-sd19"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.confirm",
+      "phrasings": {
+        "en": [
+          "confirm the test request",
+          "confirm a draft request",
+          "why can't I receive samples of this request"
+        ],
+        "vi": [
+          "xác nhận yêu cầu thử nghiệm",
+          "xac nhan yeu cau thu nghiem",
+          "duyệt yêu cầu thử nghiệm nháp",
+          "duyet yeu cau thu nghiem nhap"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_confirm"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales; with E-commerce the system confirms the request when the order is confirmed",
+        "other": "Each sample needs at least one parameter, and the request at least one sample."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The request becomes Confirmed and its samples can be received.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py:action_confirm",
+        "sol_laboratory/models/sample_collection/test_request.py:_check_ready_to_confirm"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.cancel",
+      "phrasings": {
+        "en": [
+          "cancel the test request",
+          "cancel this request and its samples",
+          "the customer cancelled the whole request"
+        ],
+        "vi": [
+          "hủy yêu cầu thử nghiệm",
+          "huy yeu cau thu nghiem",
+          "hủy cả yêu cầu và mẫu",
+          "huy ca yeu cau va mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_cancel"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "confirmed",
+          "sample_received",
+          "testing"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "It asks for confirmation and no reason; with E-commerce Sales handles the order's cancellation request."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The request becomes Cancelled and all its samples and sample tests are cancelled.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py:action_cancel"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_return_date",
+      "phrasings": {
+        "en": [
+          "change the expected return date",
+          "move the return date the customer agreed",
+          "postpone the results date",
+          "record a new return date with the customer's confirmation"
+        ],
+        "vi": [
+          "đổi ngày trả kết quả",
+          "doi ngay tra ket qua",
+          "thay đổi ngày trả kết quả dự kiến",
+          "thay doi ngay tra ket qua du kien",
+          "dời ngày hẹn trả kết quả",
+          "doi ngay hen tra ket qua"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_committed_date_change)d"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "confirmed",
+          "sample_received",
+          "testing",
+          "awaiting_approval"
+        ],
+        "permission": "create",
+        "who": "Sales, who may create committed date changes, after the customer agreed",
+        "other": "The dialog needs the new expected return date and the customer's confirmation; the field itself is never edited."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The change is recorded with the old date, new date and confirmation, the request's expected return date is updated and the departments' plans are recalculated.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/views/sample_collection/committed_date_change_views.xml",
+        "sol_laboratory/models/sample_collection/committed_date_change.py:create",
+        "sol_laboratory/models/sample_collection/test_request_plan.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_return_date_changes",
+      "phrasings": {
+        "en": [
+          "who changed the return date",
+          "history of the expected return date",
+          "see the return date changes"
+        ],
+        "vi": [
+          "ai đã đổi ngày trả kết quả",
+          "ai da doi ngay tra ket qua",
+          "lịch sử thay đổi ngày trả kết quả",
+          "lich su thay doi ngay tra ket qua"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "committed_date_changes"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read test requests",
+        "other": "The tab shows only once the date was changed."
+      },
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "result": "The Committed Date Changes tab lists each change with when, by whom, the old and new date and the customer's confirmation.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.set_committed_date",
+      "phrasings": {
+        "en": [
+          "set the expected return date",
+          "enter the return date on a new request",
+          "expected return date of the request"
+        ],
+        "vi": [
+          "nhập ngày trả kết quả dự kiến",
+          "nhap ngay tra ket qua du kien",
+          "ngày trả kết quả dự kiến của yêu cầu",
+          "ngay tra ket qua du kien cua yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "committed_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "The person creating the request",
+        "other": "Editable only before the request is first saved; afterwards use Change Return Date."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The request keeps the expected return date the sample tests' due dates are worked out from.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_plan.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.set_requested_date",
+      "phrasings": {
+        "en": [
+          "set the date the customer wants results",
+          "enter the customer's requested date",
+          "requested date of the request"
+        ],
+        "vi": [
+          "nhập ngày khách yêu cầu",
+          "nhap ngay khach yeu cau",
+          "ngày khách muốn có kết quả",
+          "ngay khach muon co ket qua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "requested_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "The person creating the request",
+        "other": "Editable only before the request is first saved; a requested date earlier than the standard return date makes the request a priority one."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The request records the customer's requested date and is marked Priority when it is earlier than the standard turnaround allows.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py:_compute_priority"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_customer",
+      "phrasings": {
+        "en": [
+          "change the customer of the request",
+          "wrong customer on the test request",
+          "pick another customer"
+        ],
+        "vi": [
+          "đổi khách hàng của yêu cầu",
+          "doi khach hang cua yeu cau",
+          "sai khách hàng trên yêu cầu thử nghiệm",
+          "sai khach hang tren yeu cau thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "customer_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Fixed once the request is confirmed or when it comes from an order; then change it on the order."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The draft request names the new customer.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_fixed.py:_check_fixed_fields"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_request_date",
+      "phrasings": {
+        "en": [
+          "change the request date",
+          "wrong date on the test request",
+          "set when the request was made"
+        ],
+        "vi": [
+          "đổi ngày yêu cầu",
+          "doi ngay yeu cau",
+          "sửa ngày lập yêu cầu thử nghiệm",
+          "sua ngay lap yeu cau thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "request_date"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Fixed once the request is confirmed or when it comes from an order."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The draft request keeps the new request date.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_fixed.py:_check_fixed_fields"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_report_language",
+      "phrasings": {
+        "en": [
+          "change the report language",
+          "the customer wants the report in English",
+          "make the report bilingual"
+        ],
+        "vi": [
+          "đổi ngôn ngữ phiếu kết quả",
+          "doi ngon ngu phieu ket qua",
+          "khách muốn phiếu kết quả tiếng anh",
+          "khach muon phieu ket qua tieng anh"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "report_language"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": ""
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The report is drafted in Vietnamese, English or both, as chosen.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_delivery_method",
+      "phrasings": {
+        "en": [
+          "change how the report is delivered",
+          "send the report by post",
+          "the customer collects the report in person",
+          "deliver the report by email"
+        ],
+        "vi": [
+          "đổi cách gửi phiếu kết quả",
+          "doi cach gui phieu ket qua",
+          "gửi phiếu kết quả qua bưu điện",
+          "gui phieu ket qua qua buu dien",
+          "khách tự đến nhận phiếu",
+          "khach tu den nhan phieu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "delivery_method"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Delivery Note and Delivery Address show unless the method is In Person; Printed Copies shows unless it is By Email."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The request keeps the delivery method that Start report delivery starts from.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/views/sample_collection/test_request_details_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_delivery_address",
+      "phrasings": {
+        "en": [
+          "change the address the report is posted to",
+          "delivery address of the report",
+          "add a delivery note for the report"
+        ],
+        "vi": [
+          "đổi địa chỉ gửi phiếu kết quả",
+          "doi dia chi gui phieu ket qua",
+          "ghi chú gửi phiếu kết quả",
+          "ghi chu gui phieu ket qua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "delivery_address"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Shown only when the delivery method is not In Person; the free text goes in Delivery Note (delivery_note)."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The address and note are kept for whoever posts or delivers the report.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_details_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_printed_copies",
+      "phrasings": {
+        "en": [
+          "how many printed copies of the report",
+          "the customer wants two paper copies",
+          "change the number of copies"
+        ],
+        "vi": [
+          "số bản in phiếu kết quả",
+          "so ban in phieu ket qua",
+          "khách cần hai bản giấy",
+          "khach can hai ban giay"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "printed_copies"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Hidden when the report is delivered by email."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request keeps how many printed copies of the report the customer wants.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_details_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_report_recipient",
+      "phrasings": {
+        "en": [
+          "change who receives the report",
+          "send the report to another contact",
+          "report recipient of the request"
+        ],
+        "vi": [
+          "đổi người nhận phiếu kết quả",
+          "doi nguoi nhan phieu ket qua",
+          "gửi phiếu cho người liên hệ khác",
+          "gui phieu cho nguoi lien he khac"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "report_recipient_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Empty means the customer's own contact."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The report goes to the chosen contact instead of the customer's own.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.change_report_party",
+      "phrasings": {
+        "en": [
+          "whose name is on the report",
+          "make the report out to another company",
+          "change the party the report names"
+        ],
+        "vi": [
+          "đổi bên đứng tên trên phiếu kết quả",
+          "doi ben dung ten tren phieu ket qua",
+          "phiếu kết quả đứng tên công ty khác",
+          "phieu ket qua dung ten cong ty khac"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "report_party_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Labelled Report Made Out To; empty means the customer."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The report names that party, with its address, tax ID and contact.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_details_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_details.py:_report_party_lines"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.edit_customer_request",
+      "phrasings": {
+        "en": [
+          "record the purpose of testing",
+          "the customer wants untested material back",
+          "add the customer's note",
+          "what did the customer ask for"
+        ],
+        "vi": [
+          "mục đích thử nghiệm",
+          "muc dich thu nghiem",
+          "khách muốn lấy lại phần mẫu không thử",
+          "khach muon lay lai phan mau khong thu",
+          "ghi chú của khách hàng",
+          "ghi chu cua khach hang"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "customer_request"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "The tab holds Purpose of Testing, Return Untested Material with its Return Note, and Customer Note."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The request keeps what the customer asked; a return request tells staff to return the untested material.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_details_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.add_sample",
+      "phrasings": {
+        "en": [
+          "add a sample to the request",
+          "add another sample",
+          "remove a sample from the draft request"
+        ],
+        "vi": [
+          "thêm mẫu vào yêu cầu",
+          "them mau vao yeu cau",
+          "xóa mẫu khỏi yêu cầu nháp",
+          "xoa mau khoi yeu cau nhap"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "sample_ids",
+        "name": "sample_type_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Only on a draft request that does not come from an order; the sample needs a customer sample name and a sample type."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample is added to the draft request and gets its lab code when saved.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_samples",
+      "phrasings": {
+        "en": [
+          "see the samples of the request",
+          "which samples are still expected",
+          "how many samples are missing"
+        ],
+        "vi": [
+          "xem mẫu của yêu cầu",
+          "xem mau cua yeu cau",
+          "mẫu nào còn chờ",
+          "mau nao con cho",
+          "mẫu giao thiếu",
+          "mau giao thieu"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "samples"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read test requests",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales",
+        "head-of-department"
+      ],
+      "result": "The Samples tab lists each sample's lab code, name, type, status and missing physical samples.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_tests",
+      "phrasings": {
+        "en": [
+          "see the tests of the request",
+          "which parameters are tested",
+          "see the results of the request"
+        ],
+        "vi": [
+          "xem chỉ tiêu của yêu cầu",
+          "xem chi tieu cua yeu cau",
+          "kết quả của yêu cầu thử nghiệm",
+          "ket qua cua yeu cau thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "tests"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read test requests; results and limits only for people who may read results",
+        "other": "Cancelled tests are on the Cancelled Tests tab with their reason."
+      },
+      "roles": [
+        "sales",
+        "lab-head",
+        "head-of-department"
+      ],
+      "result": "The Tests tab lists each sample test with its lab code, parameter, way, due date, status and result.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_cancelled_tests",
+      "phrasings": {
+        "en": [
+          "which tests were cancelled",
+          "why was a test cancelled",
+          "see cancelled tests of the request"
+        ],
+        "vi": [
+          "chỉ tiêu nào đã bị hủy",
+          "chi tieu nao da bi huy",
+          "lý do hủy chỉ tiêu",
+          "ly do huy chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "cancelled_tests"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read test requests",
+        "other": ""
+      },
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "result": "The Cancelled Tests tab shows each cancelled test with its reason, who cancelled it and when.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.review_results",
+      "phrasings": {
+        "en": [
+          "review the results of the request",
+          "open the results awaiting approval",
+          "check results before signing"
+        ],
+        "vi": [
+          "xem xét kết quả của yêu cầu",
+          "xem xet ket qua cua yeu cau",
+          "kết quả chờ duyệt",
+          "ket qua cho duyet"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_results"
+      },
+      "conditions": {
+        "states": [
+          "awaiting_approval"
+        ],
+        "permission": "read",
+        "who": "People who may read test results, such as the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "lab-head",
+        "head-of-department"
+      ],
+      "result": "The request's results open, those awaiting approval first.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py:action_open_results"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_reports",
+      "phrasings": {
+        "en": [
+          "see the test report of the request",
+          "which report versions exist",
+          "was the report delivered"
+        ],
+        "vi": [
+          "xem phiếu kết quả của yêu cầu",
+          "xem phieu ket qua cua yeu cau",
+          "phiếu kết quả đã gửi chưa",
+          "phieu ket qua da gui chua"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "reports"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "People who may read test reports",
+        "other": ""
+      },
+      "roles": [
+        "sales",
+        "lab-head"
+      ],
+      "result": "The Test Reports tab lists each report version with its language, status, issue and delivery date.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.print_labels",
+      "phrasings": {
+        "en": [
+          "print the labels of the request",
+          "print all sample labels",
+          "print labels for the received samples"
+        ],
+        "vi": [
+          "in tem mẫu của yêu cầu",
+          "in tem mau cua yeu cau",
+          "in tất cả tem mẫu",
+          "in tat ca tem mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_print_labels"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the request, once a sample is received and signed for",
+        "other": "Prints only the samples covered by a signed handover record and received."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The 50 x 30 mm labels of the received, signed-for samples print, and the first print time is recorded on each sample.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py:action_print_labels",
+        "sol_laboratory/models/sample_collection/sample.py:_samples_for_labels"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.start_collection",
+      "phrasings": {
+        "en": [
+          "start the collection",
+          "I am leaving to collect the samples",
+          "start sample collection trip"
+        ],
+        "vi": [
+          "bắt đầu đi lấy mẫu",
+          "bat dau di lay mau",
+          "đi lấy mẫu tại khách hàng",
+          "di lay mau tai khach hang"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_start_collection"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff member who claimed the request's collection task",
+        "other": "Shown only while their collection task can start."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The collection task starts, the expected samples become collecting and the trip's draft handover record lists them.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_start_collection",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.open_trip_record",
+      "phrasings": {
+        "en": [
+          "open the handover record of my trip",
+          "fill in the handover record at the site",
+          "where is the handover record of this collection"
+        ],
+        "vi": [
+          "mở biên bản giao nhận mẫu của chuyến",
+          "mo bien ban giao nhan mau cua chuyen",
+          "điền biên bản giao nhận tại khách hàng",
+          "dien bien ban giao nhan tai khach hang"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_trip_record"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff member who claimed and started the collection",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The trip's handover record opens, as a draft to fill in or once signed.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_open_trip_record"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.confirm_samples_arrived",
+      "phrasings": {
+        "en": [
+          "the samples are back at the lab",
+          "confirm the samples arrived",
+          "finish my collection"
+        ],
+        "vi": [
+          "mẫu đã về đến đơn vị",
+          "mau da ve den don vi",
+          "xác nhận mẫu đã về",
+          "xac nhan mau da ve"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_collection_arrival"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff member who claimed the collection",
+        "other": "Offered once the trip's handover record is signed and the request is confirmed."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "Samples the signed record lists in good condition are received, the others go back to expected, and the collection task is done.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_open_collection_arrival",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.record_collection_failed",
+      "phrasings": {
+        "en": [
+          "the customer had no samples",
+          "record a failed collection",
+          "nobody was at the site"
+        ],
+        "vi": [
+          "không lấy được mẫu",
+          "khong lay duoc mau",
+          "lấy mẫu thất bại",
+          "lay mau that bai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_collection_failure"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff member who claimed the collection",
+        "other": "Needs a reason; offered only while the trip has no signed handover record."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The samples go back to expected, the draft record is deleted, the task is cancelled and the salesperson is told to arrange another collection.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_open_collection_failure",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.open_collection_tasks",
+      "phrasings": {
+        "en": [
+          "see the collection tasks of the request",
+          "who collects the samples",
+          "when is the collection appointment"
+        ],
+        "vi": [
+          "xem nhiệm vụ lấy mẫu của yêu cầu",
+          "xem nhiem vu lay mau cua yeu cau",
+          "ai đi lấy mẫu",
+          "ai di lay mau",
+          "lịch hẹn lấy mẫu",
+          "lich hen lay mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_collection_tasks"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "People who may read the request's collection tasks",
+        "other": "The Collection button shows once a collection is scheduled; the Sample Collection group shows the appointment, place, collector and contact."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The request's sample collection tasks open in a list.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_open_collection_tasks"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.add_note",
+      "phrasings": {
+        "en": [
+          "add a note to the test request",
+          "write a note on the request",
+          "internal note on the request"
+        ],
+        "vi": [
+          "thêm ghi chú cho yêu cầu thử nghiệm",
+          "them ghi chu cho yeu cau thu nghiem",
+          "ghi chú nội bộ trên yêu cầu",
+          "ghi chu noi bo tren yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": "Free text in the Note tab; messages and log notes go in the chatter."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The note is saved on the request.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.log_message",
+      "phrasings": {
+        "en": [
+          "send a message about the request",
+          "log a note in the chatter",
+          "mention a colleague on the request"
+        ],
+        "vi": [
+          "gửi tin nhắn về yêu cầu",
+          "gui tin nhan ve yeu cau",
+          "ghi nhận trao đổi trên yêu cầu",
+          "ghi nhan trao doi tren yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "message"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the request",
+        "other": ""
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff",
+        "lab-head"
+      ],
+      "result": "The message or log note is posted in the request's chatter and notifies its followers.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.attach_file",
+      "phrasings": {
+        "en": [
+          "attach a file to the request",
+          "upload the customer's document",
+          "add an attachment to the test request",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
+        ],
+        "vi": [
+          "đính kèm tệp vào yêu cầu",
+          "dinh kem tep vao yeu cau",
+          "tải tài liệu của khách lên",
+          "tai tai lieu cua khach len",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "attachment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the request",
+        "other": ""
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The file is attached to the request in its chatter.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.see_history",
+      "phrasings": {
+        "en": [
+          "who changed this request",
+          "see the history of the request",
+          "audit log of the test request"
+        ],
+        "vi": [
+          "ai đã sửa yêu cầu này",
+          "ai da sua yeu cau nay",
+          "nhật ký hoạt động của yêu cầu",
+          "nhat ky hoat dong cua yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "audit_log"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read audit entries",
+        "other": ""
+      },
+      "roles": [
+        "lab-head",
+        "administrator"
+      ],
+      "result": "The Audit Log tab lists each change of the request and its samples with date, person, action and changed values.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the test request back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả yêu cầu thử nghiệm về như cũ", "hoan tac", "hoan tac viec vua lam", "tra yeu cau thu nghiem ve nhu cu"]
+      },
+      "target": {"kind": "tab", "name": "audit_log"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": ""
+      },
+      "roles": ["sample-delivery-staff", "sales"],
+      "result": "There is no general undo: what reverses the last change depends on the request's status.",
+      "by_state": [
+        {"states": ["draft", "confirmed", "sample_received", "testing"], "instead": {"en": "A test request does not go back to draft once confirmed: a person who may edit test requests cancels it, which cancels its samples and tests, and with E-commerce Sales cancels its order instead.", "vi": "Yêu cầu thử nghiệm đã xác nhận không quay về nháp: người có quyền sửa yêu cầu thử nghiệm huỷ nó, việc này huỷ các mẫu và chỉ tiêu của nó; khi có E-commerce, Kinh doanh huỷ đơn hàng của nó."}, "target": {"kind": "button", "name": "action_cancel"}},
+        {"states": ["awaiting_approval", "completed", "reported", "delivered"], "instead": {"en": "From this status the request is not reversed as a whole: a wrong result or report is corrected with a change request.", "vi": "Từ trạng thái này yêu cầu không được hoàn tác toàn bộ: kết quả hoặc phiếu kết quả sai được sửa bằng yêu cầu thay đổi."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled test request cannot be restored; the tests still wanted are asked for again on a new request or order.", "vi": "Yêu cầu thử nghiệm đã huỷ không khôi phục được; các chỉ tiêu vẫn cần được yêu cầu lại bằng yêu cầu thử nghiệm hoặc đơn hàng mới."}}
+      ],
+      "source": ["sol_laboratory/views/sample_collection/test_request_views.xml", "sol_laboratory/models/sample_collection/test_request.py:action_cancel"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_request.delete",
+      "phrasings": {
+        "en": [
+          "delete a test request",
+          "delete the test request",
+          "remove the test request"
+        ],
+        "vi": [
+          "xoá yêu cầu thử nghiệm",
+          "xoa yeu cau thu nghiem",
+          "xóa yêu cầu thử nghiệm",
+          "bỏ yêu cầu thử nghiệm"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every test request.",
+        "other": "A test request is cancelled, never deleted."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The request is cancelled or corrected, and stays in the list.",
+      "by_state": [
+        {
+          "states": [
+            "draft",
+            "confirmed",
+            "sample_received",
+            "testing"
+          ],
+          "instead": {
+            "en": "A test request is never deleted: it is cancelled, which cancels its samples and tests; with E-commerce, Sales cancels its order instead.",
+            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá: yêu cầu được huỷ, việc này huỷ các mẫu và chỉ tiêu của nó; khi có E-commerce, Kinh doanh huỷ đơn hàng của nó."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_cancel"
+          }
+        },
+        {
+          "states": [
+            "awaiting_approval",
+            "completed"
+          ],
+          "instead": {
+            "en": "A test request is never deleted, and from this status it is not cancelled as a whole: the head of department cancels a test that cannot be done.",
+            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá, và từ trạng thái này không thể huỷ cả yêu cầu: trưởng bộ phận huỷ chỉ tiêu không làm được."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "tests"
+          }
+        },
+        {
+          "states": [
+            "reported",
+            "delivered"
+          ],
+          "instead": {
+            "en": "A test request is never deleted: a wrong report is corrected with a change request and a replacement report.",
+            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá: phiếu kết quả sai được sửa bằng yêu cầu thay đổi và phiếu thay thế."
+          },
+          "operation": "",
+          "target": {
+            "kind": "tab",
+            "name": "reports"
+          }
+        },
+        {
+          "states": [
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A cancelled test request is kept as the record of what was asked; there is nothing to delete.",
+            "vi": "Yêu cầu thử nghiệm đã huỷ được giữ làm hồ sơ của yêu cầu; không có gì để xoá."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

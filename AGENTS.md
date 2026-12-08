@@ -37,6 +37,7 @@ The `postgres` server is read-only; [Database access](docs/workflows/odoo-intell
 
 - **Read first.** Read the current state of the files before changing anything; they may have changed since you last saw them.
 - **Keep docs current.** When a change makes a document outdated, update the document in the same change.
+- **Keep the assistant's content current.** The assistant answers from content written from these documents and screens, under `src/core/modules/sol_assistant/data/`. When a change alters a document, a rule, a term, a status or a screen, update the content that describes it in the same change; see [Assistant content](docs/conventions/documentation.md#assistant-content).
 - **Separate concerns.** Split large Python files and models with many fields.
 - **No guessing.** Ask the owner. For an unknown requirement, add it to `questions/<topic>.md`. Read a questions file only when working on its topic.
 - **No silent changes.** State any design choice the owner did not give, in your reply.

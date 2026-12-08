@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantReply">
+    <t t-set="reply" t-value="this.props.reply"/>
+    <div class="o_assistant_reply">
+        <t t-foreach="this.blocks" t-as="block" t-key="block.key">
+            <AssistantTimeline t-if="block.timeline" timeline="block.timeline" reply="reply" card="block.card"/>
+            <AssistantAction t-elif="block.action" action="block.action"/>
+            <AssistantGuide t-elif="block.guide" guide="block.guide"/>
+            <AssistantSign t-elif="block.sign" sign="block.sign"/>
+            <AssistantLimit t-elif="block.limit" limit="block.limit"/>
+            <AssistantQuestion t-elif="block.question" question="block.question" reply="reply"/>
+            <MarkdownText t-else="" text="block.text" records="block.records" statuses="this.props.records"/>
+        </t>
+        <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
+            <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Thinking"/>
+            <span class="o_assistant_shimmer">Thinking</span>
+        </div>
+        <div t-elif="reply.phase === 'writing'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
+            <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Writing"/>
+            <span class="o_assistant_shimmer">Writing</span>
+        </div>
+        <div t-if="reply.error" class="o_assistant_failed d-flex gap-1 text-muted">
+            <i class="oi text-warning" data-icon="error" role="img" aria-label="Unavailable"/>
+            <span t-out="reply.error"/>
+        </div>
+    </div>
+</t>
+
+</templates>

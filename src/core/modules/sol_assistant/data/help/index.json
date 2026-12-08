@@ -1,0 +1,1945 @@
+{
+  "topics": [
+    {
+      "file": "advance-and-balance.md",
+      "title": "What are the advance and the balance of an order?",
+      "keywords": [
+        "advance",
+        "balance",
+        "advance payment request",
+        "balance request",
+        "quotation acceptance",
+        "partial payment",
+        "payment deadline",
+        "tạm ứng",
+        "số dư",
+        "yêu cầu thanh toán",
+        "báo giá",
+        "thanh toán",
+        "đơn hàng",
+        "chấp nhận báo giá"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/business/payment-and-quotation.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "answer-a-support-request.md",
+      "title": "How do I take and answer a customer's support request?",
+      "keywords": [
+        "support request",
+        "Take",
+        "reply to customer",
+        "close request",
+        "customer question",
+        "Medilab Mobile",
+        "yêu cầu hỗ trợ",
+        "hỗ trợ khách hàng",
+        "trả lời khách hàng",
+        "đóng yêu cầu",
+        "cuộc trò chuyện"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/customer.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "approve-department-results.md",
+      "title": "How do I approve or reject my department's results?",
+      "keywords": [
+        "approve result",
+        "reject result",
+        "result approval",
+        "sign result",
+        "self-approve",
+        "cancel sample test",
+        "duyệt kết quả",
+        "từ chối kết quả",
+        "kết quả thử nghiệm",
+        "chỉ tiêu của mẫu",
+        "cấp phê duyệt",
+        "chuỗi phê duyệt",
+        "trưởng phòng"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "approve-plan-revision.md",
+      "title": "How do I approve or reject a plan revision?",
+      "keywords": [
+        "plan revision",
+        "approve plan",
+        "reject plan",
+        "scheduling plan",
+        "recalculate plan",
+        "combine runs",
+        "schedule diff",
+        "phương án xếp lại lịch",
+        "duyệt kế hoạch",
+        "kế hoạch lịch thử nghiệm",
+        "lịch đặt được dời",
+        "lần chạy máy"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/business/testing-schedule.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "approve-proposed-booking.md",
+      "title": "How do I approve a slot a tester proposed?",
+      "keywords": [
+        "approve booking",
+        "proposed booking",
+        "proposed slot",
+        "tester picked slot",
+        "return to plan",
+        "push back",
+        "duyệt lịch đặt",
+        "lịch đặt máy",
+        "lịch đặt đề xuất",
+        "kế hoạch lịch thử nghiệm",
+        "trưởng phòng"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/business/testing-schedule.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "archive-or-delete.md",
+      "title": "What is the difference between archiving and deleting?",
+      "keywords": [
+        "archive",
+        "archiving",
+        "delete",
+        "deleting",
+        "remove",
+        "in use",
+        "cannot archive",
+        "cannot delete",
+        "refused",
+        "lưu trữ",
+        "xóa",
+        "đang sử dụng",
+        "không xóa được"
+      ],
+      "sources": [
+        "docs/business/archiving-and-deleting.md",
+        "docs/security/readme.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "assign-testing-tasks.md",
+      "title": "How do I assign or reassign my department's testing tasks?",
+      "keywords": [
+        "assign task",
+        "reassign task",
+        "testing task",
+        "department queue",
+        "assign tester",
+        "giao việc",
+        "giao nhiệm vụ",
+        "phân công",
+        "hàng đợi",
+        "nhiệm vụ",
+        "trưởng phòng",
+        "thử nghiệm viên",
+        "quyền thử chỉ tiêu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "assistant.md",
+      "title": "What is the assistant and what can it do?",
+      "keywords": [
+        "assistant",
+        "modes",
+        "read only",
+        "ask first",
+        "act",
+        "do it",
+        "wait",
+        "tag",
+        "@",
+        "conversation history",
+        "daily limit",
+        "ask for more",
+        "limit request",
+        "assistant log",
+        "trợ lý",
+        "trợ lý AI",
+        "chế độ",
+        "chỉ đọc",
+        "hỏi trước",
+        "thực hiện",
+        "cuộc trò chuyện với trợ lý",
+        "hạn mức trợ lý",
+        "xin thêm hạn mức"
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/specs/assistant.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "book-machine-for-tester.md",
+      "title": "How do I book a machine slot for a tester?",
+      "keywords": [
+        "book machine",
+        "machine booking",
+        "book slot",
+        "schedule test",
+        "planning board",
+        "đặt lịch máy",
+        "lịch đặt máy",
+        "lịch máy",
+        "bảng lập kế hoạch",
+        "giao việc",
+        "thử nghiệm viên"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "book-or-cancel-my-booking.md",
+      "title": "How do I book a machine slot or cancel my booking?",
+      "keywords": [
+        "book machine",
+        "Book Machine",
+        "booking",
+        "slot",
+        "cancel booking",
+        "missed start",
+        "proposed booking",
+        "đặt máy",
+        "lịch đặt máy",
+        "khung giờ",
+        "hủy lịch đặt",
+        "đặt lịch"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "booking-disruptions.md",
+      "title": "What happens to bookings when a machine, room or tester becomes unavailable?",
+      "keywords": [
+        "disruption",
+        "downtime",
+        "machine breakdown",
+        "lost calibration",
+        "room unavailable",
+        "location unavailability",
+        "approved leave",
+        "interrupted result",
+        "retest",
+        "thời gian ngưng sử dụng vị trí",
+        "lịch sử bảo trì máy",
+        "ngừng máy",
+        "nghỉ phép",
+        "kết quả thử nghiệm",
+        "thử lại"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/business/testing-schedule.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "carry-samples-to-subcontractor.md",
+      "title": "How do I carry outsourced samples to a subcontractor?",
+      "keywords": [
+        "subcontractor",
+        "dispatch",
+        "outsourced samples",
+        "carry dispatch",
+        "delivery service",
+        "tracking number",
+        "failed delivery",
+        "thầu phụ",
+        "phiếu gửi thầu phụ",
+        "gửi thầu phụ",
+        "dịch vụ giao hàng",
+        "giao thất bại"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "change-requests.md",
+      "title": "What is a change request?",
+      "keywords": [
+        "change request",
+        "correction",
+        "new version",
+        "version",
+        "change a signed document",
+        "completed document",
+        "issued report",
+        "requested",
+        "approved",
+        "rejected",
+        "applied",
+        "yêu cầu thay đổi",
+        "yêu cầu sửa",
+        "phiên bản",
+        "sửa chứng từ đã ký"
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/business/approval-and-signing-chain.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "change-the-expected-return-date.md",
+      "title": "How do I change the expected return date of an order?",
+      "keywords": [
+        "expected return date",
+        "change return date",
+        "Change return date",
+        "requested date",
+        "at risk",
+        "internal due date",
+        "customer agreement",
+        "ngày trả kết quả dự kiến",
+        "thay đổi ngày trả kết quả dự kiến",
+        "ngày khách yêu cầu",
+        "hạn nội bộ",
+        "đơn hàng"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "claim-an-order.md",
+      "title": "How do I claim an order from the unclaimed queue?",
+      "keywords": [
+        "claim order",
+        "unclaimed queue",
+        "quotation task",
+        "submitted order",
+        "order owner",
+        "Read own orders",
+        "Read orders",
+        "nhận đơn",
+        "đơn hàng",
+        "hàng đợi",
+        "nhiệm vụ báo giá",
+        "nhân viên kinh doanh",
+        "trưởng phòng kinh doanh",
+        "việc cần làm"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "claim-testing-task.md",
+      "title": "How do I claim a testing task?",
+      "keywords": [
+        "claim task",
+        "testing task",
+        "sample tests list",
+        "queue",
+        "to-do list",
+        "authorization",
+        "scan label",
+        "nhận nhiệm vụ",
+        "nhiệm vụ thử nghiệm",
+        "hàng đợi",
+        "việc cần làm",
+        "quyền thử chỉ tiêu",
+        "chỉ tiêu của mẫu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "collect-samples-at-customer.md",
+      "title": "How do I collect samples at the customer?",
+      "keywords": [
+        "collect samples",
+        "sample collection",
+        "collection trip",
+        "collection task",
+        "start collection",
+        "samples arrived",
+        "collection failed",
+        "lấy mẫu",
+        "chuyến lấy mẫu",
+        "giao nhận mẫu",
+        "đang đi lấy mẫu tại khách hàng",
+        "mẫu đã về đến đơn vị",
+        "không lấy được mẫu",
+        "nhân viên giao nhận mẫu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "complete-request-details.md",
+      "title": "How do I complete the request details of an order?",
+      "keywords": [
+        "request details",
+        "Request Details tab",
+        "report party",
+        "invoice party",
+        "customer request",
+        "report language",
+        "delivery address",
+        "printed copies",
+        "thông tin yêu cầu",
+        "bên đứng tên",
+        "phiếu kết quả",
+        "hóa đơn",
+        "đơn hàng",
+        "ngôn ngữ phiếu",
+        "số bản in"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "confirm-an-order.md",
+      "title": "How do I confirm an order?",
+      "keywords": [
+        "confirm order",
+        "Order confirmation task",
+        "sale order",
+        "test request",
+        "feasibility",
+        "Warn",
+        "Refuse",
+        "Start sample collection",
+        "xác nhận đơn hàng",
+        "đơn hàng",
+        "yêu cầu thử nghiệm",
+        "đánh giá khả thi đơn hàng",
+        "bắt đầu lấy mẫu"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/admin.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "conversations.md",
+      "title": "How do conversations and messages work?",
+      "keywords": [
+        "conversation",
+        "message",
+        "Discuss",
+        "direct message",
+        "group",
+        "chatter",
+        "mention",
+        "attachment",
+        "file",
+        "photo",
+        "mute",
+        "cuộc trò chuyện",
+        "tin nhắn",
+        "nhắn tin",
+        "nhóm",
+        "tệp đính kèm",
+        "nhắc tên"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "create-an-order-for-a-customer.md",
+      "title": "How do I create an order on behalf of a customer?",
+      "keywords": [
+        "create order for customer",
+        "phone order",
+        "walk-in customer",
+        "order on behalf",
+        "Print quotation",
+        "counter payment",
+        "tạo đơn hàng",
+        "đơn hàng",
+        "khách hàng",
+        "đặt hàng qua điện thoại",
+        "khách mang mẫu đến",
+        "báo giá",
+        "tạm ứng"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "decide-reschedule-request.md",
+      "title": "How do I approve or refuse a tester's reschedule request?",
+      "keywords": [
+        "reschedule request",
+        "move request",
+        "approve move",
+        "refuse move",
+        "reserved booking",
+        "yêu cầu dời lịch",
+        "dời lịch",
+        "lịch đặt máy",
+        "trưởng phòng thí nghiệm",
+        "bảng lập kế hoạch"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "deliver-report-in-person-or-by-post.md",
+      "title": "How do I deliver a report in person or by post?",
+      "keywords": [
+        "deliver report",
+        "post report",
+        "posting task",
+        "Reports to Deliver",
+        "Record Delivery",
+        "Revoke Delivery",
+        "Sent to Customer",
+        "pickup",
+        "giao phiếu kết quả",
+        "nhiệm vụ gửi phiếu",
+        "gửi bưu điện",
+        "nhận trực tiếp",
+        "đã gửi khách hàng",
+        "lịch hẹn nhận phiếu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "discounts-and-approval-thresholds.md",
+      "title": "How do I give a discount, and when does the Head of Sales have to approve it?",
+      "keywords": [
+        "discount",
+        "Discount button",
+        "Total Advantage",
+        "approval thresholds",
+        "quotation approval",
+        "special price",
+        "chiết khấu",
+        "giảm giá",
+        "phê duyệt báo giá",
+        "ngưỡng phê duyệt",
+        "trưởng phòng kinh doanh",
+        "báo giá",
+        "chuỗi phê duyệt"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "document-locks.md",
+      "title": "Why is a document locked?",
+      "keywords": [
+        "lock",
+        "locked",
+        "document lock",
+        "being edited",
+        "someone else editing",
+        "read only",
+        "cannot edit",
+        "cannot save",
+        "signed document",
+        "release lock",
+        "khóa chứng từ",
+        "đang chỉnh sửa",
+        "chỉ đọc",
+        "không sửa được"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "document-templates.md",
+      "title": "How do I edit a report template and make a new version available?",
+      "keywords": [
+        "report template",
+        "document template",
+        "template version",
+        "ONLYOFFICE",
+        "DOCX",
+        "layout",
+        "mẫu biểu mẫu",
+        "phiên bản mẫu biểu mẫu",
+        "phiếu kết quả",
+        "biểu mẫu in",
+        "quản trị viên"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "enter-subcontractor-results.md",
+      "title": "How are subcontractor results entered?",
+      "keywords": [
+        "subcontractor results",
+        "outsourced test",
+        "dispatch",
+        "portal",
+        "Confirm Receipt",
+        "lab QA",
+        "enter results",
+        "rejected result",
+        "kết quả thầu phụ",
+        "thầu phụ",
+        "phiếu gửi thầu phụ",
+        "chỉ tiêu gửi thầu phụ",
+        "cổng thông tin"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/subcontractor.md",
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "enter-test-result.md",
+      "title": "How do I enter and send a test result?",
+      "keywords": [
+        "enter result",
+        "Enter Result",
+        "send result",
+        "sign result",
+        "conclusion",
+        "pass",
+        "fail",
+        "insufficient basis",
+        "LOD",
+        "LOQ",
+        "warning",
+        "Retract",
+        "nhập kết quả",
+        "kết quả thử nghiệm",
+        "ký kết quả",
+        "đạt",
+        "không đạt",
+        "giới hạn quy chuẩn"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "hand-samples-to-departments.md",
+      "title": "How do I hand samples over to the departments that test them?",
+      "keywords": [
+        "hand over samples",
+        "department handover",
+        "handover task",
+        "scan label",
+        "deliver to department",
+        "bàn giao tới phòng ban",
+        "bàn giao mẫu",
+        "quét tem",
+        "phòng ban",
+        "đang giao"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "handle-a-cancellation-request.md",
+      "title": "How do I handle a cancellation request?",
+      "keywords": [
+        "cancellation request",
+        "cancel order",
+        "Request cancellation",
+        "unfulfillable part",
+        "refund",
+        "change request",
+        "yêu cầu hủy",
+        "hủy đơn hàng",
+        "đơn hàng",
+        "hoàn tiền",
+        "yêu cầu thay đổi",
+        "trưởng phòng kinh doanh"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/customer.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "handle-a-priority-request.md",
+      "title": "How do I handle a priority request and its surcharge?",
+      "keywords": [
+        "priority request",
+        "priority order",
+        "Check schedule",
+        "Ask Head of Laboratory",
+        "Use earliest date",
+        "priority surcharge",
+        "priority settings",
+        "requested date",
+        "yêu cầu ưu tiên",
+        "đơn ưu tiên",
+        "phụ phí ưu tiên",
+        "ngày khách yêu cầu",
+        "trưởng phòng thí nghiệm",
+        "xét duyệt đơn ưu tiên"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/admin.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "internal-due-date-and-safety-margin.md",
+      "title": "What is the internal due date and the safety margin, and how do I change a due date?",
+      "keywords": [
+        "internal due date",
+        "due date",
+        "safety margin",
+        "change due date",
+        "override due date",
+        "public holiday",
+        "non-working day",
+        "working calendar",
+        "settings",
+        "hạn nội bộ",
+        "số ngày dự phòng",
+        "ngày lễ",
+        "ngày trả kết quả dự kiến",
+        "cài đặt",
+        "tham số hệ thống"
+      ],
+      "sources": [
+        "docs/business/testing-schedule.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "invoices-and-adjustment-invoices.md",
+      "title": "What invoices does an order get, and how is a posted invoice corrected?",
+      "keywords": [
+        "invoice",
+        "advance invoice",
+        "final invoice",
+        "adjustment invoice",
+        "Create invoices",
+        "Create Invoice",
+        "posting task",
+        "VietQR",
+        "overdue invoice",
+        "hóa đơn",
+        "hóa đơn điều chỉnh",
+        "hóa đơn tạm ứng",
+        "hóa đơn cuối",
+        "tạm ứng",
+        "số dư",
+        "thuế",
+        "công nợ"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/accountant.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "link-machine-to-method.md",
+      "title": "How do I link a machine to a method?",
+      "keywords": [
+        "link machine to method",
+        "machine method",
+        "booking duration",
+        "capacity",
+        "needs a machine",
+        "no machine",
+        "shared run",
+        "measured together",
+        "liên kết máy",
+        "máy",
+        "phương pháp thử",
+        "thời lượng",
+        "sức chứa"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/specs/scheduling.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "machines-and-machine-service.md",
+      "title": "How do I maintain machines, their calibration, maintenance and downtime?",
+      "keywords": [
+        "machine",
+        "add machine",
+        "calibration",
+        "maintenance",
+        "repair",
+        "downtime",
+        "machine service",
+        "link method",
+        "capacity",
+        "machine status",
+        "máy",
+        "hiệu chuẩn",
+        "bảo trì",
+        "sửa chữa",
+        "ngừng máy",
+        "lịch sử bảo trì máy",
+        "lịch máy",
+        "phương pháp thử"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/business/testing-schedule.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "missing-and-extra-samples.md",
+      "title": "What happens when the customer hands over fewer or more samples than expected?",
+      "keywords": [
+        "missing samples",
+        "samples short",
+        "extra samples",
+        "actual samples",
+        "fewer samples",
+        "collect again",
+        "mẫu thừa",
+        "mẫu thiếu",
+        "mẫu thực tế",
+        "lấy mẫu lại",
+        "giao nhận mẫu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "move-or-cancel-booking.md",
+      "title": "How do I move or cancel a booking in my department?",
+      "keywords": [
+        "move booking",
+        "cancel booking",
+        "reschedule booking",
+        "pinned booking",
+        "absence",
+        "overrun",
+        "dời lịch",
+        "hủy lịch đặt",
+        "lịch đặt máy",
+        "lịch máy",
+        "lịch cá nhân",
+        "trưởng phòng"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/business/testing-schedule.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "my-testing-schedule.md",
+      "title": "Where do I see my testing schedule and what is due?",
+      "keywords": [
+        "my schedule",
+        "my day",
+        "board",
+        "to-do list",
+        "bookings",
+        "deadlines",
+        "deadline risk",
+        "urgent",
+        "reminder",
+        "Lab Workload",
+        "lịch cá nhân",
+        "việc cần làm",
+        "lịch đặt máy",
+        "hạn",
+        "khẩn",
+        "trễ hạn"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "notification-preferences.md",
+      "title": "How do I change my notification preferences?",
+      "keywords": [
+        "notification preferences",
+        "preferences",
+        "channels",
+        "email",
+        "in the application",
+        "push",
+        "mobile",
+        "turn off notifications",
+        "daily summary",
+        "mute",
+        "cài đặt thông báo",
+        "tùy chọn thông báo",
+        "kênh nhận",
+        "email",
+        "tắt thông báo",
+        "tóm tắt hằng ngày"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "notifications.md",
+      "title": "How do notifications work?",
+      "keywords": [
+        "notification",
+        "notifications",
+        "notice",
+        "bell",
+        "unread",
+        "mark all as read",
+        "see all",
+        "inbox",
+        "alert",
+        "email",
+        "push",
+        "event",
+        "thông báo",
+        "chuông",
+        "chưa đọc",
+        "đánh dấu đã đọc"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "onboarding-fill-the-catalog.md",
+      "title": "How does onboarding fill the catalogue?",
+      "keywords": [
+        "onboarding",
+        "fill catalog",
+        "master data from sources",
+        "collection run",
+        "trusted source",
+        "organisation",
+        "sector",
+        "scope file",
+        "list of accredited tests",
+        "BoA",
+        "thu thập",
+        "lượt thu thập",
+        "nguồn tin cậy",
+        "danh mục",
+        "tổ chức"
+      ],
+      "sources": [
+        "docs/functional/onboarding_module/overview.md",
+        "docs/functional/onboarding_module/features/admin.md"
+      ],
+      "module": "sol_onboarding"
+    },
+    {
+      "file": "order-on-credit.md",
+      "title": "What is ordering on credit, and who allows it?",
+      "keywords": [
+        "on credit",
+        "order on credit",
+        "customer sales terms",
+        "no advance",
+        "send without advance",
+        "Head of Sales",
+        "final invoice",
+        "overdue reminder",
+        "công nợ",
+        "đặt hàng công nợ",
+        "điều khoản bán hàng",
+        "không tạm ứng",
+        "khách hàng",
+        "trưởng phòng kinh doanh",
+        "hóa đơn"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/functional/ecommerce_module/features/accountant.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "order.md",
+      "title": "What is an order and how does it move?",
+      "keywords": [
+        "order",
+        "order status",
+        "unclaimed order",
+        "claimed order",
+        "confirmed order",
+        "completed order",
+        "cancelled order",
+        "đơn hàng",
+        "đơn đặt hàng",
+        "trạng thái đơn hàng",
+        "giỏ hàng"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/business/sales-order-and-customer-order.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "overview-page.md",
+      "title": "What is the overview page?",
+      "keywords": [
+        "overview",
+        "dashboard",
+        "Reports app",
+        "overdue",
+        "due today",
+        "due soon",
+        "next three days",
+        "status bar",
+        "counts",
+        "bảng thông tin",
+        "tổng quan",
+        "quá hạn",
+        "đến hạn hôm nay",
+        "sắp đến hạn"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "parameter-authorization.md",
+      "title": "How do I authorize a person to test a parameter?",
+      "keywords": [
+        "parameter authorization",
+        "authorize tester",
+        "authorize a person",
+        "certified",
+        "competence",
+        "who can test",
+        "claim test",
+        "quyền thử chỉ tiêu",
+        "chỉ tiêu",
+        "thử nghiệm viên",
+        "phân quyền thử",
+        "trưởng phòng thí nghiệm"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/business/testing-schedule.md",
+        "docs/specs/scheduling.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "permissions-and-visibility.md",
+      "title": "What can I see and do with my permissions?",
+      "keywords": [
+        "permission",
+        "permissions",
+        "role",
+        "roles",
+        "access",
+        "cannot see",
+        "my department",
+        "my team",
+        "every record",
+        "scope",
+        "my roles",
+        "quyền",
+        "vai trò",
+        "phòng ban",
+        "tổ",
+        "không thấy",
+        "phân quyền"
+      ],
+      "sources": [
+        "docs/security/readme.md",
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "preempt-booking.md",
+      "title": "How do I preempt a lower-priority booking for urgent work?",
+      "keywords": [
+        "preempt booking",
+        "preemption",
+        "urgent work",
+        "lower priority",
+        "free slot",
+        "full schedule",
+        "nhường lịch cho việc ưu tiên",
+        "hủy lịch đặt",
+        "việc khẩn",
+        "lịch đặt máy",
+        "trưởng phòng thí nghiệm",
+        "điểm nghẽn lịch"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "prices-and-price-periods.md",
+      "title": "How are parameter prices, price periods and taxes set?",
+      "keywords": [
+        "price",
+        "price period",
+        "parameter price",
+        "package price",
+        "tax",
+        "tax rate",
+        "thuế VAT",
+        "KCT",
+        "subcontractor cost",
+        "giá chỉ tiêu",
+        "giá theo kỳ",
+        "đơn giá",
+        "bảng giá",
+        "gói dịch vụ",
+        "thuế",
+        "thuế suất",
+        "chi phí thầu phụ",
+        "quản trị viên"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/admin.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "print-sample-labels.md",
+      "title": "How do I print sample labels?",
+      "keywords": [
+        "print label",
+        "sample label",
+        "Print Labels",
+        "Print Label",
+        "QR code",
+        "lab code",
+        "label printer",
+        "in tem",
+        "tem mẫu",
+        "mã PTN",
+        "mã QR"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "priority-reviews.md",
+      "title": "How do I review a priority request as Lab Head?",
+      "keywords": [
+        "priority review",
+        "priority request",
+        "urgent order",
+        "approve priority",
+        "refuse priority",
+        "schedule impact",
+        "xét duyệt đơn ưu tiên",
+        "yêu cầu ưu tiên",
+        "ảnh hưởng đến lịch",
+        "đơn hàng",
+        "trưởng phòng thí nghiệm"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "queues-and-claiming.md",
+      "title": "What is a queue and how do I claim a task?",
+      "keywords": [
+        "queue",
+        "department queue",
+        "role queue",
+        "unassigned",
+        "unclaimed",
+        "claim",
+        "claiming",
+        "already claimed",
+        "take a task",
+        "hàng đợi",
+        "nhận việc",
+        "nhiệm vụ",
+        "phòng ban",
+        "vai trò"
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/business/module-boundaries.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "quotation.md",
+      "title": "What is a quotation and how does it move?",
+      "keywords": [
+        "quotation",
+        "quotation number",
+        "quotation status",
+        "sent quotation",
+        "accepted quotation",
+        "expired quotation",
+        "revised quotation",
+        "báo giá",
+        "bảng báo giá",
+        "phiếu báo giá",
+        "trạng thái báo giá"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/business/payment-and-quotation.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "receive-samples-at-laboratory.md",
+      "title": "How do I receive samples at the laboratory?",
+      "keywords": [
+        "receive sample",
+        "sample receipt",
+        "reception",
+        "counter",
+        "unusable sample",
+        "insufficient sample",
+        "reject sample",
+        "put on hold",
+        "central store",
+        "tiếp nhận mẫu",
+        "nhận mẫu",
+        "mẫu không đạt",
+        "mẫu không đủ",
+        "mã PTN"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "reconcile-a-payos-day.md",
+      "title": "How do I reconcile and lock a day of PayOS payments?",
+      "keywords": [
+        "reconciliation",
+        "reconcile day",
+        "lock day",
+        "PayOS",
+        "online payments",
+        "missing payment",
+        "difference",
+        "accept difference",
+        "ngày đối soát",
+        "đối soát",
+        "khóa ngày",
+        "thanh toán trực tuyến",
+        "chênh lệch",
+        "kế toán"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/accountant.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "record-and-confirm-payments.md",
+      "title": "How are cash and bank-transfer payments recorded and confirmed?",
+      "keywords": [
+        "record payment",
+        "pending payment",
+        "confirm payment",
+        "reject payment",
+        "Payment confirmation task",
+        "bank transfer",
+        "cash",
+        "payment status",
+        "receipt",
+        "thanh toán",
+        "khoản thu chờ xác nhận",
+        "xác nhận thanh toán",
+        "từ chối thanh toán",
+        "chuyển khoản",
+        "tiền mặt",
+        "phiếu thu",
+        "kế toán"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/accountant.md",
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "reschedule-request.md",
+      "title": "How do I ask to move a reserved booking?",
+      "keywords": [
+        "reschedule request",
+        "move booking",
+        "change slot",
+        "reserved booking",
+        "Book Machine",
+        "Lab Head approval",
+        "yêu cầu dời lịch",
+        "dời lịch",
+        "lịch đặt máy",
+        "trưởng phòng thí nghiệm"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "retest-after-rejected-result.md",
+      "title": "What happens when my result is rejected and how do I retest?",
+      "keywords": [
+        "retest",
+        "rejected result",
+        "result rejected",
+        "new measurement",
+        "correction",
+        "thử lại",
+        "đo lại",
+        "kết quả bị từ chối",
+        "kết quả thử nghiệm"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "return-samples-to-customer.md",
+      "title": "How do I return samples to the customer?",
+      "keywords": [
+        "return sample",
+        "sample return",
+        "extra samples",
+        "retained sample",
+        "retention",
+        "give back sample",
+        "trả mẫu",
+        "mẫu thừa",
+        "mẫu lưu",
+        "hết hạn lưu mẫu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "review-staged-records.md",
+      "title": "How do I review staged records?",
+      "keywords": [
+        "staged record",
+        "review",
+        "accept",
+        "reject",
+        "reopen",
+        "match",
+        "confirm match",
+        "clear match",
+        "suggested parameter",
+        "Rules",
+        "AI",
+        "scope line",
+        "superseded",
+        "bản ghi chờ duyệt",
+        "chấp nhận",
+        "từ chối",
+        "đối chiếu",
+        "dòng phạm vi công nhận"
+      ],
+      "sources": [
+        "docs/functional/onboarding_module/features/admin.md"
+      ],
+      "module": "sol_onboarding"
+    },
+    {
+      "file": "revise-a-quotation.md",
+      "title": "How do I revise a quotation that was sent?",
+      "keywords": [
+        "revise quotation",
+        "Revise quotation",
+        "revision",
+        "Being revised",
+        "expired quotation",
+        "extend deadline",
+        "declined quotation",
+        "sửa báo giá",
+        "điều chỉnh báo giá",
+        "phiên bản báo giá",
+        "báo giá hết hạn",
+        "gia hạn",
+        "từ chối báo giá"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/business/payment-and-quotation.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "roles-and-approval-chains.md",
+      "title": "How do I set up roles, permissions and approval chains?",
+      "keywords": [
+        "role",
+        "permission",
+        "role grant",
+        "temporary role",
+        "backup signer",
+        "approval chain",
+        "approval level",
+        "signing order",
+        "extra permission",
+        "vai trò",
+        "vai trò có hạn",
+        "quyền",
+        "chuỗi phê duyệt",
+        "cấp phê duyệt",
+        "người ký dự phòng",
+        "phân quyền",
+        "quản trị viên"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "sample-handover-record.md",
+      "title": "What is the sample handover record and how does the customer sign it?",
+      "keywords": [
+        "handover record",
+        "sample handover",
+        "customer signature",
+        "sign handover",
+        "correct handover record",
+        "Have the Customer Sign",
+        "biên bản giao nhận mẫu",
+        "biên bản bàn giao mẫu",
+        "biên bản giao mẫu",
+        "giao nhận mẫu",
+        "chữ ký khách hàng",
+        "ký biên bản"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "sample-test.md",
+      "title": "What is a sample test and how does it move?",
+      "keywords": [
+        "sample test",
+        "sample test status",
+        "way of testing",
+        "outsourced test",
+        "cancel test",
+        "chỉ tiêu của mẫu",
+        "phép thử",
+        "trạng thái chỉ tiêu",
+        "cách thử",
+        "gửi thầu phụ"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "sample.md",
+      "title": "What is a sample and how does it move?",
+      "keywords": [
+        "sample",
+        "lab code",
+        "sample status",
+        "sample on hold",
+        "retained sample",
+        "disposed sample",
+        "mẫu",
+        "mẫu thử",
+        "mẫu kiểm nghiệm",
+        "mã PTN",
+        "trạng thái mẫu",
+        "lưu mẫu",
+        "hủy mẫu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "schedules-and-reminders.md",
+      "title": "How do schedules and reminders work?",
+      "keywords": [
+        "schedule",
+        "personal schedule",
+        "calendar",
+        "machine schedule",
+        "location schedule",
+        "booking",
+        "reminder",
+        "book a location",
+        "room booking",
+        "lịch cá nhân",
+        "lịch máy",
+        "lịch đặt máy",
+        "nhắc lịch",
+        "đặt phòng",
+        "vị trí"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "scope-line.md",
+      "title": "What is a scope line?",
+      "keywords": [
+        "scope line",
+        "accreditation scope",
+        "accreditation certificate",
+        "accredited",
+        "not accredited",
+        "Lines to Confirm",
+        "import from certificate",
+        "ISO 17025",
+        "VILAS",
+        "dòng phạm vi công nhận",
+        "phạm vi công nhận",
+        "giấy chứng nhận công nhận",
+        "công nhận"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "send-a-quotation.md",
+      "title": "How do I send a quotation?",
+      "keywords": [
+        "send quotation",
+        "Send quotation",
+        "payment deadline",
+        "pickup day",
+        "advance payment request",
+        "quotation PDF",
+        "gửi báo giá",
+        "báo giá",
+        "đơn hàng",
+        "tạm ứng",
+        "yêu cầu thanh toán",
+        "hạn thanh toán",
+        "ngày lấy mẫu"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "sign-a-document.md",
+      "title": "How do I sign a document?",
+      "keywords": [
+        "sign",
+        "signing",
+        "approve",
+        "signature",
+        "signature image",
+        "authenticator",
+        "authenticator code",
+        "confirmation",
+        "confirmation window",
+        "cannot sign",
+        "ký",
+        "ký duyệt",
+        "phê duyệt",
+        "chữ ký",
+        "mã xác thực"
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/business/approval-and-signing-chain.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "sign-test-report.md",
+      "title": "How do I review and sign a test report as Lab Head?",
+      "keywords": [
+        "sign report",
+        "review report",
+        "reject report",
+        "test report",
+        "signing task",
+        "report PDF",
+        "final review",
+        "self-approved results",
+        "ký phiếu kết quả",
+        "phiếu kết quả",
+        "bản PDF chờ duyệt",
+        "bản nháp phiếu kết quả",
+        "trưởng phòng thí nghiệm",
+        "quy trình ký",
+        "chữ ký số"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "signing-chain.md",
+      "title": "How does the signing chain work?",
+      "keywords": [
+        "approval chain",
+        "signing chain",
+        "approval level",
+        "approve",
+        "approval",
+        "signer",
+        "who signs",
+        "absent signer",
+        "backup signer",
+        "role grant",
+        "higher level",
+        "chuỗi phê duyệt",
+        "cấp phê duyệt",
+        "chữ ký",
+        "quy trình ký",
+        "vai trò có hạn",
+        "ký thay"
+      ],
+      "sources": [
+        "docs/business/approval-and-signing-chain.md",
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "start-report-delivery.md",
+      "title": "How do I start the delivery of an issued report?",
+      "keywords": [
+        "report delivery",
+        "Start report delivery",
+        "Reports to deliver",
+        "pickup appointment",
+        "deliver by e-mail",
+        "deliver by post",
+        "Late filter",
+        "giao phiếu kết quả",
+        "lịch hẹn nhận phiếu",
+        "gửi phiếu kết quả",
+        "nhiệm vụ gửi phiếu",
+        "phiếu kết quả"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
+      "file": "tasks.md",
+      "title": "What is a task?",
+      "keywords": [
+        "task",
+        "tasks",
+        "task type",
+        "waiting work",
+        "assigned",
+        "in progress",
+        "done",
+        "cancelled",
+        "reassign",
+        "move task",
+        "reason",
+        "nhiệm vụ",
+        "công việc",
+        "đầu việc",
+        "loại nhiệm vụ",
+        "giao việc",
+        "chuyển nhiệm vụ"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "test-at-risk.md",
+      "title": "What can I do when a test is at risk of missing its due date?",
+      "keywords": [
+        "at risk",
+        "deadline risk",
+        "overdue",
+        "bottleneck",
+        "ways out",
+        "overtime",
+        "plan overtime",
+        "add machine",
+        "free capacity",
+        "điểm nghẽn lịch",
+        "làm thêm giờ",
+        "hạn nội bộ",
+        "trễ hạn",
+        "rủi ro trễ hạn",
+        "bảng lập kế hoạch"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/business/testing-schedule.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "test-report.md",
+      "title": "What is a test report and how does it move?",
+      "keywords": [
+        "test report",
+        "report number",
+        "report status",
+        "issued report",
+        "replaced report",
+        "report delivery",
+        "phiếu kết quả",
+        "phiếu kết quả thử nghiệm",
+        "phiếu trả kết quả",
+        "báo cáo kết quả",
+        "báo cáo thử nghiệm",
+        "số phiếu kết quả"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "test-request.md",
+      "title": "What is a test request and how does it move?",
+      "keywords": [
+        "test request",
+        "request code",
+        "request status",
+        "test request status",
+        "phiếu yêu cầu thử nghiệm",
+        "yêu cầu thử nghiệm",
+        "phiếu yêu cầu",
+        "đơn thử nghiệm",
+        "mã yêu cầu",
+        "trạng thái yêu cầu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "test-result.md",
+      "title": "What is a result and how does it move?",
+      "keywords": [
+        "result",
+        "test result",
+        "enter result",
+        "send for approval",
+        "approve result",
+        "reject result",
+        "retest",
+        "interrupted result",
+        "kết quả",
+        "kết quả thử nghiệm",
+        "kết quả kiểm nghiệm",
+        "duyệt kết quả",
+        "thử lại"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "testing-statistics.md",
+      "title": "How do I see testing statistics for my department or the laboratory?",
+      "keywords": [
+        "testing statistics",
+        "statistics",
+        "turnaround",
+        "on-time share",
+        "overdue",
+        "retests",
+        "workload",
+        "testing dashboard",
+        "trends",
+        "thống kê thử nghiệm",
+        "báo cáo thống kê",
+        "quá hạn",
+        "thử lại",
+        "khối lượng công việc",
+        "phòng ban"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/head-of-department.md",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "to-do-list.md",
+      "title": "What is my to-do list?",
+      "keywords": [
+        "to-do list",
+        "todo",
+        "my tasks",
+        "open tasks",
+        "deadline",
+        "overdue",
+        "late",
+        "due today",
+        "red",
+        "yellow",
+        "Tasks app",
+        "activities menu",
+        "completed tasks",
+        "việc cần làm",
+        "nhiệm vụ",
+        "quá hạn",
+        "đến hạn"
+      ],
+      "sources": [
+        "docs/functional/shared.md"
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "what-a-test-needs.md",
+      "title": "What do I need before we can test a parameter?",
+      "keywords": [
+        "what a test needs",
+        "test a new parameter",
+        "offer a parameter",
+        "can be performed",
+        "not offered",
+        "chain",
+        "prerequisites",
+        "certified",
+        "accreditation",
+        "scope line",
+        "way of testing",
+        "authorized tester",
+        "machine link",
+        "calibration",
+        "cần gì để thử",
+        "chỉ tiêu mới",
+        "phạm vi công nhận",
+        "cách thử",
+        "quyền thử chỉ tiêu",
+        "hiệu chuẩn"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/specs/scheduling.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "withdraw-or-reject-a-signature.md",
+      "title": "How do I withdraw or reject a signature?",
+      "keywords": [
+        "withdraw",
+        "withdraw signature",
+        "unsign",
+        "revoke signature",
+        "reject",
+        "rejection",
+        "reason",
+        "reopen document",
+        "rút chữ ký",
+        "từ chối",
+        "lý do",
+        "chữ ký",
+        "mở lại chứng từ"
+      ],
+      "sources": [
+        "docs/functional/shared.md",
+        "docs/business/approval-and-signing-chain.md"
+      ],
+      "module": "shared"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Onboarding: the collection runs and what they staged for review, read as the administrator.
+area: onboarding
+cases:
+  - id: onboarding.waiting-for-review
+    as: demo.administrator
+    mode: read_only
+    requires: ["onboarding_staged_record.list"]
+    messages:
+      - say: "which staged records are waiting for my review?"
+    expect:
+      calls: ["onboarding_staged_record.list"]
+      tier: read
+      actions: 0
+      changed: false
+
+  - id: onboarding.last-run-vi
+    as: demo.administrator
+    mode: ask_first
+    requires: ["onboarding_run.*"]
+    messages:
+      - say: "lượt thu thập dữ liệu gần nhất đã lấy được những gì?"
+    expect:
+      calls: ["onboarding_run.*"]
+      tier: read
+      actions: 0
+      changed: false
