@@ -8869,3 +8869,75 @@ msgstr ""
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
 msgid "Assigned tasks"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Finding the reports of an order or test request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Found the reports of an order or test request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Approve %(count)s results of %(request)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Enter and send %(count)s results of %(request)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Digital signature of %s, retried by itself"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Give either the order or the test request."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Retry the digital signature of %s, or turn to the administrator"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Anyone who can open the report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Prepare the PDF of %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Review the PDF of %s and sign it"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Digital signature of %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Orders are not available here."
+msgstr ""

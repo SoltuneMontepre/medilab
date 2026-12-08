@@ -1,13 +1,23 @@
-"""Reading test reports as their screens show them: the reports waiting for the person's signature, one report with
-its printed results and why its PDF is not ready, and the reports whose in-person or postal delivery waits for sample
-delivery staff. Nobody edits a report, so nothing here changes one."""
+"""Reading test reports as their screens show them: the reports waiting for the person's signature, the reports of one
+order or test request, one report with its printed results and why its PDF is not ready, and the reports whose
+in-person or postal delivery waits for sample delivery staff. Each report names its test request and order the same
+way, and says what it still needs before it is issued. Nobody edits a report, so nothing here changes one."""
 
 from odoo.tools.translate import LazyTranslate
 
+from odoo.addons.sol_assistant.constants.commerce import MODEL_ORDER
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
-from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
+from odoo.addons.sol_assistant.operations.next_steps import chip, signer_steps
+from odoo.addons.sol_assistant.operations.orders import order_of, works_with_orders
+from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.summaries import selection_label
-from odoo.addons.sol_laboratory.constants.models import MODEL_JOB_ITEM, MODEL_SAMPLE, MODEL_TEST_REPORT
+from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_REQUESTED
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_JOB_ITEM,
+    MODEL_SAMPLE,
+    MODEL_TEST_REPORT,
+    MODEL_TEST_REQUEST,
+)
 from odoo.addons.sol_laboratory.constants.signing import DIGITAL_SIGNING_JOB
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES
 from odoo.addons.sol_laboratory.models.testing.test_report_issue import PENDING_SIGNING
@@ -19,7 +29,8 @@ REPORT_ARGUMENTS = {
     "properties": {
         "report_id": {
             "type": "integer",
-            "description": "The test report's id, from test_report.waiting, test_report.to_deliver or record.find",
+            "description": "The test report's id, from test_report.list, test_report.waiting or "
+            "test_report.to_deliver",
         }
     },
     "required": ["report_id"],
@@ -58,6 +69,12 @@ USES = [
     (MODEL_TEST_REPORT, "received_by_name"),
     (MODEL_TEST_REPORT, "can_start_delivery"),
     (MODEL_TEST_REPORT, "can_record_delivery"),
+    (MODEL_TEST_REPORT, "_results_approved"),
+    (MODEL_TEST_REPORT, "_candidate"),
+    (MODEL_TEST_REPORT, "_digital_signing_enabled"),
+    (MODEL_TEST_REPORT, "result_ids"),
+    (MODEL_TEST_REQUEST, "code"),
+    (MODEL_ORDER, "test_request_id"),
     (MODEL_SAMPLE, "_customer_visible"),
     (MODEL_JOB_ITEM, "item_key"),
     (MODEL_JOB_ITEM, "status"),
@@ -69,7 +86,93 @@ def report_of(env, report_id):
 
 
 def listed_reports(env, arguments, data):
-    return [env[MODEL_TEST_REPORT].browse([row["id"] for row in data["reports"]])]
+    """The listed reports, then the test requests and orders they belong to, so each shows as a chip."""
+    reports = env[MODEL_TEST_REPORT].browse([row["id"] for row in data["reports"]])
+    requests = reports.sudo().request_id.with_env(env)
+    found = [reports, requests]
+    if works_with_orders(env):
+        found.append(env[MODEL_ORDER].search([("test_request_id", "in", requests.ids)]))
+    return found
+
+
+def parents_of(env, report):
+    """The test request and the order the report belongs to, each as the same chip, or None when the person may not
+    open it."""
+    request = report.sudo().request_id
+    order = None
+    if request and works_with_orders(env):
+        order = env[MODEL_ORDER].sudo().search([("test_request_id", "=", request.id)], limit=1)
+    return {
+        "test_request": chip(env, request) if request else None,
+        "order": chip(env, order) if order else None,
+    }
+
+
+def results_needed(env, report):
+    """The printed results not approved yet, one step for each department that has some: those still to send, then
+    those waiting for approval."""
+    request = report.sudo().request_id
+    results = report.sudo().result_ids.filtered(lambda result: result.status != STATE_APPROVED)
+    requested = results.filtered(lambda result: result.status == STATE_REQUESTED)
+    steps = []
+    for waiting, label in (
+        (requested, env._("Approve %(count)s results of %(request)s")),
+        (results - requested, env._("Enter and send %(count)s results of %(request)s")),
+    ):
+        by_department = {}
+        for result in waiting:
+            by_department.setdefault(result._approval_department(), []).append(result)
+        for department, of_department in by_department.items():
+            who = department.with_context(lang=env.lang).name or ""
+            if waiting is requested:
+                # Who approves them is the level of their signing chain they wait for.
+                signer = signer_steps(env, [(of_department[0], "")])
+                who = signer[0]["who"] if signer else who
+            steps.append(
+                {
+                    "label": label % {"count": len(of_department), "request": request.code},
+                    "who": who,
+                    "record": chip(env, request),
+                }
+            )
+    return steps
+
+
+def issue_needs(env, report):
+    """What the report still needs before it is issued, read from the report: its results approved, its PDF prepared,
+    the signatures of its chain, and its digital signature. Empty once it is issued."""
+    state = signing_state(report)
+    name = report.display_name
+    if state["issued"]:
+        return []
+    if report.status == PENDING_SIGNING:
+        if state["digital_signing"] == SIGNING_RETRYING:
+            label = env._("Digital signature of %s, retried by itself", name)
+            return [{"label": label, "who": "MediLab", "record": None}]
+        return [
+            {
+                "label": env._("Retry the digital signature of %s, or turn to the administrator", name),
+                "who": env._("Anyone who can open the report"),
+                "record": chip(env, report),
+            }
+        ]
+    steps = [] if report.sudo()._results_approved() else results_needed(env, report)
+    blocked = report._pdf_blocked() if report.status == "draft" else None
+    if not steps and report.status == "draft" and not report.sudo()._candidate() and not blocked:
+        steps.append({"label": env._("Prepare the PDF of %s", name), "who": "MediLab", "record": None})
+    steps += signer_steps(env, [(report, env._("Review the PDF of %s and sign it", name))])
+    if report.sudo()._digital_signing_enabled():
+        steps.append({"label": env._("Digital signature of %s", name), "who": "MediLab", "record": None})
+    return steps
+
+
+def report_rows(env, reports):
+    """The reports as Medilab Mobile lists them, each with its test request and order as chips, its signing state and
+    what it still needs before it is issued."""
+    return [
+        {**values, **parents_of(env, report), "signing": signing_state(report), "needs": issue_needs(env, report)}
+        for report, values in zip(reports, reports._mobile_values(), strict=True)
+    ]
 
 
 def digital_signing_of(report):
@@ -127,8 +230,9 @@ def delivery_of(report):
 
 @assistant_operation(
     "test_report.waiting",
-    "The test reports waiting for the person's signature, oldest first: number, test request, version, language and "
-    "status. Returns at most 50 reports with the count of all.",
+    "The test reports waiting for the person's signature, oldest first: number, test request and order, version, "
+    "language, status, signing state and what each still needs before it is issued. Returns at most 50 reports with "
+    "the count of all. For the reports of one order or test request, use test_report.list.",
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
     label=_lt("Finding the reports waiting for your signature"),
@@ -138,12 +242,53 @@ def delivery_of(report):
 )
 def waiting_reports(env, arguments):
     waiting = env[MODEL_TEST_REPORT]._mobile_waiting()
-    return {"count": len(waiting), "reports": waiting[:LIST_LIMIT]._mobile_values()}
+    return {"count": len(waiting), "reports": report_rows(env, waiting[:LIST_LIMIT])}
+
+
+@assistant_operation(
+    "test_report.list",
+    "The test reports of one order or one test request, and of no other, newest version first: number, test request "
+    "and order, version, language, status, signing state, and what each still needs before it is issued and who does "
+    "it. A draft or signing report is not ready and not issued: say what it still needs. Give order_id or request_id, "
+    "never look an order's report up by the order's code.",
+    {
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "integer", "description": "The order's id, from record.find kind order"},
+            "request_id": {"type": "integer", "description": "The test request's id, from record.find"},
+        },
+        "additionalProperties": False,
+    },
+    TIER_READ,
+    label=_lt("Finding the reports of an order or test request"),
+    done_label=_lt("Found the reports of an order or test request"),
+    available=lambda env: env[MODEL_TEST_REPORT]._has_permission("read"),
+    records=listed_reports,
+    category=CATEGORY,
+)
+def list_reports(env, arguments):
+    if bool(arguments.get("order_id")) == bool(arguments.get("request_id")):
+        raise OperationRefused(env._("Give either the order or the test request."))
+    if arguments.get("order_id"):
+        if not works_with_orders(env):
+            raise OperationRefused(env._("Orders are not available here."))
+        request = order_of(env, arguments).sudo().test_request_id
+    else:
+        request = find_readable(env, MODEL_TEST_REQUEST, arguments["request_id"])
+    if not request:
+        return {"count": 0, "reports": [], "test_request": None}
+    found = env[MODEL_TEST_REPORT].search([("request_id", "=", request.id)], order="version desc, id desc")
+    return {
+        "count": len(found),
+        "reports": report_rows(env, found[:LIST_LIMIT]),
+        "test_request": chip(env, request),
+    }
 
 
 @assistant_operation(
     "test_report.read",
-    "One test report as its form shows it: number, test request, version, language, status, its signing state "
+    "One test report as its form shows it: number, test request and order, version, language, status, what it "
+    "still needs before it is issued and who does it, its signing state "
     "(approved, issued, and while its digitally signed PDF is not stored whether MediLab still retries the digital "
     "signing by itself or stopped; a report waiting for it is not issued), the prepared PDF waiting for review and "
     "why none can be prepared, the reason it was rejected, the printed results with who entered each, its delivery "
@@ -158,7 +303,12 @@ def waiting_reports(env, arguments):
 )
 def read_report(env, arguments):
     report = report_of(env, arguments["report_id"])
-    detail = {**report._mobile_detail(), "signing": signing_state(report)}
+    detail = {
+        **report._mobile_detail(),
+        **parents_of(env, report),
+        "signing": signing_state(report),
+        "needs": issue_needs(env, report),
+    }
     if not detail["candidate_id"] and report.status == "draft":
         detail["pdf_blocked"] = report._pdf_blocked() or ""
     if env[MODEL_SAMPLE]._customer_visible():
@@ -182,8 +332,6 @@ def read_report(env, arguments):
 )
 def reports_to_deliver(env, arguments):
     found = env[MODEL_TEST_REPORT].search(TO_DELIVER, order="delivery_started_at, id")
-    rows = [
-        {**values, **delivery_of(report)}
-        for report, values in zip(found[:LIST_LIMIT], found[:LIST_LIMIT]._mobile_values(), strict=True)
-    ]
+    shown = found[:LIST_LIMIT]
+    rows = [{**row, **delivery_of(report)} for report, row in zip(shown, report_rows(env, shown), strict=True)]
     return {"count": len(found), "reports": rows}

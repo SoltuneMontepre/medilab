@@ -8935,3 +8935,75 @@ msgstr "Đang giao nhiệm vụ"
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
 msgid "Assigned tasks"
 msgstr "Đã giao nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Finding the reports of an order or test request"
+msgstr "Đang tìm các phiếu kết quả của đơn hàng hoặc yêu cầu thử nghiệm"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Found the reports of an order or test request"
+msgstr "Đã tìm các phiếu kết quả của đơn hàng hoặc yêu cầu thử nghiệm"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Approve %(count)s results of %(request)s"
+msgstr "Duyệt %(count)s kết quả của %(request)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Enter and send %(count)s results of %(request)s"
+msgstr "Nhập và gửi %(count)s kết quả của %(request)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Digital signature of %s, retried by itself"
+msgstr "Ký số phiếu %s, hệ thống tự thử lại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Give either the order or the test request."
+msgstr "Hãy cho biết đơn hàng hoặc yêu cầu thử nghiệm."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Retry the digital signature of %s, or turn to the administrator"
+msgstr "Thử ký số lại phiếu %s, hoặc liên hệ quản trị viên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Anyone who can open the report"
+msgstr "Người có quyền mở phiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Prepare the PDF of %s"
+msgstr "Chuẩn bị tệp PDF của phiếu %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Review the PDF of %s and sign it"
+msgstr "Xem lại tệp PDF của phiếu %s và ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Digital signature of %s"
+msgstr "Ký số phiếu %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Orders are not available here."
+msgstr "Không dùng được đơn hàng ở đây."
