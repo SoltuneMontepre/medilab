@@ -2,6 +2,7 @@
 sentence: what it claims, names and shows. The shape of the reply, its language, length, headings, dashes and dead
 ends, is `services/parts/shape.py`'s."""
 
+import json
 import logging
 import re
 from dataclasses import dataclass, field
@@ -64,9 +65,16 @@ UNCONFIRMED_FOLDED = [
 ]
 TECHNICAL = re.compile(
     r"\(\s*(?:id|task|record)\s*(?:id)?\s*[:#]?\s*\d+\s*\)|\bid\s*[:#=]\s*\d+|\bsuggested_id\b|\bjson\b|\bapi\b"
-    r"|\bdatabase\b|\btool[ _]?(?:call|use)s?\b|\barguments?\b",
+    r"|\bdatabase\b|\btool[ _]?(?:call|use)s?\b|\barguments?\b|\b(?:records?|ban ghi) (?:is |la |number )?\d+\b",
     re.IGNORECASE,
 )
+# MediLab's working notes to the model, or a tag of them, which the model may write back: never shown.
+WORKING_NOTES = re.compile(r"<working_notes\b[^>]*>.*?</working_notes\s*>|</?working_notes\b[^>]*>", re.DOTALL)
+# A key of an answer whose number is a record's id, and an id a text names, such as "id 41".
+ID_KEY = re.compile(r"(?:^|_)ids?$")
+ID_TEXT = re.compile(r"\bids?\s*[:#=]?\s*(\d+)", re.IGNORECASE)
+# A whole number of two digits or more written alone, not part of a code, a decimal, a date or a time.
+BARE_NUMBER = re.compile(r"(?<![\w.,/:#-])\d{2,}(?![.,/:-]\d|\w)")
 STORED_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 # How MediLab is built or set up, compared without accents, which only an administrator asks about.
 BUILT = re.compile(
@@ -175,6 +183,9 @@ class Facts:
     # The operations the turn called.
     called: set = field(default_factory=set)
     known: list = field(default_factory=list)
+    # The ids of the records the conversation gave, and the numbers it gave that are no id, each as its digits.
+    ids: set = field(default_factory=set)
+    numbers: set = field(default_factory=set)
     # The answers of this turn's operations, as JSON, which a record's status or assignee is taken from.
     read: list = field(default_factory=list)
 
@@ -193,6 +204,40 @@ class Facts:
         if text:
             self.known.append(fold(text))
             self.known.append(code_key(text))
+            self.learn_numbers(text)
+
+    def learn_numbers(self, text):
+        """Remember the ids and the other numbers of a text the conversation gave: an answer's, by the key that holds
+        each, or a note's, where an id follows the word id."""
+        try:
+            data = json.loads(text)
+        except ValueError:
+            data = None
+        if not isinstance(data, (dict, list)):
+            named = set(ID_TEXT.findall(text))
+            self.ids |= named
+            self.numbers |= set(re.findall(r"\d+", ID_TEXT.sub(" ", text)))
+            return
+        stack = [("", data)]
+        while stack:
+            key, value = stack.pop()
+            if isinstance(value, dict):
+                stack += [(str(inner), item) for inner, item in value.items()]
+            elif isinstance(value, list):
+                stack += [(key, item) for item in value]
+            elif isinstance(value, int) and not isinstance(value, bool) and ID_KEY.search(key):
+                self.ids.add(str(value))
+            elif isinstance(value, (int, float, str)) and not isinstance(value, bool):
+                self.numbers |= set(re.findall(r"\d+", str(value)))
+
+    def shows_id(self, sentence):
+        """Whether a sentence writes a record's id as a number, which neither the person nor any record gave as
+        anything else."""
+        request = set(re.findall(r"\d+", self.request))
+        return any(
+            number in self.ids and number not in self.numbers and number not in request
+            for number in BARE_NUMBER.findall(sentence)
+        )
 
     def answered(self, text):
         """Remember an answer of this turn's operations, which the conversation gave too."""
@@ -239,7 +284,7 @@ def broken_rules(sentence, facts, first=False, last=False):
     if unknown_name or any(not facts.knows_code(code) for code in CODE.findall(sentence)):
         rules.append(RULE_UNKNOWN_NAME)
     operations = any(re.search(rf"\b{re.escape(name)}\b", sentence, re.IGNORECASE) for name in facts.operations)
-    if TECHNICAL.search(sentence) or operations:
+    if TECHNICAL.search(folded) or operations or facts.shows_id(sentence):
         rules.append(RULE_TECHNICAL)
     if STORED_DATE.search(sentence):
         rules.append(RULE_STORED_DATE)
@@ -326,8 +371,9 @@ def sentences(text):
 
 
 def checked(text, facts, kept_rules=()):
-    """The rules the text breaks, and the text without the sentences that break one, other than `kept_rules`."""
-    lines = sentences(text)
+    """The rules the text breaks, and the text without MediLab's working notes and the sentences that break one,
+    other than `kept_rules`."""
+    lines = sentences(WORKING_NOTES.sub("", text))
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
     kept_lines = []

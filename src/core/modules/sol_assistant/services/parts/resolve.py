@@ -235,7 +235,8 @@ def records(env, understanding, references, asked=(), known="", groups=(), messa
     record; else one the conversation knows, in `groups` from known.groups, that the text names or describes; else
     one looked up as the person through the assistant's record lookup. A phrase that names several records, such as
     "Cadmium and Lead tests of PTN.26.12.0126", is resolved one record at a time when it names none as a whole. A
-    text in `asked`, which MediLab asked about before, is not asked about again, and one with no record that `known`,
+    phrase that names a test's parameter, such as "my Lead test", is that test when the message names its sample by
+    its whole lab code; a person's name is so only when it names no person. A text in `asked`, which MediLab asked about before, is not asked about again, and one with no record that `known`,
     the assistant's replies and the answers of their calls, or a referenced record names is not asked about. When
     the message points at records named before, such as with these or them, the records of the conversation's
     latest answer or change are noted.
@@ -250,6 +251,7 @@ def records(env, understanding, references, asked=(), known="", groups=(), messa
     coded = _coded(env)
     named_texts = [(name["text"], _kinds(name["kind"])) for name in understanding.names]
     named_texts += [(code, coded) for code in understanding.codes]
+    sampled = _sampled(env, [message, *(text for text, _kinds in named_texts)])
     asked_before = {lookup.fold(text) for text in asked}
     known = _words(" ".join((known, *(_carried(record) for record in referenced))))
     carried = {}
@@ -259,6 +261,9 @@ def records(env, understanding, references, asked=(), known="", groups=(), messa
             continue
         seen.add(lookup.fold(text))
         found, offered = _remembered(text, kinds, referenced, remembered, carried, coded=kinds is coded)
+        tested = None if kinds is coded else _tested(text, sampled)
+        if tested and not (kinds == PERSON_KINDS and found):
+            found, offered = [tested], []
         if not (found or offered) and lookup.fold(text) in asked_before:
             resolution.asked.append(text)
             continue
@@ -266,7 +271,7 @@ def records(env, understanding, references, asked=(), known="", groups=(), messa
             found, offered = _found(env, text, kinds)
         parts = [text] if found or kinds is coded else known_records.pieces(text)
         if len(parts) > 1:
-            split = [(part, *_piece(env, part, kinds, referenced, remembered, carried)) for part in parts]
+            split = [(part, *_piece(env, part, kinds, referenced, remembered, carried, sampled)) for part in parts]
             if any(each or choices for _part, each, choices in split):
                 for part, each, choices in split:
                     if each:
@@ -720,11 +725,11 @@ def _remembered(text, kinds, referenced, remembered, carried, coded=False):
     """The records the text names among the message's references, the first, or else among the records the
     conversation knows: those it names by their code or every word of their name, or else, for a name, those it
     describes with the names they carry. Records of several kinds are each found; several of one kind are offered."""
-    named = [record for record in referenced if _names(text, record)]
+    named = _named(text, referenced)
     if named:
         return named[:1], []
     allowed = [record for record in remembered if _allowed(record, kinds)]
-    matched = [record for record in allowed if _names(text, record)]
+    matched = _named(text, allowed)
     if not matched and not coded:
         matched = [
             record
@@ -742,21 +747,78 @@ def _remembered(text, kinds, referenced, remembered, carried, coded=False):
 
 def _found(env, text, kinds):
     """The record the lookup finds for the text, or the records it offers to choose from. A text that is a record's
-    own code or name names it rather than a record found through it, such as an order rather than its test request."""
+    own code or name names it rather than a record found through it, such as an order rather than its test request,
+    and its own code rather than a name that carries it, such as a sample rather than a task named after it."""
     clear, choices = _looked_up(env, text, kinds)
-    clear = [record for record in clear if _names(text, record)] or clear
+    clear = _named(text, clear) or clear
     if len(clear) == 1:
         return clear, []
     return [], clear or choices
 
 
-def _piece(env, text, kinds, referenced, remembered, carried):
-    """The records one record's phrase of a phrase that names several stands for, as _remembered and _found read it,
-    looked up without the words that name no record of their own."""
+def _piece(env, text, kinds, referenced, remembered, carried, sampled):
+    """The records one record's phrase of a phrase that names several stands for, as records reads a phrase, looked up
+    without the words that name no record of their own."""
     found, offered = _remembered(text, kinds, referenced, remembered, carried)
+    tested = _tested(text, sampled)
+    if tested and not (kinds == PERSON_KINDS and found):
+        return [tested], []
     if found or offered:
         return found, offered
     return _found(env, known_records.content(text), kinds)
+
+
+def _sampled(env, texts):
+    """The tests the person reads of each sample the texts name by its whole lab code, by the code's key."""
+    # Imported here: the operations import the services this part is one of.
+    from odoo.addons.sol_assistant.operations.sample_tests import samples_by_code  # ruff: ignore[import-outside-top-level]
+
+    words = {
+        word
+        for text in texts
+        for word in lookup.words_of(text or "")
+        if any(char.isdigit() for char in word) and any(char.isalpha() for char in word)
+    }
+    sampled = {}
+    for word in words:
+        key = lookup.code_key(word)
+        if key in sampled:
+            continue
+        for sample, tests in samples_by_code(env, word).items():
+            if lookup.code_key(sample.code) == key:
+                sampled[key] = tests
+    return sampled
+
+
+def _tested(text, sampled):
+    """The test the phrase names by its parameter, such as Lead in "my Lead test of PTN.26.12.0126", among the tests of
+    the sample it names by its lab code, or else of the samples the message names; None when it names none of them, or
+    several, clearly."""
+    # Imported here: the operations import the services this part is one of.
+    from odoo.addons.sol_assistant.operations.sample_tests import parameter_matches  # ruff: ignore[import-outside-top-level]
+
+    if not sampled:
+        return None
+    words = known_records.content(text).split()
+    own = [lookup.code_key(word) for word in words if lookup.code_key(word) in sampled]
+    named = " ".join(word for word in words if lookup.code_key(word) not in sampled)
+    if not named.strip(lookup.WORD_MARKS):
+        return None
+    meant = [found for key in own or sampled if (found := parameter_matches(sampled[key], named)[0])]
+    return meant[0] if len(meant) == 1 else None
+
+
+def _named(text, records):
+    """The records the text names: those whose own code it is, else those it names by their code or every word of
+    their name."""
+    owned = [record for record in records if _owns(text, record)]
+    return owned or [record for record in records if _names(text, record)]
+
+
+def _owns(text, record):
+    """Whether the text is the record's own code."""
+    code = lookup.described(record)["code"]
+    return bool(code) and lookup.code_key(text) == lookup.code_key(code)
 
 
 def _allowed(record, kinds):
