@@ -12,6 +12,7 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_PAYMENT_TRANSACTION,
 )
 from odoo.addons.sol_commerce.constants.xml_ids import PAYMENT_RECEIPT_REPORT
+from odoo.addons.sol_commerce.models.invoicing.scheduled_job import PAYOS_LINK_EXISTS
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ACTIONS_REPORT, MODEL_JOB_ITEM
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
@@ -90,16 +91,22 @@ class InvoicePortal(PortalAccount):
         if not item or item.status in ("running", "done", "cancelled"):
             return "pending", ""
         if item.status == "failed":
-            return "failed", item.last_error or self._invalid_link_message()
+            return "failed", self._failed_link_message(item)
         job = item.job_id
         if not job._claim_pending_item(item):
             return "pending", ""
         job._run_claimed_item(item)
         item.invalidate_recordset(["status", "last_error"])
         if item.status == "failed":
-            return "failed", item.last_error or self._invalid_link_message()
+            return "failed", self._failed_link_message(item)
         _logger.info("PayOS link for order %s is %s", transaction.reference, item.status)
         return "pending", ""
+
+    def _failed_link_message(self, item):
+        # Only the order PayOS already has is named: any other error is the job's, and its text is not for a customer.
+        if item.last_error == PAYOS_LINK_EXISTS:
+            return item.last_error
+        return request_env()._("The payment link could not be created. Go back to the payment and try again.")
 
     def _invalid_link_message(self):
         return request_env()._("The payment link is not valid.")

@@ -95,6 +95,20 @@
         <field name="res_model">medilab.handover.record</field>
         <field name="res_id" eval="ref('demo_handover_record_collected')" />
     </record>
+    <record id="demo_ir_attachment_handover_label_scan_signature" model="ir.attachment">
+        <field name="name">BBGN-label-scan-signature.png</field>
+        <field name="raw">iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAD0lEQVR4nGMQwQEYhpYEAN0TDwGnz5/SAAAAAElFTkSuQmCC</field>
+        <field name="mimetype">image/png</field>
+        <field name="res_model">medilab.handover.record</field>
+        <field name="res_id" eval="ref('demo_handover_record_label_scan')" />
+    </record>
+    <record id="demo_ir_attachment_handover_portions_signature" model="ir.attachment">
+        <field name="name">BBGN-portions-signature.png</field>
+        <field name="raw">iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAD0lEQVR4nGMQwQEYhpYEAN0TDwGnz5/SAAAAAElFTkSuQmCC</field>
+        <field name="mimetype">image/png</field>
+        <field name="res_model">medilab.handover.record</field>
+        <field name="res_id" eval="ref('demo_handover_record_portions')" />
+    </record>
     <record id="demo_ir_attachment_handover_corrected_signature" model="ir.attachment">
         <field name="name">BBGN-corrected-signature.png</field>
         <field name="raw">iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAD0lEQVR4nGMQwQEYhpYEAN0TDwGnz5/SAAAAAElFTkSuQmCC</field>
