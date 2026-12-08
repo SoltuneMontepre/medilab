@@ -8,6 +8,7 @@ from odoo.addons.sol_assistant.constants.assistant import ROLE_OPERATION, ROLE_P
 from odoo.addons.sol_assistant.constants.lookup import WORDS_SCORE
 from odoo.addons.sol_assistant.constants.questions import QUESTION_RECORDS, QUESTION_YES_NO
 from odoo.addons.sol_assistant.services.lookup import code_key, described, fold, name_score, readings
+from odoo.addons.sol_assistant.services.parts.known import JOINS
 from odoo.addons.sol_assistant.services.questions import question_of
 
 # The words of a yes and of a no, folded as the lookup folds them, in English and Vietnamese.
@@ -36,6 +37,8 @@ PLACES = {
     "cuoi": -1,
     "cuoi cung": -1,
 }
+# The words that choose every record a question of several offers, folded.
+ALL_WORDS = frozenset({"all", "both", "all of them", "both of them", "ca hai", "tat ca", "het", "ca"})
 FILLER = re.compile(r"^(?:(?:the|so|cai|nguoi|option|number)\s+|#\s*)|\s+(?:one|please|nhe)$")
 TRIMMED = " .!?,;:'\"()"
 # What the model is told of a question about a record the person already chose.
@@ -117,6 +120,29 @@ def named_choice(text, records):
     return named[0] if len(named) == 1 else None
 
 
+def several(env, asked, text, offered):
+    """The records the person's typed message chooses in answer to a question of several records: the ticked ones
+    after a yes, every one after all or both, else each choice it names by its place, name or code."""
+    words = plain(text)
+    if words in YES_WORDS:
+        return [
+            env[record["model"]].browse(record["suggested_id"])
+            for record in asked.get("chosen") or ()
+            if record["model"] in env
+        ]
+    if words in ALL_WORDS:
+        return offered
+    chosen = []
+    for part in JOINS.split(text):
+        index = placed(part, len(offered))
+        record = offered[index] if index is not None else named_choice(part, offered)
+        if not record:
+            return []
+        if record not in chosen:
+            chosen.append(record)
+    return chosen
+
+
 def answered_records(env, asked, text):
     """The records the person's typed message chooses in answer to the question: the record of a yes, or the choice
     named by its name, code or place; empty when it chooses none."""
@@ -131,6 +157,8 @@ def answered_records(env, asked, text):
         return offered[:1] if words in YES_WORDS else []
     if asked["kind"] != QUESTION_RECORDS or words in NO_WORDS:
         return []
+    if asked.get("multiple"):
+        return several(env, asked, text, offered)
     index = placed(text, len(offered))
     if index is not None:
         return [offered[index]]

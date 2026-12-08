@@ -104,10 +104,11 @@ def records(shown):
 
 def question(call_id, asked, shown):
     """A question the assistant asks the person, with its answers: the records it offers as chips, in its order, or
-    the values, or the kind of value to write."""
+    the values, or the kind of value to write. A question of several records says so, with the records ticked at
+    first, each by its model and id."""
     by_key = {(chip["model"], chip["id"]): chip for chip in shown}
     offered = [by_key.get((record["model"], record["suggested_id"])) for record in asked["records"]]
-    return {
+    event = {
         "type": "question",
         "id": call_id,
         "kind": asked["kind"],
@@ -117,6 +118,10 @@ def question(call_id, asked, shown):
         "value": asked["value"],
         "placeholder": asked["placeholder"],
     }
+    if asked.get("multiple"):
+        event["multiple"] = True
+        event["chosen"] = [{"model": record["model"], "id": record["suggested_id"]} for record in asked["chosen"]]
+    return event
 
 
 def answered(question_id, chosen):

@@ -32,6 +32,8 @@ LOOKUP_KINDS = {
 LOOKUP_POOL = 2000
 # The most records suggested.
 SUGGESTIONS = 5
+# The most records a conversation knows, which a name is matched against before it is looked up.
+KNOWN_RECORDS = 200
 # The score of a record whose every word of the text is one of its name's words.
 WORDS_SCORE = 0.9
 # How close a word of the text is to a word of the name to count.

@@ -56,7 +56,7 @@ from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of, latest_language, spoken_in
 from odoo.addons.sol_assistant.services.operations import declared_name, declared_operations, offered_operations
-from odoo.addons.sol_assistant.services.parts import amounts, resolve, shape, signing, understand
+from odoo.addons.sol_assistant.services.parts import amounts, known, resolve, shape, signing, understand
 from odoo.addons.sol_assistant.services.questions import asked, question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events, stages
@@ -190,6 +190,8 @@ class Turn:
         self.resolved_question = None
         self.resolved_about = ""
         self.resolved_readings = {}
+        # The records Resolve found, kept with its question so the answer's turn knows them.
+        self.resolved_found = []
         self.notes = []
         # MediLab's notes for the calls of the model of the turn's last rounds only, such as after a blank answer.
         self.extra_notes = []
@@ -414,13 +416,24 @@ class Turn:
             if answer.get("id") == resolve.QUESTION_ID and isinstance((answer.get("data") or {}).get("question"), dict)
         ]
         shown = stored.filtered(lambda message: message.role != ROLE_PERSON)
-        known = " ".join(
+        seen = " ".join(
             [message.text or "" for message in shown]
             + [json.dumps(message.answers, ensure_ascii=False) for message in shown if message.answers]
         )
-        resolution = resolve.records(env, self.understanding, self.named, [text for text in asked_about if text], known)
+        resolution = resolve.records(
+            env,
+            self.understanding,
+            self.named,
+            [text for text in asked_about if text],
+            seen,
+            known.groups(env, stored),
+            self.text or "",
+        )
         self.resolved_question = resolve.question(env, resolution)
         self.resolved_about = resolution.unclear()
+        self.resolved_found = [
+            {key: found[key] for key in ("model", "id", "type", "code", "name")} for found in resolution.found
+        ]
         unclear = next((figure for figure in figures if "readings" in figure), None)
         if self.resolved_question is None and unclear:
             asked, self.resolved_readings = amounts.question(env, unclear)
@@ -447,7 +460,13 @@ class Turn:
         }
         if self.resolved_readings:
             question["readings"] = self.resolved_readings
-        return self.medilab_asks(resolve.QUESTION_ID, {"question": question}, offered, found["records"])
+        if found.get("multiple"):
+            question["multiple"] = True
+            question["chosen"] = [
+                {"model": record["model"], "suggested_id": record["id"]} for record in found["chosen"]
+            ]
+        data = {"question": question, **({"found": self.resolved_found} if self.resolved_found else {})}
+        return self.medilab_asks(resolve.QUESTION_ID, data, offered, found["records"])
 
     def medilab_asks(self, call_id, data, offered=(), shown=()):
         """Ask the person a question MediLab found, as the answer of a question call of its own, kept with the turn:

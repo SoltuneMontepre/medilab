@@ -10,10 +10,11 @@ from odoo.addons.sol_assistant.constants.questions import (
 )
 
 
-def question(kind, text, records=(), options=(), value=VALUE_TEXT, placeholder=""):
+def question(kind, text, records=(), options=(), value=VALUE_TEXT, placeholder="", multiple=False, chosen=()):
     """A question of a kind, with the records or values it offers; a record is given by its model and its id as
-    suggested_id, which does not count as a record the conversation has read."""
-    return {
+    suggested_id, which does not count as a record the conversation has read. A question of `multiple` records lets
+    the person choose several, the `chosen` ones ticked at first."""
+    asked = {
         "kind": kind,
         "text": text,
         "records": [{"model": record._name, "suggested_id": record.id} for record in records],
@@ -21,6 +22,10 @@ def question(kind, text, records=(), options=(), value=VALUE_TEXT, placeholder="
         "value": value,
         "placeholder": placeholder,
     }
+    if multiple:
+        asked["multiple"] = True
+        asked["chosen"] = [{"model": record._name, "suggested_id": record.id} for record in chosen]
+    return asked
 
 
 def choice(text, options):

@@ -2403,6 +2403,12 @@ msgstr "Bạn ghi %(text)s là số nào?"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/parts/resolve.py:0
+msgid "Which records do you mean by %(text)s? I ticked the closest ones."
+msgstr "Bạn muốn nói những bản ghi nào khi ghi %(text)s? Tôi đã chọn sẵn những bản ghi gần nhất."
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/sample_tests.py:0
 msgid "The parameter's name"
 msgstr "Tên chỉ tiêu"

@@ -2405,6 +2405,12 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/parts/resolve.py:0
+msgid "Which records do you mean by %(text)s? I ticked the closest ones."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/sample_tests.py:0
 msgid "The parameter's name"
 msgstr ""

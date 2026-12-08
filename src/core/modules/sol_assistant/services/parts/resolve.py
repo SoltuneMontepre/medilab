@@ -9,10 +9,11 @@ from zoneinfo import ZoneInfo
 from odoo.exceptions import AccessError
 
 from odoo.addons.sol_assistant.constants.lookup import LOOKUP_KINDS, SUGGESTIONS, WORDS_SCORE
-from odoo.addons.sol_assistant.constants.questions import QUESTION_RECORDS, QUESTION_YES_NO
+from odoo.addons.sol_assistant.constants.questions import QUESTION_OPTIONS, QUESTION_RECORDS, QUESTION_YES_NO
 from odoo.addons.sol_assistant.services import lookup
 from odoo.addons.sol_assistant.services.operations import OperationRefused
 from odoo.addons.sol_assistant.services.parts import amounts
+from odoo.addons.sol_assistant.services.parts import known as known_records
 from odoo.addons.sol_assistant.services.questions import question as asking
 from odoo.addons.sol_assistant.services.records import chip
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
@@ -188,10 +189,12 @@ class Resolution:
     asked: list = field(default_factory=list)
     mentioned: list = field(default_factory=list)
     unseen: list = field(default_factory=list)
+    latest: list = field(default_factory=list)
 
     def unclear(self):
-        """The name or code the question asks about."""
-        return (self.ambiguous or self.missing or [{}])[0].get("text", "")
+        """The name or code the question asks about: the whole phrase of a record it names among several."""
+        first = (self.ambiguous or self.missing or [{}])[0]
+        return first.get("of") or first.get("text", "")
 
 
 def dates(env, texts, now=None, message=""):
@@ -227,11 +230,15 @@ def dates(env, texts, now=None, message=""):
     return [_read(text, now, zone, company, working, message) for text in texts]
 
 
-def records(env, understanding, references, asked=(), known=""):
-    """The records the understanding's names and codes stand for, looked up as the person through the assistant's
-    record lookup; a name or code of a referenced record is that record. A text in `asked`, which MediLab asked about
-    before, is not asked about again, and one with no record that `known`, the assistant's replies and the answers
-    of their calls, or a referenced record names is not asked about.
+def records(env, understanding, references, asked=(), known="", groups=(), message=""):
+    """The records the understanding's names and codes stand for: a name or code of a referenced record is that
+    record; else one the conversation knows, in `groups` from known.groups, that the text names or describes; else
+    one looked up as the person through the assistant's record lookup. A phrase that names several records, such as
+    "Cadmium and Lead tests of PTN.26.12.0126", is resolved one record at a time when it names none as a whole. A
+    text in `asked`, which MediLab asked about before, is not asked about again, and one with no record that `known`,
+    the assistant's replies and the answers of their calls, or a referenced record names is not asked about. When
+    the message points at records named before, such as with these or them, the records of the conversation's
+    latest answer or change are noted.
 
     >>> records(env, understanding_with_names(["Pham Xuan Truong"]), [])
     Resolution(found=[{"model": "medilab.person", "id": 7, "name": "Phạm Xuân Trường", ...}], ambiguous=[],
@@ -239,30 +246,42 @@ def records(env, understanding, references, asked=(), known=""):
     """
     resolution = Resolution(references=list(references or ()))
     referenced = _referenced(env, resolution.references)
+    remembered = [record for group in groups for record in group["records"]]
+    coded = _coded(env)
     named_texts = [(name["text"], _kinds(name["kind"])) for name in understanding.names]
-    named_texts += [(code, _coded(env)) for code in understanding.codes]
+    named_texts += [(code, coded) for code in understanding.codes]
     asked_before = {lookup.fold(text) for text in asked}
     known = _words(" ".join((known, *(_carried(record) for record in referenced))))
+    carried = {}
     seen = set()
     for text, kinds in named_texts:
         if lookup.fold(text) in seen:
             continue
         seen.add(lookup.fold(text))
-        named = next((record for record in referenced if _names(text, record)), None)
-        if named:
-            resolution.found.append(chip(named))
-            continue
-        if lookup.fold(text) in asked_before:
+        found, offered = _remembered(text, kinds, referenced, remembered, carried, coded=kinds is coded)
+        if not (found or offered) and lookup.fold(text) in asked_before:
             resolution.asked.append(text)
             continue
-        clear, choices = _looked_up(env, text, kinds)
-        # A text that is a record's own code or name names it rather than a record found through it, such as an
-        # order rather than its test request.
-        clear = [record for record in clear if _names(text, record)] or clear
-        if len(clear) == 1:
-            resolution.found.append({**chip(clear[0]), "text": text})
-        elif clear or choices:
-            resolution.ambiguous.append({"text": text, "choices": [chip(record) for record in (clear or choices)]})
+        if not (found or offered):
+            found, offered = _found(env, text, kinds)
+        parts = [text] if found or kinds is coded else known_records.pieces(text)
+        if len(parts) > 1:
+            split = [(part, *_piece(env, part, kinds, referenced, remembered, carried)) for part in parts]
+            if any(each or choices for _part, each, choices in split):
+                for part, each, choices in split:
+                    if each:
+                        resolution.found += [{**chip(record), "text": part} for record in each]
+                    elif choices:
+                        resolution.ambiguous.append(
+                            {"text": part, "of": text, "choices": [chip(record) for record in choices]}
+                        )
+                    else:
+                        resolution.missing.append({"text": part, "kind": kinds[0]})
+                continue
+        if found:
+            resolution.found += [{**chip(record), "text": text} for record in found]
+        elif offered:
+            resolution.ambiguous.append({"text": text, "choices": [chip(record) for record in offered]})
         elif _words(text) in known:
             resolution.mentioned.append(text)
         elif any(char.isdigit() for char in text):
@@ -270,6 +289,8 @@ def records(env, understanding, references, asked=(), known=""):
             resolution.unseen.append(text)
         else:
             resolution.missing.append({"text": text, "kind": kinds[0]})
+    if known_records.points(message):
+        resolution.latest = [chip(record) for record in known_records.latest(groups)]
     return resolution
 
 
@@ -287,6 +308,9 @@ def question(env, resolution):
 
     if resolution.ambiguous:
         unclear = resolution.ambiguous[0]
+        together = [found for found in resolution.ambiguous if unclear.get("of") and found.get("of") == unclear["of"]]
+        if len(together) > 1:
+            return _several(env, unclear["of"], together)
         choices = [env[choice["model"]].browse(choice["id"]) for choice in unclear["choices"]]
         if len(choices) == 1:
             asked = asking(QUESTION_YES_NO, env._("Did you mean %s?", choices[0].display_name), records=choices)
@@ -299,6 +323,33 @@ def question(env, resolution):
         unknown = resolution.missing[0]
         return events.question(QUESTION_ID, lookup.not_found(env, unknown.get("kind", ""), unknown["text"]), [])
     return None
+
+
+def _several(env, text, unclear):
+    """The question of which records a phrase that names several means, as one choice of several records: the
+    closest of each record's phrase ticked, the others offered beside it."""
+    # Imported here: the turn, whose package holds the events, imports this part.
+    from odoo.addons.sol_assistant.services.turn import events  # ruff: ignore[import-outside-top-level]
+
+    each = max(2, QUESTION_OPTIONS // len(unclear))
+    offered, ticked, seen = [], [], set()
+    for found in unclear:
+        if found["choices"][0] not in ticked:
+            ticked.append(found["choices"][0])
+        for choice in found["choices"][:each]:
+            if (choice["model"], choice["id"]) not in seen:
+                seen.add((choice["model"], choice["id"]))
+                offered.append(choice)
+    records = [env[choice["model"]].browse(choice["id"]) for choice in offered]
+    chosen = [env[choice["model"]].browse(choice["id"]) for choice in ticked]
+    asked = asking(
+        QUESTION_RECORDS,
+        env._("Which records do you mean by %(text)s? I ticked the closest ones.", text=text),
+        records=records,
+        multiple=True,
+        chosen=chosen,
+    )
+    return events.question(QUESTION_ID, asked, offered)
 
 
 def facts_for_model(resolution, dates, figures=()):
@@ -316,6 +367,15 @@ def facts_for_model(resolution, dates, figures=()):
             f'- {_written(found)}{" ".join(filter(None, (found["type"], found["code"])))} "{found["name"]}", '
             f"id {found['id']} (read)"
             for found in resolution.found
+        ]
+    if resolution.latest:
+        lines.append(
+            "Records of the latest answer or change in this conversation, which words such as these, them or his in "
+            "the message point at:"
+        )
+        lines += [
+            f'- {" ".join(filter(None, (found["type"], found["code"])))} "{found["name"]}", id {found["id"]}'
+            for found in resolution.latest
         ]
     for unclear in resolution.ambiguous:
         lines.append(f'"{unclear["text"]}" matches several records; MediLab asks the person which one.')
@@ -654,6 +714,65 @@ def _looked_up(env, text, kinds):
         else:
             choices += [env[choice["model"]].browse(choice["suggested_id"]) for choice in answer.get("choices", ())]
     return clear, choices[:SUGGESTIONS]
+
+
+def _remembered(text, kinds, referenced, remembered, carried, coded=False):
+    """The records the text names among the message's references, the first, or else among the records the
+    conversation knows: those it names by their code or every word of their name, or else, for a name, those it
+    describes with the names they carry. Records of several kinds are each found; several of one kind are offered."""
+    named = [record for record in referenced if _names(text, record)]
+    if named:
+        return named[:1], []
+    allowed = [record for record in remembered if _allowed(record, kinds)]
+    matched = [record for record in allowed if _names(text, record)]
+    if not matched and not coded:
+        matched = [
+            record
+            for record in allowed
+            if known_records.describes(text, record, _carried_of(record, carried) if kinds == RECORD_KINDS else "")
+        ]
+    by_model = {}
+    for record in matched:
+        by_model.setdefault(record._name, []).append(record)
+    several = next((found for found in by_model.values() if len(found) > 1), None)
+    if several:
+        return [], several[:SUGGESTIONS]
+    return [found[0] for found in by_model.values()], []
+
+
+def _found(env, text, kinds):
+    """The record the lookup finds for the text, or the records it offers to choose from. A text that is a record's
+    own code or name names it rather than a record found through it, such as an order rather than its test request."""
+    clear, choices = _looked_up(env, text, kinds)
+    clear = [record for record in clear if _names(text, record)] or clear
+    if len(clear) == 1:
+        return clear, []
+    return [], clear or choices
+
+
+def _piece(env, text, kinds, referenced, remembered, carried):
+    """The records one record's phrase of a phrase that names several stands for, as _remembered and _found read it,
+    looked up without the words that name no record of their own."""
+    found, offered = _remembered(text, kinds, referenced, remembered, carried)
+    if found or offered:
+        return found, offered
+    return _found(env, known_records.content(text), kinds)
+
+
+def _allowed(record, kinds):
+    """Whether a name of the kinds may stand for the record: a person's name for a person, a record's for any other."""
+    person = record._name in LOOKUP_KINDS["person"]
+    if kinds == PERSON_KINDS:
+        return person
+    return True if "person" in kinds else not person
+
+
+def _carried_of(record, carried):
+    """The names the record carries, read once for a message."""
+    key = (record._name, record.id)
+    if key not in carried:
+        carried[key] = _carried(record)
+    return carried[key]
 
 
 def _referenced(env, references):
