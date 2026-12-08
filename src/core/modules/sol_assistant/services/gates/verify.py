@@ -27,6 +27,8 @@ RULE_TERM = "word_corrected"
 RULE_UNREAD = "unread_fact"
 RULE_LISTED = "rows_repeated"
 RULE_WORKING = "thinking_aloud"
+RULE_LEAD_IN = "text_before_card"
+RULE_COMPARED = "dates_compared"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -44,9 +46,11 @@ RULE_NOTES = {
     "a date that nothing of the conversation gave: read the record first, or say you do not know.",
     RULE_LISTED: "It lists records with their facts that MediLab shows as a list: say only how many there are.",
     RULE_WORKING: "It thinks aloud beside a call, such as what it found or what a record might be.",
+    RULE_LEAD_IN: "It writes more than one plain sentence before a change's card, which shows the change itself.",
+    RULE_COMPARED: "It says a date is earlier or later than another, which the dates or the answers do not show.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
-DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_LISTED, RULE_WORKING}
+DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_LISTED, RULE_WORKING, RULE_LEAD_IN}
 # A row of a Markdown table.
 TABLE_ROW = re.compile(r"^\s*\|")
 
@@ -197,6 +201,11 @@ DAY_MONTH = re.compile(r"\b(\d{1,2})/(\d{1,2})/\d{2,4}\b|\b(\d{2})/(\d{2})\b|\bn
 DAY_NAMED = re.compile(rf"\b(\d{{1,2}}) ({'|'.join(MONTHS)})[a-z]*\b|\b({'|'.join(MONTHS)})[a-z]* (\d{{1,2}})\b")
 STORED_DAY = re.compile(r"\b\d{4}-(\d{2})-(\d{2})(t)?")
 LIST_MARK = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+# A sentence that says one day is earlier or later than another, compared without accents, and one that says earlier.
+COMPARED = re.compile(r"\b(?:earlier|later|sooner) than\b|\bahead of\b|\b(?:som|muon|tre) hon\b")
+EARLIER = re.compile(r"\b(?:earlier|sooner) than\b|\bahead of\b|\bsom hon\b")
+# The fields of an answer that say a record is early or late.
+COMPARED_FIELDS = re.compile(r'"[a-z_]*(?:late|early|earlier|later|ahead|behind|overdue|at_risk)[a-z_]*"\s*:\s*true')
 
 
 @dataclass
@@ -350,7 +359,34 @@ def broken_rules(sentence, facts, first=False, last=False, calling=False):
         rules.append(RULE_FILLER)
     if calling and WORKING.search(folded):
         rules.append(RULE_WORKING)
+    if compared_wrongly(folded, facts):
+        rules.append(RULE_COMPARED)
     return rules
+
+
+def compared_wrongly(folded, facts):
+    """Whether a sentence says one day is earlier or later than another while the two days it writes are the other
+    way round, or, writing fewer than two, while no answer of this turn said so."""
+    if not COMPARED.search(folded) or UNSURE.search(folded):
+        return False
+    days = days_ordered(folded)
+    if len(days) < 2:
+        return not facts.read_fields(COMPARED_FIELDS)
+    (first_day, first_month), (second_day, second_month) = days[:2]
+    # A month more than six months before the other is of the next year, such as January after December.
+    first = (first_month + (12 if second_month - first_month > 6 else 0), first_day)
+    second = (second_month + (12 if first_month - second_month > 6 else 0), second_day)
+    return first >= second if EARLIER.search(folded) else first <= second
+
+
+def days_ordered(folded):
+    """The days a folded sentence writes, as day and month, in the order it writes them."""
+    found = [(match.start(), *(int(part) for part in match.groups() if part)) for match in DAY_MONTH.finditer(folded)]
+    found += [
+        (match.start(), int(match.group(1) or match.group(4)), MONTHS.index(match.group(2) or match.group(3)) + 1)
+        for match in DAY_NAMED.finditer(folded)
+    ]
+    return [(day, month) for _start, day, month in sorted(found)]
 
 
 def unread(sentence, folded, facts):
@@ -422,11 +458,21 @@ def sentences(text):
     return lines
 
 
-def checked(text, facts, kept_rules=(), calling=False):
+def checked(text, facts, kept_rules=(), calling=False, carding=False):
     """The rules the text breaks, and the text without what the model wrapped in a tag, such as MediLab's working
     notes, and the sentences that break one, other than `kept_rules`. Once an answer shows records as a list with
     their facts, a list item or a table row that names one of them, or a sentence that names two or more, is left out:
-    the lead sentence with their count stays. Beside a call, `calling`, a sentence thinking aloud is left out."""
+    the lead sentence with their count stays. Beside a call, `calling`, a sentence thinking aloud is left out; before
+    a change's card, `carding`, all of the text is, unless what is kept of it is one sentence of prose."""
+    broken, kept = kept_text(text, facts, kept_rules, calling)
+    lines = sentences(kept)
+    if carding and (sum(len(parts) for _mark, parts in lines) > 1 or any(mark for mark, _parts in lines)):
+        return sorted({*broken, RULE_LEAD_IN}), ""
+    return broken, kept
+
+
+def kept_text(text, facts, kept_rules, calling):
+    """The rules the text breaks, and the text without what is left out, as checked() says."""
     lines = sentences(TAGGED.sub("", text))
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()

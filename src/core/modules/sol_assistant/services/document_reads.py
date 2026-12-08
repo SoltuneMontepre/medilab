@@ -24,6 +24,11 @@ TEXT_LIMIT = 2000
 TO_MANY = ("one2many", "many2many")
 
 
+# The model each generated read of one record reads, by the read's name, such as medilab.quotation for
+# quotation.read.
+READ_MODELS: dict[str, str] = {}
+
+
 def available(spec):
     """Whether the type exists in the person's database and they may read some of it."""
     present = installed(spec.module) if spec.module != LABORATORY else None

@@ -17,7 +17,8 @@ from odoo.addons.sol_assistant.constants.assistant import (
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
-from odoo.addons.sol_assistant.services.operations import check_arguments
+from odoo.addons.sol_assistant.services.document_reads import READ_MODELS
+from odoo.addons.sol_assistant.services.operations import OperationRefused, check_arguments
 from odoo.addons.sol_assistant.services.parts import precheck, signing, summaries
 from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
@@ -32,6 +33,11 @@ SHOWN_NOTE = (
 )
 # What the model is told of a change made at once, which MediLab confirms to the person itself.
 CONFIRMED_NOTE = "It was made, and the person was shown that it was. Do not say again that it was made."
+# What the model is told of a read given an id of another document type, which read the record linked to it.
+RETYPED_NOTE = (
+    "{id} is the id of a {other}, not of a {model}: this is the latest {model} of that {other}, whose own id is "
+    "{linked}."
+)
 # What the model is told of a document to sign.
 SIGNING_NOTE = (
     "Nothing was signed. The document's own signing dialog is shown to the person, who signs there; you never sign. "
@@ -41,15 +47,24 @@ SIGNING_NOTE = (
 
 @dataclass
 class CallScope:
-    """What a call runs within: the conversation, its mode and the ids of the records its answers gave."""
+    """What a call runs within: the conversation, its mode, the ids of the records its answers gave, and the ids
+    of the records the conversation gave or named by their model, which tell one document type's id from
+    another's."""
 
     conversation_id: int
     mode: str
     known_ids: set = field(default_factory=set)
+    known_records: dict = field(default_factory=dict)
 
     def learn(self, answer):
         """Remember the ids of the records an answer gave."""
         self.known_ids |= ids_in(answer.get("data"))
+        for model, record_id in documents_in([answer.get("records"), answer.get("data")]):
+            self.know(model, record_id)
+
+    def know(self, model, record_id):
+        """Remember a record the conversation gave or named, by its model."""
+        self.known_records.setdefault(model, set()).add(record_id)
 
 
 def ids_in(value):
@@ -65,6 +80,55 @@ def ids_in(value):
         for item in value:
             found |= ids_in(item)
     return found
+
+
+def documents_in(value):
+    """The records in an answer, as (model, id): every object with a model and an integer id."""
+    found = set()
+    if isinstance(value, dict):
+        if isinstance(value.get("model"), str) and isinstance(value.get("id"), int):
+            found.add((value["model"], value["id"]))
+        for item in value.values():
+            found |= documents_in(item)
+    elif isinstance(value, list):
+        for item in value:
+            found |= documents_in(item)
+    return found
+
+
+def retyped(env, scope, operation, arguments):
+    """For a read of one record given an id the conversation knows only as another document type's, such as an
+    order's id given to the read of a quotation: the latest record of the read's type that links to that record,
+    put in the arguments, and the note that tells the model so; a refusal it can act on when none links to it.
+    None when the id is one of the read's type or one the conversation does not know."""
+    model = READ_MODELS.get(operation.name)
+    record_id = arguments.get("record_id")
+    if not model or record_id in scope.known_records.get(model, ()):
+        return None
+    other = next(
+        (name for name, ids in scope.known_records.items() if record_id in ids and name != model and name in env),
+        None,
+    )
+    if other is None:
+        return None
+    records = env[model]
+    for name, link in records._fields.items():
+        if link.type == "many2one" and link.comodel_name == other and link.store:
+            linked = records.search([(name, "=", record_id)], order="id desc", limit=1)
+            if linked:
+                arguments["record_id"] = linked.id
+                return RETYPED_NOTE.format(
+                    id=record_id, other=env[other]._description, model=records._description, linked=linked.id
+                )
+    raise OperationRefused(
+        env._(
+            "%(id)s is the id of a %(other)s, not of a %(model)s: read it with the operations of its own type, "
+            "or find the record you need by its code. Never ask the person for an id.",
+            id=record_id,
+            other=env[other]._description,
+            model=records._description,
+        )
+    )
 
 
 def explicit(arguments, scope):
@@ -122,12 +186,14 @@ def dispatch(environment, offered, call, scope):
             check_arguments(env, operation.input_schema, call["arguments"])
             tier = operation.tier_for(env, call["arguments"])
             if tier == TIER_READ:
+                note = retyped(env, scope, operation, call["arguments"])
                 data = localized(env, as_json(operation.run(env, call["arguments"])))
                 return {
                     "id": call["id"],
                     "operation": operation.name,
                     "data": data,
                     "records": documents_of(operation.records_of(env, call["arguments"], data)),
+                    **({"note": note} if note else {}),
                 }
             if scope.mode == MODE_READ_ONLY:
                 return refused(call, env._("This conversation is in Read only, so nothing is changed."))

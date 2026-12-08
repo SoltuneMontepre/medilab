@@ -9052,3 +9052,12 @@ msgstr ""
 #: code:addons/sol_assistant/services/lookup.py:0
 msgid "You may not read these records."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/dispatch.py:0
+msgid ""
+"%(id)s is the id of a %(other)s, not of a %(model)s: read it with the operations of "
+"its own type, or find the record you need by its code. Never ask the person "
+"for an id."
+msgstr ""

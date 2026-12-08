@@ -6,6 +6,7 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_READ
 from odoo.addons.sol_assistant.services.document_reads import (
+    READ_MODELS,
     available,
     list_records,
     list_schema,
@@ -56,6 +57,7 @@ def declare(spec):
             return list_records(env, spec, arguments)
 
     if READ in spec.operations and f"{spec.name}.read" not in declared:
+        READ_MODELS[f"{spec.name}.read"] = spec.model
 
         @assistant_operation(
             f"{spec.name}.read",

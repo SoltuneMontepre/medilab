@@ -9122,3 +9122,15 @@ msgstr "Giá trị"
 #: code:addons/sol_assistant/services/lookup.py:0
 msgid "You may not read these records."
 msgstr "Bạn không được xem các bản ghi này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/dispatch.py:0
+msgid ""
+"%(id)s is the id of a %(other)s, not of a %(model)s: read it with the operations of "
+"its own type, or find the record you need by its code. Never ask the person "
+"for an id."
+msgstr ""
+"%(id)s là id của %(other)s, không phải của %(model)s: hãy đọc nó bằng các thao "
+"tác của chính loại đó, hoặc tìm bản ghi cần đọc theo mã của nó. Đừng bao giờ "
+"hỏi người dùng một id."

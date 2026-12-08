@@ -71,6 +71,7 @@ from odoo.addons.sol_assistant.services.turn.intake import (
     checked_text,
     keep_message,
     named_ids,
+    named_records,
 )
 from odoo.addons.sol_assistant.services.turn.stream import NO_USAGE, stream_round
 
@@ -395,6 +396,9 @@ class Turn:
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
             self.scope.known_ids |= named_ids(env, stored)
+            for message in stored:
+                for record in named_records(env, message.references):
+                    self.scope.know(record._name, record.id)
             for message in self.history.messages:
                 for block in message["content"]:
                     self.facts.learn(block.get("text") or json.dumps(block.get("answer"), ensure_ascii=False))
@@ -444,6 +448,8 @@ class Turn:
             self.resolved_question = events.question(resolve.QUESTION_ID, asked, [])
             self.resolved_about = unclear["text"]
         self.facts.answered(json.dumps(resolution.found, ensure_ascii=False))
+        for found in resolution.found:
+            self.scope.know(found["model"], found["id"])
         if notes := resolve.facts_for_model(resolution, dates, figures):
             self.notes.append(notes)
             self.facts.learn(notes)
@@ -681,7 +687,8 @@ class Turn:
     def reply_checked(self, text, called, attempt):
         """The text without the sentences that break a rule of the reply check, with the shape's safe repairs made,
         and the faults left for the model; each fault is logged with its rule, never the text."""
-        broken, kept = verify.checked(text, self.facts, calling=bool(called))
+        carding = any(name in self.offered and self.offered[name].changes for name in called)
+        broken, kept = verify.checked(text, self.facts, calling=bool(called), carding=carding)
         facts = self.shape_facts(kept, called)
         repaired = shape.repair(kept, shape.check(kept, facts), facts.language or facts.interface_language)
         failures = [
@@ -737,8 +744,7 @@ class Turn:
     def ask(self):
         """One call of the model; shows its text once it is checked, keeps its message and counts the tokens it used.
         Calls it made after the turn's time ran out are not kept, as they do not run. The text beside a change's call
-        is shown, as the answer to what else the person asked: the reply check leaves out a sentence that says the
-        change was made."""
+        is shown only when the reply check keeps one sentence of prose of it, which says what the card does."""
         answered = yield from self.answer(self.history.for_call(), self.extra_notes)
         answered.calls = [{**call, "operation": declared_name(call["operation"])} for call in answered.calls]
         calls = answered.calls if answered.stop is not None else []
