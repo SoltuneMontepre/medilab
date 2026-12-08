@@ -2397,6 +2397,12 @@ msgstr "Bạn muốn nói chỉ tiêu nào của %(code)s khi ghi %(text)s?"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/parts/amounts.py:0
+msgid "Which number do you mean by %(text)s?"
+msgstr "Bạn ghi %(text)s là số nào?"
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/sample_tests.py:0
 msgid "The parameter's name"
 msgstr "Tên chỉ tiêu"

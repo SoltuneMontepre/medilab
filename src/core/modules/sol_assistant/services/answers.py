@@ -48,8 +48,9 @@ REPEATED_NOTE = (
 # What the model is told of a message that answers its question with a no.
 DECLINED_NOTE = "That is a No: ask me with question_ask, kind value, who or which one I mean, and never look up the same words again."
 
-# What the model is told of a message that answers MediLab's question of which record a name or code is.
-CHOSEN_NOTE = "Do now what my message before your question asked, with the record I chose: call its operation."
+# What the model is told of a message that answers MediLab's question of which record a name or code is, or which
+# number a figure is.
+CHOSEN_NOTE = "Do now what my message before your question asked, with what I chose: call its operation."
 
 
 def asking(messages):

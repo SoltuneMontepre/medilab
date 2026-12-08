@@ -56,7 +56,7 @@ from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of, latest_language, spoken_in
 from odoo.addons.sol_assistant.services.operations import declared_name, declared_operations, offered_operations
-from odoo.addons.sol_assistant.services.parts import resolve, shape, signing, understand
+from odoo.addons.sol_assistant.services.parts import amounts, resolve, shape, signing, understand
 from odoo.addons.sol_assistant.services.questions import asked, question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events, stages
@@ -184,11 +184,12 @@ class Turn:
         # its client, and then only Act is called.
         self.models = None
         self.sender = None
-        # What Understand read of the message, the question Resolve asks first with the name or code it asks about,
-        # and the working notes the Act model is given in the system part, which are never kept.
+        # What Understand read of the message, the question Resolve asks first with the name, code or figure it asks
+        # about and the reading each answer chooses, and the working notes the Act model is given in the system part, which are never kept.
         self.understanding = None
         self.resolved_question = None
         self.resolved_about = ""
+        self.resolved_readings = {}
         self.notes = []
         # MediLab's notes for the calls of the model of the turn's last rounds only, such as after a blank answer.
         self.extra_notes = []
@@ -396,9 +397,16 @@ class Turn:
     def resolve(self, env, stored, answers):
         """What the message's names, codes and dates stand for, as working notes for the Act model, and the question
         to ask first when one is not clear: never again about a name or code MediLab asked about before, and never
-        about a name the assistant's replies and the records they read already carry."""
+        about a name the assistant's replies and the records they read already carry. The message's amounts and
+        quantities are read by code; one that reads two ways is asked about, after any unclear name or code, and the
+        answer that chooses a reading gives it."""
         if self.understanding is None:
             return
+        readings = (self.answered or {}).get("readings") or {}
+        if (self.text or "").strip() in readings:
+            figures = [{"text": self.answered["about"], "currency": "", "value": readings[self.text.strip()]}]
+        else:
+            figures = amounts.figures(self.text, self.facts.language == VIETNAMESE)
         dates = resolve.dates(env, [found["text"] for found in self.understanding.dates], message=self.text)
         asked_about = [
             answer["data"]["question"].get("about", "")
@@ -413,8 +421,13 @@ class Turn:
         resolution = resolve.records(env, self.understanding, self.named, [text for text in asked_about if text], known)
         self.resolved_question = resolve.question(env, resolution)
         self.resolved_about = resolution.unclear()
+        unclear = next((figure for figure in figures if "readings" in figure), None)
+        if self.resolved_question is None and unclear:
+            asked, self.resolved_readings = amounts.question(env, unclear)
+            self.resolved_question = events.question(resolve.QUESTION_ID, asked, [])
+            self.resolved_about = unclear["text"]
         self.facts.answered(json.dumps(resolution.found, ensure_ascii=False))
-        if notes := resolve.facts_for_model(resolution, dates):
+        if notes := resolve.facts_for_model(resolution, dates, figures):
             self.notes.append(notes)
             self.facts.learn(notes)
 
@@ -432,6 +445,8 @@ class Turn:
             "placeholder": found["placeholder"],
             "about": self.resolved_about,
         }
+        if self.resolved_readings:
+            question["readings"] = self.resolved_readings
         return self.medilab_asks(resolve.QUESTION_ID, {"question": question}, offered, found["records"])
 
     def medilab_asks(self, call_id, data, offered=(), shown=()):

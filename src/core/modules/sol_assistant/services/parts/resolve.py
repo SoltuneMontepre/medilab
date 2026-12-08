@@ -12,6 +12,7 @@ from odoo.addons.sol_assistant.constants.lookup import LOOKUP_KINDS, SUGGESTIONS
 from odoo.addons.sol_assistant.constants.questions import QUESTION_RECORDS, QUESTION_YES_NO
 from odoo.addons.sol_assistant.services import lookup
 from odoo.addons.sol_assistant.services.operations import OperationRefused
+from odoo.addons.sol_assistant.services.parts import amounts
 from odoo.addons.sol_assistant.services.questions import question as asking
 from odoo.addons.sol_assistant.services.records import chip
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
@@ -300,10 +301,10 @@ def question(env, resolution):
     return None
 
 
-def facts_for_model(resolution, dates):
+def facts_for_model(resolution, dates, figures=()):
     """What the Act model is told before it acts, as working notes it uses silently and never answers, quotes or
-    mentions: the records found, by type, code and name, with their ids marked as read; the names still unclear; and the
-    dates as understood. Empty when there is nothing to note; never a message to the person.
+    mentions: the records found, by type, code and name, with their ids marked as read; the names still unclear; the
+    amounts and quantities as read; and the dates as understood. Empty when there is nothing to note; never a message to the person.
 
     >>> facts_for_model(Resolution(found=[task_chip]), [{"text": "tomorrow 10:00", "start": "...", ...}])
     '<working_notes source="resolve">\\nWorking notes for you, ...\\n- Task TSK.0042 "Clean the bench", id 41 (read)...'
@@ -336,6 +337,7 @@ def facts_for_model(resolution, dates):
             f'"{text}" is named in this conversation or on the records it shows, but is no record the person may look '
             "up: use it as it is written."
         )
+    lines += amounts.notes(figures)
     if dates:
         lines.append("Dates as understood, in the person's time zone:")
         for found in dates:
