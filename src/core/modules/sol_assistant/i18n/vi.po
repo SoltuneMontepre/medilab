@@ -639,9 +639,17 @@ msgstr "Không tìm thấy người %s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
 #: code:addons/sol_assistant/services/operations.py:0
-msgid "No record %(id)s was found among those you may read."
-msgstr "Không tìm thấy bản ghi %(id)s trong các bản ghi bạn được xem."
+msgid ""
+"No record of this type has the id %(id)s among those you may read. An id "
+"names a record of one document type only: use an id an answer gave for this "
+"type, or read the record the id came from. Never ask the person for an id."
+msgstr ""
+"Không có bản ghi loại này mang id %(id)s trong các bản ghi bạn được xem. Mỗi"
+" id chỉ thuộc về một bản ghi của một loại tài liệu: dùng id mà một câu trả lời "
+"đưa cho loại này, hoặc đọc bản ghi mà id đó thuộc về. Đừng bao giờ hỏi người"
+" dùng một id."
 
 #. module: sol_assistant
 #. odoo-javascript
@@ -9108,3 +9116,9 @@ msgstr "Loại"
 #: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Value"
 msgstr "Giá trị"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "You may not read these records."
+msgstr "Bạn không được xem các bản ghi này."

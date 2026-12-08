@@ -681,7 +681,7 @@ class Turn:
     def reply_checked(self, text, called, attempt):
         """The text without the sentences that break a rule of the reply check, with the shape's safe repairs made,
         and the faults left for the model; each fault is logged with its rule, never the text."""
-        broken, kept = verify.checked(text, self.facts)
+        broken, kept = verify.checked(text, self.facts, calling=bool(called))
         facts = self.shape_facts(kept, called)
         repaired = shape.repair(kept, shape.check(kept, facts), facts.language or facts.interface_language)
         failures = [

@@ -230,8 +230,12 @@ def find(env, kind, text):
     models = [model for model in LOOKUP_KINDS[kind] if model in env]
     if not models:
         raise OperationRefused(env._("There are no such records in this database."))
-    if kind == "test_request" and len(by_order := ordered(env, text)) == 1:
-        return {"found": {**described(by_order), "id": by_order.id}}
+    if kind in ("test_request", "order") and len(by_order := ordered(env, text)) == 1:
+        if kind == "test_request" or not any(env[model].has_access("read") for model in models):
+            return {"found": {**described(by_order), "id": by_order.id}}
+    models = [model for model in models if env[model].has_access("read")]
+    if not models:
+        raise OperationRefused(env._("You may not read these records."))
     found = sorted((pair for model in models for pair in scored(env, model, text)), key=lambda pair: -pair[0])
     if kind == "assignee":
         found = assignable(env, found)

@@ -35,6 +35,7 @@ Records = Callable[[Environment, dict, Any], list]
 Confirmation = Callable[[Environment, dict, Any], str | dict]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
+INTEGER_TEXT = re.compile(r"-?\d+")
 PACKAGE = "odoo.addons.sol_assistant."
 
 _logger = logging.getLogger(__name__)
@@ -262,7 +263,8 @@ def offered_operations(env: Environment, mode: str, chosen: Any = None) -> dict[
 
 def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
     """Refuse arguments that do not match an operation's schema: its required properties, their types and choices,
-    no property it does not name, and no record id below 1."""
+    no property it does not name, and no record id below 1. An integer written as a text of digits, such as "4", is
+    taken as that integer, in the arguments themselves."""
     if not isinstance(arguments, dict):
         raise OperationRefused(env._("The arguments must be an object."))
     properties = schema.get("properties", {})
@@ -272,9 +274,11 @@ def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
     unknown = [name for name in arguments if name not in properties]
     if unknown:
         raise OperationRefused(env._("Unknown arguments: %s.", ", ".join(unknown)))
-    for name, value in arguments.items():
+    for name, value in list(arguments.items()):
         expected = properties[name]
         kind = JSON_TYPES.get(expected.get("type", ""), object)
+        if kind is int and isinstance(value, str) and INTEGER_TEXT.fullmatch(value.strip()):
+            value = arguments[name] = int(value)
         # A boolean is an int in Python, so it is told apart from an integer.
         if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
             raise OperationRefused(env._("The argument %(name)s must be a %(type)s.", name=name, type=expected["type"]))
@@ -295,5 +299,12 @@ def find_readable(env: Environment, model: str, record_id: int):
     """The record of the model with that id, read as the person; one they may not read is not found."""
     record = env[model].search([("id", "=", record_id)], limit=1)
     if not record:
-        raise OperationRefused(env._("No record %(id)s was found among those you may read.", id=record_id))
+        raise OperationRefused(
+            env._(
+                "No record of this type has the id %(id)s among those you may read. An id names a record of one "
+                "document type only: use an id an answer gave for this type, or read the record the id came from. "
+                "Never ask the person for an id.",
+                id=record_id,
+            )
+        )
     return record

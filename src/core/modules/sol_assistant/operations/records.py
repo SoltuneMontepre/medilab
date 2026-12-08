@@ -17,7 +17,8 @@ _lt = LazyTranslate(__name__)
     "never for a description such as new, unclaimed, late or today. Look each name up once. Pass the text as they "
     "wrote it: it is matched without case, accents or typing slips. Answers found, the record meant, when one matches "
     "clearly; otherwise MediLab asks the person which record they mean, with the closest as choices, or whom they "
-    "mean when none is close, and the turn ends. An assignee is a person or department the person may give a task to.",
+    "mean when none is close, and the turn ends. An assignee is a person or department the person may give a task to. "
+    "For a person who may not read orders, an order's number finds the test request it was made for.",
     {
         "type": "object",
         "properties": {

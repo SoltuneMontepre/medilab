@@ -253,7 +253,14 @@ def find_any(env, model, record_id):
     """The record of the model with that id, archived or not, among those the person may read."""
     record = env[model].with_context(active_test=False).search([("id", "=", record_id)], limit=1)
     if not record:
-        raise OperationRefused(env._("No record %(id)s was found among those you may read.", id=record_id))
+        raise OperationRefused(
+            env._(
+                "No record of this type has the id %(id)s among those you may read. An id names a record of one "
+                "document type only: use an id an answer gave for this type, or read the record the id came from. "
+                "Never ask the person for an id.",
+                id=record_id,
+            )
+        )
     return record
 
 

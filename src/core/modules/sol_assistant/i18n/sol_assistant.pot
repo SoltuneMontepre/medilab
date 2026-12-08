@@ -641,8 +641,12 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
 #: code:addons/sol_assistant/services/operations.py:0
-msgid "No record %(id)s was found among those you may read."
+msgid ""
+"No record of this type has the id %(id)s among those you may read. An id "
+"names a record of one document type only: use an id an answer gave for this "
+"type, or read the record the id came from. Never ask the person for an id."
 msgstr ""
 
 #. module: sol_assistant
@@ -9041,4 +9045,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/parts/facts.py:0
 msgid "Value"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "You may not read these records."
 msgstr ""

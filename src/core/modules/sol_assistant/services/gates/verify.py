@@ -26,6 +26,7 @@ RULE_BUILT = "how_medilab_is_built"
 RULE_TERM = "word_corrected"
 RULE_UNREAD = "unread_fact"
 RULE_LISTED = "rows_repeated"
+RULE_WORKING = "thinking_aloud"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -39,12 +40,13 @@ RULE_NOTES = {
     RULE_FILLER: 'It ends with a closing line, such as "Let me know if you need anything else".',
     RULE_BUILT: "It speaks of how MediLab is built or set up, such as its modules, menus or scope.",
     RULE_TERM: "It tells the person their word is not MediLab's: answer what they meant.",
-    RULE_UNREAD: "It states a record's status or assignee that no answer of this turn gave, or an amount or a date "
-    "that nothing of the conversation gave: read the record first, or say you do not know.",
+    RULE_UNREAD: "It states a record's status, priority or assignee that no answer of this turn gave, or an amount or "
+    "a date that nothing of the conversation gave: read the record first, or say you do not know.",
     RULE_LISTED: "It lists records with their facts that MediLab shows as a list: say only how many there are.",
+    RULE_WORKING: "It thinks aloud beside a call, such as what it found or what a record might be.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
-DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_LISTED}
+DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_LISTED, RULE_WORKING}
 # A row of a Markdown table.
 TABLE_ROW = re.compile(r"^\s*\|")
 
@@ -163,6 +165,23 @@ ASSIGNEE_FIELDS = re.compile(
     r'"(?:assignee|assigned_[a-z_]*|claim|responsible|in_my_queue|is_yours|you_may_claim)"\s*:'
 )
 STATUS_FIELDS = re.compile(r'"[a-z_]*(?:status|state)[a-z_]*"\s*:')
+# A sentence that says a record is a priority one, compared without accents, and one that says it is not.
+PRIORITY_CLAIM = re.compile(
+    r"\b(?:is|s|was|are|as)\s+(?:a\s+|an\s+)?(?:already\s+|now\s+)?(?:priority|urgent)\b|\bpriority order\b"
+    r"|\b(?:la|duoc)\s+(?:mot\s+)?(?:don\s+)?(?:uu tien|khan)\b|\bdon uu tien\b"
+)
+NOT_PRIORITY = re.compile(
+    r"\b(?:not|no|isn'?t|wasn'?t|never|khong|chua)\b(?:\W+\w+){0,3}?\W+(?:priority|urgent|uu tien)\b"
+)
+# The fields of an answer that say a record is a priority one: a priority set to true or to a value other than normal.
+PRIORITY_FIELDS = re.compile(r'"[a-z_]*priority[a-z_]*"\s*:\s*(?:true|"(?!normal")[^"]+")')
+# A sentence of the model thinking aloud beside a call, compared without accents: what it found, will do or supposes.
+WORKING = re.compile(
+    r"\bi (?:found|see|checked|looked|need to|should|will|am going to)\b|\bi'(?:ll|m going to)\b|\blet me\b"
+    r"|\b(?:might|could) be\b|\bmay be (?:different|another|the|a)\b|\bperhaps\b|\bmaybe\b|\bi think\b"
+    r"|\bso there (?:is|are) no\b|\b(?:toi|minh|em) (?:da )?(?:tim thay|thay|kiem tra|can|se|nghi)\b"
+    r"|\bco (?:the|le) (?:la|khac)\b|\bde (?:toi|minh|em)\b|\bvay (?:thi )?khong co\b"
+)
 # A sentence that says it does not know or supposes, which states nothing, compared without accents.
 UNSURE = re.compile(
     r"\b(?:don'?t|do not|can'?t|cannot|could not|couldn'?t) (?:know|tell|see|find)\b|\bwhether\b|\bnot sure\b|\bif\b"
@@ -298,8 +317,8 @@ class Facts:
         return any(key in known for known in self.known)
 
 
-def broken_rules(sentence, facts, first=False, last=False):
-    """The rules a sentence of the model breaks."""
+def broken_rules(sentence, facts, first=False, last=False, calling=False):
+    """The rules a sentence of the model breaks; `calling` when the text is written beside a call."""
     rules = []
     folded = fold(sentence)
     claimed = any(pattern.search(sentence) for pattern in UNCONFIRMED) or any(
@@ -329,17 +348,21 @@ def broken_rules(sentence, facts, first=False, last=False):
         rules.append(RULE_ECHO)
     if last and FILLER.search(folded):
         rules.append(RULE_FILLER)
+    if calling and WORKING.search(folded):
+        rules.append(RULE_WORKING)
     return rules
 
 
 def unread(sentence, folded, facts):
-    """Whether a sentence states a record's status or assignee that no answer of this turn gave, or an amount or a
-    day that nothing of the conversation gave."""
+    """Whether a sentence states a record's status, priority or assignee that no answer of this turn gave, or an
+    amount or a day that nothing of the conversation gave."""
     if UNSURE.search(folded):
         return False
     if ASSIGNEE_CLAIM.search(folded) and not facts.read_fields(ASSIGNEE_FIELDS):
         return True
     if STATUS_CLAIM.search(folded) and not facts.read_fields(STATUS_FIELDS):
+        return True
+    if PRIORITY_CLAIM.search(folded) and not NOT_PRIORITY.search(folded) and not facts.read_fields(PRIORITY_FIELDS):
         return True
     if any(not facts.knows_amount(first or second) for first, second in AMOUNT.findall(sentence)):
         return True
@@ -399,11 +422,11 @@ def sentences(text):
     return lines
 
 
-def checked(text, facts, kept_rules=()):
+def checked(text, facts, kept_rules=(), calling=False):
     """The rules the text breaks, and the text without what the model wrapped in a tag, such as MediLab's working
     notes, and the sentences that break one, other than `kept_rules`. Once an answer shows records as a list with
     their facts, a list item or a table row that names one of them, or a sentence that names two or more, is left out:
-    the lead sentence with their count stays."""
+    the lead sentence with their count stays. Beside a call, `calling`, a sentence thinking aloud is left out."""
     lines = sentences(TAGGED.sub("", text))
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
@@ -413,7 +436,7 @@ def checked(text, facts, kept_rules=()):
         # A list item or a table row repeats a record the list shows; a sentence of prose, two or more of them.
         row = bool(mark) or bool(parts and TABLE_ROW.match(parts[0]))
         for sentence in parts:
-            rules = broken_rules(sentence, facts, first=sentence is said[0], last=sentence is said[-1])
+            rules = broken_rules(sentence, facts, first=sentence is said[0], last=sentence is said[-1], calling=calling)
             if facts.names_listed(sentence) >= (1 if row else 2):
                 rules.append(RULE_LISTED)
             broken.update(rules)
