@@ -7028,6 +7028,11 @@ msgid "Safety margin (working days: %s)"
 msgstr "Dự phòng (ngày làm việc: %s)"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_checked_on
+msgid "Schedule Checked on"
+msgstr "Ngày Kiểm Tra Lịch"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_impact
 msgid "Schedule Impact"
 msgstr "Ảnh Hưởng Đến Lịch"
@@ -7832,6 +7837,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 msgid "Testing methods"
 msgstr "Phương pháp thử"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory approved returning the results on %(earliest)s instead of %(requested)s; accept or decline it."
+msgstr "Trưởng phòng thí nghiệm đã duyệt trả kết quả vào ngày %(earliest)s thay cho ngày %(requested)s; hãy chấp nhận hoặc từ chối."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory approved returning the results on %(earliest)s instead of %(requested)s; accept or decline the priority request."
+msgstr "Trưởng phòng thí nghiệm đã duyệt trả kết quả vào ngày %(earliest)s thay cho ngày %(requested)s; hãy chấp nhận hoặc từ chối yêu cầu ưu tiên."
 
 #. module: sol_commerce
 #. odoo-python
