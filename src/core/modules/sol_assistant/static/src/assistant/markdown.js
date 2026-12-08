@@ -33,7 +33,11 @@ const TABLE_ROWS = 8;
 const WORDS = /[\p{L}\p{N}]/u;
 
 function cells(line) {
-  return line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+  return line
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split("|")
+    .map((cell) => cell.trim().replace(/^[-–—]+$/, ""));
 }
 
 // A cell of a column whose heading has no words, such as a warning sign's: its sign at the row's end, with its words,
