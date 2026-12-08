@@ -30,6 +30,13 @@ class _KeepLaterSlot(Exception):
     """Rolls back returning a priority test's later bookings to the plan when the plan books it no sooner."""
 
 
+def _check_ends_sooner(test, ends):
+    """Raise _KeepLaterSlot unless the plan now books the test to end before `ends`."""
+    booked = [item.ends_at for item in test.booking_ids if item.status == "scheduled" and item.ends_at]
+    if not booked or min(booked) >= ends:
+        raise _KeepLaterSlot
+
+
 def _rank(test):
     """The plan's priority class of the test as a number: the lower, the sooner the plan places it."""
     return PRIORITY_RANKS[test.sudo().priority or "normal"]
@@ -124,9 +131,7 @@ class MachineBookingPreemption(models.Model, MachineBookingPreemptionBase):
             with self.env.cr.savepoint():
                 later._set({"status": "proposed", "starts_at": False, "ends_at": False})
                 self._plan(departments)
-                booked = [item.ends_at for item in test.booking_ids if item.status == "scheduled" and item.ends_at]
-                if not booked or min(booked) >= ends:
-                    raise _KeepLaterSlot
+                _check_ends_sooner(test, ends)
         except _KeepLaterSlot:
             self.env.invalidate_all()
             return False

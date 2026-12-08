@@ -19,6 +19,7 @@ The system consists of three modules (E-commerce, Inventory, Laboratory) that ca
 - Uninstalling E-commerce warns first; test requests keep the number of their order as text.
 - The MediLab look is the optional Medilab Theme module (`sol_theme`), which depends on no other MediLab module and that no MediLab module depends on. Installing or removing it changes only how the system looks and whether the user can resize and collapse the chatter beside a form.
 - The Onboarding module (`sol_onboarding`) is optional: it depends on Laboratory and only the demo data module (`sol_demo`) depends on it. Uninstalling it leaves the master data it created.
+- The Assistant module (`sol_assistant`) is optional: it depends on Laboratory, and no MediLab module depends on it. Uninstalling it removes the assistant and its conversations and leaves every document it changed.
 - Each module builds on Odoo Community apps and installs them with itself, as listed in [Module boundaries](../business/module-boundaries.md#odoo-apps). No module needs Odoo Enterprise.
 
 Acceptance criteria:
@@ -113,7 +114,7 @@ Acceptance criteria:
 Every action in the system is recorded and can be reported on.
 
 - **What is recorded:** user actions (create, edit, delete, approve, sign, download), system events (scheduled jobs, integrations, errors) and data changes with the old and the new value.
-- **Each entry has:** who (user or system), when, what (document and field), the old and new value, and the source (screen, API, job, or the system installing or upgrading a module).
+- **Each entry has:** who (user or system), when, what (document and field), the old and new value, and the source (screen, API, job, the assistant acting for the person, or the system installing or upgrading a module).
 - Audit entries cannot be edited or deleted by any user, including administrators. Only the cleanup job removes them, once they are older than the audit retention period and written to an archive file (SH-09).
 - The audit retention period is a system parameter. Until an administrator sets it, entries are kept for ever.
 - Authorised users (administrators and auditors) can search the trail by document, user, period and action, and open the full history of one document. The history of a document includes the entries of the documents under it, such as the samples and sample tests of a test request, also once a sample is deleted.
@@ -409,6 +410,63 @@ Acceptance criteria:
 - A fall in overdue tests shows green and a fall in completed tests shows red.
 - Grouping by department draws one line per department in every card.
 
+#### SH-16 Assistant
+
+A person of the laboratory asks an assistant, in their own words, about their work and has it act for them in MediLab. The assistant is optional: it comes with the Assistant module (`sol_assistant`) which is built on top of the other modules, and reaches MediLab only through the operations that module declares. [Assistant](../specs/assistant.md) specifies the design.
+
+| Item | Rule |
+| --- | --- |
+| Who | Every person of the laboratory with an internal user uses the assistant, in any mode, on the web and on [Medilab Mobile](laboratory_module/applications/medilab-mobile.md). Customers and subcontractors do not. |
+| Conversations | The assistant is a panel beside every screen of the application. A person has as many conversations as they start, each about its own matter, and their history lists them, newest first, to open, continue, rename or delete. A conversation keeps its messages, so a question builds on the ones before it. Only its owner reads it. Conversations are removed after their retention period, 90 days by default. |
+| This page | A conversation knows the record the person has open: opening the assistant on an order, a sample test or any other document it can read attaches that document to the next message, shown as a tag above the message box, so "read this order" or "what is late here" needs no code. Moving to another record changes the tag, and the person can remove it. On a list, the records the person selected are attached, at most 20. |
+| Tagging records | The person tags a record in a message by typing `@` and a code, a number or a name, and choosing it from the records they may read: a test request, a sample by its lab code, a sample test, a task, a machine, an order by its number and any other document the assistant can read. A full code finds its record first. A message can carry several tags, and a tag in the conversation opens its record. A tagged or attached record is read as the person reads it, when the message is sent. |
+| Tagging people | The same `@` tags a person of the laboratory by name, from the people the person may read or may assign work to, so "assign this to @Lan" names the assignee. A person's tag gives the assistant their name, department, team and roles, never their contact details, login or signature. Tagging a person notifies nobody. |
+| Acting as the person | The assistant reads and acts as the signed-in person, with their permissions, departments and teams, and never with more. What a person may not read, the assistant does not read for them; what the system refuses them, it refuses the assistant. |
+| MediLab only | The assistant reaches MediLab's own features through the operations declared for it. It has no access to records or methods beyond those operations, and standard Odoo features that MediLab does not extend are outside it. |
+| Modes | The person chooses how far the assistant goes: **Read only**, in which it reads, explains and plans and changes nothing; **Ask first**, in which it shows each change and makes it once the person confirms; **Act**, in which it makes the changes the person may make without asking. |
+| Confirming | A change the person confirms is made exactly as it was shown. A change that differs is shown and confirmed again. |
+| Always confirmed | In every mode the person confirms a change that affects someone else: a change to a task, a booking or other work another person holds, and a decision that moves other people's work or other customers' dates, which are approving a booking, the moves of a plan revision, a push-back and a priority review. The assistant also asks, in every mode, when the request does not say plainly which record or which value it means. |
+| Showing a change | A change to confirm is shown as what it changes, not as text alone: the fields before and after, and for a booking or the moves of a plan revision the schedule before and after. The person chooses **Do it** or **Wait**; a change left waiting stays in the conversation to do later, and is checked again when it is done. |
+| Signing | The assistant never signs. For a step that is a signature (SH-04), which are signing, approving a document with an approval chain and sending one for approval, it prepares the document and opens its signing dialog, where the person signs with their signing confirmation. This holds in every mode, also while the person's confirmation window is open. Rejecting and withdrawing a signature stay with the person on the document. |
+| Tasks | The assistant lists the person's tasks and queues, creates, assigns, claims, starts and finishes tasks under the rules of SH-10, and says what is overdue, due today and coming. |
+| Today | The assistant suggests what the person does today from their tasks, bookings, due dates and what waits for their approval, and says why for each suggestion. |
+| Laboratory work | For the people who plan testing, the assistant reads machine status, the laboratory's workload and the plan, and has the scheduler check a due date, an order or a priority request. Every slot, capacity, date and impact it gives comes from the [scheduler](../specs/scheduling.md); the assistant works none out itself. |
+| Onboarding | Where the [Onboarding module](onboarding_module/overview.md) is installed, the assistant reads its collection runs and staged records for the people who may read them, and says what waits for review and why a record was suggested or matched. Accepting, rejecting and starting a run stay on the screen. Onboarding asks the assistant's model for the [parameters it suggests](onboarding_module/features/admin.md#4-completing-and-accepting-scope-lines-us-ad41), and that use counts on the laboratory's daily limit. |
+| Facts and advice | An answer tells what MediLab records from what the assistant suggests or expects, and names the records a statement comes from. |
+| Mistakes | The assistant says when a request conflicts with what MediLab records or with a rule, and asks when a request is unclear or misses what an action needs. |
+| Results | The assistant reports an action done only after reading its result back, and reports a refusal or a failure as it is. An action is never made twice for one request. |
+| Record | Every action the assistant takes is in the audit trail (SH-05) under the person, marked as taken through the assistant, with the documents it changed and its result. |
+| Assistant log | Every change the assistant proposed or made is listed in the assistant log with its person, conversation, time, what it would change, whether it was confirmed, left waiting, done, refused or failed, and its result. A person reads their own; whoever may read the audit trail reads everyone's, without the conversations' messages. |
+| Limits | An administrator sets how much each person may use the assistant in a day, with another limit for a chosen person, and how much the whole laboratory may use in a day. Past a limit the assistant says so and answers again the next day. |
+| Daily summary | A summary of what needs the person's attention is sent each working day as a notification (SH-11), at the start of their working day. It is on for heads of department and the Lab Head and off for everyone else, and each person turns it on or off in their notification preferences. |
+| New features | A new operation is opened to the assistant by declaring it in the Assistant module; the conversation, the modes and the safeguards apply to it without change. |
+
+Acceptance criteria:
+
+- A tester who asks for another department's sample tests gets none, as in the lists.
+- In **Read only**, asking the assistant to assign a task changes nothing, and the assistant says which mode it needs.
+- In **Ask first**, a task is assigned only after the person confirms the change shown; changing the assignee shows a new change to confirm.
+- In **Act**, the assistant claims a task without asking, and asks before approving the moves of a plan revision and before reassigning a task another person holds.
+- The moves of a plan revision to confirm show the schedule before and after, with **Do it** and **Wait**; a change left waiting is still in the conversation the next day.
+- A change left waiting whose record changed meanwhile is shown again before it is made.
+- Opening the assistant on an order and asking "summarise this" answers about that order, and the message shows the order as a tag.
+- Removing the tag and asking the same question makes the assistant ask which record is meant.
+- Typing `@` and a sample's code offers only samples the person may read; a record they may not read is never offered and, sent anyway, is answered as not found.
+- Typing `@` and a sample's full lab code lists that sample first.
+- "Assign this task to @" and a name offers the people the task can be assigned to, and the change to confirm names the chosen person.
+- A tagged person receives no notification from the tag.
+- A person starts a second conversation, and the first stays in their history with its messages.
+- A person cannot open another person's conversation, an administrator included.
+- A person past their daily limit is told so at once, with when their count starts again, and nothing more is sent to the model until then. They can ask an administrator for more, with a reason, once a day; the administrator starts their count of the day again, sets their own limit, or declines with a reason, and the person is notified. A turn that crosses the limit while it runs ends after its current step, keeping what it did.
+- A head of department receives the daily summary without turning it on; a tester receives it only after turning it on.
+- Asking the assistant to sign a report opens the report's signing dialog in every mode and signs nothing until the person signs there, also within the person's signing confirmation window.
+- An action taken through the assistant has an audit entry under the person that names the assistant as its source.
+- Sending the same confirmation twice makes the change once.
+- An action the system refuses is reported as refused, with the system's message.
+- An answer about whether a priority order fits gives the impact and the earliest date of the scheduler's check, to a person who may read them.
+- Sales asking the assistant about an order's feasibility reads the two answers and the reason group, never a machine, a tester or a time of day.
+- Without the Assistant module, no screen shows the assistant.
+
 ## II. External systems integration
 
 All integrations are optional and enabled in the settings. Credentials come from configuration files (SH-03), never from the database. Every call is logged in the audit trail (SH-05), and a provider outage never loses a business action: it is queued and retried (SH-09).
@@ -465,6 +523,15 @@ The Onboarding module reads public pages of trusted sources that the developers 
 - Sources are public: no credentials are kept. Each source is read only from its own host, at its own pace and following its `robots.txt`. Administrators do not see or change the sources.
 - Collections run as scheduled jobs (SH-09); a page that fails is retried, and what was staged is kept.
 - Nothing becomes master data until an administrator accepts it. [Onboarding crawler](../specs/onboarding-crawler.md) specifies the design.
+
+### 6. Amazon Bedrock (assistant)
+
+The assistant (SH-16) reads and writes language through a Claude model on Amazon Bedrock.
+
+- Used for: understanding a person's message, choosing the operations to run and wording the answer. The model decides nothing MediLab enforces: permissions, rules and confirmations are checked by MediLab.
+- The AWS credentials come from the environment and never reach the browser, the database, a log or a message.
+- What is sent is the conversation and the answers of the operations the person's message needed, as the person reads them and never more than the person may read. Requests may be processed in any region the model's provider serves.
+- If Bedrock is unavailable the assistant says so and nothing is changed; the rest of MediLab is unaffected.
 
 ## III. Related documents
 

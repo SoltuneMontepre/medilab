@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantHistory">
+    <div class="o_assistant_history d-flex flex-column flex-grow-1 overflow-auto">
+        <div class="p-2 border-bottom">
+            <input type="search" class="form-control form-control-sm o_assistant_search" placeholder="Search conversations" t-att-value="this.state.query" t-on-input="(ev) => this.search(ev)"/>
+        </div>
+        <div t-if="this.state.waiting.length" class="o_assistant_waiting border-bottom">
+            <div class="o_assistant_waiting_title">Waiting changes</div>
+            <div t-foreach="this.waiting.shown" t-as="item" t-key="item.id" class="o_assistant_waiting_item">
+                <button type="button" class="btn btn-link o_assistant_waiting_open" t-att-title="item.label" t-on-click="() => this.assistant.open(item.conversation_id)">
+                    <span class="o_assistant_waiting_label" t-out="item.label"/>
+                    <span class="o_assistant_waiting_conversation" t-out="item.conversation_title"/>
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.state.sending" t-on-click="() => this.assistant.doWaiting(item)">Do it</button>
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.assistant.cancelWaiting(item)">Cancel</button>
+            </div>
+            <button t-if="this.waiting.more" type="button" class="btn btn-link o_assistant_waiting_more" t-on-click="() => this.local.allWaiting = true" t-out="this.waiting.more"/>
+        </div>
+        <div t-if="this.state.loadingHistory and !this.state.conversations.length" class="placeholder-glow p-2 o_assistant_skeleton">
+            <div t-foreach="[1, 2, 3, 4, 5]" t-as="row" t-key="row" class="placeholder col-12 rounded mb-3"/>
+        </div>
+        <div t-elif="!this.state.conversations.length" class="p-3 text-muted text-center">No conversations yet.</div>
+        <div class="list-group list-group-flush">
+            <div t-foreach="this.state.conversations" t-as="conversation" t-key="conversation.id" class="list-group-item d-flex align-items-center gap-2 o_assistant_conversation">
+                <input t-if="this.local.renaming === conversation.id" class="form-control form-control-sm o_assistant_rename_input" t-att-value="this.local.title" t-on-input="(ev) => this.local.title = ev.target.value" t-on-keydown="(ev) => this.onRenameKey(ev, conversation)" t-on-blur="() => this.rename(conversation)"/>
+                <button t-else="" class="btn btn-link text-start text-truncate flex-grow-1 p-0 o_assistant_open_conversation" t-on-click="() => this.assistant.open(conversation.id)" t-out="conversation.title"/>
+                <button class="btn btn-link btn-sm p-0 o_assistant_rename" title="Rename" t-on-click="() => this.startRename(conversation)">
+                    <i class="oi" data-icon="edit" role="img" aria-label="Rename"/>
+                </button>
+                <button class="btn btn-link btn-sm p-0 text-danger o_assistant_delete" title="Delete" t-on-click="() => this.remove(conversation)">
+                    <i class="oi" data-icon="delete" role="img" aria-label="Delete"/>
+                </button>
+            </div>
+        </div>
+        <div class="mt-auto position-sticky bottom-0 bg-view border-top p-2 o_assistant_my_log">
+            <button class="btn btn-link btn-sm d-flex align-items-center gap-2 p-0" t-on-click="() => this.openLog()">
+                <i class="oi" data-icon="receipt_long" aria-hidden="true"/>
+                <span>My assistant log</span>
+            </button>
+        </div>
+    </div>
+</t>
+
+</templates>

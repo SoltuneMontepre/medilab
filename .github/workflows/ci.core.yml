@@ -29,6 +29,9 @@ jobs:
       lint: ${{ steps.result.outputs.lint }}
       scan: ${{ steps.result.outputs.scan }}
       runtime: ${{ steps.result.outputs.runtime }}
+      assistant: ${{ steps.result.outputs.assistant }}
+      content: ${{ steps.result.outputs.content }}
+      changed: ${{ steps.changes.outputs.changes_files }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -61,6 +64,27 @@ jobs:
               - "tools/odoo-intelligence/**"
               - "tools/taskfiles/ai.taskfile.yml"
               - ".github/workflows/ci.tools.yml"
+            assistant:
+              - "src/core/modules/sol_laboratory/**"
+              - "src/core/modules/sol_commerce/**"
+              - "src/core/modules/sol_onboarding/**"
+              - "src/core/modules/sol_assistant/**"
+              - "tools/scripts/assistant_check*"
+              - "tools/taskfiles/assistant.taskfile.yml"
+              - ".github/workflows/ci.core.yml"
+            content:
+              - "docs/**"
+              - "tools/scripts/assistant_content_check.py"
+
+      - name: List the changed files
+        id: changes
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          list-files: json
+          filters: |
+            changes:
+              - "**"
 
       - name: Decide the jobs
         id: result
@@ -69,6 +93,8 @@ jobs:
           FILES: ${{ steps.filter.outputs.core_files }}
           AI: ${{ steps.filter.outputs.ai }}
           RUNTIME: ${{ steps.filter.outputs.runtime }}
+          ASSISTANT: ${{ steps.filter.outputs.assistant }}
+          CONTENT: ${{ steps.filter.outputs.content }}
         run: |
           core=false
           for f in $FILES; do
@@ -81,15 +107,17 @@ jobs:
           [ "$AI" = true ] && scan=true
           [ "$RUNTIME" = true ] && scan=true
           case "$EVENT" in
-            pull_request) relevant=$core lint=$core ;;
-            push) relevant=$scan lint=false ;;
-            *) relevant=true lint=true scan=true ;;
+            pull_request) relevant=$core lint=$core assistant=$ASSISTANT content=$CONTENT ;;
+            push) relevant=$scan lint=false assistant=false content=false ;;
+            *) relevant=true lint=true scan=true assistant=true content=false ;;
           esac
           {
             echo "relevant=$relevant"
             echo "lint=$lint"
             echo "scan=$scan"
             echo "runtime=$RUNTIME"
+            echo "assistant=$assistant"
+            echo "content=$content"
           } >> "$GITHUB_OUTPUT"
 
   openapi:
@@ -229,6 +257,68 @@ jobs:
             fi
           done
           [ "$failed" = false ]
+
+  assistant:
+    needs: [changes, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        if: needs.changes.outputs.assistant == 'true'
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        if: needs.changes.outputs.assistant == 'true'
+        uses: astral-sh/setup-uv@v10.3.0
+
+      - name: Set up Task
+        if: needs.changes.outputs.assistant == 'true'
+        uses: arduino/setup-task@v3
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Build
+        if: needs.changes.outputs.assistant == 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image from cache
+        if: needs.changes.outputs.assistant == 'true'
+        uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: tools/dockerfiles/prod.dockerfile
+          tags: ${{ env.MEDILAB_ODOO_IMAGE }}
+          load: true
+          cache-from: type=gha
+          provenance: false
+          sbom: false
+
+      - name: Assistant self-check
+        if: needs.changes.outputs.assistant == 'true'
+        run: task assistant:check:install
+
+  assistant-content:
+    needs: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Checkout
+        if: needs.changes.outputs.content == 'true'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/core/modules/sol_assistant/data
+            tools/scripts
+
+      - name: Assistant content of the changed documents
+        if: needs.changes.outputs.content == 'true'
+        env:
+          CHANGED_FILES: ${{ needs.changes.outputs.changed }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python tools/scripts/assistant_content_check.py
 
   build:
     needs: changes

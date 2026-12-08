@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantLimit">
+    <div t-attf-class="o_assistant_limit #{this.props.limit ? 'o_assistant_limit_block' : 'o_assistant_limit_popover'}">
+        <div t-if="this.props.limit" class="o_assistant_limit_head">
+            <i class="oi text-warning" data-icon="data_usage" aria-hidden="true"/>
+            <span t-out="this.props.limit.message"/>
+        </div>
+        <t t-else="">
+            <p t-foreach="this.lines" t-as="line" t-key="line_index" class="m-0" t-out="line"/>
+        </t>
+        <t t-if="this.personal">
+            <div t-if="this.request?.state === 'requested'" class="o_assistant_limit_state text-muted">
+                <i class="oi" data-icon="schedule" aria-hidden="true"/>
+                <span>Asked, waiting for an administrator.</span>
+            </div>
+            <div t-elif="this.outcome" class="o_assistant_limit_state">
+                <i t-attf-class="oi #{this.request.state === 'granted' ? 'text-success' : 'text-muted'}" t-att-data-icon="this.request.state === 'granted' ? 'check_circle' : 'block'" aria-hidden="true"/>
+                <span t-out="this.outcome"/>
+            </div>
+            <div t-if="this.canRequest and this.local.asking" class="o_assistant_limit_ask">
+                <input type="text" class="form-control form-control-sm" t-att-value="this.local.reason" maxlength="200"
+                       placeholder="Why you need more today" aria-label="Why you need more today" autofocus="autofocus"
+                       t-att-disabled="this.local.sending"
+                       t-on-input="(event) => this.local.reason = event.target.value" t-on-keydown="(event) => this.onKey(event)"/>
+                <div class="o_assistant_limit_buttons">
+                    <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.local.sending or !this.local.reason.trim()" t-on-click="() => this.ask()">Ask</button>
+                    <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.local.asking = false">Cancel</button>
+                </div>
+            </div>
+            <div t-elif="this.canRequest">
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.local.asking = true">Ask for more</button>
+            </div>
+        </t>
+    </div>
+</t>
+
+</templates>

@@ -193,11 +193,6 @@ msgid "Another collection run is running; start this one when it ends."
 msgstr "Đang có lượt thu thập khác chạy; hãy bắt đầu lượt này khi lượt kia kết thúc."
 
 #. module: sol_onboarding
-#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__onboarding_ai_api_key
-msgid "Anthropic API Key"
-msgstr "Khóa API Anthropic"
-
-#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__asked_for
 msgid "Asked For"
 msgstr "Cần nhập cho"
@@ -311,25 +306,9 @@ msgid "Collection run ended"
 msgstr "Lượt thu thập kết thúc"
 
 #. module: sol_onboarding
-#: model:ir.model.fields,help:sol_onboarding.field_res_config_settings__onboarding_ai_api_key
-msgid ""
-"Collection runs send the rows of a list of accredited tests to Claude, which"
-" refines the parameters the rules suggest for them. Leave it empty to use "
-"the rules only."
-msgstr ""
-"Lượt thu thập gửi các dòng của danh mục phép thử được công nhận đến Claude, "
-"để Claude tinh chỉnh các chỉ tiêu mà quy tắc gợi ý cho chúng. Để trống nếu "
-"chỉ dùng quy tắc."
-
-#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__scope_line_complete
 msgid "Complete"
 msgstr "Đầy đủ"
-
-#. module: sol_onboarding
-#: model:ir.model,name:sol_onboarding.model_res_config_settings
-msgid "Config Settings"
-msgstr "Cài đặt cấu hình"
 
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
@@ -429,7 +408,6 @@ msgid "Department Needed"
 msgstr "Cần phòng ban"
 
 #. module: sol_onboarding
-#: model:ir.model.fields,field_description:sol_onboarding.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_accreditation_certificate__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__display_name
@@ -446,7 +424,6 @@ msgstr "Cần phòng ban"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_test_parameter__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__display_name
-#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -539,7 +516,6 @@ msgid "Host"
 msgstr "Tên miền"
 
 #. module: sol_onboarding
-#: model:ir.model.fields,field_description:sol_onboarding.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_accreditation_certificate__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__id
@@ -556,7 +532,6 @@ msgstr "Tên miền"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_test_parameter__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__id
-#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__id
 msgid "ID"
 msgstr "ID"
@@ -739,7 +714,6 @@ msgstr "Không có nguồn đang bật nào đọc tổ chức hoặc các ngàn
 
 #. module: sol_onboarding
 #: model:ir.ui.menu,name:sol_onboarding.menu_master_data_onboarding
-#: model_terms:ir.ui.view,arch_db:sol_onboarding.res_config_settings_view_form_onboarding
 msgid "Onboarding"
 msgstr "Thu thập dữ liệu"
 
@@ -1232,11 +1206,6 @@ msgstr "Chỉ tiêu gợi ý"
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
 msgid "Superseded"
 msgstr "Đã thay thế"
-
-#. module: sol_onboarding
-#: model:ir.model,name:sol_onboarding.model_ir_config_parameter
-msgid "System Parameter"
-msgstr "Tham Số Hệ Thống"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__tax_id

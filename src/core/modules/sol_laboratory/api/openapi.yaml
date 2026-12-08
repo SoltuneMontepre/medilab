@@ -69,6 +69,9 @@ tags:
   - name: Support requests
     description: The customers' support requests sales handle, taken and answered as on the web. Declared by
       `sol_commerce`, so they exist only with E-commerce installed.
+  - name: Assistant
+    description: The person's conversations with the assistant and the changes it proposes, the same as the web's panel.
+      Declared by `sol_assistant`, so they exist only with the Assistant module installed.
 paths:
   /health:
     get:
@@ -2558,6 +2561,322 @@ paths:
           $ref: "#/components/responses/ActionRefused"
         "422":
           $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/conversations:
+    get:
+      operationId: listAssistantConversations
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Lists the person's conversations with the assistant, last used first.
+      description: |
+        At most 100. `q` keeps those whose title or messages hold it.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: The conversations.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversationList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      operationId: startAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Starts a conversation, in the mode given or in the mode of the person's last one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAssistantConversation"
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/conversations/{conversation_id}:
+    parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Gives a conversation with its messages as the events of its turns.
+      description: |
+        The events are those a turn gives, built from the stored messages, so the app shows a reopened conversation
+        as it showed it when it was answered. A conversation of someone else is not found.
+      responses:
+        "200":
+          description: The conversation and its events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversationDetail"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    patch:
+      operationId: changeAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Renames a conversation or changes its mode.
+      description: |
+        A title is kept with its runs of spaces as one, at most 60 characters; an empty one leaves the title as it is.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantConversationChange"
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    delete:
+      operationId: deleteAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Deletes a conversation with its messages; its waiting changes are cancelled.
+      responses:
+        "204":
+          description: The conversation is deleted.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/conversations/{conversation_id}/messages:
+    parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: sendAssistantMessage
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Sends the person's message with the records it references, and answers the turn once it ends.
+      description: |
+        The turn runs as on the web and answers its events once it ends, in the shapes the web streams them: the
+        conversation's title, then the reply's texts, steps, plan, changes, records and question, and `done` with the
+        share of today's limits used. The app shows the person's message and starts the reply itself. A message the turn refuses, such as one past a daily limit, or a model that is
+        unavailable, is an `error` event. A message is kept once per `Idempotency-Key`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAssistantMessage"
+      responses:
+        "200":
+          description: The events of the turn.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantEventList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions:
+    get:
+      operationId: listAssistantActions
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Lists the person's own changes proposed by the assistant, latest first, such as those waiting.
+      description: |
+        At most 100, each with its conversation, or `null` once the conversation was removed.
+      parameters:
+        - name: state
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/AssistantActionState"
+      responses:
+        "200":
+          description: The changes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantActionList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/do:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: doAssistantAction
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Makes a change the assistant proposed, once, and answers the turn that goes on after it.
+      description: |
+        The events start with the change's card. When this call made it, they go on with the person's message without
+        text linked to it, and the reply that goes on, once its turn ends. A change already made, or one whose change
+        differs now and is shown again, answers its card only. A change of someone else is not found.
+      responses:
+        "200":
+          description: The events of the change and the turn after it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantEventList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/wait:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: waitAssistantAction
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Keeps a proposed change waiting for later.
+      description: |
+        A change that is no longer proposed answers as it is. A change another request is making is refused with
+        `action_refused`.
+      responses:
+        "200":
+          description: The change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAction"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -6625,6 +6944,175 @@ components:
             $ref: "#/components/schemas/Change"
         next_after:
           type: [integer, "null"]
+    AssistantMode:
+      description: "`read_only`, `ask_first` or `act`."
+      enum: [read_only, ask_first, act]
+    AssistantConversation:
+      type: object
+      additionalProperties: false
+      required: [id, title, mode, last_used_at]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+        last_used_at:
+          description: When it was last used, in UTC, as `YYYY-MM-DD HH:MM:SS`.
+          type: string
+    AssistantConversationList:
+      type: object
+      additionalProperties: false
+      required: [conversations]
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantConversation"
+    AssistantConversationDetail:
+      type: object
+      additionalProperties: false
+      required: [id, title, mode, last_used_at, events]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+        last_used_at:
+          description: When it was last used, in UTC, as `YYYY-MM-DD HH:MM:SS`.
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantEvent"
+    NewAssistantConversation:
+      type: object
+      additionalProperties: false
+      properties:
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+    AssistantConversationChange:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+    NewAssistantMessage:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          maxLength: 4000
+        references:
+          description: The records the message is about, such as the document the assistant was opened from.
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/AssistantReference"
+    AssistantReference:
+      type: object
+      additionalProperties: false
+      required: [model, id]
+      properties:
+        model:
+          description: The record's document type, such as `medilab.task`.
+          type: string
+        id:
+          type: integer
+    AssistantEventList:
+      type: object
+      additionalProperties: false
+      required: [events]
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantEvent"
+    AssistantEvent:
+      description: |
+        One event of a turn, in the shape the web is given, told apart by its `type`: `person`, `reply`, `title`,
+        `writing`, `text`, `step`, `plan`, `action`, `records`, `question`, `error` or `done`. A `text` comes whole,
+        once it is checked. A later `step` or `action` event of the same id changes the one shown.
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+    AssistantActionState:
+      enum: [proposed, waiting, done, refused, failed, cancelled, signing]
+    AssistantChip:
+      description: A record as a chip, read as the person.
+      type: object
+      required: [model, id, type, icon, code, name, status]
+      properties:
+        model:
+          type: string
+        id:
+          type: integer
+        type:
+          description: The name of its document type.
+          type: string
+        icon:
+          description: The Material Symbols icon of its document type.
+          type: string
+        code:
+          description: Its code, empty when it has none.
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+    AssistantAction:
+      description: A change the assistant proposed or made, as its card shows it.
+      type: object
+      required: [id, operation, label, summary, state, result, confirmation, records]
+      properties:
+        id:
+          type: integer
+        operation:
+          type: string
+        label:
+          description: What it does, in the person's language.
+          type: string
+        summary:
+          description: The change as it is shown, of the kind its operation gives.
+        state:
+          $ref: "#/components/schemas/AssistantActionState"
+        result:
+          description: What it returned once done, or the message of its refusal.
+        confirmation:
+          description: The sentence that says it was done, worded from its result; empty until it is done.
+          type: string
+        records:
+          description: The records it created or changed.
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantChip"
+    AssistantActionList:
+      type: object
+      additionalProperties: false
+      required: [actions]
+      properties:
+        actions:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/AssistantAction"
+            type: object
+            required: [conversation]
+            properties:
+              conversation:
+                oneOf:
+                  - $ref: "#/components/schemas/AssistantConversation"
+                  - type: "null"
     Error:
       type: object
       additionalProperties: false

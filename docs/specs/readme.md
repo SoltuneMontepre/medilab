@@ -22,6 +22,7 @@ Stories: US-AD13, US-AD15
 
 ## Specs
 
+- [Assistant](assistant.md): how the assistant reaches MediLab only through declared operations as the signed-in person, how its modes, confirmations and signing dialog are enforced, how actions are recorded and audited, and how it calls Claude on Amazon Bedrock
 - [Audit trail](audit-trail.md): how actions on documents are recorded, protected, gathered into a document's history and reported
 - [Brevo](brevo.md): which server sends Odoo's e-mail, from which address and to which recipients, how Brevo's events find their notification, and how Brevo is set up, checked and switched off
 - [Digital signing](digital-signing.md): how Viettel Sign signs the PDF of a fully signed document, how the laboratory's certificate is read and watched, how outages are retried and how a signed PDF is verified

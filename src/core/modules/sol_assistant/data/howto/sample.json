@@ -1,0 +1,1647 @@
+{
+  "document_type": "sample",
+  "model": "medilab.sample",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "sample",
+    "vi": "mẫu"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "sample.find",
+      "phrasings": {
+        "en": [
+          "find a sample by lab code",
+          "search samples",
+          "which samples are on hold",
+          "list samples in the central store"
+        ],
+        "vi": [
+          "tìm mẫu theo mã PTN",
+          "tim mau theo ma PTN",
+          "danh sách mẫu",
+          "danh sach mau",
+          "mẫu nào đang tạm giữ",
+          "mau nao dang tam giu"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read samples",
+        "other": "Filters: Expected, Collecting, In Central Store, In Department, On Hold, Rejected, Retained, Returned, Samples Short, Open; group by test request or status."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales"
+      ],
+      "result": "The Samples list (Laboratory · Samples · Samples) shows each sample's lab code, request, type and status.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml:view_medilab_sample_search",
+        "sol_laboratory/views/system/menus.xml:menu_sample"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.create",
+      "phrasings": {
+        "en": [
+          "create a sample",
+          "add a new sample",
+          "register a sample on a draft request"
+        ],
+        "vi": [
+          "tạo mẫu mới",
+          "tao mau moi",
+          "thêm mẫu cho yêu cầu nháp",
+          "them mau cho yeu cau nhap"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person who may create samples",
+        "other": "The sample's test request must be a draft that does not come from an order; usually samples are added on the request's Samples tab."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample is created on the draft request and gets its lab code when saved.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:create"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.receive",
+      "phrasings": {
+        "en": [
+          "receive a sample at the counter",
+          "record the receipt of a sample",
+          "the sample arrived in good condition",
+          "receive the expected sample"
+        ],
+        "vi": [
+          "nhận mẫu tại quầy",
+          "nhan mau tai quay",
+          "tiếp nhận mẫu",
+          "tiep nhan mau",
+          "ghi nhận mẫu đã về",
+          "ghi nhan mau da ve"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_receive_entered"
+      },
+      "conditions": {
+        "states": [
+          "expected"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "The test request must be confirmed; the buttons need the permission to edit samples or to hand samples over. Enter Physical State, Received Count, Packaging and Condition Good under Receipt first; the button reads Receive."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample becomes Received at Laboratory with who and when, its request moves to Sample Received, and the receiver gets a department handover task.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive_entered",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#2-receiving-samples-us-sd07-to-us-sd12-us-sd19"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.set_condition",
+      "phrasings": {
+        "en": [
+          "record the condition of the sample",
+          "the sample is damaged",
+          "how many bottles arrived",
+          "choose the packaging the sample came in"
+        ],
+        "vi": [
+          "ghi tình trạng mẫu",
+          "ghi tinh trang mau",
+          "mẫu bị hỏng",
+          "mau bi hong",
+          "số lượng mẫu nhận được",
+          "so luong mau nhan duoc"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "condition"
+      },
+      "conditions": {
+        "states": [
+          "expected"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "The Receipt group also holds Received Count (received_count), Packaging (packaging_type_id) and Condition Note (condition_note), required for an unusable sample."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The condition decides which button shows: Receive for good, Reject for unusable, Put On Hold for insufficient.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.set_physical_state",
+      "phrasings": {
+        "en": [
+          "set whether the sample is liquid or solid",
+          "physical state of the sample",
+          "the sample has no physical state"
+        ],
+        "vi": [
+          "trạng thái vật lý của mẫu",
+          "trang thai vat ly cua mau",
+          "mẫu là chất lỏng hay rắn",
+          "mau la chat long hay ran"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "physical_state"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "Required while the sample is expected; a sample without it cannot be received."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample keeps its physical state (solid, liquid, gas or semi-solid).",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.reject",
+      "phrasings": {
+        "en": [
+          "reject an unusable sample",
+          "the sample cannot be tested",
+          "record a sample as unusable"
+        ],
+        "vi": [
+          "từ chối mẫu không dùng được",
+          "tu choi mau khong dung duoc",
+          "mẫu không thử được",
+          "mau khong thu duoc"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_receive_entered"
+      },
+      "conditions": {
+        "states": [
+          "expected"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "The test request must be confirmed; the buttons need the permission to edit samples or to hand samples over. Set Condition to Unusable and give the Condition Note; the button reads Reject and asks for confirmation."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample is Rejected, keeps its condition note and its tests are cancelled; this cannot be undone.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.put_on_hold",
+      "phrasings": {
+        "en": [
+          "put an insufficient sample on hold",
+          "not enough sample",
+          "the sample is too little"
+        ],
+        "vi": [
+          "tạm giữ mẫu không đủ lượng",
+          "tam giu mau khong du luong",
+          "mẫu không đủ lượng",
+          "mau khong du luong"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_receive_entered"
+      },
+      "conditions": {
+        "states": [
+          "expected"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "The test request must be confirmed; the buttons need the permission to edit samples or to hand samples over. Set Condition to Insufficient; the button reads Put On Hold."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample is On Hold, not received, and the heads of the departments testing it are told so they can ask for it again.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.receive_more",
+      "phrasings": {
+        "en": [
+          "receive more of a sample on hold",
+          "the rest of the sample arrived",
+          "enough sample has come now"
+        ],
+        "vi": [
+          "nhận thêm mẫu",
+          "nhan them mau",
+          "mẫu bổ sung đã về",
+          "mau bo sung da ve"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_receive_more_entered"
+      },
+      "conditions": {
+        "states": [
+          "on_hold"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "The test request must be confirmed; the buttons need the permission to edit samples or to hand samples over. Enter Received Count and Packaging first; it asks for confirmation."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample is received in good condition, its collection task is done and its tests carry on.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive_more_entered",
+        "sol_laboratory/models/sample_collection/sample.py:action_receive_more"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.collect_again",
+      "phrasings": {
+        "en": [
+          "ask for the sample to be collected again",
+          "recollect an insufficient sample",
+          "the subcontract delivery failed, get the sample again"
+        ],
+        "vi": [
+          "lấy lại mẫu",
+          "lay lai mau",
+          "yêu cầu lấy mẫu lại",
+          "yeu cau lay mau lai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_request_recollection"
+      },
+      "conditions": {
+        "states": [
+          "on_hold",
+          "received",
+          "in_department",
+          "testing"
+        ],
+        "permission": "edit",
+        "who": "The head of a department that tests the sample, or the Lab Head",
+        "other": "Only for a sample on hold not yet asked for again, or one whose subcontract delivery failed; it asks for confirmation."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The sample waits on hold and a collection task for it goes to the queue of sample delivery staff, recording who asked and when.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_request_recollection",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.set_storage_location",
+      "phrasings": {
+        "en": [
+          "where is the sample stored",
+          "record the storage place of the sample",
+          "change the fridge the sample is in"
+        ],
+        "vi": [
+          "vị trí lưu mẫu",
+          "vi tri luu mau",
+          "mẫu để ở đâu",
+          "mau de o dau",
+          "ghi vị trí lưu mẫu",
+          "ghi vi tri luu mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "storage_location"
+      },
+      "conditions": {
+        "states": [
+          "expected",
+          "on_hold"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": "Editable only while the sample is expected or on hold; afterwards it is shown read-only."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The storage place is kept on the sample and shown to testers in their list of sample tests.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.set_sampling_location",
+      "phrasings": {
+        "en": [
+          "where was the sample taken from",
+          "choose the sampling point",
+          "set the sampling location"
+        ],
+        "vi": [
+          "vị trí lấy mẫu",
+          "vi tri lay mau",
+          "điểm lấy mẫu",
+          "diem lay mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "sampling_location_id"
+      },
+      "conditions": {
+        "states": [
+          "expected"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample records the location it was taken from, which testers see.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.change_regulation",
+      "phrasings": {
+        "en": [
+          "change the regulation of the sample",
+          "compare the results with a regulation",
+          "remove the regulation"
+        ],
+        "vi": [
+          "đổi quy chuẩn của mẫu",
+          "doi quy chuan cua mau",
+          "so sánh kết quả với quy chuẩn",
+          "so sanh ket qua voi quy chuan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "regulation_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit samples",
+        "other": "Read-only when the request comes from an order; only regulations in force for the sample type are offered."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The sample's results are compared with the chosen regulation's limits.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.change_sample_type",
+      "phrasings": {
+        "en": [
+          "change the sample type",
+          "wrong sample type",
+          "set the matrix of the sample"
+        ],
+        "vi": [
+          "đổi loại mẫu",
+          "doi loai mau",
+          "sai loại mẫu",
+          "sai loai mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "sample_type_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit samples",
+        "other": "Only while the request is a draft and does not come from an order."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample's type changes and its tests' accreditation is worked out again.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.change_customer_name",
+      "phrasings": {
+        "en": [
+          "change the customer's name for the sample",
+          "rename the sample",
+          "customer's sample name"
+        ],
+        "vi": [
+          "đổi tên mẫu của khách hàng",
+          "doi ten mau cua khach hang",
+          "tên mẫu khách gửi",
+          "ten mau khach gui"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "customer_sample_name"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit samples and read test requests; testers never see it",
+        "other": "Read-only when the request comes from an order."
+      },
+      "roles": [
+        "sales",
+        "sample-delivery-staff"
+      ],
+      "result": "The sample keeps the name the customer gave it, hidden from testers.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.print_label",
+      "phrasings": {
+        "en": [
+          "print the label of the sample",
+          "reprint the sample label",
+          "print the QR label"
+        ],
+        "vi": [
+          "in tem mẫu",
+          "in tem mau",
+          "in lại tem mẫu",
+          "in lai tem mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_report_sample_label)d"
+      },
+      "conditions": {
+        "states": [
+          "received",
+          "in_department",
+          "testing"
+        ],
+        "permission": "",
+        "who": "Anyone who may read the sample, once it is received and signed for",
+        "other": "The customer must have signed a handover record for the sample; the first print is offered only while it is received."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The 50 x 30 mm label with lab code, request code, due date and QR code prints, and the first print time is recorded.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/views/sample_collection/sample_label_report.xml",
+        "sol_laboratory/models/sample_collection/sample_label.py:_get_report_values",
+        "sol_laboratory/models/sample_collection/sample.py:_samples_for_labels"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.print_labels_from_list",
+      "phrasings": {
+        "en": [
+          "print labels of several samples",
+          "print labels from the sample list",
+          "batch print sample labels"
+        ],
+        "vi": [
+          "in tem nhiều mẫu",
+          "in tem nhieu mau",
+          "in tem từ danh sách mẫu",
+          "in tem tu danh sach mau"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "sol_laboratory.action_report_sample_label"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the samples",
+        "other": "Select the samples in the list; every selected sample must be received and signed for."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The labels of the selected samples print in one PDF.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_label_report.xml",
+        "sol_laboratory/models/sample_collection/sample_label.py:_get_report_values"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.hand_over",
+      "phrasings": {
+        "en": [
+          "hand the sample over to a department",
+          "give the sample to the testing department",
+          "hand over labelled samples"
+        ],
+        "vi": [
+          "bàn giao mẫu tới phòng ban",
+          "ban giao mau toi phong ban",
+          "giao mẫu cho phòng thử nghiệm",
+          "giao mau cho phong thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_department_handover)d"
+      },
+      "conditions": {
+        "states": [
+          "received",
+          "in_department",
+          "testing"
+        ],
+        "permission": "create",
+        "who": "A person who may hand samples over, usually sample delivery staff",
+        "other": "The label must be printed and a department testing the sample must still be waiting for it; the dialog offers only departments that test it."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "A delivering handover to the chosen department is created and the department gets a receipt task.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/views/sample_collection/department_handover_views.xml",
+        "sol_laboratory/models/sample_collection/department_handover.py:action_confirm",
+        "sol_laboratory/models/sample_collection/sample_handover.py:_check_handover"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.hand_over_several",
+      "phrasings": {
+        "en": [
+          "hand over several samples at once",
+          "select samples and hand them to a department",
+          "bulk handover to a department"
+        ],
+        "vi": [
+          "bàn giao nhiều mẫu cùng lúc",
+          "ban giao nhieu mau cung luc",
+          "chọn mẫu để bàn giao",
+          "chon mau de ban giao"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_sample",
+        "name": "%(action_medilab_department_handover)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person who may hand samples over",
+        "other": "Select the samples in the Samples list, then Hand Over above the list; only departments testing every selected sample are offered."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "Each selected sample gets a delivering handover to the chosen department.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml:view_medilab_sample_list",
+        "sol_laboratory/models/sample_collection/department_handover.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.receive_in_department",
+      "phrasings": {
+        "en": [
+          "record that my department received the sample",
+          "receive a handed over sample",
+          "the department got the sample"
+        ],
+        "vi": [
+          "phòng ban nhận mẫu",
+          "phong ban nhan mau",
+          "xác nhận phòng đã nhận mẫu",
+          "xac nhan phong da nhan mau"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "handover_ids",
+        "name": "action_receive"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person of the department the sample was handed over to",
+        "other": "Also offered on the Department Handovers list; scanning the label does the same."
+      },
+      "roles": [
+        "head-of-department",
+        "tester"
+      ],
+      "result": "The handover is received with who and when, the first receipt sets the sample In Department and the department's testing tasks enter its queue.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample_handover_task.py:action_receive",
+        "sol_laboratory/models/sample_collection/sample_handover.py:_record_department_receipt",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.scan_label",
+      "phrasings": {
+        "en": [
+          "scan a sample label",
+          "receive a sample by scanning",
+          "type the lab code to receive it"
+        ],
+        "vi": [
+          "quét tem mẫu",
+          "quet tem mau",
+          "nhận mẫu bằng cách quét tem",
+          "nhan mau bang cach quet tem"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_sample_scan"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person of the department the sample was handed over to",
+        "other": "Opened from Laboratory · Samples · Scan Label; scanning a label already received warns when and by whom."
+      },
+      "roles": [
+        "head-of-department",
+        "tester"
+      ],
+      "result": "The department's receipt of the sample is recorded and the scan opens again for the next label.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_scan_views.xml",
+        "sol_laboratory/models/sample_collection/sample_scan.py:action_confirm",
+        "sol_laboratory/models/sample_collection/sample_handover.py:_by_label"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.see_department_handovers",
+      "phrasings": {
+        "en": [
+          "which departments have received the sample",
+          "list of department handovers",
+          "samples still delivering to my department"
+        ],
+        "vi": [
+          "phòng ban nào đã nhận mẫu",
+          "phong ban nao da nhan mau",
+          "danh sách bàn giao tới phòng ban",
+          "danh sach ban giao toi phong ban"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_sample_handover"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read sample handovers; a head of department sees their department's",
+        "other": "The sample's Handovers tab shows its own handovers."
+      },
+      "roles": [
+        "head-of-department",
+        "sample-delivery-staff"
+      ],
+      "result": "The Department Handovers list shows each handover as delivering or received, with Receive for the department's people.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_handover_views.xml",
+        "sol_laboratory/views/sample_collection/sample_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.return",
+      "phrasings": {
+        "en": [
+          "return extra samples to the customer",
+          "give the retained sample back",
+          "record a sample return"
+        ],
+        "vi": [
+          "trả mẫu cho khách",
+          "tra mau cho khach",
+          "trả mẫu thừa",
+          "tra mau thua",
+          "ghi nhận trả mẫu",
+          "ghi nhan tra mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_return"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person who may record sample returns, usually sample delivery staff",
+        "other": "Offered when a signed handover record lists extra samples, or when a retained sample's retention is over; enter what was returned and to whom."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The return is recorded with what, when, by whom and to whom; returning a retained sample ends it as Returned.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/views/sample_collection/sample_return_views.xml",
+        "sol_laboratory/models/sample_collection/sample_returns.py:action_open_return",
+        "sol_laboratory/models/sample_collection/sample_return.py:create",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#5-returning-samples-us-sd15"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.see_returns",
+      "phrasings": {
+        "en": [
+          "what was returned of the sample",
+          "list of sample returns",
+          "who took the sample back"
+        ],
+        "vi": [
+          "mẫu đã trả những gì",
+          "mau da tra nhung gi",
+          "danh sách trả mẫu",
+          "danh sach tra mau"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "returns"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read sample returns",
+        "other": "All returns are also under Laboratory · Samples · Sample Returns."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The Returns tab lists each return with what, when, by whom and to whom.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/views/sample_collection/sample_return_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.dispose",
+      "phrasings": {
+        "en": [
+          "dispose of the sample",
+          "the retention period is over",
+          "record the disposal of a sample"
+        ],
+        "vi": [
+          "hủy mẫu",
+          "huy mau",
+          "hủy mẫu lưu hết hạn",
+          "huy mau luu het han",
+          "ghi nhận hủy mẫu",
+          "ghi nhan huy mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_dispose"
+      },
+      "conditions": {
+        "states": [
+          "reported",
+          "retained",
+          "cancelled"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit samples, usually a tester",
+        "other": "Only a sample that is not kept, whose retention is over or whose request was cancelled; it needs a disposal method in Disposal Note or on the sample type, and asks for confirmation."
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "The sample is Disposed with when, by whom and how; this cannot be undone.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_dispose",
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.set_disposal_method",
+      "phrasings": {
+        "en": [
+          "how will the sample be disposed of",
+          "enter the disposal method",
+          "retained until when"
+        ],
+        "vi": [
+          "cách hủy mẫu",
+          "cach huy mau",
+          "mẫu lưu đến ngày nào",
+          "mau luu den ngay nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "disposal_note"
+      },
+      "conditions": {
+        "states": [
+          "reported",
+          "retained",
+          "cancelled",
+          "returned"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit samples",
+        "other": "The Retention group also shows Retained Until and who disposed of it."
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Dispose uses this method instead of the sample type's.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.add_photo",
+      "phrasings": {
+        "en": [
+          "add a photo of the sample",
+          "attach a picture of the sample",
+          "see the sample photos",
+          "attach a file to the sample",
+          "attach a file",
+          "attach a photo",
+          "add an attachment"
+        ],
+        "vi": [
+          "thêm ảnh mẫu",
+          "them anh mau",
+          "chụp ảnh mẫu",
+          "chup anh mau",
+          "đính kèm ảnh mẫu",
+          "dinh kem anh mau",
+          "đính kèm tệp",
+          "dinh kem tep",
+          "đính kèm ảnh",
+          "dinh kem anh",
+          "thêm tệp đính kèm",
+          "them tep dinh kem"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "photo_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "People who may read test requests, such as sample delivery staff and Sales; testers never see photos",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The photo is attached to the sample's Photos tab.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:_attaches_collection_photos",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.add_note",
+      "phrasings": {
+        "en": [
+          "add a note to the sample",
+          "write a note on the sample",
+          "sample remarks"
+        ],
+        "vi": [
+          "thêm ghi chú cho mẫu",
+          "them ghi chu cho mau",
+          "ghi chú mẫu",
+          "ghi chu mau"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit samples",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "tester",
+        "head-of-department"
+      ],
+      "result": "The note is saved on the sample.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.add_test",
+      "phrasings": {
+        "en": [
+          "add a parameter to the sample",
+          "add a test to the sample",
+          "change the number of tests"
+        ],
+        "vi": [
+          "thêm chỉ tiêu cho mẫu",
+          "them chi tieu cho mau",
+          "thêm phép thử cho mẫu",
+          "them phep thu cho mau"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "test_ids",
+        "name": "parameter_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit samples",
+        "other": "Read-only when the request comes from an order: the customer agreed the tests on the quotation."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample test is added to the sample's Tests tab.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.open_test",
+      "phrasings": {
+        "en": [
+          "open a test of the sample",
+          "see the details of one parameter",
+          "go to the sample test"
+        ],
+        "vi": [
+          "mở chỉ tiêu của mẫu",
+          "mo chi tieu cua mau",
+          "xem chi tiết chỉ tiêu",
+          "xem chi tiet chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "test_ids",
+        "name": "action_open"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the sample",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The sample test's form opens.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/testing/sample_test.py:action_open"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.claim_test",
+      "phrasings": {
+        "en": [
+          "claim a test of this sample",
+          "take the testing task",
+          "I will test this parameter"
+        ],
+        "vi": [
+          "nhận việc chỉ tiêu của mẫu",
+          "nhan viec chi tieu cua mau",
+          "nhận nhiệm vụ thử nghiệm",
+          "nhan nhiem vu thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "test_ids",
+        "name": "action_claim_testing_task"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person of the testing department authorized for the parameter, while the task waits in the queue",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test's testing task is assigned to the person and the test becomes Assigned.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/testing/sample_test_claim.py:action_claim_testing_task"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.assign_test",
+      "phrasings": {
+        "en": [
+          "assign a test of the sample to a tester",
+          "reassign the test to someone else",
+          "who should test this parameter"
+        ],
+        "vi": [
+          "phân công chỉ tiêu cho thử nghiệm viên",
+          "phan cong chi tieu cho thu nghiem vien",
+          "giao việc chỉ tiêu cho người khác",
+          "giao viec chi tieu cho nguoi khac"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "test_ids",
+        "name": "action_assign_testing_task"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head, who may edit tasks",
+        "other": "Reassigning to another person needs a reason."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The task's assign dialog opens; the chosen tester is notified and the test becomes Assigned.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/testing/sample_test_claim.py:action_assign_testing_task",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.enter_test_result",
+      "phrasings": {
+        "en": [
+          "enter a result for this sample",
+          "record the measurement of a test",
+          "type the result of the parameter"
+        ],
+        "vi": [
+          "nhập kết quả cho mẫu",
+          "nhap ket qua cho mau",
+          "nhập kết quả chỉ tiêu",
+          "nhap ket qua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "test_ids",
+        "name": "action_enter_result"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "The tester of the test, who may create results",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "A new result form opens for the test.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/testing/sample_test.py:action_enter_result"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.outsource_test",
+      "phrasings": {
+        "en": [
+          "outsource a test of this sample",
+          "send the parameter to a subcontractor",
+          "the lab cannot finish this test in time"
+        ],
+        "vi": [
+          "gửi thầu phụ chỉ tiêu của mẫu",
+          "gui thau phu chi tieu cua mau",
+          "chuyển chỉ tiêu cho thầu phụ",
+          "chuyen chi tieu cho thau phu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "test_ids",
+        "name": "action_open_outsource"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person who may create dispatches; without a suggestion, only the department testing the test",
+        "other": "On a waiting or assigned test with a subcontracted way of testing."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Outsource the Test dialog opens and then the subcontractor's draft dispatch.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/testing/sample_test.py:action_open_outsource",
+        "docs/functional/laboratory_module/features/head-of-department.md#3-outsourcing-us-hd10-us-hd11-us-hd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.see_handover_records",
+      "phrasings": {
+        "en": [
+          "which handover records list this sample",
+          "how many bottles did the customer hand over",
+          "see the missing physical samples"
+        ],
+        "vi": [
+          "biên bản giao nhận nào có mẫu này",
+          "bien ban giao nhan nao co mau nay",
+          "số mẫu khách đã giao",
+          "so mau khach da giao"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "handover_records"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read handover record lines",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The Handover Records tab lists each record with expected, actual, extra and missing physical samples, packaging and condition.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample_returns.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.see_expected_sampling",
+      "phrasings": {
+        "en": [
+          "what containers does the sample need",
+          "expected sampling of the sample",
+          "how many bottles are expected"
+        ],
+        "vi": [
+          "nhu cầu lấy mẫu dự kiến",
+          "nhu cau lay mau du kien",
+          "mẫu cần bao nhiêu chai",
+          "mau can bao nhieu chai"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "expected_sampling"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read expected sampling",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "tester"
+      ],
+      "result": "The Expected Sampling tab lists each sampling group's container, preservation, amount and methods.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.see_receipt",
+      "phrasings": {
+        "en": [
+          "who received the sample",
+          "when was the sample received",
+          "receipt details of the sample"
+        ],
+        "vi": [
+          "ai đã nhận mẫu",
+          "ai da nhan mau",
+          "mẫu nhận lúc nào",
+          "mau nhan luc nao"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "receipt"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the sample",
+        "other": "Shown once the sample is no longer expected or on hold."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "head-of-department"
+      ],
+      "result": "The Receipt tab shows the received count, packaging, condition, who received it and any request to collect it again.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.open_report",
+      "phrasings": {
+        "en": [
+          "open the test report of this sample",
+          "see the report of the sample",
+          "where is the sample's report"
+        ],
+        "vi": [
+          "mở phiếu kết quả của mẫu",
+          "mo phieu ket qua cua mau",
+          "xem phiếu kết quả",
+          "xem phieu ket qua"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_report"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read test reports",
+        "other": ""
+      },
+      "roles": [
+        "lab-head",
+        "sales"
+      ],
+      "result": "The sample's test report opens.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/sample_collection/sample_test_report.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.create_folders",
+      "phrasings": {
+        "en": [
+          "create the folders of the sample",
+          "make raw data and results folders",
+          "open the sample's folders"
+        ],
+        "vi": [
+          "tạo thư mục cho mẫu",
+          "tao thu muc cho mau",
+          "mở thư mục của mẫu",
+          "mo thu muc cua mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_create_laboratory_folders"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person who may create laboratory folders, such as a head of department",
+        "other": "The Folders button (action_open_laboratory_folders) opens them once created."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Raw Data and Results folders of the sample are created for its testers.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_laboratory_folders_views.xml",
+        "sol_laboratory/models/sample_collection/sample_laboratory_folders.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.see_history",
+      "phrasings": {
+        "en": [
+          "who changed this sample",
+          "history of the sample",
+          "audit log of the sample"
+        ],
+        "vi": [
+          "ai đã sửa mẫu này",
+          "ai da sua mau nay",
+          "nhật ký hoạt động của mẫu",
+          "nhat ky hoat dong cua mau"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read samples",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "sample-delivery-staff"
+      ],
+      "result": "The Audit Log beside the form lists each change of the sample, its tests, handovers and returns with who and when.",
+      "source": [
+        "sol_laboratory/views/sample_collection/sample_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the sample back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả mẫu về như cũ", "hoan tac", "hoan tac viec vua lam", "tra mau ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Sample delivery staff, or the head of a department that tests the sample",
+        "other": ""
+      },
+      "roles": ["sample-delivery-staff", "head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the sample's status.",
+      "by_state": [
+        {"states": ["on_hold"], "instead": {"en": "A sample on hold is received with Receive More once more of it arrives, or a head of a department that tests it asks for it to be collected again.", "vi": "Mẫu tạm giữ được nhận bằng Nhận thêm mẫu khi có thêm mẫu, hoặc trưởng bộ phận thử nghiệm nó yêu cầu thu mẫu lại."}, "operation": "sample.receive_more", "target": {"kind": "button", "name": "action_receive_more_entered"}},
+        {"states": ["rejected", "disposed"], "instead": {"en": "A rejected or disposed sample cannot be undone on the screens.", "vi": "Mẫu đã bị từ chối hoặc đã huỷ bỏ không hoàn tác được trên màn hình."}}
+      ],
+      "source": ["sol_laboratory/views/sample_collection/sample_views.xml", "sol_laboratory/models/sample_collection/sample.py:action_receive", "sol_laboratory/models/sample_collection/sample.py:action_request_recollection"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample.delete",
+      "phrasings": {
+        "en": [
+          "delete a sample",
+          "delete the sample",
+          "remove the sample"
+        ],
+        "vi": [
+          "xoá mẫu",
+          "xoa mau",
+          "xóa mẫu",
+          "bỏ mẫu"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: MediLab keeps every sample.",
+        "other": "A sample is never deleted."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "head-of-department"
+      ],
+      "result": "The sample stays with what was done to it.",
+      "by_state": [
+        {
+          "states": [
+            "expected"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: on arrival an unusable sample is rejected and an insufficient one is put on hold.",
+            "vi": "Mẫu không bao giờ bị xoá: khi nhận, mẫu không dùng được thì bị từ chối và mẫu không đủ thì được tạm giữ."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_receive_entered"
+          }
+        },
+        {
+          "states": [
+            "collecting",
+            "received",
+            "in_department",
+            "on_hold",
+            "testing"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: it is cancelled only with its test request or order.",
+            "vi": "Mẫu không bao giờ bị xoá: mẫu chỉ được huỷ cùng yêu cầu thử nghiệm hoặc đơn hàng của nó."
+          },
+          "operation": ""
+        },
+        {
+          "states": [
+            "awaiting_approval",
+            "completed",
+            "rejected",
+            "returned",
+            "disposed"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: it stays as the record of what was received and tested.",
+            "vi": "Mẫu không bao giờ bị xoá: mẫu được giữ làm hồ sơ của những gì đã nhận và thử nghiệm."
+          },
+          "operation": ""
+        },
+        {
+          "states": [
+            "reported",
+            "retained",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A sample is never deleted: once it need not be kept, it is disposed of with how.",
+            "vi": "Mẫu không bao giờ bị xoá: khi không cần lưu nữa, mẫu được tiêu huỷ kèm cách tiêu huỷ."
+          },
+          "operation": "",
+          "target": {
+            "kind": "button",
+            "name": "action_dispose"
+          }
+        }
+      ],
+      "source": [
+        "docs/functional/laboratory_module/overview.md"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

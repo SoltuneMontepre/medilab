@@ -1,0 +1,263 @@
+{
+  "document_type": "testing_dashboard",
+  "model": null,
+  "module": "sol_laboratory",
+  "screen": {
+    "action": "sol_laboratory.action_medilab_testing_dashboard",
+    "path": "testing-dashboard",
+    "menu": ["Reports", "Testing Reports", "Testing Dashboard"],
+    "layout": {
+      "tabs": [],
+      "sections": [
+        {"name": "o_ml_period", "label": "Period", "tab": ""},
+        {"name": "o_ml_dash_kpis", "label": "Key figures", "tab": ""},
+        {"name": "o_ml_volume_title", "label": "Test volume", "tab": ""},
+        {"name": "o_ml_status_title", "label": "Status", "tab": ""},
+        {"name": "o_ml_tat_title", "label": "Turnaround time", "tab": ""},
+        {"name": "o_ml_backlog_title", "label": "Workload and backlog", "tab": ""},
+        {"name": "o_ml_departments_title", "label": "Department performance", "tab": ""},
+        {"name": "o_ml_records_title", "label": "Test records", "tab": ""}
+      ],
+      "buttons": [
+        {"name": "choosePreset", "label": "Period", "section": "o_ml_period", "runs": "choosePreset", "shows": "Always"},
+        {"name": "toggleCustom", "label": "Custom range", "section": "o_ml_period", "runs": "toggleCustom", "shows": "Always"},
+        {"name": "applyCustom", "label": "Apply", "section": "o_ml_period", "runs": "applyCustom", "shows": "In the custom range form"},
+        {"name": "resetPeriod", "label": "Reset", "section": "o_ml_period", "runs": "resetPeriod", "shows": "In the custom range form"},
+        {"name": "load", "label": "Refresh", "section": "", "runs": "medilab.testing.statistic.get_dashboard_data", "shows": "Always"},
+        {"name": "openKpi", "label": "Key figure", "section": "o_ml_dash_kpis", "runs": "openKpi", "shows": "On each key figure"},
+        {"name": "setInterval", "label": "Daily, Weekly or Monthly", "section": "o_ml_volume_title", "runs": "setInterval", "shows": "Always"},
+        {"name": "openStatus", "label": "Status", "section": "o_ml_status_title", "runs": "openStatus", "shows": "On each status"},
+        {"name": "openLate", "label": "See all", "section": "o_ml_tat_title", "runs": "openLate", "shows": "When tests went over their target turnaround"},
+        {"name": "openBacklog", "label": "Backlog", "section": "o_ml_backlog_title", "runs": "openBacklog", "shows": "On each department's backlog"},
+        {"name": "openDepartment", "label": "Department", "section": "o_ml_departments_title", "runs": "openDepartment", "shows": "On each department row"},
+        {"name": "exportCsv", "label": "Export CSV", "section": "o_ml_records_title", "runs": "exportCsv", "shows": "Always"},
+        {"name": "openTest", "label": "Test", "section": "o_ml_records_title", "runs": "openTest", "shows": "On each row of the test records"}
+      ],
+      "filters": [
+        {"name": "today", "label": "Today"},
+        {"name": "yesterday", "label": "Yesterday"},
+        {"name": "this_week", "label": "This week"},
+        {"name": "last_week", "label": "Last week"},
+        {"name": "this_month", "label": "This month"},
+        {"name": "last_month", "label": "Last month"},
+        {"name": "this_quarter", "label": "This quarter"},
+        {"name": "last_quarter", "label": "Last quarter"},
+        {"name": "this_year", "label": "This year"},
+        {"name": "last_year", "label": "Last year"},
+        {"name": "department", "label": "All departments"},
+        {"name": "search", "label": "Search lab code, sample or parameter"}
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "testing_dashboard.open_dashboard",
+      "phrasings": {
+        "en": ["open the testing dashboard", "show the testing statistics", "how many tests did we do", "lab performance figures"],
+        "vi": ["bảng điều khiển thử nghiệm", "thống kê thử nghiệm", "bang dieu khien thu nghiem", "thong ke thu nghiem"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": ""},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A person who may read the testing statistics of their department or of all departments",
+        "other": "It also opens from Laboratory, Reporting."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The dashboard opens with the figures of the chosen period.",
+      "source": ["sol_laboratory/views/system/menus.xml", "sol_laboratory/models/testing/testing_statistic_dashboard.py:get_dashboard_data"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.choose_period",
+      "phrasings": {
+        "en": ["show last month's figures", "change the period of the dashboard", "statistics for a custom range", "figures for this quarter"],
+        "vi": ["số liệu tháng trước", "đổi kỳ thống kê", "so lieu thang truoc", "doi ky thong ke"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "o_ml_period"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "Custom range takes a From and To date, then Apply."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "Every figure is computed again for the chosen period.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:choosePreset", "sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:applyCustom"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.choose_department",
+      "phrasings": {
+        "en": ["show one department's statistics", "filter the dashboard by department", "figures of all departments"],
+        "vi": ["thống kê theo phòng ban", "lọc theo phòng", "thong ke theo phong ban", "loc theo phong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "department"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A person who may see more than one department",
+        "other": ""
+      },
+      "roles": ["lab-head", "head-of-department"],
+      "result": "Every figure is computed again for the chosen department.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:setDepartment"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.see_key_figure",
+      "phrasings": {
+        "en": ["how many tests are overdue", "what is our average turnaround time", "how many tests were completed on time", "tests received this period"],
+        "vi": ["số chỉ tiêu quá hạn", "thời gian trả kết quả trung bình", "so chi tieu qua han", "thoi gian tra ket qua trung binh"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "openKpi"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "The figures are Tests received, Tests completed, Tests in progress, Tests overdue, Average TAT and On time."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "Clicking a figure opens a panel with its tests and a breakdown by department.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openKpi"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.see_volume",
+      "phrasings": {
+        "en": ["show the test volume by week", "how many tests per day", "test volume chart"],
+        "vi": ["số lượng chỉ tiêu theo tuần", "biểu đồ số lượng thử nghiệm", "so luong chi tieu theo tuan", "bieu do so luong thu nghiem"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "o_ml_volume_title"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "Switch between Daily, Weekly and Monthly; clicking a bar lists its tests."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Test volume chart shows the tests received and completed per day, week or month.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:setInterval", "sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openBucket"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.see_status",
+      "phrasings": {
+        "en": ["tests by status", "how many tests are waiting for approval", "status of the tests received"],
+        "vi": ["chỉ tiêu theo trạng thái", "trạng thái chỉ tiêu", "chi tieu theo trang thai", "trang thai chi tieu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "openStatus"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "Clicking a status lists the tests received in the period with that status.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openStatus"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.see_late_tests",
+      "phrasings": {
+        "en": ["which tests went over the target turnaround", "late tests", "show the tests over target TAT"],
+        "vi": ["chỉ tiêu trễ hạn trả kết quả", "chỉ tiêu vượt thời gian mục tiêu", "chi tieu tre han tra ket qua", "chi tieu vuot thoi gian muc tieu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "openLate"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "Shown as See all under Turnaround time."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "A panel lists the tests completed after their target turnaround, longest first.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openLate"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.see_workload",
+      "phrasings": {
+        "en": ["show the backlog", "booked hours per person", "who has the most work"],
+        "vi": ["khối lượng tồn đọng", "giờ đặt máy theo người", "khoi luong ton dong", "gio dat may theo nguoi"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "o_ml_backlog_title"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Workload and backlog section shows the backlog over the period and the booked hours per person.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openBacklog"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.see_department_performance",
+      "phrasings": {
+        "en": ["compare the departments", "department performance", "which department is slowest"],
+        "vi": ["hiệu suất các phòng ban", "so sánh các phòng", "hieu suat cac phong ban", "so sanh cac phong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "openDepartment"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "Clicking a department lists its tests."
+      },
+      "roles": ["lab-head", "head-of-department"],
+      "result": "The Department performance table shows each department's figures and opens its tests.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openDepartment"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.find_test_record",
+      "phrasings": {
+        "en": ["find a test on the dashboard", "search by lab code", "open the test record from the dashboard"],
+        "vi": ["tìm theo mã PTN", "tìm chỉ tiêu trên bảng điều khiển", "tim theo ma PTN", "tim chi tieu tren bang dieu khien"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "o_ml_records_title"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "The table also filters by figure, status and department; clicking a row opens the test read-only."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Test records table keeps the matching tests of the period.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/records_table.js", "sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:openTest"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_dashboard.export_csv",
+      "phrasings": {
+        "en": ["export the test records", "download the dashboard as CSV", "export to Excel"],
+        "vi": ["xuất CSV", "tải danh sách chỉ tiêu", "xuat CSV", "tai danh sach chi tieu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_testing_dashboard", "name": "exportCsv"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the dashboard",
+        "other": "Only the rows the table's filters keep are exported."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "A CSV file of the test records downloads.",
+      "source": ["sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:exportCsv"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

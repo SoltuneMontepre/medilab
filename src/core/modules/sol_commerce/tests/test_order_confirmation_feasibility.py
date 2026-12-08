@@ -7,7 +7,6 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_commerce.constants.settings import (
     CONFIRMATION_FEASIBILITY_PARAMETER,
     CONFIRMATION_REFUSE,
@@ -33,6 +32,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.tasks import WAY_SETUP_ACTION
 from odoo.addons.sol_laboratory.models.testing.machine_booking import _slot_length
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.scheduling_case import calibrated
 
 MONDAY = datetime(2026, 10, 12, 8, 0)

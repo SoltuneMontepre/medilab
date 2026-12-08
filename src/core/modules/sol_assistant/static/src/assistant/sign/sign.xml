@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantSign">
+    <t t-set="sign" t-value="this.sign"/>
+    <div class="o_assistant_sign">
+        <div class="o_assistant_sign_head">
+            <i class="oi text-primary" data-icon="signature" aria-hidden="true"/>
+            <span class="o_assistant_sign_title" t-out="sign.title"/>
+            <span t-if="!sign.blocked and this.outcome" t-attf-class="o_assistant_status o_assistant_status_#{this.outcome.tone}" t-out="this.outcome.label"/>
+        </div>
+        <t t-if="sign.blocked">
+            <div class="o_assistant_sign_blocked">
+                <i class="oi" data-icon="block" aria-hidden="true"/>
+                <span t-out="sign.blocked"/>
+            </div>
+            <ul t-if="sign.needs?.length" class="o_assistant_sign_needs">
+                <li t-foreach="sign.needs" t-as="need" t-key="need_index" t-out="need"/>
+            </ul>
+            <div t-if="sign.needs?.length">
+                <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openMySignature()">Open My Signature</button>
+            </div>
+        </t>
+        <div t-elif="this.local.waiting and this.local.state === 'signing'">
+            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.local.busy" t-on-click="() => this.open()">Sign</button>
+        </div>
+    </div>
+</t>
+
+</templates>

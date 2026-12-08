@@ -49,6 +49,10 @@ spec:
             - secretRef:
                 name: brevo
                 optional: true
+            # Optional: without the Bedrock secret Odoo still starts and the assistant is off.
+            - secretRef:
+                name: bedrock
+                optional: true
           env:
             - name: HOST
               value: medilab-db-rw

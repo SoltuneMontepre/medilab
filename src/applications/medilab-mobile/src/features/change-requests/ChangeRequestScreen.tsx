@@ -20,6 +20,7 @@ import { Facts } from "../shared/Facts";
 import { Icon } from "../shared/Icon";
 import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
+import { AskAssistant } from "../assistant/AskAssistant";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
@@ -65,6 +66,7 @@ export function ChangeRequestScreen() {
   return (
     <Screen
       title={change?.code ?? t("changeRequest.title")}
+      actions={change && <AskAssistant document={{ model: "medilab.change.request", id: change.id, name: change.code }} />}
       onRefresh={refresh}
       footer={change && step === "reading" && <ActionBar actions={actions(change, setStep, t)}>{failure}</ActionBar>}
     >

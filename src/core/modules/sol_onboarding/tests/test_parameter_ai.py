@@ -2,44 +2,39 @@ import json
 from datetime import datetime
 from types import SimpleNamespace
 from typing import cast
-from unittest.mock import patch
-
-import requests
+from unittest.mock import Mock, patch
 
 from odoo.tests import tagged
 from odoo.tools import file_open
 from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.sol_laboratory.constants.models import (
-    MODEL_AUDIT_ENTRY,
     MODEL_PARAMETER_GROUP,
-    MODEL_RES_CONFIG_SETTINGS,
     MODEL_SCHEDULED_JOB,
     MODEL_TEST_PARAMETER,
 )
 from odoo.addons.sol_onboarding.constants.models import (
+    MODEL_ASSISTANT_ANSWER,
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_SOURCE,
     MODEL_ONBOARDING_STAGED_RECORD,
 )
 from odoo.addons.sol_onboarding.constants.onboarding import (
-    AI_KEY_PARAMETER,
     CRAWL_JOB,
     KIND_SCOPE_LINE,
     KIND_TEST_PARAMETER,
     STAGED_KEPT,
     STAGED_SUPERSEDED,
 )
+from odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_ai import OnboardingStagedRecordAi
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.services.parameter_ai import AiUnavailable, refine_parameters
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 
-POST = "odoo.addons.sol_onboarding.services.parameter_ai.requests.post"
 AI_MODULE = "odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_ai"
 BATCH_ROWS = f"{AI_MODULE}.AI_BATCH_ROWS"
 CLOCK = f"{AI_MODULE}.monotonic"
-KEY = "sk-ant-test-key-1234"
 FREEZING = "Determination of freezing point"
 HYDROCARBONS = "Hydrocarbon Types"
 FILE = "annex-table.pdf"
@@ -88,13 +83,9 @@ def recorded(name):
         return page.read()
 
 
-def message(rows=(), stop_reason="end_turn", status=200, text=None):
-    """What the Messages API answers with: the rows as the text of the first content block."""
-    body = {
-        "stop_reason": stop_reason,
-        "content": [{"type": "text", "text": json.dumps({"rows": list(rows)}) if text is None else text}],
-    }
-    return SimpleNamespace(status_code=status, json=lambda: body)
+def answer(rows=()):
+    """What the assistant answers with: the rows, and no reason why not."""
+    return {"rows": list(rows)}, ""
 
 
 def named(*names):
@@ -112,31 +103,33 @@ class TestParameterAi(OnboardingCase):
             [("source_id", "=", cls.boa.id), ("state", "in", STAGED_KEPT)]
         ).state = STAGED_SUPERSEDED
 
-    def set_key(self):
-        self.env["ir.config_parameter"].sudo().set_str(AI_KEY_PARAMETER, KEY)
+    def ask_with(self, side_effect):
+        """Set the assistant up with a structured answer that is the side effect, called with the system prompt, the
+        text, the schema, the timeout and the tokens. Returns it, whose calls are the requests."""
+        ask = Mock(side_effect=side_effect)
+        model = type(self.env[MODEL_ONBOARDING_STAGED_RECORD])
+        self.startPatcher(patch.object(model, "_ai_assistant", lambda _records: SimpleNamespace(_structured=ask)))
+        return ask
 
-    def post_with(self, side_effect):
-        return self.startPatcher(patch(POST, side_effect=side_effect))
+    def answering(self, parameters_of):
+        """Make the assistant answer each request by parameters_of(row), the parameters of a row of it, or None to
+        leave the row out. Returns the structured answer, whose calls are the requests."""
 
-    def answering(self, answer):
-        """Make the API answer each request by answer(row), the parameters of a row of it, or None to leave the row
-        out. Returns the patched post, whose calls are the requests."""
-
-        def post(_url, **kwargs):
-            answers = ((row["key"], answer(row)) for row in self.rows_of(kwargs))
-            return message(
+        def ask(_system, text, *_args):
+            named_rows = ((row["key"], parameters_of(row)) for row in self.rows_of(text))
+            return answer(
                 {"key": key, "parameters": parameters, "reason": "Named by the test"}
-                for key, parameters in answers
+                for key, parameters in named_rows
                 if parameters is not None
             )
 
-        return self.post_with(post)
+        return self.ask_with(ask)
 
-    def rows_of(self, request):
-        return json.loads(request["json"]["messages"][0]["content"])["rows"]
+    def rows_of(self, text):
+        return json.loads(text)["rows"]
 
-    def sent_rows(self, post):
-        return [row for call in post.call_args_list for row in self.rows_of(call.kwargs)]
+    def sent_rows(self, ask):
+        return [row for call in ask.call_args_list for row in self.rows_of(call.args[1])]
 
     def collect(self):
         file = BinaryBytes(recorded(FILE), filename=FILE)
@@ -189,7 +182,6 @@ class TestParameterAi(OnboardingCase):
         return self.env[MODEL_TEST_PARAMETER].create({"name": name, "group_ids": group.ids, "main_group_id": group.id})
 
     def test_ai_names_replace_the_rules(self):
-        self.set_key()
         self.lab_parameter("Octane number")
         post = self.answering(
             lambda row: named(("Freezing point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
@@ -207,47 +199,21 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual(set(lines.mapped("suggested_by")), {"ai"})
         self.assertEqual(set(lines.mapped("suggestion_note")), {"AI: Named by the test"})
         self.assertIn("AI suggestions: 2 scope lines", run.log or "")
-        self.assertNotIn(KEY, run.log or "")
         # Rows the AI left out keep the rules' suggestion.
         others = run.staged_record_ids.filtered(
             lambda record: record.kind == "scope_line" and bool(record.parameter_record_ids) and record not in lines
         )
         self.assertEqual({line.suggested_by for line in others}, {"rules"})
         # The whole request.
-        request = post.call_args_list[0]
-        self.assertEqual(request.args, ("https://api.anthropic.com/v1/messages",))
-        self.assertEqual(
-            request.kwargs["headers"],
-            {
-                "x-api-key": KEY,
-                "anthropic-version": "2026-10-21",
-                "anthropic-beta": "server-side-fallback-2026-07-01",
-                "content-type": "application/json",
-            },
-        )
-        self.assertEqual(request.kwargs["timeout"], 60)
-        body = request.kwargs["json"]
-        self.assertEqual(
-            {name: value for name, value in body.items() if name != "messages"},
-            {
-                "model": "claude-opus-5-5",
-                "max_tokens": 16000,
-                "fallbacks": "default",
-                "system": SYSTEM_PROMPT,
-                "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": ROWS_SCHEMA}},
-            },
-        )
-        [user_message] = body["messages"]
-        self.assertEqual(user_message["role"], "user")
-        sent = json.loads(user_message["content"])
-        self.assertIn("Octane number", sent["catalog"])
+        system, text, schema, timeout, max_tokens = post.call_args_list[0].args
+        self.assertEqual((system, schema, timeout, max_tokens), (SYSTEM_PROMPT, ROWS_SCHEMA, 60, 8000))
+        self.assertIn("Octane number", json.loads(text)["catalog"])
         # The two methods of the row share one row, sent once with the key of a line and what the rules suggested.
         [row] = [row for row in self.sent_rows(post) if row["test_en"] == FREEZING]
         self.assertIn(row["key"], lines.mapped("external_key"))
         self.assertEqual(row["rules"], named(("Freezing point", "Nhiệt độ kết tinh")))
 
     def test_the_page_is_staged_before_the_ai_refines_it_in_an_item_of_its_own(self):
-        self.set_key()
         post = self.answering(
             lambda row: named(("Freezing point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
         )
@@ -276,8 +242,7 @@ class TestParameterAi(OnboardingCase):
         self.assertNotIn(f"fetched ai:{snapshot.id}", run.log or "")
 
     def test_a_run_cancelled_before_the_ai_answers_sends_nothing(self):
-        self.set_key()
-        post = self.post_with(AssertionError("a cancelled run sends nothing"))
+        post = self.ask_with(AssertionError("a cancelled run sends nothing"))
         file = BinaryBytes(recorded(FILE), filename=FILE)
         run = self.env[MODEL_ONBOARDING_RUN].with_user(self.admin).create({"scope_file": file, "scope_filename": FILE})
         run.action_start()
@@ -290,58 +255,50 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual(run.sudo()._crawl_items().mapped("status"), ["done", "cancelled"])
         self.assert_rules_kept(run.sudo())
 
-    def test_no_key_no_call(self):
-        post = self.post_with(AssertionError("no key, no call"))
-        self.assertFalse(self.env["ir.config_parameter"].sudo().get_str(AI_KEY_PARAMETER))
-
+    def test_without_the_assistant_nothing_is_queued(self):
         run = self.collect()
 
-        post.assert_not_called()
         self.assert_rules_kept(run)
         self.assertNotIn("AI suggestions", run.log or "")
         self.assertFalse(run._crawl_items().filtered(lambda item: ":ai:" in (item.item_key or "")))
 
-    def test_timeout_keeps_the_rules(self):
-        self.set_key()
-        post = self.post_with(requests.Timeout(f"timed out, sent {KEY}"))
+    def test_no_answer_keeps_the_rules(self):
+        post = self.ask_with(lambda *_args: (None, "timed_out"))
 
         run = self.collect()
 
         self.assertEqual(run.state, "done")
         self.assertEqual(post.call_count, 1)
         self.assert_rules_kept(run)
-        self.assertIn("AI suggestions unavailable", run.log or "")
-        self.assertNotIn(KEY, run.log or "")
-        items = run._crawl_items()
-        self.assertNotIn(KEY, " ".join(f"{item.payload} {item.last_error}" for item in items))
+        self.assertIn("AI suggestions unavailable: timed_out", run.log or "")
 
-    def test_refusal_keeps_the_rules(self):
-        self.set_key()
-        self.post_with(lambda *_args, **_kwargs: message(stop_reason="refusal"))
-
-        run = self.collect()
-
-        self.assertEqual(run.state, "done")
-        self.assert_rules_kept(run)
-        self.assertIn("AI suggestions unavailable", run.log or "")
+    def test_the_assistant_is_asked_only_where_it_is_installed_and_set_up(self):
+        records = self.env[MODEL_ONBOARDING_STAGED_RECORD]
+        if MODEL_ASSISTANT_ANSWER not in self.env:
+            self.assertIsNone(OnboardingStagedRecordAi._ai_assistant(records))
+            return
+        assistant = type(self.env[MODEL_ASSISTANT_ANSWER])
+        with patch.object(assistant, "_available", lambda _model: False):
+            self.assertIsNone(OnboardingStagedRecordAi._ai_assistant(records))
+        with patch.object(assistant, "_available", lambda _model: True):
+            self.assertEqual(OnboardingStagedRecordAi._ai_assistant(records), self.env[MODEL_ASSISTANT_ANSWER])
 
     def test_unknown_or_missing_keys_keep_the_rules(self):
-        self.set_key()
 
-        def post(_url, **kwargs):
+        def ask(_system, text, *_args):
             """Answers a row it was not given and the hydrocarbon rows, and leaves the freezing point rows out."""
-            return message(
+            return answer(
                 [
                     {"key": "no such row", "parameters": named(("Phantom", "Ảo"))},
                     *(
                         {"key": row["key"], "parameters": named(("Aromatics", "Chất thơm"))}
-                        for row in self.rows_of(kwargs)
+                        for row in self.rows_of(text)
                         if HYDROCARBONS in row["test_en"]
                     ),
                 ]
             )
 
-        self.post_with(post)
+        self.ask_with(ask)
 
         run = self.collect()
 
@@ -354,7 +311,6 @@ class TestParameterAi(OnboardingCase):
         self.assertNotIn("phantom", keys)
 
     def test_unchanged_list_is_not_sent_again(self):
-        self.set_key()
         post = self.answering(
             lambda row: named(("Freezing point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
         )
@@ -368,7 +324,6 @@ class TestParameterAi(OnboardingCase):
         post.assert_not_called()
 
     def test_rows_are_sent_in_batches_once_each(self):
-        self.set_key()
         post = self.answering(lambda _row: None)
 
         with patch(BATCH_ROWS, 5):
@@ -378,31 +333,12 @@ class TestParameterAi(OnboardingCase):
         rows = {(cast("dict", line.source_values)["test_vi"], line.line_test_name, line.line_limit) for line in lines}
         sent = self.sent_rows(post)
         self.assertGreater(post.call_count, 1)
-        self.assertLessEqual(max(len(self.rows_of(call.kwargs)) for call in post.call_args_list), 5)
+        self.assertLessEqual(max(len(self.rows_of(call.args[1])) for call in post.call_args_list), 5)
         self.assertEqual(len(sent), len(rows))
         self.assertEqual({(row["test_vi"], row["test_en"], row["limit"]) for row in sent}, rows)
         self.assertLessEqual({row["key"] for row in sent}, set(lines.mapped("external_key")))
 
-    def test_the_key_is_masked_in_the_audit_trail(self):
-        settings = self.env[MODEL_RES_CONFIG_SETTINGS]
-        settings.create({"onboarding_ai_api_key": KEY}).set_values()
-        parameter = self.env["ir.config_parameter"].sudo().search([("key", "=", AI_KEY_PARAMETER)])
-        settings.create({"onboarding_ai_api_key": "sk-ant-rotated-key-5678"}).set_values()
-        settings.create({"onboarding_ai_api_key": False}).set_values()
-
-        entries = (
-            self.env[MODEL_AUDIT_ENTRY]
-            .sudo()
-            .search([("document_model", "=", "ir.config_parameter"), ("document_id", "=", parameter.id)])
-        )
-
-        values = [value for change in entries.change_ids for value in (change.old_value, change.new_value)]
-        self.assertIn("***", values)
-        self.assertFalse([value for value in values if isinstance(value, str) and "sk-ant" in value])
-        self.assertEqual(set(entries.mapped("note")), {AI_KEY_PARAMETER})
-
     def test_a_line_that_supersedes_another_keeps_its_picks_and_is_not_sent(self):
-        self.set_key()
         picked = self.lab_parameter("Picked parameter")
         [old] = self.stage(self.parameter("Alpha", "A"), self.line("K1", "Test one", "1", "alpha")).filtered(
             lambda record: record.kind == "scope_line"
@@ -420,7 +356,6 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual(notes, {"ai_lines": 1})
 
     def test_a_parameter_the_ai_replaced_is_rejected_and_not_staged_again(self):
-        self.set_key()
         post = self.answering(
             lambda row: named(("Crystallisation point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
         )
@@ -440,7 +375,6 @@ class TestParameterAi(OnboardingCase):
         post.assert_not_called()
 
     def test_a_rules_parameter_another_line_names_is_kept(self):
-        self.set_key()
         created = self.stage(
             self.parameter("Solo", "Riêng"),
             self.parameter("Shared", "Chung"),
@@ -457,7 +391,6 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual((shared.state, shared.suggested_by), ("to_review", "rules"))
 
     def test_a_parameter_only_refined_lines_name_takes_the_ai_names_and_is_matched_again(self):
-        self.set_key()
         lab = self.lab_parameter("Zyxwv parameter")
         created = self.stage(
             self.parameter("Zyxwv parameter", "Tham số"), self.line("K1", "Test one", "", "zyxwv parameter")
@@ -474,7 +407,6 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual((staged.record_model, staged.record_id), (lab._name, lab.id))
 
     def test_a_parameter_other_lines_name_is_not_overwritten_and_the_ais_is_staged_beside_it(self):
-        self.set_key()
         created = self.stage(
             self.parameter("Alpha", "A"),
             self.line("K1", "Test one", "", "alpha"),
@@ -500,21 +432,20 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual(first.suggested_by, "ai")
 
     def test_the_ai_gets_a_limited_time_for_a_page(self):
-        self.set_key()
         now = [0.0]
 
-        def slow(_url, **kwargs):
+        def slow(_system, text, *_args):
             now[0] += 50
-            return message({"key": row["key"], "parameters": named(("Alpha", "A"))} for row in self.rows_of(kwargs))
+            return answer({"key": row["key"], "parameters": named(("Alpha", "A"))} for row in self.rows_of(text))
 
-        post = self.post_with(slow)
+        post = self.ask_with(slow)
 
         with patch(BATCH_ROWS, 2), patch(CLOCK, side_effect=lambda: now[0]):
             run = self.collect()
 
         # The first batch starts at once, the second at 50 s with 40 s left to wait, and the third finds 100 s of the
         # 90 s spent.
-        self.assertEqual([call.kwargs["timeout"] for call in post.call_args_list], [60, 40])
+        self.assertEqual([call.args[3] for call in post.call_args_list], [60, 40])
         sent = {row["test_en"] for row in self.sent_rows(post)}
         lines = run.staged_record_ids.filtered(lambda record: record.kind == "scope_line")
         self.assertEqual({line.suggested_by for line in lines if line.line_test_name in sent}, {"ai"})
@@ -526,7 +457,6 @@ class TestParameterAi(OnboardingCase):
         self.assertIn("AI suggestions unavailable: time limit", log)
 
     def test_an_answer_that_cannot_be_applied_keeps_the_rules(self):
-        self.set_key()
         self.answering(lambda row: named((f"Name of {row['key'][-12:]}", "Tên")))
         model = type(self.env[MODEL_ONBOARDING_STAGED_RECORD])
         original, calls = model._ai_parameter, []
@@ -534,7 +464,7 @@ class TestParameterAi(OnboardingCase):
         def failing(this, *args, **kwargs):
             calls.append(this.id)
             if len(calls) > 1:
-                raise ValueError(f"cannot apply, sent {KEY}")
+                raise ValueError("cannot apply")
             return original(this, *args, **kwargs)
 
         with patch.object(model, "_ai_parameter", failing), self.assertLogs(AI_MODULE, "WARNING"):
@@ -547,26 +477,24 @@ class TestParameterAi(OnboardingCase):
         self.assertFalse(run.staged_record_ids.filtered(lambda record: record.suggested_by == "ai"))
         log = run.log or ""
         self.assertIn("AI suggestions unavailable: answer not applied", log)
-        self.assertNotIn(KEY, log)
         self.assertNotIn("cannot apply", log)
 
     def test_an_unusable_answer_raises(self):
         rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]
         answers = {
-            "an HTTP error": message(status=401),
-            "a refusal": message(stop_reason="refusal"),
-            "text that is not JSON": message(text="I cannot say"),
-            "JSON of another shape": message(text=json.dumps({"rows": "none"})),
-            "a parameter without a name": message(text=json.dumps({"rows": [{"key": "a", "parameters": [{}]}]})),
+            "no answer": ((None, "busy (ThrottlingException)"), "busy (ThrottlingException)"),
+            "an answer without rows": (({}, ""), "unreadable answer"),
+            "rows of another shape": (({"rows": "none"}, ""), "unreadable answer"),
+            "a parameter without a name": (({"rows": [{"key": "a", "parameters": [{}]}]}, ""), "unreadable answer"),
         }
-        for label, answer in answers.items():
-            with self.subTest(label), patch(POST, return_value=answer), self.assertRaises(AiUnavailable) as raised:
-                refine_parameters(KEY, rows, [])
-            self.assertNotIn(KEY, str(raised.exception))
+        for label, (given, reason) in answers.items():
+            with self.subTest(label), self.assertRaises(AiUnavailable) as raised:
+                refine_parameters(lambda *_args, given=given: given, rows, [])
+            self.assertEqual(str(raised.exception), reason)
 
     def test_an_answer_names_each_row(self):
         rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]
-        answer = message(
+        given = answer(
             [
                 {
                     "key": "a",
@@ -576,24 +504,16 @@ class TestParameterAi(OnboardingCase):
             ]
         )
 
-        with patch(POST, return_value=answer):
-            result = refine_parameters(KEY, rows, [])
+        result = refine_parameters(lambda *_args: given, rows, [])
 
         self.assertEqual(
-            {key: [(name.name_en, name.name_vi) for name in answer.parameters] for key, answer in result.items()},
+            {key: [(name.name_en, name.name_vi) for name in named_row.parameters] for key, named_row in result.items()},
             {"a": [("pH", "Độ pH"), ("Nhiệt độ", "Nhiệt độ")]},
         )
         self.assertEqual(result["a"].reason, "Two analytes")
 
     def test_a_long_reason_is_cut(self):
         rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]
-        answer = message([{"key": "a", "parameters": named(("pH", "pH")), "reason": "x" * 300}])
+        given = answer([{"key": "a", "parameters": named(("pH", "pH")), "reason": "x" * 300}])
 
-        with patch(POST, return_value=answer):
-            self.assertEqual(len(refine_parameters(KEY, rows, [])["a"].reason), 200)
-
-    def test_settings_keep_the_key(self):
-        self.env[MODEL_RES_CONFIG_SETTINGS].create({"onboarding_ai_api_key": KEY}).set_values()
-
-        self.assertEqual(self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("onboarding_ai_api_key"), KEY)
-        self.assertEqual(self.env["ir.config_parameter"].sudo().get_str(AI_KEY_PARAMETER), KEY)
+        self.assertEqual(len(refine_parameters(lambda *_args: given, rows, [])["a"].reason), 200)

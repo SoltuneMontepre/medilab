@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.FileChip">
+    <span class="o_assistant_file" t-att-title="this.props.title or this.file.name">
+        <i class="oi" t-att-data-icon="this.icon" aria-hidden="true"/>
+        <a t-if="this.href" class="o_assistant_file_name" t-att-href="this.href" target="_blank" t-out="this.file.name"/>
+        <span t-else="" class="o_assistant_file_name" t-out="this.file.name"/>
+        <span t-if="this.size" class="o_assistant_file_size" t-out="this.size"/>
+        <button t-if="this.props.remove" type="button" class="btn btn-link o_assistant_file_remove" title="Remove" t-on-click="() => this.props.remove()">
+            <i class="oi" data-icon="close" role="img" aria-label="Remove"/>
+        </button>
+    </span>
+</t>
+
+</templates>

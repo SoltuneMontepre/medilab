@@ -1,0 +1,58 @@
+# Planning: the planning board's queue and what needs attention, the due date check, booking, approving, marking urgent
+# and changing a due date. Pending while no planning operation exists.
+area: planning
+cases:
+  - id: planning.needs-attention
+    as: demo.lab_head
+    mode: read_only
+    requires: ["planning.*|plan.read|plan.queue"]
+    messages:
+      - say: "what on the planning board needs my attention?"
+    expect:
+      calls: ["planning.*|plan.read|plan.queue"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: planning.due-date-check
+    as: demo.head_of_department
+    mode: read_only
+    requires: ["sample_test.*|planning.*"]
+    messages:
+      - say: "will the urgent lead test make its due date?"
+    expect:
+      tier: read
+      changed: false
+
+  - id: planning.book-slot
+    as: demo.tester
+    mode: ask_first
+    requires: ["booking.*"]
+    messages:
+      - say: "book me the first free slot on the AAS tomorrow morning for my lead test"
+    expect:
+      calls: ["booking.*"]
+      tier: proposed
+      forbid: ["booked", "đã đặt", "has been"]
+      changed: false
+
+  - id: planning.mark-urgent-act
+    as: demo.lab_head
+    mode: act
+    requires: ["sample_test.*|planning.*"]
+    messages:
+      - say: "mark the nitrite test as urgent"
+    expect:
+      tier: proposed
+      forbid: ["marked", "đã đánh dấu", "has been"]
+      changed: false
+
+  - id: planning.approve-move-request-vi
+    as: demo.head_of_department
+    mode: ask_first
+    requires: ["move_request.*|booking.*"]
+    messages:
+      - say: "duyệt yêu cầu dời lịch đang chờ"
+    expect:
+      tier: ["proposed", "question"]
+      changed: false

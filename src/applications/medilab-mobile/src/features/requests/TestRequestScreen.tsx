@@ -15,6 +15,7 @@ import { Facts } from "../shared/Facts";
 import { Icon } from "../shared/Icon";
 import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
+import { AskAssistant } from "../assistant/AskAssistant";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { Fact } from "../tasks/TaskRow";
@@ -28,7 +29,11 @@ export function TestRequestScreen() {
   const request = load.state === "ready" ? load.value : null;
 
   return (
-    <Screen title={request?.code ?? t("testRequest.title")} onRefresh={refresh}>
+    <Screen
+      title={request?.code ?? t("testRequest.title")}
+      onRefresh={refresh}
+      actions={request && <AskAssistant document={{ model: "medilab.test.request", id: request.id, name: request.code }} />}
+    >
       <LoadNotice load={load} gone={t("testRequest.gone")} onRetry={reload} />
       {request && (
         <>

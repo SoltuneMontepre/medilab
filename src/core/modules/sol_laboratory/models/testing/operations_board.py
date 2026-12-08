@@ -55,20 +55,16 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         bookings = self._board_bookings(scope, day_start, horizon)
         machines = self._board_machines(scope, bookings)
         data = {
-            "scope": scope,
-            "now": fields.Datetime.to_string(now),
+            **self._day_data(scope, now, bookings),
             "today": fields.Date.to_string(today),
             "person": self.env[MODEL_PERSON]._current().name or self.env.user.name,
             "department": self._board_department().name or "",
-            "bookings": [self._booking_row(booking, now) for booking in bookings],
-            "tests": self._test_rows(scope, now),
             "machines": self._machine_cards(scope, machines, bookings, now, horizon),
             "timeline": self._timeline_rows(machines, bookings, day_start, horizon, now),
             "methods": self._method_rows(
                 bookings.filtered(lambda booking: booking.starts_at and booking.starts_at >= now)
             ),
         }
-        data["work"] = self._work_counts()
         if scope != SCOPE_PERSONAL:
             data["orders"] = self._order_rows(scope, now, today)
             data["proposals"] = self._proposal_rows(scope)
@@ -76,6 +72,29 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             data["unrouted"] = self._unrouted_test_rows(scope)
             data["departments"] = self._department_overview_rows(scope, bookings, data["orders"], machines, day_start)
         return data
+
+    @api.model
+    def get_day_data(self):
+        """The user's day from the board: the bookings of their scope that run today or are still running, the most
+        pressing open tests and their work counts, without the board's machines, timeline and planning."""
+        scope = self._board_scope()
+        if not scope:
+            return {"scope": False}
+        now = fields.Datetime.now()
+        today = self.env[MODEL_SAMPLE]._company_today()
+        day_start = self.env[MODEL_SAMPLE]._company_datetime(today, 0)
+        day_end = self.env[MODEL_SAMPLE]._company_datetime(today + timedelta(days=1), 0)
+        return self._day_data(scope, now, self._board_bookings(scope, day_start, day_end))
+
+    def _day_data(self, scope, now, bookings):
+        """What the board and the user's day both show: the bookings as rows, the open tests and the work counts."""
+        return {
+            "scope": scope,
+            "now": fields.Datetime.to_string(now),
+            "bookings": [self._booking_row(booking, now) for booking in bookings],
+            "tests": self._test_rows(scope, now),
+            "work": self._work_counts(),
+        }
 
     def _work_counts(self):
         """The user's open and overdue tasks, those they can claim, and the records waiting for their approval."""
