@@ -27,7 +27,9 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         # The labelled, received samples handed over.
         sample_ids = fields.Many2many(MODEL_SAMPLE, string="Samples", required=True)
         # The departments that test every selected sample and have none of them yet, which are the ones offered.
-        department_ids = fields.Many2many(MODEL_DEPARTMENT, compute="_compute_department_ids")
+        department_ids = fields.Many2many(
+            MODEL_DEPARTMENT, string="Available Departments", compute="_compute_department_ids"
+        )
         # The department the samples are handed over to; filled in when only one is offered.
         department_id = fields.Many2one(
             MODEL_DEPARTMENT,

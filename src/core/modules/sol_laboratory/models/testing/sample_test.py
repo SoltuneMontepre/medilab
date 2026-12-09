@@ -105,7 +105,7 @@ class SampleTest(models.Model, SampleTestBase):
         # Results of the test, the latest entered first.
         result_ids = fields.One2many(MODEL_TEST_RESULT, "sample_test_id", string="Results")
         # The way of testing chosen for it, or its sample type's default while none is chosen.
-        way_id = fields.Many2one(MODEL_PARAMETER_METHOD, string="Way of Testing", compute="_compute_way_id")
+        way_id = fields.Many2one(MODEL_PARAMETER_METHOD, string="Effective Way of Testing", compute="_compute_way_id")
         # The latest result's value with its unit; empty before a result is entered.
         result_display = fields.Char(string="Result", compute="_compute_result_display")
         # The regulation limit the latest result is compared with; empty without one.

@@ -18,12 +18,19 @@ FROM ${ODOO_IMAGE}
 
 USER root
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends locales \
+RUN export LC_ALL=C DEBIAN_FRONTEND=noninteractive \
+    && apt-get update \
+    && printf '#clear DPkg::Pre-Install-Pkgs;\n' > /tmp/apt-image-build.conf \
+    && apt-get -c /tmp/apt-image-build.conf install -y --no-install-recommends locales \
     && sed -i -e 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' \
               -e 's/# vi_VN.UTF-8 UTF-8/vi_VN.UTF-8 UTF-8/' /etc/locale.gen \
     && locale-gen \
+    && rm -f /tmp/apt-image-build.conf \
     && rm -rf /var/lib/apt/lists/*
+
+# ReportLab looks up Courier by its legacy Ghostscript filename.
+RUN test -r /usr/share/fonts/X11/Type1/NimbusMonoPS-Regular.pfb \
+    && ln -s /usr/share/fonts/X11/Type1/NimbusMonoPS-Regular.pfb /usr/share/fonts/type1/gsfonts/n022003l.pfb
 
 ENV LANG=en_US.UTF-8 \
     LANGUAGE=en_US:en \

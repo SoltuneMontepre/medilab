@@ -85,11 +85,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         signed_at = fields.Datetime(readonly=True, copy=False)
         # Image of the customer's handwritten signature.
         signature_attachment_id = fields.Many2one(
-            MODEL_IR_ATTACHMENT, string="Signature", readonly=True, copy=False, ondelete="restrict"
+            MODEL_IR_ATTACHMENT, string="Signature Attachment", readonly=True, copy=False, ondelete="restrict"
         )
         # Copy of the signature image of the staff member who took the samples, when the customer signed.
         staff_signature_attachment_id = fields.Many2one(
-            MODEL_IR_ATTACHMENT, string="Staff Signature", readonly=True, copy=False, ondelete="restrict"
+            MODEL_IR_ATTACHMENT, string="Staff Signature Attachment", readonly=True, copy=False, ondelete="restrict"
         )
         # The customer's signature image, as the form shows it.
         signature_image = fields.Binary(string="Signature", compute="_compute_signature_images")
