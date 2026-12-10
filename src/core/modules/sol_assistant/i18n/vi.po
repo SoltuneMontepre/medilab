@@ -333,11 +333,15 @@ msgstr "Đã tạo nhiệm vụ"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -349,6 +353,7 @@ msgstr "Đang tạo nhiệm vụ"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_daily_tokens
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__daily_tokens
 msgid "Daily Assistant Tokens"
 msgstr "Token Trợ Lý Mỗi Ngày"
 
@@ -401,6 +406,8 @@ msgstr "Có phải bạn muốn nói %s?"
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -493,6 +500,8 @@ msgstr "Tôi dừng ở đây vì câu trả lời mất quá nhiều thời gia
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__id
 msgid "ID"
 msgstr "ID"
 
@@ -530,11 +539,15 @@ msgstr "Khóa"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -679,6 +692,7 @@ msgstr "Token Đầu Ra"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_own_limit
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__own_limit
 msgid "Own Assistant Limit"
 msgstr "Giới Hạn Trợ Lý Riêng"
 
@@ -691,6 +705,7 @@ msgstr "Đang chờ"
 #. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_person model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__person_id
 msgid "Person"
 msgstr "Nhân Sự"
 
@@ -789,6 +804,7 @@ msgstr "Kết quả"
 
 #. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_role model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__role_id
 msgid "Role"
 msgstr "Vai Trò"
 
@@ -1355,16 +1371,19 @@ msgstr "ngày mai lúc %s"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__accountant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__accountant
 msgid "Accountant"
 msgstr "Kế Toán"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__administrator
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__administrator
 msgid "Administrator"
 msgstr "Quản Trị Viên"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__profile
 msgid "Assistant Profile"
 msgstr "Hồ Sơ Trợ Lý"
 
@@ -1380,6 +1399,7 @@ msgstr "Token Hướng Dẫn Mỗi Cuộc Trò Chuyện"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__head-of-department
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__head-of-department
 msgid "Head of Department"
 msgstr "Trưởng bộ phận"
 
@@ -1390,6 +1410,7 @@ msgstr "Phần hướng dẫn sử dụng một cuộc trò chuyện được nh
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__lab-head
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__lab-head
 msgid "Lab Head"
 msgstr "Trưởng Phòng Thí Nghiệm"
 
@@ -1431,16 +1452,19 @@ msgstr "Đang đọc hướng dẫn"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sales
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__sales
 msgid "Sales"
 msgstr "Nhân Viên Kinh Doanh"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sample-delivery-staff
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__sample-delivery-staff
 msgid "Sample Delivery Staff"
 msgstr "Nhân Viên Giao Nhận Mẫu"
 
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__tester
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__tester
 msgid "Tester"
 msgstr "Thử Nghiệm Viên"
 
@@ -9019,3 +9043,26 @@ msgstr "Ký số phiếu %s"
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Orders are not available here."
 msgstr "Không dùng được đơn hàng ở đây."
+
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_person_limit_person_unique
+msgid "A person can have only one assistant limit."
+msgstr "Mỗi nhân sự chỉ có một giới hạn trợ lý."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_role_profile_role_unique
+msgid "A role can have only one assistant profile."
+msgstr "Mỗi vai trò chỉ có một hồ sơ trợ lý."
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_person_limit
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_limit_ids
+msgid "Assistant Person Limit"
+msgstr "Giới Hạn Trợ Lý Của Nhân Sự"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_role_profile
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile_ids
+msgid "Assistant Role Profile"
+msgstr "Hồ Sơ Trợ Lý Của Vai Trò"
