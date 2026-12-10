@@ -108,7 +108,7 @@ class TestParameterAi(OnboardingCase):
         text, the schema, the timeout and the tokens. Returns it, whose calls are the requests."""
         ask = Mock(side_effect=side_effect)
         model = type(self.env[MODEL_ONBOARDING_STAGED_RECORD])
-        self.startPatcher(patch.object(model, "_ai_assistant", lambda _records: SimpleNamespace(_structured=ask)))
+        self.startPatcher(patch.object(model, "_ai_assistant", return_value=SimpleNamespace(_structured=ask)))
         return ask
 
     def answering(self, parameters_of):
@@ -280,9 +280,9 @@ class TestParameterAi(OnboardingCase):
             self.assertIsNone(records._ai_assistant())
             return
         assistant = type(self.env[MODEL_ASSISTANT_ANSWER])
-        with patch.object(assistant, "_available", lambda _model: False):
+        with patch.object(assistant, "_available", return_value=False):
             self.assertIsNone(records._ai_assistant())
-        with patch.object(assistant, "_available", lambda _model: True):
+        with patch.object(assistant, "_available", return_value=True):
             self.assertEqual(records._ai_assistant(), self.env[MODEL_ASSISTANT_ANSWER])
 
     def test_unknown_or_missing_keys_keep_the_rules(self):
