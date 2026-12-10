@@ -136,7 +136,7 @@
           "name": "openPayment",
           "label": "Date",
           "section": "payments",
-          "runs": "account.payment form",
+          "runs": "openPayment",
           "shows": "On each of the last 8 payments recorded, pending ones included"
         }
       ],

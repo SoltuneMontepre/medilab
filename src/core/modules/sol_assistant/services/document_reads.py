@@ -15,7 +15,7 @@ from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT
 from odoo.addons.sol_assistant.services.operations import OperationRefused, installed
 from odoo.addons.sol_assistant.services.read_specs import BY_USER, LABORATORY, laboratory_work
 from odoo.addons.sol_assistant.services.summaries import selection_label
-from odoo.addons.sol_assistant.services.times import localized
+from odoo.addons.sol_assistant.services.times import localized, required_datetime
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
 
 # The most records of a to-many field a read gives, and the most characters of a text.
@@ -92,7 +92,7 @@ def value_of(record, name, with_time):
             return False
         if not with_time:
             return fields.Datetime.context_timestamp(record, value).date().isoformat()
-        return fields.Datetime.to_datetime(value).replace(tzinfo=UTC).isoformat()
+        return required_datetime(value).replace(tzinfo=UTC).isoformat()
     if kind == "date":
         return value.isoformat() if value else False
     if kind == "monetary":
@@ -208,14 +208,14 @@ def list_domain(env, spec, arguments):
         domain &= Domain(spec.status, "=", arguments["status"])
     if spec.date:
         domain &= date_domain(env, model, spec.date, arguments)
-    person = env[MODEL_PERSON]._current() if arguments.get("mine") or arguments.get("my_department") else None
     if spec.mine and arguments.get("mine"):
         field_name, kind = spec.mine
-        domain &= Domain(field_name, "=", env.uid if kind == BY_USER else person.id)
+        domain &= Domain(field_name, "=", env.uid if kind == BY_USER else env[MODEL_PERSON]._current().id)
     if spec.department and arguments.get("my_department"):
-        if not person.department_id:
+        department = env[MODEL_PERSON]._current().department_id
+        if not department:
             raise OperationRefused(env._("You belong to no department."))
-        domain &= Domain(spec.department, "=", person.department_id.id)
+        domain &= Domain(spec.department, "=", department.id)
     if arguments.get("archived") and "active" in model._fields:
         domain &= Domain("active", "=", False)
     for argument, field_name, _meaning in spec.related:

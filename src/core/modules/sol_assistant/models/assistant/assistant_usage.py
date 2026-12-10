@@ -75,4 +75,5 @@ class AssistantUsage(models.Model, AssistantUsageBase):
                 day,
             )
         )
-        return self.env.cr.fetchone()
+        person, laboratory = self.env.cr.fetchone() or (0, 0)
+        return person, laboratory

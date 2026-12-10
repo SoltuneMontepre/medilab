@@ -38,7 +38,7 @@ def extended(env, arguments):
             env._("Only the payment deadline of a sent quotation whose order is not confirmed is extended.")
         )
     deadline = deadline_of(env, order, arguments)
-    if deadline <= fields.Datetime.now():
+    if deadline is None or deadline <= fields.Datetime.now():
         raise OperationRefused(env._("Give a payment deadline that is still to come."))
     return order, deadline
 

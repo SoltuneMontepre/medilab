@@ -1,1 +1,7 @@
-from . import test_assistant_answer, test_operation_registry, test_selfcheck, test_turn_permissions
+from . import (
+    test_assistant_answer,
+    test_assistant_settings,
+    test_operation_registry,
+    test_selfcheck,
+    test_turn_permissions,
+)

@@ -221,7 +221,7 @@ def ordered(env, text):
     return requests.search([("id", "in", list(ids))]) if ids else requests
 
 
-def find(env, kind, text):
+def find(env, kind, text) -> dict:
     """The record the text names, as found, when one matches clearly; otherwise the question of which record the
     person means, with the closest records as its choices, then the others alike, such as those sharing a word, or of
     whom they mean when none is alike. A choice's id is
