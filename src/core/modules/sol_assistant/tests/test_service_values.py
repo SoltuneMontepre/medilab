@@ -1,12 +1,17 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 from odoo.fields import Domain
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.sol_assistant.operations.machines import utc_time
+from odoo.addons.sol_assistant.operations.orders import period_domain
+from odoo.addons.sol_assistant.operations.planning_changes import free_instead
+from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.document_reads import list_domain
 from odoo.addons.sol_assistant.services.lookup import TELEX_TONE
 from odoo.addons.sol_assistant.services.operations import OperationRefused, find_readable
+from odoo.addons.sol_assistant.services.parts.amounts import figures
 from odoo.addons.sol_assistant.services.read_specs import BY_USER
 from odoo.addons.sol_assistant.services.times import required_date, required_datetime
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
@@ -55,3 +60,32 @@ class ServiceValuesTest(TransactionCase):
         )
         self.assertEqual(list_domain(self.env, spec, {}), Domain.TRUE)
         self.assertEqual(list_domain(self.env, spec, {"mine": True}), Domain("user_id", "=", self.env.uid))
+
+    def test_a_kept_time_is_written_in_utc_and_a_later_day_by_its_date(self):
+        self.assertEqual(utc_time("2026-12-10 08:30:00"), "2026-12-10T08:30:00+00:00")
+        self.assertFalse(utc_time(False))
+        later = datetime.now().replace(microsecond=0) + timedelta(days=3)
+        spoken = spoken_time(self.env(context={**self.env.context, "lang": "en_US"}), later)
+        self.assertIn(" at ", spoken)
+        self.assertNotIn("today", spoken)
+        self.assertNotIn("tomorrow", spoken)
+
+    def test_an_amount_with_thousands_separators_is_a_figure(self):
+        found = figures("2,000,000 VND", False)
+        self.assertEqual([figure["text"] for figure in found], ["2,000,000 VND"])
+
+    def test_a_period_between_two_days_takes_both_days_and_refuses_another_form(self):
+        domain = period_domain(self.env, "create_date", {"date_from": "2026-12-01", "date_to": "2026-12-31"})
+        self.assertNotEqual(domain, Domain.TRUE)
+        with self.assertRaises(OperationRefused):
+            period_domain(self.env, "create_date", {"date_from": "01/12/2026"})
+
+    def test_a_taken_slot_offers_the_earliest_free_one_for_as_long(self):
+        preview = {
+            "message": "The machine is taken.",
+            "start": "2026-12-10 08:00:00",
+            "end": "2026-12-10 09:30:00",
+            "earliest": "2026-12-11 08:00:00",
+        }
+        self.assertIn("The machine is taken.", free_instead(self.env, preview))
+        self.assertIn("No free slot", free_instead(self.env, {**preview, "earliest": False}))
