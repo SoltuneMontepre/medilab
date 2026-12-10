@@ -27,6 +27,7 @@ from odoo.addons.sol_assistant.constants.operations import (
 from odoo.addons.sol_assistant.services.bedrock_client import tool_name
 from odoo.addons.sol_assistant.services.guide.index import categories
 from odoo.addons.sol_assistant.services.records import records_in
+from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 
 Handler = Callable[[Environment, dict], Any]
 Tier = str | Callable[[Environment, dict], str]
@@ -291,9 +292,10 @@ def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
             )
 
 
-def find_readable(env: Environment, model: str, record_id: int):
-    """The record of the model with that id, read as the person; one they may not read is not found."""
-    record = env[model].search([("id", "=", record_id)], limit=1)
+def find_readable(env: Environment, model: str, record_id: int) -> Any:
+    """The record of the model with that id, read as the person; one they may not read is not found. The model is
+    named at run time, so the record is typed as any model."""
+    record = dynamic_model(env, model).search([("id", "=", record_id)], limit=1)
     if not record:
         raise OperationRefused(env._("No record %(id)s was found among those you may read.", id=record_id))
     return record

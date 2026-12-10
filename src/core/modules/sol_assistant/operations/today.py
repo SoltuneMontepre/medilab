@@ -10,6 +10,7 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation
 from odoo.addons.sol_assistant.services.records import listed
+from odoo.addons.sol_assistant.services.times import required_datetime
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_OPERATIONS_BOARD,
@@ -66,7 +67,7 @@ def local_time(value, zone):
     """A UTC date and time of the board as the person's local time, with its offset."""
     if not value:
         return value
-    return fields.Datetime.to_datetime(value).replace(tzinfo=UTC).astimezone(zone).isoformat()
+    return required_datetime(value).replace(tzinfo=UTC).astimezone(zone).isoformat()
 
 
 def rows(found, names, zone):

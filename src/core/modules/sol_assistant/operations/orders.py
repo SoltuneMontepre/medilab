@@ -35,6 +35,7 @@ from odoo.addons.sol_assistant.services.operations import (
 from odoo.addons.sol_assistant.services.parts.chips import chip_name
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
+from odoo.addons.sol_assistant.services.times import required_date
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SAMPLE_TYPE
 
 _lt = LazyTranslate(__name__)
@@ -215,9 +216,9 @@ def period_domain(env, field_name, arguments):
         domain &= Domain(field_name, ">=", utc(first))
     try:
         if arguments.get("date_from"):
-            domain &= Domain(field_name, ">=", utc(fields.Date.to_date(arguments["date_from"])))
+            domain &= Domain(field_name, ">=", utc(required_date(arguments["date_from"])))
         if arguments.get("date_to"):
-            domain &= Domain(field_name, "<", utc(fields.Date.to_date(arguments["date_to"]) + timedelta(days=1)))
+            domain &= Domain(field_name, "<", utc(required_date(arguments["date_to"]) + timedelta(days=1)))
     except ValueError as error:
         raise OperationRefused(env._("A date must be written as YYYY-MM-DD.")) from error
     return domain
