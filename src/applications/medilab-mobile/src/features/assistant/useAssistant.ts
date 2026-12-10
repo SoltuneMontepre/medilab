@@ -13,7 +13,7 @@ import { useT } from "../../locale";
 import { useLoad } from "../../load";
 import { useAction } from "../../record";
 import { useSession } from "../../session";
-import { applied, findAction, reduce, replayed, type Conversation } from "./reducer";
+import { applied, findAction, reduce, refusedAtLimit, replayed, type Conversation } from "./reducer";
 import { serverTime } from "./times";
 
 // A turn lasts up to 90 seconds on MediLab; the phone waits a little longer for its answer.
@@ -49,14 +49,25 @@ export function useAssistant(id: string) {
   const conversation = load.state === "ready" ? load.value : null;
   const setConversation = useCallback((shown: Conversation) => setLoad({ state: "ready", value: shown }), [setLoad]);
 
-  // Runs a turn: shows `before` at once, then the events MediLab answers; a turn not run leaves `fallback`.
+  // Runs a turn: shows `before` at once, then the events MediLab answers, which it returns; a turn not run leaves
+  // `fallback`. A message refused at once at the daily limit is not kept: its bubble goes and the reply holds the limit.
   const turn = useCallback(
-    async (before: Conversation, fallback: Conversation, request: () => Promise<{ events: AssistantEvent[] } | null>) => {
+    async (
+      before: Conversation,
+      fallback: Conversation,
+      request: () => Promise<{ events: AssistantEvent[] } | null>,
+      decided = false,
+    ) => {
       setConversation(before);
       setSending(true);
       try {
-        const answer = await request();
-        setConversation(applied(before, answer?.events ?? []));
+        const events = (await request())?.events ?? [];
+        const shown = applied(before, events, { decided });
+        if (!decided && refusedAtLimit(events)) {
+          shown.messages.splice(shown.messages.findLastIndex((message) => message.role === "person"), 1);
+        }
+        setConversation(shown);
+        return events;
       } catch (error) {
         setConversation(fallback);
         throw error;
@@ -67,9 +78,10 @@ export function useAssistant(id: string) {
     [setConversation],
   );
 
+  // Whether MediLab kept the message, or refused it at once at the daily limit; null when it was not sent.
   const send = useCallback(
     async (text: string, references: AssistantRecord[], key: string) => {
-      let sent = false;
+      let sent: "kept" | "refused" | null = null;
       await run(async () => {
         let current = conversation;
         if (!current) {
@@ -90,7 +102,7 @@ export function useAssistant(id: string) {
         const before: Conversation = JSON.parse(JSON.stringify(current));
         reduce(before, { type: "person", id: `person-${key}`, text, images: [], records: references, at, action: false });
         reduce(before, { type: "reply", id: `assistant-${key}`, at });
-        await turn(before, current, () =>
+        const events = await turn(before, current, () =>
           call<{ events: AssistantEvent[] }>(`${path(conversationId)}/messages`, {
             method: "POST",
             headers: { "Idempotency-Key": key },
@@ -98,7 +110,7 @@ export function useAssistant(id: string) {
             timeoutSeconds: TURN_SECONDS,
           }),
         );
-        sent = true;
+        sent = refusedAtLimit(events) ? "refused" : "kept";
       });
       return sent;
     },
@@ -115,11 +127,15 @@ export function useAssistant(id: string) {
         setDeciding(actionId);
         try {
           if (verb === "do") {
-            await turn(current, current, () =>
-              call<{ events: AssistantEvent[] }>(`/assistant/actions/${actionId}/do`, {
-                method: "POST",
-                timeoutSeconds: TURN_SECONDS,
-              }),
+            await turn(
+              current,
+              current,
+              () =>
+                call<{ events: AssistantEvent[] }>(`/assistant/actions/${actionId}/do`, {
+                  method: "POST",
+                  timeoutSeconds: TURN_SECONDS,
+                }),
+              true,
             );
             return;
           }

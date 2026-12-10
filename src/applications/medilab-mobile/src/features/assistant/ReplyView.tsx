@@ -7,14 +7,17 @@ import { colors, space } from "../../theme";
 import { Icon } from "../shared/Icon";
 import { ActionCard } from "./ActionCard";
 import { blocksOf, stepLabel, summarized, type StepGroup } from "./blocks";
+import { GuideCard } from "./GuideCard";
+import { LimitBlock } from "./LimitBlock";
 import { QuestionBlock } from "./QuestionBlock";
 import type { PersonMessage, Reply } from "./reducer";
 import { ReplyText } from "./ReplyText";
 
 const PLAN_ICONS = { pending: "circle-outline", in_progress: "progress-clock", completed: "check-circle" } as const;
 
-/** A reply of the assistant: its plan as a checklist, then its texts, its steps as one muted line, its changes and its
- * questions, and what went wrong; while it is under way, what it is doing. */
+/** A reply of the assistant: its plan as a checklist, then its texts, its steps as one muted line, its changes, its
+ * guides to where something is done, the limit it stopped at and its questions, and what went wrong; while it is under
+ * way, what it is doing. */
 export function ReplyView({
   reply,
   records,
@@ -74,6 +77,12 @@ export function ReplyView({
               onDecide={(verb) => onDecide(block.action.id, verb)}
             />
           );
+        }
+        if ("guide" in block) {
+          return <GuideCard key={block.key} guide={block.guide} />;
+        }
+        if ("limit" in block) {
+          return <LimitBlock key={block.key} limit={block.limit} />;
         }
         return (
           <QuestionBlock

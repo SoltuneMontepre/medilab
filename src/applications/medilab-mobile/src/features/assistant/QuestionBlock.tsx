@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { AssistantRecord } from "../../api";
@@ -7,7 +8,7 @@ import { useSession } from "../../session";
 import { styles as shared } from "../../styles";
 import { colors, layout, radius, space } from "../../theme";
 import { Button } from "../shared/Button";
-import { Icon } from "../shared/Icon";
+import { Icon, type IconName } from "../shared/Icon";
 import { RecordChip } from "./RecordChip";
 import { ReplyText } from "./ReplyText";
 import { recordKey, type PersonMessage, type Question } from "./reducer";
@@ -83,9 +84,10 @@ function chosen(answer: Answer, given: PersonMessage | null): boolean {
 }
 
 /** A question the assistant asks, with its answers. A tap sends the answer as the person's next message and the turn
- * goes on; Something else, or a value to write, puts the person in the message box. The question is answered once: its
- * answers turn off once the person answered or wrote something else, the one they chose marked. A record to choose
- * has its own button to open its screen. */
+ * goes on; Something else, or a value to write, puts the person in the message box. A question of several records has
+ * a check mark on each row instead, those MediLab chose ticked at first, and Use these sends the ticked ones as one
+ * message. The question is answered once: its answers turn off once the person answered or wrote something else, those
+ * they chose marked. A record to choose has its own button to open its screen. */
 export function QuestionBlock({
   question,
   open,
@@ -102,7 +104,21 @@ export function QuestionBlock({
   const t = useT();
   const { language } = useSession();
   const answers = answersOf(question, t, language);
-  const choose = (answer: Answer) => (answer.write ? onWrite() : onAnswer(answer.text, answer.records));
+  const multiple = question.kind === "records" && question.multiple;
+  const [ticked, setTicked] = useState(() => new Set(question.chosen.map(recordKey)));
+  const tickedRecords = question.records.filter((record) => ticked.has(recordKey(record)));
+  // Whether a choice shows its mark: the person's answer once answered, else, for several records, its tick.
+  const marked = (answer: Answer) => (given || !multiple || !answer.record ? chosen(answer, given) : ticked.has(answer.key));
+  const choose = (answer: Answer) => {
+    if (answer.write) {
+      onWrite();
+    } else if (multiple && answer.record) {
+      const key = answer.key;
+      setTicked((before) => new Set(before.has(key) ? [...before].filter((found) => found !== key) : [...before, key]));
+    } else {
+      onAnswer(answer.text, answer.records);
+    }
+  };
 
   return (
     <View testID={`question-${question.id}`} style={styles.question}>
@@ -115,8 +131,9 @@ export function QuestionBlock({
               <ChoiceRow
                 key={answer.key}
                 record={answer.record}
+                multiple={multiple}
                 disabled={!open}
-                picked={chosen(answer, given)}
+                picked={marked(answer)}
                 onChoose={() => choose(answer)}
               />
             ) : (
@@ -132,6 +149,18 @@ export function QuestionBlock({
                 <Text style={[styles.noneText, !open && shared.disabled]}>{answer.label}</Text>
               </Pressable>
             ),
+          )}
+          {multiple && open && (
+            <View style={styles.buttons}>
+              <Button
+                testID="answer-use"
+                label={t("assistant.useThese")}
+                tone="primary"
+                compact
+                disabled={!tickedRecords.length}
+                onPress={() => onAnswer(tickedRecords.map((record) => record.name || record.code).join(", "), tickedRecords)}
+              />
+            </View>
           )}
         </View>
       ) : (
@@ -155,13 +184,15 @@ export function QuestionBlock({
   );
 }
 
-// A record to choose: the row answers with it, and its icon opens its screen when the app has one.
+// A record to choose: the row answers with it, or ticks it in a question of several, and its icon opens its screen when
+// the app has one.
 function ChoiceRow({
   record,
+  multiple,
   disabled,
   picked,
   onChoose,
-}: Readonly<{ record: AssistantRecord; disabled: boolean; picked: boolean; onChoose: () => void }>) {
+}: Readonly<{ record: AssistantRecord; multiple: boolean; disabled: boolean; picked: boolean; onChoose: () => void }>) {
   const t = useT();
   const path = recordPath(record);
   const label = record.name || record.code;
@@ -169,14 +200,14 @@ function ChoiceRow({
     <View style={[styles.row, picked && styles.picked]}>
       <Pressable
         testID={`answer-${record.model}-${record.id}`}
-        accessibilityRole="button"
+        accessibilityRole={multiple ? "checkbox" : "radio"}
         accessibilityLabel={[label, record.code !== label ? record.code : "", record.status].filter(Boolean).join(", ")}
-        accessibilityState={{ disabled, selected: picked }}
+        accessibilityState={{ disabled, checked: picked }}
         disabled={disabled}
         style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
         onPress={onChoose}
       >
-        <Icon name={picked ? "check-circle" : "circle-outline"} size={20} color={colors.primary} />
+        <Icon name={markIcon(multiple, picked)} size={20} color={colors.primary} />
         <View style={styles.choiceText}>
           <Text style={shared.label} numberOfLines={2}>
             {label}
@@ -199,6 +230,14 @@ function ChoiceRow({
       )}
     </View>
   );
+}
+
+// The mark of a choice: a check mark in a question of several records, else a radio mark.
+function markIcon(multiple: boolean, picked: boolean): IconName {
+  if (multiple) {
+    return picked ? "checkbox-marked" : "checkbox-blank-outline";
+  }
+  return picked ? "check-circle" : "circle-outline";
 }
 
 const styles = StyleSheet.create({

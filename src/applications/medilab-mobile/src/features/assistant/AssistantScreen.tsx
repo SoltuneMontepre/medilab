@@ -15,7 +15,7 @@ import { EmptyState } from "../shared/EmptyState";
 import { Icon } from "../shared/Icon";
 import { Pills } from "../shared/Pills";
 import { content, Screen } from "../shared/Screen";
-import { cardRecords } from "./blocks";
+import { cardRecords, showsAnything } from "./blocks";
 import { RecordChip } from "./RecordChip";
 import type { Conversation, PersonMessage, Reply } from "./reducer";
 import { ReplyView } from "./ReplyView";
@@ -49,7 +49,8 @@ function shownBefore(messages: Conversation["messages"], index: number): Assista
 }
 
 /** A conversation with the assistant, as the web's panel: the person's messages and the assistant's replies, its mode
- * and the message box. Opened from a document's screen, the document is attached to the next message. */
+ * and the message box. The person's message of a Do it is left out, as its card shows it, and so is a reply that shows
+ * nothing. Opened from a document's screen, the document is attached to the next message. */
 export function AssistantScreen() {
   const t = useT();
   const params = useLocalSearchParams<{ id: string; model?: string; record?: string; name?: string }>();
@@ -61,10 +62,13 @@ export function AssistantScreen() {
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
+  // A message refused at once at the daily limit is not kept: the message box keeps its text and its document.
   async function send(words: string, references: AssistantRecord[], fromComposer: boolean) {
-    const sent = await assistant.send(words, references, key);
-    if (sent) {
+    const answer = await assistant.send(words, references, key);
+    if (answer) {
       setKey(randomUUID());
+    }
+    if (answer === "kept") {
       setAttached(null);
       if (fromComposer) {
         setText("");
@@ -148,10 +152,14 @@ export function AssistantScreen() {
       >
         <LoadNotice load={load as Load<unknown>} gone={t("assistant.gone")} onRetry={assistant.reload} />
         {conversation && !messages.length && <EmptyState icon="robot-outline" text={t("assistant.empty")} />}
-        {messages.map((message, index) =>
-          message.role === "person" ? (
-            <PersonBubble key={message.id} message={message} />
-          ) : (
+        {messages.map((message, index) => {
+          if (message.role === "person") {
+            return message.action ? null : <PersonBubble key={message.id} message={message} />;
+          }
+          if (!showsAnything(message)) {
+            return null;
+          }
+          return (
             <ReplyView
               key={message.id}
               reply={message}
@@ -165,8 +173,8 @@ export function AssistantScreen() {
               onWrite={() => input.current?.focus()}
               onDecide={(actionId, verb) => void assistant.decide(actionId, verb)}
             />
-          ),
-        )}
+          );
+        })}
       </ScrollView>
     </Screen>
   );

@@ -21,6 +21,18 @@ export function readableDate(text: string, language: Locale): string {
   });
 }
 
+/** The time of a date and time written as the system stores it, as the person reads it; empty when it has none. */
+export function readableTime(text: string, language: Locale): string {
+  const [, , , , hour, minute] = new RegExp(STORED_DATE.source).exec(text) ?? [];
+  if (hour === undefined) {
+    return "";
+  }
+  return new Date(2000, 0, 1, Number(hour), Number(minute)).toLocaleTimeString(language, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 /** A reply's text as the person reads it. */
 export function plainText(text: string, language: Locale): string {
   return readableDate(text.replace(BRACKETED_ID, ""), language);
