@@ -148,6 +148,7 @@ def layout_of(env, model, record=None):
                 "shows": shows,
                 "editable": _both(writable, _negated(read_only)) if shows is not False else False,
                 "required": check(field["required"], field["needed"]),
+                **({"line_buttons": field["line_buttons"]} if field["line_buttons"] else {}),
             }
         )
     for button in form["buttons"]:
@@ -260,9 +261,18 @@ def _on_line(env, model, target, record, layout, screen, steps):
         return _located(steps, screen, record, reason=REASON_HIDDEN)
     if field["tab"]:
         steps.append(_tab_step(env, layout, field["tab"]))
-    steps.append(_step(STEP_LINE, env._("Click Add a line in %s", field["label"]), field["name"]))
+    name = target.get("name", "")
+    line_button = next((button for button in field.get("line_buttons", ()) if button["name"] == name), None)
+    if line_button:
+        steps.append(_step(STEP_BUTTON, env._("Click %s", line_button["label"]), name))
+        if line_button["confirm"]:
+            steps.append(_step(STEP_CONFIRM, env._("Confirm in the dialog"), "confirm"))
+        return _located(steps, screen, record, tab=field["tab"], field=field["name"], reason=_shown(field["shows"]))
     comodel = env[model]._fields[field["name"]].comodel_name
-    line_field = env[comodel]._fields.get(target.get("name", "")) if comodel else None
+    line_field = env[comodel]._fields.get(name) if comodel else None
+    if name and line_field is None:
+        return _located(steps, screen, record, tab=field["tab"], field=field["name"], reason=REASON_HIDDEN)
+    steps.append(_step(STEP_LINE, env._("Click Add a line in %s", field["label"]), field["name"]))
     if line_field:
         label = line_field._description_string(env)
         steps.append(_step(STEP_FIELD, env._("Fill in %s", label), line_field.name))
@@ -556,6 +566,15 @@ def _parse(env, model, arch):
                 "required": node.get("required"),
                 "read_only": bool(description.get("readonly")),
                 "needed": bool(description.get("required")),
+                "line_buttons": [
+                    {
+                        "name": button.get("name"),
+                        "label": _button_label(button, {}),
+                        "confirm": bool(button.get("confirm")),
+                    }
+                    for button in node.xpath("./list/button[@type='object'][@name]")
+                    if button.get("invisible") not in ALWAYS and button.get("column_invisible") not in ALWAYS
+                ],
             }
         )
 
