@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from odoo.fields import Domain
 from odoo.tests import TransactionCase, tagged
@@ -8,12 +9,13 @@ from odoo.addons.sol_assistant.operations.machines import utc_time
 from odoo.addons.sol_assistant.operations.orders import period_domain
 from odoo.addons.sol_assistant.operations.planning_changes import free_instead
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
-from odoo.addons.sol_assistant.services.document_reads import list_domain
+from odoo.addons.sol_assistant.services.document_reads import list_domain, value_of
 from odoo.addons.sol_assistant.services.lookup import TELEX_TONE
 from odoo.addons.sol_assistant.services.operations import OperationRefused, find_readable
 from odoo.addons.sol_assistant.services.parts.amounts import figures
 from odoo.addons.sol_assistant.services.read_specs import BY_USER
 from odoo.addons.sol_assistant.services.times import required_date, required_datetime
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 
@@ -60,6 +62,24 @@ class ServiceValuesTest(TransactionCase):
         )
         self.assertEqual(list_domain(self.env, spec, {}), Domain.TRUE)
         self.assertEqual(list_domain(self.env, spec, {"mine": True}), Domain("user_id", "=", self.env.uid))
+
+    def test_a_list_of_my_department_keeps_its_records_and_needs_a_department(self):
+        spec = SimpleNamespace(
+            model="res.partner", status=None, date=None, mine=None, department="parent_id", related=(), flags=()
+        )
+        people = type(self.env[MODEL_PERSON])
+        in_department = SimpleNamespace(department_id=SimpleNamespace(id=7))
+        with patch.object(people, "_current", return_value=in_department):
+            self.assertEqual(list_domain(self.env, spec, {"my_department": True}), Domain("parent_id", "=", 7))
+        with (
+            patch.object(people, "_current", return_value=SimpleNamespace(department_id=False)),
+            self.assertRaises(OperationRefused),
+        ):
+            list_domain(self.env, spec, {"my_department": True})
+
+    def test_a_time_kept_by_the_laboratory_is_read_in_utc(self):
+        partner = self.env["res.partner"].create({"name": "Read with its time"})
+        self.assertTrue(value_of(partner, "create_date", True).endswith("+00:00"))
 
     def test_a_kept_time_is_written_in_utc_and_a_later_day_by_its_date(self):
         self.assertEqual(utc_time("2026-12-10 08:30:00"), "2026-12-10T08:30:00+00:00")
