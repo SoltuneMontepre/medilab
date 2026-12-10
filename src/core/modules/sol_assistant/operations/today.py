@@ -62,6 +62,14 @@ TIME_FIELDS = ("start", "end", "estimated_end", "due", "booking_start", "booking
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    (MODEL_OVERVIEW, "get_overview_data"),
+    *((MODEL_OPERATIONS_BOARD, name) for name in ("get_day_data", "_work_counts")),
+    (MODEL_TASK, "_today_bounds"),
+    (MODEL_PERSON, "_mobile_waiting"),
+]
+
 
 def local_time(value, zone):
     """A UTC date and time of the board as the person's local time, with its offset."""

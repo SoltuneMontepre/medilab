@@ -40,6 +40,100 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SA
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_ORDER, name)
+        for name in (
+            "_has_permission",
+            "currency_id",
+            "customer_id",
+            "partner_id",
+            "user_id",
+            "state",
+            "order_status",
+            "quotation_follow_up",
+            "source",
+            "submitted_at",
+            "claimed_at",
+            "confirmed_at",
+            "requested_date",
+            "committed_date",
+            "amount_untaxed",
+            "amount_tax",
+            "amount_total",
+            "collection_method",
+            "collection_address",
+            "expected_collection_date",
+            "collection_time",
+            "collection_note",
+            "expects_samples",
+            "has_open_collection",
+            "payment_deadline",
+            "payment_method",
+            "advance_mode",
+            "advance_value",
+            "balance_due",
+            "quotation_ids",
+            "quotation_approval",
+            "approval_status",
+            "approval_waiting_for",
+            "can_perform",
+            "can_perform_reason",
+            "in_time",
+            "in_time_reason",
+            "priority_request",
+            "priority_impact",
+            "priority_earliest_date",
+            "priority_review_status",
+            "payment_status",
+            "payment_request_id.kind",
+            "payment_request_id.state",
+            "payment_request_id.amount",
+            "payment_request_id.verified_amount",
+            "payment_request_id.pending_amount",
+            "payment_request_id.remaining_amount",
+            "payment_request_id.deadline",
+            "order_line.product_id",
+            "order_line.sample_type_id",
+            "order_line.product_uom_qty",
+            "order_line.price_unit",
+            "order_line.discount",
+            "order_line.price_subtotal",
+            "order_line.expected_sample_count",
+            "order_line.expected_sample_summary",
+            "order_line.sampling_preservation",
+            "order_line.linked_line_ids",
+            "order_line.parameter_method_id",
+            "order_line.offered_method_ids",
+            "order_line.default_way_notice",
+            "_latest_quotation",
+            "_catalog_lines",
+            "_discount_lines",
+            "_approval_rejection_reason",
+        )
+    ),
+    *(
+        (MODEL_QUOTATION, name)
+        for name in ("order_id", "revision", "status", "sent_at", "amount_total", "decline_reason")
+    ),
+    *(
+        (MODEL_PRODUCT, name)
+        for name in (
+            "service_package_id",
+            "parameter_id._default_way",
+            "parameter_id._offered_ways",
+            "list_price",
+            "currency_id",
+            "_catalog_domain",
+            "_orderable_sample_types",
+        )
+    ),
+    (MODEL_CUSTOMER, "partner_id"),
+    *((MODEL_CANCELLATION_REQUEST, name) for name in ("order_id", "reason", "status")),
+    *((MODEL_SUPPORT_REQUEST, name) for name in ("order_id", "subject", "status")),
+]
+
 
 def works_with_orders(env):
     """Whether orders exist in the person's database and they may read some."""
@@ -385,6 +479,12 @@ def list_quotations(env, arguments):
     return {"count": quotations.search_count(domain), "quotations": [quotation_row(item) for item in found]}
 
 
+def offered_ways(parameter, sample_type, partner):
+    """The ways of testing the parameter offers the customer on the sample type, its default way first."""
+    default = parameter._default_way(sample_type)
+    return parameter._offered_ways(sample_type, partner).sorted(lambda way: way != default)
+
+
 @assistant_operation(
     "catalog.find",
     "Find parameters and service packages on sale by name, with today's price and the sample types they can be "
@@ -427,8 +527,7 @@ def find_catalog(env, arguments):
         }
         parameter = product.sudo().parameter_id
         if sample_type and parameter and sample_type in offered:
-            default = parameter._default_way(sample_type)
-            ways = parameter._offered_ways(sample_type, partner).sorted(lambda way: way != default)
+            ways = offered_ways(parameter, sample_type, partner)
             item["ways_of_testing"] = [{"id": way.id, "name": way.display_name} for way in ways]
         items.append(item)
     chosen = {"id": sample_type.id, "name": sample_type.display_name} if sample_type else None

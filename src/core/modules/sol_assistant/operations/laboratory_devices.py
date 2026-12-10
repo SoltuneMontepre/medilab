@@ -17,6 +17,26 @@ _lt = LazyTranslate(__name__)
 ACTIVE = "active"
 REVOKED = "revoked"
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_LABORATORY_FILE_LOCK, name)
+        for name in (
+            "file_id",
+            "folder_id._check_folder_access",
+            "status",
+            "user_id",
+            "released_at",
+            "_in_force",
+            "action_release",
+        )
+    ),
+    *(
+        (MODEL_LABORATORY_DEVICE, name)
+        for name in ("name", "user_id", "platform", "status", "revoked_at", "_check_permission", "action_revoke")
+    ),
+]
+
 
 def id_schema(argument, description):
     return {

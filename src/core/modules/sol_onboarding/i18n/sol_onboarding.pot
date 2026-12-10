@@ -1229,8 +1229,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__field_id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__field_id
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__kind__testing_field
-#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_field
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Testing Field"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_field
+msgid "Scope Testing Field"
 msgstr ""
 
 #. module: sol_onboarding

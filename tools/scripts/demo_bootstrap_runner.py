@@ -142,6 +142,9 @@ def run(env):
             env[CONFIG_PARAMETER_MODEL].sudo().set_bool(
                 DIGITAL_SIGNING_PARAMETER, False
             )
+            administrator = env.ref("base.partner_admin")
+            if not administrator.email:
+                administrator.email = "administrator@medilab.example"
             seed_demo(env)
             result = _verify_demo(env)
             _restore_parameter(env, DIGITAL_SIGNING_PARAMETER, digital_signing)

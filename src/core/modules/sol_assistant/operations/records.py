@@ -10,6 +10,9 @@ from odoo.addons.sol_assistant.services.questions import question_records
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = []
+
 
 @assistant_operation(
     "record.find",

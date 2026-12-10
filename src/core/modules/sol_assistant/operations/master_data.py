@@ -31,6 +31,82 @@ _lt = LazyTranslate(__name__)
 # The latest services of a machine a read gives.
 SERVICES_SHOWN = 5
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_ACCREDITATION_CERTIFICATE, name)
+        for name in ("issuing_body", "valid_from", "valid_until", "document_missing")
+    ),
+    *(
+        (MODEL_ACCREDITATION_SCOPE_LINE, name)
+        for name in ("certificate_id", "method_id", "sample_type_ids", "parameter_ids", "to_confirm")
+    ),
+    *(
+        (MODEL_TESTING_METHOD, name)
+        for name in (
+            "field_id",
+            "step_ids.sequence",
+            "step_ids.duration_minutes",
+            "step_ids.instruction",
+            "step_ids.location_id",
+        )
+    ),
+    *(
+        (MODEL_PARAMETER_METHOD, name)
+        for name in (
+            "parameter_id",
+            "method_id",
+            "department_id",
+            "subcontractor_id",
+            "turnaround_days",
+            "duration_minutes",
+            "capacity",
+            "applicability_ids.sample_type_id",
+            "applicability_ids.unit_id",
+            "applicability_ids.lod",
+            "applicability_ids.loq",
+            "applicability_ids.is_accredited",
+            "applicability_ids.is_default",
+        )
+    ),
+    (MODEL_TEST_PARAMETER, "main_group_id"),
+    *((MODEL_QUALITY_REGISTRATION, name) for name in ("parameter_method_ids", "valid_until", "report_mark")),
+    *(
+        (MODEL_REGULATION_LIMIT, name)
+        for name in (
+            "parameter_id",
+            "regulation_id",
+            "sample_type_id",
+            "min_value",
+            "min_set",
+            "max_value",
+            "max_set",
+            "limit_text",
+            "unit_id",
+        )
+    ),
+    *(
+        (MODEL_MACHINE, name)
+        for name in (
+            "model",
+            "location_id",
+            "status",
+            "_usable_until",
+            "next_calibration_date",
+            "maintenance_interval_days",
+            "next_maintenance_date",
+            "service_warning",
+        )
+    ),
+    *((MODEL_MACHINE_METHOD, name) for name in ("machine_id", "method_id", "duration_minutes", "capacity")),
+    *(
+        (MODEL_MACHINE_SERVICE, name)
+        for name in ("machine_id", "kind", "service_date", "next_due_date", "performed_by")
+    ),
+    *((MODEL_PARAMETER_AUTHORIZATION, name) for name in ("parameter_id", "person_id")),
+    (MODEL_PERSON, "department_id"),
+]
+
 
 def reads(model):
     return lambda env: env[model].has_access("read")

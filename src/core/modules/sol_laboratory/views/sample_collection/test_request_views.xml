@@ -194,7 +194,7 @@
                                 <list>
                                     <field name="sample_id" string="Lab Code" />
                                     <field name="parameter_id" />
-                                    <field name="way_id" optional="show" />
+                                    <field name="way_id" string="Way of Testing" optional="show" />
                                     <field name="due_date" />
                                     <field
                                         name="status"

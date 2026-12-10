@@ -513,6 +513,40 @@ def _configured_addon(state, marker, environment, project):
     return runtime_environment(state, environment)
 
 
+def _preparing_compose_environment(state, marker, environment):
+    from demo_bootstrap import _compose_args, _labels, _resources
+
+    project = state["project"]
+    containers = [_labels(container, "containers") for container in _resources(project)["containers"]]
+    service_label = "com.docker.compose.service"
+    if not any(labels.get(service_label) in SERVICES for labels in containers):
+        return {}
+
+    config = subprocess.run(
+        [*_compose_args(project, owned=bool(marker), bootstrap=False), "config", "--services"],
+        env=environment,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if config.returncode:
+        return {}
+    base_services = set(config.stdout.splitlines())
+    for labels in containers:
+        service = labels.get(service_label)
+        if labels.get("com.docker.compose.oneoff", "").lower() == "true":
+            return {}
+        if service not in base_services and (
+            service not in SERVICES
+            or labels.get(OWNER_LABEL) != state["owner"]
+            or (marker and labels.get("com.medilab.bootstrap.owner") != marker["owner"])
+        ):
+            return {}
+
+    # The optional editor containers still belong to this project while its base services run alone.
+    return {"COMPOSE_IGNORE_ORPHANS": "1", "COMPOSE_REMOVE_ORPHANS": "0"}
+
+
 def resolve_addon(project, marker, environment, operation):
     try:
         state = read_state(project, marker)
@@ -531,6 +565,8 @@ def resolve_addon(project, marker, environment, operation):
             "ONLYOFFICE preparation is incomplete; continuing with base services only.",
             file=sys.stderr,
         )
+        if operation in {"up", "run"}:
+            return [], _preparing_compose_environment(state, marker, environment)
         return [], {}
     try:
         configured = _configured_addon(state, marker, environment, project)

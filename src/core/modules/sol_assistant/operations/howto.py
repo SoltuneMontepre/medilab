@@ -16,6 +16,9 @@ from odoo.addons.sol_assistant.services.records import chip
 _lt = LazyTranslate(__name__)
 _logger = logging.getLogger(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = []
+
 
 @assistant_operation(
     "guide.where",
