@@ -479,6 +479,12 @@ def list_quotations(env, arguments):
     return {"count": quotations.search_count(domain), "quotations": [quotation_row(item) for item in found]}
 
 
+def offered_ways(parameter, sample_type, partner):
+    """The ways of testing the parameter offers the customer on the sample type, its default way first."""
+    default = parameter._default_way(sample_type)
+    return parameter._offered_ways(sample_type, partner).sorted(lambda way: way != default)
+
+
 @assistant_operation(
     "catalog.find",
     "Find parameters and service packages on sale by name, with today's price and the sample types they can be "
@@ -521,8 +527,7 @@ def find_catalog(env, arguments):
         }
         parameter = product.sudo().parameter_id
         if sample_type and parameter and sample_type in offered:
-            default = parameter._default_way(sample_type)
-            ways = parameter._offered_ways(sample_type, partner).sorted(lambda way: way != default)
+            ways = offered_ways(parameter, sample_type, partner)
             item["ways_of_testing"] = [{"id": way.id, "name": way.display_name} for way in ways]
         items.append(item)
     chosen = {"id": sample_type.id, "name": sample_type.display_name} if sample_type else None

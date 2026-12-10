@@ -118,26 +118,26 @@ def import_rows(env, arguments):
     rows = arguments["rows"]
     if not isinstance(rows, list) or not rows or len(rows) > LIST_LIMIT:
         raise OperationRefused(env._("Give between 1 and %s rows to import.", LIST_LIMIT))
-    read = []
-    for number, given in enumerate(rows, start=1):
-        if not isinstance(given, dict):
-            raise OperationRefused(env._("Row %s is not a scope line.", number))
-        code = given.get("code")
-        if not isinstance(code, str) or not code.strip():
-            raise OperationRefused(env._("Row %s has no code. Nothing was imported.", number))
-        name = given.get("name")
-        if name is not None and not isinstance(name, str):
-            raise OperationRefused(env._("The title of row %s must be a text.", number))
-        parameters = ids_of(env, number, given.get("parameter_ids") or [], MODEL_TEST_PARAMETER)
-        sample_types = ids_of(env, number, given.get("sample_type_ids") or [], MODEL_SAMPLE_TYPE)
-        if not parameters or not sample_types:
-            raise OperationRefused(
-                env._("Row %s needs at least one parameter and one sample type. Nothing was imported.", number)
-            )
-        read.append(
-            {"code": code.strip(), "name": (name or "").strip(), "parameters": parameters, "types": sample_types}
+    return [import_row(env, number, given) for number, given in enumerate(rows, start=1)]
+
+
+def import_row(env, number, given):
+    """One row to import, read as import_rows() gives it."""
+    if not isinstance(given, dict):
+        raise OperationRefused(env._("Row %s is not a scope line.", number))
+    code = given.get("code")
+    if not isinstance(code, str) or not code.strip():
+        raise OperationRefused(env._("Row %s has no code. Nothing was imported.", number))
+    name = given.get("name")
+    if name is not None and not isinstance(name, str):
+        raise OperationRefused(env._("The title of row %s must be a text.", number))
+    parameters = ids_of(env, number, given.get("parameter_ids") or [], MODEL_TEST_PARAMETER)
+    sample_types = ids_of(env, number, given.get("sample_type_ids") or [], MODEL_SAMPLE_TYPE)
+    if not parameters or not sample_types:
+        raise OperationRefused(
+            env._("Row %s needs at least one parameter and one sample type. Nothing was imported.", number)
         )
-    return read
+    return {"code": code.strip(), "name": (name or "").strip(), "parameters": parameters, "types": sample_types}
 
 
 def import_summary(env, arguments):

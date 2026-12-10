@@ -125,6 +125,8 @@ def may_use(env, template):
 def from_template_summary(env, arguments):
     template = template_of(env, arguments)
     may_use(env, template)
+    # Why each selection cannot be ordered now, empty for one that can.
+    reasons = [(item, item._unavailability_reason()) for item in template.line_ids]
     return fields_summary(
         env[MODEL_ORDER],
         [
@@ -133,13 +135,13 @@ def from_template_summary(env, arguments):
         ],
         lines=[
             line(LINE_ADDED, item.product_id.display_name, [change(env._("Quantity"), "", str(item.quantity))])
-            for item in template.line_ids
-            if not item._unavailability_reason()
+            for item, reason in reasons
+            if not reason
         ],
         warnings=[
             warning(env._("%(item)s is left out: %(reason)s", item=item.product_id.display_name, reason=reason))
-            for item in template.line_ids
-            if (reason := item._unavailability_reason())
+            for item, reason in reasons
+            if reason
         ],
     )
 

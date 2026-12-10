@@ -93,15 +93,21 @@ def targets(env, arguments):
             )
             for parameter in record.parameter_ids - ways.parameter_id
         ]
+    pairs = way_pairs(ways, sample_type, sample_types)
+    return {"model": record._name, "id": record.id, "name": record.display_name}, pairs, missing
+
+
+def way_pairs(ways, sample_type, sample_types):
+    """Each way with the sample type it is checked on: the one asked about, else each sample type it applies to, or a
+    scope line's, or none when it has none."""
     pairs = []
     for way in ways:
         if sample_type is not None:
             pairs.append((way, sample_type))
-        else:
-            # A way is checked on each sample type it applies to, or a scope line's, or with none when it has none.
-            types = sample_types if sample_types is not None else way.applicability_ids.sample_type_id
-            pairs += [(way, kind) for kind in types] or [(way, None)]
-    return {"model": record._name, "id": record.id, "name": record.display_name}, pairs, missing
+            continue
+        types = sample_types if sample_types is not None else way.applicability_ids.sample_type_id
+        pairs += [(way, kind) for kind in types] or [(way, None)]
+    return pairs
 
 
 def check(env, way, sample_type, staff):
