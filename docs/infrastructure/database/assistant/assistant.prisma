@@ -172,22 +172,56 @@ model AssistantUsage {
   @@map("medilab_assistant_usage")
 }
 
-/// Laboratory's person, with the columns this module adds.
-model medilab_person {
+/// A person's own daily limit of the assistant (Giới Hạn Trợ Lý Của Nhân Sự), set on the person form. Unique on person_id.
+model AssistantPersonLimit {
   /// Row identifier.
-  id                     Int      @id @default(autoincrement())
+  id           Int            @id @default(autoincrement())
+  /// The person whose daily limit it is.
+  person_id    Int            @unique
   /// Whether the person's own daily limit replaces the laboratory's limit per person.
-  assistant_own_limit    Boolean?
+  own_limit    Boolean?
   /// The tokens the person may use in a day when they have their own limit; 0 turns it off.
-  assistant_daily_tokens Int?
+  daily_tokens Int?
+  /// Creation and last-write audit columns.
+  create_uid   Int?
+  create_date  DateTime?      @db.Timestamp(6)
+  write_uid    Int?
+  write_date   DateTime?      @db.Timestamp(6)
+  person       medilab_person @relation(fields: [person_id], references: [id], onDelete: Cascade)
+
+  @@map("medilab_assistant_person_limit")
 }
 
-/// Laboratory's role, with the column this module adds.
+/// A role's assistant profile (Hồ Sơ Trợ Lý Của Vai Trò), set on the role form. Unique on role_id.
+model AssistantRoleProfile {
+  /// Row identifier.
+  id          Int          @id @default(autoincrement())
+  /// The role whose profile it is.
+  role_id     Int          @unique
+  /// tester, head-of-department, lab-head, sales, accountant, sample-delivery-staff or administrator; empty, it is found from the role's permissions.
+  profile     String?      @db.VarChar
+  /// Creation and last-write audit columns.
+  create_uid  Int?
+  create_date DateTime?    @db.Timestamp(6)
+  write_uid   Int?
+  write_date  DateTime?    @db.Timestamp(6)
+  role        medilab_role @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  @@map("medilab_assistant_role_profile")
+}
+
+/// Laboratory's person.
+model medilab_person {
+  /// Row identifier.
+  id    Int                   @id @default(autoincrement())
+  limit AssistantPersonLimit?
+}
+
+/// Laboratory's role.
 model medilab_role {
   /// Row identifier.
-  id                Int     @id @default(autoincrement())
-  /// The assistant profile of the people with the role: tester, head-of-department, lab-head, sales, accountant, sample-delivery-staff or administrator; empty, it is found from the role's permissions.
-  assistant_profile String? @db.VarChar
+  id      Int                   @id @default(autoincrement())
+  profile AssistantRoleProfile?
 }
 
 /// Odoo's users, with the columns this module uses.

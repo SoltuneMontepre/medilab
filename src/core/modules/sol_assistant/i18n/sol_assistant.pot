@@ -29,7 +29,6 @@ msgid "%(name)s is larger than %(size)s MB."
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/intake.py:0
 msgid "%s is not a PNG, JPEG, GIF or WebP image."
@@ -184,7 +183,10 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Assignee"
 msgstr ""
 
@@ -287,6 +289,9 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Change"
 msgstr ""
@@ -334,12 +339,24 @@ msgid "Created a task"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
 msgid "Created on"
 msgstr ""
 
@@ -350,6 +367,7 @@ msgid "Creating a task"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__daily_tokens
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_daily_tokens
 msgid "Daily Assistant Tokens"
 msgstr ""
@@ -365,13 +383,16 @@ msgid "Daily Tokens per Person"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__day
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__day
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
 msgid "Day"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Deadline"
 msgstr ""
 
@@ -390,19 +411,36 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Department"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
 #: code:addons/sol_assistant/services/lookup.py:0
+#: code:addons/sol_assistant/services/parts/resolve.py:0
 msgid "Did you mean %s?"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_approval_mixin__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_signing_confirmation__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -471,6 +509,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/lookup.py:0
+#: code:addons/sol_assistant/services/parts/resolve.py:0
 msgid "I couldn't find %s. Did you mean:"
 msgstr ""
 
@@ -493,8 +532,22 @@ msgid "I stopped here, because the answer took too long. Ask me to go on."
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_approval_mixin__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_signing_confirmation__id
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
 msgid "ID"
 msgstr ""
 
@@ -531,12 +584,24 @@ msgid "Key"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -547,6 +612,7 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__log_ids
 msgid "Log"
 msgstr ""
 
@@ -616,6 +682,11 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "No"
 msgstr ""
@@ -640,6 +711,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "No record %(id)s was found among those you may read."
 msgstr ""
@@ -652,7 +724,10 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/overrun_review.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Note"
 msgstr ""
 
@@ -680,6 +755,7 @@ msgid "Output Tokens"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__own_limit
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_own_limit
 msgid "Own Assistant Limit"
 msgstr ""
@@ -691,8 +767,14 @@ msgid "Pending"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model,name:sol_assistant.model_medilab_person model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
+#: model:ir.model,name:sol_assistant.model_medilab_person
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__person_id
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
 msgid "Person"
 msgstr ""
 
@@ -754,7 +836,23 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+#: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__reason
 msgid "Reason"
 msgstr ""
 
@@ -783,6 +881,9 @@ msgid "Rename"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+#: code:addons/sol_assistant/operations/results.py:0
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__result
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
@@ -790,7 +891,9 @@ msgid "Result"
 msgstr ""
 
 #. module: sol_assistant
-#: model:ir.model,name:sol_assistant.model_medilab_role model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+#: model:ir.model,name:sol_assistant.model_medilab_role
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__role_id
 msgid "Role"
 msgstr ""
 
@@ -821,12 +924,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/markdown.js:0
 msgid "Show all %s"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/markdown.js:0
-msgid "Show fewer"
 msgstr ""
 
 #. module: sol_assistant
@@ -872,10 +969,35 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
-#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/cancellation_requests.py:0
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+#: code:addons/sol_assistant/operations/invoices.py:0
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+#: code:addons/sol_assistant/operations/payment_entry.py:0
+#: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/priority_review_changes.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+#: code:addons/sol_assistant/operations/results.py:0
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+#: code:addons/sol_assistant/operations/support.py:0
+#: code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__state
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
 msgid "Status"
 msgstr ""
 
@@ -888,6 +1010,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Task"
 msgstr ""
@@ -912,6 +1035,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Task %(task)s was given to %(to)s."
 msgstr ""
@@ -964,12 +1088,15 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "The argument %(name)s must be a %(type)s."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+#: code:addons/sol_assistant/operations/sample_tests.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "The argument %(name)s must be one of %(values)s."
 msgstr ""
@@ -1155,12 +1282,14 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/replies.py:0
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Looking something up"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/replies.py:0
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Looked something up"
 msgstr ""
@@ -1210,6 +1339,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/dispatch.py:0
+#: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This conversation is in Read only, so nothing is changed."
 msgstr ""
 
@@ -1267,6 +1397,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "Unknown arguments: %s."
 msgstr ""
@@ -1308,6 +1439,11 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
 msgstr ""
@@ -1356,16 +1492,21 @@ msgid "tomorrow at %s"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__accountant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__accountant
 msgid "Accountant"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/next_steps.py:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__administrator
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__administrator
 msgid "Administrator"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__profile
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile
 msgid "Assistant Profile"
 msgstr ""
@@ -1381,6 +1522,7 @@ msgid "Guide Tokens per Conversation"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__head-of-department
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__head-of-department
 msgid "Head of Department"
 msgstr ""
@@ -1391,6 +1533,7 @@ msgid "How much of the application guide a conversation may be given beyond its 
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__lab-head
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__lab-head
 msgid "Lab Head"
 msgstr ""
@@ -1432,16 +1575,23 @@ msgid "Reading the guide"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__sales
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sales
 msgid "Sales"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__sample-delivery-staff
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sample-delivery-staff
 msgid "Sample Delivery Staff"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/results.py:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__tester
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__tester
 msgid "Tester"
 msgstr ""
@@ -1529,6 +1679,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_list
 msgid "Time"
 msgstr ""
 
@@ -1582,7 +1733,10 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/orders.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+#: code:addons/sol_assistant/services/document_reads.py:0
 msgid "A date must be written as YYYY-MM-DD."
 msgstr ""
 
@@ -1840,6 +1994,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Nothing to change was given."
 msgstr ""
@@ -1979,6 +2134,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Total"
@@ -2001,6 +2157,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/order_templates.py:0
+#: code:addons/sol_assistant/operations/payments.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Customer"
 msgstr ""
@@ -2027,6 +2184,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Approval"
 msgstr ""
@@ -2111,12 +2269,14 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Reading invoices"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Read invoices"
 msgstr ""
@@ -2147,12 +2307,14 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Recording a payment"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Recorded a payment"
 msgstr ""
@@ -2189,24 +2351,31 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
 msgid "Amount"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
 msgid "Method"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Received"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Reference"
 msgstr ""
@@ -2621,6 +2790,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "%s is outside the regulation limit, so it cannot pass."
 msgstr ""
@@ -2657,6 +2827,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Machine"
 msgstr ""
@@ -2699,6 +2871,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Way of testing"
 msgstr ""
@@ -2711,6 +2884,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/result_approval.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Sample test"
 msgstr ""
@@ -2735,6 +2910,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Conclusion"
 msgstr ""
@@ -2771,7 +2947,10 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "The start"
 msgstr ""
 
@@ -2838,31 +3017,14 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
-msgid "%(why)s No free start was found in the next %(days)s days."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Only a measurement of yours in progress past its end has an overrun to report."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/overrun_review.py:0
 msgid "The estimated end"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Only a scheduled booking whose start has passed can be rescheduled."
 msgstr ""
 
 #. module: sol_assistant
@@ -2886,37 +3048,30 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
-msgid "%(why)s The earliest free start is %(when)s."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
 msgid "The slot cannot be checked."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Start"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Slot"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/overrun_review.py:0
 msgid "Overrun"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Expected end"
 msgstr ""
 
 #. module: sol_assistant
@@ -3318,6 +3473,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "The slot could not be checked."
 msgstr ""
@@ -3336,6 +3492,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Pinned"
 msgstr ""
@@ -3434,6 +3591,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "nobody yet"
 msgstr ""
@@ -3584,6 +3742,9 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "The end"
 msgstr ""
@@ -3632,6 +3793,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "End"
 msgstr ""
@@ -3872,6 +4035,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 msgid "Removed"
 msgstr ""
@@ -4374,145 +4539,145 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Creating master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Created master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give a time as YYYY-MM-DD HH:MM; %s is not one."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give a date as YYYY-MM-DD; %s is not one."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was created."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Changing master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Changed master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Removing master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Removed master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Active"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archived"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archiving master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Unarchiving master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archived master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Unarchived master data"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give at least one value to change."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was changed."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Record"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was removed."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was archived."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was unarchived."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "The argument %s must be a number."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give the records of %s by their ids."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Some records of %s were not found among those you may read."
 msgstr ""
 
@@ -4578,6 +4743,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/intake.py:0
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "A message holds at most %s documents."
 msgstr ""
@@ -4692,6 +4859,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
 #: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "None"
 msgstr ""
@@ -4850,6 +5018,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
 msgid "Test request"
 msgstr ""
 
@@ -4926,7 +5095,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
 msgid "Samples"
 msgstr ""
 
@@ -5090,152 +5258,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Received more of a sample"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Asking for a sample again"
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Sign the result of %s in its signing dialog to approve it."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Asked for a sample again"
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Finding the results waiting for your approval"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "You may not record the arrival of %s."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Found the results waiting for your approval"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%(sample)s is %(status)s; only an expected sample is received."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Reading a result"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Ask the person whether %s is solid, liquid, gas or semi-solid."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Read a result"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Ask the person why %s cannot be tested."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "The result of %s was approved."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is received at the laboratory."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Approving a result"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is rejected as unusable; its tests are cancelled."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Approved a result"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is on hold as insufficient; the heads of its departments are told."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "The result of %s does not wait for approval."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is not on hold; only a sample on hold receives more sample."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "You may not approve the result of %s."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is received at the laboratory; it is no longer on hold."
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Entered by"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Only the head of a department that tests %s asks for it again, while it is on hold and not asked for yet, or after its delivery to a subcontractor failed."
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Cancelling a sample test"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is asked for again; its collection task waits for sample delivery staff."
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Cancelled a sample test"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "The heads of the departments that test it are told."
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Give a reason for cancelling the test."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Collection"
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Only a waiting, assigned or testing sample test can be cancelled: %s"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "A collection task for sample delivery staff"
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Only the Lab Head or the department testing %s can cancel it."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Its tests are cancelled and it gets no testing task."
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "%s was cancelled."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
-msgid "Show %s more"
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Finding the reports waiting for your signature"
 msgstr ""
 
 #. module: sol_assistant
@@ -5794,6 +5816,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/order_templates.py:0
 msgid "Quantity"
 msgstr ""
@@ -6657,6 +6680,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Length"
 msgstr ""
 
@@ -6668,7 +6692,9 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Give the start or the end the person asked for."
 msgstr ""
 
@@ -6687,18 +6713,21 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "from %(start)s, ending %(end)s"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%(why)s No free slot was found in the next %(days)s days. Tell the person; nothing was moved."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%(why)s Free instead: %(choices)s. Ask the person which they want, as a question with these choices; nothing was moved."
 msgstr ""
 
@@ -8452,8 +8481,7 @@ msgid "Write why the request is declined."
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_limit_request_open_unique
 msgid "A person has one open request for more of the assistant a day."
 msgstr ""
 
@@ -8952,4 +8980,256 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Orders are not available here."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%(sample)s is %(status)s; only an expected sample is received."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid ""
+"%s is asked for again; its collection task waits for sample delivery staff."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is not on hold; only a sample on hold receives more sample."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is on hold as insufficient; the heads of its departments are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is received at the laboratory."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is received at the laboratory; it is no longer on hold."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is rejected as unusable; its tests are cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "%s was cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "A collection task for sample delivery staff"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_person_limit_person_unique
+msgid "A person has one daily limit of the assistant."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_role_profile_role_unique
+msgid "A role has one assistant profile."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_approval_mixin
+msgid "Approval by Signatures"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approved a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approving a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Ask the person whether %s is solid, liquid, gas or semi-solid."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Ask the person why %s cannot be tested."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Asked for a sample again"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Asking for a sample again"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_person_limit
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_limit_ids
+msgid "Assistant Person Limit"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_role_profile
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile_ids
+msgid "Assistant Role Profile"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Cancelled a sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Cancelling a sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Collection"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Entered by"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Finding the reports waiting for your signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Finding the results waiting for your approval"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Found the results waiting for your approval"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Give a reason for cancelling the test."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Its tests are cancelled and it gets no testing task."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Only a waiting, assigned or testing sample test can be cancelled: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Only the Lab Head or the department testing %s can cancel it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid ""
+"Only the head of a department that tests %s asks for it again, while it is "
+"on hold and not asked for yet, or after its delivery to a subcontractor "
+"failed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Read a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Reading a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
+msgid "Show %s more"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Sign the result of %s in its signing dialog to approve it."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_signing_confirmation
+msgid "Signing Confirmation"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "The heads of the departments that test it are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s does not wait for approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was approved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "You may not approve the result of %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "You may not record the arrival of %s."
 msgstr ""

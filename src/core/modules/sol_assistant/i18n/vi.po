@@ -823,12 +823,6 @@ msgstr "Hiện tất cả %s"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/markdown.js:0
-msgid "Show fewer"
-msgstr "Thu gọn"
-
-#. module: sol_assistant
-#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Shows every change for you to confirm"
 msgstr "Hiển thị mọi thay đổi để bạn xác nhận"
@@ -2836,32 +2830,14 @@ msgstr "%s không phải lịch đặt của bạn."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
-msgid "%(why)s No free start was found in the next %(days)s days."
-msgstr "%(why)s Không tìm thấy giờ trống nào trong %(days)s ngày tới."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."
 msgstr "Dời một lịch đã giữ cần xin Trưởng phòng thí nghiệm, kèm lý do. Hãy hỏi người dùng lý do."
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Only a measurement of yours in progress past its end has an overrun to report."
-msgstr "Chỉ phép đo của bạn đang thực hiện và đã quá giờ kết thúc mới có quá giờ để báo."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
 msgid "The estimated end"
 msgstr "Giờ kết thúc ước tính"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Only a scheduled booking whose start has passed can be rescheduled."
-msgstr "Chỉ lịch đặt đã lên lịch và đã quá giờ bắt đầu mới dời được."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2880,12 +2856,6 @@ msgstr "%(booking)s giờ bắt đầu %(when)s."
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "That machine is not linked to the testing method of %(booking)s; it can use %(machines)s."
 msgstr "Máy đó không gắn với phương pháp thử của %(booking)s; có thể dùng %(machines)s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "%(why)s The earliest free start is %(when)s."
-msgstr "%(why)s Giờ trống sớm nhất là %(when)s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2910,12 +2880,6 @@ msgstr "Khung giờ"
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Overrun"
 msgstr "Quá giờ"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Expected end"
-msgstr "Dự kiến kết thúc"
 
 #. module: sol_assistant
 #. odoo-python
@@ -5197,6 +5161,8 @@ msgstr "Các chỉ tiêu của mẫu bị hủy và mẫu không có công việ
 #: code:addons/sol_assistant/static/src/assistant/history/history.js:0
 msgid "Show %s more"
 msgstr "Hiện thêm %s"
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/result_approval.py:0
 msgid "Sign the result of %s in its signing dialog to approve it."
@@ -9019,3 +8985,35 @@ msgstr "Ký số phiếu %s"
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Orders are not available here."
 msgstr "Không dùng được đơn hàng ở đây."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_person_limit_person_unique
+msgid "A person has one daily limit of the assistant."
+msgstr "Mỗi nhân sự chỉ có một giới hạn trợ lý trong ngày."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_role_profile_role_unique
+msgid "A role has one assistant profile."
+msgstr "Mỗi vai trò chỉ có một hồ sơ trợ lý."
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_approval_mixin
+msgid "Approval by Signatures"
+msgstr "Phê duyệt bằng chữ ký"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_person_limit
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_limit_ids
+msgid "Assistant Person Limit"
+msgstr "Giới Hạn Trợ Lý Của Nhân Sự"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_role_profile
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile_ids
+msgid "Assistant Role Profile"
+msgstr "Hồ Sơ Trợ Lý Của Vai Trò"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_signing_confirmation
+msgid "Signing Confirmation"
+msgstr "Xác nhận ký"

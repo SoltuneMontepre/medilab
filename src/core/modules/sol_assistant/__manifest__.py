@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Assistant",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "summary": "Ask about your work in your own words",
     "category": "Services/Laboratory",
     "icon": "/sol_assistant/static/description/icon.svg",

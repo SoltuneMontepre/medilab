@@ -203,6 +203,8 @@ A record is shown as one chip wherever the panel names it: on an action's card, 
 | `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, its [files](#files-in-a-message), the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the action of a person's message that [goes on after **Do it**](#actions), the tokens it used and its time |
 | `medilab.assistant.usage` | A person, a day, the tokens they used that day and those an administrator gave back to them, kept when a conversation is deleted |
 | `medilab.assistant.limit.request` | A person's [request for more](#limits) of a day: what they had used of which limit, their reason, its state (requested, granted or declined), how it was granted or why it was declined, and who decided it and when |
+| `medilab.assistant.person.limit` | A person's [own daily limit](#limits): whether they have one and its tokens, set on their person form; the assistant keeps it in its own table, since it adds no column to the laboratory's tables |
+| `medilab.assistant.role.profile` | A role's [assistant profile](#guide-selection), set on its form; kept in the assistant's own table for the same reason |
 
 - A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first, and is kept once its first message is sent. Its title is the start of its first message until the person renames it.
 - The history lists the person's conversations by when they were last used, with a search of their titles and messages.

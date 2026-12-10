@@ -29,6 +29,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "asn1crypto>=1.5.1",
+    "babel==2.10.3",
     "freezegun>=1.2.1",
     "lxml-stubs>=0.5.1",
     "openapi-spec-validator==0.9.0",

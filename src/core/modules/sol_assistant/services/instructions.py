@@ -135,7 +135,7 @@ def decided(action):
     plan = action | action.search([("plan_id", "=", action.id)], order="plan_index, id")
     if len(plan) > 1:
         return planned(plan)
-    result = localized(action.env, action.result) or {}
+    result = localized(action.env, action.result if isinstance(action.result, dict) else {})
     if action.state == ACTION_DONE:
         outcome = (
             f"It was made, and I was shown that it was. Its answer: {json.dumps(result, ensure_ascii=False)}. Do not "
@@ -153,7 +153,7 @@ def planned(plan):
     """What the model is told when the person made a plan of changes with Do it: how each of its calls went."""
     outcomes = []
     for action in plan:
-        result = localized(action.env, action.result) or {}
+        result = localized(action.env, action.result if isinstance(action.result, dict) else {})
         if action.state == ACTION_DONE:
             outcome = f"made; its answer: {json.dumps(result, ensure_ascii=False)}"
         elif action.state in (ACTION_REFUSED, ACTION_FAILED):
