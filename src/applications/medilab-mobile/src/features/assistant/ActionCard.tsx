@@ -161,7 +161,7 @@ function Warnings({
       {warnings.map((warning, index) =>
         warning.acknowledge ? (
           <Pressable
-            key={index}
+            key={warning.text}
             testID={`action-${actionId}-warning-${index}`}
             accessibilityRole="checkbox"
             accessibilityLabel={warning.text}
@@ -178,7 +178,7 @@ function Warnings({
             <Text style={[shared.text, styles.warningText]}>{warning.text}</Text>
           </Pressable>
         ) : (
-          <View key={index} style={styles.warning}>
+          <View key={warning.text} style={styles.warning}>
             <Icon name="alert-outline" size={20} color={colors.warning} />
             <Text style={[shared.text, styles.warningText]}>{warning.text}</Text>
           </View>

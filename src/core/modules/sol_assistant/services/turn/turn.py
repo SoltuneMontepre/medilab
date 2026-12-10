@@ -16,6 +16,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     AREAS_PER_TURN,
     CALL_SECONDS,
     MODE_READ_ONLY,
+    ORIGIN_PHONE,
     ORIGIN_WEB,
     RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
@@ -66,6 +67,7 @@ from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
     LimitReached,
+    Phone,
     SentAgain,
     TurnRefused,
     checked_documents,
@@ -152,9 +154,7 @@ class Turn:
         references=(),
         acknowledged=(),
         documents=(),
-        origin=ORIGIN_WEB,
-        device_id=None,
-        idempotency_key=None,
+        phone: Phone | None = None,
     ):
         self.registry = registry
         self.uid = uid
@@ -179,11 +179,10 @@ class Turn:
         # The positions of the warnings of its summary the person ticked before Do it.
         self.acknowledged = list(acknowledged)
         # Where the turn was asked, the web or the phone, which its actions keep as their origin.
-        self.origin = origin
-        # The phone the message was sent from and the Idempotency-Key it was sent with, kept on the message so that a
-        # send of it again runs no second turn.
-        self.device_id = device_id
-        self.idempotency_key = idempotency_key
+        self.origin = ORIGIN_PHONE if phone else ORIGIN_WEB
+        # The phone the message was sent from with its Idempotency-Key, kept on the message so that a send of it again
+        # runs no second turn.
+        self.phone = phone
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
         # How many other areas the turn was given, at most AREAS_PER_TURN.
@@ -347,29 +346,29 @@ class Turn:
             self.limits = limits.daily_limits(env)
             if reached := limits.reached(env, self.limits):
                 raise LimitReached(reached)
-            if self.client is None:
-                if not BedrockClient.configured():
-                    raise AssistantUnavailable(REASON_NOT_SET_UP)
-                self.models = stages.models(env)
-                self.client = self.sender = BedrockClient(self.models.act)
+            self.connect(env)
             if self.action_id is None:
-                device = env[MODEL_LABORATORY_DEVICE].browse(self.device_id) if self.device_id else None
-                try:
-                    keep_message(
-                        self.messages(env),
-                        conversation,
-                        text,
-                        images,
-                        references,
-                        documents,
-                        device,
-                        self.idempotency_key,
-                    )
-                except ConcurrencyError as error:
-                    # Another request with the same key kept the message meanwhile and answers it.
-                    raise SentAgain from error
+                self.keep_sent(env, conversation, text, images, references, documents)
                 reading = self.to_understand(env, text, images)
         return reading
+
+    def connect(self, env):
+        """Open the client of the model, unless the turn was given one."""
+        if self.client is None:
+            if not BedrockClient.configured():
+                raise AssistantUnavailable(REASON_NOT_SET_UP)
+            self.models = stages.models(env)
+            self.client = self.sender = BedrockClient(self.models.act)
+
+    def keep_sent(self, env, conversation, text, images, references, documents):
+        """Keep the person's message, once per Idempotency-Key of a phone."""
+        device = env[MODEL_LABORATORY_DEVICE].browse(self.phone.device_id) if self.phone else None
+        key = self.phone.idempotency_key if self.phone else None
+        try:
+            keep_message(self.messages(env), conversation, text, images, references, documents, device, key)
+        except ConcurrencyError as error:
+            # Another request with the same key kept the message meanwhile and answers it.
+            raise SentAgain from error
 
     def to_understand(self, env, text, images):
         """The message, the areas the person may use and the context, as Understand is given them; None for a click

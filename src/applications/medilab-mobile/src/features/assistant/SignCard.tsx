@@ -17,6 +17,23 @@ import { signingPath } from "./records";
 export function SignCard({ sign, onSign }: Readonly<{ sign: AssistantSign; onSign: (sign: AssistantSign) => void }>) {
   const t = useT();
   const path = signingPath(sign);
+  let opening = null;
+  if (sign.state === "signing") {
+    opening = path ? (
+      <View style={styles.buttons}>
+        <Button
+          testID={`sign-${sign.action_id}-open`}
+          label={t("assistant.sign")}
+          icon="draw"
+          tone="primary"
+          compact
+          onPress={() => onSign(sign)}
+        />
+      </View>
+    ) : (
+      <Text style={shared.detail}>{t("assistant.signOnWeb")}</Text>
+    );
+  }
   return (
     <View testID={`sign-${sign.action_id}`} style={[shared.card, styles.card]}>
       <View style={styles.head}>
@@ -47,21 +64,7 @@ export function SignCard({ sign, onSign }: Readonly<{ sign: AssistantSign; onSig
           )}
         </>
       ) : (
-        sign.state === "signing" &&
-        (path ? (
-          <View style={styles.buttons}>
-            <Button
-              testID={`sign-${sign.action_id}-open`}
-              label={t("assistant.sign")}
-              icon="draw"
-              tone="primary"
-              compact
-              onPress={() => onSign(sign)}
-            />
-          </View>
-        ) : (
-          <Text style={shared.detail}>{t("assistant.signOnWeb")}</Text>
-        ))
+        opening
       )}
     </View>
   );

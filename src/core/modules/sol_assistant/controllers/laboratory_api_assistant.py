@@ -2,7 +2,7 @@ import json
 
 from odoo import api, http
 
-from odoo.addons.sol_assistant.constants.assistant import ORIGIN_PHONE, TITLE_LENGTH
+from odoo.addons.sol_assistant.constants.assistant import TITLE_LENGTH
 from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_ACTION,
     MODEL_ASSISTANT_CONVERSATION,
@@ -12,7 +12,7 @@ from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.parts import tagging
 from odoo.addons.sol_assistant.services.replies import answered_again, conversation_read, conversation_values
 from odoo.addons.sol_assistant.services.turn import Turn
-from odoo.addons.sol_assistant.services.turn.intake import SentAgain
+from odoo.addons.sol_assistant.services.turn.intake import Phone, SentAgain
 from odoo.addons.sol_laboratory.constants.laboratory_files import IDEMPOTENCY_CONFLICT
 from odoo.addons.sol_laboratory.services.laboratory_api import laboratory_api_route
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
@@ -120,9 +120,7 @@ class LaboratoryApiAssistant(http.Controller):
             conversation.id,
             body["text"],
             references=body.get("references") or [],
-            origin=ORIGIN_PHONE,
-            device_id=device.id,
-            idempotency_key=idempotency_key,
+            phone=Phone(device.id, idempotency_key),
         )
         return turn_answer(turn, device, idempotency_key)
 
@@ -160,7 +158,7 @@ class LaboratoryApiAssistant(http.Controller):
             "",
             action_id=action.id,
             acknowledged=(body or {}).get("acknowledged") or [],
-            origin=ORIGIN_PHONE,
+            phone=Phone(device.id),
         )
         return turn_answer(turn)
 

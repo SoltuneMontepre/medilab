@@ -244,7 +244,7 @@ function useFound(query: string): { query: string; records: AssistantRecord[] } 
     }
     let current = true;
     const timer = setTimeout(() => {
-      call<{ records: AssistantRecord[] }>(`/assistant/records?q=${encodeURIComponent(query)}`)
+      void call<{ records: AssistantRecord[] }>(`/assistant/records?q=${encodeURIComponent(query)}`)
         .then((answer) => answer?.records ?? [])
         .catch(() => [])
         .then((records) => {

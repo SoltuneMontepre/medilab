@@ -2,6 +2,7 @@
 sent."""
 
 import mimetypes
+from dataclasses import dataclass
 
 from odoo import fields
 from odoo.tools.mimetypes import guess_mimetype
@@ -32,6 +33,14 @@ class LimitReached(TurnRefused):
     def __init__(self, event):
         super().__init__(event["message"])
         self.event = event
+
+
+@dataclass(frozen=True)
+class Phone:
+    """The phone a turn was asked from, and the Idempotency-Key its message was sent with."""
+
+    device_id: int
+    idempotency_key: str | None = None
 
 
 class SentAgain(Exception):
