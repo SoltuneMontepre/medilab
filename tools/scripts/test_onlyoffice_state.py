@@ -18,6 +18,31 @@ from local_private_paths import ensure_local_directory
 
 
 class OnlyofficeStateTest(unittest.TestCase):
+    def test_base_only_up_ignores_only_verified_editor_containers(self):
+        project = "medilab-test"
+        addon = {"project": project, "status": "preparing", "owner": "editor", "base_owner": "base"}
+        marker = {"owner": "base"}
+        labels = {
+            "com.docker.compose.project": project,
+            "com.docker.compose.service": "onlyoffice",
+            "com.medilab.bootstrap.owner": "base",
+            state.OWNER_LABEL: "editor",
+        }
+        for extra, expected in (
+            ([], {"COMPOSE_IGNORE_ORPHANS": "1", "COMPOSE_REMOVE_ORPHANS": "0"}),
+            ([{**labels, "com.docker.compose.service": "foreign"}], {}),
+            ([{**labels, state.OWNER_LABEL: "foreign"}], {}),
+            ([{**labels, "com.docker.compose.oneoff": "True"}], {}),
+        ):
+            containers = [{"Config": {"Labels": item}} for item in (labels, *extra)]
+            with (
+                self.subTest(extra=extra),
+                patch.object(state, "read_state", return_value=addon),
+                patch.object(onlyoffice.bootstrap, "_resources", return_value={"containers": containers}),
+                patch.object(state.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "odoo\npostgres\n")),
+            ):
+                self.assertEqual(state.resolve_addon(project, marker, {}, "up"), ([], expected))
+
     def test_core_environment_reentry_uses_controller_script_and_propagates_exit_status(
         self,
     ):

@@ -690,8 +690,16 @@ class TestResult(models.Model, TestResultBase):
         return self._approval_levels()[-1:]
 
     def _approval_department(self):
-        # The department that tested it, also once its testing task is done, for the change requests on it.
-        return self.sample_test_id._tested_by()
+        # The department the test belongs to, also once its testing task is done, for the change requests on it, and
+        # before it has one, such as a test outsourced before a department received its sample.
+        return self.sample_test_id._testing_department()
+
+    def _approval_department_matches(self, department, person):
+        # A result whose test belongs to no department, such as one the customer accepted on a subcontracted way that no
+        # in-house way of the sample's type backs, is approved by the Lab Head, who belongs to every department.
+        if not department:
+            return bool(person) and self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
+        return super()._approval_department_matches(department, person)
 
     def _approval_content_fields(self):
         return CONTENT_FIELDS
@@ -728,7 +736,7 @@ class TestResult(models.Model, TestResultBase):
             test.sample_id.request_id, self.env._("A reported result is corrected.")
         )
         test._progress(test._work_status())
-        test._open_testing_task(test._tested_by(), change_request.requested_change)
+        test._open_testing_task(test._testing_department(), change_request.requested_change)
         return version
 
     def _approval_set_state(self, state):
@@ -757,7 +765,7 @@ class TestResult(models.Model, TestResultBase):
         for result in self.sudo():
             result._approval_restart()
             test = result.sample_test_id
-            test._open_testing_task(test._tested_by(), note)
+            test._open_testing_task(test._testing_department(), note)
 
     def _approval_notify_rejected(self, reason):
         self.ensure_one()

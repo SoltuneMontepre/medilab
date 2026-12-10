@@ -13,6 +13,9 @@ PLAN_STATES = (PLAN_PENDING, PLAN_IN_PROGRESS, PLAN_COMPLETED)
 # The most steps a plan holds.
 PLAN_STEPS = 10
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = []
+
 
 @assistant_operation(
     PLAN_UPDATE,

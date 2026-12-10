@@ -68,7 +68,7 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
         # Code of the certificate whose list a scope line comes from.
         line_certificate = fields.Char(string="Certificate", compute="_compute_scope_line")
         # Testing field the list gives a scope line's method under.
-        line_field = fields.Char(string="Testing Field", compute="_compute_scope_line")
+        line_field = fields.Char(string="Scope Testing Field", compute="_compute_scope_line")
         # Staged method, sample type and live parameters a scope line needs.
         need_ids = fields.Many2many(
             MODEL_ONBOARDING_STAGED_RECORD, string="Staged Records", compute="_compute_need_ids"

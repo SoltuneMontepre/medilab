@@ -23,6 +23,27 @@ _lt = LazyTranslate(__name__)
 FOLDER_FIELDS = ("name", "status", "owner_id", "sample_id", "category", "archived_at", "retention_until")
 ARCHIVED = "archived"
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_LABORATORY_FOLDER, name)
+        for name in (
+            *FOLDER_FIELDS,
+            "member_ids",
+            "_has_permission",
+            "_checked_for",
+            "_check_folder_access",
+            "_add_member",
+            "action_turn_off",
+            "action_turn_on",
+            "action_archive_folder",
+        )
+    ),
+    *((MODEL_LABORATORY_FOLDER_MEMBER, name) for name in ("user_id", "role", "_check_eligible", "_check_permission")),
+    (MODEL_PERSON, "user_id"),
+    *((MODEL_SAMPLE, name) for name in ("_check_can_create_laboratory_folders", "action_create_laboratory_folders")),
+]
+
 
 def schema(*arguments):
     """The arguments, each a record's id."""

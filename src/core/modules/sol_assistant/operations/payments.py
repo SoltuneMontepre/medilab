@@ -50,6 +50,55 @@ PAYMENT_ARGUMENTS = {
     "additionalProperties": False,
 }
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_PAYMENT, name)
+        for name in (
+            "currency_id",
+            "partner_id.commercial_partner_id",
+            "state",
+            "amount",
+            "method",
+            "received_at",
+            "memo",
+            "collection_review",
+            "reviewed_by_id",
+            "reviewed_at",
+            "rejection_reason",
+            "exceeds_residual",
+            "invoice_ids",
+            "payment_request_id.order_id",
+            "payment_request_id.kind",
+            "payment_request_id.amount",
+            "payment_request_id.remaining_amount",
+            "payment_request_id.deadline",
+            "_check_billing",
+            "action_post",
+        )
+    ),
+    *((MODEL_PAYMENT_REJECT, name) for name in ("payment_id", "reason", "action_reject")),
+    *(
+        (MODEL_INVOICE, name)
+        for name in (
+            "invoice_kind",
+            "order_id",
+            "partner_id.commercial_partner_id",
+            "state",
+            "payment_state",
+            "amount_total",
+            "amount_owed",
+            "invoice_date",
+            "invoice_date_due",
+            "is_overdue",
+        )
+    ),
+    *(
+        (MODEL_ORDER, name)
+        for name in ("currency_id", "customer_id", "can_record_collection", "action_record_collection")
+    ),
+]
+
 
 def works_with_payments(env):
     """Whether payments exist in the person's database and they may read some."""

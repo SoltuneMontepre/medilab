@@ -127,13 +127,6 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
                 lab_head or self.env.user in test._testing_department().manager_id.user_id
             )
 
-    def _testing_department(self):
-        """The department of the test's testing task, or before it has one, of the default way of testing its
-        parameter on the sample's type."""
-        self.ensure_one()
-        test = self.sudo()
-        return test._tested_by() or test.sample_id._department_by_test()[test]
-
     def _change_due_date(self, due_date, reason, keep_at_risk=False):
         """The Lab Head or the head of the department testing the test changes its due date by hand, with a reason. It
         stays when the request's expected date changes, until the head clears it. A date the laboratory cannot meet is refused unless

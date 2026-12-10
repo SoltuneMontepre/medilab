@@ -85,6 +85,7 @@
         <field name="email">quality@greenleaf-foods.example</field>
         <field name="lang">en_US</field>
     </record>
+    <!-- The browser tests sign in as An Phú and read English screens. -->
     <record id="demo_res_partner_an_phu" model="res.partner">
         <field name="name">Công ty TNHH Nước Giải Khát An Phú</field>
         <field name="is_company" eval="True" />
@@ -94,6 +95,7 @@
         <field name="country_id" ref="base.vn" />
         <field name="phone">028 3750 1234</field>
         <field name="email">contact@anphu-beverage.example</field>
+        <field name="lang">en_US</field>
     </record>
     <record id="demo_res_partner_an_phu_quality" model="res.partner">
         <field name="name">Trần Thị Hương</field>
@@ -122,6 +124,7 @@
         <field name="country_id" ref="base.vn" />
         <field name="phone">0263 382 5566</field>
         <field name="email">info@nongsanxanh.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_green_farm_director" model="res.partner">
         <field name="name">Nguyễn Thị Mai</field>
@@ -149,6 +152,7 @@
         <field name="phone">0903 456 789</field>
         <field name="email">pham.van.long@mail.example</field>
         <field name="vat">8012345678</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_northern_testing" model="res.partner">
         <field name="name">Công ty TNHH Kiểm nghiệm Phương Bắc</field>
@@ -169,20 +173,25 @@
         <field name="city">Đà Nẵng</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 236 382 0002</field>
+        <field name="email">contact@coastal-analytics.example</field>
     </record>
     <record id="demo_res_partner_coastal_analytics_contact" model="res.partner">
         <field name="name">Trần Văn Minh</field>
         <field name="parent_id" ref="demo_res_partner_coastal_analytics" />
+        <field name="email">minh.tran@coastal-analytics.example</field>
     </record>
     <record id="demo_res_partner_southern_residue" model="res.partner">
         <field name="name">Trung tâm Phân tích Dư lượng Miền Nam</field>
         <field name="street">88 Nguyễn Huệ</field>
         <field name="city">Hồ Chí Minh</field>
         <field name="country_id" ref="base.vn" />
+        <field name="phone">+84 28 3829 0003</field>
+        <field name="email">contact@southern-residue.example</field>
     </record>
     <record id="demo_res_partner_southern_residue_contact" model="res.partner">
         <field name="name">Lê Thị Hoa</field>
         <field name="parent_id" ref="demo_res_partner_southern_residue" />
+        <field name="email">hoa.le@southern-residue.example</field>
     </record>
     <record id="demo_res_partner_mekong_food_testing" model="res.partner">
         <field name="name">Công ty TNHH Kiểm nghiệm Thực phẩm Mekong</field>
@@ -237,6 +246,7 @@
         <field name="street">45 Lê Lợi</field>
         <field name="city">Quận 1</field>
         <field name="country_id" ref="base.vn" />
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_lan" model="res.partner">
         <field name="name">Ngô Thị Lan</field>
@@ -255,6 +265,7 @@
         <field name="street">12 Hùng Vương</field>
         <field name="city">Đà Lạt</field>
         <field name="country_id" ref="base.vn" />
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_tai" model="res.partner">
         <field name="name">Đỗ Văn Tài</field>

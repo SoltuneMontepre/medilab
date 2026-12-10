@@ -35,7 +35,8 @@ else:
 
 # The statuses of a test still open for work: it can be measured, scheduled or cancelled.
 OPEN_STATUSES = ("waiting", "assigned", "testing")
-# The statuses of a sample while results can be entered for its tests.
+# The statuses of a sample while results can be entered for its tests and they can be sent to a subcontractor: from when
+# the laboratory received it, not while it is expected, being collected or on hold.
 OPEN_SAMPLE_STATUSES = ("received", "in_department", "testing")
 # The statuses of a sample test while a result can be entered for it: open, or sent to a subcontractor.
 MEASURABLE_STATUSES = (*OPEN_STATUSES, "outsourced")
@@ -105,7 +106,7 @@ class SampleTest(models.Model, SampleTestBase):
         # Results of the test, the latest entered first.
         result_ids = fields.One2many(MODEL_TEST_RESULT, "sample_test_id", string="Results")
         # The way of testing chosen for it, or its sample type's default while none is chosen.
-        way_id = fields.Many2one(MODEL_PARAMETER_METHOD, string="Way of Testing", compute="_compute_way_id")
+        way_id = fields.Many2one(MODEL_PARAMETER_METHOD, string="Effective Way of Testing", compute="_compute_way_id")
         # The latest result's value with its unit; empty before a result is entered.
         result_display = fields.Char(string="Result", compute="_compute_result_display")
         # The regulation limit the latest result is compared with; empty without one.
@@ -134,8 +135,9 @@ class SampleTest(models.Model, SampleTestBase):
         outsourcing_method_ids = fields.Many2many(
             MODEL_PARAMETER_METHOD, string="Agreed Subcontracted Ways", compute="_compute_subcontracted_method_ids"
         )
-        # True when the current person belongs to the department of the test's testing task, which may outsource it
-        # straight away; the Lab Head belongs to every department.
+        # True when the current person belongs to the department the test belongs to, that of its testing task or,
+        # before it has one, of its way of testing, which may outsource it straight away; the Lab Head belongs to every
+        # department.
         tested_by_my_department = fields.Boolean(compute="_compute_tested_by_my_department")
         # True when the head may move the outsourced test to another subcontractor: no dispatch holds it, such as after
         # its dispatch was cancelled.
@@ -487,6 +489,15 @@ class SampleTest(models.Model, SampleTestBase):
         """The department of the test's latest testing task, finished or not."""
         return self._latest_testing_task().department_id
 
+    def _testing_department(self):
+        """The department the test belongs to, which approves its results: that of its latest testing task, or before it
+        has one, such as when it was outsourced before a department received its sample, that of the way of testing the
+        customer accepted, of the default in-house way of its parameter on the sample's type, or of the in-house way the
+        Lab Head routed it to. Empty when none of them has a department."""
+        self.ensure_one()
+        test = self.sudo()
+        return test._tested_by() or test.sample_id._department_by_test()[test]
+
     def _reopen_testing_task(self):
         """Give the test's latest testing task back to its assignee, or to its queue, once it was done."""
         task = self._latest_testing_task()
@@ -564,6 +575,7 @@ class SampleTest(models.Model, SampleTestBase):
         if not self.outsourcing_suggested or self.status not in OPEN_STATUSES:
             raise UserError(self.env._("%s is not suggested for outsourcing.", self.display_name))
         self._check_no_result()
+        self._check_sample_in_laboratory()
         return self._send_to_subcontractor(way)
 
     def _check_no_result(self):
@@ -571,10 +583,21 @@ class SampleTest(models.Model, SampleTestBase):
         if self.sudo().result_ids:
             raise UserError(self.env._("%s already has a result, so it cannot be outsourced.", self.display_name))
 
+    def _check_sample_in_laboratory(self):
+        """A test is sent to a subcontractor only once the laboratory holds its sample."""
+        if self.sudo().sample_id.status not in OPEN_SAMPLE_STATUSES:
+            raise UserError(
+                self.env._(
+                    "%s is outsourced only once its sample has reached the laboratory, not while it is expected, "
+                    "being collected or on hold.",
+                    self.display_name,
+                )
+            )
+
     def _outsource_now(self, way, reason):
-        """The department testing a waiting, assigned or started test without a result, or the Lab Head, sends it to the
-        subcontractor of the way of testing straight away in an emergency, with a reason, without an outsourcing
-        suggestion."""
+        """The department testing a waiting, assigned or started test without a result whose sample the laboratory holds,
+        or the Lab Head, sends it to the subcontractor of the way of testing straight away in an emergency, with a reason,
+        without an outsourcing suggestion."""
         self.ensure_one()
         if not ((reason or "").strip()):
             raise UserError(self.env._("Give a reason for outsourcing the test straight away."))
@@ -587,6 +610,7 @@ class SampleTest(models.Model, SampleTestBase):
                 )
             )
         self._check_no_result()
+        self._check_sample_in_laboratory()
         if not self.tested_by_my_department:
             raise UserError(
                 self.env._("Only the department testing %s can outsource it straight away.", self.display_name)
@@ -633,9 +657,9 @@ class SampleTest(models.Model, SampleTestBase):
         return self.env[MODEL_MACHINE_BOOKING]._is_lab_head() or self._tested_by_department_of(person)
 
     def _tested_by_department_of(self, person):
-        """True when the person belongs to the department of the test's testing task."""
+        """True when the person belongs to the department the test belongs to."""
         self.ensure_one()
-        department = self._testing_task().department_id
+        department = self._testing_department()
         return bool(person and department and department == person.department_id)
 
     def _send_to_subcontractor(self, way, emergency_reason: str | bool = False):
@@ -673,7 +697,7 @@ class SampleTest(models.Model, SampleTestBase):
             test._release_bookings()
             test._end_measurements()
         # The subcontractor or a lab QA enters its result, so no in-house testing task stays open; the test still
-        # belongs to the department of its latest testing task.
+        # belongs to the department of its latest testing task, or of its accepted or default way without one.
         self.env[MODEL_TASK]._cancel_for_document(test, TESTING_ACTION)
         dispatches = self.env[MODEL_SUBCONTRACT_DISPATCH]
         dispatch = dispatches.search(

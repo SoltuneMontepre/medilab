@@ -31,6 +31,25 @@ ASSIGN_ARGUMENTS = {
     "additionalProperties": False,
 }
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_TASK, name)
+        for name in (
+            "assignee_id",
+            "department_id",
+            "deadline",
+            "note",
+            "_assignable_people",
+            "_assignable_departments",
+            "_assign_from_phone",
+            "_create_by_hand",
+            "_mobile_detail",
+        )
+    ),
+    (MODEL_PERSON, "department_id"),
+]
+
 
 def assignee_of(env, arguments):
     """The person named, among those the person may give a task to; another is not found."""

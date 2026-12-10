@@ -22,6 +22,24 @@ VERSION_ID = {
     "additionalProperties": False,
 }
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_REPORT_TEMPLATE_VERSION, name)
+        for name in (
+            "template_id",
+            "number",
+            "language",
+            "state",
+            "made_available_at",
+            "_has_permission",
+            "action_make_available",
+            "action_new_draft",
+            "action_archive",
+        )
+    ),
+]
+
 
 def may(action):
     return lambda env: env[MODEL_REPORT_TEMPLATE_VERSION]._has_permission(action)

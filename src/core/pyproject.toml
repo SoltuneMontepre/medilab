@@ -49,6 +49,7 @@ dev = [
 # so uv only manages the environment and the lock file.
 [tool.uv]
 package = false
+link-mode = "copy"
 
 [tool.ruff]
 target-version = "py312"

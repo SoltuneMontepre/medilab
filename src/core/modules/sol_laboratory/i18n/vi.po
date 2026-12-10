@@ -8205,7 +8205,6 @@ msgstr "Thời điểm bắt đầu giao"
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model,name:sol_laboratory.model_hr_department
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
@@ -8234,6 +8233,11 @@ msgstr "Thời điểm bắt đầu giao"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
 msgid "Department"
 msgstr "Phòng Ban"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
+msgid "Available Departments"
+msgstr "Phòng Ban Có Thể Bàn Giao"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -21399,7 +21403,6 @@ msgstr "Khôi phục từ"
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
@@ -21409,6 +21412,11 @@ msgstr "Khôi phục từ"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Result"
 msgstr "Kết quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
+msgid "Measured Result"
+msgstr "Kết quả đo"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -22922,7 +22930,6 @@ msgstr "Ký phiên bản của tệp phòng thí nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_image
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__signature
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
@@ -22931,6 +22938,7 @@ msgid "Signature"
 msgstr "Chữ Ký"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signature_attachment_id
 msgid "Signature Attachment"
 msgstr "Tệp đính kèm chữ ký"
@@ -23164,13 +23172,17 @@ msgstr "Loại mã đăng ký"
 #. module: sol_laboratory
 #. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Size"
 msgstr "Kích thước"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
+msgid "Size in Bytes"
+msgstr "Kích thước tính bằng byte"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_archive_file__size_bytes
@@ -23295,10 +23307,14 @@ msgid "Spouse Legal Name"
 msgstr "Tên pháp lý của vợ/chồng"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_image
 msgid "Staff Signature"
 msgstr "Chữ ký nhân viên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
+msgid "Staff Signature Attachment"
+msgstr "Tệp đính kèm chữ ký nhân viên"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__stamped_attachment_id
@@ -27866,14 +27882,19 @@ msgstr "Đang chờ mở khóa"
 #: model:ir.model,name:sol_laboratory.model_medilab_parameter_method
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__parameter_method_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Way of Testing"
 msgstr "Cách Thử"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
+msgid "Effective Way of Testing"
+msgstr "Cách Thử Áp Dụng"
 
 #. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
@@ -30183,9 +30204,29 @@ msgid "%s already has a result, so it cannot be outsourced."
 msgstr "%s đã có kết quả nên không thể gửi thầu phụ."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"%s is outsourced only once its sample has reached the laboratory, not while "
+"it is expected, being collected or on hold."
+msgstr ""
+"%s chỉ được gửi thầu phụ khi mẫu của nó đã về đến đơn vị, không phải khi "
+"mẫu đang chờ, đang đi lấy tại khách hàng hay đang tạm giữ."
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
 msgid "Permission: assistant.action.read.all"
 msgstr "Quyền: assistant.action.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr "Quyền: assistant.limit.request.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
+msgstr "Quyền: assistant.limit.request.read.all"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__source__assistant

@@ -53,7 +53,7 @@ Blocking LSP operations run in worker threads so MCP cancellation and disconnect
 
 The MCP tools and the editor's native LSP run separate OdooLS processes on the same `odools.toml`. Cursor Agent and the Cursor editor are configured and checked separately: the Agent uses MCP, the editor uses the extension.
 
-Start a new session after setup; existing agents keep their processes and configurations. Cursor's project configuration also holds the Doppler, SonarQube, Postgres, Context7 and diagram servers of `.mcp.json`. Codex's project configuration includes Odoo, Serena, Context7 and Doppler and leaves global MCP definitions alone.
+Start a new session after setup; existing agents keep their processes and configurations. Claude Code, Cursor Agent and Codex use project configurations for Odoo, Serena, Doppler, SonarQube, Postgres, Context7, Filesystem and draw.io.
 
 ### Diagram servers
 
@@ -61,7 +61,7 @@ Start a new session after setup; existing agents keep their processes and config
 
 ### Database access
 
-The `postgres` server inspects records and schema of the local Compose database. Claude Code and Cursor run `postgres-mcp==0.3.0 --access-mode=restricted`, which runs read-only SQL and rejects `CREATE`, `INSERT`, `DROP`, temporary tables and statements chained after a `SELECT`. It pins `pglast==7.2.0`, which PyPI no longer serves, so `tools/odoo-intelligence/postgres-overrides.txt` replaces it with `pglast==7.21`; the path is relative, so the client must start the server from the worktree root. Its URL holds the Compose default credentials of the local database; set `DATABASE_URI` in the environment to reach a local database with other credentials. Never point it at a shared or production database.
+The `postgres` server inspects records and schema of the local Compose database. Claude Code, Cursor and Codex run `postgres-mcp==0.3.0 --access-mode=restricted`, which runs read-only SQL and rejects `CREATE`, `INSERT`, `DROP`, temporary tables and statements chained after a `SELECT`. It pins `pglast==7.2.0`, which PyPI no longer serves, so `tools/odoo-intelligence/postgres-overrides.txt` replaces it with `pglast==7.21`; the path is relative, so the client must start the server from the worktree root. The default URL uses the local Compose credentials and port `15432`. To inspect a worktree that uses a different PostgreSQL port, check `MEDILAB_DB_PORT` in its `tools/infrastructure/.env` and set `DATABASE_URI` in the client environment before starting a new session. Never point it at a shared or production database.
 
 Writing through MCP needs a separate development configuration that the owner has authorized for that change, such as a personal, uncommitted server entry with `--access-mode=unrestricted`. Restricted mode filters statements in the MCP server; for stronger enforcement, connect it as a PostgreSQL role that has only `SELECT` and `USAGE` grants.
 
@@ -126,6 +126,8 @@ The probe writes `.local/verification/cursor-editor.json`. It quits its test win
 
 ## Maintenance and troubleshooting
 
+- **Commands work in PowerShell but MCP startup fails in Codex Desktop on Windows:** make `uv`, `uvx`, `doppler`, `node` and `npx` available on the Windows user PATH. If mise manages the commands, add its shims directory. Restart Codex Desktop after updating PATH and open a new session in the worktree.
+- **Custom dependency locations:** the MCP launchers use each tool's default paths when no custom paths are set. For a custom location, set the variables for the tools you use in the client environment: `MISE_DATA_DIR` and `MISE_CACHE_DIR` for mise shims, `NPM_CONFIG_CACHE` for npm, and `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR` and `UV_TOOL_DIR` for uv. Codex forwards these variables to the MCP servers that use them. On Windows, set them at the user level for Codex Desktop.
 - **Missing Terraform blocks Serena:** rerun setup, then use the repository's Serena launcher. It prepends the local Terraform directory only to that process's PATH.
 - **Doppler servers report `you must provide a token`:** `doppler login` stores the token for a directory scope, and on Windows the scope match is case-sensitive. When the client opens the workspace as `d:\medilab` but the token is scoped to `D:\`, Doppler, SonarQube and Context7 fail; check `doppler configure --scope .` from the path the client uses and log in again for that scope, for example `doppler login --scope "d:\"`.
 - **Claude Code hooks in Cursor:** Cursor also runs the hooks of `.claude/settings.json`, through PowerShell on Windows. The hook commands therefore use no shell variables: they start through the same launcher as the MCP servers, which finds the checkout from the working directory, so they run the same in bash and PowerShell.

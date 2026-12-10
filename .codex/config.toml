@@ -1,19 +1,49 @@
 [mcp_servers.odoo]
 command = "uv"
 args = ["run", "--no-project", "python", "-c", "import runpy; from pathlib import Path; runpy.run_path(str(next(p / 'tools/odoo-intelligence/run.py' for p in [Path.cwd(), *Path.cwd().parents] if (p / 'tools/odoo-intelligence/run.py').is_file())), run_name='__main__')", "mcp"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "UV_CACHE_DIR", "UV_PYTHON_INSTALL_DIR", "UV_TOOL_DIR"]
 startup_timeout_sec = 60
 tool_timeout_sec = 660
 
 [mcp_servers.serena]
 command = "uv"
 args = ["run", "--no-project", "python", "-c", "import runpy; from pathlib import Path; runpy.run_path(str(next(p / 'tools/odoo-intelligence/run.py' for p in [Path.cwd(), *Path.cwd().parents] if (p / 'tools/odoo-intelligence/run.py').is_file())), run_name='__main__')", "serena-ide"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "UV_CACHE_DIR", "UV_PYTHON_INSTALL_DIR", "UV_TOOL_DIR", "NPM_CONFIG_CACHE"]
 startup_timeout_sec = 180
 tool_timeout_sec = 180
 
 [mcp_servers.context7]
 command = "doppler"
 args = ["run","--project","medilab","--config","dev","--","node","-e","process.env.CONTEXT7_API_KEY = process.env.CONTEXT7_TOKEN; require('child_process').spawn('npx -y @upstash/context7-mcp', { stdio: 'inherit', shell: true }).on('exit', process.exit)"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "NPM_CONFIG_CACHE"]
+startup_timeout_sec = 120
 
 [mcp_servers.doppler]
 command = "doppler"
 args = ["run","--project","medilab","--config","dev","--","npx","-y","@dopplerhq/mcp-server","--project","medilab"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "NPM_CONFIG_CACHE"]
+startup_timeout_sec = 120
+
+[mcp_servers.sonarqube]
+command = "doppler"
+args = ["run", "--project", "medilab", "--config", "dev", "--", "docker", "run", "--init", "--pull=always", "-i", "--rm", "-e", "SONARQUBE_TOKEN", "-e", "SONARQUBE_ORG=soltunemontepre", "sonarsource/sonarqube-mcp"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR"]
+startup_timeout_sec = 120
+
+[mcp_servers.postgres]
+command = "uvx"
+args = ["--python", "3.13", "--overrides", "tools/odoo-intelligence/postgres-overrides.txt", "--with", "mcp<2", "postgres-mcp==0.3.0", "--access-mode=restricted", "postgresql://root:root@localhost:15432/medilab"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "UV_CACHE_DIR", "UV_PYTHON_INSTALL_DIR", "UV_TOOL_DIR", "DATABASE_URI"]
+startup_timeout_sec = 120
+
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "."]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "NPM_CONFIG_CACHE"]
+startup_timeout_sec = 120
+
+[mcp_servers.drawio]
+command = "npx"
+args = ["-y", "@drawio/mcp@1.6.1"]
+env_vars = ["MISE_DATA_DIR", "MISE_CACHE_DIR", "NPM_CONFIG_CACHE"]
+startup_timeout_sec = 120
