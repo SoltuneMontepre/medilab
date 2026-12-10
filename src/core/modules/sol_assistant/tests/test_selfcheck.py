@@ -141,7 +141,7 @@ class SelfcheckDatabaseTest(TransactionCase):
 
     def test_each_uses_entry_is_found_on_the_models(self):
         module = types.ModuleType("selfcheck_case")
-        module.USES = [("res.partner", "name"), ("res.partner", "missing_name"), ("res.partner",)]
+        vars(module)[selfcheck.USES] = [("res.partner", "name"), ("res.partner", "missing_name"), ("res.partner",)]
         owner = "operations/selfcheck_case.py"
         with patch.dict(sys.modules, {f"{selfcheck.PACKAGE}.operations.selfcheck_case": module}):
             found = selfcheck.uses(self.env, [owner])

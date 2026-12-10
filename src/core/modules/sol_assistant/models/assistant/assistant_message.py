@@ -61,3 +61,8 @@ class AssistantMessage(models.Model, AssistantMessageBase):
         input_tokens = fields.Integer(readonly=True)
         # The tokens Bedrock wrote in the message.
         output_tokens = fields.Integer(readonly=True)
+
+    def _answer_list(self):
+        """The answers of the message's calls, or an empty list when it has none."""
+        self.ensure_one()
+        return self.answers if isinstance(self.answers, list) else []

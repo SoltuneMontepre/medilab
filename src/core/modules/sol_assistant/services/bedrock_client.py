@@ -20,6 +20,7 @@ import os
 import re
 import threading
 from collections.abc import Iterator
+from typing import Protocol
 
 from botocore.config import Config
 from botocore.exceptions import (
@@ -104,10 +105,16 @@ class StaticToken:
         return self._token
 
 
+class ConverseClient(Protocol):
+    """The call of Bedrock's runtime client that the assistant makes."""
+
+    def converse_stream(self, **request) -> dict: ...
+
+
 # One botocore session per key and one client per key, region and read timeout, for the life of the process: a
 # session loads Bedrock's service description once, and a client keeps its TLS connections open between calls.
 _sessions: dict[str, Session] = {}
-_clients: dict[tuple[str, str, int], object] = {}
+_clients: dict[tuple[str, str, int], ConverseClient] = {}
 _clients_lock = threading.Lock()
 
 
@@ -220,7 +227,7 @@ class BedrockClient:
             "inferenceConfig": {"maxTokens": max_tokens},
         }
         if operations:
-            request["toolConfig"] = {
+            tool_config: dict = {
                 "tools": [
                     {
                         "toolSpec": {
@@ -233,7 +240,8 @@ class BedrockClient:
                 ]
             }
             if must_call:
-                request["toolConfig"]["toolChoice"] = {"any": {}}
+                tool_config["toolChoice"] = {"any": {}}
+            request["toolConfig"] = tool_config
         response = self._send(request, timeout)
         call: dict = {}
         try:

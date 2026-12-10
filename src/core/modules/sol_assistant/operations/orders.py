@@ -35,9 +35,104 @@ from odoo.addons.sol_assistant.services.operations import (
 from odoo.addons.sol_assistant.services.parts.chips import chip_name
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
+from odoo.addons.sol_assistant.services.times import required_date
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SAMPLE_TYPE
 
 _lt = LazyTranslate(__name__)
+
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_ORDER, name)
+        for name in (
+            "_has_permission",
+            "currency_id",
+            "customer_id",
+            "partner_id",
+            "user_id",
+            "state",
+            "order_status",
+            "quotation_follow_up",
+            "source",
+            "submitted_at",
+            "claimed_at",
+            "confirmed_at",
+            "requested_date",
+            "committed_date",
+            "amount_untaxed",
+            "amount_tax",
+            "amount_total",
+            "collection_method",
+            "collection_address",
+            "expected_collection_date",
+            "collection_time",
+            "collection_note",
+            "expects_samples",
+            "has_open_collection",
+            "payment_deadline",
+            "payment_method",
+            "advance_mode",
+            "advance_value",
+            "balance_due",
+            "quotation_ids",
+            "quotation_approval",
+            "approval_status",
+            "approval_waiting_for",
+            "can_perform",
+            "can_perform_reason",
+            "in_time",
+            "in_time_reason",
+            "priority_request",
+            "priority_impact",
+            "priority_earliest_date",
+            "priority_review_status",
+            "payment_status",
+            "payment_request_id.kind",
+            "payment_request_id.state",
+            "payment_request_id.amount",
+            "payment_request_id.verified_amount",
+            "payment_request_id.pending_amount",
+            "payment_request_id.remaining_amount",
+            "payment_request_id.deadline",
+            "order_line.product_id",
+            "order_line.sample_type_id",
+            "order_line.product_uom_qty",
+            "order_line.price_unit",
+            "order_line.discount",
+            "order_line.price_subtotal",
+            "order_line.expected_sample_count",
+            "order_line.expected_sample_summary",
+            "order_line.sampling_preservation",
+            "order_line.linked_line_ids",
+            "order_line.parameter_method_id",
+            "order_line.offered_method_ids",
+            "order_line.default_way_notice",
+            "_latest_quotation",
+            "_catalog_lines",
+            "_discount_lines",
+            "_approval_rejection_reason",
+        )
+    ),
+    *(
+        (MODEL_QUOTATION, name)
+        for name in ("order_id", "revision", "status", "sent_at", "amount_total", "decline_reason")
+    ),
+    *(
+        (MODEL_PRODUCT, name)
+        for name in (
+            "service_package_id",
+            "parameter_id._default_way",
+            "parameter_id._offered_ways",
+            "list_price",
+            "currency_id",
+            "_catalog_domain",
+            "_orderable_sample_types",
+        )
+    ),
+    (MODEL_CUSTOMER, "partner_id"),
+    *((MODEL_CANCELLATION_REQUEST, name) for name in ("order_id", "reason", "status")),
+    *((MODEL_SUPPORT_REQUEST, name) for name in ("order_id", "subject", "status")),
+]
 
 
 def works_with_orders(env):
@@ -215,9 +310,9 @@ def period_domain(env, field_name, arguments):
         domain &= Domain(field_name, ">=", utc(first))
     try:
         if arguments.get("date_from"):
-            domain &= Domain(field_name, ">=", utc(fields.Date.to_date(arguments["date_from"])))
+            domain &= Domain(field_name, ">=", utc(required_date(arguments["date_from"])))
         if arguments.get("date_to"):
-            domain &= Domain(field_name, "<", utc(fields.Date.to_date(arguments["date_to"]) + timedelta(days=1)))
+            domain &= Domain(field_name, "<", utc(required_date(arguments["date_to"]) + timedelta(days=1)))
     except ValueError as error:
         raise OperationRefused(env._("A date must be written as YYYY-MM-DD.")) from error
     return domain

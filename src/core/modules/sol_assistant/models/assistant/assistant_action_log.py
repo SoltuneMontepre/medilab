@@ -38,7 +38,7 @@ class AssistantAction(models.Model, AssistantActionBase):
     def _compute_operation_label(self):
         operations = declared_operations()
         for action in self:
-            operation = operations.get(action.operation)
+            operation = operations.get(action.operation) if action.operation else None
             action.operation_label = operation.label_in(self.env) if operation else action.operation
 
     @api.depends("operation")

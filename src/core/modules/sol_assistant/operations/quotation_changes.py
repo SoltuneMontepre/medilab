@@ -6,7 +6,7 @@ from odoo import fields
 from odoo.fields import Domain
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.sol_assistant.constants.commerce import FINISHED_ORDER_STATUSES, MODEL_ORDER
+from odoo.addons.sol_assistant.constants.commerce import FINISHED_ORDER_STATUSES, MODEL_ORDER, MODEL_QUOTATION
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_READ, TIER_SIGN
 from odoo.addons.sol_assistant.operations import order_checks
 from odoo.addons.sol_assistant.operations.order_changes import ORDER_ARGUMENTS, deadline_of, done, spoken_day, the_order
@@ -25,6 +25,25 @@ from odoo.addons.sol_assistant.services.summaries import change, fields_summary,
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_ORDER, name)
+        for name in (
+            "state",
+            "order_status",
+            "payment_deadline",
+            "approval_status",
+            "approval_can_sign",
+            "customer_id",
+            "user_id",
+            "_latest_quotation",
+            "_approval_figures",
+        )
+    ),
+    (MODEL_QUOTATION, "status"),
+]
+
 
 def local_day(order, moment):
     return spoken_day(order.env, fields.Datetime.context_timestamp(order, moment).date()) if moment else ""
@@ -38,7 +57,7 @@ def extended(env, arguments):
             env._("Only the payment deadline of a sent quotation whose order is not confirmed is extended.")
         )
     deadline = deadline_of(env, order, arguments)
-    if deadline <= fields.Datetime.now():
+    if deadline is None or deadline <= fields.Datetime.now():
         raise OperationRefused(env._("Give a payment deadline that is still to come."))
     return order, deadline
 

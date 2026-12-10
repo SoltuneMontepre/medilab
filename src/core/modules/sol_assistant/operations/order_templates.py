@@ -26,6 +26,35 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_ORDER_TEMPLATE, name)
+        for name in (
+            "_has_permission",
+            "customer_id",
+            "line_ids.product_id",
+            "line_ids.quantity",
+            "line_ids._unavailability_reason",
+            "source_customer_matches",
+            "source_order_id",
+            "_check_source",
+            "action_create_order",
+        )
+    ),
+    *((MODEL_ORDER_TEMPLATE_SAVE, name) for name in ("order_id", "action_save")),
+    *(
+        (MODEL_ORDER, name)
+        for name in (
+            "customer_id",
+            "amount_total",
+            "action_save_as_template",
+            "_catalog_lines",
+            "order_line.product_uom_qty",
+        )
+    ),
+]
+
 
 def works_with_templates(env):
     return installed(MODULE_COMMERCE)(env) and env[MODEL_ORDER_TEMPLATE]._has_permission("read")

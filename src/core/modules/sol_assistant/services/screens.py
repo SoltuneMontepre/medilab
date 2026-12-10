@@ -204,6 +204,8 @@ def locate(env, model, target, record=None, subject=""):
 
     steps.append(_open_step(env, model, record, subject))
     layout = layout_of(env, model, record)
+    if layout is None:
+        return _located(steps, screen, record, reason=REASON_HIDDEN)
     if kind == TARGET_ACTION_MENU:
         return _in_action_menu(env, model, target.get("name", ""), record, layout, screen, steps)
     if kind == TARGET_CHATTER:

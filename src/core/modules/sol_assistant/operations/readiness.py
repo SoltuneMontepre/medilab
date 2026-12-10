@@ -24,6 +24,28 @@ _lt = LazyTranslate(__name__)
 # What the check is asked about, each by the id of its record.
 TARGETS = ("parameter_id", "way_id", "method_id", "scope_line_id")
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_PARAMETER_METHOD, name)
+        for name in (
+            "parameter_id",
+            "method_id",
+            "subcontractor_id",
+            "applicability_ids.sample_type_id",
+            "applicability_ids.is_accredited",
+            "_unavailable_reasons",
+            "_blocked_reason",
+            "_applicability",
+        )
+    ),
+    *((MODEL_ACCREDITATION_SCOPE_LINE, name) for name in ("method_id", "parameter_ids", "sample_type_ids")),
+    *(
+        (MODEL_TEST_REQUEST, name)
+        for name in ("_feasibility_reason_text", "_feasibility_cause_text", "_unmarked_count")
+    ),
+]
+
 
 def named(record):
     return {"id": record.id, "name": record.display_name} if record else None

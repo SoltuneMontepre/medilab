@@ -17,6 +17,9 @@ from odoo.addons.sol_assistant.services.questions import asked, question, questi
 # The kinds of record a question offers, each of one model.
 RECORD_KINDS = [kind for kind, models in LOOKUP_KINDS.items() if len(models) == 1]
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = []
+
 
 @assistant_operation(
     "question.ask",

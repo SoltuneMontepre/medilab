@@ -18,6 +18,9 @@ from odoo.addons.sol_assistant.services.records import listed
 
 _lt = LazyTranslate(__name__)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = []
+
 
 def list_description(spec):
     filters = [f"by its {spec.status}"] if spec.status else []

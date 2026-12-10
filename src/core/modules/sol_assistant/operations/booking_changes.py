@@ -210,7 +210,7 @@ def booking_to_move(env, arguments):
             )
         )
     start, preview, by_end = checked_slot(env, booking, arguments)
-    if not start:
+    if not start or preview is None:
         raise OperationRefused(env._("Give the start or the end the person asked for."))
     return booking, start, preview, by_end
 
