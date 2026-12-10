@@ -40,11 +40,19 @@ def test_launcher_finds_this_checkout_from_a_subdirectory():
 
 
 def test_clients_read_the_database_without_writing():
-    for name, servers in {"claude": CLAUDE, "cursor": CURSOR}.items():
+    for name, servers in CLIENTS.items():
         args = servers["postgres"]["args"]
         assert [arg for arg in args if arg.startswith("--access-mode")] == ["--access-mode=restricted"], name
         assert "postgres-mcp==0.3.0" in args, name
         assert not any(arg.startswith("postgres-mcp") and arg != "postgres-mcp==0.3.0" for arg in args), name
+    assert "DATABASE_URI" in CODEX["postgres"]["env_vars"]
+
+
+def test_codex_inherits_optional_mise_paths_without_setting_machine_paths():
+    variables = {"MISE_DATA_DIR", "MISE_CACHE_DIR"}
+    for name, server in CODEX.items():
+        assert variables <= set(server.get("env_vars", [])), name
+        assert variables.isdisjoint(server.get("env", {})), name
 
 
 def test_claude_hooks_run_through_the_launcher_without_shell_variables():
