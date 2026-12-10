@@ -13,7 +13,9 @@ from odoo.addons.sol_assistant.constants.models import (
 from odoo.addons.sol_assistant.constants.operations import TIER_WRITE
 from odoo.addons.sol_assistant.controllers import laboratory_api_assistant
 from odoo.addons.sol_assistant.services import operations
+from odoo.addons.sol_assistant.services.document_reads import searchable_name
 from odoo.addons.sol_assistant.services.operations import assistant_operation, declared_operations
+from odoo.addons.sol_assistant.services.parts import tagging
 from odoo.addons.sol_assistant.services.turn import Turn
 from odoo.addons.sol_assistant.tests.assistant_case import StubClient, calling
 from odoo.addons.sol_laboratory.constants.laboratory_files import IDEMPOTENCY_CONFLICT
@@ -141,6 +143,11 @@ class TestAssistantPhone(PhoneCalls):
 
         self.assertIn(("medilab.person", self.person.id), [(chip["model"], chip["id"]) for chip in found])
         self.assertEqual(self.answered(self.on_phone(self.person, "GET", "/assistant/records?q="))["records"], [])
+
+    def test_typing_a_code_no_record_has_finds_nothing(self):
+        self.assertEqual(tagging.search(self.env, "ZZ.99.0042 nothing"), [])
+        self.assertFalse(searchable_name(self.env["medilab.plan.revision.move"]))
+        self.assertTrue(searchable_name(self.env["medilab.person"]))
 
     def test_leaving_the_signing_screen_unsigned_cancels_the_signing(self):
         conversation = self.conversation()

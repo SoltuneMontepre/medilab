@@ -181,17 +181,34 @@ def read_schema():
     }
 
 
+def searchable_code(field):
+    """Whether a model's code field is text a search can compare, not one computed only for the screen."""
+    return field is not None and field.type == "char" and field._description_searchable
+
+
+def searchable_name(model, depth=3):
+    """Whether a search by display name compares text: the model names its records by a searchable field, following a
+    name taken from a linked record, such as a plan move named after its booking, which has no name of its own."""
+    if model._rec_names_search:
+        return True
+    field = model._fields.get(model._rec_name or "")
+    if field is None or not field._description_searchable:
+        return False
+    if field.type == "many2one":
+        return depth > 0 and searchable_name(model.env[field.comodel_name], depth - 1)
+    return True
+
+
 def text_domain(env, spec, text):
     """The records of the type a text finds: by their name as the type's own search reads it, their code, and the
-    fields the table names, such as a scope line's certificate number."""
+    fields the table names, such as a scope line's certificate number; none when the type has no such text."""
     model = env[spec.model]
     names = list(spec.searched)
-    if model._rec_names_search or model._rec_name in model._fields:
+    if searchable_name(model):
         names.append("display_name")
-    code = model._fields.get("code")
-    if code is not None and code.type == "char":
+    if searchable_code(model._fields.get("code")):
         names.append("code")
-    return Domain.OR(Domain(name, "ilike", text) for name in names or ["display_name"])
+    return Domain.OR(Domain(name, "ilike", text) for name in names)
 
 
 def list_domain(env, spec, arguments):
