@@ -9017,3 +9017,24 @@ msgstr "Hồ Sơ Trợ Lý Của Vai Trò"
 #: model:ir.model,name:sol_assistant.model_medilab_signing_confirmation
 msgid "Signing Confirmation"
 msgstr "Xác nhận ký"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__idempotency_key
+msgid "Idempotency Key"
+msgstr "Khóa chống lặp yêu cầu"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__sent_by_device_id
+msgid "Sent By Device"
+msgstr "Gửi từ điện thoại"
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_message_device_idempotency_key_unique
+msgid "This phone already sent a message with this Idempotency-Key."
+msgstr "Điện thoại này đã gửi một tin nhắn với Idempotency-Key này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
+msgid "This Idempotency-Key was already sent with another request."
+msgstr "Idempotency-Key này đã được gửi kèm một yêu cầu khác."

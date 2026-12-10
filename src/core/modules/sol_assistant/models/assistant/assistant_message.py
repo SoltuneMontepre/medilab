@@ -8,7 +8,11 @@ from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_CONVERSATION,
     MODEL_ASSISTANT_MESSAGE,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_IR_ATTACHMENT,
+    MODEL_LABORATORY_DEVICE,
+    MODEL_LABORATORY_IDEMPOTENCY_MIXIN,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_assistant_message as AssistantMessageBase
@@ -16,11 +20,13 @@ else:
     AssistantMessageBase = object
 
 
-# Tin Nhắn Của Cuộc Trò Chuyện
+# Tin Nhắn Của Cuộc Trò Chuyện: a message the phone sends is kept once per Idempotency-Key.
 class AssistantMessage(models.Model, AssistantMessageBase):
     _name = MODEL_ASSISTANT_MESSAGE
+    _inherit = [MODEL_LABORATORY_IDEMPOTENCY_MIXIN]
     _description = "Assistant Message"
     _order = "id"
+    _idempotency_device_field = "sent_by_device_id"
 
     if not TYPE_CHECKING:
         # The conversation the message belongs to.
@@ -61,6 +67,13 @@ class AssistantMessage(models.Model, AssistantMessageBase):
         input_tokens = fields.Integer(readonly=True)
         # The tokens Bedrock wrote in the message.
         output_tokens = fields.Integer(readonly=True)
+        # The phone the person sent the message from; empty for one sent on the web.
+        sent_by_device_id = fields.Many2one(MODEL_LABORATORY_DEVICE, readonly=True, copy=False, ondelete="set null")
+
+    _device_idempotency_key_unique = models.UniqueIndex(
+        "(sent_by_device_id, idempotency_key) WHERE idempotency_key IS NOT NULL",
+        "This phone already sent a message with this Idempotency-Key.",
+    )
 
     def _answer_list(self):
         """The answers of the message's calls, or an empty list when it has none."""

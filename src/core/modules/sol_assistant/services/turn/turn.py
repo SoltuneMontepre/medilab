@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from odoo import api, fields
+from odoo.exceptions import ConcurrencyError
 
 from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_DONE,
@@ -15,6 +16,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     AREAS_PER_TURN,
     CALL_SECONDS,
     MODE_READ_ONLY,
+    ORIGIN_WEB,
     RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
@@ -64,6 +66,7 @@ from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
     LimitReached,
+    SentAgain,
     TurnRefused,
     checked_documents,
     checked_images,
@@ -73,6 +76,7 @@ from odoo.addons.sol_assistant.services.turn.intake import (
     named_ids,
 )
 from odoo.addons.sol_assistant.services.turn.stream import NO_USAGE, stream_round
+from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_DEVICE
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 _logger = logging.getLogger(__name__)
@@ -148,6 +152,9 @@ class Turn:
         references=(),
         acknowledged=(),
         documents=(),
+        origin=ORIGIN_WEB,
+        device_id=None,
+        idempotency_key=None,
     ):
         self.registry = registry
         self.uid = uid
@@ -171,6 +178,12 @@ class Turn:
         self.action_id = action_id
         # The positions of the warnings of its summary the person ticked before Do it.
         self.acknowledged = list(acknowledged)
+        # Where the turn was asked, the web or the phone, which its actions keep as their origin.
+        self.origin = origin
+        # The phone the message was sent from and the Idempotency-Key it was sent with, kept on the message so that a
+        # send of it again runs no second turn.
+        self.device_id = device_id
+        self.idempotency_key = idempotency_key
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
         # How many other areas the turn was given, at most AREAS_PER_TURN.
@@ -340,7 +353,21 @@ class Turn:
                 self.models = stages.models(env)
                 self.client = self.sender = BedrockClient(self.models.act)
             if self.action_id is None:
-                keep_message(self.messages(env), conversation, text, images, references, documents)
+                device = env[MODEL_LABORATORY_DEVICE].browse(self.device_id) if self.device_id else None
+                try:
+                    keep_message(
+                        self.messages(env),
+                        conversation,
+                        text,
+                        images,
+                        references,
+                        documents,
+                        device,
+                        self.idempotency_key,
+                    )
+                except ConcurrencyError as error:
+                    # Another request with the same key kept the message meanwhile and answers it.
+                    raise SentAgain from error
                 reading = self.to_understand(env, text, images)
         return reading
 
@@ -394,7 +421,7 @@ class Turn:
             context = turn_context(env, conversation.mode, self.facts.language)
             self.facts.learn(context)
             self.history = History(stored, context, now)
-            self.scope = CallScope(persisted_id(conversation), conversation.mode or MODE_READ_ONLY)
+            self.scope = CallScope(persisted_id(conversation), conversation.mode or MODE_READ_ONLY, origin=self.origin)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
             self.scope.known_ids |= named_ids(env, stored)

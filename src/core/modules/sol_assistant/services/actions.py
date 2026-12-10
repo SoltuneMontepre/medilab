@@ -274,10 +274,10 @@ def withdraw(env, conversation_id, operation, arguments):
     return cards
 
 
-def propose(env, conversation_id, mode, operation, call, summary):
-    """Keep the action of a call before anything runs, with the cards of earlier turns it replaces withdrawn. A call
-    already kept answers its action, and so does the same change proposed earlier in this turn, which is never
-    proposed twice."""
+def propose(env, conversation_id, mode, operation, call, summary, origin=ORIGIN_WEB):
+    """Keep the action of a call before anything runs, with the cards of earlier turns it replaces withdrawn, and
+    where it was asked: the web or the phone. A call already kept answers its action, and so does the same change
+    proposed earlier in this turn, which is never proposed twice."""
     actions = stored(env)
     found = actions.search([("key", "=", call["id"])], limit=1)
     if found:
@@ -303,7 +303,7 @@ def propose(env, conversation_id, mode, operation, call, summary):
             "arguments_hash": arguments_hash(call["arguments"]),
             "summary": summary,
             "mode": mode,
-            "origin": ORIGIN_WEB,
+            "origin": origin,
             "key": call["id"],
         }
     )

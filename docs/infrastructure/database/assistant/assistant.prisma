@@ -35,39 +35,46 @@ model AssistantConversation {
   @@map("medilab_assistant_conversation")
 }
 
-/// A message of a conversation (Tin Nhắn Của Cuộc Trò Chuyện): the person's, the assistant's, or the answers of the operations it called. A trigram index on text serves the history's search.
+/// A message of a conversation (Tin Nhắn Của Cuộc Trò Chuyện): the person's, the assistant's, or the answers of the operations it called. A trigram index on text serves the history's search. A message the phone sends keeps the phone and its Idempotency-Key, so it is kept once.
+/// Partial unique index on sent_by_device_id and idempotency_key where idempotency_key is set.
 model AssistantMessage {
   /// Row identifier.
-  id              Int                   @id @default(autoincrement())
+  id                Int                   @id @default(autoincrement())
   /// The conversation the message belongs to.
-  conversation_id Int
+  conversation_id   Int
   /// Who wrote it: person, assistant or operation.
-  role            String                @db.VarChar
+  role              String                @db.VarChar
   /// What the person or the assistant wrote.
-  text            String?
+  text              String?
   /// The operations the assistant called in the message, each as its call's id, the operation's name and the arguments.
-  calls           Json?
+  calls             Json?
   /// The answers of the operations to those calls, each as the call's id, the operation's name, its data with the records it is about as model and id pairs, or why it was refused.
-  answers         Json?
+  answers           Json?
   /// The records the person's message names, such as the suggestion they chose, each as its model and id.
-  references      Json?
+  references        Json?
   /// The change the person made with Do it, for their message without text that goes on with the turn after it.
-  action_id       Int?
+  action_id         Int?
   /// The tokens Bedrock read to write the message, with those it read from or wrote to its prompt cache.
-  input_tokens    Int?
+  input_tokens      Int?
   /// The tokens Bedrock wrote in the message.
-  output_tokens   Int?
+  output_tokens     Int?
+  /// The phone the person sent the message from; empty for one sent on the web.
+  sent_by_device_id Int?
+  /// The Idempotency-Key the phone sent with the message; empty when it sent none.
+  idempotency_key   String?               @db.VarChar
   /// Creation and last-write audit columns.
-  create_uid      Int?
-  create_date     DateTime?             @db.Timestamp(6)
-  write_uid       Int?
-  write_date      DateTime?             @db.Timestamp(6)
-  conversation    AssistantConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
-  action          AssistantAction?      @relation(fields: [action_id], references: [id], onDelete: SetNull)
+  create_uid        Int?
+  create_date       DateTime?             @db.Timestamp(6)
+  write_uid         Int?
+  write_date        DateTime?             @db.Timestamp(6)
+  conversation      AssistantConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  action            AssistantAction?      @relation(fields: [action_id], references: [id], onDelete: SetNull)
+  /// The phone the message was sent from.
+  sent_by_device    LaboratoryDevice?     @relation(fields: [sent_by_device_id], references: [id], onDelete: SetNull)
   /// The images the person added to the message.
-  images          AssistantMessageImage[]
+  images            AssistantMessageImage[]
   /// The documents the person added to the message, kept to attach to a record.
-  files           AssistantMessageFile[]
+  files             AssistantMessageFile[]
 
   @@index([conversation_id])
   @@map("medilab_assistant_message")
@@ -231,6 +238,16 @@ model res_users {
   conversations AssistantConversation[] @relation("conversation_user")
   actions       AssistantAction[]       @relation("action_user")
   usages        AssistantUsage[]        @relation("usage_user")
+}
+
+/// Laboratory's device, a computer or a phone signed in, shown with the columns this module uses.
+model LaboratoryDevice {
+  /// Row identifier.
+  id       Int                @id @default(autoincrement())
+  /// The messages sent from the phone.
+  messages AssistantMessage[]
+
+  @@map("medilab_laboratory_device")
 }
 
 /// Odoo's attachments, which hold the images and documents of messages.

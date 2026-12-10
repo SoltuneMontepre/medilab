@@ -34,6 +34,11 @@ class LimitReached(TurnRefused):
         self.event = event
 
 
+class SentAgain(Exception):
+    """A message the phone sent again with the Idempotency-Key of one already kept: no second turn runs, and the send
+    is answered with the turn of the first."""
+
+
 def checked_text(env, text):
     """The message's text, refused when it is too long."""
     text = (text or "").strip()
@@ -130,15 +135,20 @@ def attached(message, files):
     )
 
 
-def keep_message(messages, conversation, text, images, references=(), documents=()):
+def keep_message(messages, conversation, text, images, references=(), documents=(), device=None, key=None):
     """Keep the person's message, its images, its documents and the records it names in the conversation, which it
-    names while it has no title of its own."""
+    names while it has no title of its own. A message sent from a phone keeps the phone and its Idempotency-Key, once
+    per key: a second request with the same key at once raises ConcurrencyError."""
     env = messages.env
     conversation._title_from(text or (env._("Image") if images else env._("File")))
     conversation.last_used_at = fields.Datetime.now()
-    message = messages.create(
-        {"conversation_id": conversation.id, "role": ROLE_PERSON, "text": text, "references": list(references) or False}
-    )
+    values = {
+        "conversation_id": conversation.id,
+        "role": ROLE_PERSON,
+        "text": text,
+        "references": list(references) or False,
+    }
+    message = messages._create_once(device, key, values) if device else messages.create(values)
     if images:
         message.image_ids = attached(message, images)
     if documents:
