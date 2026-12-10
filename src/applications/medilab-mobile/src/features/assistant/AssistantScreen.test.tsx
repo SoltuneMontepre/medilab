@@ -1,7 +1,7 @@
-import { fireEvent, screen } from "@testing-library/react-native";
-import { useLocalSearchParams } from "expo-router";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { router, useLocalSearchParams } from "expo-router";
 
-import type { AssistantEvent, AssistantSummaryLine } from "../../api";
+import type { AssistantEvent, AssistantSign, AssistantSummaryLine } from "../../api";
 import {
   AT,
   DONE,
@@ -18,17 +18,38 @@ import {
 } from "../../testing/assistant";
 import { fakeMediLab, kept } from "../../testing/fakeMediLab";
 import { renderSignedIn } from "../../testing/renderSignedIn";
+import { documentPath } from "../documents/documentPath";
 import { AssistantScreen } from "./AssistantScreen";
 import { period } from "./ChangeSummary";
 import { readableDate } from "./text";
 
 jest.mock("../../config", () => ({ serverUrl: "https://lab.example" }));
+// The screen's focus effect, run again as when the person comes back to the screen.
+const mockFocus: { effect?: () => void } = {};
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useLocalSearchParams: jest.fn(),
+  useFocusEffect: (effect: () => void) => {
+    mockFocus.effect = effect;
+  },
 }));
 
 const API = "https://lab.example/medilab/api/v1";
+
+// A test report Võ Văn Tài signs himself, as `events.sign` gives it.
+function sign(values: Partial<AssistantSign> = {}): AssistantEvent {
+  return {
+    type: "sign",
+    action_id: 61,
+    model: "medilab.test.report",
+    id: 12,
+    title: "Ký phiếu kết quả PKQ-0012",
+    blocked: null,
+    needs: [],
+    state: "signing",
+    ...values,
+  };
+}
 
 // A conversation of Võ Văn Tài, read from its events.
 function detail(events: AssistantEvent[]) {
@@ -272,6 +293,132 @@ describe("AssistantScreen", () => {
     expect(screen.getByText("Kịp hạn")).toBeOnTheScreen();
     expect(screen.getByText("Có nguy cơ trễ")).toBeOnTheScreen();
     expect(screen.getByText("và 10 mục khác")).toBeOnTheScreen();
+  });
+
+  it("makes a change only once its warnings are ticked, and sends the ticked ones with Do it", async () => {
+    const late = "Hạn chót mới đã qua.";
+    const mediLab = await open(
+      [
+        ...asked("Dời hạn chót TASK-0007"),
+        {
+          type: "action",
+          action: action({
+            summary: {
+              kind: "fields",
+              document: { model: "medilab.task", id: 7, name: "TASK-0007" },
+              changes: [{ field: "Hạn chót", before: "2026-12-10 09:00", after: "2026-12-09 09:00" }],
+              warnings: [
+                { text: late, acknowledge: true },
+                { text: "Người thực hiện sẽ được báo.", acknowledge: false },
+              ],
+            },
+          }),
+        },
+        DONE,
+      ],
+      { status: 200, body: { events: [{ type: "action", action: action({ state: "done" }) }, DONE] } },
+    );
+
+    expect(screen.getByText("Người thực hiện sẽ được báo.")).toBeOnTheScreen();
+    expect(screen.getByTestId("action-51-do")).toBeDisabled();
+
+    await fireEvent.press(screen.getByLabelText(late));
+    expect(screen.getByTestId("action-51-warning-0")).toBeChecked();
+    expect(screen.getByTestId("action-51-do")).toBeEnabled();
+    await fireEvent.press(screen.getByTestId("action-51-do"));
+
+    expect(await screen.findByText("Đã sửa công việc")).toBeOnTheScreen();
+    expect(mediLab.sent[1]).toMatchObject({
+      method: "POST",
+      url: `${API}/assistant/actions/51/do`,
+      body: { acknowledged: [0] },
+    });
+  });
+
+  it("opens the signing screen of a document to sign, and shows it signed once the person is back", async () => {
+    const mediLab = await open([...asked("Ký giúp tôi phiếu PKQ-0012"), sign(), DONE], {
+      status: 200,
+      body: action({ id: 61, state: "done" }),
+    });
+
+    expect(screen.getByText("Ký phiếu kết quả PKQ-0012")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("sign-61-open"));
+    expect(router.push).toHaveBeenCalledWith(documentPath({ model: "medilab.test.report", id: 12 }));
+
+    await act(async () => mockFocus.effect?.());
+
+    expect(await screen.findByText("Đã ký")).toBeOnTheScreen();
+    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: `${API}/assistant/actions/61/signed` });
+    expect(screen.queryByTestId("sign-61-open")).not.toBeOnTheScreen();
+    // Coming back again reports nothing more.
+    await act(async () => mockFocus.effect?.());
+    expect(mediLab.sent).toHaveLength(2);
+  });
+
+  it("shows a signing left unsigned, and what to set up before a signature that is refused", async () => {
+    await open([
+      ...asked("Ký các phiếu"),
+      sign({ state: "cancelled" }),
+      sign({
+        action_id: 62,
+        id: 13,
+        title: "Ký phiếu kết quả PKQ-0013",
+        blocked: "Bạn chưa thể ký phiếu này.",
+        needs: ["Tải lên ảnh chữ ký"],
+      }),
+      DONE,
+    ]);
+
+    expect(screen.getByText("Chưa ký")).toBeOnTheScreen();
+    expect(screen.getByText("Bạn chưa thể ký phiếu này.")).toBeOnTheScreen();
+    expect(screen.getByText("• Tải lên ảnh chữ ký")).toBeOnTheScreen();
+    expect(screen.queryByTestId("sign-62-open")).not.toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("sign-62-my-signature"));
+    expect(router.push).toHaveBeenCalledWith("/my-signature");
+  });
+
+  it("tags a record found after typing @, and sends it with the message", async () => {
+    const mediLab = await open(
+      [],
+      { status: 200, body: { records: [FIRST_TASK, SECOND_TASK] } },
+      { status: 200, body: { events: [{ type: "text", text: "TASK-0007 đang mở." }, DONE] } },
+    );
+    const box = screen.getByTestId("assistant-text");
+
+    await fireEvent.changeText(box, "Xem @");
+    expect(screen.getByText("Nhập mã hoặc tên")).toBeOnTheScreen();
+    await fireEvent.changeText(box, "Xem @TASK");
+    expect(screen.getByText("Đang tìm…")).toBeOnTheScreen();
+
+    await fireEvent.press(await screen.findByTestId("assistant-found-medilab.task-7"));
+
+    expect(mediLab.sent[1]).toMatchObject({ method: "GET", url: `${API}/assistant/records?q=TASK` });
+    expect(screen.getByTestId("assistant-text").props.value).toBe("Xem ");
+    expect(screen.queryByTestId("assistant-found")).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Bỏ đính kèm TASK-0007")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("assistant-send"));
+
+    expect(await screen.findByText("TASK-0007 đang mở.")).toBeOnTheScreen();
+    expect(mediLab.sent[2]).toMatchObject({
+      method: "POST",
+      url: `${API}/assistant/conversations/5/messages`,
+      body: { text: "Xem", references: [{ model: "medilab.task", id: 7 }] },
+    });
+    expect(screen.queryByTestId("assistant-tag-medilab.task-7")).not.toBeOnTheScreen();
+  });
+
+  it("says when no record is found, and keeps the document the screen was opened from as the first tag", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "5", model: "medilab.test.report", record: "12", name: "PKQ-0012" });
+    await open([], { status: 200, body: { records: [] } });
+
+    expect(screen.getByTestId("assistant-tag-medilab.test.report-12")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("assistant-text"), "@ZZZ");
+
+    expect(await screen.findByText("Không tìm thấy hồ sơ nào")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("assistant-tag-medilab.test.report-12"));
+    expect(screen.queryByTestId("assistant-tag-medilab.test.report-12")).not.toBeOnTheScreen();
   });
 });
 

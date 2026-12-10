@@ -1,6 +1,5 @@
 import type { Href } from "expo-router";
 
-import type { AssistantAction } from "../../api";
 import type { IconName } from "../shared/Icon";
 import { documentPath } from "../documents/documentPath";
 
@@ -50,12 +49,7 @@ export function recordPath(record: { model: string; id: number }): Href | null {
   return OWN_SCREENS.has(record.model) ? documentPath(record) : null;
 }
 
-/** The document a signing step is for: the document of its change, or the first record it names. */
-export function signedDocument(action: AssistantAction): { model: string; id: number } | null {
-  return action.summary?.document ?? action.records[0] ?? null;
-}
-
 /** The app's signing screen of the document, or null when it is signed on the web. */
-export function signingPath(document: { model: string; id: number } | null): Href | null {
-  return document && SIGNING_SCREENS.has(document.model) ? documentPath(document) : null;
+export function signingPath(document: { model: string; id: number }): Href | null {
+  return SIGNING_SCREENS.has(document.model) ? documentPath(document) : null;
 }

@@ -752,8 +752,14 @@ export interface AssistantSummaryFile {
   size: number;
 }
 
+/** What the person should know before deciding on a change; one to `acknowledge` is ticked before Do it. */
+export interface AssistantWarning {
+  text: string;
+  acknowledge: boolean;
+}
+
 /** What a change would do, as its card shows it: the values it sets, the lines it adds, changes or removes, the
- * bookings it moves, or the files it attaches. */
+ * bookings it moves, or the files it attaches, with the warnings to read first. */
 export interface AssistantSummary {
   kind?: string;
   document?: { model: string; id: number; name: string } | null;
@@ -765,6 +771,7 @@ export interface AssistantSummary {
   counts?: Record<string, number>;
   label?: string;
   files?: AssistantSummaryFile[];
+  warnings?: AssistantWarning[];
 }
 
 /** The state of a line of a plan's card: waiting for Do it, being made, made, not made, or not attempted. */
@@ -824,6 +831,18 @@ export interface AssistantLimit {
 
 export type AssistantQuestionKind = "yes_no" | "records" | "values" | "value";
 
+/** A document the person signs on its own screen, from a change the assistant keeps `signing` until they leave it: what
+ * refuses the signature anyway, what they must set up first, and how the signing stands. */
+export interface AssistantSign {
+  action_id: number;
+  model: string;
+  id: number;
+  title: string;
+  blocked: string | null;
+  needs: string[];
+  state: AssistantActionState;
+}
+
 /** One event of a turn, as the web is given it. */
 export type AssistantEvent =
   | {
@@ -869,6 +888,7 @@ export type AssistantEvent =
     }
   | { type: "answered"; question: string; records: AssistantRecord[] }
   | { type: "guide"; id: string; guide: AssistantGuide }
+  | ({ type: "sign" } & AssistantSign)
   | ({ type: "limit" } & AssistantLimit)
   | { type: "error"; message: string }
   | { type: "done"; usage: { person: number | null; laboratory: number | null } };
