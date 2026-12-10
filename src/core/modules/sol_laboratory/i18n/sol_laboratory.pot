@@ -29364,6 +29364,14 @@ msgid "%s already has a result, so it cannot be outsourced."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"%s is outsourced only once its sample has reached the laboratory, not while "
+"it is expected, being collected or on hold."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
 msgid "Permission: assistant.action.read.all"
 msgstr ""

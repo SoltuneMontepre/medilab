@@ -30204,6 +30204,16 @@ msgid "%s already has a result, so it cannot be outsourced."
 msgstr "%s đã có kết quả nên không thể gửi thầu phụ."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"%s is outsourced only once its sample has reached the laboratory, not while "
+"it is expected, being collected or on hold."
+msgstr ""
+"%s chỉ được gửi thầu phụ khi mẫu của nó đã về đến đơn vị, không phải khi "
+"mẫu đang chờ, đang đi lấy tại khách hàng hay đang tạm giữ."
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
 msgid "Permission: assistant.action.read.all"
 msgstr "Quyền: assistant.action.read.all"

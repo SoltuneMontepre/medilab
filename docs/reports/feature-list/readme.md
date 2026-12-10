@@ -359,12 +359,12 @@ The script stops without writing when the tables are inconsistent, feature and d
 
 - TC-F39-01 Main: The head initiates emergency outsourcing with a reason; a changed accepted way waits for the customer-agreed revised quotation.
 - TC-F39-02 Rule: An emergency proposal does not require a scheduler suggestion, but does require customer agreement before replacing an accepted way.
-- TC-F39-03 Exception: Outsourcing without a reason, or a test that has a result, is refused.
+- TC-F39-03 Exception: Outsourcing without a reason, a test that has a result, or a test whose sample is expected, being collected or on hold, is refused.
 
 ### F-40 Subcontractor results
 
 - TC-F40-01 Main: The subcontractor receives the samples and enters the results of the tests sent to it, and the head is notified.
-- TC-F40-02 Rule: The result shows that user as its author and goes straight to the head for approval like any other.
+- TC-F40-02 Rule: The result shows that user as its author and goes straight for approval like any other, to the head of the department the test belongs to, also when it was sent before a department received its sample.
 - TC-F40-03 Exception: A subcontractor user sees only its own dispatches and never a sample's customer.
 - TC-F40-04 Main: Sending a dispatch notifies the subcontractor's people in the portal bell and by e-mail; choosing the notice opens the dispatch, and the notice never names the customer.
 

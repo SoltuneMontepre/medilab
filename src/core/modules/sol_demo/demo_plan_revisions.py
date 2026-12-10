@@ -1,11 +1,13 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from odoo import fields
 from odoo.fields import Command
+from odoo.tools import SQL
 
 from .demo_orders import _xml_id
 from .demo_results import hand_over
 from .demo_signatures import seed_signatures
+from odoo.addons.sol_commerce.constants.models import MODEL_PARAMETER_PRICE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_METHOD,
@@ -20,6 +22,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
     MODEL_TESTING_METHOD,
 )
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.type_values import value_as
 
 # A gas chromatograph run takes one 4-hour interval, as in the scheduling spec's GC-01 example.
@@ -27,6 +30,21 @@ RUN = timedelta(hours=4)
 URGENT_REASON = "Khách hàng cần kết quả để thông quan lô hàng."
 DUE_REASON = "Khách hàng đã xác nhận ngày cần kết quả với bộ phận kinh doanh."
 OVERTIME_REASON = "Kết quả khẩn không được làm chậm các mẫu đã nhận trước."
+VIETNAMESE = "vi_VN"
+# Working days of a single-residue gas chromatography test, the price of one test excluding VAT and the day it applies
+# from, as the other demo prices.
+GC_TURNAROUND = 5
+GC_PRICE = 450000
+GC_PRICE_FROM = date(2025, 1, 1)
+GC_TESTER_TITLE = "Thử nghiệm viên"
+# The Vietnamese name of the method of each scenario's parameter, by machine number.
+GC_METHOD_NAMES = {
+    2: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng diazinon bằng sắc ký khí",
+    3: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng malathion bằng sắc ký khí",
+    4: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng fenitrothion bằng sắc ký khí",
+    5: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng profenofos bằng sắc ký khí",
+    6: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng phenthoate bằng sắc ký khí",
+}
 # (machine number, parameter, method code and name, tester, samples of Z, Y and X, Z and Y due an interval after X,
 # OverTime recorded in it, Z placed by hand)
 SCENARIOS = (
@@ -214,6 +232,62 @@ def _seed_scenario(
     _xml_id(env, f"demo_person_{key}_tester", tester)
     for name, test in (("z", z_test), ("y", y_test), ("urgent", x_test)):
         _xml_id(env, f"demo_sample_test_{key}_{name}", test)
+    complete_gc_parameter(env, number)
+
+
+def complete_gc_parameter(env, number):
+    """Give the parameter of a GC scenario what every demo parameter has: a turnaround, its method's Vietnamese name, a
+    price, so customers can order it, and the lead of the Pesticide residues team as a second authorized tester; and
+    give its tester a job title. A value already set is kept, and nothing is added twice. The parameter's Vietnamese
+    name, the same as its English one, comes from vi.po."""
+    parameter = reference_as(
+        env[MODEL_TEST_PARAMETER], f"sol_demo.demo_test_parameter_gc_{number}", raise_if_not_found=False
+    )
+    if not parameter:
+        return
+    way = env[MODEL_PARAMETER_METHOD].search(
+        [("parameter_id", "=", parameter.id), ("method_id.code", "=", f"LAB-GC-0{number}")], limit=1
+    )
+    if way and not way.turnaround_days:
+        way.turnaround_days = GC_TURNAROUND
+    if way and VIETNAMESE in dict(env["res.lang"].get_installed()):
+        _name_in_vietnamese(way.method_id, GC_METHOD_NAMES[number])
+    prices = env[MODEL_PARAMETER_PRICE].with_context(active_test=False)
+    if not prices.search_count([("parameter_id", "=", parameter.id)]):
+        price = prices.create(
+            {
+                "parameter_id": parameter.id,
+                "tax_id": env.ref("sol_demo.demo_tax_vat10").id,
+                "period_ids": [
+                    Command.create({"valid_from": GC_PRICE_FROM, "valid_until": False, "list_price": GC_PRICE})
+                ],
+            }
+        )
+        _xml_id(env, f"demo_parameter_price_gc_{number}", price)
+    lead = reference_as(env[MODEL_PERSON], "sol_demo.demo_person_tester", raise_if_not_found=False)
+    authorizations = env[MODEL_PARAMETER_AUTHORIZATION].with_context(active_test=False)
+    if lead and not authorizations.search_count([("person_id", "=", lead.id), ("parameter_id", "=", parameter.id)]):
+        authorization = authorizations.create({"person_id": lead.id, "parameter_id": parameter.id})
+        _xml_id(env, f"demo_parameter_authorization_tester_gc_{number}", authorization)
+    tester = reference_as(env[MODEL_PERSON], f"sol_demo.demo_person_gc_{number}_tester", raise_if_not_found=False)
+    if tester and not tester.job_title:
+        tester.job_title = GC_TESTER_TITLE
+
+
+def _name_in_vietnamese(record, name):
+    """Name the record in Vietnamese unless it has a Vietnamese name other than its English one."""
+    record.flush_recordset(["name"])
+    record.env.cr.execute(
+        SQL(
+            "SELECT name->>%s, name->>'en_US' FROM %s WHERE id = %s",
+            VIETNAMESE,
+            SQL.identifier(record._table),
+            record.id,
+        )
+    )
+    vietnamese, english = record.env.cr.fetchone() or (None, None)
+    if vietnamese != name and vietnamese in (None, english):
+        record.with_context(lang=VIETNAMESE).name = name
 
 
 def _received_test(env, parameter, sample_name, tester, expected_date, due_date=None):

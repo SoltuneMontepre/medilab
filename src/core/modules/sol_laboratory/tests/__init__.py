@@ -239,6 +239,7 @@ from . import (
     test_onlyoffice_page_real,
     test_onlyoffice_real,
     test_operations_board,
+    test_outsourced_result_approval,
     test_outsourced_result_entry,
     test_outsourced_task_migration,
     test_outsourced_testing_task,
