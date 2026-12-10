@@ -58,8 +58,8 @@ class OperationValuesTest(TransactionCase):
             item._unavailability_reason = lambda item=item: item.reason
         template = SimpleNamespace(name="Monthly water", customer_id=SimpleNamespace(name="Lake Co"), line_ids=items)
         with (
-            patch.object(order_templates, "template_of", lambda _env, _arguments: template),
-            patch.object(order_templates, "may_use", lambda _env, _template: None),
+            patch.object(order_templates, "template_of", return_value=template),
+            patch.object(order_templates, "may_use", return_value=None),
         ):
             summary = order_templates.from_template_summary(self.env, {})
         self.assertEqual([line["label"] for line in summary["lines"]], ["Lead"])
