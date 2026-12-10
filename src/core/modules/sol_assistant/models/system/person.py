@@ -11,13 +11,16 @@ if TYPE_CHECKING:
 else:
     PersonBase = object
 
+# The fields of the person form kept in the person's limit of the assistant, which the audit trail records.
+LIMIT_FIELDS = {"assistant_own_limit", "assistant_daily_tokens"}
+
 
 # Nhân Sự
 class Person(models.Model, PersonBase):
     _inherit = MODEL_PERSON
 
     if not TYPE_CHECKING:
-        # The Assistant record that keeps this person's daily limit.
+        # The record of the assistant that keeps the person's own daily limit; at most one.
         assistant_limit_ids = fields.One2many(
             MODEL_ASSISTANT_PERSON_LIMIT, "person_id", string="Assistant Person Limit", groups=ADMINISTRATOR_GROUP
         )
@@ -56,7 +59,9 @@ class Person(models.Model, PersonBase):
             person._save_assistant_limit({"daily_tokens": person.assistant_daily_tokens})
 
     def _save_assistant_limit(self, values):
-        # The person form controls write access. The backing record has no public write path.
+        """Keep values of the person's daily limit in their limit record, made with the first value set."""
+        self.ensure_one()
+        # sudo: the limit has no access of its own; the field groups of the person form decide who sets it.
         limit = self.sudo().assistant_limit_ids[:1]
         if limit:
             limit.write(values)
@@ -65,4 +70,4 @@ class Person(models.Model, PersonBase):
 
     @api.model
     def _audit_records_field(self, field):
-        return field.name in {"assistant_own_limit", "assistant_daily_tokens"} or super()._audit_records_field(field)
+        return field.name in LIMIT_FIELDS or super()._audit_records_field(field)

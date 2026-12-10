@@ -30232,3 +30232,13 @@ msgstr "ID nguyên nhân"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__cause_model
 msgid "Cause Type"
 msgstr "Loại nguyên nhân"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr "Quyền: assistant.limit.request.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
+msgstr "Quyền: assistant.limit.request.read.all"

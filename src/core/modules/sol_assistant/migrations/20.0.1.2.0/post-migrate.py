@@ -4,6 +4,10 @@ from odoo.tools.sql import column_exists
 
 
 def migrate(cr, _version):
+    """Move the people's daily limits and the roles' profiles of the assistant from the columns it added to the
+    laboratory's tables into its own tables, then drop those columns. A limit turned off (own limit with 0 tokens) and
+    a figure kept while the own limit is off move too. Safe to run twice: a moved row is kept, and the columns are
+    read only while they exist."""
     if column_exists(cr, "medilab_person", "assistant_own_limit"):
         cr.execute(
             SQL(
@@ -20,7 +24,9 @@ def migrate(cr, _version):
                 SUPERUSER_ID,
             )
         )
-        cr.execute("ALTER TABLE medilab_person DROP COLUMN assistant_own_limit, DROP COLUMN assistant_daily_tokens")
+        cr.execute(
+            "ALTER TABLE medilab_person DROP COLUMN IF EXISTS assistant_own_limit, DROP COLUMN IF EXISTS assistant_daily_tokens"
+        )
     if column_exists(cr, "medilab_role", "assistant_profile"):
         cr.execute(
             SQL(
@@ -36,4 +42,4 @@ def migrate(cr, _version):
                 SUPERUSER_ID,
             )
         )
-        cr.execute("ALTER TABLE medilab_role DROP COLUMN assistant_profile")
+        cr.execute("ALTER TABLE medilab_role DROP COLUMN IF EXISTS assistant_profile")

@@ -18,10 +18,11 @@ class AssistantRoleProfile(models.Model, AssistantRoleProfileBase):
     _description = "Assistant Role Profile"
     _rec_name = "role_id"
 
-    _role_unique = models.Constraint("UNIQUE(role_id)", "A role can have only one assistant profile.")
+    _role_unique = models.Constraint("UNIQUE(role_id)", "A role has one assistant profile.")
 
     if not TYPE_CHECKING:
-        # The role to which this profile belongs.
+        # The role whose profile it is.
         role_id = fields.Many2one(MODEL_ROLE, string="Role", required=True, ondelete="cascade")
-        # The profile explicitly selected for people holding this role.
+        # The assistant profile of the people with the role, set by the administrator; empty, it is found from the
+        # role's permissions.
         profile = fields.Selection(PROFILES, string="Assistant Profile")

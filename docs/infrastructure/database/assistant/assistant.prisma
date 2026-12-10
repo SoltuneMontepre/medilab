@@ -172,15 +172,15 @@ model AssistantUsage {
   @@map("medilab_assistant_usage")
 }
 
-/// The person's daily limit override. The person form edits it through fields that are computed by Assistant.
+/// A person's own daily limit of the assistant (Giới Hạn Trợ Lý Của Nhân Sự), set on the person form. Unique on person_id.
 model AssistantPersonLimit {
   /// Row identifier.
   id           Int            @id @default(autoincrement())
-  /// The Laboratory person to whom this limit belongs.
+  /// The person whose daily limit it is.
   person_id    Int            @unique
-  /// Whether this limit overrides the laboratory's daily limit per person.
+  /// Whether the person's own daily limit replaces the laboratory's limit per person.
   own_limit    Boolean?
-  /// The maximum daily tokens when this limit applies. Zero turns it off.
+  /// The tokens the person may use in a day when they have their own limit; 0 turns it off.
   daily_tokens Int?
   /// Creation and last-write audit columns.
   create_uid   Int?
@@ -192,13 +192,13 @@ model AssistantPersonLimit {
   @@map("medilab_assistant_person_limit")
 }
 
-/// The profile explicitly selected for the people holding a role.
+/// A role's assistant profile (Hồ Sơ Trợ Lý Của Vai Trò), set on the role form. Unique on role_id.
 model AssistantRoleProfile {
   /// Row identifier.
   id          Int          @id @default(autoincrement())
-  /// The Laboratory role to which this profile belongs.
+  /// The role whose profile it is.
   role_id     Int          @unique
-  /// The explicit profile. An empty value uses the profile inferred from the role's permissions.
+  /// tester, head-of-department, lab-head, sales, accountant, sample-delivery-staff or administrator; empty, it is found from the role's permissions.
   profile     String?      @db.VarChar
   /// Creation and last-write audit columns.
   create_uid  Int?

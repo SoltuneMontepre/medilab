@@ -27,7 +27,7 @@ from odoo.addons.sol_assistant.services.questions import asked, question
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK, MODEL_TEST_REQUEST
 
 # A Telex tone key: after a vowel, or at the end of a word.
-TELEX_TONE = re.compile(r"(?<=[aeiouyw])[sfrxj]|(?<=\w)[sfrxj]$")
+TELEX_TONE = re.compile(r"(?:(?<=[aeiouyw])[sfrxj])|(?:(?<=\w)[sfrxj]$)")
 TELEX_DOUBLED = re.compile(r"([aeo])\1")
 TELEX_HORN = re.compile(r"([aou])w")
 # A VNI tone or mark: digits after a vowel or d, or at the end of a word.

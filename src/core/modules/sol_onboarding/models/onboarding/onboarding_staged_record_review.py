@@ -222,7 +222,7 @@ class OnboardingStagedRecordReview(models.Model, OnboardingStagedRecordReviewBas
         """The records whose suggested match a bulk confirm or clear acts on: the records, and the needs of the scope
         lines among them, that are to review with a suggested match."""
         lines = self.filtered(lambda record: record.kind == KIND_SCOPE_LINE)
-        needs = self.browse().union(*(line._unconfirmed_needs() for line in lines))
+        needs = self.browse().union(line._unconfirmed_needs() for line in lines)
         return ((self - lines) | needs).filtered(
             lambda record: record.state == STAGED_TO_REVIEW and record.match_suggested
         )

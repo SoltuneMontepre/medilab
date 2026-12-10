@@ -17,12 +17,12 @@ class AssistantPersonLimit(models.Model, AssistantPersonLimitBase):
     _description = "Assistant Person Limit"
     _rec_name = "person_id"
 
-    _person_unique = models.Constraint("UNIQUE(person_id)", "A person can have only one assistant limit.")
+    _person_unique = models.Constraint("UNIQUE(person_id)", "A person has one daily limit of the assistant.")
 
     if not TYPE_CHECKING:
-        # The person to whom this limit belongs.
+        # The person whose daily limit it is.
         person_id = fields.Many2one(MODEL_PERSON, string="Person", required=True, ondelete="cascade")
-        # Whether this limit overrides the laboratory default.
+        # Whether the person's own daily limit replaces the laboratory's limit per person.
         own_limit = fields.Boolean(string="Own Assistant Limit")
-        # The maximum daily tokens when this limit applies; zero turns it off.
+        # The tokens the person may use in a day when they have their own limit; 0 turns it off.
         daily_tokens = fields.Integer(string="Daily Assistant Tokens")

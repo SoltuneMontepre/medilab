@@ -17,13 +17,16 @@ if TYPE_CHECKING:
 else:
     RoleBase = object
 
+# The field of the role form kept in the role's profile of the assistant, which the audit trail records.
+PROFILE_FIELD = "assistant_profile"
+
 
 # Vai Trò
 class Role(models.Model, RoleBase):
     _inherit = MODEL_ROLE
 
     if not TYPE_CHECKING:
-        # The Assistant record that keeps the profile selected for this role.
+        # The record of the assistant that keeps the role's assistant profile; at most one.
         assistant_profile_ids = fields.One2many(
             MODEL_ASSISTANT_ROLE_PROFILE, "role_id", string="Assistant Role Profile", groups=ADMINISTRATOR_GROUP
         )
@@ -47,7 +50,7 @@ class Role(models.Model, RoleBase):
 
     def _inverse_assistant_profile(self):
         for role in self:
-            # The role controls write access to its profile.
+            # sudo: the profile has no access of its own; the role form decides who sets it.
             profile = role.sudo().assistant_profile_ids[:1]
             if profile:
                 profile.profile = role.assistant_profile
@@ -58,7 +61,7 @@ class Role(models.Model, RoleBase):
 
     @api.model
     def _audit_records_field(self, field):
-        return field.name == "assistant_profile" or super()._audit_records_field(field)
+        return field.name == PROFILE_FIELD or super()._audit_records_field(field)
 
     def _assistant_profile(self):
         """The role's assistant profile: the one it sets, or the one its permissions give, or none."""
