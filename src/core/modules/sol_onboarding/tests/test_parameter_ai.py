@@ -27,6 +27,7 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     STAGED_KEPT,
     STAGED_SUPERSEDED,
 )
+from odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_ai import OnboardingStagedRecordAi
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.services.parameter_ai import AiUnavailable, refine_parameters
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
@@ -273,6 +274,8 @@ class TestParameterAi(OnboardingCase):
 
     def test_the_assistant_is_asked_only_where_it_is_installed_and_set_up(self):
         records = self.env[MODEL_ONBOARDING_STAGED_RECORD]
+        # OnboardingCase replaces the assistant for every test; this one checks the real one.
+        self.startPatcher(patch.object(type(records), "_ai_assistant", OnboardingStagedRecordAi._ai_assistant))
         if MODEL_ASSISTANT_ANSWER not in self.env:
             self.assertIsNone(records._ai_assistant())
             return

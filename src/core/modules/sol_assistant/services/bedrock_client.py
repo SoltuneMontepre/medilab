@@ -20,7 +20,6 @@ import os
 import re
 import threading
 from collections.abc import Iterator
-from typing import Protocol
 
 from botocore.config import Config
 from botocore.exceptions import (
@@ -105,16 +104,10 @@ class StaticToken:
         return self._token
 
 
-class ConverseClient(Protocol):
-    """The call of Bedrock's runtime client that the assistant makes."""
-
-    def converse_stream(self, **request) -> dict: ...
-
-
 # One botocore session per key and one client per key, region and read timeout, for the life of the process: a
 # session loads Bedrock's service description once, and a client keeps its TLS connections open between calls.
 _sessions: dict[str, Session] = {}
-_clients: dict[tuple[str, str, int], ConverseClient] = {}
+_clients: dict = {}
 _clients_lock = threading.Lock()
 
 
@@ -122,9 +115,9 @@ def bedrock_runtime(key, region, timeout):
     """The process's client for the key and region, whose read timeout is at least the timeout."""
     read_timeout = TIMEOUT_STEP * math.ceil(timeout / TIMEOUT_STEP)
     key_id = hashlib.sha256(key.encode()).hexdigest()
+    cache_key = (key_id, region, read_timeout)
     with _clients_lock:
-        client = _clients.get((key_id, region, read_timeout))
-        if client is None:
+        if cache_key not in _clients:
             session = _sessions.get(key_id)
             if session is None:
                 session = _sessions[key_id] = Session()
@@ -135,10 +128,8 @@ def bedrock_runtime(key, region, timeout):
                 read_timeout=read_timeout,
                 retries={"total_max_attempts": 1},
             )
-            client = _clients[key_id, region, read_timeout] = session.create_client(
-                SERVICE, region_name=region, config=config
-            )
-    return client
+            _clients[cache_key] = session.create_client(SERVICE, region_name=region, config=config)
+        return _clients[cache_key]
 
 
 def tool_name(operation):
