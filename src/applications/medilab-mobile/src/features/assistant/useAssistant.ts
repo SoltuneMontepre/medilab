@@ -49,7 +49,7 @@ export function useAssistant(id: string) {
   const conversation = load.state === "ready" ? load.value : null;
   const setConversation = useCallback((shown: Conversation) => setLoad({ state: "ready", value: shown }), [setLoad]);
 
-  // Runs a turn: shows `before` at once, then the events MediLab answers, and answers them; a turn not run leaves
+  // Runs a turn: shows `before` at once, then the events MediLab answers, which it returns; a turn not run leaves
   // `fallback`. A message refused at once at the daily limit is not kept: its bubble goes and the reply holds the limit.
   const turn = useCallback(
     async (
