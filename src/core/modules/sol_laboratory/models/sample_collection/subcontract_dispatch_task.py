@@ -59,7 +59,7 @@ class SubcontractDispatchTask(models.Model, SubcontractDispatchTaskBase):
         dispatch = self.sudo()
         test = dispatch.sample_test_ids[:1]
         return (
-            (test and test._tested_by())
+            (test and test._testing_department())
             or dispatch.courier_id.department_id
             or self.env[MODEL_PERSON]._current().department_id
             or self.env[MODEL_DEPARTMENT].sudo().search(safe_eval(DEPARTMENT_DOMAIN), limit=1)

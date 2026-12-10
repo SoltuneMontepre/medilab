@@ -36,6 +36,7 @@ def seed_demo(env):
     from .demo_dispatch_delivery import seed_dispatch_delivery
     from .demo_dispatch_notices import seed_dispatch_notices
     from .demo_dispatches import seed_agreed_outsourcing, seed_dispatches, seed_same_method_outsourcing
+    from .demo_draft_result_files import seed_draft_result_files
     from .demo_finance import seed_finance
     from .demo_handover_signatures import seed_handover_signatures
     from .demo_laboratory_editing import seed_laboratory_editing
@@ -54,6 +55,7 @@ def seed_demo(env):
     from .demo_notifications import seed_notifications
     from .demo_order_templates import seed_order_templates
     from .demo_orders import seed_order_payments, seed_orders, seed_request_orders
+    from .demo_outsourcing_showcase import seed_outsourcing_showcase
     from .demo_payment_requests import seed_payment_requests
     from .demo_phones import seed_phones
     from .demo_plan_revisions import seed_machine_maintenance, seed_plan_revisions
@@ -71,6 +73,7 @@ def seed_demo(env):
     from .demo_signing import seed_signing
     from .demo_signing_levels import seed_signing_levels
     from .demo_statistics import seed_statistics
+    from .demo_subcontractor_upload import seed_subcontractor_upload
     from .demo_support import seed_support
     from .demo_tracking import seed_tracking
 
@@ -133,3 +136,6 @@ def seed_demo(env):
     close_signing_windows(env)
     seed_portal_bell(env)
     seed_dispatch_notices(env)
+    seed_outsourcing_showcase(env)
+    seed_draft_result_files(env)
+    seed_subcontractor_upload(env)

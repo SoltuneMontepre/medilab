@@ -112,7 +112,7 @@ class LaboratoryFileVersionSigning(models.Model, LaboratoryFileVersionSigningBas
 
     def _approval_department_matches(self, department, person):
         sample = self.sudo().file_id.folder_id.sample_id
-        departments = sample.test_ids.mapped(lambda test: test._tested_by())
+        departments = sample.test_ids.mapped(lambda test: test._testing_department())
         return person.department_id in departments
 
     def _approval_process_completed(self):

@@ -41,7 +41,7 @@ class TestResultInterruption(models.Model, TestResultInterruptionBase):
             result.can_assess_interruption = (
                 result.is_interrupted
                 and result.status == STATE_NONE
-                and self.env.user in result.sudo().sample_test_id._tested_by().manager_id.user_id
+                and self.env.user in result.sudo().sample_test_id._testing_department().manager_id.user_id
             )
 
     @api.model_create_multi

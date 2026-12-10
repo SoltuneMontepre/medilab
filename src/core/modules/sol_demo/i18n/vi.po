@@ -1150,3 +1150,23 @@ msgstr "Bao bì gốc của sản phẩm"
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
 msgid "Room temperature, away from light"
 msgstr "Nhiệt độ phòng, tránh ánh sáng"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_4
+msgid "Fenitrothion"
+msgstr "Fenitrothion"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_6
+msgid "Phenthoate"
+msgstr "Phenthoate"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_5
+msgid "Profenofos"
+msgstr "Profenofos"
+
+#. module: sol_demo
+#: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
+msgid "Surface water heavy metals and E. coli"
+msgstr "Kim loại nặng và E. coli trong nước mặt"
