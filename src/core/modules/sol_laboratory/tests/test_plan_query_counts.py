@@ -23,7 +23,7 @@ class TestPlanQueryCounts(SchedulingCase):
         self.bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
 
     def queued(self, count):
-        tests = self.env[MODEL_SAMPLE_TEST].concat(*(self.new_test() for _ in range(count)))
+        tests = self.env[MODEL_SAMPLE_TEST].concat(self.new_test() for _ in range(count))
         for test in tests:
             self.testing_task(test, self.tester)
         return tests

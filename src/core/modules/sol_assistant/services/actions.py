@@ -179,7 +179,7 @@ def linked(env, action_ids):
 def summary_now(env, action):
     """The summary of the action's change as it would be made now; None when its operation no longer exists."""
     operation = declared_operations().get(action.operation)
-    if operation is None:
+    if operation is None or operation.summary is None:
         return None
     return as_json(operation.summary(env(context={**env.context, ACTION_CONTEXT: action.id}), action.arguments))
 
@@ -382,7 +382,7 @@ def run(env, action_id, check_summary=False, acknowledged=None):
         )
         return action
     person = env(context={**env.context, ACTION_CONTEXT: action.id})
-    if check_summary:
+    if check_summary and operation.summary is not None:
         summary = as_json(operation.summary(person, action.arguments))
         if summary != action.summary:
             action.write({"summary": summary, "acknowledged": [], "state": ACTION_PROPOSED})

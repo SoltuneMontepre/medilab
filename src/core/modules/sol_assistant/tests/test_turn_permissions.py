@@ -74,6 +74,6 @@ class TurnPermissionsTest(AssistantCase):
         self.env[MODEL_ASSISTANT_USAGE]._add(self.head.user_id.id, limits.company_day(self.env), 100)
         client = StubClient()
         events, conversation = self.run_turn(self.tester, client)
-        self.assertEqual([event["type"] for event in events], ["error"])
+        self.assertEqual([event["type"] for event in events], ["limit", "done"])
         self.assertFalse(client.requests)
         self.assertFalse(self.env[MODEL_ASSISTANT_MESSAGE].search([("conversation_id", "=", conversation.id)]))

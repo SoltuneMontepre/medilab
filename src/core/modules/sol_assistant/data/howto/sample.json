@@ -299,7 +299,7 @@
       },
       "target": {
         "kind": "button",
-        "name": "action_receive_more_entered"
+        "name": "action_open_receive_more"
       },
       "conditions": {
         "states": [
@@ -307,7 +307,7 @@
         ],
         "permission": "edit",
         "who": "Sample delivery staff, or anyone who may edit samples or hand them over",
-        "other": "The test request must be confirmed; the buttons need the permission to edit samples or to hand samples over. Enter Received Count and Packaging first; it asks for confirmation."
+        "other": "The test request must be confirmed and any payment hold cleared. In the dialog, enter the total number received, including samples already received, and the packaging and storage place. Confirm that the sample is now sufficient for testing, then click Receive More."
       },
       "roles": [
         "sample-delivery-staff"
@@ -315,7 +315,8 @@
       "result": "The sample is received in good condition, its collection task is done and its tests carry on.",
       "source": [
         "sol_laboratory/views/sample_collection/sample_views.xml",
-        "sol_laboratory/models/sample_collection/sample.py:action_receive_more_entered",
+        "sol_laboratory/views/sample_collection/sample_receive_more_views.xml",
+        "sol_laboratory/models/sample_collection/sample.py:action_open_receive_more",
         "sol_laboratory/models/sample_collection/sample.py:action_receive_more"
       ],
       "verified": false,
@@ -649,7 +650,7 @@
       },
       "target": {
         "kind": "button",
-        "name": "%(action_medilab_department_handover)d"
+        "name": "action_open_department_handover"
       },
       "conditions": {
         "states": [
@@ -668,6 +669,7 @@
       "source": [
         "sol_laboratory/views/sample_collection/sample_views.xml",
         "sol_laboratory/views/sample_collection/department_handover_views.xml",
+        "sol_laboratory/models/sample_collection/sample_portions.py:action_open_department_handover",
         "sol_laboratory/models/sample_collection/department_handover.py:action_confirm",
         "sol_laboratory/models/sample_collection/sample_handover.py:_check_handover"
       ],
@@ -692,7 +694,7 @@
       "target": {
         "kind": "screen",
         "action": "sol_laboratory.action_medilab_sample",
-        "name": "%(action_medilab_department_handover)d"
+        "name": "action_open_department_handover"
       },
       "conditions": {
         "states": [],
@@ -706,6 +708,7 @@
       "result": "Each selected sample gets a delivering handover to the chosen department.",
       "source": [
         "sol_laboratory/views/sample_collection/sample_views.xml:view_medilab_sample_list",
+        "sol_laboratory/models/sample_collection/sample_portions.py:action_open_department_handover",
         "sol_laboratory/models/sample_collection/department_handover.py"
       ],
       "verified": false,
@@ -1541,10 +1544,10 @@
       "roles": ["sample-delivery-staff", "head-of-department", "lab-head"],
       "result": "There is no general undo: what reverses the last change depends on the sample's status.",
       "by_state": [
-        {"states": ["on_hold"], "instead": {"en": "A sample on hold is received with Receive More once more of it arrives, or a head of a department that tests it asks for it to be collected again.", "vi": "Mẫu tạm giữ được nhận bằng Nhận thêm mẫu khi có thêm mẫu, hoặc trưởng bộ phận thử nghiệm nó yêu cầu thu mẫu lại."}, "operation": "sample.receive_more", "target": {"kind": "button", "name": "action_receive_more_entered"}},
+        {"states": ["on_hold"], "instead": {"en": "A sample on hold is received with Receive More once more of it arrives, or a head of a department that tests it asks for it to be collected again.", "vi": "Mẫu tạm giữ được nhận bằng Nhận thêm mẫu khi có thêm mẫu, hoặc trưởng bộ phận thử nghiệm nó yêu cầu thu mẫu lại."}, "operation": "sample.receive_more", "target": {"kind": "button", "name": "action_open_receive_more"}},
         {"states": ["rejected", "disposed"], "instead": {"en": "A rejected or disposed sample cannot be undone on the screens.", "vi": "Mẫu đã bị từ chối hoặc đã huỷ bỏ không hoàn tác được trên màn hình."}}
       ],
-      "source": ["sol_laboratory/views/sample_collection/sample_views.xml", "sol_laboratory/models/sample_collection/sample.py:action_receive", "sol_laboratory/models/sample_collection/sample.py:action_request_recollection"],
+      "source": ["sol_laboratory/views/sample_collection/sample_views.xml", "sol_laboratory/views/sample_collection/sample_receive_more_views.xml", "sol_laboratory/models/sample_collection/sample.py:action_receive_more", "sol_laboratory/models/sample_collection/sample.py:action_request_recollection"],
       "verified": false,
       "operation": ""
     },

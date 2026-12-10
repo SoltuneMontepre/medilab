@@ -65,7 +65,7 @@ def figures(text, vietnamese):
         ]
         if not values:
             continue
-        figure = {"text": match.group(0).strip(), "currency": currency}
+        figure: dict = {"text": match.group(0).strip(), "currency": currency}
         if len(values) == 1:
             figure["value"] = _plain(values[0])
         else:
