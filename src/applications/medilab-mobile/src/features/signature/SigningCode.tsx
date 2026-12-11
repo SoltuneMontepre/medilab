@@ -35,7 +35,7 @@ export function useSigningCode() {
   };
 }
 
-/** The code the person's authenticator app shows, which lets this phone sign for the minutes MediLab sets. */
+/** The code the person's authenticator app shows, which lets this phone sign for the hours MediLab sets. */
 function SigningCodeSheet({
   visible,
   onConfirmed,

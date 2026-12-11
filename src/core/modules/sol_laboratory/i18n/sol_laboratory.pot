@@ -3240,11 +3240,11 @@ msgid "After"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__signing_confirmation_minutes
+#: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__signing_confirmation_hours
 msgid ""
-"After a good code of their signing authenticator, a person signs again in "
-"the same browser or on the same phone without another code for this many "
-"minutes."
+"After a good code of their signing authenticator, at web login or when "
+"signing, a person signs again in the same browser or on the same phone "
+"without another code for this many hours."
 msgstr ""
 
 #. module: sol_laboratory
@@ -5976,6 +5976,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__code
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.login_signing_code
 msgid "Code"
 msgstr ""
 
@@ -6301,6 +6302,7 @@ msgid "Configuration"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.login_signing_code
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -9688,6 +9690,13 @@ msgstr ""
 #: code:addons/sol_laboratory/models/system/my_signature.py:0
 #: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
 msgid "Enter the code your signing authenticator shows now."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.login_signing_code
+msgid ""
+"Enter the code your signing authenticator shows to sign for the rest of the working day without\n"
+"                        being asked again."
 msgstr ""
 
 #. module: sol_laboratory
@@ -22550,6 +22559,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__signing_code
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.login_signing_code
 msgid "Signing Code"
 msgstr ""
 
@@ -22569,8 +22579,8 @@ msgid "Signing Confirmation"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__signing_confirmation_minutes
-msgid "Signing Confirmation (minutes)"
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__signing_confirmation_hours
+msgid "Signing Confirmation (hours)"
 msgstr ""
 
 #. module: sol_laboratory
@@ -22603,7 +22613,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 msgid ""
 "Signing asks for a code from an authenticator app, such as Google Authenticator or Microsoft\n"
-"                    Authenticator, once every few minutes. It does not change how you sign in."
+"                    Authenticator, once a working day. The web asks for it after you log in, and you may skip it."
 msgstr ""
 
 #. module: sol_laboratory
@@ -22657,6 +22667,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__employee_skill_ids
 msgid "Skills"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.login_signing_code
+msgid "Skip"
 msgstr ""
 
 #. module: sol_laboratory
@@ -25335,7 +25350,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/res_config_settings.py:0
-msgid "The signing confirmation lasts from %(low)s to %(high)s minutes."
+msgid "The signing confirmation lasts from %(low)s to %(high)s hours."
 msgstr ""
 
 #. module: sol_laboratory

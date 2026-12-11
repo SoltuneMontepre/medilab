@@ -16,6 +16,23 @@ function wrongCode() {
   return cy.task("wrongSigningCode", null, { log: false });
 }
 
+// Logs in as the demo tester through the login form, which then asks for their signing code.
+function logInThroughTheForm() {
+  cy.visit("/web/login");
+  cy.get("input[name=login]").type("demo.tester");
+  cy.env(["demoPassword"], { log: false }).then(({ demoPassword }) =>
+    cy.get("input[name=password]").type(`${demoPassword}{enter}`, { log: false }),
+  );
+  cy.location("pathname").should("eq", "/web/login/signing");
+  return cy.contains("h5", "Signing Code").should("be.visible");
+}
+
+function requestSign(alias) {
+  cy.intercept("POST", "/web/dataset/call_button/**").as(alias);
+  cy.get(`${ACTIONS} button[name=action_request_sign]:visible`).click();
+  return cy.wait(`@${alias}`).its("response.body.result");
+}
+
 function openMySignature() {
   cy.visit("/odoo");
   cy.get("button.o_user_menu").click();
@@ -94,6 +111,35 @@ describe("Stored signatures", () => {
     cy.get(`${ACTIONS} button[name=action_request_sign]:visible`).click();
     cy.wait("@again").its("response.body.result").should("eq", false);
     cy.get(".modal").should("not.exist");
+    cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
+  });
+
+  it("asks for a signing code at login, refuses a wrong one and then signs without another", () => {
+    enteredResult().as("result");
+    logInThroughTheForm();
+
+    wrongCode().then((code) => cy.get("input[name=code]").type(`${code}{enter}`));
+    cy.contains(".alert-danger", "The code is wrong or expired.").should("be.visible");
+    cy.task("signingCode", { login: "demo.tester" }, { log: false }).then((code) =>
+      cy.get("input[name=code]").type(`${code}{enter}`),
+    );
+    cy.location("pathname").should("match", /^\/odoo/);
+
+    cy.get("@result").then((result) => cy.openRecord(result));
+    requestSign("signing").should("eq", false);
+    cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
+  });
+
+  it("lets a person skip the signing code at login and asks for it at the first signature", () => {
+    enteredResult().as("result");
+    logInThroughTheForm();
+
+    cy.contains("button", "Skip").click();
+    cy.location("pathname").should("match", /^\/odoo/);
+
+    cy.get("@result").then((result) => cy.openRecord(result));
+    requestSign("signing").its("res_model").should("eq", SIGNING_CONFIRMATION);
+    cy.enterSigningCode();
     cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
   });
 

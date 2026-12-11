@@ -118,10 +118,10 @@ class PersonSignature(models.Model, PersonSignatureBase):
         return bool(request and getattr(request, "session", None) and request.session.uid == self.env.uid)
 
     def _signing_open_window(self):
-        """Let the person sign without another code for the minutes of the settings, where the window is kept."""
+        """Let the person sign without another code for the hours of the settings, where the window is kept."""
         self.ensure_one()
-        minutes = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("signing_confirmation_minutes")
-        until = fields.Datetime.now() + timedelta(minutes=minutes)
+        hours = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("signing_confirmation_hours")
+        until = fields.Datetime.now() + timedelta(hours=hours)
         device = SIGNING_DEVICE.get()
         if device:
             device.sudo().signing_confirmed_until = until
@@ -140,10 +140,10 @@ class PersonSignature(models.Model, PersonSignatureBase):
         is good, otherwise the refusal, which the caller answers without raising so the count is kept."""
         self.ensure_one()
         self._signing_check_self()
+        if refusal := self._signing_codes_refused():
+            return refusal
         person = self.sudo()
         now = fields.Datetime.now()
-        if person.signing_codes_refused_until and person.signing_codes_refused_until > now:
-            return self._signing_codes_locked(person.signing_codes_refused_until - now)
         if not person.signing_totp_secret:
             raise UserError(self.env._("Set up your signing authenticator on My Signature before signing."))
         counter = matched_counter(person.signing_totp_secret, code)
@@ -170,6 +170,17 @@ class PersonSignature(models.Model, PersonSignatureBase):
         return SigningCodeRefused(
             self.env._("The code is wrong or expired. Enter the code your authenticator shows now.")
         )
+
+    def _signing_codes_refused(self):
+        """The refusal of codes after too many wrong ones while it lasts, otherwise None."""
+        until = self.sudo().signing_codes_refused_until
+        now = fields.Datetime.now()
+        return self._signing_codes_locked(until - now) if until and until > now else None
+
+    def _signing_code_at_login(self):
+        """Whether the web asks the person for a signing code once they log in: they have a signing authenticator and
+        their browser session has no open signing window."""
+        return bool(self.sudo().signing_totp_secret) and not self._signing_window_open()
 
     def _signing_codes_locked(self, left):
         seconds = max(1, int(left.total_seconds()))

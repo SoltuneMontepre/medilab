@@ -5,15 +5,15 @@ Signing is how you approve a document. For you it is one click of a button: your
 **Before you can sign:**
 
 1. Keep your handwritten signature in your account, drawn on the screen or uploaded. Only you set it. A person without one cannot sign.
-2. Set up an authenticator app for signing. It is used for signing only and does not change how you sign in.
+2. Set up an authenticator app for signing. It is used for signing only. On the web its code is asked right after you log in, on the **Signing Code** step; you may skip it there.
 
 **Signing:**
 
 1. Open the document, for example from the signing task in your to-do list.
 2. Choose to sign. Signing needs a deliberate action; opening the document is not enough.
-3. Enter the current code from your authenticator app.
+3. If you skipped the code at login or your window has ended, enter the current code from your authenticator app.
 
-A good code lets you sign again on the same browser or phone for a few minutes, 10 by default, without another code.
+A good code, at login or at a signature, lets you sign again on the same browser or phone for a working day, 12 hours by default, without another code.
 
 **When signing is refused.** Signing is refused without a signature image, without a signing authenticator or without a current code. Anything else that blocks the signature, such as a result without a value, is refused before the code is asked.
 
