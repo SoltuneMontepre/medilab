@@ -113,18 +113,20 @@ function Change({ change }: Readonly<{ change: AssistantFieldChange }>) {
   return (
     <View style={styles.change}>
       <Text style={shared.detail}>{change.field}</Text>
-      <View style={styles.values}>
-        {!!before && (
-          <Text style={[shared.text, styles.before]} textBreakStrategy="simple">
-            {before}
-          </Text>
-        )}
-        {!!before && <Icon name="arrow-right" size={16} color={colors.textMuted} />}
-        <Text style={[shared.text, styles.after]} textBreakStrategy="simple">
-          {after || "—"}
-        </Text>
-      </View>
+      <Values before={before} after={after} />
     </View>
+  );
+}
+
+// A value before, struck through, and after, as one paragraph across the card: Android cuts the last word of a text
+// sized to its words in a row, such as "mở" of "Đang mở".
+function Values({ before, after }: Readonly<{ before: string; after: string }>) {
+  return (
+    <Text style={shared.text}>
+      {!!before && <Text style={styles.before}>{before}</Text>}
+      {!!before && <Text style={styles.arrow}>{"  →  "}</Text>}
+      <Text style={styles.after}>{after || "—"}</Text>
+    </Text>
   );
 }
 
@@ -169,17 +171,7 @@ function Move({ move }: Readonly<{ move: AssistantMove }>) {
         )}
         {MOVE_TONES[move.state] && <Badge label={t(`assistant.move.${move.state}`)} tone={MOVE_TONES[move.state]} />}
       </View>
-      <View style={styles.values}>
-        {!!before && (
-          <Text style={[shared.text, styles.before]} textBreakStrategy="simple">
-            {before}
-          </Text>
-        )}
-        <Icon name="arrow-right" size={16} color={colors.textMuted} />
-        <Text style={[shared.text, styles.after]} textBreakStrategy="simple">
-          {period(move.to, language) || "—"}
-        </Text>
-      </View>
+      <Values before={before} after={period(move.to, language)} />
     </View>
   );
 }
@@ -193,8 +185,9 @@ const styles = StyleSheet.create({
   changes: { gap: space.sm, borderLeftWidth: 2, borderLeftColor: colors.border, paddingLeft: space.sm },
   change: { gap: 2 },
   values: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.xs },
-  before: { flexShrink: 1, color: colors.textMuted, textDecorationLine: "line-through" },
-  after: { flexShrink: 1, fontWeight: "600" },
+  before: { color: colors.textMuted, textDecorationLine: "line-through" },
+  arrow: { color: colors.textMuted },
+  after: { fontWeight: "600" },
   line: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   removed: { textDecorationLine: "line-through" },
   lineAfter: { color: colors.text },
