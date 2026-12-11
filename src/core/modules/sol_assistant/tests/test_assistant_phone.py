@@ -18,7 +18,7 @@ from odoo.addons.sol_assistant.services.operations import assistant_operation, d
 from odoo.addons.sol_assistant.services.parts import tagging
 from odoo.addons.sol_assistant.services.turn import Turn
 from odoo.addons.sol_assistant.tests.assistant_case import StubClient, calling
-from odoo.addons.sol_laboratory.constants.laboratory_files import IDEMPOTENCY_CONFLICT
+from odoo.addons.sol_laboratory.constants.laboratory_files import IDEMPOTENCY_CONFLICT, NOT_FOUND
 from odoo.addons.sol_laboratory.tests.mobile_phones import PhoneCalls, phone_person
 
 # The warning a change shows, which the person ticks before Do it.
@@ -28,8 +28,8 @@ WARNING = "The deadline is past the request's report date."
 @tagged("post_install", "-at_install")
 class TestAssistantPhone(PhoneCalls):
     """The assistant on Medilab Mobile: a message the phone sends again runs one turn, the changes it proposes have
-    the phone as their origin and are made with the warnings ticked, a record is tagged with @, and a document to sign
-    is reported once its signing screen is left."""
+    the phone as their origin and are made with the warnings ticked or cancelled, a record is tagged with @, and a
+    document to sign is reported once its signing screen is left."""
 
     @classmethod
     def setUpClass(cls):
@@ -148,6 +148,24 @@ class TestAssistantPhone(PhoneCalls):
         self.assertEqual(tagging.search(self.env, "ZZ.99.0042 nothing"), [])
         self.assertFalse(searchable_name(self.env["medilab.plan.revision.move"]))
         self.assertTrue(searchable_name(self.env["medilab.person"]))
+
+    def test_a_change_kept_for_later_is_cancelled_from_the_phone(self):
+        conversation = self.conversation()
+        with self.scripted(calling(("test.deadline", {"days": 3}))):
+            events = self.answered(self.send(conversation, "Give me three more days", "message-4"))["events"]
+        action = self.env[MODEL_ASSISTANT_ACTION].browse(
+            next(e["action"]["id"] for e in events if e["type"] == "action")
+        )
+        self.answered(self.on_phone(self.person, "POST", f"/assistant/actions/{action.id}/wait"))
+
+        cancelled = self.answered(self.on_phone(self.person, "POST", f"/assistant/actions/{action.id}/cancel"))
+
+        self.assertEqual(cancelled["state"], "cancelled")
+        self.env.invalidate_all()
+        self.assertEqual(action.state, "cancelled")
+        self.assertFalse(self.made)
+        other = phone_person(self.env, "Võ Văn Minh", "minh.assistant", None, ("person_read_all",))
+        self.assertApiRefused(NOT_FOUND, self.on_phone(other, "POST", f"/assistant/actions/{action.id}/cancel"))
 
     def test_leaving_the_signing_screen_unsigned_cancels_the_signing(self):
         conversation = self.conversation()

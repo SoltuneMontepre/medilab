@@ -34,7 +34,7 @@ const MOVE_TONES: Record<AssistantMove["state"], BadgeTone> = {
 };
 
 // A document a summary names by its model, id and name, as a chip.
-function chipOf(document: { model: string; id: number; name: string }): AssistantRecord {
+export function chipOf(document: { model: string; id: number; name: string }): AssistantRecord {
   return { ...document, type: "", icon: "", code: "", status: "" };
 }
 
@@ -113,12 +113,20 @@ function Change({ change }: Readonly<{ change: AssistantFieldChange }>) {
   return (
     <View style={styles.change}>
       <Text style={shared.detail}>{change.field}</Text>
-      <View style={styles.values}>
-        {!!before && <Text style={[shared.text, styles.before]}>{before}</Text>}
-        {!!before && <Icon name="arrow-right" size={16} color={colors.textMuted} />}
-        <Text style={[shared.text, styles.after]}>{after || "—"}</Text>
-      </View>
+      <Values before={before} after={after} />
     </View>
+  );
+}
+
+// A value before, struck through, and after, as one paragraph across the card: Android cuts the last word of a text
+// sized to its words in a row, such as "mở" of "Đang mở".
+function Values({ before, after }: Readonly<{ before: string; after: string }>) {
+  return (
+    <Text style={shared.text}>
+      {!!before && <Text style={styles.before}>{before}</Text>}
+      {!!before && <Text style={styles.arrow}>{"  →  "}</Text>}
+      <Text style={styles.after}>{after || "—"}</Text>
+    </Text>
   );
 }
 
@@ -163,11 +171,7 @@ function Move({ move }: Readonly<{ move: AssistantMove }>) {
         )}
         {MOVE_TONES[move.state] && <Badge label={t(`assistant.move.${move.state}`)} tone={MOVE_TONES[move.state]} />}
       </View>
-      <View style={styles.values}>
-        {!!before && <Text style={[shared.text, styles.before]}>{before}</Text>}
-        <Icon name="arrow-right" size={16} color={colors.textMuted} />
-        <Text style={[shared.text, styles.after]}>{period(move.to, language) || "—"}</Text>
-      </View>
+      <Values before={before} after={period(move.to, language)} />
     </View>
   );
 }
@@ -182,6 +186,7 @@ const styles = StyleSheet.create({
   change: { gap: 2 },
   values: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.xs },
   before: { color: colors.textMuted, textDecorationLine: "line-through" },
+  arrow: { color: colors.textMuted },
   after: { fontWeight: "600" },
   line: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   removed: { textDecorationLine: "line-through" },

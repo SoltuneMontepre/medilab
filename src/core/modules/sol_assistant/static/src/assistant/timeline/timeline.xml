@@ -19,12 +19,14 @@
                 <i class="oi" t-att-data-icon="this.isRowOpen(row) ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
             </button>
             <span t-else="" t-attf-class="o_assistant_tl_label #{row.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="row.label"/>
+            <div t-if="row.document" class="o_assistant_chips">
+                <RecordChip record="row.document"/>
+            </div>
             <span t-if="row.detail" class="o_assistant_tl_detail" t-out="row.detail"/>
             <div t-if="this.opens(row) and this.isRowOpen(row)" class="o_assistant_tl_more" t-on-click="(event) => this.openChip(event)">
                 <ul t-if="row.children.length" class="o_assistant_tl_rows">
                     <t t-foreach="row.children" t-as="row" t-key="row.key"><t t-call="sol_assistant.AssistantTimelineRow"/></t>
                 </ul>
-                <span t-if="row.document and !row.changes.length" class="text-muted" t-out="row.document.name"/>
                 <span t-foreach="row.changes or []" t-as="item" t-key="item_index" class="o_assistant_tl_change">
                     <span class="text-muted"><t t-out="item.field"/>:</span>
                     <t t-if="item.before"><span class="o_assistant_before text-muted" t-out="this.readable(item.before)"/> → </t>

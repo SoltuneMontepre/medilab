@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from odoo.addons.sol_assistant.constants.guide import HELP_WORDS, LIST_ITEMS
 from odoo.addons.sol_assistant.services.language import (
     COMMON,
-    ENGLISH,
     LANGUAGE_NAMES,
     MARKED,
+    SYLLABLE,
     VIETNAMESE,
     language_of,
 )
@@ -48,8 +48,6 @@ ITEM_WORDS = 12
 SERIES = 3
 # Vietnamese words are counted by syllable: a word has about this many.
 SYLLABLES_PER_WORD = 1.5
-# The share of words that are Vietnamese syllables from which a text without marks is Vietnamese.
-PLAIN_VIETNAMESE_SHARE = 0.8
 # The longest sentence a note to the model quotes.
 QUOTED = 160
 
@@ -143,8 +141,6 @@ FENCE = re.compile(r"^\s*```")
 # A dash between two words, which joins two clauses; ranges between numbers are left alone.
 DASH = re.compile(r"(?<=[^\s\d])\s*[—–]\s*(?=[^\W\d])|(?<=[^\s\d])\s+-\s+(?=[^\W\d])")
 BRACKETS = re.compile(r"[(\[]([^()\[\]\n]{2,80})[)\]]")
-# A Vietnamese syllable written without its marks: an English word rarely is one.
-SYLLABLE = re.compile(r"^(?:ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdghklmnpqrstvx])?[aeiouy]{1,3}(?:ch|ng|nh|[cmnpt])?$")
 
 
 @dataclass
@@ -260,23 +256,9 @@ def word_count(text, language):
     return count / SYLLABLES_PER_WORD if language == VIETNAMESE else count
 
 
-def written_language(text):
-    """The language of a text, as language_of tells it, with Vietnamese typed without marks told from English by its
-    syllables.
-
-    Example: written_language("Ban co hai viec den han hom nay") is "vi"."""
-    language = language_of(text)
-    words = [fold(word) for word in WORD.findall(text)]
-    if language == ENGLISH and words:
-        syllables = sum(1 for word in words if SYLLABLE.match(word))
-        if syllables / len(words) >= PLAIN_VIETNAMESE_SHARE:
-            return VIETNAMESE
-    return language
-
-
 def reply_language(text, facts):
     """The language the reply is written in, else the one it should be."""
-    return written_language(BRACKETS.sub(" ", text)) or facts.language or facts.interface_language
+    return language_of(BRACKETS.sub(" ", text)) or facts.language or facts.interface_language
 
 
 def series(sentence):
@@ -373,7 +355,7 @@ def check(text, facts):
             found.append(failure)
 
     expected = facts.language or facts.interface_language
-    written = written_language(BACKTICKS.sub("", text))
+    written = language_of(BACKTICKS.sub("", text))
     if expected and written and written != expected:
         fail(RULE_LANGUAGE, note=RULE_NOTES[RULE_LANGUAGE].format(language=LANGUAGE_NAMES.get(expected, expected)))
     for line in lines:

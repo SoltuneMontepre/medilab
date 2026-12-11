@@ -10,6 +10,7 @@ from odoo.addons.sol_assistant.operations.orders import period_domain
 from odoo.addons.sol_assistant.operations.planning_changes import free_instead
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.document_reads import list_domain, value_of
+from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
 from odoo.addons.sol_assistant.services.lookup import TELEX_TONE
 from odoo.addons.sol_assistant.services.operations import OperationRefused, find_readable
 from odoo.addons.sol_assistant.services.parts.amounts import figures
@@ -22,6 +23,20 @@ from odoo.addons.sol_laboratory.services.record_id import persisted_id
 @tagged("post_install", "-at_install")
 class ServiceValuesTest(TransactionCase):
     """The values the operations take from what the person or a record gives, and the records they read."""
+
+    def test_vietnamese_typed_without_marks_is_told_from_english(self):
+        for text, language in (
+            ("lam di: nhan viec xet duyet S00055 va S00056", VIETNAMESE),
+            ("gia han deadline cua YC.26.12.0074 them 3 ngay", VIETNAMESE),
+            ("Ban co hai viec den han hom nay", VIETNAMESE),
+            ("Nhận việc S00055 giúp tôi", VIETNAMESE),
+            ("Claim tasks S00055 and S00056 for me", ENGLISH),
+            ("Extend the deadline of YC.26.12.0074 by 3 days", ENGLISH),
+            ("I need to do it", ENGLISH),
+            ("S00055 S00056", None),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(language_of(text), language)
 
     def test_a_date_is_required_as_yyyy_mm_dd(self):
         self.assertEqual(required_date("2026-12-10"), date(2026, 12, 10))
