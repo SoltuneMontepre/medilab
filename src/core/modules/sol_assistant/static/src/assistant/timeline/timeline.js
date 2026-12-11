@@ -93,7 +93,7 @@ function stepRows(steps) {
 // changes of the same kind are told apart, what it changes, the other records it made or changed and why it failed.
 function changeRow(line, index) {
   const state = CHANGE_STATES[line.state || "proposed"] || "pending";
-  const document = line.summary?.document?.model ? line.summary.document : null;
+  const changed = line.summary?.document?.model ? line.summary.document : null;
   return {
     key: `change:${index}`,
     state,
@@ -101,9 +101,9 @@ function changeRow(line, index) {
     detail: "",
     children: [],
     changes: line.summary?.changes || [],
-    document,
+    document: changed,
     records: (line.records || []).filter(
-      (record) => !document || record.model !== document.model || record.id !== document.id
+      (record) => !changed || record.model !== changed.model || record.id !== changed.id
     ),
     message: state === "failed" ? line.message || "" : "",
   };
