@@ -2932,6 +2932,43 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/cancel:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: cancelAssistantAction
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Cancels a change the person has not made yet.
+      description: |
+        A proposed or waiting change is cancelled with every change of its plan; a change in another state answers as
+        it is. A change another request is making is refused with `action_refused`. A change of someone else is not
+        found.
+      responses:
+        "200":
+          description: The change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAction"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /assistant/actions/{action_id}/signed:
     parameters:
       - name: action_id

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
 import type { AssistantEvent, AssistantSign, AssistantSummaryLine } from "../../api";
@@ -87,6 +87,9 @@ describe("AssistantScreen", () => {
 
     expect(screen.getByText("Thực hiện 2 thay đổi")).toBeOnTheScreen();
     expect(screen.getAllByLabelText("Nhận công việc, Đang chờ")).toHaveLength(2);
+    // Each change names its task, so the two claims are told apart.
+    expect(within(screen.getByTestId("plan-line-0")).getByText("TASK-0007")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("plan-line-1")).getByText("TASK-0008")).toBeOnTheScreen();
     expect(screen.getAllByText("Võ Văn Tài")).toHaveLength(2);
 
     await fireEvent.press(screen.getByTestId("action-41-do"));

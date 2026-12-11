@@ -9,7 +9,7 @@ from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_MESSAGE,
 )
 from odoo.addons.sol_assistant.services import actions
-from odoo.addons.sol_assistant.services.parts import tagging
+from odoo.addons.sol_assistant.services.parts import action_cancel, tagging
 from odoo.addons.sol_assistant.services.replies import answered_again, conversation_read, conversation_values
 from odoo.addons.sol_assistant.services.turn import Turn
 from odoo.addons.sol_assistant.services.turn.intake import Phone, SentAgain
@@ -166,6 +166,13 @@ class LaboratoryApiAssistant(http.Controller):
     def wait_action(self, device, _body, action_id):
         env = device.env
         return actions.action_values(env, actions.wait(env, self._action(env, action_id).id))
+
+    @laboratory_api_route(
+        "/assistant/actions/<int:action_id>/cancel", ["POST"], "cancelAssistantAction", permission=False
+    )
+    def cancel_action(self, device, _body, action_id):
+        env = device.env
+        return actions.action_values(env, action_cancel.cancel(env, self._action(env, action_id).id))
 
     @laboratory_api_route(
         "/assistant/actions/<int:action_id>/signed", ["POST"], "endAssistantSigning", permission=False

@@ -34,7 +34,7 @@ const MOVE_TONES: Record<AssistantMove["state"], BadgeTone> = {
 };
 
 // A document a summary names by its model, id and name, as a chip.
-function chipOf(document: { model: string; id: number; name: string }): AssistantRecord {
+export function chipOf(document: { model: string; id: number; name: string }): AssistantRecord {
   return { ...document, type: "", icon: "", code: "", status: "" };
 }
 
@@ -114,9 +114,15 @@ function Change({ change }: Readonly<{ change: AssistantFieldChange }>) {
     <View style={styles.change}>
       <Text style={shared.detail}>{change.field}</Text>
       <View style={styles.values}>
-        {!!before && <Text style={[shared.text, styles.before]}>{before}</Text>}
+        {!!before && (
+          <Text style={[shared.text, styles.before]} textBreakStrategy="simple">
+            {before}
+          </Text>
+        )}
         {!!before && <Icon name="arrow-right" size={16} color={colors.textMuted} />}
-        <Text style={[shared.text, styles.after]}>{after || "—"}</Text>
+        <Text style={[shared.text, styles.after]} textBreakStrategy="simple">
+          {after || "—"}
+        </Text>
       </View>
     </View>
   );
@@ -164,9 +170,15 @@ function Move({ move }: Readonly<{ move: AssistantMove }>) {
         {MOVE_TONES[move.state] && <Badge label={t(`assistant.move.${move.state}`)} tone={MOVE_TONES[move.state]} />}
       </View>
       <View style={styles.values}>
-        {!!before && <Text style={[shared.text, styles.before]}>{before}</Text>}
+        {!!before && (
+          <Text style={[shared.text, styles.before]} textBreakStrategy="simple">
+            {before}
+          </Text>
+        )}
         <Icon name="arrow-right" size={16} color={colors.textMuted} />
-        <Text style={[shared.text, styles.after]}>{period(move.to, language) || "—"}</Text>
+        <Text style={[shared.text, styles.after]} textBreakStrategy="simple">
+          {period(move.to, language) || "—"}
+        </Text>
       </View>
     </View>
   );
@@ -181,8 +193,8 @@ const styles = StyleSheet.create({
   changes: { gap: space.sm, borderLeftWidth: 2, borderLeftColor: colors.border, paddingLeft: space.sm },
   change: { gap: 2 },
   values: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.xs },
-  before: { color: colors.textMuted, textDecorationLine: "line-through" },
-  after: { fontWeight: "600" },
+  before: { flexShrink: 1, color: colors.textMuted, textDecorationLine: "line-through" },
+  after: { flexShrink: 1, fontWeight: "600" },
   line: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   removed: { textDecorationLine: "line-through" },
   lineAfter: { color: colors.text },

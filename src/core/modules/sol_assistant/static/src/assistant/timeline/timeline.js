@@ -89,10 +89,11 @@ function stepRows(steps) {
   });
 }
 
-// A change of a plan card: its label while it waits or runs and what it did once done, what it changes, the records
-// it made or changed and why it failed.
+// A change of a plan card: its label while it waits or runs and what it did once done, the record it changes, so two
+// changes of the same kind are told apart, what it changes, the other records it made or changed and why it failed.
 function changeRow(line, index) {
   const state = CHANGE_STATES[line.state || "proposed"] || "pending";
+  const document = line.summary?.document?.model ? line.summary.document : null;
   return {
     key: `change:${index}`,
     state,
@@ -100,8 +101,10 @@ function changeRow(line, index) {
     detail: "",
     children: [],
     changes: line.summary?.changes || [],
-    document: line.summary?.document,
-    records: line.records || [],
+    document,
+    records: (line.records || []).filter(
+      (record) => !document || record.model !== document.model || record.id !== document.id
+    ),
     message: state === "failed" ? line.message || "" : "",
   };
 }
