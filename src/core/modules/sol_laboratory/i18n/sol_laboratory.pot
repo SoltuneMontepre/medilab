@@ -4714,7 +4714,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__booked_by_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
 msgid "Booked By"
 msgstr ""
 
@@ -23573,6 +23572,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"

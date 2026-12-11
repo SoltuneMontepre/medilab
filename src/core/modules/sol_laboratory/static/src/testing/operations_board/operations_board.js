@@ -637,7 +637,10 @@ export class OperationsBoard extends Component {
         },
       });
     }
-    for (const machine of this.allMachineCapacities.filter((item) => item.isBottleneck && item.state !== "overrun").slice(0, 3)) {
+    const loaded = this.allMachineCapacities.filter(
+      (item) => !item.unavailable && item.utilizationPct >= 85 && item.state !== "overrun"
+    );
+    for (const machine of loaded.slice(0, 3)) {
       items.push({
         key: `bottleneck-${machine.id}`,
         severity: "medium",
