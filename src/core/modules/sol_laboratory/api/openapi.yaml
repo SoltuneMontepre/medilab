@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.24.0
+  version: 1.25.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -2740,8 +2740,12 @@ paths:
       description: |
         The turn runs as on the web and answers its events once it ends, in the shapes the web streams them: the
         conversation's title, then the reply's texts, steps, plan, changes, records and question, and `done` with the
-        share of today's limits used. The app shows the person's message and starts the reply itself. A message the turn refuses, such as one past a daily limit, or a model that is
-        unavailable, is an `error` event. A message is kept once per `Idempotency-Key`.
+        share of today's limits used. The app shows the person's message and starts the reply itself. A message the
+        turn refuses, such as one past a daily limit, or a model that is unavailable, is an `error` event. A message is
+        kept once per `Idempotency-Key`: the same message sent again runs no second turn and is answered with the
+        events of the first turn's reply as they are stored, between the title and `done`; the same key with another
+        conversation is refused with `idempotency_conflict`. The changes the turn proposes have the phone as their
+        origin.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -2769,6 +2773,44 @@ paths:
           $ref: "#/components/responses/ActionRefused"
         "422":
           $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/records:
+    get:
+      operationId: findAssistantRecords
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Finds the records the person may tag in a message, for the text typed after `@`.
+      description: |
+        The records of each document type a message can reference, read as the person, whose code is `q` first, then
+        those whose name, code or the fields their type is found by hold it, at most 8 of each type, and the people
+        the lookup finds by name. A record the person may not read is never found. An empty `q` finds nothing.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: The records, each as a chip.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantChipList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -2823,7 +2865,16 @@ paths:
       description: |
         The events start with the change's card. When this call made it, they go on with the person's message without
         text linked to it, and the reply that goes on, once its turn ends. A change already made, or one whose change
-        differs now and is shown again, answers its card only. A change of someone else is not found.
+        differs now and is shown again, answers its card only. A change of someone else is not found. A change whose
+        summary has `warnings` to `acknowledge` is made only with each of them ticked in `acknowledged`; otherwise the
+        answer is an `error` event, and the change stays to decide. The changes the turn that goes on
+        proposes have the phone as their origin.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantDecision"
       responses:
         "200":
           description: The events of the change and the turn after it.
@@ -2860,6 +2911,43 @@ paths:
       description: |
         A change that is no longer proposed answers as it is. A change another request is making is refused with
         `action_refused`.
+      responses:
+        "200":
+          description: The change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAction"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/signed:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: endAssistantSigning
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Reports that the signing screen a signing step opened was left, and answers how the signing ended.
+      description: |
+        MediLab reads the document again rather than trusting the report: the person's signature made since the step
+        was shown, and still standing, makes the change `done` with its confirmation; anything else makes it
+        `cancelled`. A change that is not `signing` answers as it is. A change of someone else is not found.
       responses:
         "200":
           description: The change.
@@ -7039,15 +7127,29 @@ components:
     AssistantEvent:
       description: |
         One event of a turn, in the shape the web is given, told apart by its `type`: `person`, `reply`, `title`,
-        `writing`, `text`, `step`, `plan`, `action`, `records`, `question`, `error` or `done`. A `text` comes whole,
-        once it is checked. A later `step` or `action` event of the same id changes the one shown.
+        `writing`, `text`, `step`, `plan`, `action`, `sign`, `records`, `question`, `answered`, `guide`, `limit`,
+        `error` or `done`. A `text` comes whole, once it is checked. A later `step` or `action` event of the same id
+        changes the one shown. A `sign` event is a document the person signs on its own screen: `action_id`, `model`,
+        `id`, `title`, `blocked` (what refuses the signature anyway, or null), `needs` (what to set up first) and the
+        change's `state`; the end of its screen is reported with `endAssistantSigning`.
       type: object
       required: [type]
       properties:
         type:
           type: string
     AssistantActionState:
-      enum: [proposed, waiting, done, refused, failed, cancelled, signing]
+      enum: [proposed, waiting, done, refused, failed, cancelled, signing, skipped]
+    AssistantDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        acknowledged:
+          description: The positions, from 0, of the summary's warnings the person ticked.
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 0
     AssistantChip:
       description: A record as a chip, read as the person.
       type: object
@@ -7070,6 +7172,15 @@ components:
           type: string
         status:
           type: string
+    AssistantChipList:
+      type: object
+      additionalProperties: false
+      required: [records]
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantChip"
     AssistantAction:
       description: A change the assistant proposed or made, as its card shows it.
       type: object

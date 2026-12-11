@@ -1,4 +1,4 @@
-import type { AssistantGuide, AssistantLimit, AssistantRecord } from "../../api";
+import type { AssistantGuide, AssistantLimit, AssistantRecord, AssistantSign } from "../../api";
 import { recordKey, type Part, type Question, type Reply, type ShownAction, type Step } from "./reducer";
 
 // The states of a change the person has not made yet.
@@ -14,11 +14,12 @@ export interface StepGroup {
 }
 
 /** What a reply shows, in order: its texts with the records they may show as chips, its steps, its changes, its
- * guides and the limit it stopped at, then its questions. */
+ * documents to sign, its guides and the limit it stopped at, then its questions. */
 export type Block =
   | { key: string; text: string; records: AssistantRecord[] }
   | { key: string; steps: StepGroup[] }
   | { key: string; action: ShownAction }
+  | { key: string; sign: AssistantSign }
   | { key: string; guide: AssistantGuide }
   | { key: string; limit: AssistantLimit }
   | { key: string; question: Question };
@@ -107,6 +108,8 @@ export function blocksOf(reply: Reply, records: AssistantRecord[], shownBefore: 
       }
       recordsOfCard(part.action).forEach((record) => shown.add(recordKey(record)));
       stale = Boolean(part.action.decidedAt) || OPEN.has(part.action.state);
+    } else if ("sign" in part) {
+      blocks.push({ key, sign: part.sign });
     } else if ("guide" in part) {
       blocks.push({ key, guide: part.guide });
     } else if ("limit" in part) {

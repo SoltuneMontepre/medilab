@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from odoo import api, fields
+from odoo.exceptions import ConcurrencyError
 
 from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_DONE,
@@ -15,6 +16,8 @@ from odoo.addons.sol_assistant.constants.assistant import (
     AREAS_PER_TURN,
     CALL_SECONDS,
     MODE_READ_ONLY,
+    ORIGIN_PHONE,
+    ORIGIN_WEB,
     RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
@@ -64,6 +67,8 @@ from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
     LimitReached,
+    Phone,
+    SentAgain,
     TurnRefused,
     checked_documents,
     checked_images,
@@ -73,6 +78,7 @@ from odoo.addons.sol_assistant.services.turn.intake import (
     named_ids,
 )
 from odoo.addons.sol_assistant.services.turn.stream import NO_USAGE, stream_round
+from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_DEVICE
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 _logger = logging.getLogger(__name__)
@@ -148,6 +154,7 @@ class Turn:
         references=(),
         acknowledged=(),
         documents=(),
+        phone: Phone | None = None,
     ):
         self.registry = registry
         self.uid = uid
@@ -171,6 +178,11 @@ class Turn:
         self.action_id = action_id
         # The positions of the warnings of its summary the person ticked before Do it.
         self.acknowledged = list(acknowledged)
+        # Where the turn was asked, the web or the phone, which its actions keep as their origin.
+        self.origin = ORIGIN_PHONE if phone else ORIGIN_WEB
+        # The phone the message was sent from with its Idempotency-Key, kept on the message so that a send of it again
+        # runs no second turn.
+        self.phone = phone
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
         # How many other areas the turn was given, at most AREAS_PER_TURN.
@@ -334,15 +346,29 @@ class Turn:
             self.limits = limits.daily_limits(env)
             if reached := limits.reached(env, self.limits):
                 raise LimitReached(reached)
-            if self.client is None:
-                if not BedrockClient.configured():
-                    raise AssistantUnavailable(REASON_NOT_SET_UP)
-                self.models = stages.models(env)
-                self.client = self.sender = BedrockClient(self.models.act)
+            self.connect(env)
             if self.action_id is None:
-                keep_message(self.messages(env), conversation, text, images, references, documents)
+                self.keep_sent(env, conversation, text, images, references, documents)
                 reading = self.to_understand(env, text, images)
         return reading
+
+    def connect(self, env):
+        """Open the client of the model, unless the turn was given one."""
+        if self.client is None:
+            if not BedrockClient.configured():
+                raise AssistantUnavailable(REASON_NOT_SET_UP)
+            self.models = stages.models(env)
+            self.client = self.sender = BedrockClient(self.models.act)
+
+    def keep_sent(self, env, conversation, text, images, references, documents):
+        """Keep the person's message, once per Idempotency-Key of a phone."""
+        device = env[MODEL_LABORATORY_DEVICE].browse(self.phone.device_id) if self.phone else None
+        key = self.phone.idempotency_key if self.phone else None
+        try:
+            keep_message(self.messages(env), conversation, text, images, references, documents, device, key)
+        except ConcurrencyError as error:
+            # Another request with the same key kept the message meanwhile and answers it.
+            raise SentAgain from error
 
     def to_understand(self, env, text, images):
         """The message, the areas the person may use and the context, as Understand is given them; None for a click
@@ -394,7 +420,7 @@ class Turn:
             context = turn_context(env, conversation.mode, self.facts.language)
             self.facts.learn(context)
             self.history = History(stored, context, now)
-            self.scope = CallScope(persisted_id(conversation), conversation.mode or MODE_READ_ONLY)
+            self.scope = CallScope(persisted_id(conversation), conversation.mode or MODE_READ_ONLY, origin=self.origin)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
             self.scope.known_ids |= named_ids(env, stored)

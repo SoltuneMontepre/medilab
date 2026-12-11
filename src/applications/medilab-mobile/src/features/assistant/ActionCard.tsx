@@ -1,11 +1,12 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { AssistantActionState } from "../../api";
+import type { AssistantActionState, AssistantWarning } from "../../api";
 import { useT } from "../../locale";
 import { useSession } from "../../session";
 import { styles as shared } from "../../styles";
-import { colors, space } from "../../theme";
+import { colors, radius, space } from "../../theme";
 import { Badge, type BadgeTone } from "../shared/Badge";
 import { Button } from "../shared/Button";
 import { Icon } from "../shared/Icon";
@@ -13,7 +14,7 @@ import { ChangeSummary } from "./ChangeSummary";
 import { PlanLines } from "./PlanLines";
 import { RecordChip } from "./RecordChip";
 import type { ShownAction } from "./reducer";
-import { recordPath, signedDocument, signingPath } from "./records";
+import { recordPath } from "./records";
 import { timeOf } from "./times";
 
 const TONES: Record<AssistantActionState, BadgeTone> = {
@@ -31,19 +32,27 @@ const TONES: Record<AssistantActionState, BadgeTone> = {
 const UNNAMED_KINDS = new Set(["schedule", "files"]);
 
 /** A change the assistant proposes or made, as the web's card: what it changes, as values, a document's lines or the
- * bookings a schedule moves, or, for a plan's card, each of its changes with its state; its state, Do it and Wait while
- * the person decides, a spinner while it is made, then the records it created or changed as chips, unless its
- * confirmation under the card names them, and when the person made it. A change waiting for a signature opens the app's
- * signing screen of its document, or says the document is signed on the web. */
+ * bookings a schedule moves, or, for a plan's card, each of its changes with its state; its state, the warnings the
+ * person ticks, Do it and Wait while the person decides, a spinner while it is made, then the records it created or
+ * changed as chips, unless its confirmation under the card names them, and when the person made it. Do it stays off
+ * until each warning to acknowledge is ticked, and sends the positions of those ticked. */
 export function ActionCard({
   action,
   busy,
   sending,
   onDecide,
-}: Readonly<{ action: ShownAction; busy: boolean; sending: boolean; onDecide: (verb: "do" | "wait") => void }>) {
+}: Readonly<{
+  action: ShownAction;
+  busy: boolean;
+  sending: boolean;
+  onDecide: (verb: "do" | "wait", acknowledged: number[]) => void;
+}>) {
   const t = useT();
   const { language } = useSession();
+  const [ticked, setTicked] = useState<number[]>([]);
   const summary = action.summary ?? {};
+  const warnings = summary.warnings ?? [];
+  const acknowledged = warnings.every((warning, index) => !warning.acknowledge || ticked.includes(index));
   const lines = action.actions ?? [];
   const open = action.state === "proposed" || action.state === "waiting";
   const confirmed = action.state === "done" && Boolean(action.confirmation);
@@ -85,6 +94,17 @@ export function ActionCard({
           {action.result.message || action.result.refused}
         </Text>
       )}
+      {open && warnings.length > 0 && (
+        <Warnings
+          actionId={action.id}
+          warnings={warnings}
+          ticked={ticked}
+          disabled={busy}
+          onTick={(index) =>
+            setTicked((before) => (before.includes(index) ? before.filter((found) => found !== index) : [...before, index]))
+          }
+        />
+      )}
       {open && busy && (
         <View style={styles.making}>
           <ActivityIndicator color={colors.primary} />
@@ -98,8 +118,8 @@ export function ActionCard({
             label={t("assistant.doIt")}
             tone="primary"
             compact
-            disabled={sending}
-            onPress={() => onDecide("do")}
+            disabled={sending || !acknowledged}
+            onPress={() => onDecide("do", [...ticked].sort((first, second) => first - second))}
           />
           {action.state === "proposed" && (
             <Button
@@ -107,12 +127,11 @@ export function ActionCard({
               label={t("assistant.wait")}
               compact
               disabled={sending}
-              onPress={() => onDecide("wait")}
+              onPress={() => onDecide("wait", [])}
             />
           )}
         </View>
       )}
-      {action.state === "signing" && <Signing action={action} />}
       {!!action.decidedAt && (
         <Text style={shared.detail}>
           {t(action.state === "done" ? "assistant.doneBy" : "assistant.triedBy", { time: timeOf(action.decidedAt, language) })}
@@ -122,22 +141,49 @@ export function ActionCard({
   );
 }
 
-function Signing({ action }: Readonly<{ action: ShownAction }>) {
-  const t = useT();
-  const path = signingPath(signedDocument(action));
-  if (!path) {
-    return <Text style={shared.detail}>{t("assistant.signOnWeb")}</Text>;
-  }
+// The summary's warnings on a soft yellow ground, as the web's card: each one to acknowledge with a tick box, the others
+// with a warning sign.
+function Warnings({
+  actionId,
+  warnings,
+  ticked,
+  disabled,
+  onTick,
+}: Readonly<{
+  actionId: number;
+  warnings: AssistantWarning[];
+  ticked: number[];
+  disabled: boolean;
+  onTick: (index: number) => void;
+}>) {
   return (
-    <View style={styles.buttons}>
-      <Button
-        testID={`action-${action.id}-sign`}
-        label={t("assistant.sign")}
-        icon="draw"
-        tone="primary"
-        compact
-        onPress={() => router.push(path)}
-      />
+    <View style={styles.warnings}>
+      {warnings.map((warning, index) =>
+        warning.acknowledge ? (
+          <Pressable
+            key={warning.text}
+            testID={`action-${actionId}-warning-${index}`}
+            accessibilityRole="checkbox"
+            accessibilityLabel={warning.text}
+            accessibilityState={{ checked: ticked.includes(index), disabled }}
+            disabled={disabled}
+            style={styles.warning}
+            onPress={() => onTick(index)}
+          >
+            <Icon
+              name={ticked.includes(index) ? "checkbox-marked" : "checkbox-blank-outline"}
+              size={20}
+              color={colors.warning}
+            />
+            <Text style={[shared.text, styles.warningText]}>{warning.text}</Text>
+          </Pressable>
+        ) : (
+          <View key={warning.text} style={styles.warning}>
+            <Icon name="alert-outline" size={20} color={colors.warning} />
+            <Text style={[shared.text, styles.warningText]}>{warning.text}</Text>
+          </View>
+        ),
+      )}
     </View>
   );
 }
@@ -150,4 +196,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   making: { flexDirection: "row", alignItems: "center", gap: space.sm },
   buttons: { flexDirection: "row", gap: space.sm },
+  warnings: { gap: space.xs, padding: space.sm, borderRadius: radius.control, backgroundColor: colors.warningSoft },
+  warning: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
+  warningText: { flex: 1 },
 });

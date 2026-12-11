@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import type { AssistantRecord } from "../../api";
+import type { AssistantRecord, AssistantSign } from "../../api";
 import { useT } from "../../locale";
 import { styles as shared } from "../../styles";
 import { colors, space } from "../../theme";
@@ -12,12 +12,13 @@ import { LimitBlock } from "./LimitBlock";
 import { QuestionBlock } from "./QuestionBlock";
 import type { PersonMessage, Reply } from "./reducer";
 import { ReplyText } from "./ReplyText";
+import { SignCard } from "./SignCard";
 
 const PLAN_ICONS = { pending: "circle-outline", in_progress: "progress-clock", completed: "check-circle" } as const;
 
 /** A reply of the assistant: its plan as a checklist, then its texts, its steps as one muted line, its changes, its
- * guides to where something is done, the limit it stopped at and its questions, and what went wrong; while it is under
- * way, what it is doing. */
+ * documents to sign, its guides to where something is done, the limit it stopped at and its questions, and what went
+ * wrong; while it is under way, what it is doing. */
 export function ReplyView({
   reply,
   records,
@@ -29,6 +30,7 @@ export function ReplyView({
   onAnswer,
   onWrite,
   onDecide,
+  onSign,
 }: Readonly<{
   reply: Reply;
   records: AssistantRecord[];
@@ -39,7 +41,8 @@ export function ReplyView({
   deciding: number | null;
   onAnswer: (text: string, records: AssistantRecord[]) => void;
   onWrite: () => void;
-  onDecide: (actionId: number, verb: "do" | "wait") => void;
+  onDecide: (actionId: number, verb: "do" | "wait", acknowledged: number[]) => void;
+  onSign: (sign: AssistantSign) => void;
 }>) {
   const t = useT();
   const blocks = blocksOf(reply, records, shownBefore);
@@ -74,9 +77,12 @@ export function ReplyView({
               action={block.action}
               busy={deciding === block.action.id}
               sending={sending}
-              onDecide={(verb) => onDecide(block.action.id, verb)}
+              onDecide={(verb, acknowledged) => onDecide(block.action.id, verb, acknowledged)}
             />
           );
+        }
+        if ("sign" in block) {
+          return <SignCard key={block.key} sign={block.sign} onSign={onSign} />;
         }
         if ("guide" in block) {
           return <GuideCard key={block.key} guide={block.guide} />;

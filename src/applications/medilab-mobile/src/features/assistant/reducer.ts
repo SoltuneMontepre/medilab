@@ -6,13 +6,14 @@ import type {
   AssistantMode,
   AssistantQuestionKind,
   AssistantRecord,
+  AssistantSign,
 } from "../../api";
 
 // The app builds a conversation's messages from MediLab's events, the same way as the web's panel, from the answer of a
 // message or of Do it and from a reopened conversation. A reply holds its plan, the checklist of a request of several
-// steps, and its parts in order: its texts, lists of steps, changes, guides to where on the screens the person does what
-// the assistant cannot, the limit it stopped at and the questions it asks. The conversation keeps the records the
-// answers and the changes gave, by model and id, which its texts show as chips.
+// steps, and its parts in order: its texts, lists of steps, changes, documents to sign, guides to where on the screens
+// the person does what the assistant cannot, the limit it stopped at and the questions it asks. The conversation keeps
+// the records the answers and the changes gave, by model and id, which its texts show as chips.
 
 export interface Step {
   id: string;
@@ -43,6 +44,7 @@ export type Part =
   | { text: string }
   | { steps: Step[] }
   | { action: ShownAction }
+  | { sign: AssistantSign }
   | { guide: AssistantGuide }
   | { limit: AssistantLimit }
   | { question: Question };
@@ -85,6 +87,20 @@ export function recordKey(record: { model: string; id: number }): string {
 
 function lastReply(conversation: Conversation): Reply | undefined {
   return conversation.messages.findLast((message): message is Reply => message.role === "assistant");
+}
+
+/** The document to sign of the change, in whichever reply it is. */
+export function findSign(conversation: Conversation, actionId: number): AssistantSign | null {
+  for (const message of conversation.messages) {
+    if (message.role !== "assistant") {
+      continue;
+    }
+    const part = message.parts.find((found) => "sign" in found && found.sign.action_id === actionId);
+    if (part && "sign" in part) {
+      return part.sign;
+    }
+  }
+  return null;
 }
 
 export function findAction(conversation: Conversation, id: number): ShownAction | null {
@@ -228,6 +244,11 @@ export function reduce(conversation: Conversation, event: AssistantEvent) {
         person.records = event.records ?? [];
       }
       addRecords(conversation, event.records);
+      break;
+    }
+    case "sign": {
+      const { type: _type, ...sign } = event;
+      reply?.parts.push({ sign });
       break;
     }
     case "guide":

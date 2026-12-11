@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { router } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 
 import {
   ApiError,
@@ -8,12 +9,14 @@ import {
   type AssistantEvent,
   type AssistantMode,
   type AssistantRecord,
+  type AssistantSign,
 } from "../../api";
 import { useT } from "../../locale";
 import { useLoad } from "../../load";
 import { useAction } from "../../record";
 import { useSession } from "../../session";
-import { applied, findAction, reduce, refusedAtLimit, replayed, type Conversation } from "./reducer";
+import { signingPath } from "./records";
+import { applied, findAction, findSign, reduce, refusedAtLimit, replayed, type Conversation } from "./reducer";
 import { serverTime } from "./times";
 
 // A turn lasts up to 90 seconds on MediLab; the phone waits a little longer for its answer.
@@ -26,13 +29,16 @@ const path = (id: number) => `/assistant/conversations/${id}`;
 /** A conversation with the assistant, read from MediLab or, for "new", started on the phone and created on MediLab with
  * its first message. Sending shows the person's message and the reply under way at once, then the reply from the
  * turn's events; a send MediLab did not take leaves the conversation as it was, with why. Do it makes a change the
- * same way; Wait keeps it for later. */
+ * same way, with the warnings the person ticked; Wait keeps it for later. A document to sign opens its signing screen,
+ * and once the person is back, `signingLeft` reports it and shows how the signing ended. */
 export function useAssistant(id: string) {
   const t = useT();
   const { call } = useSession();
   const { problem, run } = useAction();
   const [sending, setSending] = useState(false);
   const [deciding, setDeciding] = useState<number | null>(null);
+  // The change whose document's signing screen the person opened, reported once they are back.
+  const signing = useRef<number | null>(null);
   const read = useCallback(async (): Promise<Conversation> => {
     if (id === "new") {
       const listed = await call<{ conversations: AssistantConversation[] }>("/assistant/conversations").catch(() => null);
@@ -118,7 +124,7 @@ export function useAssistant(id: string) {
   );
 
   const decide = useCallback(
-    async (actionId: number, verb: "do" | "wait") => {
+    async (actionId: number, verb: "do" | "wait", acknowledged: number[] = []) => {
       await run(async () => {
         const current = conversation;
         if (!current) {
@@ -133,6 +139,7 @@ export function useAssistant(id: string) {
               () =>
                 call<{ events: AssistantEvent[] }>(`/assistant/actions/${actionId}/do`, {
                   method: "POST",
+                  ...(acknowledged.length ? { body: { acknowledged } } : {}),
                   timeoutSeconds: TURN_SECONDS,
                 }),
               true,
@@ -181,5 +188,34 @@ export function useAssistant(id: string) {
     [call, conversation, run, setConversation],
   );
 
-  return { load, reload, conversation, problem, sending, deciding, send, decide, setMode };
+  const openSigning = useCallback((sign: AssistantSign) => {
+    const path = signingPath(sign);
+    if (path) {
+      signing.current = sign.action_id;
+      router.push(path);
+    }
+  }, []);
+
+  // MediLab reads the document again and says whether the person's signature now stands.
+  const signingLeft = useCallback(async () => {
+    const actionId = signing.current;
+    const current = conversation;
+    if (actionId === null || !current) {
+      return;
+    }
+    signing.current = null;
+    await run(async () => {
+      const ended = await call<AssistantAction>(`/assistant/actions/${actionId}/signed`, { method: "POST" });
+      if (ended) {
+        const next: Conversation = JSON.parse(JSON.stringify(current));
+        const shown = findSign(next, actionId);
+        if (shown) {
+          shown.state = ended.state;
+        }
+        setConversation(next);
+      }
+    });
+  }, [call, conversation, run, setConversation]);
+
+  return { load, reload, conversation, problem, sending, deciding, send, decide, setMode, openSigning, signingLeft };
 }

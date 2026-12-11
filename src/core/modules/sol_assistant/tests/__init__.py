@@ -1,5 +1,6 @@
 from . import (
     test_assistant_answer,
+    test_assistant_phone,
     test_assistant_settings,
     test_operation_registry,
     test_operation_values,

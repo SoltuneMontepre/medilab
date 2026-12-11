@@ -9233,3 +9233,24 @@ msgstr ""
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "You may not record the arrival of %s."
 msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__idempotency_key
+msgid "Idempotency Key"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__sent_by_device_id
+msgid "Sent By Device"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_message_device_idempotency_key_unique
+msgid "This phone already sent a message with this Idempotency-Key."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
+msgid "This Idempotency-Key was already sent with another request."
+msgstr ""
