@@ -1,0 +1,21 @@
+# The dashboard's administrator, created at the broker's first start.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: emqx-dashboard
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler
+  target:
+    name: emqx-dashboard
+  data:
+    - secretKey: EMQX_DASHBOARD__DEFAULT_USERNAME
+      remoteRef:
+        key: EMQX_DASHBOARD_USERNAME
+    - secretKey: EMQX_DASHBOARD__DEFAULT_PASSWORD
+      remoteRef:
+        key: EMQX_DASHBOARD_PASSWORD

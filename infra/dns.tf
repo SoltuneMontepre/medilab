@@ -6,6 +6,17 @@ locals {
     cloudbeaver = "cloudbeaver.${var.cloudflare_zone_name}"
     grafana     = "grafana.${var.cloudflare_zone_name}"
     office      = "office.${var.cloudflare_zone_name}"
+    emqx        = "emqx.${var.cloudflare_zone_name}"
+  }
+
+  # The environment monitors reach the broker on each data site's own address; Cloudflare only answers for the name.
+  mqtt_records = {
+    for index, address in module.secrets.mqtt_addresses : "mqtt_${index}" => {
+      name    = "mqtt.${var.cloudflare_zone_name}"
+      type    = "A"
+      content = address
+      proxied = false
+    }
   }
 }
 
@@ -35,5 +46,6 @@ module "dns" {
     {
       for key, record in local.mail_dns_records : "brevo_${key}" => merge(record, { proxied = false })
     },
+    local.mqtt_records,
   )
 }

@@ -1,0 +1,30 @@
+# The broker's own certificate for mqtt.soltunemontepre.tech. The monitors do not verify it; a client that does trusts
+# this certificate itself.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: emqx-self-signed
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: emqx-tls
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  secretName: emqx-tls
+  commonName: mqtt.soltunemontepre.tech
+  dnsNames:
+    - mqtt.soltunemontepre.tech
+  duration: 87600h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    size: 2048
+  issuerRef:
+    kind: Issuer
+    name: emqx-self-signed

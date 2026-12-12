@@ -1,0 +1,112 @@
+# One EMQX node on a data site. It takes 8883 on the node's own address, which mqtt.soltunemontepre.tech names, since
+# k3s runs no load balancer and Cloudflare's tunnel carries no MQTT.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: emqx
+  labels:
+    app.kubernetes.io/name: emqx
+spec:
+  replicas: 1
+  serviceName: emqx-headless
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: emqx
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: emqx
+    spec:
+      enableServiceLinks: false
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: medilab/site
+                    operator: Exists
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: emqx
+          image: docker.io/emqx/emqx:5.8.6
+          envFrom:
+            - secretRef:
+                name: emqx-dashboard
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: EMQX_HOST
+              value: $(POD_NAME).emqx-headless
+            - name: EMQX_CLUSTER__DISCOVERY_STRATEGY
+              value: manual
+          ports:
+            - name: mqtt
+              containerPort: 1883
+            - name: mqtts
+              containerPort: 8883
+              hostPort: 8883
+            - name: dashboard
+              containerPort: 18083
+          readinessProbe:
+            httpGet:
+              path: /status
+              port: dashboard
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /status
+              port: dashboard
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /opt/emqx/data
+            - name: log
+              mountPath: /opt/emqx/log
+            - name: config
+              mountPath: /opt/emqx/etc/base.hocon
+              subPath: base.hocon
+              readOnly: true
+            - name: tls
+              mountPath: /mounted/tls
+              readOnly: true
+      volumes:
+        - name: log
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: emqx-config
+        - name: tls
+          secret:
+            secretName: emqx-tls
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 2Gi

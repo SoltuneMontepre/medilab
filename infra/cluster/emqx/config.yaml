@@ -1,0 +1,46 @@
+# The rooms' environment monitors publish over TLS on 8883, the only listener the node exposes; the environment bridge
+# reads them inside the cluster on 1883. Clients are anonymous: the SIM7600 cannot check the certificate, and a lost
+# credential must not strand a monitor in the field.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: emqx-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+data:
+  base.hocon: |
+    dashboard.listeners.http.bind = 18083
+
+    authentication = []
+
+    authorization {
+      no_match = allow
+      deny_action = ignore
+      sources = []
+    }
+
+    listeners.tcp.default.bind = "0.0.0.0:1883"
+
+    # SIM7600 negotiates TLS 1.2 with AES128-SHA at least; the ECDHE suites serve other clients.
+    listeners.ssl.default {
+      bind = "0.0.0.0:8883"
+      ssl_options {
+        certfile = "/mounted/tls/tls.crt"
+        keyfile = "/mounted/tls/tls.key"
+        verify = verify_none
+        fail_if_no_peer_cert = false
+        versions = ["tlsv1.2"]
+        ciphers = [
+          "AES128-SHA",
+          "AES256-SHA",
+          "ECDHE-RSA-AES128-SHA",
+          "ECDHE-RSA-AES256-SHA",
+          "ECDHE-RSA-AES128-GCM-SHA256",
+          "ECDHE-RSA-AES256-GCM-SHA384"
+        ]
+        handshake_timeout = 5s
+      }
+    }
+
+    listeners.ws.default.enable = false
+    listeners.wss.default.enable = false

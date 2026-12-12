@@ -16,6 +16,7 @@ What Argo CD deploys from `infra/cluster/` onto the cluster in [Architecture](ar
 | `database`            | The Postgres `Cluster`, its object store and its scheduled backup          | `infra/cluster/database`             | `medilab`          | 0    |
 | `cloudflared`         | The Cloudflare Tunnel connector                                            | `infra/cluster/cloudflared`          | `medilab`          | 1    |
 | `mailpit`             | Mailpit, which catches the e-mail Odoo sends                               | `infra/cluster/mailpit`              | `medilab`          | 1    |
+| `emqx`                | EMQX, the MQTT broker of the environment monitors                          | `infra/cluster/emqx`                 | `medilab`          | 1    |
 | `cloudbeaver`         | CloudBeaver, connected to the `medilab` database                           | `infra/cluster/cloudbeaver`          | `medilab`          | 1    |
 | `odoo`                | Odoo, the pre-sync backup and the upgrade Job                              | `infra/cluster/onlyoffice-demo-odoo` | `medilab`          | 1    |
 | `loki`                | Loki, which stores the logs of every pod                                   | `loki` chart                         | `monitoring`       | 1    |
@@ -40,6 +41,7 @@ Every chart and image is pinned and upgraded by changing it in `infra/cluster/`:
 | Postgres image            | 18.4     | `imageName` in `database/cluster.yaml`  |
 | `cloudflared` image       | 2026.9.3 | `cloudflared/deployment.yaml`           |
 | Mailpit image             | v1.31.6  | `mailpit/deployment.yaml`               |
+| EMQX image                | 5.8.6    | `emqx/statefulset.yaml`                 |
 | CloudBeaver image         | 26.2.2   | `cloudbeaver/deployment.yaml`           |
 | Loki chart                | 7.5.0    | `applications/loki.yaml`                |
 | Alloy chart               | 1.14.3   | `applications/alloy.yaml`               |
@@ -64,6 +66,7 @@ External Secrets reads the Doppler `infra` config through the `doppler` `Cluster
 | `cloudflared-tunnel` | `CLOUDFLARE_TUNNEL_TOKEN`                                                                                                         | `cloudflared`              |
 | `odoo-config`        | `ODOO_ADMIN_PASSWORD`, written into `odoo.conf`                                                                                   | Odoo and the upgrade Job   |
 | `mailpit-ui-auth`    | `MAILPIT_UI_AUTH`                                                                                                                 | Mailpit                    |
+| `emqx-dashboard`     | `EMQX_DASHBOARD_USERNAME`, `EMQX_DASHBOARD_PASSWORD`                                                                              | EMQX                       |
 | `cloudbeaver-admin`  | `CLOUDBEAVER_ADMIN_NAME`, `CLOUDBEAVER_ADMIN_PASSWORD`                                                                            | CloudBeaver                |
 | `grafana-admin`      | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`                                                                                    | Grafana                    |
 
@@ -100,6 +103,12 @@ External Secrets reads the Doppler `infra` config through the `doppler` `Cluster
 
 - Mailpit receives every e-mail Odoo sends over SMTP while Brevo is off, and every e-mail that `BREVO_ALLOWED_RECIPIENTS` holds back from Brevo, and delivers none. It is the rollback target when Brevo is switched off. It keeps the latest 5000 messages in a database on a 2 GiB `local-path` volume, and accepts any SMTP login.
 - Traefik routes `mail.soltunemontepre.tech` to its web UI, which asks for the users in `MAILPIT_UI_AUTH`.
+
+## EMQX
+
+- One EMQX node runs on a node of a data site and takes port 8883 on that node's own address, since k3s runs no load balancer and the tunnel carries no MQTT. `mqtt.soltunemontepre.tech` points at it; see [MQTT](architecture.md#mqtt).
+- Its MQTT listener over TLS accepts clients without a login. The SIM7600 environment monitors do not check the certificate, which cert-manager signs itself for `mqtt.soltunemontepre.tech`; a client that checks it trusts that certificate. Plain MQTT on 1883 is reached only inside the cluster, through the `emqx` Service.
+- Traefik routes `emqx.soltunemontepre.tech` to its dashboard, whose administrator `EMQX_DASHBOARD_USERNAME` and `EMQX_DASHBOARD_PASSWORD` create at the broker's first start. Changing them later does not change the existing administrator.
 
 ## CloudBeaver
 
