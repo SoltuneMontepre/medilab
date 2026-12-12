@@ -1,5 +1,5 @@
 # How do I preempt a lower-priority booking for urgent work?
-Keywords: preempt booking, preemption, urgent work, lower priority, free slot, full schedule, nhường lịch cho việc ưu tiên, hủy lịch đặt, việc khẩn, lịch đặt máy, trưởng phòng thí nghiệm, điểm nghẽn lịch
+Keywords: preempt booking, preemption, urgent work, lower priority, free slot, full schedule, nhường lịch cho việc ưu tiên, hủy lịch đặt, việc khẩn, lịch đặt máy, giám đốc, điểm nghẽn lịch
 Only the Lab Head can preempt a booking. Preempting cancels a scheduled booking that has not started so that higher-priority work takes its slot at once, even when the preempted test then misses its expected return date. A head of department, a tester and Sales are refused.
 
 To preempt:

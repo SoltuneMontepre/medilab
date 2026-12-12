@@ -7,7 +7,7 @@ describe("F-39 Direct outsourcing", () => {
     const sample = { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" };
     assignedTest("lead", { days: 30, sample, accepted: PARAMETERS.lead.inHouse }).then((test) => {
       step("The head of department opens a test whose customer accepted a method no subcontractor tests");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       // No subcontractor tests lead in surface water by GF-AAS, the method the customer accepted.
       cy.get(".o_form_view").should("contain", "outsourcing it with another method needs a revised quotation the customer accepts.");
@@ -32,7 +32,7 @@ describe("F-39 Direct outsourcing", () => {
   it("TC-F39-03 refuses outsourcing straight away without a reason, or a test that has a result", () => {
     assignedTest("lead", { days: 30 }).then((test) => {
       step("Outsourcing straight away without a reason is refused");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       openOutsource().within(() => {
         cy.get("button[name=action_outsource]").click();
@@ -50,7 +50,7 @@ describe("F-39 Direct outsourcing", () => {
     assignedTest("lead", { days: 30 }).then((test) => {
       step("Outsourcing a test that has a result is refused");
       callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: test.id, value: 2.5 }]);
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["status"]).its("status").should("eq", "testing");
       cy.openRecord(test);
       cy.contains(`${ACTIONS} button:visible`, "Cancel Test").should("exist");

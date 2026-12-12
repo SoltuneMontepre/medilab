@@ -35,7 +35,7 @@ def seed_draft_result_files(env):
         return
     users = env[MODEL_RES_USERS]
     tester = reference_as(users, "sol_demo.demo_res_users_tester")
-    head = reference_as(users, "sol_demo.demo_res_users_head_of_department")
+    head = reference_as(users, "sol_demo.demo_res_users_head_of_chemistry")
     sample = result.sample_id
     folder = env[MODEL_LABORATORY_FOLDER].sudo().search(
         [("sample_id", "=", sample.id), ("category", "=", RESULT)], limit=1

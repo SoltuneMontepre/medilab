@@ -14,13 +14,13 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 # The demo users whose Send to Subcontractor button the request shows or hides, by the end of their xml id.
-PEOPLE = ("head_of_department", "head_of_microbiology", "lab_head", "tester")
+PEOPLE = ("head_of_chemistry", "head_of_microbiology", "lab_head", "tester")
 # Who may send each test of the request to a subcontractor, by the end of the test's xml id.
 SENDERS = {
-    "lead_assigned": {"head_of_department", "lab_head"},
+    "lead_assigned": {"head_of_chemistry", "lab_head"},
     "lead_with_result": set(),
     "coliforms": {"head_of_microbiology", "lab_head"},
-    "cadmium_delivering": {"head_of_department", "lab_head"},
+    "cadmium_delivering": {"head_of_chemistry", "lab_head"},
 }
 # The subcontracted way with the method each test was accepted on, by the end of the test's xml id.
 WAYS = {
@@ -89,7 +89,7 @@ class TestDemoOutsourcingShowcase(TransactionCase):
         test = self.showcase_test("lead_assigned")
         way = reference_as(self.env[MODEL_PARAMETER_METHOD], "sol_demo.demo_parameter_method_lead_aas_subcontracted")
 
-        dispatch = test.with_user(self.user("head_of_department"))._outsource_now(way, REASON)
+        dispatch = test.with_user(self.user("head_of_chemistry"))._outsource_now(way, REASON)
 
         self.assertEqual(test.status, "outsourced")
         self.assertEqual(dispatch.status, "draft")
@@ -101,7 +101,7 @@ class TestDemoOutsourcingShowcase(TransactionCase):
 
         with self.assertRaisesRegex(UserError, "Only the department testing"):
             test.with_user(self.user("head_of_microbiology"))._outsource_now(way, REASON)
-        test.with_user(self.user("head_of_department"))._outsource_now(way, REASON)
+        test.with_user(self.user("head_of_chemistry"))._outsource_now(way, REASON)
 
         self.assertEqual(test.status, "outsourced")
         self.assertFalse(test._testing_task())
@@ -115,4 +115,4 @@ class TestDemoOutsourcingShowcase(TransactionCase):
         with self.assertRaisesRegex(UserError, "already has a result"):
             self.showcase_test("lead_with_result").with_user(self.user("lab_head"))._outsource_now(lead, REASON)
         with self.assertRaisesRegex(UserError, "Only the department testing"):
-            self.showcase_test("coliforms").with_user(self.user("head_of_department"))._outsource_now(coliforms, REASON)
+            self.showcase_test("coliforms").with_user(self.user("head_of_chemistry"))._outsource_now(coliforms, REASON)

@@ -3,7 +3,7 @@ import { handOver, receiveAs } from "../../../../support/reception";
 import { calendarSlots } from "./calendar";
 
 export const ADMIN = "demo.administrator";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 const RECEPTION = "demo.sample_delivery_staff";
 const OPEN = ["proposed", "scheduled", "in_progress"];
@@ -54,7 +54,7 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
     field: "sol_demo.demo_testing_field_chemistry",
     unit: "sol_demo.demo_measurement_unit_mg_l",
     tester: "sol_demo.demo_person_tester",
-    head: "sol_demo.demo_person_head_of_department",
+    head: "sol_demo.demo_person_head_of_chemistry",
   };
   Object.entries(refs).forEach(([key, xmlId]) => refAs(ADMIN, xmlId).then(({ id }) => (fixture[key] = id)));
   cy.then(() => workingSlots(fixture));

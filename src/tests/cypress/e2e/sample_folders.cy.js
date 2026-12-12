@@ -23,7 +23,7 @@ describe("Sample folders and signing file versions", () => {
   it("lets the head create folders before the sample receipt has been entered", () => {
     confirmedOrder().then(({ request }) => {
       const [sample] = request.samples;
-      signIn("demo.head_of_department");
+      signIn("demo.head_of_chemistry");
       cy.openRecord(sample);
       cy.get("button[name=action_create_laboratory_folders]").click();
       cy.get(".modal:visible [name=summary]").should("contain", sample.code).and("contain", "Raw Data and Results");
@@ -36,7 +36,7 @@ describe("Sample folders and signing file versions", () => {
   });
 
   it("lets the head of department sign the current version of a result file", () => {
-    signIn("demo.head_of_department");
+    signIn("demo.head_of_chemistry");
     cy.visit("/odoo/laboratory-files");
     cy.contains(".o_data_row", RESULT_FILE).should("contain", "Not Signed");
 

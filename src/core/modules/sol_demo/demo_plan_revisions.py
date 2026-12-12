@@ -138,7 +138,7 @@ def _seed_scenario(
     env, number, parameter_name, method_code, method_name, tester_name, samples, due_later, overtime, pinned
 ):
     chemistry = env.ref("sol_demo.demo_hr_department_chemistry")
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     today = fields.Date.today()
     machine = env[MODEL_MACHINE].create(
         {
@@ -294,7 +294,7 @@ def _received_test(env, parameter, sample_name, tester, expected_date, due_date=
     """A confirmed request of one cabbage sample tested for the parameter, received in good condition and by the
     chemistry head, with its testing task assigned to the tester. A due date given is the test's before its task has
     a tester, so the plan reserves it no slot that ends later."""
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     request = env[MODEL_TEST_REQUEST].create(
         {
             "customer_id": env.ref("sol_demo.demo_customer_green_farm").id,
@@ -323,7 +323,7 @@ def _received_test(env, parameter, sample_name, tester, expected_date, due_date=
     env[MODEL_TASK].search([("document_model", "=", test._name), ("document_id", "=", test.id)]).write(
         {
             "assignee_id": tester.id,
-            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_department").id,
+            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_chemistry").id,
             "status": "assigned",
         }
     )

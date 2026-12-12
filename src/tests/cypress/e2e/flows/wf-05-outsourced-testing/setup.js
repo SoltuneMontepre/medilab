@@ -5,7 +5,7 @@ import { orderAt, payAdvance } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const SALES = "demo.sales";
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 const SUBCONTRACTOR = "demo.subcontractor";
 export const ADMINISTRATOR = "demo.administrator";

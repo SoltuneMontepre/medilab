@@ -21,7 +21,7 @@ import uuid
 
 PASSWORD = os.environ.get("MEDILAB_DEMO_PASSWORD", "demo")
 RECEPTION = "demo.sample_delivery_staff"
-HEAD = "demo.head_of_department"
+HEAD = "demo.head_of_chemistry"
 TESTER = "demo.tester"
 COLLEAGUE = "demo.chemistry_tester"
 ADMINISTRATOR = "demo.administrator"

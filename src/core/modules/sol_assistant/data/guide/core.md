@@ -9,6 +9,6 @@ What a person sees and may do follows their permissions, their department and th
 - **Sample delivery staff** (nhân viên giao nhận mẫu): collect, receive and label samples, hand them to departments, carry dispatches to subcontractors, hand over and post reports, return samples.
 - **Tester** (thử nghiệm viên, also lab QA): claims or is assigned testing tasks, books and runs tests, enters and signs results, disposes of samples.
 - **Head of department** (trưởng phòng): runs one department's tasks, schedule, results and outsourcing, and handles insufficient samples. Has every feature of a tester.
-- **Lab Head** (trưởng phòng thí nghiệm): maintains parameter authorizations, signs test reports, decides reschedule requests and priority reviews, reads laboratory-wide statistics, and works as head of department in every department.
+- **Lab Head** (giám đốc): maintains parameter authorizations, signs test reports, decides reschedule requests and priority reviews, reads laboratory-wide statistics, and works as head of department in every department.
 - **Administrator** (quản trị viên): holds every permission; maintains master data, people, roles, approval chains, task routing, report templates and settings.
 - **Subcontractor** (thầu phụ): an outside laboratory's people, who see only their own dispatches and enter results on the portal.

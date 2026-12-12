@@ -2,7 +2,7 @@ import { callAs, refAs } from "../../../support/odoo";
 import { handOver, receiveAs } from "../../../support/reception";
 
 export const ADMIN = "demo.administrator";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 const RECEPTION = "demo.sample_delivery_staff";
 const DAY = 86400000;

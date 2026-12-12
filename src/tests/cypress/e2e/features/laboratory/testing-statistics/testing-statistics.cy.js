@@ -1,6 +1,6 @@
 import { callAs } from "../../../../support/odoo";
 
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const LAB_HEAD = "demo.lab_head";
 const MEASURES = ["completed:sum", "on_time:avg", "turnaround_days:avg", "overdue:sum", "retests:sum", "bookings:sum"];
 
@@ -30,7 +30,7 @@ function openStatistics() {
 
 describe("Testing statistics", () => {
   it("TC-F440-1 a head of department sees only the statistics of their department", () => {
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     openStatistics();
     cy.get(".o_pivot").should("contain.text", "Chemistry").and("not.contain.text", "Microbiology");
 

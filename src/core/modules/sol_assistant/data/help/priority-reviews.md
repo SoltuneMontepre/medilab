@@ -1,5 +1,5 @@
 # How do I review a priority request as Lab Head?
-Keywords: priority review, priority request, urgent order, approve priority, refuse priority, schedule impact, xét duyệt đơn ưu tiên, yêu cầu ưu tiên, ảnh hưởng đến lịch, đơn hàng, trưởng phòng thí nghiệm
+Keywords: priority review, priority request, urgent order, approve priority, refuse priority, schedule impact, xét duyệt đơn ưu tiên, yêu cầu ưu tiên, ảnh hưởng đến lịch, đơn hàng, giám đốc
 A priority request that moves other work or affects other customers, or one that cannot be met when Sales asks, waits under Priority Reviews with a task for the Lab Head. Sales, testers and sample delivery staff cannot open a priority review.
 
 The review shows:

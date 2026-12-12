@@ -1,5 +1,5 @@
 # A report's regulation expired before the report is issued
-Keywords: regulation expired, expired regulation, QCVN expired, regulation basis, comparison basis, confirm the basis, changed comparison scope, customer agreement, quy chuẩn, giới hạn quy chuẩn, phiếu kết quả, trưởng phòng thí nghiệm, quy chuan, gioi han quy chuan, phieu ket qua, truong phong thi nghiem
+Keywords: regulation expired, expired regulation, QCVN expired, regulation basis, comparison basis, confirm the basis, changed comparison scope, customer agreement, quy chuẩn, giới hạn quy chuẩn, phiếu kết quả, giám đốc, quy chuan, gioi han quy chuan, phieu ket qua, giam doc
 
 ## When this applies
 A regulation that a sample's results are compared against expired during testing, and the report with a regulation conclusion is not issued yet.

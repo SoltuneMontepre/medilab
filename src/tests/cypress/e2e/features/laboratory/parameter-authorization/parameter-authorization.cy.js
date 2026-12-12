@@ -21,7 +21,7 @@ afterEach(releaseFixtures);
 describe("Parameter authorization", () => {
   it("TC-F421-01 offers the head only authorized people and refuses an unauthorized assignment", () => {
     receivedSample().then(({ tests: [lead] }) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openAssign(lead.task);
       cy.get(".modal .o_field_widget[name=assignee_id] input").type("Thị");
       cy.get(".o-autocomplete--dropdown-menu").should("contain", AUTHORIZED).and("not.contain", UNAUTHORIZED);
@@ -43,7 +43,7 @@ describe("Parameter authorization", () => {
 
   it("TC-F421-02 assigns an authorized tester through the assign dialog", () => {
     receivedSample().then(({ tests: [lead] }) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openAssign(lead.task);
       pick("assignee_id", AUTHORIZED);
       cy.get(".modal button[name=action_confirm]").click();
@@ -60,7 +60,7 @@ describe("Parameter authorization", () => {
     refAs(ADMINISTRATOR, "sol_demo.demo_parameter_group_heavy_metals").then((group) =>
       callAs(ADMINISTRATOR, "medilab.test.parameter", "create", [{ name, main_group_id: group.id, group_ids: [[6, 0, [group.id]]] }]),
     ).then((parameterId) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       refAs(HEAD, "sol_demo.demo_person_backup_signer").then((person) =>
         callRefused("medilab.parameter.authorization", "create", [{ person_id: person.id, parameter_id: parameterId }]).should(
           "contain",

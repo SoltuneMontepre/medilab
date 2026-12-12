@@ -1207,8 +1207,8 @@
         "vai tro",
         "trưởng phòng",
         "truong phong",
-        "trưởng phòng thí nghiệm",
-        "truong phong thi nghiem",
+        "giám đốc",
+        "giam doc",
         "trưởng phòng kinh doanh",
         "truong phong kinh doanh"
       ],
@@ -1446,8 +1446,8 @@
         "hang doi",
         "nhiệm vụ",
         "nhiem vu",
-        "trưởng phòng thí nghiệm",
-        "truong phong thi nghiem"
+        "giám đốc",
+        "giam doc"
       ],
       "document_types": [
         "medilab.task",
@@ -3165,11 +3165,11 @@
         "quy chuẩn",
         "giới hạn quy chuẩn",
         "phiếu kết quả",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "quy chuan",
         "gioi han quy chuan",
         "phieu ket qua",
-        "truong phong thi nghiem"
+        "giam doc"
       ],
       "document_types": [
         "medilab.test.report",
@@ -3282,10 +3282,10 @@
         "snapshot changed",
         "bản PDF chờ duyệt",
         "phiếu kết quả",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "ban PDF cho duyet",
         "phieu ket qua",
-        "truong phong thi nghiem"
+        "giam doc"
       ],
       "document_types": [
         "medilab.test.report",
@@ -3388,10 +3388,10 @@
         "approve again",
         "retest",
         "phiếu kết quả",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "trưởng phòng",
         "phieu ket qua",
-        "truong phong thi nghiem",
+        "giam doc",
         "truong phong"
       ],
       "document_types": [
@@ -4068,8 +4068,8 @@
         "xet duyet don uu tien",
         "yêu cầu ưu tiên",
         "yeu cau uu tien",
-        "trưởng phòng thí nghiệm",
-        "truong phong thi nghiem"
+        "giám đốc",
+        "giam doc"
       ],
       "document_types": [
         "sale.order",

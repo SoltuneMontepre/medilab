@@ -1,5 +1,5 @@
 # How do I ask to move a reserved booking?
-Keywords: reschedule request, move booking, change slot, reserved booking, Book Machine, Lab Head approval, yêu cầu dời lịch, dời lịch, lịch đặt máy, trưởng phòng thí nghiệm
+Keywords: reschedule request, move booking, change slot, reserved booking, Book Machine, Lab Head approval, yêu cầu dời lịch, dời lịch, lịch đặt máy, giám đốc
 You never move a reserved booking yourself: its form and your calendar refuse a new start. Instead, send a reschedule request (yêu cầu dời lịch) to the Lab Head.
 
 1. Open the reserved booking that has not started and use **Book Machine** on it.

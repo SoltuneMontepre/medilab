@@ -1,5 +1,5 @@
 # The Lab Head rejected a report and named results to check again
-Keywords: report rejected, rejected report, results to check again, named results, approve again, retest, phiếu kết quả, trưởng phòng thí nghiệm, trưởng phòng, phieu ket qua, truong phong thi nghiem, truong phong
+Keywords: report rejected, rejected report, results to check again, named results, approve again, retest, phiếu kết quả, giám đốc, trưởng phòng, phieu ket qua, giam doc, truong phong
 
 ## When this applies
 The Lab Head reviews an unissued report, a first version or a replacement, and rejects it with a reason, naming the results to check again.

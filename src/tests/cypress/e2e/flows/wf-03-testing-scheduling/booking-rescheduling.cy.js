@@ -69,7 +69,7 @@ describe("SF-10 the head moves and cancels a department booking", () => {
       expect(movedBy, "the free slot lies after the booking").to.be.greaterThan(0);
       displayZone(HEAD).then((zone) =>
         scheduleState([test]).then((before) => {
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.visit(`/odoo/machine-schedule/${booking.id}`);
           cy.get('.o_field_widget[name="starts_at"]').should("not.have.class", "o_readonly_modifier");
           typeTime(slot, zone);
@@ -88,7 +88,7 @@ describe("SF-10 the head moves and cancels a department booking", () => {
   });
 
   it("TC-SF10-A2 partial lets the head cancel a booking, which leaves the sample test assigned and open to scheduling", () => {
-    cancelledThroughScreen("head_of_department").then(({ test, booking, eventIds }) => {
+    cancelledThroughScreen("head_of_chemistry").then(({ test, booking, eventIds }) => {
       scheduleState([test]).should((after) => {
         const cancelled = after.bookings.find((row) => row.id === booking.id);
         expect(cancelled.status).to.equal("cancelled");
@@ -112,7 +112,7 @@ describe("SF-10 the head moves and cancels a department booking", () => {
     bookingWithFreeSlot().then(({ booking, slot, test }) =>
       displayZone(HEAD).then((zone) =>
         scheduleState([test]).then((before) => {
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.intercept("POST", "/web/dataset/call_kw/medilab.machine.booking/write").as("droppedBooking");
           dragBookingToSlot(booking, slot, zone);
           cy.wait("@droppedBooking").its("response.body.error").should("not.exist");
@@ -128,7 +128,7 @@ describe("SF-10 the head moves and cancels a department booking", () => {
       displayZone(HEAD).then((zone) => inWeekOf(first, taken, zone).then((booking) => {
         const test = { model: "medilab.sample.test", id: booking.sample_test_id[0] };
         const takenTest = { model: "medilab.sample.test", id: taken.sample_test_id[0] };
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.expectRefusal({
           read: () => scheduleState([test, takenTest]),
           action: () => dragBookingToSlot(booking, taken.starts_at, zone),

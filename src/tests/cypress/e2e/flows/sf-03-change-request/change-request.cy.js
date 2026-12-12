@@ -169,7 +169,7 @@ describe("SF-03 Change request on a signed document", () => {
   it("TC-SF03-A3 lets signers withdraw from the top level down before the process is completed, which reopens the document", () => {
     addFinalLevel();
     signedResult().then((result) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.get(WITHDRAW).click();
       cy.get(WITHDRAW).should("not.exist");
@@ -236,7 +236,7 @@ describe("SF-03 Change request on a signed document", () => {
 
     removeFinalLevel();
     approvedResult().then((result) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.get(WITHDRAW).should("not.exist");
       const read = () => withSignatures(result, RESULT_FIELDS);

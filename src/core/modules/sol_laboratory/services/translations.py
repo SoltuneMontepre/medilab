@@ -14,6 +14,10 @@ TRANSLATED_COLUMNS = {
     "ir.model.fields.selection": ("ir_model_fields_selection", ("name",)),
     "ir.ui.view": ("ir_ui_view", ("arch_db",)),
     "mail.message.subtype": ("mail_message_subtype", ("name", "description")),
+    "res.groups": ("res_groups", ("name", "comment")),
+    "medilab.role": ("medilab_role", ("name",)),
+    "medilab.approval.level": ("medilab_approval_level", ("name",)),
+    "medilab.location": ("medilab_location", ("name",)),
 }
 
 
