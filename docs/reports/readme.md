@@ -5,6 +5,7 @@ Documents, diagrams and supporting material that belong to no other folder.
 - [Capstone proposal](proposal/FA26SE294_DESIGN_AND_DEVELOPMENT_OF_A_LABORATORY_I_hoangnt2.docx): the registration of capstone project FA26SE294, which binds the project's scope
 - [VILAS accreditation scopes](vilas/readme.md): the accredited tests of four VILAS laboratories from the BoA organisation search, as CSV, which ground the Laboratory catalog
 - [Context diagram](context-diagram/readme.md): the DFD level 0 diagram of the subsystem, with its 13 entities, 70 flows and the deviations from the capstone proposal
+- [C4 model](c4-model/readme.md): the system context, container and Odoo server component diagrams of MediLab without Inventory, with the Structurizr workspace that draws them
 - [Use case diagram](use-case-diagram/readme.md): the use cases of the Laboratory and E-commerce modules traced to their user stories, with the deviations from the proposal and the script that draws the diagram
 - [Conceptual ERD](erd-diagram/readme.md): the business concepts of the Laboratory and E-commerce modules in crow's foot notation, as an overview and one diagram per area, with the findings on the conceptual model, the deviations from the proposal and the script that draws the diagrams
 - [Database diagrams](database-diagram/readme.md): the physical ERDs of the capstone report's database design in crow's foot notation, with the keys and foreign keys of each table, drawn from the Prisma files by its script
