@@ -174,6 +174,13 @@
         "views/system/menus.xml",
     ],
     "assets": {
+        "web._assets_primary_variables": [
+            (
+                "after",
+                "web/static/src/scss/primary_variables.scss",
+                "sol_laboratory/static/src/system/token_defaults.scss",
+            ),
+        ],
         "web.assets_backend": [
             "sol_laboratory/static/src/fields/*",
             "sol_laboratory/static/src/master_data/location_map/*",

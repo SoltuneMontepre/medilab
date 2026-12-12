@@ -404,6 +404,7 @@ from . import (
     test_testing_dashboard,
     test_testing_statistics,
     test_testing_task_department_migration,
+    test_theme_token_defaults,
     test_translations,
     test_tree_filters,
     test_uninstall,
