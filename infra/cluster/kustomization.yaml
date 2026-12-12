@@ -10,6 +10,7 @@ resources:
   - applications/database.yaml
   - applications/cloudflared.yaml
   - applications/mailpit.yaml
+  - applications/emqx.yaml
   - applications/cloudbeaver.yaml
   - applications/odoo.yaml
   - applications/onlyoffice-edge.yaml

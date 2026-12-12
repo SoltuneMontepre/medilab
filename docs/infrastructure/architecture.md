@@ -119,7 +119,7 @@ ONLYOFFICE Document Server runs as an optional service with its own health monit
 - IoT devices, such as the SIM7600 environment monitors, publish over MQTT with TLS on port 8883, which Cloudflare Tunnel cannot carry.
 - EMQX runs one replica per data site, clustered, each listening on its node's public IP.
 - `mqtt.soltunemontepre.tech` is a DNS-only record with one A record per data site, so devices are spread across both sites. A device that loses its broker reconnects with backoff and resolves the name again.
-- The broker presents a Cloudflare Origin CA certificate for `mqtt.soltunemontepre.tech`, created by Terraform.
+- The broker presents a certificate for `mqtt.soltunemontepre.tech` that cert-manager signs itself; the monitors do not check it. It accepts clients without a login. See [EMQX](cluster.md#emqx).
 
 ## Odoo
 

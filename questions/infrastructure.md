@@ -28,6 +28,8 @@
 
 - **WebSocket protocol finding.** Approve the protocol-specific disposition of AaF2G1TlIES1tmkRiAIQ / javascript:S4790: SHA-1 hashes only the public nonce plus RFC GUID for Sec-WebSocket-Accept. RFC 6455 §10.8 states that this handshake does not depend on SHA-1 cryptographic security. Real positive/invalid-handshake tests and an independent RFC vector pass. JWT and immutable document hashing remain unchanged. No false-positive classification has been applied.
 
+- **Anonymous MQTT.** EMQX accepts every client without a login, as the old broker did, so anyone who reaches `mqtt.soltunemontepre.tech:8883` can publish to any topic, including the readings of the environment monitors. The monitors' firmware already sends a username and a password, but both are written in its repository. Should each monitor get its own login and an ACL limiting it to its own topic, with the credential set when the board is flashed?
+
 ## Related documents
 
 - [Architecture](../docs/infrastructure/architecture.md)

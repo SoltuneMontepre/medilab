@@ -46,6 +46,11 @@ output "brevo_api_key" {
   sensitive   = true
 }
 
+output "mqtt_addresses" {
+  description = "Public IPv4 addresses of the data sites whose EMQX the environment monitors connect to; empty until the broker is set up"
+  value       = nonsensitive(compact(split(",", replace(lookup(data.doppler_secrets.this.map, "MQTT_ADDRESSES", ""), " ", ""))))
+}
+
 output "argocd_auth_token" {
   description = "Token of the Argo CD release account, published as the ARGOCD_AUTH_TOKEN Actions secret"
   value       = data.doppler_secrets.this.map["ARGOCD_AUTH_TOKEN"]
