@@ -222,7 +222,7 @@ describe("WF-02 manual test cases", () => {
     staffRequest().then(({ samples: [sample] }) => {
       receive(sample);
       handOver(sample);
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanLabel(sample.code);
       scanConfirmed();
       receipts(sample).then((first) => {
@@ -300,7 +300,7 @@ describe("WF-02 manual test cases", () => {
       collectionTasks(sample).should("be.empty");
 
       step("The head of Chemistry asks to collect it again, after which Collect Again is hidden");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(sample);
       cy.get(`${ACTIONS} button[name=action_request_recollection]:visible`).click();
       cy.get(".modal .modal-footer .btn-primary").click();

@@ -114,7 +114,7 @@ describe("WF-04 manual test cases: regulations and limits", () => {
         callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).then(([before]) => {
           expect(before.conclusion, "the draft result's conclusion").to.equal("pass");
           step("The head of department changes the sample's regulation to QCVN 8-2:2011/BYT");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(sample);
           pick("regulation_id", "QCVN 8-2:2011/BYT");
           cy.get(".o_form_button_save").click();
@@ -148,7 +148,7 @@ describe("WF-04 manual test cases: result entry and approval", () => {
       const state = () =>
         cy.readRecord(result, ["status", "write_date"]).then((read) => testingTasks(test).then((tasks) => ({ read, tasks })));
       step("The head of department opens the result and rejects it without a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       state().then((before) => {
         expect(before.read.status).to.equal("requested");
@@ -179,7 +179,7 @@ describe("WF-04 manual test cases: result entry and approval", () => {
 
   it("MTC-WF04-017 lets only the assignee of the testing task enter the result", () => {
     assignedTest("lead", { days: 7 }).then((test) => {
-      ["chemistry_tester", "head_of_department"].forEach((role) => {
+      ["chemistry_tester", "head_of_chemistry"].forEach((role) => {
         step(`demo.${role} opens the Lead (Pb) test assigned to demo.tester`);
         cy.signInAs(role);
         cy.openRecord(test);
@@ -234,7 +234,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       results(test).then(([result]) => {
         cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: "pass" });
         step("The head of department sees the warning it was sent with, then approves it");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(result);
         cy.contains(".o_form_view .alert-warning", "Warning recorded when sent")
           .should("be.visible")

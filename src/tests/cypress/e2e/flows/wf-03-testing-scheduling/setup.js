@@ -4,7 +4,7 @@ import { helper } from "../../../support/steps";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 export const OTHER_TESTER = "demo.chemistry_tester";
 export const ADMINISTRATOR = "demo.administrator";

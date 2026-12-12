@@ -16,7 +16,7 @@ describe("Shared machine intervals", () => {
   it("TC-F420-1 lets the head join another sample's interval of the same method, which books its room once", () => {
     snapshot(fixture).then((before) => {
       const [holder, joiner] = before.bookings;
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.visit(`/odoo/machine-schedule/${joiner.id}`);
       typeTime(holder.starts_at, fixture.displayZone);
       cy.intercept("POST", "/web/dataset/call_kw/medilab.machine.booking/web_save").as("savedBooking");
@@ -45,7 +45,7 @@ describe("Shared machine intervals", () => {
           Cypress._.pick(holder, BOOKING),
         );
       });
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.visit(`/odoo/machine-schedule/${third.id}`);
       typeTime(holder.starts_at, fixture.displayZone);
       cy.expectRefusal({

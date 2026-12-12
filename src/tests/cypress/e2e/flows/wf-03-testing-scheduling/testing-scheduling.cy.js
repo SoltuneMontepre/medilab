@@ -75,7 +75,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
     receivedSample([PARAMETERS.nitrite, PARAMETERS.ph], { water: WATERS.domestic }).then((sample) => {
       const [nitrite] = sample.tests;
       step("The head of department finds the sample's tasks in the department queue");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
       // The queue opens each department's group under its name.
@@ -120,7 +120,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       recommendation(nitrite).then((recommended) => {
         cy.get(".o_field_widget[name=recommended_machine_id]").should("contain", recommended.recommended_machine_id[1]);
         step("The head of department approves the recommended machine and slot");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(nitrite);
         approveThroughScreen();
         cy.signInAs("tester");
@@ -185,7 +185,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
     bookedLead().then(({ test, booking }) => {
       const task = { model: "medilab.task", id: booking.task_id[0] };
       step("The head of department moves the task to another person, with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openTask(task);
       openAssign();
       pick("assignee_id", "Lý Văn Hùng");
@@ -270,7 +270,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
         scheduleState(test).should("deep.equal", before);
       });
       // The freed slot is offered again, so the test is recommended a slot that ends no later, which the head approves.
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("be.visible");
       recommendation(test).its("recommended_end").should("be.a", "string").then(time).should("be.at.most", time(booking.ends_at));
@@ -286,7 +286,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
   it("TC-WF03-A2 partial creates a machine and step-room booking when the head approves it and keeps them together", () => {
     assignedNitrite().then(({ sample, test }) => {
       step("The head of department approves a test with a step in a bookable room");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       approveThroughScreen();
       cy.signInAs("tester");
@@ -345,7 +345,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
     receivedSample([PARAMETERS.ph]).then(({ tests: [ph] }) => {
       assign({ tests: [ph] });
       awayFromQuarterHour();
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(ph);
       approveThroughScreen();
       openBooking(ph).should((booking) => {
@@ -411,7 +411,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
   it("TC-F23-03 preserves reservations after a missing reason and lets the head retry", () => {
     assignedNitrite().then(({ test: lead }) => {
       book(lead);
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openTask(lead.task);
       openAssign();
       pick("assignee_id", "Lý Văn Hùng");
@@ -475,7 +475,7 @@ describe("WF-03 planned OverTime", () => {
     const fields = ["person_id", "starts_at", "ends_at", "reason", "create_uid", "write_date"];
 
     step("The head records planned OverTime for the tester without an HR overtime shift");
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     newRecord(() => openMenu(MENU.laboratory, MENU.schedule, MENU.overtime));
     pick("person_id", "Đặng Thị Lan");
     typeTime(evening, fixture.displayZone);

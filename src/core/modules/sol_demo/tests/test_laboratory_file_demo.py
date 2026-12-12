@@ -34,7 +34,7 @@ class TestLaboratoryFileDemo(TransactionCase):
     def test_the_completed_samples_result_file_is_readable_but_cannot_add_a_version(self):
         sample = self.env.ref("sol_demo.demo_sample_cabbage_completed")
         file = self.env.ref("sol_demo.demo_laboratory_file_cabbage_results")
-        head = self.env.ref("sol_demo.demo_res_users_head_of_department")
+        head = self.env.ref("sol_demo.demo_res_users_head_of_chemistry")
 
         self.assertEqual(sample.status, "completed")
         self.assertEqual(file.folder_id.sample_id, sample)

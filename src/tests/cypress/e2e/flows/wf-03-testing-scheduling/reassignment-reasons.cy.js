@@ -1,7 +1,7 @@
 import { pick } from "../../../support/form";
 import { callAs, refAs } from "../../../support/odoo";
 
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const ADMINISTRATOR = "demo.administrator";
 const TASK_FIELDS = [
   "name", "type_id", "status", "assignee_id", "assigned_by_id", "department_id", "reassign_reason",
@@ -45,7 +45,7 @@ describe("Task reassignment reasons", () => {
   });
 
   it("TC-F23-03 refuses a whitespace reason and accepts a corrected reason in the same assignment dialog", () => {
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     cy.then(() => cy.openRecord(task));
     cy.contains(".o_statusbar_buttons button", /^Assign$/).click();
     cy.get(".modal .o_field_widget[name=assignee_id]").should("be.visible");

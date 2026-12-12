@@ -32,7 +32,7 @@ SAME_METHOD_REASON = (
 )
 REPORT_NAME = "PKQ-NTL-2026-0412.pdf"
 SURFACE_WATER = ("surface_water", "liquid")
-HEAD_OF_DEPARTMENT = "sol_demo.demo_res_users_head_of_department"
+HEAD_OF_DEPARTMENT = "sol_demo.demo_res_users_head_of_chemistry"
 NORTHERN_WAY = "sol_demo.demo_parameter_method_lead_subcontracted"
 BOTTLES = (2, "sol_laboratory.packaging_type_bottle")
 
@@ -182,7 +182,7 @@ def _received_tests(env, customer, kind, parameter, names, arrival, way=None):
     env[MODEL_TASK].search([("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", tests.ids)]).write(
         {
             "assignee_id": env.ref("sol_demo.demo_person_tester").id,
-            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_department").id,
+            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_chemistry").id,
             "status": "assigned",
         }
     )

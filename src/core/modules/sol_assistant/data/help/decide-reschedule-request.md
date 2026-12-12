@@ -1,5 +1,5 @@
 # How do I approve or refuse a tester's reschedule request?
-Keywords: reschedule request, move request, approve move, refuse move, reserved booking, yêu cầu dời lịch, dời lịch, lịch đặt máy, trưởng phòng thí nghiệm, bảng lập kế hoạch
+Keywords: reschedule request, move request, approve move, refuse move, reserved booking, yêu cầu dời lịch, dời lịch, lịch đặt máy, giám đốc, bảng lập kế hoạch
 A tester can ask to move a reserved booking that has not started to another slot or machine, with a reason. Only the Lab Head approves or refuses it. The head of department and the tester see the request but decide nothing; Approve Move and Refuse Move are refused for them. The booking keeps its slot until the Lab Head decides.
 
 Each request notifies the Lab Head with the requested slot and the reason, and lists the booking under Requests on the planning board and among the approvals waiting for the Lab Head.

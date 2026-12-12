@@ -53,7 +53,7 @@ describe("SF-10 the head approves a plan revision", () => {
           const ours = moves.filter(({ booking_id: [id] }) => [scenario.zBooking.id, scenario.yBooking.id].includes(id));
           expect(ours.map(({ status }) => status)).to.deep.equal(["proposed", "proposed"]);
         });
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.visit(`/odoo/plan-revisions/${revision.id}`);
         rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Proposed"));
         approveThroughScreen();
@@ -66,7 +66,7 @@ describe("SF-10 the head approves a plan revision", () => {
     urgentNeedsScheduledSlots().then((scenario) => {
       // Both moves would pass the due date, so both bookings keep their slots and the revision only lists the moves.
       openRevision().then((revision) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.visit(`/odoo/plan-revisions/${revision.id}`);
         rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Held Back"));
         cy.get(".o_schedule_diff").should("contain", "2 held back").and("contain", "2 deadlines at risk");

@@ -31,7 +31,7 @@
         <field name="name">Đặng Thị Lan</field>
         <field name="email">dang.thi.lan@medilab.example</field>
     </record>
-    <record id="demo_res_partner_head_of_department" model="res.partner">
+    <record id="demo_res_partner_head_of_chemistry" model="res.partner">
         <field name="name">Hoàng Văn Minh</field>
         <field name="email">hoang.van.minh@medilab.example</field>
     </record>

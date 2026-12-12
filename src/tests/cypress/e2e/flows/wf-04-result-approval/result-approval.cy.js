@@ -75,7 +75,7 @@ describe("WF-04 Result entry and approval", () => {
       cy.signRecord();
       cy.get(`${ACTIONS} button[name=action_withdraw]`).should("be.visible");
       results(test).then(([result]) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         openPhoneRecord(result);
         cy.signRecord();
         cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
@@ -135,7 +135,7 @@ describe("WF-04 Result entry and approval", () => {
     const reason = "Mẫu chuẩn kiểm tra đọc cao 15%, hiệu chuẩn lại máy AAS và đo lại.";
     sentResult().then(({ test, result }) => {
       step("The head of department rejects the result with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.rejectRecord(reason);
       step("The rejected result stays on record, and a new testing task with the reason goes back to the tester");
@@ -239,7 +239,7 @@ describe("WF-04 Result entry and approval", () => {
       step("The sample's other test is approved");
       approvedResult(ph, { value: 7.2 }).as("phResult");
       step("The head of department cancels the lead test with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(lead);
       cy.rejectRecord(CANCELLATION, { action: "action_cancel" });
       cy.get(".o_field_widget[name=cancel_reason]").should("contain", CANCELLATION);
@@ -387,7 +387,7 @@ describe("WF-04 feature acceptance criteria", () => {
 
   it("TC-F36-03 refuses to cancel a test without a reason, or a test with an approved result", () => {
     assignedTest("lead", { days: 7 }).then((test) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.expectRefusal({
         read: () => cy.readRecord(test, ["status", "cancel_reason", "write_date"]),
@@ -401,7 +401,7 @@ describe("WF-04 feature acceptance criteria", () => {
     });
     assignedTest("lead", { days: 7 }).then((test) => {
       approvedResult(test, { value: 0.004 });
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.get(`${ACTIONS} button.btn-danger`).should("not.exist");
       callRefused("medilab.sample.test", "action_cancel", [[test.id], CANCELLATION]).should(

@@ -31,7 +31,7 @@ describe("SF-10 deadline risk", () => {
       cy.openRecord(test);
       cy.contains(".o_form_view .alert", "at risk of missing its internal due date").should("be.visible");
       step("The head sees the same risk");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.contains(".o_form_view .alert", "at risk of missing its internal due date").should("be.visible");
     });

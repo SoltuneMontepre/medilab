@@ -8,7 +8,7 @@ import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
 import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
 
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const SALES = "demo.sales";
 
 // Sample delivery staff record a sample's receipt on its open form: one physical sample, in a bottle.
@@ -152,7 +152,7 @@ describe("WF-02 Sample reception and handover", () => {
       });
 
       step("The head of department scans the label, which queues the sample's testing task");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanned(sample.code);
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
         expect(status).to.equal("in_department");
@@ -486,7 +486,7 @@ describe("WF-02 Sample reception and handover", () => {
       receive(sample);
       handOver(sample);
       step("Chemistry scans the label");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanned(sample.code);
       step("Microbiology scans the label");
       cy.signInAs("microbiology_tester");
@@ -497,7 +497,7 @@ describe("WF-02 Sample reception and handover", () => {
       openTab("handovers");
       cy.get(".o_field_widget[name=handover_ids] .o_data_row").should("have.length", 2);
       for (const [department, person] of [
-        ["Chemistry", "sol_demo.demo_person_head_of_department"],
+        ["Chemistry", "sol_demo.demo_person_head_of_chemistry"],
         ["Microbiology", "sol_demo.demo_person_microbiology_tester"],
       ]) {
         refAs("demo.administrator", person)
@@ -520,17 +520,17 @@ describe("WF-02 Sample reception and handover", () => {
         [
           ["model", "=", "medilab.sample"],
           ["res_id", "=", sample.id],
-          ["notification_ids.res_partner_id.user_ids.login", "=", "demo.head_of_department"],
+          ["notification_ids.res_partner_id.user_ids.login", "=", "demo.head_of_chemistry"],
         ],
       ]).should("eq", 1);
       step("The head asks for the sample to be collected again");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
       cy.contains(".modal", "Queue a new collection task for this sample?").should("be.visible");
       cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_field_widget[name=recollection_requested_at]").invoke("text").should("match", /\d/);
-      refAs("demo.administrator", "sol_demo.demo_person_head_of_department").then((head) =>
+      refAs("demo.administrator", "sol_demo.demo_person_head_of_chemistry").then((head) =>
         cy.readRecord(sample, ["recollection_requested_by_id"]).its("recollection_requested_by_id.0").should("eq", head.id),
       );
 
@@ -542,7 +542,7 @@ describe("WF-02 Sample reception and handover", () => {
       handOver(sample);
 
       step("The head of department scans the label, which queues the sample's testing task");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanned(sample.code);
       testingTasks(sample).should("have.length", 1);
     });
@@ -667,7 +667,7 @@ describe("WF-02 Sample reception and handover", () => {
         const sample = { model: "medilab.sample", id: read.sample_id[0], code: test.code };
         testingTasks(sample).then((before) => {
           step("The head asks for the sample again, which goes on hold with its tests");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(sample);
           cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
           cy.get(".modal .modal-footer .btn-primary").click();

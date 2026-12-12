@@ -7,7 +7,7 @@
             name="channel_member_ids"
             eval="[
                 Command.create({'partner_id': ref('demo_res_partner_tester')}),
-                Command.create({'partner_id': ref('demo_res_partner_head_of_department')}),
+                Command.create({'partner_id': ref('demo_res_partner_head_of_chemistry')}),
             ]"
         />
     </record>
@@ -17,7 +17,7 @@
         <field
             name="channel_member_ids"
             eval="[
-                Command.create({'partner_id': ref('demo_res_partner_head_of_department'), 'channel_role': 'owner'}),
+                Command.create({'partner_id': ref('demo_res_partner_head_of_chemistry'), 'channel_role': 'owner'}),
                 Command.create({'partner_id': ref('demo_res_partner_tester')}),
             ]"
         />

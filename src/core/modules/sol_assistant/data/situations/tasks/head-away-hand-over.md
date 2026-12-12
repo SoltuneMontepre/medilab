@@ -1,5 +1,5 @@
 # A head is away and their work must go on
-Keywords: head away, head absent, head on leave, hand over work, backup, temporary role, role until a date, Roles Until a Date, vai trò có hạn, vai tro co han, vai trò, vai tro, trưởng phòng, truong phong, trưởng phòng thí nghiệm, truong phong thi nghiem, trưởng phòng kinh doanh, truong phong kinh doanh
+Keywords: head away, head absent, head on leave, hand over work, backup, temporary role, role until a date, Roles Until a Date, vai trò có hạn, vai tro co han, vai trò, vai tro, trưởng phòng, truong phong, giám đốc, giam doc, trưởng phòng kinh doanh, truong phong kinh doanh
 
 ## When this applies
 A head of department, the Lab Head or the Head of Sales is away, and work that waits on them has to go on.

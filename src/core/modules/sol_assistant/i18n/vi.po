@@ -1385,7 +1385,7 @@ msgstr "Phần hướng dẫn sử dụng một cuộc trò chuyện được nh
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__lab-head
 msgid "Lab Head"
-msgstr "Trưởng Phòng Thí Nghiệm"
+msgstr "Giám Đốc"
 
 #. module: sol_assistant
 #. odoo-python
@@ -1918,7 +1918,7 @@ msgstr "Yêu cầu ưu tiên của đơn hàng %(order)s đã được kiểm tr
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "The Lab Head's review of the priority request of order %(order)s is %(status)s."
-msgstr "Xét duyệt của Trưởng phòng thí nghiệm cho yêu cầu ưu tiên của đơn hàng %(order)s ở trạng thái %(status)s."
+msgstr "Xét duyệt của Giám đốc cho yêu cầu ưu tiên của đơn hàng %(order)s ở trạng thái %(status)s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2327,7 +2327,7 @@ msgstr "Ngày phải được viết theo dạng YYYY-MM-DD hoặc YYYY-MM-DD HH
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning.py:0
 msgid "Only the head of the department testing %s, or the Lab Head, checks its due date, while it waits or is tested."
-msgstr "Chỉ trưởng bộ phận thử %s, hoặc trưởng phòng thí nghiệm, mới kiểm tra được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
+msgstr "Chỉ trưởng bộ phận thử %s, hoặc giám đốc, mới kiểm tra được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2771,7 +2771,7 @@ msgstr "Thời điểm bắt đầu"
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Your request to move %(booking)s to %(when)s waits for the Lab Head; you keep its slot until then."
-msgstr "Yêu cầu dời %(booking)s sang %(when)s đang chờ Trưởng phòng thí nghiệm; bạn vẫn giữ lịch cũ đến khi đó."
+msgstr "Yêu cầu dời %(booking)s sang %(when)s đang chờ Giám đốc; bạn vẫn giữ lịch cũ đến khi đó."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2831,7 +2831,7 @@ msgstr "%s không phải lịch đặt của bạn."
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."
-msgstr "Dời một lịch đã giữ cần xin Trưởng phòng thí nghiệm, kèm lý do. Hãy hỏi người dùng lý do."
+msgstr "Dời một lịch đã giữ cần xin Giám đốc, kèm lý do. Hãy hỏi người dùng lý do."
 
 #. module: sol_assistant
 #. odoo-python
@@ -3494,7 +3494,7 @@ msgstr "Đã đổi lịch làm thêm giờ"
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Only its tester, the head of its department or the Lab Head marks %s urgent."
-msgstr "Chỉ thử nghiệm viên, trưởng bộ phận của nó hoặc trưởng phòng thí nghiệm mới đánh dấu khẩn %s."
+msgstr "Chỉ thử nghiệm viên, trưởng bộ phận của nó hoặc giám đốc mới đánh dấu khẩn %s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -3524,7 +3524,7 @@ msgstr "%s không còn được đánh dấu khẩn."
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Only the head of the department testing %s, or the Lab Head, changes its due date, while it waits or is tested."
-msgstr "Chỉ trưởng bộ phận thử %s, hoặc trưởng phòng thí nghiệm, mới đổi được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
+msgstr "Chỉ trưởng bộ phận thử %s, hoặc giám đốc, mới đổi được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
 
 #. module: sol_assistant
 #. odoo-python
@@ -5256,7 +5256,7 @@ msgstr "Chỉ hủy được chỉ tiêu của mẫu đang chờ, đã phân cô
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_test_cancel.py:0
 msgid "Only the Lab Head or the department testing %s can cancel it."
-msgstr "Chỉ Trưởng Phòng Thí Nghiệm hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
+msgstr "Chỉ Giám Đốc hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
 
 #. module: sol_assistant
 #. odoo-python

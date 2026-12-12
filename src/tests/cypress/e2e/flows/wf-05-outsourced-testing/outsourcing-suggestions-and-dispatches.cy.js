@@ -21,7 +21,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
   it("TC-F38-01 lets the head attach the subcontractor's report to a received dispatch → staff carrying it and the subcontractor never read it", () => {
     sentDispatch().then(({ dispatch }) => {
       step("The head of department records the receipt and attaches the subcontractor's report");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.sendRecord("action_receive");
       cy.get(`${ACTIONS} button[name=action_receive]`).should("not.exist");
@@ -54,7 +54,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
   it("TC-F38-01 prints a dispatch with its sample tests and never the customer", () => {
     sentDispatch().then(({ test, dispatch }) => {
       step("The head of department prints the dispatch");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.request(`/report/html/sol_laboratory.report_subcontract_dispatch/${dispatch.id}`).then(({ body }) => {
         expect(body).to.contain(dispatch.code);
         expect(body).to.contain(test.code);
@@ -69,7 +69,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
     assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
       // No in-house machine runs ICP-OES in time, so the scheduler suggests outsourcing it.
       step("The head of department accepts the suggestion for a test the customer accepted in-house by ICP-OES");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
       cy.openRecord(test);
       cy.get(".o_form_view").should("not.contain", "needs a revised quotation");
@@ -110,7 +110,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
       step("The subcontractor enters a result");
       subcontractorResult(sent);
       step("The head sees no cancel action, and cancelling through RPC is refused");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(sent.dispatch);
       cy.get(`${ACTIONS} button[name=action_cancel]`).should("not.exist");
       callRefused("medilab.subcontract.dispatch", "action_cancel", [[sent.dispatch.id]]).should(

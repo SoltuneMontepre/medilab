@@ -148,7 +148,7 @@ Use [Cypress Tap and AI Skills](../workflows/cypress-tap.md) when an agent write
 
 | Command | Use |
 | --- | --- |
-| `cy.signInAs(role)` | Sign in as `demo.<role>`, for example `tester`, `head_of_department` or `customer`. Read the password from `MEDILAB_DEMO_PASSWORD`, default `demo`. Cache and validate the session within this spec file, then open the backend or portal as appropriate. |
+| `cy.signInAs(role)` | Sign in as `demo.<role>`, for example `tester`, `head_of_chemistry` or `customer`. Read the password from `MEDILAB_DEMO_PASSWORD`, default `demo`. Cache and validate the session within this spec file, then open the backend or portal as appropriate. |
 | `cy.openRecord(record)` | Open the backend form of a record given by a full demo external ID such as `sol_demo.demo_test_result_retest`, or as `{ model, id }`, and yield `{ model, id }`. The current user's permissions apply. |
 | `cy.readRecord(record, fields)` | Read the named fields of that record in the current session and yield its values. `fields` must be a nonempty array. |
 | `cy.signRecord(action, { confirm })` | Click the visible form button named `action`, default `action_request_sign`; with `confirm`, accept the dialog the button opens first. When the session's signing window is closed, enter the demo signing code the server asks for. |

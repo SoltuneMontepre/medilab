@@ -27,7 +27,7 @@ def seed_dispatch_delivery(env):
         way = env.ref(f"sol_demo.{xml_id}")
         if not way.turnaround_days:
             way.turnaround_days = days
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     courier = env.ref("sol_demo.demo_person_sample_delivery_staff")
     northern = env.ref("sol_demo.demo_parameter_method_lead_subcontracted")
     today = fields.Date.today()

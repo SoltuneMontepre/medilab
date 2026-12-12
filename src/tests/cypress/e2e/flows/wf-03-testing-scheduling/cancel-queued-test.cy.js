@@ -26,7 +26,7 @@ describe("SF-10 cancelling a queued sample test", () => {
       assign(sample);
       const [cancelled, other] = sample.tests;
       step("The head cancels one test with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(cancelled);
       cy.get(".o_statusbar_buttons button").contains("Cancel Test").click();
       cy.get(".modal .o_field_widget[name=reason] textarea").type("The customer withdrew this parameter.");

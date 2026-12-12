@@ -71,4 +71,4 @@ class TestDemoShowcaseFiles(TransactionCase):
         self.assertEqual(file.path, f"{dispatch.subcontractor_id.code}/{REPORT_NAME}")
         self.assertEqual(file.folder_id.category, RESULT)
         self.assertLess(file.current_version_id.size, MAX_SIZE)
-        self.assertIn(file.path, self.drive_paths("head_of_department", file.folder_id.sample_id))
+        self.assertIn(file.path, self.drive_paths("head_of_chemistry", file.folder_id.sample_id))

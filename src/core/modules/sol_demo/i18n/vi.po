@@ -600,12 +600,12 @@ msgstr "Bút toán"
 #: model:medilab.approval.level,name:sol_demo.demo_approval_level_test_result_change_request_lab_head
 #: model:medilab.role,name:sol_demo.demo_role_lab_head
 msgid "Lab head"
-msgstr "Trưởng Phòng Thí Nghiệm"
+msgstr "Giám Đốc"
 
 #. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_lab_head_office
 msgid "Lab head's office"
-msgstr "Phòng Trưởng phòng thí nghiệm"
+msgstr "Phòng Giám đốc"
 
 #. module: sol_demo
 #: model:medilab.approval.chain,name:sol_demo.demo_approval_chain_laboratory_file_version_signing

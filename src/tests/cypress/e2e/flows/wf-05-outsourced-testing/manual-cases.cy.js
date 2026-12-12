@@ -23,7 +23,7 @@ import {
   suggestedTest,
 } from "./setup";
 
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const DISPATCH = "medilab.subcontract.dispatch";
 const SUBCONTRACT_DISPATCHES = "sol_laboratory.menu_subcontract_dispatch";
 const NORTHERN_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Kiểm nghiệm Phương Bắc)";
@@ -125,7 +125,7 @@ describe("WF-05 manual test cases", () => {
     // Công ty TNHH Phân tích Sài Gòn's lapsed way applies to surface water, so the test is of surface water.
     assignedTest("lead", { sample: { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" } }).then((test) => {
       step("The head of department opens the suggested lead test");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
       cy.openRecord(test);
       step("The Way of Testing list of the outsource dialog offers only Phương Bắc's lead way");
@@ -171,7 +171,7 @@ describe("WF-05 manual test cases", () => {
       carriedByStaff(dispatch);
       refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((way) =>
         callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["turnaround_days"]]).then(([{ turnaround_days: days }]) => {
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
           cy.get(".o_field_widget[name=expected_date] input").should("have.value", "");
           cy.sendRecord();
@@ -223,7 +223,7 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-013 refuses to send a dispatch without sample tests", () => {
     step("The head of department creates a dispatch to Phương Bắc carried by Võ Văn Tài without sample tests");
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     newRecord("/odoo/subcontract-dispatches");
     pick("subcontractor_id", "Phương Bắc");
     pick("courier_id", "Võ Văn Tài");
@@ -261,7 +261,7 @@ describe("WF-05 manual test cases", () => {
             callAs(ADMINISTRATOR, "res.partner", "action_archive", [[contact]]);
           });
           step("The draft dispatch warns, and sending it is refused");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
           cy.get(".o_form_view .alert-warning").should(
             "contain.text",
@@ -290,7 +290,7 @@ describe("WF-05 manual test cases", () => {
       receivedDispatch().then((received) =>
         outsourcedTest().then((draft) => {
           step("The sent dispatch's subcontractor and sample tests are read-only, and only its sent actions are offered");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(sent.dispatch);
           cy.get(".o_field_widget[name=subcontractor_id]").should("have.class", "o_readonly_modifier").find("input").should("not.exist");
           cy.get(".o_notebook .nav-link[name=sample_tests]").click();
@@ -340,7 +340,7 @@ describe("WF-05 manual test cases", () => {
   it("MTC-WF05-020 does not offer a sample test that a dispatch already holds, and refuses it in a second dispatch", () => {
     outsourcedTest().then(({ test }) => {
       step("A new Phương Bắc dispatch does not offer the test its draft dispatch holds");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openMenu(MENU.laboratory, MENU.schedule, SUBCONTRACT_DISPATCHES);
       cy.get(".o_list_button_add").click();
       pick("subcontractor_id", "Phương Bắc");
@@ -399,7 +399,7 @@ describe("WF-05 manual test cases", () => {
         cy.contains(`${ACTIONS} button`, "Delivery Failed").should("not.exist");
 
         step("The head of department is offered a failed delivery on the sent dispatch");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(sent.dispatch);
         cy.contains(`${ACTIONS} button:visible`, "Delivery Failed").should("exist");
 
@@ -432,7 +432,7 @@ describe("WF-05 manual test cases", () => {
         cy.readRecord(southern, ["accreditation_expired"]).its("accreditation_expired").should("eq", true);
 
         step("The head of department marks the sent dispatch received");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(dispatch);
         cy.contains(`${ACTIONS} button:visible`, "Mark Received").click();
         cy.get(`${ACTIONS} button[name=action_receive]`).should("not.exist");
@@ -452,7 +452,7 @@ describe("WF-05 manual test cases", () => {
     clearDrafts();
     // A due date far ahead leaves time for the in-house ICP-OES, so the scheduler suggests no outsourcing.
     assignedTest("lead", { days: 60, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested", "accepted_method_id"]).then((before) => {
         expect(before.outsourcing_suggested, "no outsourcing suggestion").to.equal(false);
         customerMessages(test).as("customerMessages");

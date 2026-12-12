@@ -3,11 +3,11 @@ import { onPhone, signedInPhone } from "../../../../support/mobile";
 
 const TESTER = "demo.tester";
 const SECOND_TESTER = "demo.chemistry_tester";
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 
 // A task the head of Chemistry creates on the phone and puts in Chemistry's queue, as one a sample would wait in.
 function queuedTask(name) {
-  return refAs(HEAD, "sol_demo.demo_person_head_of_department").then(({ id: headId }) =>
+  return refAs(HEAD, "sol_demo.demo_person_head_of_chemistry").then(({ id: headId }) =>
     refAs(HEAD, "sol_demo.demo_hr_department_chemistry").then(({ id: chemistryId }) =>
       signedInPhone(HEAD).then((headKey) => {
         const deadline = new Date(Date.now() + 2 * 24 * 3600 * 1000).toISOString();

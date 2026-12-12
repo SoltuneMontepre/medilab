@@ -64,7 +64,7 @@ describe("US-T34 and US-LH14 reschedule requests", () => {
       cy.screenshot("tester-asked-to-move");
 
       step("The head of the department sees the request but does not decide it");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.visit(`/odoo/machine-schedule/${id}`);
       cy.get(".o_field_widget[name=move_reason]").should("contain", REASON);
       cy.get("button[name=action_approve_move]").should("not.exist");

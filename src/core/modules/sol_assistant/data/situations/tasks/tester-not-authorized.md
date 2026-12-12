@@ -1,5 +1,5 @@
 # I cannot claim a testing task: not authorized, or another department's
-Keywords: not authorized, cannot claim, claim refused, not on authorization list, parameter authorization, another department's task, other department, no proposed slot, quyền thử chỉ tiêu, quyen thu chi tieu, phòng ban, phong ban, hàng đợi, hang doi, nhiệm vụ, nhiem vu, trưởng phòng thí nghiệm, truong phong thi nghiem
+Keywords: not authorized, cannot claim, claim refused, not on authorization list, parameter authorization, another department's task, other department, no proposed slot, quyền thử chỉ tiêu, quyen thu chi tieu, phòng ban, phong ban, hàng đợi, hang doi, nhiệm vụ, nhiem vu, giám đốc, giam doc
 
 ## When this applies
 A person tries to claim a testing task whose parameter the Lab Head's authorization list does not include for them, or a tester tries to claim a task of another department.

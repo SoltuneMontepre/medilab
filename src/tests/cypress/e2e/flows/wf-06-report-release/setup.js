@@ -4,7 +4,7 @@ import { helper } from "../../../support/steps";
 
 export const STAFF = "demo.sample_delivery_staff";
 export const LAB_HEAD = "demo.lab_head";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 const TESTER = "demo.tester";
 
 export const PARAMETERS = {

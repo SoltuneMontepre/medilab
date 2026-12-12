@@ -276,7 +276,7 @@ describe("WF-07 laboratory file versions", () => {
     const tag = runTag();
     sharedResultFolder(tag).then(({ tester, saver, results }) =>
       upload(saver, results, `result-${tag}.xlsx`, "result-a.xlsx").then(({ upload: first }) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         callRefused("medilab.laboratory.file.version", "action_reject", [[first.version.id], "  "]).then((message) =>
           expect(message).to.contain("needs a reason"),
         );
@@ -321,7 +321,7 @@ describe("WF-07 laboratory file versions", () => {
 
         upload(saver, results, `result-${tag}.xlsx`, "result-b.xlsx", { baseVersionId: first.version.id }).then(({ upload: corrected }) => {
           expect(corrected.status).to.eq("completed");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.visit(`/odoo/laboratory-file-versions/${corrected.version.id}`);
           cy.signRecord();
           // "Not Signed" also contains the word.
@@ -347,7 +347,7 @@ describe("WF-07 laboratory file versions", () => {
     const tag = runTag();
     sharedResultFolder(tag).then(({ saver, results }) =>
       upload(saver, results, `result-${tag}.xlsx`, "result-a.xlsx").then(({ upload: first }) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.visit(`/odoo/laboratory-file-versions/${first.version.id}`);
         cy.signRecord();
         cy.get(".o_form_view .o_field_widget[name=approval_state]").invoke("text").should("match", /^\s*Signed\s*$/);

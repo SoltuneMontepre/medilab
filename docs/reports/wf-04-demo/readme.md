@@ -17,7 +17,7 @@ The script for presenting [WF-04 Result entry and approval](../../functional/bus
    | Login                      | Person         | Plays                                       |
    | -------------------------- | -------------- | ------------------------------------------- |
    | `demo.tester`              | Đặng Thị Lan   | Tester of Chemistry, assigned every test    |
-   | `demo.head_of_department`  | Hoàng Văn Minh | Head of Chemistry, owner of sample folders  |
+   | `demo.head_of_chemistry`  | Hoàng Văn Minh | Head of Chemistry, owner of sample folders  |
    | `demo.chemistry_tester`    | Lý Văn Hùng    | The colleague of DS-04e, through `seed.py`  |
 
 3. Start Medilab Sync with `task sync:dev`, sign in as `demo.tester` and, on the Folders tab, choose an empty `C:\MediLab` as the folder for your samples. The folders of every seeded sample appear inside it, as `C:\MediLab\<lab code>\Raw Data` and `C:\MediLab\<lab code>\Results`; the steps below copy files into the Results folder of DS-04a, DS-04e, DS-04f and DS-04g.

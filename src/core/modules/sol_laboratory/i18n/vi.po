@@ -2478,7 +2478,7 @@ msgid ""
 "A prepared draft PDF waits for the lab head's review. It is not issued and "
 "not digitally signed."
 msgstr ""
-"Bản PDF nháp đã chuẩn bị đang chờ trưởng phòng thí nghiệm xem xét. Phiếu "
+"Bản PDF nháp đã chuẩn bị đang chờ giám đốc xem xét. Phiếu "
 "chưa được phát hành và chưa được ký số."
 
 #. module: sol_laboratory
@@ -4213,14 +4213,14 @@ msgid ""
 "Ask the Lab Head to move %s with Book Machine and a reason; it keeps its "
 "slot until then."
 msgstr ""
-"Hãy xin Trưởng phòng thí nghiệm dời %s bằng Đặt Lịch Máy kèm lý do; lịch vẫn"
+"Hãy xin Giám đốc dời %s bằng Đặt Lịch Máy kèm lý do; lịch vẫn"
 " giữ khung giờ đến khi đó."
 
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Ask the Lab Head."
-msgstr "Hãy hỏi Trưởng phòng thí nghiệm."
+msgstr "Hãy hỏi Giám đốc."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
@@ -12471,7 +12471,7 @@ msgstr "Mã PTN"
 #. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_role_lab_head
 msgid "Lab head"
-msgstr "Trưởng Phòng Thí Nghiệm"
+msgstr "Giám Đốc"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__label_printed_at
@@ -14358,7 +14358,7 @@ msgstr "Cần chú ý"
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
 msgid "Needs the Lab Head's approval. You keep %s until then."
-msgstr "Cần Trưởng phòng thí nghiệm duyệt. Bạn vẫn giữ lịch %s đến khi đó."
+msgstr "Cần Giám đốc duyệt. Bạn vẫn giữ lịch %s đến khi đó."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15910,7 +15910,7 @@ msgstr "Chỉ kiểm tra lại được các kết quả in trên phiếu."
 #: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
 msgid "Only the Lab Head approves or refuses a move."
 msgstr ""
-"Chỉ Trưởng phòng thí nghiệm mới duyệt hoặc từ chối được việc dời lịch."
+"Chỉ Giám đốc mới duyệt hoặc từ chối được việc dời lịch."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15918,20 +15918,20 @@ msgstr ""
 msgid ""
 "Only the Lab Head moves a scheduled booking or run on the planning board."
 msgstr ""
-"Chỉ Trưởng phòng thí nghiệm mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch "
+"Chỉ Giám đốc mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch "
 "trên bảng lập kế hoạch."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
 msgid "Only the Lab Head preempts a booking."
-msgstr "Chỉ Trưởng Phòng Thí Nghiệm mới được nhường lịch đặt."
+msgstr "Chỉ Giám Đốc mới được nhường lịch đặt."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_route.py:0
 msgid "Only the Lab Head routes a test."
-msgstr "Chỉ Trưởng phòng thí nghiệm mới chuyển được phép thử."
+msgstr "Chỉ Giám đốc mới chuyển được phép thử."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15958,7 +15958,7 @@ msgstr "Tại đây chỉ thay đổi được người liên hệ của chính 
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "Only the Lab Head or the department testing %s can cancel it."
 msgstr ""
-"Chỉ Trưởng Phòng Thí Nghiệm hoặc phòng ban đang thử nghiệm %s mới hủy được "
+"Chỉ Giám Đốc hoặc phòng ban đang thử nghiệm %s mới hủy được "
 "chỉ tiêu này."
 
 #. module: sol_laboratory
@@ -16011,7 +16011,7 @@ msgid ""
 "Only the Lab Head or the head of the department testing %s changes its due "
 "date, until its result is entered."
 msgstr ""
-"Chỉ Trưởng Phòng Thí Nghiệm hoặc trưởng phòng của phòng ban đang thử nghiệm "
+"Chỉ Giám Đốc hoặc trưởng phòng của phòng ban đang thử nghiệm "
 "%s mới đổi được hạn hoàn thành, cho đến khi nhập kết quả."
 
 #. module: sol_laboratory
@@ -16128,7 +16128,7 @@ msgid ""
 "Only the Lab Head, the tester of %s or the head of the department testing it"
 " marks it urgent, while it is open."
 msgstr ""
-"Chỉ Trưởng Phòng Thí Nghiệm, thử nghiệm viên của %s hoặc trưởng phòng thử "
+"Chỉ Giám Đốc, thử nghiệm viên của %s hoặc trưởng phòng thử "
 "nghiệm chỉ tiêu này mới đánh dấu khẩn được, khi chỉ tiêu còn mở."
 
 #. module: sol_laboratory
@@ -24361,7 +24361,7 @@ msgstr ""
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
 msgid "The Lab Head approved or refused moving your booking"
 msgstr ""
-"Trưởng phòng thí nghiệm đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
+"Giám đốc đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
 
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_preempted
@@ -24369,7 +24369,7 @@ msgid ""
 "The Lab Head cancelled a booking of your task to make room for higher-"
 "priority work"
 msgstr ""
-"Trưởng phòng thí nghiệm đã hủy một lịch đặt của nhiệm vụ của bạn để nhường "
+"Giám đốc đã hủy một lịch đặt của nhiệm vụ của bạn để nhường "
 "chỗ cho việc ưu tiên hơn"
 
 #. module: sol_laboratory
@@ -25162,7 +25162,7 @@ msgstr "Mã PTN của mẫu không được trùng."
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "The lab head rejected the report."
-msgstr "Trưởng phòng thí nghiệm đã từ chối phiếu."
+msgstr "Giám đốc đã từ chối phiếu."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -25689,7 +25689,7 @@ msgid ""
 "new PDF is prepared shortly; the lab head reviews it before signing."
 msgstr ""
 "PDF đã chuẩn bị không còn khớp với mẫu hoặc dữ liệu nghiệp vụ. PDF mới sẽ "
-"sớm được chuẩn bị; trưởng phòng thí nghiệm xem xét trước khi ký."
+"sớm được chuẩn bị; giám đốc xem xét trước khi ký."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -29491,7 +29491,7 @@ msgid ""
 "Only the Lab Head and the people of a department that tests %s create its "
 "folders."
 msgstr ""
-"Chỉ Trưởng phòng thí nghiệm và người của phòng ban thử nghiệm %s mới được "
+"Chỉ Giám đốc và người của phòng ban thử nghiệm %s mới được "
 "tạo thư mục của mẫu."
 
 #. module: sol_laboratory
@@ -29538,7 +29538,7 @@ msgstr "Có thể giao việc"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__is_lab_head
 msgid "Is Lab Head"
-msgstr "Là Trưởng Phòng Thí Nghiệm"
+msgstr "Là Giám Đốc"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__use_automatic

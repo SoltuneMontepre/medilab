@@ -22,8 +22,8 @@ DRAFT_RESULT = "sol_demo.demo_test_result_outsourcing_draft"
 # in-house way the customer accepted, and the person whose testing task it is with the head who assigned it. The last
 # sample is handed over to Chemistry and not scanned there yet, so its test has no testing task.
 SAMPLES = (
-    ("lead_assigned", "Nước khoáng Vĩnh Hảo 500 mL, lô 2701", "lead_aas", ("tester", "head_of_department")),
-    ("lead_with_result", "Nước khoáng Vĩnh Hảo 500 mL, lô 2702", "lead_aas", ("tester", "head_of_department")),
+    ("lead_assigned", "Nước khoáng Vĩnh Hảo 500 mL, lô 2701", "lead_aas", ("tester", "head_of_chemistry")),
+    ("lead_with_result", "Nước khoáng Vĩnh Hảo 500 mL, lô 2702", "lead_aas", ("tester", "head_of_chemistry")),
     (
         "coliforms",
         "Nước khoáng Vĩnh Hảo 500 mL, lô 2703",
