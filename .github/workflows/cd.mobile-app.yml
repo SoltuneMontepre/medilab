@@ -157,6 +157,21 @@ jobs:
             --out "$RUNNER_TEMP/medilab.apk" android/app/build/outputs/apk/release/app-release.apk' "$apksigner"
           "$apksigner" verify "$RUNNER_TEMP/medilab.apk"
 
+      # Google Play takes only an app bundle. Gradle reuses the APK's compiled code and signs the bundle with the debug
+      # key; jarsigner signs it with the upload key once that signature is removed.
+      - name: Build the app bundle
+        run: |
+          cd android && ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/medilab.aab"
+          zip -q -d "$RUNNER_TEMP/medilab.aab" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF'
+
+      - name: Sign the app bundle
+        run: |
+          doppler run -- bash -c 'jarsigner -keystore "$KEYS_DIR/upload.jks" -storepass:env MOBILE_UPLOAD_KEYSTORE_PASSWORD \
+            -keypass:env MOBILE_UPLOAD_KEY_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 \
+            "$RUNNER_TEMP/medilab.aab" "$MOBILE_UPLOAD_KEY_ALIAS"'
+          jarsigner -verify "$RUNNER_TEMP/medilab.aab" | grep -q '^jar verified'
+
       # The catalog is written before anything is uploaded, so a version already released fails without changing the bucket.
       # Only the first release finds no catalog; any other error stops the run rather than drop the published releases.
       - name: Write the catalog
@@ -200,6 +215,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Keep the app bundle for the GitHub release
+        uses: actions/upload-artifact@v7
+        with:
+          name: medilab-mobile-aab
+          path: ${{ runner.temp }}/medilab.aab
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Delete the keys
         if: always()
         run: rm -rf "$KEYS_DIR" google-services.json
@@ -213,10 +236,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download the APK
+      - name: Download the APK and the app bundle
         uses: actions/download-artifact@v8
         with:
-          name: medilab-mobile-apk
+          pattern: medilab-mobile-*
+          merge-multiple: true
           path: apk
 
       - name: Publish the GitHub release
@@ -227,13 +251,14 @@ jobs:
         run: |
           version="${TAG#mobile-v}"
           mv apk/medilab.apk "apk/medilab-$version.apk"
+          mv apk/medilab.aab "apk/medilab-$version.aab"
           previous="$(gh api "repos/$GH_REPO/git/matching-refs/tags/mobile-v" --jq '.[].ref | ltrimstr("refs/tags/")' \
             | sort -Vu | awk -v tag="$TAG" '$0 == tag { print prev; exit } { prev = $0 }')"
           flags=()
           if [[ -n "$previous" ]]; then
             flags+=(--notes-start-tag "$previous")
           fi
-          gh release create "$TAG" "apk/medilab-$version.apk" \
+          gh release create "$TAG" "apk/medilab-$version.apk" "apk/medilab-$version.aab" \
             --title "MediLab Mobile $version" \
             --generate-notes \
             --verify-tag \

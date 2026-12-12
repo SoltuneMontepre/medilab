@@ -7,7 +7,7 @@ Medilab Mobile is the phone app of the laboratory's staff. It brings the work do
 | Rule        | Description |
 | ----------- | ----------- |
 | Platforms   | Android and iOS phones and tablets, built with React Native and Expo from one TypeScript code base. The first release is for Android. |
-| Installing  | Staff install the Android app from an APK the laboratory publishes in its release bucket, not from Google Play. |
+| Installing  | Staff install the Android app from an APK the laboratory publishes in its release bucket. Each release also builds an app bundle that the release owner uploads to a Google Play testing track. |
 | Languages   | Vietnamese by default, or English, chosen at sign-in or in the Account tab, and kept for the next start. |
 | Connection  | The app works online. An action that cannot reach MediLab is not done: the app says so and offers to retry. A photo or a signature not sent yet stays on the phone until it is sent or the person discards it. |
 | Modules     | A screen whose module is not installed is not shown, such as container scanning without Inventory or support requests without E-commerce ([SH-01](../../shared.md#sh-01-modular-installation-and-integration)). |
