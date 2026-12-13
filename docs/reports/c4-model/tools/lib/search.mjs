@@ -35,8 +35,8 @@ export function wins(a, b) {
   return a.variant.index < b.variant.index;
 }
 
-// A variant that keeps ELK busy longer than this is dropped; some option sets never finish.
-const TIMEOUT_MS = 15000;
+// A variant that keeps ELK busy, or a layout whose lines take routing, longer than this is dropped; some option sets never finish.
+const TIMEOUT_MS = 180000;
 
 function keep(state, candidate) {
   if (!state.best || wins(candidate, state.best)) state.best = candidate;
@@ -83,13 +83,13 @@ function runWorker(data, state) {
 }
 
 // Stage one samples `tries` variants across the threads; stage two climbs from each thread's best for `steps` steps.
-export async function search(workspacePath, viewKey, tries, steps, threads = os.availableParallelism()) {
+export async function search(workspacePath, viewKey, profile, tries, steps, threads = os.availableParallelism()) {
   const all = variants(tries);
   const count = Math.min(threads, tries);
   const totals = { failures: 0, timeouts: 0 };
   const shares = Array.from({ length: count }, () => ({ best: null, failures: 0, timeouts: 0 }));
   await Promise.all(
-    shares.map((share, w) => runWorker({ workspacePath, viewKey, mode: 'sample', variants: all.filter((v) => v.index % count === w) }, share)),
+    shares.map((share, w) => runWorker({ workspacePath, viewKey, profile, mode: 'sample', variants: all.filter((v) => v.index % count === w) }, share)),
   );
   const starts = shares.map((s) => s.best).filter(Boolean);
   const sampled = { best: null };
@@ -97,7 +97,7 @@ export async function search(workspacePath, viewKey, tries, steps, threads = os.
   const climbs = starts.map(() => ({ best: null, failures: 0, timeouts: 0 }));
   if (steps > 0) {
     await Promise.all(
-      starts.map((start, w) => runWorker({ workspacePath, viewKey, mode: 'climb', start, steps, seed: 1000 + w, variants: [] }, climbs[w])),
+      starts.map((start, w) => runWorker({ workspacePath, viewKey, profile, mode: 'climb', start, steps, seed: 1000 + w, variants: [] }, climbs[w])),
     );
   }
   const final = { best: sampled.best };

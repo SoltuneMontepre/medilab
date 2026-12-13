@@ -1,4 +1,4 @@
-// Draws every view of ../workspace.dsl as a page of ../medilab-c4.drawio.
+// Draws every view of ../workspace.dsl as a page of ../medilab-c4.drawio, or with --profile compact of ../medilab-c4-compact.drawio.
 // Tries many ELK layouts per view on every CPU thread, measures each and keeps the best. export.mjs turns the pages into PNG files.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { loadWorkspace } from './lib/model.mjs';
 import { search } from './lib/search.mjs';
 import { drawView, drawFile } from './lib/drawio.mjs';
+import { PROFILES, shapeSizes } from './lib/shapes.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const OUTPUT = path.join(ROOT, 'medilab-c4.drawio');
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -20,6 +20,8 @@ const option = (name, fallback) => {
 };
 const TRIES = Number(option('--tries', 5000));
 const STEPS = Number(option('--steps', 400));
+const PROFILE = PROFILES[option('--profile', 'structurizr')];
+const OUTPUT = path.join(ROOT, PROFILE.file);
 
 function exportWorkspace() {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'c4-export-'));
@@ -30,10 +32,12 @@ function exportWorkspace() {
 
 const workspacePath = option('--workspace') || exportWorkspace();
 const model = loadWorkspace(workspacePath);
+model.profile = PROFILE;
+model.sizes = shapeSizes(model);
 const pages = [];
 for (const [i, view] of model.views.entries()) {
   const started = Date.now();
-  const best = await search(workspacePath, view.key, TRIES, STEPS);
+  const best = await search(workspacePath, view.key, PROFILE.key, TRIES, STEPS);
   const m = best.metrics;
   console.log(
     `${view.key}: ${m.crossings} crossings, ${m.throughBox} through boxes, ${m.overlaps} overlaps, ${m.labelHits} label hits, ` +

@@ -5,7 +5,9 @@
   "description": "Draws the C4 views of workspace.dsl as draw.io pages in the Structurizr notation.",
   "scripts": {
     "build": "node build.mjs",
-    "export": "node export.mjs"
+    "export": "node export.mjs",
+    "build:compact": "node build.mjs --profile compact",
+    "export:compact": "node export.mjs --profile compact"
   },
   "dependencies": {
     "elkjs": "0.12.2",

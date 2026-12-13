@@ -1,8 +1,8 @@
 // Measures a layout: crossings, lines through boxes, labels on top of other things, size and length.
 
-const EPS = 0.5;
+export const EPS = 0.5;
 
-function segments(points) {
+export function segments(points) {
   const out = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i];
@@ -18,7 +18,7 @@ function inside(v, lo, hi) {
 }
 
 // A horizontal and a vertical segment cross when each passes strictly through the other.
-function cross(s, t) {
+export function cross(s, t) {
   if (s.vertical === t.vertical) return false;
   const v = s.vertical ? s : t;
   const h = s.vertical ? t : s;
@@ -28,7 +28,7 @@ function cross(s, t) {
 }
 
 // Two collinear segments that share more than a point run on top of each other.
-function overlap(s, t) {
+export function overlap(s, t) {
   if (s.vertical !== t.vertical) return false;
   if (s.vertical) {
     if (Math.abs(s.a.x - t.a.x) > EPS) return false;
@@ -42,7 +42,7 @@ function overlap(s, t) {
   return hi - lo > EPS;
 }
 
-function segmentHitsRect(s, r) {
+export function segmentHitsRect(s, r) {
   const x1 = Math.min(s.a.x, s.b.x);
   const x2 = Math.max(s.a.x, s.b.x);
   const y1 = Math.min(s.a.y, s.b.y);
@@ -50,7 +50,7 @@ function segmentHitsRect(s, r) {
   return x2 > r.x + EPS && x1 < r.x + r.w - EPS && y2 > r.y + EPS && y1 < r.y + r.h - EPS;
 }
 
-function rectsOverlap(a, b) {
+export function rectsOverlap(a, b) {
   return a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS && a.y < b.y + b.h - EPS && b.y < a.y + a.h - EPS;
 }
 
@@ -59,11 +59,11 @@ function length(points) {
 }
 
 // An edge may touch a person only where the person has a body: the head is narrower than the box.
-function personEndOk(p, r) {
+export function personEndOk(p, r) {
   const onTop = Math.abs(p.y - r.y) < EPS;
   if (onTop) return Math.abs(p.x - (r.x + r.w / 2)) < EPS;
   const onSide = Math.abs(p.x - r.x) < EPS || Math.abs(p.x - (r.x + r.w)) < EPS;
-  if (onSide) return p.y >= r.y + 160 + 70;
+  if (onSide) return p.y >= r.y + (0.4 + 0.175) * r.w;
   return true;
 }
 
@@ -127,7 +127,8 @@ export function measure(layout, model, view) {
   report.borderFaults = 0;
   for (const [bid, rect] of Object.entries(layout.boundaries)) {
     const own = new Set(layout.members[bid]);
-    const name = { x: rect.x, y: rect.y + rect.h - 80, w: 360, h: 80 };
+    const t = model.profile.text;
+    const name = { x: rect.x, y: rect.y + rect.h - 80 * t, w: 360 * t, h: 80 * t };
     const borders = [
       { a: { x: rect.x, y: rect.y }, b: { x: rect.x + rect.w, y: rect.y }, vertical: false },
       { a: { x: rect.x, y: rect.y + rect.h }, b: { x: rect.x + rect.w, y: rect.y + rect.h }, vertical: false },
@@ -165,9 +166,15 @@ export function measure(layout, model, view) {
         report.borderFaults++;
         report.details.push(`label ${id} over the name of boundary ${bid}`);
       }
+      if (l && borders.some((border) => segmentHitsRect(border, l))) {
+        report.borderFaults++;
+        report.details.push(`label ${id} on the border of boundary ${bid}`);
+      }
     }
   }
 
+  // A profile that straightens lines keeps room around each label, so it is plain which line it names.
+  const room = model.profile.straighten ? 12 : 0;
   const labels = ids.filter((id) => layout.edges[id].label).map((id) => [id, layout.edges[id].label]);
   for (let i = 0; i < labels.length; i++) {
     const [id, l] = labels[i];
@@ -185,7 +192,8 @@ export function measure(layout, model, view) {
     }
     for (const other of ids) {
       if (other === id) continue;
-      if (segs[other].some((s) => segmentHitsRect(s, l))) {
+      const around = { x: l.x - room, y: l.y - room, w: l.w + 2 * room, h: l.h + 2 * room };
+      if (segs[other].some((s) => segmentHitsRect(s, around))) {
         report.labelHits++;
         report.details.push(`label ${id} on edge ${other}`);
       }
@@ -202,13 +210,16 @@ export function measure(layout, model, view) {
   report.bends = ids.reduce((n, id) => n + Math.max(0, segs[id].length - 1), 0);
   report.hard = report.overlaps + report.throughBox + report.labelHits + report.personEnds + report.intrusions + report.borderFaults;
   report.view = view.key;
+  report.bendsFirst = Boolean(model.profile.straighten);
   return report;
 }
 
 // Lower is better, compared in the agreed order: hard faults, crossings, size, then length and bends.
+// A profile that straightens lines counts bends right after crossings, before size.
 export function better(a, b) {
   if (a.hard !== b.hard) return a.hard < b.hard;
   if (a.crossings !== b.crossings) return a.crossings < b.crossings;
+  if (a.bendsFirst && a.bends !== b.bends) return a.bends < b.bends;
   const areaGap = (a.area - b.area) / Math.max(a.area, b.area);
   if (Math.abs(areaGap) > 0.02) return areaGap < 0;
   return a.length + 300 * a.bends < b.length + 300 * b.bends;

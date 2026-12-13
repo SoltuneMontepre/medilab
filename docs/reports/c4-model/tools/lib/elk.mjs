@@ -1,7 +1,7 @@
 // Lays a view out with ELK's layered algorithm: orthogonal edges, labels on the edges; boundaries are drawn around their members afterwards.
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { boundariesOf } from './model.mjs';
-import { sizeOf, relationshipText } from './shapes.mjs';
+import { relationshipText } from './shapes.mjs';
 
 const elk = new ELK();
 
@@ -59,7 +59,7 @@ export function buildGraph(view, model, variant) {
 
   const leaf = (id) => {
     const element = model.elements.get(id);
-    const [width, height] = sizeOf(element.style.shape);
+    const [width, height] = model.sizes[element.style.shape];
     // People stand in the first layer and external systems in the last, as C4 diagrams draw them.
     const layoutOptions = {};
     if (element.type === 'person') layoutOptions['elk.layered.layering.layerConstraint'] = 'FIRST';
@@ -68,7 +68,7 @@ export function buildGraph(view, model, variant) {
   };
   const edges = sequence.edges.map((rid) => {
     const r = model.relationships.get(rid);
-    const t = relationshipText(r, model.relationshipStyle);
+    const t = relationshipText(r, model.relationshipStyle, model.profile.text);
     return {
       id: `r${rid}`,
       sources: [`n${r.sourceId}`],
@@ -106,7 +106,7 @@ export function buildGraph(view, model, variant) {
       'elk.padding': '[top=0,left=0,bottom=0,right=0]',
       'json.shapeCoords': 'ROOT',
       'json.edgeCoords': 'ROOT',
-      ...SPACING,
+      ...Object.fromEntries(Object.entries(SPACING).map(([k, v]) => [k, v * model.profile.spacing])),
     },
     children: sequence.nodes.map(leaf),
     edges,
@@ -126,7 +126,7 @@ export function placeBoundaries(view, model, nodes, extra = {}) {
       rects.push(boundaries[child.id]);
     }
     const e = extra[b.id] || {};
-    const p = Object.fromEntries(Object.entries(BOUNDARY_PADDING).map(([side, v]) => [side, v + (e[side] || 0)]));
+    const p = Object.fromEntries(Object.entries(BOUNDARY_PADDING).map(([side, v]) => [side, v * model.profile.spacing + (e[side] || 0)]));
     const x = Math.min(...rects.map((r) => r.x)) - p.left;
     const y = Math.min(...rects.map((r) => r.y)) - p.top;
     const right = Math.max(...rects.map((r) => r.x + r.w)) + p.right;
@@ -151,5 +151,5 @@ export async function layout(view, model, variant) {
     const l = e.labels?.[0];
     edges[e.id.slice(1)] = { points, label: l ? { x: l.x, y: l.y, w: l.width, h: l.height } : null };
   }
-  return { nodes, edges, ...placeBoundaries(view, model, nodes) };
+  return { nodes, edges, direction: variant.direction, ...placeBoundaries(view, model, nodes) };
 }
