@@ -126,7 +126,7 @@ Office documents are edited online through a self-hosted ONLYOFFICE Document Ser
 These stay open in the [laboratory questions](../../questions/laboratory.md) until the responsible people confirm them. Where the code already behaves one way, that behaviour is provisional:
 
 - the retention and deletion of laboratory files, including content shared between versions and signed versions;
-- whether a signed version is also signed through Viettel Sign, and whether the person who saved a version may sign it;
+- whether a signed version is also signed through VNPT SmartCA, and whether the person who saved a version may sign it;
 - who creates a sample's folders, and when;
 - whether the folders of a completed or cancelled sample refuse uploads and online editing.
 

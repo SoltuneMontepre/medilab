@@ -39,7 +39,7 @@ class TestDigitalSigning(SigningCase):
             ]
         )
 
-    def test_issuing_a_report_stores_the_pdf_viettel_sign_signed_with_the_laboratory_certificate(self):
+    def test_issuing_a_report_stores_the_pdf_smartca_signed_with_the_laboratory_certificate(self):
         report = self.issue()
 
         signature = self.digital_signature(report)
@@ -52,7 +52,7 @@ class TestDigitalSigning(SigningCase):
             self.fail("The stored PDF carries no digital signature.")
         self.assertTrue(check.signature_valid and check.whole_file)
         self.assertEqual(check.certificate, self.der)
-        self.assertEqual(self.viettel.signings()[0][1]["credentialID"], CREDENTIAL)
+        self.assertEqual(self.smartca.signings()[0][1]["serial_number"], CREDENTIAL)
         self.assertEqual(report.digital_signature_id, signature)
         self.assertEqual(report.digital_signed_at, signature.signed_at)
         self.assertFalse(report.digital_signing_pending)
@@ -100,7 +100,7 @@ class TestDigitalSigning(SigningCase):
 
         self.assertEqual(first, bytes(report.attachment_id.raw))
         self.assertEqual(second, first)
-        self.assertEqual(len(self.viettel.signings()), 1)
+        self.assertEqual(len(self.smartca.signings()), 1)
 
     def test_a_report_under_approval_prints_as_an_unsigned_marked_draft(self):
         self.complete()
@@ -111,7 +111,7 @@ class TestDigitalSigning(SigningCase):
         self.assertIsNone(check_pdf(pdf))
         self.assertIn("Draft, not digitally signed", self.html(report))
         self.assertFalse(self.digital_signature(report))
-        self.assertFalse(self.viettel.signings())
+        self.assertFalse(self.smartca.signings())
 
     def test_a_signed_report_prints_the_verification_address_and_no_draft_mark(self):
         report = self.issue()
@@ -148,11 +148,11 @@ class TestDigitalSigning(SigningCase):
         self.assertEqual(pdf, stored)
         self.assertIsNone(check_pdf(pdf))
         self.assertFalse(self.digital_signature(report))
-        self.assertFalse(self.viettel.signings())
+        self.assertFalse(self.smartca.signings())
         self.assertEqual(len(self.issued_messages(report)), 1)
 
     def test_a_provider_outage_leaves_the_report_unsigned_and_the_job_signs_it_later(self):
-        self.viettel.down = True
+        self.smartca.down = True
 
         report = self.issue()
 
@@ -170,7 +170,7 @@ class TestDigitalSigning(SigningCase):
         with self.assertRaises(UserError):
             self.print_pdf(report, self.courier)
 
-        self.viettel.down = False
+        self.smartca.down = False
         self.env.ref(SIGNING_JOB)._run_batch()
 
         self.assertEqual(self.signing_items(report).status, "done")
@@ -181,7 +181,7 @@ class TestDigitalSigning(SigningCase):
         self.assertEqual(report.delivery_stage, "waiting")
 
     def test_a_signature_the_certificate_does_not_verify_is_not_stored(self):
-        self.viettel.signing_key, _der = self_signed("Someone Else", 365)
+        self.smartca.signing_key, _der = self_signed("Someone Else", 365)
 
         report = self.issue()
 
@@ -190,8 +190,8 @@ class TestDigitalSigning(SigningCase):
         self.assertTrue(report.digital_signing_pending)
         self.assertEqual(self.signing_items(report).status, "pending")
 
-    def test_the_signing_job_retries_while_viettel_sign_is_down(self):
-        self.viettel.down = True
+    def test_the_signing_job_retries_while_smartca_is_down(self):
+        self.smartca.down = True
         report = self.issue()
 
         self.env.ref(SIGNING_JOB)._run_batch()
@@ -202,13 +202,13 @@ class TestDigitalSigning(SigningCase):
         self.assertTrue(report.digital_signing_pending)
 
     def test_a_person_retries_the_signing_by_hand(self):
-        self.viettel.down = True
+        self.smartca.down = True
         report = self.issue()
         retry = self.as_person(report, self.courier).action_retry_digital_signing
 
         with self.assertRaises(UserError):
             retry()
-        self.viettel.down = False
+        self.smartca.down = False
         retry()
 
         self.assertTrue(self.digital_signature(report))
@@ -226,37 +226,37 @@ class TestDigitalSigning(SigningCase):
         self.sign(report)
 
         self.assertTrue(report.digital_signing_pending)
-        self.assertFalse(self.viettel.signings())
+        self.assertFalse(self.smartca.signings())
 
     def test_a_successful_retry_signs_the_reviewed_pdf_and_issues_it_once(self):
-        self.viettel.down = True
+        self.smartca.down = True
         report = self.issue()
         candidate = report.candidate_ids
         self.renders.clear()
-        self.viettel.down = False
+        self.smartca.down = False
 
         self.as_person(report, self.courier).action_retry_digital_signing()
         self.env.ref(SIGNING_JOB)._run_batch()
 
         self.assertFalse(self.renders)
-        self.assertEqual(len(self.viettel.signings()), 1)
+        self.assertEqual(len(self.smartca.signings()), 1)
         self.assertEqual((report.status, candidate.status), ("issued", "issued"))
         self.assertEqual(report.code, candidate.report_number)
         self.assertEqual(self.standing_signatures(report).document_hash, candidate.sha256)
         self.assertEqual(len(self.issued_messages(report)), 1)
 
     def test_a_withdrawn_approval_stops_the_pending_signing(self):
-        self.viettel.down = True
+        self.smartca.down = True
         report = self.issue()
         self.as_person(report, self.lab_head).action_withdraw()
-        self.viettel.down = False
+        self.smartca.down = False
 
         self.env.ref(SIGNING_JOB)._run_batch()
 
         self.assertEqual(report.status, "draft")
         self.assertFalse(report.digital_signing_pending)
         self.assertFalse(self.digital_signature(report))
-        self.assertFalse(self.viettel.signings())
+        self.assertFalse(self.smartca.signings())
         self.assertFalse(self.issued_messages(report))
         with self.assertRaises(UserError):
             self.as_person(report, self.courier).action_retry_digital_signing()
@@ -267,16 +267,16 @@ class TestDigitalSigning(SigningCase):
         self.assertEqual(len(self.issued_messages(report)), 1)
 
     def test_a_pending_report_whose_pdf_is_out_of_date_is_not_issued(self):
-        self.viettel.down = True
+        self.smartca.down = True
         report = self.issue()
         self.customer.name = "An Phu Water Joint Stock Company"
-        self.viettel.down = False
+        self.smartca.down = False
 
         self.env.ref(SIGNING_JOB)._run_batch()
 
         self.assertEqual(report.status, "pending_signing")
         self.assertFalse(self.digital_signature(report))
-        self.assertFalse(self.viettel.signings())
+        self.assertFalse(self.smartca.signings())
         self.assertFalse(self.issued_messages(report))
         with self.assertRaises(UserError):
             self.as_person(report, self.courier).action_retry_digital_signing()

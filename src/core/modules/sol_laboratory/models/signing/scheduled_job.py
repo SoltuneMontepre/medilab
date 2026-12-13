@@ -21,7 +21,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
 
     def _run_batch(self):
         if self.key == SIGNING_CERTIFICATES_JOB and self.env[MODEL_DIGITAL_SIGNING_MIXIN]._digital_signing_enabled():
-            # The alerts read the validity already stored, so they are raised while Viettel Sign is down too.
+            # The alerts read the validity already stored, so they are raised while VNPT SmartCA is down too.
             self.env[MODEL_SIGNING_CERTIFICATE]._alert()
             self.queue(SIGNING_CERTIFICATES_JOB, f"refresh:{fields.Date.today()}")
         return super()._run_batch()

@@ -1,8 +1,8 @@
 # A signed report stays in Pending Digital Signing
-Keywords: Pending Digital Signing, digital signing failed, Viettel Sign down, Retry Digital Signing, report not issued, certificate expired, certificate revoked, chữ ký số, chứng thư số, phiếu kết quả, chu ky so, chung thu so, phieu ket qua
+Keywords: Pending Digital Signing, digital signing failed, VNPT SmartCA down, Retry Digital Signing, report not issued, certificate expired, certificate revoked, chữ ký số, chứng thư số, phiếu kết quả, chu ky so, chung thu so, phieu ket qua
 
 ## When this applies
-The last level signed a test report while digital signing is on, and Viettel Sign is unavailable or cannot complete the signing, or the laboratory has no valid certificate.
+The last level signed a test report while digital signing is on, and VNPT SmartCA is unavailable or cannot complete the signing, or the laboratory has no valid certificate.
 
 ## What MediLab does by itself
 - The approvals and the reviewed PDF stand; the report is **Pending Digital Signing** and unissued, and the user is told on the screen.
@@ -11,11 +11,11 @@ The last level signed a test report while digital signing is on, and Viettel Sig
 
 ## Ways out
 1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.
-2. **Refresh the certificates.** Who: administrators, from the certificates list. Consequence: signing uses the valid certificate that stays valid longest. Needs first: a valid certificate at Viettel Sign.
+2. **Refresh the certificates.** Who: administrators, from the certificates list. Consequence: signing uses the valid certificate that stays valid longest. Needs first: a valid certificate at VNPT SmartCA.
 3. **Turn digital signing off.** Who: the administrator, in the Laboratory settings. Consequence: the report is issued at its next retry with its stamped PDF, without a digital signature. Needs first: nothing.
 
 ## Not allowed
-- Nothing is shown as digitally signed unless Viettel Sign confirmed it.
+- Nothing is shown as digitally signed unless VNPT SmartCA confirmed it.
 - A retry never picks up a newer template, DOCX or business record.
 
 ## Who decides

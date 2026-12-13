@@ -82,7 +82,7 @@ class TestTestReportPortal(HttpCase, ReportCase):
         self.assertEqual(self.download(self.report()).status_code, 404)
 
     def test_a_report_pending_digital_signing_cannot_be_downloaded(self):
-        # Viettel Sign has no account in tests, so its signing fails.
+        # VNPT SmartCA has no subscriber in tests, so its signing fails.
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, True)
         self.complete()
         self.sign()

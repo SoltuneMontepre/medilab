@@ -79,7 +79,7 @@ Acceptance criteria:
 | Rejection        | A signer can reject with a reason instead of signing. The reason is kept and the requester is notified.                                                                                                                  |
 | Documents        | Quotations, test results and any other document type that has an approval chain. Invoices have none.                                                                                                              |
 
-**Digital signing follows completion of the approval chain.** The system has the signature provider (see Viettel Sign below) digitally sign the PDF with the laboratory's certificate and stores the signed file. For a test report, it signs the prepared PDF after the final approval and stores it before issuing the report. Printing or exporting returns the stored PDF and can retry pending signing. Users do not sign certificates by hand.
+**Digital signing follows completion of the approval chain.** The system has the signature provider (see VNPT SmartCA below) digitally sign the PDF with the laboratory's certificate and stores the signed file. For a test report, it signs the prepared PDF after the final approval and stores it before issuing the report. Printing or exporting returns the stored PDF and can retry pending signing. Users do not sign certificates by hand.
 
 - One laboratory certificate signs every digitally signed document, whoever signed the approval chain.
 - The test report is the document type that is digitally signed. Another document type joins by naming the report it prints; the rules below then apply to it.
@@ -493,11 +493,11 @@ The system takes online payments through PayOS, added as a payment provider of O
 - If notifications are missed, a scheduled job (SH-09) asks the provider for the status of pending payments.
 - Refunds are outside this integration.
 
-### 3. Viettel Sign (digital signature)
+### 3. VNPT SmartCA (digital signature)
 
-The system digitally signs printed documents through Viettel Sign's remote signing (SH-04). It does not ask users to sign; approval in the system already did that.
+The system digitally signs printed documents through VNPT SmartCA's remote signing (SH-04). Approval in the system already decided the signing; the only step outside it is the certificate holder's confirmation in the VNPT SmartCA app, when the subscription asks for one.
 
-- The laboratory holds one certificate at Viettel Sign, on an account that signs automatically, without anyone confirming each signature in the MySign app. The account's credentials come from the configuration file.
+- The laboratory holds its certificate at VNPT SmartCA, on a subscriber reached through the laboratory's integration account. A SmartCA TH subscription signs automatically with the subscriber's password and authenticator key; any other subscription waits for the certificate holder to confirm each signature in the VNPT SmartCA app. The credentials come from the configuration file.
 - Administrators turn digital signing on in the settings and see the laboratory's certificate with its expiry, read from the provider. An expired or revoked certificate stops digital signing. Administrators are alerted a number of days before the certificate expires, a system parameter (SH-03) of 30 days by default, and again when it expires or is revoked.
 - When a fully signed document is printed or exported, the system has the provider sign the PDF with the laboratory's certificate; the signed file is stored with the document and the signature details.
 - Verification of a signed PDF checks its digital signature against the laboratory's certificate as the provider last reported it, that the file is the one the system stored, and the approval records of the document, and shows the result to anyone who uploads the file.

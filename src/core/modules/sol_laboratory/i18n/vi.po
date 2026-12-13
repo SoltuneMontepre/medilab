@@ -1054,10 +1054,10 @@ msgstr "%s đã được xếp lịch; chỉ dời được qua phương án x�
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
-"%s is approved, but Viettel Sign could not sign its PDF. It is retried "
+"%s is approved, but VNPT SmartCA could not sign its PDF. It is retried "
 "automatically."
 msgstr ""
-"%s đã được phê duyệt, nhưng Viettel Sign chưa ký số được tệp PDF. Hệ thống "
+"%s đã được phê duyệt, nhưng VNPT SmartCA chưa ký số được tệp PDF. Hệ thống "
 "sẽ tự động thử lại."
 
 #. module: sol_laboratory
@@ -10861,12 +10861,12 @@ msgstr "Theo Đơn Hàng"
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__digital_signing_enabled
 msgid ""
-"Fully signed documents print as the PDF Viettel Sign signed with the "
-"laboratory's certificate. The Viettel Sign account comes from the server's "
+"Fully signed documents print as the PDF VNPT SmartCA signed with the "
+"laboratory's certificate. The VNPT SmartCA account comes from the server's "
 "environment."
 msgstr ""
-"Chứng từ đã ký đủ được in thành tệp PDF do Viettel Sign ký số bằng chứng thư"
-" số của phòng thí nghiệm. Tài khoản Viettel Sign lấy từ biến môi trường của "
+"Chứng từ đã ký đủ được in thành tệp PDF do VNPT SmartCA ký số bằng chứng thư"
+" số của phòng thí nghiệm. Tài khoản VNPT SmartCA lấy từ biến môi trường của "
 "máy chủ."
 
 #. module: sol_laboratory
@@ -15781,8 +15781,8 @@ msgstr "Chỉ quản trị viên được tạo thư mục cho người khác ho
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Only administrators read the certificates from Viettel Sign."
-msgstr "Chỉ quản trị viên mới được đọc chứng thư số từ Viettel Sign."
+msgid "Only administrators read the certificates from VNPT SmartCA."
+msgstr "Chỉ quản trị viên mới được đọc chứng thư số từ VNPT SmartCA."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -20644,8 +20644,8 @@ msgstr "Làm mới"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_certificate_list
-msgid "Refresh from Viettel Sign"
-msgstr "Cập nhật từ Viettel Sign"
+msgid "Refresh from VNPT SmartCA"
+msgstr "Cập nhật từ VNPT SmartCA"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -25833,12 +25833,12 @@ msgstr "Phiếu đã có chữ ký; PDF được giữ nguyên như khi ký."
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid ""
-"The report is approved, but Viettel Sign has not signed its PDF yet, so it "
+"The report is approved, but VNPT SmartCA has not signed its PDF yet, so it "
 "is not issued: it cannot be delivered or downloaded. Signing is retried "
 "automatically, and the customer is told once the signed PDF is stored and "
 "the report is issued."
 msgstr ""
-"Phiếu kết quả đã được duyệt nhưng Viettel Sign chưa ký số bản PDF nên phiếu "
+"Phiếu kết quả đã được duyệt nhưng VNPT SmartCA chưa ký số bản PDF nên phiếu "
 "chưa được phát hành: chưa thể giao hoặc tải xuống. Hệ thống tự động thử ký "
 "lại, và khách hàng được thông báo khi bản PDF đã ký được lưu và phiếu được "
 "phát hành."
@@ -27648,54 +27648,54 @@ msgstr "Tiếng Việt"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Viettel Sign could not be read: %s"
-msgstr "Không đọc được dữ liệu từ Viettel Sign: %s"
+msgid "VNPT SmartCA could not be read: %s"
+msgstr "Không đọc được dữ liệu từ VNPT SmartCA: %s"
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
-"Viettel Sign could not sign the PDF of %s. It is retried automatically; "
+"VNPT SmartCA could not sign the PDF of %s. It is retried automatically; "
 "print it again later."
 msgstr ""
-"Viettel Sign chưa ký số được tệp PDF của %s. Hệ thống sẽ tự động thử lại; "
+"VNPT SmartCA chưa ký số được tệp PDF của %s. Hệ thống sẽ tự động thử lại; "
 "hãy in lại sau."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign could not sign the PDF. It is retried automatically."
-msgstr "Viettel Sign chưa ký số được tệp PDF. Hệ thống sẽ tự động thử lại."
+msgid "VNPT SmartCA could not sign the PDF. It is retried automatically."
+msgstr "VNPT SmartCA chưa ký số được tệp PDF. Hệ thống sẽ tự động thử lại."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign did not sign the PDF: %s"
-msgstr "Viettel Sign không ký số được tệp PDF: %s"
+msgid "VNPT SmartCA did not sign the PDF: %s"
+msgstr "VNPT SmartCA không ký số được tệp PDF: %s"
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Viettel Sign reported %s certificates"
-msgstr "Viettel Sign trả về %s chứng thư số"
+msgid "VNPT SmartCA reported %s certificates"
+msgstr "VNPT SmartCA trả về %s chứng thư số"
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_signing_certificate_credential_unique
-msgid "Viettel Sign reports each certificate once."
-msgstr "Viettel Sign chỉ trả về mỗi chứng thư số một lần."
+msgid "VNPT SmartCA reports each certificate once."
+msgstr "VNPT SmartCA chỉ trả về mỗi chứng thư số một lần."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
 msgid ""
-"Viettel Sign reports the certificate %s as revoked; it no longer signs."
-msgstr "Viettel Sign báo chứng thư số %s đã bị thu hồi và không còn ký được."
+"VNPT SmartCA reports the certificate %s as revoked; it no longer signs."
+msgstr "VNPT SmartCA báo chứng thư số %s đã bị thu hồi và không còn ký được."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign signed the PDF with the certificate %s"
-msgstr "Viettel Sign đã ký số tệp PDF bằng chứng thư số %s"
+msgid "VNPT SmartCA signed the PDF with the certificate %s"
+msgstr "VNPT SmartCA đã ký số tệp PDF bằng chứng thư số %s"
 
 #. module: sol_laboratory
 #. odoo-javascript
