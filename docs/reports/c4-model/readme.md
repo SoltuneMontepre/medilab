@@ -23,7 +23,10 @@ One component per Odoo module, with the containers and systems each connects to.
 ## Files
 
 - [workspace.dsl](workspace.dsl): the model, its three views and their styles
-- [medilab-c1-context.png](medilab-c1-context.png), [medilab-c2-container.png](medilab-c2-container.png) and [medilab-c3-odoo-components.png](medilab-c3-odoo-components.png): the views as pictures
+- [workspace.json](workspace.json): the hand-made layout of the views in Structurizr
+- [medilab-c4.drawio](medilab-c4.drawio): the three views as draw.io pages, drawn from the model in Structurizr's notation
+- [medilab-c1-context.png](medilab-c1-context.png), [medilab-c2-container.png](medilab-c2-container.png) and [medilab-c3-odoo-components.png](medilab-c3-odoo-components.png): the draw.io pages as pictures
+- [tools/](tools/): the scripts that draw `medilab-c4.drawio` from the model and export its pictures
 
 ## Changing the diagrams
 
@@ -33,11 +36,24 @@ Edit `workspace.dsl`, then open it in Structurizr from the repository root:
 docker run -d --name structurizr -p 8080:8080 -v "$PWD/docs/reports/c4-model:/usr/local/structurizr" structurizr/structurizr local
 ```
 
-`http://localhost:8080` shows the views and reads the file again on every refresh. Export each view as PNG from its export button and save it under the names above. Structurizr writes `workspace.json` and `.structurizr/` next to the model; Git ignores both.
+`http://localhost:8080` shows the views and reads the file again on every refresh. Their layout is placed by hand and saved in `workspace.json`; Git ignores the `.structurizr/` folder Structurizr writes next to it.
+
+Then draw the draw.io pages again and export them, from `tools/` with Docker running and the Tahoma font installed:
+
+```bash
+npm install
+npm run build
+npm run export
+```
+
+`npm run build` exports the model to JSON with the Structurizr image and lays out each view with ELK's layered algorithm on every CPU thread. It samples layouts with different options and input orders, then keeps swapping the order of nodes and edges from the best ones, and writes the best layout of each view to `medilab-c4.drawio`. A layout is measured in this order: no line through a box, no label on a box, a line or another label, no line ending beside a person's head, no element inside a boundary it does not belong to, and no line leaving and re-entering its boundary, running along its border or over its name; then the fewest crossings; then the smallest page; then the shortest lines with the fewest bends. People stand in the first layer and external systems in the last. `--tries` and `--steps` set how many layouts it samples and how many swaps it tries from each.
+
+`npm run export` writes the PNG files from `medilab-c4.drawio` as it is, so hand edits made in draw.io stay; `npm run build` overwrites them.
 
 ## Reading the diagrams
 
-- Blue is MediLab, grey is outside it. A dashed box is the boundary of the system or of the container.
+- Blue is MediLab, grey is outside it. A box drawn around elements, named in its bottom-left corner, is the boundary of the system or of the container.
+- Lines cross with a small arc, and each line meets a box at its own point.
 - An arrow points from the element that starts the interaction, and its label says what it does; the line under the label is the technology.
 - People are roles, as the functional documents name them. Outside systems are named by what they do, with the provider in their description.
 

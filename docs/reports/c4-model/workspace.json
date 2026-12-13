@@ -1,0 +1,2028 @@
+{
+  "configuration" : { },
+  "description" : "C4 model of MediLab: system context, containers and the components of the Odoo server.",
+  "documentation" : { },
+  "id" : 1,
+  "lastModifiedDate" : "2026-12-13T03:58:32Z",
+  "model" : {
+    "people" : [ {
+      "description" : "Orders tests, answers quotations, pays and reads the issued test reports.",
+      "id" : "1",
+      "name" : "Customer",
+      "properties" : {
+        "structurizr.dsl.identifier" : "customer"
+      },
+      "relationships" : [ {
+        "description" : "Orders tests, pays and reads test reports",
+        "destinationId" : "17",
+        "id" : "32",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Orders, pays and reads reports in the portal",
+        "destinationId" : "18",
+        "id" : "50",
+        "sourceId" : "1",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Keeps customers, writes quotations and confirms orders.",
+      "id" : "2",
+      "name" : "Sales",
+      "properties" : {
+        "structurizr.dsl.identifier" : "sales"
+      },
+      "relationships" : [ {
+        "description" : "Writes quotations and confirms orders",
+        "destinationId" : "17",
+        "id" : "33",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Writes quotations and confirms orders",
+        "destinationId" : "18",
+        "id" : "52",
+        "sourceId" : "2",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Approves quotations, credit and cancellations.",
+      "id" : "3",
+      "name" : "Head of Sales",
+      "properties" : {
+        "structurizr.dsl.identifier" : "headOfSales"
+      },
+      "relationships" : [ {
+        "description" : "Approves quotations and cancellations",
+        "destinationId" : "17",
+        "id" : "34",
+        "sourceId" : "3",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Approves quotations and cancellations",
+        "destinationId" : "18",
+        "id" : "53",
+        "sourceId" : "3",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Posts invoices, confirms payments and reconciles each day.",
+      "id" : "4",
+      "name" : "Accountant",
+      "properties" : {
+        "structurizr.dsl.identifier" : "accountant"
+      },
+      "relationships" : [ {
+        "description" : "Posts invoices and confirms payments",
+        "destinationId" : "17",
+        "id" : "35",
+        "sourceId" : "4",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Posts invoices and confirms payments",
+        "destinationId" : "18",
+        "id" : "54",
+        "sourceId" : "4",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Collects and receives samples, delivers reports and returns samples.",
+      "id" : "5",
+      "name" : "Sample Delivery Staff",
+      "properties" : {
+        "structurizr.dsl.identifier" : "sampleDeliveryStaff"
+      },
+      "relationships" : [ {
+        "description" : "Collects, receives and hands over samples",
+        "destinationId" : "17",
+        "id" : "36",
+        "sourceId" : "5",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Plans collections and receives samples",
+        "destinationId" : "18",
+        "id" : "56",
+        "sourceId" : "5",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Scans labels and takes handover signatures",
+        "destinationId" : "20",
+        "id" : "60",
+        "sourceId" : "5",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Claims testing tasks, enters results and keeps laboratory files.",
+      "id" : "6",
+      "name" : "Tester",
+      "properties" : {
+        "structurizr.dsl.identifier" : "tester"
+      },
+      "relationships" : [ {
+        "description" : "Enters results and keeps laboratory files",
+        "destinationId" : "17",
+        "id" : "37",
+        "sourceId" : "6",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Claims tasks and enters results",
+        "destinationId" : "18",
+        "id" : "57",
+        "sourceId" : "6",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Enters and signs results at the bench",
+        "destinationId" : "20",
+        "id" : "61",
+        "sourceId" : "6",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Saves instrument and result files",
+        "destinationId" : "19",
+        "id" : "64",
+        "sourceId" : "6",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Assigns tasks, approves results and dispatches to subcontractors.",
+      "id" : "7",
+      "name" : "Head of Department",
+      "properties" : {
+        "structurizr.dsl.identifier" : "headOfDepartment"
+      },
+      "relationships" : [ {
+        "description" : "Assigns tasks and approves results",
+        "destinationId" : "17",
+        "id" : "38",
+        "sourceId" : "7",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Assigns tasks and approves results",
+        "destinationId" : "18",
+        "id" : "58",
+        "sourceId" : "7",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Signs results and change requests",
+        "destinationId" : "20",
+        "id" : "62",
+        "sourceId" : "7",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Authorizes parameters and signs test reports.",
+      "id" : "8",
+      "name" : "Lab Head",
+      "properties" : {
+        "structurizr.dsl.identifier" : "labHead"
+      },
+      "relationships" : [ {
+        "description" : "Signs test reports",
+        "destinationId" : "17",
+        "id" : "39",
+        "sourceId" : "8",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Signs test reports",
+        "destinationId" : "18",
+        "id" : "59",
+        "sourceId" : "8",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Signs test reports",
+        "destinationId" : "20",
+        "id" : "63",
+        "sourceId" : "8",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Keeps master data, people, roles, settings and devices.",
+      "id" : "9",
+      "name" : "Administrator",
+      "properties" : {
+        "structurizr.dsl.identifier" : "administrator"
+      },
+      "relationships" : [ {
+        "description" : "Keeps master data, people and settings",
+        "destinationId" : "17",
+        "id" : "40",
+        "sourceId" : "9",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Keeps master data, people and settings",
+        "destinationId" : "18",
+        "id" : "55",
+        "sourceId" : "9",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Receives dispatches and uploads results.",
+      "id" : "10",
+      "name" : "Subcontractor",
+      "properties" : {
+        "structurizr.dsl.identifier" : "subcontractor"
+      },
+      "relationships" : [ {
+        "description" : "Uploads subcontracted results",
+        "destinationId" : "17",
+        "id" : "41",
+        "sourceId" : "10",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Uploads results in the portal",
+        "destinationId" : "18",
+        "id" : "51",
+        "sourceId" : "10",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Person,External Person"
+    } ],
+    "softwareSystems" : [ {
+      "description" : "Creates payment links and notifies of online payments. Provider: PayOS.",
+      "documentation" : { },
+      "id" : "11",
+      "name" : "Payment Gateway",
+      "properties" : {
+        "structurizr.dsl.identifier" : "paymentGateway"
+      },
+      "relationships" : [ {
+        "description" : "Notifies of payments",
+        "destinationId" : "17",
+        "id" : "43",
+        "sourceId" : "11",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Sends signed payment notifications",
+        "destinationId" : "23",
+        "id" : "97",
+        "sourceId" : "11",
+        "tags" : "Relationship",
+        "technology" : "Webhook, HTTPS"
+      }, {
+        "description" : "Sends signed payment notifications",
+        "destinationId" : "21",
+        "id" : "98",
+        "linkedRelationshipId" : "97",
+        "sourceId" : "11",
+        "technology" : "Webhook, HTTPS"
+      } ],
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Relays outgoing e-mail and reports its delivery. Provider: Brevo.",
+      "documentation" : { },
+      "id" : "12",
+      "name" : "Email Service",
+      "properties" : {
+        "structurizr.dsl.identifier" : "emailService"
+      },
+      "relationships" : [ {
+        "description" : "Reports delivery status",
+        "destinationId" : "17",
+        "id" : "45",
+        "sourceId" : "12",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Sends delivery events",
+        "destinationId" : "22",
+        "id" : "101",
+        "sourceId" : "12",
+        "tags" : "Relationship",
+        "technology" : "Webhook, HTTPS"
+      }, {
+        "description" : "Sends delivery events",
+        "destinationId" : "21",
+        "id" : "102",
+        "linkedRelationshipId" : "101",
+        "sourceId" : "12",
+        "technology" : "Webhook, HTTPS"
+      } ],
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Signs PDFs with the laboratory's certificate. Provider: Viettel Sign.",
+      "documentation" : { },
+      "id" : "13",
+      "name" : "Digital Signature Provider",
+      "properties" : {
+        "structurizr.dsl.identifier" : "signatureProvider"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Delivers pushes to phones. Provider: Firebase Cloud Messaging.",
+      "documentation" : { },
+      "id" : "14",
+      "name" : "Push Service",
+      "properties" : {
+        "structurizr.dsl.identifier" : "pushService"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Understands messages and words answers for the assistant. Provider: Claude on Amazon Bedrock.",
+      "documentation" : { },
+      "id" : "15",
+      "name" : "Language Model",
+      "properties" : {
+        "structurizr.dsl.identifier" : "languageModel"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "description" : "Public registries, such as the organisation search of the Bureau of Accreditation.",
+      "documentation" : { },
+      "id" : "16",
+      "name" : "Trusted Sources",
+      "properties" : {
+        "structurizr.dsl.identifier" : "trustedSources"
+      },
+      "tags" : "Element,Software System,External"
+    }, {
+      "containers" : [ {
+        "description" : "The back office of the staff and the portal of customers and subcontractors.",
+        "documentation" : { },
+        "id" : "18",
+        "name" : "Web Application",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.web"
+        },
+        "relationships" : [ {
+          "description" : "Reads and changes laboratory documents",
+          "destinationId" : "22",
+          "id" : "65",
+          "sourceId" : "18",
+          "tags" : "Relationship",
+          "technology" : "JSON-RPC, HTTPS, WebSocket"
+        }, {
+          "description" : "Reads and changes laboratory documents",
+          "destinationId" : "21",
+          "id" : "66",
+          "linkedRelationshipId" : "65",
+          "sourceId" : "18",
+          "technology" : "JSON-RPC, HTTPS, WebSocket"
+        }, {
+          "description" : "Reads and changes sales documents, uses the portal",
+          "destinationId" : "23",
+          "id" : "67",
+          "sourceId" : "18",
+          "tags" : "Relationship",
+          "technology" : "JSON-RPC, HTTPS"
+        }, {
+          "description" : "Starts collections and reviews staged records",
+          "destinationId" : "24",
+          "id" : "68",
+          "sourceId" : "18",
+          "tags" : "Relationship",
+          "technology" : "JSON-RPC, HTTPS"
+        }, {
+          "description" : "Sends messages and confirms actions",
+          "destinationId" : "25",
+          "id" : "69",
+          "sourceId" : "18",
+          "tags" : "Relationship",
+          "technology" : "JSON, HTTPS"
+        }, {
+          "description" : "Loads styles and templates",
+          "destinationId" : "26",
+          "id" : "70",
+          "sourceId" : "18",
+          "tags" : "Relationship",
+          "technology" : "SCSS and QWeb assets"
+        }, {
+          "description" : "Opens the editor on a draft",
+          "destinationId" : "31",
+          "id" : "71",
+          "sourceId" : "18",
+          "tags" : "Relationship",
+          "technology" : "HTTPS, WebSocket"
+        } ],
+        "tags" : "Element,Container,Browser",
+        "technology" : "Odoo 20 web client, JavaScript, OWL"
+      }, {
+        "description" : "Keeps folders on the laboratory's computers in step with the laboratory files.",
+        "documentation" : { },
+        "id" : "19",
+        "name" : "Medilab Sync",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.sync"
+        },
+        "relationships" : [ {
+          "description" : "Signs in as a device, lists folders and changes, registers versions",
+          "destinationId" : "22",
+          "id" : "72",
+          "sourceId" : "19",
+          "tags" : "Relationship",
+          "technology" : "REST, JSON, HTTPS"
+        }, {
+          "description" : "Signs in as a device, lists folders and changes, registers versions",
+          "destinationId" : "21",
+          "id" : "73",
+          "linkedRelationshipId" : "72",
+          "sourceId" : "19",
+          "technology" : "REST, JSON, HTTPS"
+        }, {
+          "description" : "Uploads and downloads file content with presigned addresses",
+          "destinationId" : "29",
+          "id" : "74",
+          "sourceId" : "19",
+          "tags" : "Relationship",
+          "technology" : "S3 API, HTTPS"
+        } ],
+        "tags" : "Element,Container,Desktop",
+        "technology" : "Tauri 2, Rust, React"
+      }, {
+        "description" : "Tasks, scanning, sample photos, handover signatures, results and signing on the phone.",
+        "documentation" : { },
+        "id" : "20",
+        "name" : "Medilab Mobile",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.mobile"
+        },
+        "relationships" : [ {
+          "description" : "Signs in as a device and calls the routes of each feature",
+          "destinationId" : "22",
+          "id" : "75",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "REST, JSON, HTTPS"
+        }, {
+          "description" : "Signs in as a device and calls the routes of each feature",
+          "destinationId" : "21",
+          "id" : "76",
+          "linkedRelationshipId" : "75",
+          "sourceId" : "20",
+          "technology" : "REST, JSON, HTTPS"
+        }, {
+          "description" : "Downloads signed updates",
+          "destinationId" : "30",
+          "id" : "77",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Registers the phone and receives pushes",
+          "destinationId" : "14",
+          "id" : "107",
+          "sourceId" : "20",
+          "tags" : "Relationship",
+          "technology" : "FCM"
+        } ],
+        "tags" : "Element,Container,Mobile",
+        "technology" : "React Native, Expo, TypeScript"
+      }, {
+        "components" : [ {
+          "description" : "Master data, sample collection, testing, signing, test reports, laboratory files, tasks, notifications, permissions, audit trail and scheduled jobs. Owns the REST API.",
+          "documentation" : { },
+          "id" : "22",
+          "name" : "Laboratory",
+          "properties" : {
+            "structurizr.dsl.identifier" : "medilab.odoo.laboratory"
+          },
+          "relationships" : [ {
+            "description" : "Extends employees, calendar, portal and mail",
+            "destinationId" : "27",
+            "id" : "81",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "Python, Odoo ORM"
+          }, {
+            "description" : "Stores and verifies file content, presigns addresses",
+            "destinationId" : "29",
+            "id" : "86",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "S3 API, HTTPS"
+          }, {
+            "description" : "Reads the catalog of mobile releases",
+            "destinationId" : "30",
+            "id" : "88",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          }, {
+            "description" : "Gives signed editing sessions",
+            "destinationId" : "31",
+            "id" : "90",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "HTTPS, JWT"
+          }, {
+            "description" : "Has PDFs signed and reads the certificate",
+            "destinationId" : "13",
+            "id" : "103",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "HTTPS, JSON"
+          }, {
+            "description" : "Sends pushes",
+            "destinationId" : "14",
+            "id" : "105",
+            "sourceId" : "22",
+            "tags" : "Relationship",
+            "technology" : "FCM HTTP v1"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Odoo module sol_laboratory"
+        }, {
+          "description" : "Customers, quotations, orders, prices, invoices, payments, support and the customer portal.",
+          "documentation" : { },
+          "id" : "23",
+          "name" : "E-commerce",
+          "properties" : {
+            "structurizr.dsl.identifier" : "medilab.odoo.commerce"
+          },
+          "relationships" : [ {
+            "description" : "Creates test requests from confirmed orders; uses permissions, notifications, audit trail and jobs",
+            "destinationId" : "22",
+            "id" : "78",
+            "sourceId" : "23",
+            "tags" : "Relationship",
+            "technology" : "Python, Odoo ORM"
+          }, {
+            "description" : "Extends sales orders, invoices and payment providers",
+            "destinationId" : "27",
+            "id" : "82",
+            "sourceId" : "23",
+            "tags" : "Relationship",
+            "technology" : "Python, Odoo ORM"
+          }, {
+            "description" : "Requests payment links and polls pending payments",
+            "destinationId" : "11",
+            "id" : "95",
+            "sourceId" : "23",
+            "tags" : "Relationship",
+            "technology" : "HTTPS, JSON"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Odoo module sol_commerce"
+        }, {
+          "description" : "Reads trusted sources and stages master data for an administrator to review.",
+          "documentation" : { },
+          "id" : "24",
+          "name" : "Onboarding",
+          "properties" : {
+            "structurizr.dsl.identifier" : "medilab.odoo.onboarding"
+          },
+          "relationships" : [ {
+            "description" : "Writes accepted records as master data; uses jobs and permissions",
+            "destinationId" : "22",
+            "id" : "79",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "Python, Odoo ORM"
+          }, {
+            "description" : "Fetches public pages",
+            "destinationId" : "16",
+            "id" : "110",
+            "sourceId" : "24",
+            "tags" : "Relationship",
+            "technology" : "HTTPS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Odoo module sol_onboarding"
+        }, {
+          "description" : "Answers people about their work and acts for them through declared operations, with their permissions.",
+          "documentation" : { },
+          "id" : "25",
+          "name" : "Assistant",
+          "properties" : {
+            "structurizr.dsl.identifier" : "medilab.odoo.assistant"
+          },
+          "relationships" : [ {
+            "description" : "Runs declared operations as the signed-in person",
+            "destinationId" : "22",
+            "id" : "80",
+            "sourceId" : "25",
+            "tags" : "Relationship",
+            "technology" : "Python, Odoo ORM"
+          }, {
+            "description" : "Sends the conversation and operation answers",
+            "destinationId" : "15",
+            "id" : "108",
+            "sourceId" : "25",
+            "tags" : "Relationship",
+            "technology" : "Bedrock API, HTTPS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Odoo module sol_assistant"
+        }, {
+          "description" : "Colours, navigation, icons and login page of the back office and the portal.",
+          "documentation" : { },
+          "id" : "26",
+          "name" : "Medilab Theme",
+          "properties" : {
+            "structurizr.dsl.identifier" : "medilab.odoo.theme"
+          },
+          "relationships" : [ {
+            "description" : "Overrides web, mail and portal templates",
+            "destinationId" : "27",
+            "id" : "83",
+            "sourceId" : "26",
+            "tags" : "Relationship",
+            "technology" : "QWeb, SCSS"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Odoo module sol_theme"
+        }, {
+          "description" : "The Odoo apps the modules build on: ORM, web, mail, portal, employees, calendar, sales, invoicing and payments.",
+          "documentation" : { },
+          "id" : "27",
+          "name" : "Odoo Platform",
+          "properties" : {
+            "structurizr.dsl.identifier" : "medilab.odoo.platform"
+          },
+          "relationships" : [ {
+            "description" : "Reads from and writes to",
+            "destinationId" : "28",
+            "id" : "84",
+            "sourceId" : "27",
+            "tags" : "Relationship",
+            "technology" : "SQL, psycopg"
+          }, {
+            "description" : "Sends queued e-mail",
+            "destinationId" : "12",
+            "id" : "99",
+            "sourceId" : "27",
+            "tags" : "Relationship",
+            "technology" : "SMTP, TLS"
+          } ],
+          "tags" : "Element,Component,Platform",
+          "technology" : "Odoo 20 Community apps"
+        } ],
+        "description" : "Business logic, the REST API under /medilab/api/v1, webhooks and scheduled jobs.",
+        "documentation" : { },
+        "id" : "21",
+        "name" : "Odoo Server",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.odoo"
+        },
+        "relationships" : [ {
+          "description" : "Reads from and writes to",
+          "destinationId" : "28",
+          "id" : "85",
+          "linkedRelationshipId" : "84",
+          "sourceId" : "21",
+          "technology" : "SQL, psycopg"
+        }, {
+          "description" : "Stores and verifies file content, presigns addresses",
+          "destinationId" : "29",
+          "id" : "87",
+          "linkedRelationshipId" : "86",
+          "sourceId" : "21",
+          "technology" : "S3 API, HTTPS"
+        }, {
+          "description" : "Reads the catalog of mobile releases",
+          "destinationId" : "30",
+          "id" : "89",
+          "linkedRelationshipId" : "88",
+          "sourceId" : "21",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Gives signed editing sessions",
+          "destinationId" : "31",
+          "id" : "91",
+          "linkedRelationshipId" : "90",
+          "sourceId" : "21",
+          "technology" : "HTTPS, JWT"
+        }, {
+          "description" : "Requests payment links and polls pending payments",
+          "destinationId" : "11",
+          "id" : "96",
+          "linkedRelationshipId" : "95",
+          "sourceId" : "21",
+          "technology" : "HTTPS, JSON"
+        }, {
+          "description" : "Sends queued e-mail",
+          "destinationId" : "12",
+          "id" : "100",
+          "linkedRelationshipId" : "99",
+          "sourceId" : "21",
+          "technology" : "SMTP, TLS"
+        }, {
+          "description" : "Has PDFs signed and reads the certificate",
+          "destinationId" : "13",
+          "id" : "104",
+          "linkedRelationshipId" : "103",
+          "sourceId" : "21",
+          "technology" : "HTTPS, JSON"
+        }, {
+          "description" : "Sends pushes",
+          "destinationId" : "14",
+          "id" : "106",
+          "linkedRelationshipId" : "105",
+          "sourceId" : "21",
+          "technology" : "FCM HTTP v1"
+        }, {
+          "description" : "Sends the conversation and operation answers",
+          "destinationId" : "15",
+          "id" : "109",
+          "linkedRelationshipId" : "108",
+          "sourceId" : "21",
+          "technology" : "Bedrock API, HTTPS"
+        }, {
+          "description" : "Fetches public pages",
+          "destinationId" : "16",
+          "id" : "111",
+          "linkedRelationshipId" : "110",
+          "sourceId" : "21",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Odoo 20 Community, Python"
+      }, {
+        "description" : "Business data of every module.",
+        "documentation" : { },
+        "id" : "28",
+        "name" : "Database",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.database"
+        },
+        "tags" : "Element,Container,Database",
+        "technology" : "PostgreSQL 18"
+      }, {
+        "description" : "Content of laboratory files and attachments.",
+        "documentation" : { },
+        "id" : "29",
+        "name" : "Filestore Bucket",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.filestore"
+        },
+        "tags" : "Element,Container,Bucket",
+        "technology" : "S3 object storage"
+      }, {
+        "description" : "Signed releases of Medilab Mobile and their catalog.",
+        "documentation" : { },
+        "id" : "30",
+        "name" : "Release Bucket",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.releases"
+        },
+        "tags" : "Element,Container,Bucket",
+        "technology" : "S3 object storage"
+      }, {
+        "description" : "Edits test report drafts and templates in the browser.",
+        "documentation" : { },
+        "id" : "31",
+        "name" : "Document Editor",
+        "properties" : {
+          "structurizr.dsl.identifier" : "medilab.editor"
+        },
+        "relationships" : [ {
+          "description" : "Calls back with the saved document",
+          "destinationId" : "22",
+          "id" : "92",
+          "sourceId" : "31",
+          "tags" : "Relationship",
+          "technology" : "HTTPS, JWT"
+        }, {
+          "description" : "Calls back with the saved document",
+          "destinationId" : "21",
+          "id" : "93",
+          "linkedRelationshipId" : "92",
+          "sourceId" : "31",
+          "technology" : "HTTPS, JWT"
+        }, {
+          "description" : "Reads and writes drafts",
+          "destinationId" : "29",
+          "id" : "94",
+          "sourceId" : "31",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "ONLYOFFICE Document Server"
+      } ],
+      "description" : "Laboratory management system: sales, sample collection, testing, signed test reports and laboratory files.",
+      "documentation" : { },
+      "id" : "17",
+      "name" : "MediLab",
+      "properties" : {
+        "structurizr.dsl.identifier" : "medilab"
+      },
+      "relationships" : [ {
+        "description" : "Requests payment links and payment status",
+        "destinationId" : "11",
+        "id" : "42",
+        "sourceId" : "17",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Sends e-mail",
+        "destinationId" : "12",
+        "id" : "44",
+        "sourceId" : "17",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Has PDFs signed and reads the certificate",
+        "destinationId" : "13",
+        "id" : "46",
+        "sourceId" : "17",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Sends pushes to phones",
+        "destinationId" : "14",
+        "id" : "47",
+        "sourceId" : "17",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Sends conversations of the assistant",
+        "destinationId" : "15",
+        "id" : "48",
+        "sourceId" : "17",
+        "tags" : "Relationship"
+      }, {
+        "description" : "Reads public pages",
+        "destinationId" : "16",
+        "id" : "49",
+        "sourceId" : "17",
+        "tags" : "Relationship"
+      } ],
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "MediLab",
+  "properties" : {
+    "structurizr.inspection.error" : "36",
+    "structurizr.dsl" : "d29ya3NwYWNlICJNZWRpTGFiIiAiQzQgbW9kZWwgb2YgTWVkaUxhYjogc3lzdGVtIGNvbnRleHQsIGNvbnRhaW5lcnMgYW5kIHRoZSBjb21wb25lbnRzIG9mIHRoZSBPZG9vIHNlcnZlci4iIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgIGN1c3RvbWVyID0gcGVyc29uICJDdXN0b21lciIgIk9yZGVycyB0ZXN0cywgYW5zd2VycyBxdW90YXRpb25zLCBwYXlzIGFuZCByZWFkcyB0aGUgaXNzdWVkIHRlc3QgcmVwb3J0cy4iCiAgICAgICAgc2FsZXMgPSBwZXJzb24gIlNhbGVzIiAiS2VlcHMgY3VzdG9tZXJzLCB3cml0ZXMgcXVvdGF0aW9ucyBhbmQgY29uZmlybXMgb3JkZXJzLiIKICAgICAgICBoZWFkT2ZTYWxlcyA9IHBlcnNvbiAiSGVhZCBvZiBTYWxlcyIgIkFwcHJvdmVzIHF1b3RhdGlvbnMsIGNyZWRpdCBhbmQgY2FuY2VsbGF0aW9ucy4iCiAgICAgICAgYWNjb3VudGFudCA9IHBlcnNvbiAiQWNjb3VudGFudCIgIlBvc3RzIGludm9pY2VzLCBjb25maXJtcyBwYXltZW50cyBhbmQgcmVjb25jaWxlcyBlYWNoIGRheS4iCiAgICAgICAgc2FtcGxlRGVsaXZlcnlTdGFmZiA9IHBlcnNvbiAiU2FtcGxlIERlbGl2ZXJ5IFN0YWZmIiAiQ29sbGVjdHMgYW5kIHJlY2VpdmVzIHNhbXBsZXMsIGRlbGl2ZXJzIHJlcG9ydHMgYW5kIHJldHVybnMgc2FtcGxlcy4iCiAgICAgICAgdGVzdGVyID0gcGVyc29uICJUZXN0ZXIiICJDbGFpbXMgdGVzdGluZyB0YXNrcywgZW50ZXJzIHJlc3VsdHMgYW5kIGtlZXBzIGxhYm9yYXRvcnkgZmlsZXMuIgogICAgICAgIGhlYWRPZkRlcGFydG1lbnQgPSBwZXJzb24gIkhlYWQgb2YgRGVwYXJ0bWVudCIgIkFzc2lnbnMgdGFza3MsIGFwcHJvdmVzIHJlc3VsdHMgYW5kIGRpc3BhdGNoZXMgdG8gc3ViY29udHJhY3RvcnMuIgogICAgICAgIGxhYkhlYWQgPSBwZXJzb24gIkxhYiBIZWFkIiAiQXV0aG9yaXplcyBwYXJhbWV0ZXJzIGFuZCBzaWducyB0ZXN0IHJlcG9ydHMuIgogICAgICAgIGFkbWluaXN0cmF0b3IgPSBwZXJzb24gIkFkbWluaXN0cmF0b3IiICJLZWVwcyBtYXN0ZXIgZGF0YSwgcGVvcGxlLCByb2xlcywgc2V0dGluZ3MgYW5kIGRldmljZXMuIgogICAgICAgIHN1YmNvbnRyYWN0b3IgPSBwZXJzb24gIlN1YmNvbnRyYWN0b3IiICJSZWNlaXZlcyBkaXNwYXRjaGVzIGFuZCB1cGxvYWRzIHJlc3VsdHMuIiB7CiAgICAgICAgICAgIHRhZ3MgIkV4dGVybmFsIFBlcnNvbiIKICAgICAgICB9CgogICAgICAgIHBheW1lbnRHYXRld2F5ID0gc29mdHdhcmVTeXN0ZW0gIlBheW1lbnQgR2F0ZXdheSIgIkNyZWF0ZXMgcGF5bWVudCBsaW5rcyBhbmQgbm90aWZpZXMgb2Ygb25saW5lIHBheW1lbnRzLiBQcm92aWRlcjogUGF5T1MuIiB7CiAgICAgICAgICAgIHRhZ3MgIkV4dGVybmFsIgogICAgICAgIH0KICAgICAgICBlbWFpbFNlcnZpY2UgPSBzb2Z0d2FyZVN5c3RlbSAiRW1haWwgU2VydmljZSIgIlJlbGF5cyBvdXRnb2luZyBlLW1haWwgYW5kIHJlcG9ydHMgaXRzIGRlbGl2ZXJ5LiBQcm92aWRlcjogQnJldm8uIiB7CiAgICAgICAgICAgIHRhZ3MgIkV4dGVybmFsIgogICAgICAgIH0KICAgICAgICBzaWduYXR1cmVQcm92aWRlciA9IHNvZnR3YXJlU3lzdGVtICJEaWdpdGFsIFNpZ25hdHVyZSBQcm92aWRlciIgIlNpZ25zIFBERnMgd2l0aCB0aGUgbGFib3JhdG9yeSdzIGNlcnRpZmljYXRlLiBQcm92aWRlcjogVmlldHRlbCBTaWduLiIgewogICAgICAgICAgICB0YWdzICJFeHRlcm5hbCIKICAgICAgICB9CiAgICAgICAgcHVzaFNlcnZpY2UgPSBzb2Z0d2FyZVN5c3RlbSAiUHVzaCBTZXJ2aWNlIiAiRGVsaXZlcnMgcHVzaGVzIHRvIHBob25lcy4gUHJvdmlkZXI6IEZpcmViYXNlIENsb3VkIE1lc3NhZ2luZy4iIHsKICAgICAgICAgICAgdGFncyAiRXh0ZXJuYWwiCiAgICAgICAgfQogICAgICAgIGxhbmd1YWdlTW9kZWwgPSBzb2Z0d2FyZVN5c3RlbSAiTGFuZ3VhZ2UgTW9kZWwiICJVbmRlcnN0YW5kcyBtZXNzYWdlcyBhbmQgd29yZHMgYW5zd2VycyBmb3IgdGhlIGFzc2lzdGFudC4gUHJvdmlkZXI6IENsYXVkZSBvbiBBbWF6b24gQmVkcm9jay4iIHsKICAgICAgICAgICAgdGFncyAiRXh0ZXJuYWwiCiAgICAgICAgfQogICAgICAgIHRydXN0ZWRTb3VyY2VzID0gc29mdHdhcmVTeXN0ZW0gIlRydXN0ZWQgU291cmNlcyIgIlB1YmxpYyByZWdpc3RyaWVzLCBzdWNoIGFzIHRoZSBvcmdhbmlzYXRpb24gc2VhcmNoIG9mIHRoZSBCdXJlYXUgb2YgQWNjcmVkaXRhdGlvbi4iIHsKICAgICAgICAgICAgdGFncyAiRXh0ZXJuYWwiCiAgICAgICAgfQoKICAgICAgICBtZWRpbGFiID0gc29mdHdhcmVTeXN0ZW0gIk1lZGlMYWIiICJMYWJvcmF0b3J5IG1hbmFnZW1lbnQgc3lzdGVtOiBzYWxlcywgc2FtcGxlIGNvbGxlY3Rpb24sIHRlc3RpbmcsIHNpZ25lZCB0ZXN0IHJlcG9ydHMgYW5kIGxhYm9yYXRvcnkgZmlsZXMuIiB7CgogICAgICAgICAgICB3ZWIgPSBjb250YWluZXIgIldlYiBBcHBsaWNhdGlvbiIgIlRoZSBiYWNrIG9mZmljZSBvZiB0aGUgc3RhZmYgYW5kIHRoZSBwb3J0YWwgb2YgY3VzdG9tZXJzIGFuZCBzdWJjb250cmFjdG9ycy4iICJPZG9vIDIwIHdlYiBjbGllbnQsIEphdmFTY3JpcHQsIE9XTCIgewogICAgICAgICAgICAgICAgdGFncyAiQnJvd3NlciIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgc3luYyA9IGNvbnRhaW5lciAiTWVkaWxhYiBTeW5jIiAiS2VlcHMgZm9sZGVycyBvbiB0aGUgbGFib3JhdG9yeSdzIGNvbXB1dGVycyBpbiBzdGVwIHdpdGggdGhlIGxhYm9yYXRvcnkgZmlsZXMuIiAiVGF1cmkgMiwgUnVzdCwgUmVhY3QiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIkRlc2t0b3AiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIG1vYmlsZSA9IGNvbnRhaW5lciAiTWVkaWxhYiBNb2JpbGUiICJUYXNrcywgc2Nhbm5pbmcsIHNhbXBsZSBwaG90b3MsIGhhbmRvdmVyIHNpZ25hdHVyZXMsIHJlc3VsdHMgYW5kIHNpZ25pbmcgb24gdGhlIHBob25lLiIgIlJlYWN0IE5hdGl2ZSwgRXhwbywgVHlwZVNjcmlwdCIgewogICAgICAgICAgICAgICAgdGFncyAiTW9iaWxlIgogICAgICAgICAgICB9CgogICAgICAgICAgICBvZG9vID0gY29udGFpbmVyICJPZG9vIFNlcnZlciIgIkJ1c2luZXNzIGxvZ2ljLCB0aGUgUkVTVCBBUEkgdW5kZXIgL21lZGlsYWIvYXBpL3YxLCB3ZWJob29rcyBhbmQgc2NoZWR1bGVkIGpvYnMuIiAiT2RvbyAyMCBDb21tdW5pdHksIFB5dGhvbiIgewoKICAgICAgICAgICAgICAgIGxhYm9yYXRvcnkgPSBjb21wb25lbnQgIkxhYm9yYXRvcnkiICJNYXN0ZXIgZGF0YSwgc2FtcGxlIGNvbGxlY3Rpb24sIHRlc3RpbmcsIHNpZ25pbmcsIHRlc3QgcmVwb3J0cywgbGFib3JhdG9yeSBmaWxlcywgdGFza3MsIG5vdGlmaWNhdGlvbnMsIHBlcm1pc3Npb25zLCBhdWRpdCB0cmFpbCBhbmQgc2NoZWR1bGVkIGpvYnMuIE93bnMgdGhlIFJFU1QgQVBJLiIgIk9kb28gbW9kdWxlIHNvbF9sYWJvcmF0b3J5IgogICAgICAgICAgICAgICAgY29tbWVyY2UgPSBjb21wb25lbnQgIkUtY29tbWVyY2UiICJDdXN0b21lcnMsIHF1b3RhdGlvbnMsIG9yZGVycywgcHJpY2VzLCBpbnZvaWNlcywgcGF5bWVudHMsIHN1cHBvcnQgYW5kIHRoZSBjdXN0b21lciBwb3J0YWwuIiAiT2RvbyBtb2R1bGUgc29sX2NvbW1lcmNlIgogICAgICAgICAgICAgICAgb25ib2FyZGluZyA9IGNvbXBvbmVudCAiT25ib2FyZGluZyIgIlJlYWRzIHRydXN0ZWQgc291cmNlcyBhbmQgc3RhZ2VzIG1hc3RlciBkYXRhIGZvciBhbiBhZG1pbmlzdHJhdG9yIHRvIHJldmlldy4iICJPZG9vIG1vZHVsZSBzb2xfb25ib2FyZGluZyIKICAgICAgICAgICAgICAgIGFzc2lzdGFudCA9IGNvbXBvbmVudCAiQXNzaXN0YW50IiAiQW5zd2VycyBwZW9wbGUgYWJvdXQgdGhlaXIgd29yayBhbmQgYWN0cyBmb3IgdGhlbSB0aHJvdWdoIGRlY2xhcmVkIG9wZXJhdGlvbnMsIHdpdGggdGhlaXIgcGVybWlzc2lvbnMuIiAiT2RvbyBtb2R1bGUgc29sX2Fzc2lzdGFudCIKICAgICAgICAgICAgICAgIHRoZW1lID0gY29tcG9uZW50ICJNZWRpbGFiIFRoZW1lIiAiQ29sb3VycywgbmF2aWdhdGlvbiwgaWNvbnMgYW5kIGxvZ2luIHBhZ2Ugb2YgdGhlIGJhY2sgb2ZmaWNlIGFuZCB0aGUgcG9ydGFsLiIgIk9kb28gbW9kdWxlIHNvbF90aGVtZSIKICAgICAgICAgICAgICAgIHBsYXRmb3JtID0gY29tcG9uZW50ICJPZG9vIFBsYXRmb3JtIiAiVGhlIE9kb28gYXBwcyB0aGUgbW9kdWxlcyBidWlsZCBvbjogT1JNLCB3ZWIsIG1haWwsIHBvcnRhbCwgZW1wbG95ZWVzLCBjYWxlbmRhciwgc2FsZXMsIGludm9pY2luZyBhbmQgcGF5bWVudHMuIiAiT2RvbyAyMCBDb21tdW5pdHkgYXBwcyIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlBsYXRmb3JtIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICBkYXRhYmFzZSA9IGNvbnRhaW5lciAiRGF0YWJhc2UiICJCdXNpbmVzcyBkYXRhIG9mIGV2ZXJ5IG1vZHVsZS4iICJQb3N0Z3JlU1FMIDE4IiB7CiAgICAgICAgICAgICAgICB0YWdzICJEYXRhYmFzZSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZmlsZXN0b3JlID0gY29udGFpbmVyICJGaWxlc3RvcmUgQnVja2V0IiAiQ29udGVudCBvZiBsYWJvcmF0b3J5IGZpbGVzIGFuZCBhdHRhY2htZW50cy4iICJTMyBvYmplY3Qgc3RvcmFnZSIgewogICAgICAgICAgICAgICAgdGFncyAiQnVja2V0IgogICAgICAgICAgICB9CgogICAgICAgICAgICByZWxlYXNlcyA9IGNvbnRhaW5lciAiUmVsZWFzZSBCdWNrZXQiICJTaWduZWQgcmVsZWFzZXMgb2YgTWVkaWxhYiBNb2JpbGUgYW5kIHRoZWlyIGNhdGFsb2cuIiAiUzMgb2JqZWN0IHN0b3JhZ2UiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIkJ1Y2tldCIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZWRpdG9yID0gY29udGFpbmVyICJEb2N1bWVudCBFZGl0b3IiICJFZGl0cyB0ZXN0IHJlcG9ydCBkcmFmdHMgYW5kIHRlbXBsYXRlcyBpbiB0aGUgYnJvd3Nlci4iICJPTkxZT0ZGSUNFIERvY3VtZW50IFNlcnZlciIKICAgICAgICB9CgogICAgICAgICMgU3lzdGVtIGNvbnRleHQKICAgICAgICBjdXN0b21lciAtPiBtZWRpbGFiICJPcmRlcnMgdGVzdHMsIHBheXMgYW5kIHJlYWRzIHRlc3QgcmVwb3J0cyIKICAgICAgICBzYWxlcyAtPiBtZWRpbGFiICJXcml0ZXMgcXVvdGF0aW9ucyBhbmQgY29uZmlybXMgb3JkZXJzIgogICAgICAgIGhlYWRPZlNhbGVzIC0+IG1lZGlsYWIgIkFwcHJvdmVzIHF1b3RhdGlvbnMgYW5kIGNhbmNlbGxhdGlvbnMiCiAgICAgICAgYWNjb3VudGFudCAtPiBtZWRpbGFiICJQb3N0cyBpbnZvaWNlcyBhbmQgY29uZmlybXMgcGF5bWVudHMiCiAgICAgICAgc2FtcGxlRGVsaXZlcnlTdGFmZiAtPiBtZWRpbGFiICJDb2xsZWN0cywgcmVjZWl2ZXMgYW5kIGhhbmRzIG92ZXIgc2FtcGxlcyIKICAgICAgICB0ZXN0ZXIgLT4gbWVkaWxhYiAiRW50ZXJzIHJlc3VsdHMgYW5kIGtlZXBzIGxhYm9yYXRvcnkgZmlsZXMiCiAgICAgICAgaGVhZE9mRGVwYXJ0bWVudCAtPiBtZWRpbGFiICJBc3NpZ25zIHRhc2tzIGFuZCBhcHByb3ZlcyByZXN1bHRzIgogICAgICAgIGxhYkhlYWQgLT4gbWVkaWxhYiAiU2lnbnMgdGVzdCByZXBvcnRzIgogICAgICAgIGFkbWluaXN0cmF0b3IgLT4gbWVkaWxhYiAiS2VlcHMgbWFzdGVyIGRhdGEsIHBlb3BsZSBhbmQgc2V0dGluZ3MiCiAgICAgICAgc3ViY29udHJhY3RvciAtPiBtZWRpbGFiICJVcGxvYWRzIHN1YmNvbnRyYWN0ZWQgcmVzdWx0cyIKCiAgICAgICAgbWVkaWxhYiAtPiBwYXltZW50R2F0ZXdheSAiUmVxdWVzdHMgcGF5bWVudCBsaW5rcyBhbmQgcGF5bWVudCBzdGF0dXMiCiAgICAgICAgcGF5bWVudEdhdGV3YXkgLT4gbWVkaWxhYiAiTm90aWZpZXMgb2YgcGF5bWVudHMiCiAgICAgICAgbWVkaWxhYiAtPiBlbWFpbFNlcnZpY2UgIlNlbmRzIGUtbWFpbCIKICAgICAgICBlbWFpbFNlcnZpY2UgLT4gbWVkaWxhYiAiUmVwb3J0cyBkZWxpdmVyeSBzdGF0dXMiCiAgICAgICAgbWVkaWxhYiAtPiBzaWduYXR1cmVQcm92aWRlciAiSGFzIFBERnMgc2lnbmVkIGFuZCByZWFkcyB0aGUgY2VydGlmaWNhdGUiCiAgICAgICAgbWVkaWxhYiAtPiBwdXNoU2VydmljZSAiU2VuZHMgcHVzaGVzIHRvIHBob25lcyIKICAgICAgICBtZWRpbGFiIC0+IGxhbmd1YWdlTW9kZWwgIlNlbmRzIGNvbnZlcnNhdGlvbnMgb2YgdGhlIGFzc2lzdGFudCIKICAgICAgICBtZWRpbGFiIC0+IHRydXN0ZWRTb3VyY2VzICJSZWFkcyBwdWJsaWMgcGFnZXMiCgogICAgICAgICMgUGVvcGxlIGFuZCBjb250YWluZXJzCiAgICAgICAgY3VzdG9tZXIgLT4gbWVkaWxhYi53ZWIgIk9yZGVycywgcGF5cyBhbmQgcmVhZHMgcmVwb3J0cyBpbiB0aGUgcG9ydGFsIgogICAgICAgIHN1YmNvbnRyYWN0b3IgLT4gbWVkaWxhYi53ZWIgIlVwbG9hZHMgcmVzdWx0cyBpbiB0aGUgcG9ydGFsIgogICAgICAgIHNhbGVzIC0+IG1lZGlsYWIud2ViICJXcml0ZXMgcXVvdGF0aW9ucyBhbmQgY29uZmlybXMgb3JkZXJzIgogICAgICAgIGhlYWRPZlNhbGVzIC0+IG1lZGlsYWIud2ViICJBcHByb3ZlcyBxdW90YXRpb25zIGFuZCBjYW5jZWxsYXRpb25zIgogICAgICAgIGFjY291bnRhbnQgLT4gbWVkaWxhYi53ZWIgIlBvc3RzIGludm9pY2VzIGFuZCBjb25maXJtcyBwYXltZW50cyIKICAgICAgICBhZG1pbmlzdHJhdG9yIC0+IG1lZGlsYWIud2ViICJLZWVwcyBtYXN0ZXIgZGF0YSwgcGVvcGxlIGFuZCBzZXR0aW5ncyIKICAgICAgICBzYW1wbGVEZWxpdmVyeVN0YWZmIC0+IG1lZGlsYWIud2ViICJQbGFucyBjb2xsZWN0aW9ucyBhbmQgcmVjZWl2ZXMgc2FtcGxlcyIKICAgICAgICB0ZXN0ZXIgLT4gbWVkaWxhYi53ZWIgIkNsYWltcyB0YXNrcyBhbmQgZW50ZXJzIHJlc3VsdHMiCiAgICAgICAgaGVhZE9mRGVwYXJ0bWVudCAtPiBtZWRpbGFiLndlYiAiQXNzaWducyB0YXNrcyBhbmQgYXBwcm92ZXMgcmVzdWx0cyIKICAgICAgICBsYWJIZWFkIC0+IG1lZGlsYWIud2ViICJTaWducyB0ZXN0IHJlcG9ydHMiCgogICAgICAgIHNhbXBsZURlbGl2ZXJ5U3RhZmYgLT4gbWVkaWxhYi5tb2JpbGUgIlNjYW5zIGxhYmVscyBhbmQgdGFrZXMgaGFuZG92ZXIgc2lnbmF0dXJlcyIKICAgICAgICB0ZXN0ZXIgLT4gbWVkaWxhYi5tb2JpbGUgIkVudGVycyBhbmQgc2lnbnMgcmVzdWx0cyBhdCB0aGUgYmVuY2giCiAgICAgICAgaGVhZE9mRGVwYXJ0bWVudCAtPiBtZWRpbGFiLm1vYmlsZSAiU2lnbnMgcmVzdWx0cyBhbmQgY2hhbmdlIHJlcXVlc3RzIgogICAgICAgIGxhYkhlYWQgLT4gbWVkaWxhYi5tb2JpbGUgIlNpZ25zIHRlc3QgcmVwb3J0cyIKICAgICAgICB0ZXN0ZXIgLT4gbWVkaWxhYi5zeW5jICJTYXZlcyBpbnN0cnVtZW50IGFuZCByZXN1bHQgZmlsZXMiCgogICAgICAgICMgQ2xpZW50cyBhbmQgdGhlIE9kb28gc2VydmVyCiAgICAgICAgbWVkaWxhYi53ZWIgLT4gbWVkaWxhYi5vZG9vLmxhYm9yYXRvcnkgIlJlYWRzIGFuZCBjaGFuZ2VzIGxhYm9yYXRvcnkgZG9jdW1lbnRzIiAiSlNPTi1SUEMsIEhUVFBTLCBXZWJTb2NrZXQiCiAgICAgICAgbWVkaWxhYi53ZWIgLT4gbWVkaWxhYi5vZG9vLmNvbW1lcmNlICJSZWFkcyBhbmQgY2hhbmdlcyBzYWxlcyBkb2N1bWVudHMsIHVzZXMgdGhlIHBvcnRhbCIgIkpTT04tUlBDLCBIVFRQUyIKICAgICAgICBtZWRpbGFiLndlYiAtPiBtZWRpbGFiLm9kb28ub25ib2FyZGluZyAiU3RhcnRzIGNvbGxlY3Rpb25zIGFuZCByZXZpZXdzIHN0YWdlZCByZWNvcmRzIiAiSlNPTi1SUEMsIEhUVFBTIgogICAgICAgIG1lZGlsYWIud2ViIC0+IG1lZGlsYWIub2Rvby5hc3Npc3RhbnQgIlNlbmRzIG1lc3NhZ2VzIGFuZCBjb25maXJtcyBhY3Rpb25zIiAiSlNPTiwgSFRUUFMiCiAgICAgICAgbWVkaWxhYi53ZWIgLT4gbWVkaWxhYi5vZG9vLnRoZW1lICJMb2FkcyBzdHlsZXMgYW5kIHRlbXBsYXRlcyIgIlNDU1MgYW5kIFFXZWIgYXNzZXRzIgogICAgICAgIG1lZGlsYWIud2ViIC0+IG1lZGlsYWIuZWRpdG9yICJPcGVucyB0aGUgZWRpdG9yIG9uIGEgZHJhZnQiICJIVFRQUywgV2ViU29ja2V0IgoKICAgICAgICBtZWRpbGFiLnN5bmMgLT4gbWVkaWxhYi5vZG9vLmxhYm9yYXRvcnkgIlNpZ25zIGluIGFzIGEgZGV2aWNlLCBsaXN0cyBmb2xkZXJzIGFuZCBjaGFuZ2VzLCByZWdpc3RlcnMgdmVyc2lvbnMiICJSRVNULCBKU09OLCBIVFRQUyIKICAgICAgICBtZWRpbGFiLnN5bmMgLT4gbWVkaWxhYi5maWxlc3RvcmUgIlVwbG9hZHMgYW5kIGRvd25sb2FkcyBmaWxlIGNvbnRlbnQgd2l0aCBwcmVzaWduZWQgYWRkcmVzc2VzIiAiUzMgQVBJLCBIVFRQUyIKICAgICAgICBtZWRpbGFiLm1vYmlsZSAtPiBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAiU2lnbnMgaW4gYXMgYSBkZXZpY2UgYW5kIGNhbGxzIHRoZSByb3V0ZXMgb2YgZWFjaCBmZWF0dXJlIiAiUkVTVCwgSlNPTiwgSFRUUFMiCiAgICAgICAgbWVkaWxhYi5tb2JpbGUgLT4gbWVkaWxhYi5yZWxlYXNlcyAiRG93bmxvYWRzIHNpZ25lZCB1cGRhdGVzIiAiSFRUUFMiCgogICAgICAgICMgSW5zaWRlIHRoZSBPZG9vIHNlcnZlcgogICAgICAgIG1lZGlsYWIub2Rvby5jb21tZXJjZSAtPiBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAiQ3JlYXRlcyB0ZXN0IHJlcXVlc3RzIGZyb20gY29uZmlybWVkIG9yZGVyczsgdXNlcyBwZXJtaXNzaW9ucywgbm90aWZpY2F0aW9ucywgYXVkaXQgdHJhaWwgYW5kIGpvYnMiICJQeXRob24sIE9kb28gT1JNIgogICAgICAgIG1lZGlsYWIub2Rvby5vbmJvYXJkaW5nIC0+IG1lZGlsYWIub2Rvby5sYWJvcmF0b3J5ICJXcml0ZXMgYWNjZXB0ZWQgcmVjb3JkcyBhcyBtYXN0ZXIgZGF0YTsgdXNlcyBqb2JzIGFuZCBwZXJtaXNzaW9ucyIgIlB5dGhvbiwgT2RvbyBPUk0iCiAgICAgICAgbWVkaWxhYi5vZG9vLmFzc2lzdGFudCAtPiBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAiUnVucyBkZWNsYXJlZCBvcGVyYXRpb25zIGFzIHRoZSBzaWduZWQtaW4gcGVyc29uIiAiUHl0aG9uLCBPZG9vIE9STSIKICAgICAgICBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAtPiBtZWRpbGFiLm9kb28ucGxhdGZvcm0gIkV4dGVuZHMgZW1wbG95ZWVzLCBjYWxlbmRhciwgcG9ydGFsIGFuZCBtYWlsIiAiUHl0aG9uLCBPZG9vIE9STSIKICAgICAgICBtZWRpbGFiLm9kb28uY29tbWVyY2UgLT4gbWVkaWxhYi5vZG9vLnBsYXRmb3JtICJFeHRlbmRzIHNhbGVzIG9yZGVycywgaW52b2ljZXMgYW5kIHBheW1lbnQgcHJvdmlkZXJzIiAiUHl0aG9uLCBPZG9vIE9STSIKICAgICAgICBtZWRpbGFiLm9kb28udGhlbWUgLT4gbWVkaWxhYi5vZG9vLnBsYXRmb3JtICJPdmVycmlkZXMgd2ViLCBtYWlsIGFuZCBwb3J0YWwgdGVtcGxhdGVzIiAiUVdlYiwgU0NTUyIKICAgICAgICBtZWRpbGFiLm9kb28ucGxhdGZvcm0gLT4gbWVkaWxhYi5kYXRhYmFzZSAiUmVhZHMgZnJvbSBhbmQgd3JpdGVzIHRvIiAiU1FMLCBwc3ljb3BnIgoKICAgICAgICAjIE9kb28gc2VydmVyIGFuZCB0aGUgb3RoZXIgY29udGFpbmVycwogICAgICAgIG1lZGlsYWIub2Rvby5sYWJvcmF0b3J5IC0+IG1lZGlsYWIuZmlsZXN0b3JlICJTdG9yZXMgYW5kIHZlcmlmaWVzIGZpbGUgY29udGVudCwgcHJlc2lnbnMgYWRkcmVzc2VzIiAiUzMgQVBJLCBIVFRQUyIKICAgICAgICBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAtPiBtZWRpbGFiLnJlbGVhc2VzICJSZWFkcyB0aGUgY2F0YWxvZyBvZiBtb2JpbGUgcmVsZWFzZXMiICJIVFRQUyIKICAgICAgICBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAtPiBtZWRpbGFiLmVkaXRvciAiR2l2ZXMgc2lnbmVkIGVkaXRpbmcgc2Vzc2lvbnMiICJIVFRQUywgSldUIgogICAgICAgIG1lZGlsYWIuZWRpdG9yIC0+IG1lZGlsYWIub2Rvby5sYWJvcmF0b3J5ICJDYWxscyBiYWNrIHdpdGggdGhlIHNhdmVkIGRvY3VtZW50IiAiSFRUUFMsIEpXVCIKICAgICAgICBtZWRpbGFiLmVkaXRvciAtPiBtZWRpbGFiLmZpbGVzdG9yZSAiUmVhZHMgYW5kIHdyaXRlcyBkcmFmdHMiICJIVFRQUyIKCiAgICAgICAgIyBPZG9vIHNlcnZlciBhbmQgZXh0ZXJuYWwgc3lzdGVtcwogICAgICAgIG1lZGlsYWIub2Rvby5jb21tZXJjZSAtPiBwYXltZW50R2F0ZXdheSAiUmVxdWVzdHMgcGF5bWVudCBsaW5rcyBhbmQgcG9sbHMgcGVuZGluZyBwYXltZW50cyIgIkhUVFBTLCBKU09OIgogICAgICAgIHBheW1lbnRHYXRld2F5IC0+IG1lZGlsYWIub2Rvby5jb21tZXJjZSAiU2VuZHMgc2lnbmVkIHBheW1lbnQgbm90aWZpY2F0aW9ucyIgIldlYmhvb2ssIEhUVFBTIgogICAgICAgIG1lZGlsYWIub2Rvby5wbGF0Zm9ybSAtPiBlbWFpbFNlcnZpY2UgIlNlbmRzIHF1ZXVlZCBlLW1haWwiICJTTVRQLCBUTFMiCiAgICAgICAgZW1haWxTZXJ2aWNlIC0+IG1lZGlsYWIub2Rvby5sYWJvcmF0b3J5ICJTZW5kcyBkZWxpdmVyeSBldmVudHMiICJXZWJob29rLCBIVFRQUyIKICAgICAgICBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAtPiBzaWduYXR1cmVQcm92aWRlciAiSGFzIFBERnMgc2lnbmVkIGFuZCByZWFkcyB0aGUgY2VydGlmaWNhdGUiICJIVFRQUywgSlNPTiIKICAgICAgICBtZWRpbGFiLm9kb28ubGFib3JhdG9yeSAtPiBwdXNoU2VydmljZSAiU2VuZHMgcHVzaGVzIiAiRkNNIEhUVFAgdjEiCiAgICAgICAgbWVkaWxhYi5tb2JpbGUgLT4gcHVzaFNlcnZpY2UgIlJlZ2lzdGVycyB0aGUgcGhvbmUgYW5kIHJlY2VpdmVzIHB1c2hlcyIgIkZDTSIKICAgICAgICBtZWRpbGFiLm9kb28uYXNzaXN0YW50IC0+IGxhbmd1YWdlTW9kZWwgIlNlbmRzIHRoZSBjb252ZXJzYXRpb24gYW5kIG9wZXJhdGlvbiBhbnN3ZXJzIiAiQmVkcm9jayBBUEksIEhUVFBTIgogICAgICAgIG1lZGlsYWIub2Rvby5vbmJvYXJkaW5nIC0+IHRydXN0ZWRTb3VyY2VzICJGZXRjaGVzIHB1YmxpYyBwYWdlcyIgIkhUVFBTIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1Db250ZXh0IG1lZGlsYWIgIkMxLVN5c3RlbUNvbnRleHQiICJUaGUgcGVvcGxlIHdobyB1c2UgTWVkaUxhYiBhbmQgdGhlIHN5c3RlbXMgaXQgZGVwZW5kcyBvbi4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgbWVkaWxhYiAiQzItQ29udGFpbmVyIiAiVGhlIGFwcGxpY2F0aW9ucyBhbmQgZGF0YSBzdG9yZXMgb2YgTWVkaUxhYi4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgbWVkaWxhYi5vZG9vICJDMy1PZG9vU2VydmVyQ29tcG9uZW50cyIgIlRoZSBtb2R1bGVzIG9mIHRoZSBPZG9vIHNlcnZlciBhbmQgd2hhdCBlYWNoIGNvbm5lY3RzIHRvLiIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICB9CgogICAgICAgIHN0eWxlcyB7CiAgICAgICAgICAgIGVsZW1lbnQgIkVsZW1lbnQiIHsKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIGZvbnRTaXplIDIyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiUGVyc29uIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBQZXJzb24KICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzA4NDI3YgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkV4dGVybmFsIFBlcnNvbiIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNjg2ODY4CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU29mdHdhcmUgU3lzdGVtIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMxMTY4YmQKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJFeHRlcm5hbCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjOGE4YThhCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29udGFpbmVyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM0MzhkZDUKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzg1YmJmMAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlBsYXRmb3JtIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNjOWRjZjAKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJCcm93c2VyIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBXZWJCcm93c2VyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRGVza3RvcCIgewogICAgICAgICAgICAgICAgc2hhcGUgV2luZG93CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiTW9iaWxlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBNb2JpbGVEZXZpY2VQb3J0cmFpdAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkRhdGFiYXNlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBDeWxpbmRlcgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkJ1Y2tldCIgewogICAgICAgICAgICAgICAgc2hhcGUgRm9sZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgcmVsYXRpb25zaGlwICJSZWxhdGlvbnNoaXAiIHsKICAgICAgICAgICAgICAgIGZvbnRTaXplIDIwCiAgICAgICAgICAgICAgICB0aGlja25lc3MgMgogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKfQ==",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "componentViews" : [ {
+      "containerId" : "21",
+      "description" : "The modules of the Odoo server and what each connects to.",
+      "dimensions" : {
+        "height" : 5460,
+        "width" : 8225
+      },
+      "elements" : [ {
+        "id" : "11",
+        "x" : 475,
+        "y" : 2800
+      }, {
+        "id" : "12",
+        "x" : 475,
+        "y" : 4600
+      }, {
+        "id" : "13",
+        "x" : 7675,
+        "y" : 3700
+      }, {
+        "id" : "14",
+        "x" : 7675,
+        "y" : 2800
+      }, {
+        "id" : "15",
+        "x" : 475,
+        "y" : 1700
+      }, {
+        "id" : "16",
+        "x" : 4075,
+        "y" : 100
+      }, {
+        "id" : "18",
+        "x" : 2575,
+        "y" : 800
+      }, {
+        "id" : "19",
+        "x" : 5875,
+        "y" : 800
+      }, {
+        "id" : "20",
+        "x" : 6650,
+        "y" : 725
+      }, {
+        "id" : "22",
+        "x" : 2575,
+        "y" : 2800
+      }, {
+        "id" : "23",
+        "x" : 1475,
+        "y" : 2800
+      }, {
+        "id" : "24",
+        "x" : 3675,
+        "y" : 1700
+      }, {
+        "id" : "25",
+        "x" : 1475,
+        "y" : 1700
+      }, {
+        "id" : "26",
+        "x" : 1475,
+        "y" : 3700
+      }, {
+        "id" : "27",
+        "x" : 2575,
+        "y" : 3700
+      }, {
+        "id" : "28",
+        "x" : 2575,
+        "y" : 4600
+      }, {
+        "id" : "29",
+        "x" : 5875,
+        "y" : 2800
+      }, {
+        "id" : "30",
+        "x" : 6575,
+        "y" : 2800
+      }, {
+        "id" : "31",
+        "x" : 4775,
+        "y" : 2800
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "C3-OdooServerComponents",
+      "name" : "Component View: MediLab - Odoo Server",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "101",
+        "jump" : true,
+        "position" : 23,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 700,
+          "y" : 5200
+        }, {
+          "x" : 4200,
+          "y" : 5200
+        }, {
+          "x" : 4200,
+          "y" : 2400
+        }, {
+          "x" : 2800,
+          "y" : 2400
+        } ]
+      }, {
+        "id" : "103",
+        "position" : 66,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4400,
+          "y" : 2950
+        }, {
+          "x" : 4400,
+          "y" : 3850
+        } ]
+      }, {
+        "id" : "105",
+        "position" : 86,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4400,
+          "y" : 2950
+        }, {
+          "x" : 4400,
+          "y" : 3400
+        }, {
+          "x" : 7900,
+          "y" : 3400
+        } ]
+      }, {
+        "id" : "107",
+        "position" : 68,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 7900,
+          "y" : 950
+        } ]
+      }, {
+        "id" : "108",
+        "position" : 28,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "110",
+        "position" : 38,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4300,
+          "y" : 1850
+        } ]
+      }, {
+        "id" : "65",
+        "position" : 59,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "67",
+        "jump" : true,
+        "position" : 71,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2800,
+          "y" : 1400
+        }, {
+          "x" : 1150,
+          "y" : 1400
+        }, {
+          "x" : 1150,
+          "y" : 2550
+        }, {
+          "x" : 1700,
+          "y" : 2550
+        } ]
+      }, {
+        "id" : "68",
+        "position" : 91,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2800,
+          "y" : 1400
+        }, {
+          "x" : 3900,
+          "y" : 1400
+        } ]
+      }, {
+        "id" : "69",
+        "position" : 91,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2800,
+          "y" : 1400
+        }, {
+          "x" : 1700,
+          "y" : 1400
+        } ]
+      }, {
+        "id" : "70",
+        "position" : 63,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 100,
+          "y" : 950
+        }, {
+          "x" : 100,
+          "y" : 3850
+        } ]
+      }, {
+        "id" : "71",
+        "jump" : true,
+        "position" : 57,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4400,
+          "y" : 950
+        }, {
+          "x" : 4400,
+          "y" : 2950
+        } ]
+      }, {
+        "id" : "72",
+        "position" : 14,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 6100,
+          "y" : 2400
+        }, {
+          "x" : 2800,
+          "y" : 2400
+        } ]
+      }, {
+        "id" : "74",
+        "position" : 88,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "75",
+        "jump" : true,
+        "position" : 11,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 6800,
+          "y" : 2400
+        }, {
+          "x" : 2800,
+          "y" : 2400
+        } ]
+      }, {
+        "id" : "77",
+        "position" : 88,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "78",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "79",
+        "position" : 11,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3900,
+          "y" : 2400
+        }, {
+          "x" : 2800,
+          "y" : 2400
+        } ]
+      }, {
+        "id" : "80",
+        "position" : 11,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1700,
+          "y" : 2400
+        }, {
+          "x" : 2800,
+          "y" : 2400
+        } ]
+      }, {
+        "id" : "81",
+        "position" : 25,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "82",
+        "position" : 50,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1700,
+          "y" : 3400
+        }, {
+          "x" : 2800,
+          "y" : 3400
+        } ]
+      }, {
+        "id" : "83",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "84",
+        "position" : 70,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "86",
+        "position" : 78,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4400,
+          "y" : 2950
+        }, {
+          "x" : 4400,
+          "y" : 3400
+        }, {
+          "x" : 6100,
+          "y" : 3400
+        } ]
+      }, {
+        "id" : "88",
+        "position" : 86,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4400,
+          "y" : 2950
+        }, {
+          "x" : 4400,
+          "y" : 3400
+        }, {
+          "x" : 6800,
+          "y" : 3400
+        } ]
+      }, {
+        "id" : "90",
+        "position" : 33,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "92",
+        "position" : 7,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5000,
+          "y" : 2400
+        }, {
+          "x" : 2800,
+          "y" : 2400
+        } ]
+      }, {
+        "id" : "94",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "95",
+        "position" : 50,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1700,
+          "y" : 3400
+        }, {
+          "x" : 700,
+          "y" : 3400
+        } ]
+      }, {
+        "id" : "97",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "99",
+        "position" : 65,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2800,
+          "y" : 4250
+        }, {
+          "x" : 700,
+          "y" : 4250
+        } ]
+      } ]
+    } ],
+    "configuration" : {
+      "lastSavedView" : "C3-OdooServerComponents",
+      "styles" : {
+        "elements" : [ {
+          "shape" : "WebBrowser",
+          "tag" : "Browser"
+        }, {
+          "shape" : "Folder",
+          "tag" : "Bucket"
+        }, {
+          "background" : "#85bbf0",
+          "color" : "#000000",
+          "tag" : "Component"
+        }, {
+          "background" : "#438dd5",
+          "tag" : "Container"
+        }, {
+          "shape" : "Cylinder",
+          "tag" : "Database"
+        }, {
+          "shape" : "Window",
+          "tag" : "Desktop"
+        }, {
+          "color" : "#ffffff",
+          "fontSize" : 22,
+          "tag" : "Element"
+        }, {
+          "background" : "#8a8a8a",
+          "tag" : "External"
+        }, {
+          "background" : "#686868",
+          "tag" : "External Person"
+        }, {
+          "shape" : "MobileDevicePortrait",
+          "tag" : "Mobile"
+        }, {
+          "background" : "#08427b",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "background" : "#c9dcf0",
+          "color" : "#000000",
+          "tag" : "Platform"
+        }, {
+          "background" : "#1168bd",
+          "tag" : "Software System"
+        } ],
+        "relationships" : [ {
+          "fontSize" : 20,
+          "tag" : "Relationship",
+          "thickness" : 2
+        } ]
+      },
+      "terminology" : { }
+    },
+    "containerViews" : [ {
+      "description" : "The applications and data stores of MediLab.",
+      "dimensions" : {
+        "height" : 4110,
+        "width" : 7300
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 100,
+        "y" : 300
+      }, {
+        "id" : "2",
+        "x" : 1300,
+        "y" : 300
+      }, {
+        "id" : "3",
+        "x" : 1900,
+        "y" : 300
+      }, {
+        "id" : "4",
+        "x" : 2500,
+        "y" : 300
+      }, {
+        "id" : "5",
+        "x" : 4900,
+        "y" : 300
+      }, {
+        "id" : "6",
+        "x" : 5500,
+        "y" : 300
+      }, {
+        "id" : "7",
+        "x" : 3700,
+        "y" : 300
+      }, {
+        "id" : "8",
+        "x" : 4300,
+        "y" : 300
+      }, {
+        "id" : "9",
+        "x" : 3100,
+        "y" : 300
+      }, {
+        "id" : "10",
+        "x" : 700,
+        "y" : 300
+      }, {
+        "id" : "11",
+        "x" : 1025,
+        "y" : 3400
+      }, {
+        "id" : "12",
+        "x" : 2150,
+        "y" : 3400
+      }, {
+        "id" : "13",
+        "x" : 3275,
+        "y" : 3400
+      }, {
+        "id" : "14",
+        "x" : 6650,
+        "y" : 3400
+      }, {
+        "id" : "15",
+        "x" : 4400,
+        "y" : 3400
+      }, {
+        "id" : "16",
+        "x" : 5525,
+        "y" : 3400
+      }, {
+        "id" : "18",
+        "x" : 2775,
+        "y" : 1300
+      }, {
+        "id" : "19",
+        "x" : 5925,
+        "y" : 1300
+      }, {
+        "id" : "20",
+        "x" : 6575,
+        "y" : 1225
+      }, {
+        "id" : "21",
+        "x" : 2775,
+        "y" : 2400
+      }, {
+        "id" : "28",
+        "x" : 525,
+        "y" : 2400
+      }, {
+        "id" : "29",
+        "x" : 5925,
+        "y" : 2400
+      }, {
+        "id" : "30",
+        "x" : 6500,
+        "y" : 2400
+      }, {
+        "id" : "31",
+        "x" : 1575,
+        "y" : 1300
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "C2-Container",
+      "name" : "Container View: MediLab",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "100",
+        "position" : 91,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 3150
+        }, {
+          "x" : 2375,
+          "y" : 3150
+        } ]
+      }, {
+        "id" : "102",
+        "jump" : true,
+        "position" : 11,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2375,
+          "y" : 3850
+        }, {
+          "x" : 350,
+          "y" : 3850
+        }, {
+          "x" : 350,
+          "y" : 2150
+        }, {
+          "x" : 3000,
+          "y" : 2150
+        } ]
+      }, {
+        "id" : "104",
+        "position" : 90,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 3150
+        }, {
+          "x" : 3500,
+          "y" : 3150
+        } ]
+      }, {
+        "id" : "106",
+        "position" : 97,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 3150
+        }, {
+          "x" : 6875,
+          "y" : 3150
+        } ]
+      }, {
+        "id" : "107",
+        "position" : 54,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 7200,
+          "y" : 1450
+        }, {
+          "x" : 7200,
+          "y" : 3550
+        } ]
+      }, {
+        "id" : "109",
+        "position" : 95,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 3150
+        }, {
+          "x" : 4625,
+          "y" : 3150
+        } ]
+      }, {
+        "id" : "111",
+        "position" : 96,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 3150
+        }, {
+          "x" : 5750,
+          "y" : 3150
+        } ]
+      }, {
+        "id" : "50",
+        "position" : 5,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 300,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "51",
+        "position" : 6,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 900,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "52",
+        "position" : 7,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1500,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "53",
+        "position" : 10,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2100,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "54",
+        "position" : 17,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2700,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "55",
+        "position" : 17,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3300,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "56",
+        "position" : 6,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5100,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "57",
+        "position" : 5,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5700,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "58",
+        "position" : 10,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3900,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "59",
+        "position" : 7,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4500,
+          "y" : 1000
+        }, {
+          "x" : 3000,
+          "y" : 1000
+        } ]
+      }, {
+        "id" : "60",
+        "position" : 3,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5100,
+          "y" : 100
+        }, {
+          "x" : 6725,
+          "y" : 100
+        } ]
+      }, {
+        "id" : "61",
+        "position" : 4,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5700,
+          "y" : 100
+        }, {
+          "x" : 6725,
+          "y" : 100
+        } ]
+      }, {
+        "id" : "62",
+        "position" : 2,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3900,
+          "y" : 100
+        }, {
+          "x" : 6725,
+          "y" : 100
+        } ]
+      }, {
+        "id" : "63",
+        "position" : 3,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4500,
+          "y" : 100
+        }, {
+          "x" : 6725,
+          "y" : 100
+        } ]
+      }, {
+        "id" : "64",
+        "position" : 62,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 6150,
+          "y" : 500
+        } ]
+      }, {
+        "id" : "66",
+        "position" : 16,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "71",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "73",
+        "position" : 62,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 6150,
+          "y" : 2000
+        }, {
+          "x" : 3000,
+          "y" : 2000
+        } ]
+      }, {
+        "id" : "74",
+        "position" : 86,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "76",
+        "jump" : true,
+        "position" : 40,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 6725,
+          "y" : 1850
+        }, {
+          "x" : 3000,
+          "y" : 1850
+        } ]
+      }, {
+        "id" : "77",
+        "position" : 62,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "85",
+        "position" : 88,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "87",
+        "position" : 47,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "89",
+        "position" : 81,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5600,
+          "y" : 2550
+        }, {
+          "x" : 5600,
+          "y" : 2900
+        }, {
+          "x" : 6725,
+          "y" : 2900
+        } ]
+      }, {
+        "id" : "91",
+        "position" : 80,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1400,
+          "y" : 2550
+        }, {
+          "x" : 1400,
+          "y" : 1450
+        } ]
+      }, {
+        "id" : "93",
+        "position" : 14,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1800,
+          "y" : 2150
+        }, {
+          "x" : 3000,
+          "y" : 2150
+        } ]
+      }, {
+        "id" : "94",
+        "jump" : true,
+        "position" : 65,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1800,
+          "y" : 2150
+        }, {
+          "x" : 6150,
+          "y" : 2150
+        } ]
+      }, {
+        "id" : "96",
+        "position" : 95,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 3150
+        }, {
+          "x" : 1250,
+          "y" : 3150
+        } ]
+      }, {
+        "id" : "98",
+        "jump" : true,
+        "position" : 25,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 350,
+          "y" : 3550
+        }, {
+          "x" : 350,
+          "y" : 2150
+        }, {
+          "x" : 3000,
+          "y" : 2150
+        } ]
+      } ],
+      "softwareSystemId" : "17"
+    } ],
+    "systemContextViews" : [ {
+      "description" : "The people who use MediLab and the systems it depends on.",
+      "dimensions" : {
+        "height" : 2360,
+        "width" : 6000
+      },
+      "elements" : [ {
+        "id" : "1",
+        "x" : 100,
+        "y" : 100
+      }, {
+        "id" : "2",
+        "x" : 700,
+        "y" : 100
+      }, {
+        "id" : "3",
+        "x" : 1300,
+        "y" : 100
+      }, {
+        "id" : "4",
+        "x" : 1900,
+        "y" : 100
+      }, {
+        "id" : "5",
+        "x" : 2500,
+        "y" : 100
+      }, {
+        "id" : "6",
+        "x" : 3100,
+        "y" : 100
+      }, {
+        "id" : "7",
+        "x" : 3700,
+        "y" : 100
+      }, {
+        "id" : "8",
+        "x" : 4300,
+        "y" : 100
+      }, {
+        "id" : "9",
+        "x" : 4900,
+        "y" : 100
+      }, {
+        "id" : "10",
+        "x" : 5500,
+        "y" : 100
+      }, {
+        "id" : "11",
+        "x" : 1575,
+        "y" : 1050
+      }, {
+        "id" : "12",
+        "x" : 3975,
+        "y" : 1050
+      }, {
+        "id" : "13",
+        "x" : 1950,
+        "y" : 1800
+      }, {
+        "id" : "14",
+        "x" : 2500,
+        "y" : 1800
+      }, {
+        "id" : "15",
+        "x" : 3050,
+        "y" : 1800
+      }, {
+        "id" : "16",
+        "x" : 3600,
+        "y" : 1800
+      }, {
+        "id" : "17",
+        "x" : 2775,
+        "y" : 1050
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "C1-SystemContext",
+      "name" : "System Context View: MediLab",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "32",
+        "position" : 5,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 300,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "33",
+        "position" : 6,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 900,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "34",
+        "position" : 8,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1500,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "35",
+        "position" : 11,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2100,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "36",
+        "position" : 19,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 2700,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "37",
+        "position" : 19,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3300,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "38",
+        "position" : 11,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3900,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "39",
+        "position" : 8,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4500,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "40",
+        "position" : 6,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5100,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "41",
+        "position" : 5,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 5700,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "42",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "43",
+        "position" : 7,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 1800,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "44",
+        "position" : 50,
+        "routing" : "Orthogonal"
+      }, {
+        "id" : "45",
+        "position" : 7,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 4200,
+          "y" : 800
+        }, {
+          "x" : 3000,
+          "y" : 800
+        } ]
+      }, {
+        "id" : "46",
+        "position" : 90,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 1550
+        }, {
+          "x" : 2175,
+          "y" : 1550
+        } ]
+      }, {
+        "id" : "47",
+        "position" : 83,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 1550
+        }, {
+          "x" : 2725,
+          "y" : 1550
+        } ]
+      }, {
+        "id" : "48",
+        "position" : 83,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 1550
+        }, {
+          "x" : 3275,
+          "y" : 1550
+        } ]
+      }, {
+        "id" : "49",
+        "position" : 90,
+        "routing" : "Orthogonal",
+        "vertices" : [ {
+          "x" : 3000,
+          "y" : 1550
+        }, {
+          "x" : 3825,
+          "y" : 1550
+        } ]
+      } ],
+      "softwareSystemId" : "17"
+    } ]
+  }
+}

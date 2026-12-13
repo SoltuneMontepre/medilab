@@ -159,17 +159,14 @@ workspace "MediLab" "C4 model of MediLab: system context, containers and the com
     views {
         systemContext medilab "C1-SystemContext" "The people who use MediLab and the systems it depends on." {
             include *
-            autoLayout tb 300 200
         }
 
         container medilab "C2-Container" "The applications and data stores of MediLab." {
             include *
-            autoLayout lr 400 60
         }
 
         component medilab.odoo "C3-OdooServerComponents" "The modules of the Odoo server and what each connects to." {
             include *
-            autoLayout tb 300 200
         }
 
         styles {
