@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ROLE,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_RECEIVE_MORE,
     MODEL_SAMPLE_TEST,
     MODEL_SUBCONTRACTOR,
     MODEL_TASK,
@@ -30,6 +31,7 @@ class TestSampleReception(RequestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.staff = cls.env.ref("sol_laboratory.person_administrator")
+        cls.bottle = cls.env.ref("sol_laboratory.packaging_type_bottle")
         # Samples are received once their request is confirmed.
         cls.request.action_confirm()
         permission = "sol_laboratory.permission_{}"
@@ -81,9 +83,10 @@ class TestSampleReception(RequestCase):
             }
         )
 
-    def receive(self, *args, **kwargs):
+    def receive(self, count, condition, **kwargs):
+        """Receive the sample at the counter with its physical samples, in bottles, and its condition."""
         sample = self.sample.with_user(self.staff.user_id)
-        sample.action_receive(*args, **kwargs)
+        sample.action_receive(count, self.bottle, condition, **kwargs)
         return sample
 
     def queued_tasks(self, sample):
@@ -102,7 +105,8 @@ class TestSampleReception(RequestCase):
         sample.write(
             {
                 "physical_state": "liquid",
-                "received_quantity": "2 bottles",
+                "received_count": 2,
+                "packaging_type_id": self.bottle.id,
                 "condition": "good",
                 "storage_location": "Fridge 2, shelf B",
             }
@@ -111,26 +115,47 @@ class TestSampleReception(RequestCase):
 
         self.assertEqual(sample.status, "received")
         self.assertEqual(sample.physical_state, "liquid")
-        self.assertEqual(sample.received_quantity, "2 bottles")
+        self.assertEqual((sample.received_count, sample.packaging_type_id), (2, self.bottle))
         self.assertEqual(sample.storage_location, "Fridge 2, shelf B")
         self.assertEqual(sample.received_by_id, self.receptionist)
         self.assertTrue(sample.received_at)
         self.assertEqual(self.request.status, "sample_received")
 
     def test_receptionist_can_receive_more_of_an_on_hold_sample(self):
-        sample = self.receive("50 mL", "insufficient").with_user(self.receptionist.user_id)
+        sample = self.receive(1, "insufficient").with_user(self.receptionist.user_id)
 
-        sample.write({"received_quantity": "1 L", "storage_location": "Fridge 2"})
+        sample.write({"received_count": 1, "packaging_type_id": self.bottle.id, "storage_location": "Fridge 2"})
         sample.action_receive_more_entered()
 
         self.assertEqual(sample.status, "received")
         self.assertEqual(sample.storage_location, "Fridge 2")
         self.assertEqual(sample.received_by_id, self.receptionist)
 
+    def test_receive_more_previews_the_receipt_and_requires_sufficient_material(self):
+        sample = self.receive(1, "insufficient").with_user(self.receptionist.user_id)
+        action = sample.action_open_receive_more()
+        self.assertEqual(action["res_model"], MODEL_SAMPLE_RECEIVE_MORE)
+        wizard = (
+            self.env[MODEL_SAMPLE_RECEIVE_MORE]
+            .with_user(self.receptionist.user_id)
+            .with_context(**action["context"])
+            .create({"received_count": 3})
+        )
+
+        self.assertEqual(wizard.sample_id, sample)
+        self.assertEqual((sample.received_count, sample.condition, sample.status), (1, "insufficient", "on_hold"))
+        with self.assertRaisesRegex(UserError, "Confirm that the sample is now sufficient"):
+            wizard.action_confirm()
+        wizard.sufficient = True
+        wizard.action_confirm()
+
+        self.assertEqual((sample.received_count, sample.condition, sample.status), (3, "good", "received"))
+        self.assertEqual(sample.packaging_type_id, self.bottle)
+
     def test_receptionist_cannot_write_other_sample_fields_or_forge_receipt(self):
         sample = self.sample.with_user(self.receptionist.user_id)
         for values in (
-            {"received_quantity": "2 bottles", "note": "Changed notes"},
+            {"received_count": 2, "packaging_type_id": self.bottle.id, "note": "Changed notes"},
             {"sample_type_id": self.sample_type.id},
             {"regulation_id": False},
             {"test_ids": [Command.clear()]},
@@ -139,14 +164,14 @@ class TestSampleReception(RequestCase):
         ):
             with self.subTest(values=values), self.assertRaises(AccessError):
                 sample.write(values)
-        self.assertFalse(sample.received_quantity)
+        self.assertFalse(sample.received_count or sample.packaging_type_id)
         self.assertEqual(sample.status, "expected")
         self.assertFalse(sample.received_at)
 
     def test_receptionist_cannot_change_intake_values_after_receipt(self):
-        sample = self.receive("2 bottles", "good").with_user(self.receptionist.user_id)
+        sample = self.receive(2, "good").with_user(self.receptionist.user_id)
         with self.assertRaises(AccessError):
-            sample.write({"received_quantity": "1 bottle"})
+            sample.write({"received_count": 1, "packaging_type_id": self.bottle.id})
 
     def test_receptionist_form_offers_receipt_and_locks_general_fields(self):
         sample = self.sample.with_user(self.receptionist.user_id)
@@ -155,11 +180,23 @@ class TestSampleReception(RequestCase):
 
         self.assertNotEqual(arch.get("edit"), "False")
         self.assertTrue(arch.xpath(".//button[@name='action_receive_entered']"))
-        self.assertTrue(arch.xpath(".//button[@name='action_receive_more_entered']"))
+        self.assertTrue(arch.xpath(".//button[@name='action_open_receive_more']"))
         self.assertFalse(arch.xpath(".//button[@name='action_dispose']"))
         self.assertEqual(arch.xpath("string(.//field[@name='note']/@readonly)"), "1")
         self.assertEqual(sample.lock_take(), {"taken": True})
         sample.lock_release("cancelled")
+
+    def test_department_sample_editor_sees_request_and_sample_type_readonly(self):
+        editor = self.env.ref("sol_laboratory.permission_sample_edit_all")
+        self.scanner_role.permission_ids = [Command.link(persisted_id(editor))]
+        head = self.department_person("Department head", "sample.department.head", self.department)
+        sample = self.sample.with_user(head.user_id)
+        view = self.env.ref("sol_laboratory.view_medilab_sample_form")
+        arch = etree.fromstring(sample.get_view(persisted_id(view))["arch"])
+
+        for name in ("request_id", "sample_type_id", "regulation_id"):
+            with self.subTest(field=name):
+                self.assertEqual(arch.xpath(f".//field[@name='{name}']/@readonly"), ["1"])
 
     def test_good_receipt_hands_the_sample_to_nobody_and_a_scan_after_the_handover_queues_each_in_house_test(self):
         subcontractor_id, _name = self.env[MODEL_SUBCONTRACTOR].name_create("Outside Lab")
@@ -174,10 +211,10 @@ class TestSampleReception(RequestCase):
         self.offer(outside, self.sample_type, way)
         self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": outside.id})
 
-        sample = self.receive("2 bottles of 1 L", "good", storage_location="Fridge 2, shelf B")
+        sample = self.receive(2, "good", storage_location="Fridge 2, shelf B")
 
         self.assertEqual(sample.status, "received")
-        self.assertEqual(sample.received_quantity, "2 bottles of 1 L")
+        self.assertEqual((sample.received_count, sample.packaging_type_id), (2, self.bottle))
         self.assertEqual(sample.storage_location, "Fridge 2, shelf B")
         self.assertTrue(sample.received_at)
         self.assertEqual(sample.received_by_id, self.staff)
@@ -197,7 +234,7 @@ class TestSampleReception(RequestCase):
         self.assertEqual(self.queued_tasks(sample), tasks)
 
     def test_an_unusable_sample_is_rejected_and_gets_no_testing_task(self):
-        sample = self.receive("1 bottle", "unusable", condition_note="The bottle cracked and the sample leaked.")
+        sample = self.receive(1, "unusable", condition_note="The bottle cracked and the sample leaked.")
 
         self.assertEqual(sample.status, "rejected")
         self.assertEqual(sample.condition_note, "The bottle cracked and the sample leaked.")
@@ -214,7 +251,7 @@ class TestSampleReception(RequestCase):
 
     def test_receiving_the_first_sample_moves_the_request_to_sample_received(self):
 
-        self.receive("2 bottles of 1 L", "good")
+        self.receive(2, "good")
 
         self.assertEqual(self.request.status, "sample_received")
 
@@ -222,13 +259,13 @@ class TestSampleReception(RequestCase):
         self.sample.physical_state = False
 
         with self.assertRaisesRegex(UserError, "solid, liquid, gas or semi-solid"):
-            self.receive("2 bottles of 1 L", "good")
+            self.receive(2, "good")
 
     def test_an_unusable_or_insufficient_sample_is_never_received_first(self):
         for condition in ("unusable", "insufficient"):
             with self.subTest(condition=condition):
                 sample = self.sample.copy({"request_id": self.request.id})
-                sample.with_user(self.staff.user_id).action_receive("50 mL", condition, condition_note="Leaked.")
+                sample.with_user(self.staff.user_id).action_receive(1, self.bottle, condition, condition_note="Leaked.")
 
                 self.assertEqual(sample.status, "rejected" if condition == "unusable" else "on_hold")
                 self.assertFalse(sample.received_at)
@@ -237,7 +274,7 @@ class TestSampleReception(RequestCase):
 
     def test_rejecting_a_sample_without_its_reason_is_refused(self):
         with self.assertRaises(UserError):
-            self.receive("1 bottle", "unusable")
+            self.receive(1, "unusable")
 
     def test_insufficient_receipt_holds_the_sample_and_tells_the_head(self):
         head = self.env[MODEL_PERSON].create(
@@ -248,7 +285,7 @@ class TestSampleReception(RequestCase):
         other = self.env[MODEL_DEPARTMENT].create({"name": "Reception"})
         other.manager_id = self.env[MODEL_PERSON].create({"name": "Do Van Khac", "login": "khac.do"}).employee_id
 
-        sample = self.receive("50 mL", "insufficient", condition_note="Below the minimum amount.")
+        sample = self.receive(1, "insufficient", condition_note="Below the minimum amount.")
 
         self.assertEqual(sample.status, "on_hold")
         self.assertFalse(
@@ -267,7 +304,8 @@ class TestSampleReception(RequestCase):
             {"name": "Pham Van Giao", "login": "giao.collect", "role_ids": [Command.set(persisted_ids(delivery_role))]}
         )
         task_type = self.env[MODEL_TASK_TYPE].search([("code", "=", SAMPLE_COLLECTION_CODE)], limit=1)
-        sample = self.receive("50 mL", "insufficient")
+        task_type.write({"route": "person", "role_id": False})
+        sample = self.receive(1, "insufficient")
 
         with self.assertRaises(UserError):
             sample.with_user(head.user_id).action_request_recollection()
@@ -288,9 +326,9 @@ class TestSampleReception(RequestCase):
             sample.with_user(head.user_id).action_request_recollection()
 
     def test_more_sample_receives_it_for_a_handover(self):
-        sample = self.receive("50 mL", "insufficient")
+        sample = self.receive(1, "insufficient")
 
-        sample.action_receive_more("1 L")
+        sample.action_receive_more(1, self.bottle)
 
         self.assertEqual(sample.status, "received")
         self.assertEqual(sample.received_by_id, self.staff)
@@ -302,7 +340,7 @@ class TestSampleReception(RequestCase):
         self.assertTrue(self.queued_tasks(sample))
 
     def test_a_held_sample_is_cancelled_with_its_request_and_is_not_collected_again(self):
-        sample = self.receive("50 mL", "insufficient")
+        sample = self.receive(1, "insufficient")
         task = self.env[MODEL_TASK].create(
             {
                 "type_id": self.env[MODEL_TASK_TYPE].search([("code", "=", SAMPLE_COLLECTION_CODE)], limit=1).id,
@@ -331,7 +369,7 @@ class TestSampleReception(RequestCase):
         self.offer(parameter, self.sample_type, way)
         self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": parameter.id})
         chemist = self.department_person("Nguyen Van An", "an.scan", self.department)
-        sample = self.receive("1 L", "good")
+        sample = self.receive(1, "good")
         self.hand_over(sample)
 
         self.env[MODEL_SAMPLE_HANDOVER].with_user(chemist.user_id).receive_by_label(sample.code)
@@ -345,7 +383,7 @@ class TestSampleReception(RequestCase):
         self.assertEqual(self.env[MODEL_SAMPLE_TEST].browse(tasks.mapped("document_id")).parameter_id, self.parameter)
 
     def test_only_the_department_can_scan_the_sample_label(self):
-        sample = self.receive("1 L", "good")
+        sample = self.receive(1, "good")
         self.hand_over(sample)
         insider = self.department_person("Nguyen Van An", "an.scan", self.department)
         microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
@@ -359,7 +397,7 @@ class TestSampleReception(RequestCase):
             self.env[MODEL_SAMPLE_HANDOVER].with_user(outsider.user_id).receive_by_label(sample.code)
 
     def test_a_department_receipt_is_recorded_only_by_scanning_the_label(self):
-        sample = self.receive("1 L", "good")
+        sample = self.receive(1, "good")
         self.hand_over(sample)
         microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
         clerk = self.env[MODEL_PERSON].create(

@@ -166,6 +166,8 @@ class AccountPayment(models.Model, AccountPaymentBase):
         self.ensure_one()
         if self.state != "draft":
             raise UserError(self.env._("Only a draft payment can be confirmed."))
+        if not self.payment_request_id and not self.invoice_ids:
+            raise UserError(self.env._("Select the payment request or invoice this payment is for."))
         payment = self
         if self.payment_request_id:
             # Sales can draft the payment, but posting and reconciling touch protected order and invoice lines.

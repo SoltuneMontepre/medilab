@@ -23,6 +23,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     RESTORED,
     ROW_LOCKED_FILES,
     SYNCED,
+    UPLOADED,
     VERIFIED,
 )
 from odoo.addons.sol_laboratory.constants.models import (
@@ -78,7 +79,9 @@ class LaboratoryFile(models.Model, LaboratoryFileBase):
         # Number of the current version.
         current_number = fields.Integer(related="current_version_id.number", string="Current Number")
         # Size of the current version in bytes.
-        current_size = BigInteger(related="current_version_id.size", string="Size")
+        current_size = BigInteger(related="current_version_id.size", string="Size in Bytes")
+        # Human-readable size of the current version.
+        current_size_display = fields.Char(related="current_version_id.size_display", string="Size")
         # The user who saved the current version.
         current_user_id = fields.Many2one(related="current_version_id.user_id", string="Saved By")
 
@@ -224,8 +227,9 @@ class LaboratoryFile(models.Model, LaboratoryFileBase):
     def _content_of_new_version(self, source, content, base_version, restored_from):
         """Refuse a version made the wrong way, and return the verified content it stores: the content given, or for a
         restore the content of the version it restores."""
-        if source not in (SYNCED, EDITED_ONLINE, GENERATED, RESTORED) or (source == RESTORED) != bool(restored_from):
-            raise ValueError("A version is synced or edited online, or restored from a version.")
+        made = source in (SYNCED, UPLOADED, EDITED_ONLINE, GENERATED, RESTORED)
+        if not made or (source == RESTORED) != bool(restored_from):
+            raise ValueError("A version is synced, uploaded, edited online or generated, or restored from a version.")
         if (base_version and base_version.file_id != self) or (restored_from and restored_from.file_id != self):
             raise ValueError("A version is made from a version of the same file.")
         if restored_from:

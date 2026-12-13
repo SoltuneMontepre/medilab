@@ -40,10 +40,11 @@ class TestQuotationDecline(OrderCase):
         with self.assertRaises(UserError):
             quotation.action_decline("Again")
 
-    def test_a_declined_quotation_can_be_sent_as_a_new_revision(self):
+    def test_a_declined_quotation_is_revised_and_sent_as_a_new_revision(self):
         order, quotation = self.sent_quotation()
         quotation.action_decline("Too expensive")
 
+        order.with_user(self.sales).action_revise_quotation()
         order.with_user(self.sales).action_send_quotation()
 
         self.assertEqual(quotation.status, "replaced")

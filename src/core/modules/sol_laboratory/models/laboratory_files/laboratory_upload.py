@@ -63,8 +63,8 @@ NEXT_STATUSES = {
 MAX_SIZE = 5 * 1024**3
 
 
-# Tải Lên Tệp: a computer uploading a file's content straight to the bucket, in the parts of a multipart upload the
-# server made, from the version the computer's file was based on.
+# Tải Lên Tệp: a computer or a browser uploading a file's content straight to the bucket, in the parts of a multipart
+# upload the server made, from the version the uploaded file was based on.
 class LaboratoryUpload(models.Model, LaboratoryUploadBase):
     _name = MODEL_LABORATORY_UPLOAD
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN, MODEL_LABORATORY_IDEMPOTENCY_MIXIN]
@@ -121,10 +121,8 @@ class LaboratoryUpload(models.Model, LaboratoryUploadBase):
         user_id = fields.Many2one(
             MODEL_RES_USERS, string="Uploaded By", required=True, ondelete="restrict", readonly=True
         )
-        # The computer uploading.
-        device_id = fields.Many2one(
-            MODEL_LABORATORY_DEVICE, string="Computer", required=True, ondelete="restrict", readonly=True
-        )
+        # The computer uploading; empty for an upload from the browser.
+        device_id = fields.Many2one(MODEL_LABORATORY_DEVICE, string="Computer", ondelete="restrict", readonly=True)
         # When an upload not finalized by then expires and its parts are removed.
         expires_at = fields.Datetime(required=True, readonly=True)
         # When the computer last finalized the upload.

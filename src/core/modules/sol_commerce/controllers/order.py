@@ -255,7 +255,7 @@ class CustomerOrder(InvoicePortal):
 
     def _order(self, order_id):
         order = request_env()[MODEL_SALE_ORDER].sudo().browse(order_id).exists()
-        if not order or not order._owned_by(request_env().user):
+        if not order or not order._owned_by(request_env().user) or not order.customer_status:
             return request_env()[MODEL_SALE_ORDER]
         return order
 

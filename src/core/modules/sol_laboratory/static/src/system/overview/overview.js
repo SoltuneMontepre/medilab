@@ -3,10 +3,10 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
-const OVERVIEW_MODEL = "medilab.overview";
-
 export class Overview extends Component {
   static template = "sol_laboratory.Overview";
+  // The model a screen built on this one reads instead.
+  static model = "medilab.overview";
   props = useProps(standardActionServiceProps);
 
   setup() {
@@ -17,7 +17,7 @@ export class Overview extends Component {
   }
 
   async load() {
-    this.state.data = await this.orm.call(OVERVIEW_MODEL, "get_overview_data", []);
+    this.state.data = await this.orm.call(this.constructor.model, "get_overview_data", []);
   }
 
   async refresh() {
@@ -37,7 +37,7 @@ export class Overview extends Component {
   }
 
   async open(sectionKey, countKey) {
-    const action = await this.orm.call(OVERVIEW_MODEL, "get_tile_action", [sectionKey, countKey]);
+    const action = await this.orm.call(this.constructor.model, "get_tile_action", [sectionKey, countKey]);
     await this.action.doAction(action);
   }
 }

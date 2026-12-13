@@ -9,6 +9,7 @@
                 <field name="authorized_person_ids" invisible="1" />
                 <field name="available_machine_ids" invisible="1" />
                 <field name="reason_required" invisible="1" />
+                <field name="asks_move" invisible="1" />
                 <group>
                     <field name="booking_id" readonly="1" string="Sample Test" />
                     <field
@@ -26,10 +27,12 @@
                         options="{'no_create': True}"
                     />
                     <field name="starts_at" />
+                    <field name="move_reason" invisible="not asks_move" required="asks_move" />
                 </group>
                 <widget name="booking_preview" />
                 <footer>
-                    <button name="action_confirm" type="object" string="Book" class="btn-primary" />
+                    <button name="action_confirm" type="object" string="Book" class="btn-primary" invisible="asks_move" />
+                    <button name="action_confirm" type="object" string="Ask to Move" class="btn-primary" invisible="not asks_move" />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>

@@ -276,7 +276,7 @@ describe("WF-07 laboratory file versions", () => {
     const tag = runTag();
     sharedResultFolder(tag).then(({ tester, saver, results }) =>
       upload(saver, results, `result-${tag}.xlsx`, "result-a.xlsx").then(({ upload: first }) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         callRefused("medilab.laboratory.file.version", "action_reject", [[first.version.id], "  "]).then((message) =>
           expect(message).to.contain("needs a reason"),
         );
@@ -321,9 +321,9 @@ describe("WF-07 laboratory file versions", () => {
 
         upload(saver, results, `result-${tag}.xlsx`, "result-b.xlsx", { baseVersionId: first.version.id }).then(({ upload: corrected }) => {
           expect(corrected.status).to.eq("completed");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.visit(`/odoo/laboratory-file-versions/${corrected.version.id}`);
-          cy.signRecord("action_request_sign", { confirm: true });
+          cy.signRecord();
           // "Not Signed" also contains the word.
           cy.get(".o_form_view .o_field_widget[name=approval_state]")
             .invoke("text")
@@ -347,9 +347,9 @@ describe("WF-07 laboratory file versions", () => {
     const tag = runTag();
     sharedResultFolder(tag).then(({ saver, results }) =>
       upload(saver, results, `result-${tag}.xlsx`, "result-a.xlsx").then(({ upload: first }) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.visit(`/odoo/laboratory-file-versions/${first.version.id}`);
-        cy.signRecord("action_request_sign", { confirm: true });
+        cy.signRecord();
         cy.get(".o_form_view .o_field_widget[name=approval_state]").invoke("text").should("match", /^\s*Signed\s*$/);
 
         upload(saver, results, `result-${tag}.xlsx`, "result-b.xlsx", { baseVersionId: first.version.id }).then(({ upload: newer }) => {
@@ -390,9 +390,9 @@ describe("WF-07 laboratory file versions", () => {
     );
   });
 
-  // Online editing and the saves of the desktop programs are not covered. Saving, history, download and restore work in either
-  // state of the service; the editor page is asserted as the declared state says, and only a stack declared down is the
-  // scenario of this case.
+  // Online editing and the saves of the desktop programs are not covered. Saving, history, download, restore and the file's
+  // form from the Files list work in either state of the service; the editor page is asserted as the declared state says,
+  // and only a stack declared down is the scenario of this case.
   it("TC-WF04-E6 with the editing service down, saving, history, download and restore still work", () => {
     const tag = runTag();
     sharedResultFolder(tag).then(({ saver, results }) =>
@@ -402,6 +402,11 @@ describe("WF-07 laboratory file versions", () => {
           fileAt(saver, results, `result-${tag}.xlsx`).then((file) => {
             cy.signInAs("tester");
             expectEditorPage(file);
+            cy.visit("/odoo/laboratory-files");
+            search(`result-${tag}.xlsx`);
+            cy.contains(".o_data_row td", `result-${tag}.xlsx`).click();
+            cy.get(".o_field_widget[name=version_ids] .o_data_row").should("have.length", 2);
+            cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_editor]").should("be.visible");
             cy.request("/medilab/api/v1/ready").its("status").should("eq", 200);
             api(saver, "GET", `/folders/${results.id}/files/${file.id}/versions`).then((response) =>
               expect(ok(response, "history").versions.map(({ number }) => number)).to.deep.eq([2, 1]),

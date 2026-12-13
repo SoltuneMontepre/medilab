@@ -60,9 +60,11 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         # True when its results may be negative, such as a redox potential or a temperature in °C.
         allows_negative = fields.Boolean(string="Negative Results")
         # Minutes a booking of the way takes when its method is linked to no machine, covering preparation, measurement
-        # and time to repeat a failed measurement; empty when a machine link gives it. An in-house way whose method has
-        # no machine cannot be booked without it.
-        duration_minutes = fields.Integer(string="Duration (minutes)")
+        # and time to repeat a failed measurement; empty when a machine link gives it. It follows the total of its
+        # method's steps and can be adjusted. An in-house way whose method has no machine cannot be booked without it.
+        duration_minutes = fields.Integer(
+            string="Duration (minutes)", compute="_compute_duration_minutes", store=True, readonly=False
+        )
         # Standard turnaround: the working days results take from sample receipt; for a subcontracted way it covers
         # transport and the subcontractor's processing, and a dispatch's expected return is counted from it. A
         # quotation with a way without it cannot be sent.
@@ -81,6 +83,14 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         "The parameter is already tested with this method by the same laboratory.",
     )
     _duration_not_negative = models.Constraint("CHECK(duration_minutes >= 0)", "A duration cannot be negative.")
+
+    @api.depends("method_id.step_ids.duration_minutes")
+    def _compute_duration_minutes(self):
+        # A method without steps leaves the duration as it was entered.
+        for way in self:
+            steps = way.method_id.step_ids
+            if steps:
+                way.duration_minutes = sum(steps.mapped("duration_minutes"))
     _turnaround_not_negative = models.Constraint("CHECK(turnaround_days >= 0)", "A turnaround cannot be negative.")
     _capacity_positive = models.Constraint("CHECK(capacity >= 1)", "A way of testing holds at least one sample.")
 
@@ -182,8 +192,8 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         return bool(company and company == partner.commercial_partner_id)
 
     def _unavailable_reason(self):
-        """Why the way cannot be offered now, or False when it can. Who may test a parameter is not checked yet. A
-        customer reading ways by their method is not told which subcontractor cannot test it."""
+        """Why the way cannot be offered now, or False when it can: its subcontractor is archived, or no machine of its
+        method is usable. A customer reading ways by their method is not told which subcontractor cannot test it."""
         self.ensure_one()
         subcontractor = self.subcontractor_id
         if subcontractor and not subcontractor.active:

@@ -84,7 +84,7 @@
     }
 
     .o_searchview {
-        border-radius: $ml-radius-pill !important;
+        border-radius: $ml-radius-control !important;
         min-height: 2.35rem;
         background: $ml-surface !important;
         width: 100%;
@@ -114,7 +114,7 @@
             margin: 0.05rem 0;
             color: $ml-text-muted !important;
             font-size: $ml-font-size-base;
-            border-radius: $ml-radius !important;
+            border-radius: $ml-radius-control !important;
             transition: $ml-transition;
 
             .icon {
@@ -183,7 +183,7 @@
                 .o_setting_box {
                     background: $ml-surface;
                     border: 1px solid $ml-border;
-                    border-radius: $ml-radius-lg;
+                    border-radius: $ml-radius-surface;
                     box-shadow: $ml-shadow-sm;
                     padding: 1.1rem 1.15rem !important;
                     margin: 0 !important;
@@ -285,7 +285,7 @@
 
         .settingSearchHeader {
             background-color: $ml-primary-light !important;
-            border-radius: $ml-radius;
+            border-radius: $ml-radius-surface;
             margin: 0.75rem 1.25rem;
 
             .appName {
@@ -303,7 +303,7 @@
         padding: 0.4rem 0.75rem !important;
         background: $ml-bg !important;
         border: 1px solid $ml-border !important;
-        border-radius: $ml-radius-sm !important;
+        border-radius: $ml-radius-control !important;
         color: $ml-text;
         box-shadow: none;
 
@@ -322,7 +322,7 @@
     .o_web_settings_invite {
         height: 2.35rem;
         padding: 0 1rem !important;
-        border-radius: $ml-radius-sm !important;
+        border-radius: $ml-radius-control !important;
         background-color: $ml-primary !important;
         border-color: $ml-primary-dark !important;
         font-weight: 600;
@@ -362,7 +362,7 @@
             width: 2.25rem;
             height: 2.25rem;
             margin-bottom: 0.35rem;
-            border-radius: $ml-radius;
+            border-radius: $ml-radius-control;
             background: $ml-tint-1;
             color: $ml-primary !important;
             font-size: $ml-font-size-md !important;

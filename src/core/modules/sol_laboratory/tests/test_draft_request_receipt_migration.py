@@ -32,7 +32,8 @@ class TestDraftRequestReceiptMigration(AuditLookup, RequestCase):
             {
                 "status": status,
                 "condition": condition,
-                "received_quantity": "500 ml",
+                "received_count": 1,
+                "packaging_type_id": cls.env.ref("sol_laboratory.packaging_type_bottle").id,
                 "storage_location": "Fridge 2",
                 "received_by_id": cls.env.ref(ADMINISTRATOR_PERSON).id,
                 **values,
@@ -58,7 +59,8 @@ class TestDraftRequestReceiptMigration(AuditLookup, RequestCase):
                     self.assertFalse(
                         sample.received_at
                         or sample.received_by_id
-                        or sample.received_quantity
+                        or sample.received_count
+                        or sample.packaging_type_id
                         or sample.condition
                         or sample.condition_note
                         or sample.storage_location

@@ -1,7 +1,7 @@
 import { callAs, refAs } from "../../../support/odoo";
 
 const RECEPTION = "demo.sample_delivery_staff";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 
 // The day two weeks from now in the laboratory, as Odoo stores a date.

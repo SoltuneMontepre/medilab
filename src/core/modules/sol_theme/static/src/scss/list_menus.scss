@@ -1,0 +1,99 @@
+.o_search_bar_menu .dropdown-item:not(select),
+.o_ml_list_sort_menu .dropdown-item,
+.o_optional_columns_dropdown .dropdown-item {
+    @include ml-outlined-menu-item;
+}
+
+.o_search_bar_menu .dropdown-item:not(select),
+.o_ml_list_sort_menu .dropdown-item {
+    padding-inline-start: 2rem !important;
+
+    &.selected:not(.dropdown-item_active_noarrow)::before,
+    &.active:not(.dropdown-item_active_noarrow)::before {
+        left: 0.625rem !important;
+        right: auto;
+        top: 50% !important;
+        margin: 0;
+        line-height: 1;
+        transform: translateY(-50%) !important;
+        color: $ml-text !important;
+    }
+}
+
+.o_search_bar_menu {
+    .o_dropdown_container > .fs-5 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .o_dropdown_title {
+        margin: 0;
+        font-size: $ml-font-size-base;
+    }
+
+    .o_dropdown_title_icon { flex: none; width: 1rem; }
+
+    .dropdown-item.o_accordion_toggle {
+        width: 100%;
+        padding-inline-end: 2rem !important;
+
+        &::after {
+            top: 50%;
+            right: 0.625rem;
+            margin: 0;
+            transform: translateY(-50%);
+        }
+    }
+
+    .o_favorite_item > span { width: 100%; }
+
+    @include media-breakpoint-up(lg) {
+        .o_dropdown_container {
+            min-width: 15rem;
+            max-width: 20rem;
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        .o_dropdown_container {
+            min-width: 0;
+            max-width: none;
+        }
+    }
+}
+
+.o_optional_columns_dropdown {
+    .dropdown-item:has(.form-check-input:checked) {
+        @include ml-related-action-highlight;
+    }
+
+    .o-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 0;
+        min-width: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+
+        .form-check-input {
+            flex: none;
+            float: none;
+            margin: 0 !important;
+        }
+
+        .form-check-label {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            white-space: normal;
+
+            .text-truncate {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
+    }
+}

@@ -20,6 +20,7 @@ Odoo enforces permissions: each permission becomes Odoo groups and accesses, so 
 
 One document per role, in `permissions/<role>.md`.
 
+- [Accountant](permissions/accountant.md): invoices, payments, reconciliation and finance reporting in the Accounting app
 - [Administrator](permissions/admin.md): every permission, as Odoo's default administrator
 - [Head of department](permissions/head-of-department.md): the testing work of their department
 - [Lab head](permissions/lab-head.md): the parameters each person is authorized to test, and the head of department's permissions on every department, including approving its bookings and plan revisions

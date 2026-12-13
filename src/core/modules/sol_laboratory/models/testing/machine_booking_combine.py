@@ -204,7 +204,7 @@ class MachineBookingCombine(models.Model, MachineBookingCombineBase):
             capacity = self._capacity(machine, way)
             if len(samples | {booking.sample_test_id.sample_id for booking in other}) > capacity:
                 continue
-            ignore = self.browse().union(*members, *moved)
+            ignore = self.browse().union((*members, *moved))
             planned = self.browse()
             for booking in moved:
                 if booking not in members:

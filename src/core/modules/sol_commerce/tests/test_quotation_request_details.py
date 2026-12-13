@@ -1,6 +1,5 @@
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
-from odoo.tests.form import O2MProxy
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND
@@ -9,16 +8,35 @@ from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 @tagged("post_install", "-at_install")
 class TestQuotationRequestDetails(OrderCase):
-    """Sales checks and completes the request details in the Send quotation dialog."""
+    """Sales checks and completes the request details on the order form; Send quotation keeps financial fields only."""
 
-    def dialog(self, order):
+    def order_form(self, order):
+        return Form(order.with_user(self.sales))
+
+    def send_dialog(self, order):
         action = order.with_user(self.sales).with_context(medilab_quotation_dialog=True).action_send_quotation()
         return Form(self.env[MODEL_QUOTATION_SEND].with_user(self.sales).with_context(**action["context"]))
+
+    def test_send_quotation_dialog_keeps_financial_fields_only(self):
+        order = self.make_quotable_order()
+
+        self.send_dialog(order)
+        wizard_fields = self.env[MODEL_QUOTATION_SEND]._fields
+
+        for removed in (
+            "report_party_name",
+            "invoice_party_name",
+            "purpose",
+            "customer_note",
+            "report_language",
+            "sample_ids",
+        ):
+            self.assertNotIn(removed, wizard_fields)
 
     def test_both_parties_start_from_the_customer(self):
         order = self.make_quotable_order()
 
-        form = self.dialog(order)
+        form = self.order_form(order)
 
         for prefix in ("report", "invoice"):
             self.assertEqual(form[f"{prefix}_party_name"], self.customer.name)
@@ -30,14 +48,14 @@ class TestQuotationRequestDetails(OrderCase):
     def test_changing_one_party_leaves_the_other(self):
         order = self.make_quotable_order()
 
-        form = self.dialog(order)
+        form = self.order_form(order)
         form.report_party_name = "Cong ty Thuc pham Sao Mai"
         form.save()
 
         self.assertEqual(order.report_party_id.name, "Cong ty Thuc pham Sao Mai")
         self.assertEqual(order.invoice_party_id.name, self.customer.name)
 
-        form = self.dialog(order)
+        form = self.order_form(order)
         form.invoice_party_vat = "0312345678"
         form.save()
 
@@ -46,28 +64,35 @@ class TestQuotationRequestDetails(OrderCase):
 
     def test_sending_without_the_report_party_address_is_refused(self):
         order = self.make_quotable_order()
-        form = self.dialog(order)
+        form = self.order_form(order)
         form.report_party_address = False
         form.report_party_name = False
-        wizard = form.save()
+        form.save()
 
+        wizard = self.send_dialog(order).save()
         with self.assertRaisesRegex(UserError, "party on the report.*Name.*Address"):
             wizard.action_send()
         self.assertFalse(order.quotation_ids)
 
     def test_the_customer_request_and_samples_are_kept_in_both_languages(self):
         order = self.make_quotable_order()
-        form = self.dialog(order)
-        with assert_instance(form.sample_ids, O2MProxy).edit(0) as sample:
-            sample.name_vi = "Nuoc khoang La Vie 500 mL, lo 2411"
-            sample.name_en = "La Vie mineral water 500 mL, lot 2411"
-            sample.amount_vi = "2 chai"
-            sample.amount_en = "2 bottles"
+        order._assign_samples()
+        sample = order.sample_ids
+        sample.write(
+            {
+                "name_vi": "Nuoc khoang La Vie 500 mL, lo 2411",
+                "name_en": "La Vie mineral water 500 mL, lot 2411",
+                "amount_vi": "2 chai",
+                "amount_en": "2 bottles",
+            }
+        )
+        form = self.order_form(order)
         form.purpose = "Product declaration"
         form.printed_copies = 2
-        form.save().action_send()
+        form.save()
 
-        sample = order.sample_ids
+        self.send_dialog(order).save().action_send()
+
         sample.invalidate_recordset()
         self.assertEqual(sample.with_context(lang="vi_VN").customer_sample_name, "Nuoc khoang La Vie 500 mL, lo 2411")
         self.assertEqual(sample.with_context(lang="en_US").customer_sample_name, "La Vie mineral water 500 mL, lot 2411")
@@ -79,15 +104,16 @@ class TestQuotationRequestDetails(OrderCase):
 
     def test_the_testing_fields_regulation_and_retention_are_shown(self):
         order = self.make_quotable_order()
+        order._assign_samples()
 
-        form = self.dialog(order)
+        form = self.order_form(order)
 
         self.assertEqual(form.testing_fields, self.method.field_id.name)
         self.assertEqual(order.sample_ids.retention, "Not retained")
 
     def test_confirming_copies_the_details_onto_the_test_request_and_invoices(self):
         order = self.make_quotable_order()
-        form = self.dialog(order)
+        form = self.order_form(order)
         form.report_party_name = "Cong ty Thuc pham Sao Mai"
         form.report_party_address = "45 Le Loi, Quan 1"
         form.purpose = "Product declaration"
@@ -98,7 +124,9 @@ class TestQuotationRequestDetails(OrderCase):
         form.printed_copies = 2
         form.customer_note = "Keep the bottles upright"
         form.report_language = "en"
-        form.save().action_send()
+        form.save()
+
+        self.send_dialog(order).save().action_send()
         self.pay_advance(order)
 
         order.with_user(self.sales).action_confirm_order()

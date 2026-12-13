@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_workflow_confirmation_form" model="ir.ui.view">
+        <field name="name">medilab.workflow.confirmation.form</field>
+        <field name="model">medilab.workflow.confirmation</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="summary" nolabel="1" />
+                <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" invisible="not warning">
+                    <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
+                    <field name="warning" nolabel="1" />
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -37,7 +37,7 @@
                         <field
                             name="description"
                             readonly="id"
-                            placeholder="Such as 1 extra 500 mL bottle and 300 mL of excess material"
+                            placeholder="Such as 1 extra 500 mL bottle"
                         />
                     </group>
                 </sheet>
@@ -57,7 +57,7 @@
                 <field name="sample_id" />
                 <field name="returned_to_name" />
                 <field name="returned_by_id" />
-                <filter name="extras" string="Extra Samples and Excess Material" domain="[('kind', '=', 'extras')]" />
+                <filter name="extras" string="Extra Sample" domain="[('kind', '=', 'extras')]" />
                 <filter name="retained" string="Retained Samples" domain="[('kind', '=', 'retained')]" />
                 <group>
                     <filter name="group_by_kind" string="Returned" context="{'group_by': 'kind'}" />

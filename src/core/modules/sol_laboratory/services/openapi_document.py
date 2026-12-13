@@ -71,6 +71,12 @@ def request_body_pointer(operation_id, *, document_path=DOCUMENT_PATH):
     return _pointer("paths", path, method.lower(), "requestBody", "content", JSON, "schema")
 
 
+def request_body_required(operation_id, *, document_path=DOCUMENT_PATH):
+    """Whether the operation needs its body; a body the document does not require may be left out."""
+    _method, _path, operation = operations(document_path)[operation_id]
+    return bool(operation.get("requestBody", {}).get("required"))
+
+
 def parameters(operation_id):
     """The query and header parameters the operation takes: each one's name, where it is sent, whether it is required
     and the pointer of its schema."""

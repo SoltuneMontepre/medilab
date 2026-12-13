@@ -58,7 +58,7 @@ class TestOverTime(ScheduleInvariantsCase):
         return self.schedule(test, person)
 
     def move(self, booking, start):
-        booking.with_user(booking.person_id.user_id).write({"starts_at": start})
+        booking.with_user(self.head.user_id).write({"starts_at": start})
 
     def assert_refused(self, booking, start):
         with self.assertRaisesRegex(UserError, "is not free"):

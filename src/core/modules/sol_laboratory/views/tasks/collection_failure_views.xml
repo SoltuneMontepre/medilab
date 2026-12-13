@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_collection_failure_form" model="ir.ui.view">
+        <field name="name">medilab.collection.failure.form</field>
+        <field name="model">medilab.collection.failure</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>
+                    The samples of the trip are expected again, its draft handover record is deleted and the order's
+                    salesperson is told to arrange another collection.
+                </p>
+                <group>
+                    <field name="task_id" invisible="1" />
+                    <field name="reason" placeholder="Nobody was at the site; the samples were not ready." />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Record Failed Collection" class="btn-danger" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

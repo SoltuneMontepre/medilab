@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="packaging_type_bottle" model="medilab.packaging.type">
+        <field name="name">Bottle</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="packaging_type_jar" model="medilab.packaging.type">
+        <field name="name">Jar</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="packaging_type_bag" model="medilab.packaging.type">
+        <field name="name">Bag</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="packaging_type_box" model="medilab.packaging.type">
+        <field name="name">Box</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="packaging_type_other" model="medilab.packaging.type">
+        <field name="name">Other</field>
+        <field name="sequence">100</field>
+    </record>
+</odoo>

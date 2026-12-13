@@ -2,12 +2,12 @@ import { randomId, refAs, signIn } from "../../../../support/odoo";
 import { onPhone, signedInPhone } from "../../../../support/mobile";
 
 const TESTER = "demo.tester";
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const ADMINISTRATOR = "demo.administrator";
 
 // The direct conversation of demo.tester and the head of Chemistry, opened on the tester's phone as Discuss opens it.
 function directConversation(key) {
-  return refAs(TESTER, "sol_demo.demo_res_users_head_of_department").then(({ id: headId }) =>
+  return refAs(TESTER, "sol_demo.demo_res_users_head_of_chemistry").then(({ id: headId }) =>
     onPhone(key, "POST", "/conversations", { person_id: headId }).then(({ status, body }) => {
       expect(status).to.eq(200);
       return cy.wrap(body);

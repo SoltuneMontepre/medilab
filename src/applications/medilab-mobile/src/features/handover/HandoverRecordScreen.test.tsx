@@ -239,4 +239,42 @@ describe("HandoverRecordScreen", () => {
     expect(router.push).toHaveBeenCalledWith("/my-signature");
     expect(mediLab.sent).toHaveLength(4);
   });
+
+  it("corrects a signed record of the trip by opening its draft correction, whose samples staff record again", async () => {
+    const correction = draftRecord({ id: 13, code: "BBGN.2026.0005", corrected_record: { id: 12, code: "BBGN.2026.0004" } });
+    const mediLab = fakeMediLab({ status: 200, body: signedRecord({ can_correct: true }) }, { status: 200, body: correction });
+    await renderSignedIn(<HandoverRecordScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Sửa biên bản" }));
+
+    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: `${API}/handover-records/12/correct` });
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/handover-records/[id]", params: { id: "13" } });
+  });
+
+  it("names the record a draft correction corrects and opens each of its samples to record again", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "13" });
+    fakeMediLab(
+      { status: 200, body: draftRecord({ id: 13, code: "BBGN.2026.0005", corrected_record: { id: 12, code: "BBGN.2026.0004" } }) },
+      PREVIEW,
+    );
+    await renderSignedIn(<HandoverRecordScreen />);
+
+    expect(await screen.findByText("Biên bản được sửa")).toBeOnTheScreen();
+    expect(screen.getByText("BBGN.2026.0004")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Sửa biên bản" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Ghi nhận PTN.2026.0051 tại nơi lấy mẫu" }));
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: "/handover-records/[id]/samples/[sampleId]",
+      params: { id: "13", sampleId: "51", code: "PTN.2026.0051" },
+    });
+  });
+
+  it("offers no correction of a signed record the person may not correct", async () => {
+    fakeMediLab({ status: 200, body: signedRecord() });
+    await renderSignedIn(<HandoverRecordScreen />);
+
+    expect(await screen.findByText("Pixel 8")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Sửa biên bản" })).toBeNull();
+  });
 });

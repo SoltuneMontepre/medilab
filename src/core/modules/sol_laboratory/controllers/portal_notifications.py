@@ -6,7 +6,7 @@ from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_NOTIFICATION, MODEL_NOTIFICATION_PREFERENCE
-from odoo.addons.sol_laboratory.constants.portal import NOTIFICATIONS_PAGE
+from odoo.addons.sol_laboratory.constants.portal import NOTIFICATIONS_PAGE, SETTINGS_PAGE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
@@ -24,8 +24,18 @@ class MedilabNotificationPortal(http.Controller):
         methods=["GET"],
         **FRONTEND_PAGE,
     )
-    def portal_notifications(self, page=1, **kwargs):
-        return request.render("sol_laboratory.portal_notifications", self._page_values(page))
+    def portal_notifications(self, page=1, filterby="all", **kwargs):
+        return request.render("sol_laboratory.portal_notifications", self._page_values(page, filterby))
+
+    @http.route(SETTINGS_PAGE, type="http", auth="user", methods=["GET"], **FRONTEND_PAGE)
+    def portal_settings(self, **kwargs):
+        return request.render("sol_laboratory.portal_settings", self._settings_values())
+
+    def _settings_values(self):
+        return {
+            "page_name": "settings",
+            "subcontractor_rows": request_env()[MODEL_NOTIFICATION_PREFERENCE]._portal_subcontractor_rows(),
+        }
 
     @http.route(
         f"{NOTIFICATIONS_PAGE}/<int:notification_id>", type="http", auth="user", methods=["GET"], **FRONTEND_PAGE
@@ -73,7 +83,7 @@ class MedilabNotificationPortal(http.Controller):
         if not preferences._portal_subcontractor_rows():
             return request.redirect(NOTIFICATIONS_PAGE)
         preferences._portal_save_subcontractor_choices(set(post))
-        return request.redirect(f"{NOTIFICATIONS_PAGE}?saved=1#subcontractor-preferences")
+        return request.redirect(f"{SETTINGS_PAGE}?saved=1#subcontractor-preferences")
 
     def _own_notification(self, notification_id):
         """The signed-in user's own notice. A notice that is someone else's answers like one that does not exist."""
@@ -85,12 +95,19 @@ class MedilabNotificationPortal(http.Controller):
             raise NotFound()
         return notification
 
-    def _page_values(self, page=1):
+    def _page_values(self, page=1, filterby="all"):
         user = request_env().user
         notices = request_env()[MODEL_MAIL_NOTIFICATION].sudo()
-        domain = notices._portal_domain(user)
+        unread_domain = notices._portal_unread_domain(user)
+        unread_count = notices.search_count(unread_domain)
+        filterby = "unread" if filterby == "unread" else "all"
+        domain = unread_domain if filterby == "unread" else notices._portal_domain(user)
         pager = portal_pager(
-            url=NOTIFICATIONS_PAGE, total=notices.search_count(domain), page=page, step=NOTIFICATIONS_PER_PAGE
+            url=NOTIFICATIONS_PAGE,
+            total=notices.search_count(domain),
+            page=page,
+            step=NOTIFICATIONS_PER_PAGE,
+            url_args={"filterby": filterby},
         )
         return {
             "notifications": notices.search(
@@ -98,5 +115,6 @@ class MedilabNotificationPortal(http.Controller):
             ),
             "pager": pager,
             "page_name": "notifications",
-            "subcontractor_rows": request_env()[MODEL_NOTIFICATION_PREFERENCE]._portal_subcontractor_rows(),
+            "filterby": filterby,
+            "unread_count": unread_count,
         }

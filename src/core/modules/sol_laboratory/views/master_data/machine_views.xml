@@ -57,6 +57,8 @@
                             <field name="manufacturer" />
                             <field name="serial_number" />
                             <field name="location_id" />
+                            <field name="raw_data_required" />
+                            <field name="result_file_format_id" />
                         </group>
                         <group>
                             <field

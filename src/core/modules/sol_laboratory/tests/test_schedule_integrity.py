@@ -118,7 +118,7 @@ class TestScheduleIntegrity(PlanProposesOnly, SchedulingCase, LocationCase):
 
     def test_boolean_sync_context_cannot_desynchronize_the_main_calendar(self):
         booking = self.scheduled()
-        event = booking.calendar_event_id.with_user(self.tester.user_id).with_context(medilab_skip_calendar_sync=True)
+        event = booking.calendar_event_id.with_user(self.head.user_id).with_context(medilab_skip_calendar_sync=True)
         later = MONDAY + timedelta(hours=2)
         event.write({"start": later, "stop": later + timedelta(hours=1)})
         self.assertEqual((booking.starts_at, booking.ends_at), (later, later + timedelta(minutes=45)))
@@ -207,7 +207,7 @@ class TestScheduleIntegrity(PlanProposesOnly, SchedulingCase, LocationCase):
     def test_a_room_conflict_leaves_every_reservation_unchanged_then_a_valid_move_succeeds(self):
         booking = self.scheduled()
         self.book(self.room, MONDAY + timedelta(hours=2))
-        own = booking.with_user(self.tester.user_id)
+        own = booking.with_user(self.head.user_id)
         self.assert_refused_unchanged(
             booking, lambda: own.write({"starts_at": MONDAY + timedelta(hours=2)}), "is not free"
         )

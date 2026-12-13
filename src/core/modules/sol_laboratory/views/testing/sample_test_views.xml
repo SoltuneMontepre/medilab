@@ -20,7 +20,7 @@
                         string="Outsource"
                         class="btn-success"
                         context="{'default_sample_test_id': id}"
-                        invisible="status not in ('waiting', 'assigned') or not outsourcing_method_ids or not (outsourcing_suggested or tested_by_my_department)"
+                        invisible="not can_outsource"
                         groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
                     />
                     <button
@@ -57,9 +57,10 @@
                         invisible="not can_change_due_date"
                     />
                     <button
-                        name="action_clear_due_date"
-                        type="object"
+                        name="%(action_medilab_sample_test_due_date_change)d"
+                        type="action"
                         string="Use Automatic Due Date"
+                        context="{'default_sample_test_id': id, 'default_due_date': automatic_due_date, 'default_use_automatic': True}"
                         invisible="not can_change_due_date or not due_date_reason"
                     />
                     <field name="can_mark_urgent" invisible="1" />
@@ -83,42 +84,38 @@
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
-                    <div class="alert alert-danger" role="alert" invisible="not at_risk">
-                        This test is at risk of missing its internal due date.
+                    <div
+                        class="alert alert-warning py-2"
+                        role="alert"
+                        invisible="not (at_risk or schedule_bottleneck or (outsourcing_suggested and status in ('waiting', 'assigned')) or (tester_not_free and status in ('waiting', 'assigned', 'testing')) or ((due_date_conflict or due_on_non_working_day) and status in ('waiting', 'assigned', 'testing', 'outsourced')))"
+                    >
+                        <div class="fw-bold text-danger" invisible="not at_risk">
+                            This test is at risk of missing its internal due date.
+                        </div>
+                        <ul class="mb-0 ps-3">
+                            <li invisible="not schedule_bottleneck">
+                                What keeps this test from finishing by its due date:
+                                <field name="schedule_bottleneck" class="d-inline fw-bold" readonly="1" />
+                            </li>
+                            <li invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids">
+                                No machine can finish this test before its due date. Outsource it through a subcontracted way of testing.
+                            </li>
+                            <li invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or outsourcing_method_ids">
+                                No machine can finish this test before its due date, and no subcontractor offers a way of testing for it.
+                            </li>
+                            <li invisible="not tester_not_free or status not in ('waiting', 'assigned', 'testing')">
+                                The assigned tester has no free time before the due date. The head of department can assign the test to another tester or plan OverTime for them.
+                            </li>
+                            <li invisible="not due_date_conflict or status not in ('waiting', 'assigned', 'testing', 'outsourced')">
+                                The due date was changed by hand and is now later than the date the request's expected date gives.
+                            </li>
+                            <li invisible="not due_on_non_working_day or status not in ('waiting', 'assigned', 'testing', 'outsourced')">
+                                The due date is not a working day of the company calendar.
+                            </li>
+                        </ul>
                     </div>
                     <field name="at_risk" invisible="1" />
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids"
-                    >
-                        No machine can finish this test before its due date. Outsource it through a subcontracted way of testing.
-                    </div>
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or outsourcing_method_ids"
-                    >
-                        No machine can finish this test before its due date, and no subcontractor offers a way of testing for it.
-                    </div>
-                    <div class="alert alert-warning" role="alert" invisible="not tester_not_free or status not in ('waiting', 'assigned', 'testing')">
-                        The assigned tester has no free time before the due date. The head of department can assign the test to another tester or plan OverTime for them.
-                    </div>
                     <field name="tester_not_free" invisible="1" />
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not due_date_conflict or status not in ('waiting', 'assigned', 'testing', 'outsourced')"
-                    >
-                        The due date was changed by hand and is now later than the date the request's expected date gives.
-                    </div>
-                    <div
-                        class="alert alert-warning"
-                        role="alert"
-                        invisible="not due_on_non_working_day or status not in ('waiting', 'assigned', 'testing', 'outsourced')"
-                    >
-                        The due date is not a working day of the company calendar.
-                    </div>
                     <field name="due_date_conflict" invisible="1" />
                     <field name="due_on_non_working_day" invisible="1" />
                     <div class="oe_title">
@@ -128,12 +125,23 @@
                     </div>
                     <group>
                         <group>
-                            <field name="quantity" readonly="1" />
+                            <field name="is_lab_head" invisible="1" />
+                            <field name="agreed_on_order" invisible="1" />
+                            <field
+                                name="quantity"
+                                readonly="not is_lab_head or agreed_on_order or status not in ('waiting', 'assigned')"
+                            />
                             <field name="due_date" readonly="1" />
                             <field name="due_date_reason" invisible="not due_date_reason" />
+                            <field name="automatic_due_date" invisible="not due_date_reason" />
                             <field name="urgent_reason" invisible="not marked_urgent" />
                             <field name="marked_urgent_by_id" invisible="not marked_urgent" />
-                            <field name="parameter_method_id" readonly="1" />
+                            <field
+                                name="parameter_method_id"
+                                readonly="not is_lab_head or status not in ('waiting', 'assigned')"
+                                domain="[('parameter_id', '=', parameter_id), ('department_id', '!=', False)]"
+                                options="{'no_create': True}"
+                            />
                             <field name="is_accredited" />
                             <field name="accepted_method_id" invisible="not accepted_method_id" />
                             <field name="subcontracted_method_ids" invisible="1" />
@@ -165,10 +173,10 @@
                         </group>
                         <group
                             string="Outsourcing"
-                            invisible="not outsourcing_suggested or status not in ('waiting', 'assigned') or not outsourcing_method_ids"
+                            invisible="not outsourcing_suggested or status not in ('waiting', 'assigned', 'testing') or not outsourcing_method_ids"
                         >
                             <field name="outsourcing_suggested" invisible="1" />
-                            <field name="tested_by_my_department" invisible="1" />
+                            <field name="can_outsource" invisible="1" />
                             <field name="outsourcing_method_ids" string="Subcontracted Ways" widget="many2many_tags" />
                         </group>
                         <group string="Emergency Outsourcing" invisible="not emergency_outsource_reason">
@@ -207,9 +215,18 @@
                         <page
                             string="Dispatches"
                             name="dispatches"
-                            invisible="not dispatch_ids"
+                            invisible="not dispatch_ids and status != 'outsourced'"
                             groups="sol_laboratory.group_permission_subcontract_dispatch_read_all"
                         >
+                            <div class="mb-2" invisible="not can_move_subcontractor">
+                                <button
+                                    name="action_new_dispatch"
+                                    type="object"
+                                    string="New Dispatch"
+                                    class="btn-primary"
+                                    groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
+                                />
+                            </div>
                             <field name="dispatch_ids">
                                 <list>
                                     <field name="code" required="0" />
@@ -279,7 +296,7 @@
                                         <div class="text-muted">
                                             <field name="action" />
                                             ·
-                                            <field name="document_model" />
+                                            <field name="document_name" />
                                         </div>
                                         <field name="change_ids" widget="many2many_tags" />
                                         <field name="note" class="text-muted" />
@@ -306,7 +323,7 @@
             >
                 <field name="sample_id" />
                 <field name="parameter_id" />
-                <field name="parameter_method_id" optional="show" />
+                <field name="parameter_method_id" optional="hide" />
                 <field name="storage_location" optional="show" />
                 <field name="quantity" optional="hide" />
                 <field name="due_date" decoration-danger="priority == 'urgent'" />
@@ -408,9 +425,10 @@
                     string="Outsource"
                     class="btn-success"
                     context="{'default_sample_test_id': id}"
-                    invisible="not outsourcing_method_ids"
+                    invisible="not can_outsource"
                     groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
                 />
+                <field name="can_outsource" column_invisible="1" />
             </list>
         </field>
     </record>

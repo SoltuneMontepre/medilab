@@ -117,7 +117,7 @@ def _approve_all(env, request, cancelled=(), by_head=()):
     """Enter, sign and approve a passing result of every test of the request, and cancel the tests given as
     (sample index, parameter); the head of department enters, sends and approves the tests given in by_head."""
     tester = env.ref("sol_demo.demo_res_users_tester")
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     for index, sample in enumerate(request.sample_ids.sorted("id")):
         for test in sample.test_ids:
             if (index, test.parameter_id) in cancelled:

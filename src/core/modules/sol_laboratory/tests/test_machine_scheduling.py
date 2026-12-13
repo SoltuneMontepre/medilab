@@ -71,7 +71,7 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
 
         self.assertEqual((first.machine_id, second.machine_id), (self.fast, self.fast))
         with self.assertRaisesRegex(UserError, f"{self.fast.display_name} is not free for"):
-            second.with_user(self.other_tester.user_id).write({"starts_at": first.starts_at})
+            second.with_user(self.head.user_id).write({"starts_at": first.starts_at})
 
     def test_moving_a_booking_names_the_tester_that_blocks_it(self):
         self.testing_task(self.test, self.tester)
@@ -81,7 +81,7 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
         second = self.schedule(second_test, self.other_tester)
 
         self.assertNotEqual(first.machine_id, second.machine_id)
-        second.with_user(self.other_tester.user_id).write({"starts_at": first.ends_at})
+        second.with_user(self.head.user_id).write({"starts_at": first.ends_at})
         second._set({"person_id": self.tester.id})
 
         with self.assertRaisesRegex(UserError, f"{self.tester.display_name} is not free for"):
@@ -178,7 +178,7 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
         self.testing_task(second_test, self.other_tester)
         booking = self.schedule(self.test, self.tester)
         self.schedule(second_test, self.other_tester)
-        event = booking.calendar_event_id.with_user(self.tester.user_id)
+        event = booking.calendar_event_id.with_user(self.head.user_id)
         with self.assertRaises(UserError):
             event.write({"start": MONDAY + SLOT, "stop": MONDAY + 4 * SLOT})
         later = MONDAY + timedelta(hours=2)
@@ -186,17 +186,17 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
         self.assertEqual((booking.starts_at, booking.ends_at), (later, later + 3 * SLOT))
         self.assertEqual(event.stop, later + 3 * SLOT)
 
-    def test_the_person_running_a_test_moves_their_booking_from_its_form_and_the_calendar(self):
+    def test_the_head_moves_a_booking_from_its_form_and_the_calendar(self):
         self.slow.status = "under_repair"
         self.testing_task(self.test, self.tester)
         booking = self.schedule(self.test, self.tester)
         waiting = self.propose(self.new_test(MONDAY + timedelta(minutes=50)), self.other_tester)
-        own = booking.with_user(self.tester.user_id)
+        own, head = booking.with_user(self.tester.user_id), booking.with_user(self.head.user_id)
         for view_type in ("form", "calendar"):
-            self.assertNotIn('edit="False"', own.get_view(view_type=view_type)["arch"])
+            self.assertNotIn('edit="False"', head.get_view(view_type=view_type)["arch"])
 
         later = MONDAY + timedelta(hours=2)
-        own.write({"starts_at": later, "ends_at": later + SLOT})
+        head.write({"starts_at": later, "ends_at": later + SLOT})
 
         self.assertEqual((booking.starts_at, booking.ends_at), (later, later + 3 * SLOT))
         self.assertEqual((waiting.status, waiting.starts_at), ("proposed", MONDAY))
@@ -204,7 +204,7 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
             own.write({"person_id": self.other_tester.id})
         own.action_start()
         with self.assertRaisesRegex(UserError, "Only a scheduled booking can be moved"):
-            own.write({"starts_at": MONDAY + timedelta(hours=4)})
+            head.write({"starts_at": MONDAY + timedelta(hours=4)})
 
     def test_a_tester_is_never_booked_twice_at_the_same_time(self):
         second_test = self.new_test()
@@ -215,7 +215,7 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
         self.assertGreaterEqual(second.starts_at, first.ends_at)
 
         with self.assertRaisesRegex(UserError, "is not free"):
-            second.with_user(self.tester.user_id).write({"starts_at": first.starts_at})
+            second.with_user(self.head.user_id).write({"starts_at": first.starts_at})
 
     def test_moving_a_booking_respects_and_releases_the_edit_lock(self):
         self.testing_task(self.test, self.tester)
@@ -223,14 +223,14 @@ class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
         own = booking.with_user(self.tester.user_id)
         head = booking.with_user(self.head.user_id)
 
-        self.assertEqual(head.lock_take(), {"taken": True})
-        with self.assertRaisesRegex(UserError, "is editing"):
-            own.write({"starts_at": MONDAY + timedelta(hours=1)})
-        head.lock_release("left")
-
         self.assertEqual(own.lock_take(), {"taken": True})
-        own.write({"starts_at": MONDAY + timedelta(hours=1)})
+        with self.assertRaisesRegex(UserError, "is editing"):
+            head.write({"starts_at": MONDAY + timedelta(hours=1)})
+        own.lock_release("left")
+
         self.assertEqual(head.lock_take(), {"taken": True})
+        head.write({"starts_at": MONDAY + timedelta(hours=1)})
+        self.assertEqual(own.lock_take(), {"taken": True})
 
     def test_only_the_person_running_a_test_and_their_head_adjust_its_booking(self):
         self.testing_task(self.test, self.tester)

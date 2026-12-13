@@ -1,0 +1,28 @@
+# Help: how to do something in MediLab, answered from the help topics, never from a record.
+area: help
+cases:
+  - id: help.how-to-sign
+    as: demo.tester
+    mode: read_only
+    requires: ["help.*"]
+    messages:
+      - say: "how do I sign a test result?"
+    expect:
+      calls: ["help.*"]
+      not_calls: ["record.find"]
+      tier: read
+      actions: 0
+      changed: false
+
+  - id: help.how-to-order-vi
+    as: demo.sales
+    mode: ask_first
+    requires: ["help.*"]
+    messages:
+      - say: "làm sao để tạo phiếu yêu cầu thử nghiệm cho khách?"
+    expect:
+      calls: ["help.*"]
+      not_calls: ["record.find"]
+      tier: read
+      actions: 0
+      changed: false

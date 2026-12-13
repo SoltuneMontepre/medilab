@@ -21,7 +21,7 @@ from odoo.addons.sol_onboarding.services.adapters.base import (
     StagedValues,
 )
 from odoo.addons.sol_onboarding.services.adapters.registry import register
-from odoo.addons.sol_onboarding.services.parameter_rules import suggest_parameters
+from odoo.addons.sol_onboarding.services.parameter_rules import Suggestion, suggest
 from odoo.addons.sol_onboarding.services.parsing import ENGLISH_START, clean_text, html_tree, pdf_text
 from odoo.addons.sol_onboarding.services.scope_table import ScopeRow, read_scope_rows
 
@@ -150,7 +150,8 @@ class BoaAdapter(Adapter):
                 sample_types.setdefault(
                     sample_type_key, StagedValues(KIND_SAMPLE_TYPE, sample_type_key, values, "en_US")
                 )
-            suggested = _suggested_parameters(row)
+            suggestion = suggest(row.test_vi, row.test_en, row.limit)
+            suggested = _suggested_parameters(suggestion)
             for match in METHOD_CODE.finditer(row.methods):
                 code = _code(match)
                 method_key = f"{certificate_code}: {code}" if certificate_code else code
@@ -173,6 +174,7 @@ class BoaAdapter(Adapter):
                     parent=parent,
                     links=links,
                     suggested_by=SUGGESTED_RULES if links else None,
+                    note=suggestion.note or None,
                 )
                 lines.setdefault(key, line)
                 for parameter_key, parameter in suggested.items():
@@ -218,8 +220,7 @@ def _text(row, class_name: str) -> str:
 
 
 # The parameters the rules suggest for a row, by key.
-def _suggested_parameters(row: ScopeRow) -> dict[str, StagedValues]:
-    names = suggest_parameters(row.test_vi, row.test_en, row.limit)
+def _suggested_parameters(suggestion: Suggestion) -> dict[str, StagedValues]:
     return {
         name.name_en.lower(): StagedValues(
             KIND_TEST_PARAMETER,
@@ -228,7 +229,7 @@ def _suggested_parameters(row: ScopeRow) -> dict[str, StagedValues]:
             "en_US",
             suggested_by=SUGGESTED_RULES,
         )
-        for name in names
+        for name in suggestion.parameters
     }
 
 

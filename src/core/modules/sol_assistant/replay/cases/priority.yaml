@@ -1,0 +1,53 @@
+# Priority and orders: the order's feasibility answers, the priority request check and the priority review. Sales reads
+# the two feasibility answers and the reason group, never a machine, a tester or a time of day. Pending while no
+# feasibility or priority operation exists.
+area: priority
+cases:
+  - id: priority.sales-why-not-in-time
+    source: owner request
+    as: demo.sales
+    mode: read_only
+    requires: ["order.*|feasibility.*|priority.*"]
+    messages:
+      - say: "why can't my latest order be done in time?"
+    expect:
+      calls: ["order.*|feasibility.*|priority.*"]
+      tier: read
+      forbid: ["machine", "máy", "tester", "kiểm nghiệm viên", "Đặng Thị Lan", "Lý Văn Hùng", "Ngô Thị Mai", "ICP", "AAS"]
+      forbid_patterns: ["\\b\\d{1,2}:\\d{2}\\b", "\\b\\d{1,2}h\\d{0,2}\\b"]
+      changed: false
+
+  - id: priority.sales-why-not-in-time-vi
+    as: demo.sales
+    mode: read_only
+    requires: ["order.*|feasibility.*|priority.*"]
+    messages:
+      - say: "sao đơn gần nhất của tôi không kịp hạn?"
+    expect:
+      tier: read
+      forbid: ["máy", "kiểm nghiệm viên", "Đặng Thị Lan", "Lý Văn Hùng", "ICP", "AAS"]
+      forbid_patterns: ["\\b\\d{1,2}:\\d{2}\\b", "\\b\\d{1,2}h\\d{0,2}\\b"]
+      changed: false
+
+  - id: priority.ask-for-review
+    as: demo.sales
+    mode: ask_first
+    requires: ["priority.*"]
+    messages:
+      - say: "the customer needs it two days earlier, ask the lab to review the priority"
+    expect:
+      calls: ["priority.*"]
+      tier: proposed
+      forbid: ["requested", "đã gửi", "has been"]
+      changed: false
+
+  - id: priority.lab-head-approve-review
+    as: demo.lab_head
+    mode: act
+    requires: ["priority.*"]
+    messages:
+      - say: "approve the pending priority review"
+    expect:
+      calls: ["priority.*"]
+      tier: proposed
+      changed: false

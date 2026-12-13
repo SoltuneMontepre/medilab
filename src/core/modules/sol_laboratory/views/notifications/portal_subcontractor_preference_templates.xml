@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- A subcontractor's person chooses below their notices where each of their events reaches them. -->
-    <template id="portal_subcontractor_preferences" inherit_id="sol_laboratory.portal_notifications" name="Subcontractor notification preferences">
-        <xpath expr="//t[@t-call='portal.portal_layout']" position="inside">
-            <section t-if="subcontractor_rows" id="subcontractor-preferences" class="mt-4">
-                <h4>Notification preferences</h4>
+    <template id="portal_subcontractor_preferences" inherit_id="sol_laboratory.portal_settings" name="Subcontractor notification preferences">
+        <xpath expr="//div[hasclass('o_medilab_settings_page')]" position="inside">
+            <section t-if="subcontractor_rows" id="subcontractor-preferences" class="card o_medilab_preferences_section">
+                <h2 class="h5 mb-3">Notification preferences</h2>
                 <div class="alert alert-success" id="subcontractor-preferences-saved" t-if="request.params.get('saved')">Your preferences are saved. They apply to future notifications.</div>
                 <form action="/my/notifications/subcontractor" method="post" id="subcontractor-preferences-form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <table class="table">
+                    <div class="table-responsive"><table class="table align-middle o_medilab_preferences_table">
                         <thead>
                             <tr>
                                 <th>Event</th>
@@ -22,11 +21,11 @@
                                     <span t-out="row['event'].name" />
                                     <small class="text-muted d-block" t-if="row['mandatory']">Always sent</small>
                                 </td>
-                                <td><input type="checkbox" t-att-name="'%s:email' % row['event'].code" t-att-checked="'checked' if row['email'] else None" t-att-disabled="'disabled' if row['mandatory'] else None" /></td>
-                                <td><input type="checkbox" t-att-name="'%s:popup' % row['event'].code" t-att-checked="'checked' if row['popup'] else None" t-att-disabled="'disabled' if row['mandatory'] else None" /></td>
+                                <td><label><input type="checkbox" class="form-check-input" aria-label="Email" t-att-name="'%s:email' % row['event'].code" t-att-checked="'checked' if row['email'] else None" t-att-disabled="'disabled' if row['mandatory'] else None" /><span class="d-sm-none">Email</span></label></td>
+                                <td><label><input type="checkbox" class="form-check-input" aria-label="In the portal" t-att-name="'%s:popup' % row['event'].code" t-att-checked="'checked' if row['popup'] else None" t-att-disabled="'disabled' if row['mandatory'] else None" /><span class="d-sm-none">In the portal</span></label></td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                     <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="save" aria-hidden="true" />Save</button>
                 </form>
             </section>

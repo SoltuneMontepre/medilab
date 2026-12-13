@@ -22,6 +22,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ROLE,
     MODEL_SIGNATURE,
     MODEL_SIGNING_CONFIRMATION,
+    MODEL_WORKFLOW_CONFIRMATION,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_ROLE
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
@@ -84,6 +85,62 @@ class TestStoredSignatures(ResultCase):
         self.assertFalse(self.request_sign(second, self.tester))
 
         self.assertEqual(self.rows(second).signer_id, self.tester)
+
+    def test_result_review_shows_the_measurement_and_warning_before_signing(self):
+        result = self.enter(value=0.0095)
+        as_tester = self.as_person(result, self.tester).with_context(review_signature=True)
+
+        action = as_tester.action_request_sign()
+        step = as_tester.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
+
+        self.assertIn(self.parameter.name, assert_instance(step.review_summary, str))
+        self.assertIn("0.0095 mg/g", assert_instance(step.review_summary, str))
+        self.assertEqual(step.review_warning, as_tester.check_preview)
+        self.assertTrue(step.review_needs_code)
+        self.assertEqual(result.status, "none")
+        self.confirm(action, self.tester, signing_code())
+        self.assertEqual(result.status, "requested")
+        self.assertEqual(result.check_warning, step.review_warning)
+
+    def test_result_review_requires_confirmation_with_an_open_signing_window(self):
+        result = self.enter()
+        self.open_window(self.tester)
+        as_tester = self.as_person(result, self.tester).with_context(review_signature=True)
+
+        action = as_tester.action_request_sign()
+        step = as_tester.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
+
+        self.assertFalse(step.review_needs_code)
+        self.assertFalse(self.rows(result))
+        step.action_confirm()
+        self.assertEqual(self.rows(result).signer_id, self.tester)
+
+    def test_result_review_cannot_sign_a_record_changed_after_display(self):
+        result = self.enter()
+        self.open_window(self.tester)
+        as_tester = self.as_person(result, self.tester).with_context(review_signature=True)
+        action = as_tester.action_request_sign()
+        step = as_tester.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
+
+        # The Odoo tests share one SQL transaction; move the observed timestamp to simulate a newer request.
+        step.reviewed_write_date = str(assert_instance(result.write_date, datetime) - timedelta(seconds=1))
+        with self.assertRaisesRegex(UserError, "This record changed"):
+            step.action_confirm()
+        self.assertFalse(self.rows(result))
+
+    def test_retracting_a_result_shows_the_target_before_returning_it_to_draft(self):
+        result = self.enter()
+        self.confirm(self.request_sign(result, self.tester), self.tester, signing_code())
+        as_tester = self.as_person(result, self.tester).with_context(review_retraction=True)
+
+        action = as_tester.action_withdraw()
+        step = as_tester.env[MODEL_WORKFLOW_CONFIRMATION].browse(action["res_id"])
+
+        self.assertIn(self.parameter.name, assert_instance(step.summary, str))
+        self.assertIn("returns the result to draft", assert_instance(step.summary, str))
+        self.assertEqual(result.status, "requested")
+        step.action_confirm()
+        self.assertEqual(result.status, "none")
 
     def test_the_window_lasts_the_minutes_of_the_settings(self):
         self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_minutes": 25}).execute()

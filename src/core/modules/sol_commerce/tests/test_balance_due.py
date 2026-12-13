@@ -42,7 +42,9 @@ class TestBalanceDue(OrderCase):
         self.assertFalse(order.show_unpaid_warning)
         order.with_user(self.sales).action_start_sample_collection()
         self.assertTrue(self.collection_tasks(order))
-        request.sample_ids.with_user(staff.user_id).sudo().action_receive("500 ml", "good")
+        request.sample_ids.with_user(staff.user_id).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         self.assertEqual(request.status, "sample_received")
         self.assertEqual((balance.kind, balance.state), ("balance", "open"))
         self.assertAlmostEqual(balance.remaining_amount, order.amount_total * 0.7)
@@ -95,7 +97,9 @@ class TestBalanceDue(OrderCase):
         request = order.test_request_id
         self.assertEqual(request.status, "confirmed")
 
-        request.sample_ids[:1].with_user(self.sales).sudo().action_receive(1, "good")
+        request.sample_ids[:1].with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
 
         self.assertEqual(request.status, "sample_received")
 

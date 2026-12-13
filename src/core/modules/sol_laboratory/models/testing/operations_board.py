@@ -1,4 +1,3 @@
-from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -56,23 +55,46 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         bookings = self._board_bookings(scope, day_start, horizon)
         machines = self._board_machines(scope, bookings)
         data = {
-            "scope": scope,
-            "now": fields.Datetime.to_string(now),
+            **self._day_data(scope, now, bookings),
             "today": fields.Date.to_string(today),
             "person": self.env[MODEL_PERSON]._current().name or self.env.user.name,
             "department": self._board_department().name or "",
-            "bookings": [self._booking_row(booking, now) for booking in bookings],
-            "tests": self._test_rows(scope, now),
             "machines": self._machine_cards(scope, machines, bookings, now, horizon),
             "timeline": self._timeline_rows(machines, bookings, day_start, horizon, now),
             "methods": self._method_rows(
                 bookings.filtered(lambda booking: booking.starts_at and booking.starts_at >= now)
             ),
         }
-        data["work"] = self._work_counts()
         if scope != SCOPE_PERSONAL:
-            data["departments"] = self._department_rows(bookings, data["tests"], day_start)
+            data["orders"] = self._order_rows(scope, now, today)
+            data["proposals"] = self._proposal_rows(scope)
+            data["move_requests"] = self._move_request_rows(scope)
+            data["unrouted"] = self._unrouted_test_rows(scope)
+            data["departments"] = self._department_overview_rows(scope, bookings, data["orders"], machines, day_start)
         return data
+
+    @api.model
+    def get_day_data(self):
+        """The user's day from the board: the bookings of their scope that run today or are still running, the most
+        pressing open tests and their work counts, without the board's machines, timeline and planning."""
+        scope = self._board_scope()
+        if not scope:
+            return {"scope": False}
+        now = fields.Datetime.now()
+        today = self.env[MODEL_SAMPLE]._company_today()
+        day_start = self.env[MODEL_SAMPLE]._company_datetime(today, 0)
+        day_end = self.env[MODEL_SAMPLE]._company_datetime(today + timedelta(days=1), 0)
+        return self._day_data(scope, now, self._board_bookings(scope, day_start, day_end))
+
+    def _day_data(self, scope, now, bookings):
+        """What the board and the user's day both show: the bookings as rows, the open tests and the work counts."""
+        return {
+            "scope": scope,
+            "now": fields.Datetime.to_string(now),
+            "bookings": [self._booking_row(booking, now) for booking in bookings],
+            "tests": self._test_rows(scope, now),
+            "work": self._work_counts(),
+        }
 
     def _work_counts(self):
         """The user's open and overdue tasks, those they can claim, and the records waiting for their approval."""
@@ -150,6 +172,8 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             "holds": bool(overrun) and bool(booking._holds_until(now)),
             "warning": booking.machine_warning or "",
             "booked_by": booking.booked_by_id.name or "",
+            "has_move_request": bool(booking.has_move_request),
+            "order_code": test.sample_id.request_id.code or "",
             # What the user may do with it from the board.
             "can_start": booking.status == "scheduled" and booking.person_id == self.env[MODEL_PERSON]._current(),
             "can_book": booking.status in ("proposed", "scheduled")
@@ -285,6 +309,7 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             if machine.next_maintenance_date
             else False,
             "used": machine in board_bookings.machine_id,
+            "service_warning": machine.service_warning or "",
             "warnings": sorted({line for line in (mine.machine_warning or "").split("\n") if line}),
             "downtimes": [
                 {
@@ -339,30 +364,3 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             if booking.machine_id.name and booking.machine_id.name not in row["machines"]:
                 row["machines"].append(booking.machine_id.name)
         return list(rows.values())
-
-    def _department_rows(self, bookings, tests, day_start):
-        """Today's load of each department: its bookings, the hours they hold, the testers busy and its pressing
-        tests."""
-        day_end = day_start + timedelta(days=1)
-        rows = defaultdict(lambda: {"bookings": 0, "minutes": 0, "testers": set(), "running": 0, "pressing": 0})
-        for booking in bookings:
-            if not booking.starts_at or booking.starts_at >= day_end or booking.ends_at <= day_start:
-                continue
-            row = rows[booking.department_id.name or ""]
-            row["bookings"] += 1
-            row["minutes"] += int(
-                (min(booking.ends_at, day_end) - max(booking.starts_at, day_start)).total_seconds() // 60
-            )
-            row["testers"].add(booking.person_id.id)
-            row["running"] += booking.status == "in_progress"
-        for test in tests:
-            rows[test["department"]]["pressing"] += 1
-        return [
-            {
-                "name": name,
-                **{key: value for key, value in row.items() if key != "testers"},
-                "testers": len(row["testers"] - {False}),
-            }
-            for name, row in sorted(rows.items())
-            if name
-        ]

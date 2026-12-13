@@ -39,11 +39,11 @@ describe("SF-08 people, roles and approval chains (F-19, F-33)", () => {
   });
 
   it("TC-F19-02 hides another department's records and keeps a person's team in their department", () => {
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     cy.visit("/odoo/department-queue");
     cy.get(".o_list_renderer").should("not.contain", "Microbiology");
     callAs("demo.administrator", "medilab.task", "search_count", [[["department_id.name", "=", "Microbiology"]]]).should("be.greaterThan", 0);
-    callAs("demo.head_of_department", "medilab.task", "search_count", [[["department_id.name", "=", "Microbiology"]]]).should("eq", 0);
+    callAs("demo.head_of_chemistry", "medilab.task", "search_count", [[["department_id.name", "=", "Microbiology"]]]).should("eq", 0);
     refAs("demo.administrator", "sol_demo.demo_person_chemistry_tester").then((person) =>
       refAs("demo.administrator", "sol_demo.demo_hr_department_pathogens").then((pathogens) => {
         cy.signInAs("administrator");

@@ -12,4 +12,20 @@
         <field name="parameter_method_id" ref="demo_parameter_method_chlorpyrifos_ug" />
         <field name="cost">450000</field>
     </record>
+    <record id="demo_subcontract_cost_lead_aas" model="medilab.subcontract.cost">
+        <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_subcontracted" />
+        <field name="cost">190000</field>
+    </record>
+    <record id="demo_subcontract_cost_cadmium" model="medilab.subcontract.cost">
+        <field name="parameter_method_id" ref="demo_parameter_method_cadmium_subcontracted" />
+        <field name="cost">180000</field>
+    </record>
+    <record id="demo_subcontract_cost_coliforms" model="medilab.subcontract.cost">
+        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_subcontracted" />
+        <field name="cost">90000</field>
+    </record>
+    <record id="demo_subcontract_cost_e_coli" model="medilab.subcontract.cost">
+        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_subcontracted" />
+        <field name="cost">100000</field>
+    </record>
 </odoo>

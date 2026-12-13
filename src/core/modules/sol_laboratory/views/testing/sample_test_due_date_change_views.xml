@@ -26,8 +26,10 @@
                     <field name="sample_test_id" invisible="1" />
                     <field name="due_on_non_working_day" invisible="1" />
                     <field name="feasibility" invisible="1" />
-                    <field name="due_date" />
-                    <field name="reason" />
+                    <field name="use_automatic" invisible="1" />
+                    <field name="current_due_date" />
+                    <field name="due_date" readonly="use_automatic" force_save="1" />
+                    <field name="reason" required="not use_automatic" invisible="use_automatic" />
                 </group>
                 <footer>
                     <button
@@ -35,14 +37,21 @@
                         type="object"
                         string="Change Due Date"
                         class="btn-primary"
-                        invisible="feasibility == 'infeasible'"
+                        invisible="use_automatic or feasibility == 'infeasible'"
+                    />
+                    <button
+                        name="action_use_automatic"
+                        type="object"
+                        string="Use Automatic Due Date"
+                        class="btn-primary"
+                        invisible="not use_automatic"
                     />
                     <button
                         name="action_keep_at_risk"
                         type="object"
                         string="Keep at Risk"
                         class="btn-danger"
-                        invisible="feasibility != 'infeasible'"
+                        invisible="use_automatic or feasibility != 'infeasible'"
                     />
                     <button special="cancel" string="Discard" />
                 </footer>

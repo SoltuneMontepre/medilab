@@ -150,7 +150,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         )
         if notification and notification.res_partner_id.email_bounced:
             mail.sudo().write({"state": "cancel"})
-            notification.sudo().write({"notification_status": "bounce", "failure_type": "mail_bounce"})
+            notification._write_email_status({"notification_status": "bounce", "failure_type": "mail_bounce"})
             return None
         if mail.state == "cancel":
             raise PermanentJobError(self.env._("The email was cancelled."))

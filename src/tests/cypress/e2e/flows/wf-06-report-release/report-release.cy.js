@@ -384,7 +384,7 @@ describe("WF-06 Report release", () => {
           ).then(([task]) => {
             expect(task.assignee_id, "unassigned").to.equal(false);
             expect(task.note).to.contain(reason);
-            cy.signInAs("head_of_department");
+            cy.signInAs("head_of_chemistry");
             cy.visit("/odoo/department-queue");
             cy.contains(".o_searchview_facet", "Queue").find(".o_facet_remove").click();
             search(task.name);
@@ -417,7 +417,7 @@ describe("WF-06 Report release", () => {
 
 describe("WF-06 feature acceptance criteria", () => {
   it("TC-F43-02 prints the approving heads and the lab head, never the testers", () => {
-    personNames("sol_demo.demo_person_head_of_department", "sol_demo.demo_person_lab_head", "sol_demo.demo_person_tester").then(
+    personNames("sol_demo.demo_person_head_of_chemistry", "sol_demo.demo_person_lab_head", "sol_demo.demo_person_tester").then(
       ([head, labHead, tester]) => {
         cy.signInAs("lab_head");
         refAs(ADMIN, BY_EMAIL).then((report) => {

@@ -263,6 +263,7 @@ pub fn run() {
             commands::list_sync_devices,
             commands::revoke_sync_device,
             commands::check_update,
+            commands::open_update_installer,
             commands::get_client_migration,
             commands::open_client_download,
             commands::download_and_install_update,

@@ -30,8 +30,8 @@
                 <header>
                     <field name="can_decide" invisible="1" />
                     <field name="can_approve" invisible="1" />
-                    <button name="action_approve" type="object" string="Approve Moves" class="btn-primary" invisible="not can_approve" />
-                    <button name="action_reject" type="object" string="Reject" invisible="not can_decide" />
+                    <button name="action_approve" type="object" string="Approve Moves" class="btn-success" invisible="not can_approve" />
+                    <button name="action_reject" type="object" string="Reject" class="btn-danger" invisible="not can_decide" />
                     <field name="status" widget="statusbar" statusbar_visible="proposed,applied" />
                 </header>
                 <sheet>
@@ -105,5 +105,9 @@
         <field name="path">plan-revisions</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_proposed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No plan revisions</p>
+            <p>Plan revisions appear here when urgent work or combined runs propose moving scheduled bookings.</p>
+        </field>
     </record>
 </odoo>

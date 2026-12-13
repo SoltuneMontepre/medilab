@@ -15,17 +15,19 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
-const NO_ACTIONS = { claim: false, start: false, done: false, assign: false, arrive: false };
+const NO_ACTIONS = { claim: false, start: false, done: false, assign: false, arrive: false, fail: false };
 
 function detail(values: Partial<TaskDetail> = {}): TaskDetail {
   return {
     ...task({ id: 11, name: "Lead (Pb)", status: "open", assignee: "" }),
     note: "",
     reassign_reason: "",
+    cancel_reason: "",
     assigned_by: "",
     steps: [],
     samples: [],
     handover_record_id: null,
+    handover_record_signed: false,
     actions: NO_ACTIONS,
     ...values,
   };
@@ -141,7 +143,7 @@ describe("TaskScreen", () => {
     expect(mediLab.sent[3].url).toBe("https://lab.example/medilab/api/v1/tasks/11/claim");
   });
 
-  it("shows a collection task with its time and place, opens its sample and marks it done", async () => {
+  it("shows a collection task with its time and place, opens its sample and offers no mark done", async () => {
     const collection = detail({
       name: "Lấy mẫu nước ao",
       status: "in_progress",
@@ -160,23 +162,79 @@ describe("TaskScreen", () => {
           missing_count: 0,
         },
       ],
-      actions: { ...NO_ACTIONS, done: true },
     });
-    const mediLab = fakeMediLab(
-      { status: 200, body: collection },
-      { status: 200, body: { ...collection, status: "done", actions: NO_ACTIONS } },
-    );
+    fakeMediLab({ status: 200, body: collection });
     await renderSignedIn(<TaskScreen />);
 
     expect((await screen.findAllByText("Ao số 2, trang trại Phạm Văn Long"))[0]).toBeOnTheScreen();
     expect(screen.getByText("Mẫu cần lấy")).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Mở PTN.2026.0042" })).toHaveLength(1);
+    expect(screen.queryByTestId("task-done")).toBeNull();
 
     await fireEvent.press(screen.getByTestId("collection-sample-42"));
     expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42" } });
+  });
 
-    await fireEvent.press(screen.getByTestId("task-done"));
-    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: "https://lab.example/medilab/api/v1/tasks/11/done" });
+  it("records a failed collection with its reason and shows the cancelled task", async () => {
+    const sample = { id: 42, code: "PTN.2026.0042", sampling_location: "", recorded: false, missing_count: 0 };
+    const started = detail({
+      status: "in_progress",
+      handover_record_id: 12,
+      samples: [{ ...sample, status: "collecting", status_label: "Đang đi lấy mẫu tại khách hàng" }],
+      actions: { ...NO_ACTIONS, arrive: true, fail: true },
+    });
+    const cancelled = {
+      ...started,
+      status: "cancelled" as const,
+      cancel_reason: "Không có ai ở nơi lấy mẫu",
+      handover_record_id: null,
+      samples: [{ ...sample, status: "expected", status_label: "Đang chờ mẫu" }],
+      actions: NO_ACTIONS,
+    };
+    const mediLab = fakeMediLab({ status: 200, body: started }, { status: 200, body: cancelled });
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByTestId("task-fail"));
+    expect(screen.getByTestId("fail-confirm")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("fail-reason"), "  Không có ai ở nơi lấy mẫu ");
+    await fireEvent.press(screen.getByTestId("fail-confirm"));
+
+    expect(mediLab.sent[1]).toMatchObject({
+      method: "POST",
+      url: "https://lab.example/medilab/api/v1/tasks/11/collection-failed",
+    });
+    expect(mediLab.sent[1].body).toEqual({ reason: "Không có ai ở nơi lấy mẫu" });
+    expect(await screen.findByText("Không có ai ở nơi lấy mẫu")).toBeOnTheScreen();
+    expect(screen.getByText("Lý do không lấy được mẫu")).toBeOnTheScreen();
+    expect(screen.queryByTestId("task-fail")).toBeNull();
+    expect(screen.queryByTestId("task-handover-record")).toBeNull();
+  });
+
+  it("keeps opening the signed record of the trip and records nothing more on it", async () => {
+    const signed = detail({
+      status: "in_progress",
+      handover_record_id: 12,
+      handover_record_signed: true,
+      samples: [
+        {
+          id: 42,
+          code: "PTN.2026.0042",
+          sampling_location: "",
+          status: "collecting",
+          status_label: "Đang đi lấy mẫu tại khách hàng",
+          recorded: true,
+          missing_count: 0,
+        },
+      ],
+      actions: { ...NO_ACTIONS, arrive: true },
+    });
+    fakeMediLab({ status: 200, body: signed });
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByTestId("task-handover-record"));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: "/handover-records/[id]", params: { id: "12" } });
+    expect(screen.queryByRole("button", { name: "Ghi nhận PTN.2026.0042 tại nơi lấy mẫu" })).toBeNull();
+    expect(screen.queryByTestId("task-fail")).toBeNull();
     expect(screen.queryByTestId("task-done")).toBeNull();
   });
 
@@ -198,6 +256,8 @@ describe("TaskScreen", () => {
     };
     const arrived = {
       ...started,
+      status: "done" as const,
+      handover_record_signed: true,
       samples: [{ ...sample, status: "received", status_label: "Đã về đến đơn vị", recorded: true }],
       actions: NO_ACTIONS,
     };
@@ -231,6 +291,10 @@ describe("TaskScreen", () => {
     expect(mediLab.sent[2].body).toEqual({ storage_location: "Tủ lạnh 2" });
     expect(await screen.findByText("Đã về đến đơn vị · Đã ghi nhận tại nơi lấy mẫu")).toBeOnTheScreen();
     expect(screen.queryByTestId("task-arrive")).toBeNull();
+    // The arrival ended the trip, which still opens its signed record.
+    expect(screen.getByText("Đã xong")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("task-handover-record"));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: "/handover-records/[id]", params: { id: "12" } });
   });
 
   it("records the rest of a received sample handed over short at the site", async () => {

@@ -71,7 +71,7 @@ class TestTestingAssignment(PlanProposesOnly, SchedulingCase):
     def test_scanning_a_received_sample_queues_its_testing_task_due_when_the_test_is_due(self):
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
         self.request.action_confirm()
-        self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
+        self.sample.with_user(staff).action_receive(2, self.env.ref("sol_laboratory.packaging_type_bottle"), "good")
         tasks = self.env[MODEL_TASK]
         domain = [("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "=", self.test.id)]
         self.assertFalse(tasks.search(domain))

@@ -1,10 +1,11 @@
 import { callAs, portalPostAs, refAs } from "../../../support/odoo";
-import { receiveInDepartments } from "../../../support/reception";
+import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
-import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
+import { orderAt, payAdvance } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
-const HEAD = "demo.head_of_department";
+const SALES = "demo.sales";
+const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 const SUBCONTRACTOR = "demo.subcontractor";
 export const ADMINISTRATOR = "demo.administrator";
@@ -103,26 +104,68 @@ export const clearDrafts = helper("clearDrafts", function clearDrafts(kind = "le
     .then((ids) => ids.length && callAs(HEAD, "medilab.subcontract.dispatch", "action_cancel", [ids]));
 });
 
-// A sample test of a received sample whose testing task the head of department assigned to the tester. Its results
-// are promised `days` from today: with none, its due date has passed, so no machine can finish it and the scheduler
-// suggests outsourcing it. `sample` can give another sample type and physical state, and a regulation to compare the
-// sample with, as external IDs; the regulation can also be a `{ model, id }`. `accepted` is the external ID of the way of testing
-// the customer accepted on the quotation, which the test keeps to; without it the customer accepts the catalog's default way.
+// A time some hours from now, as Odoo stores a date and time.
+function hoursFromNow(hours) {
+  return new Date(Date.now() + hours * 3600000).toISOString().slice(0, 19).replace("T", " ");
+}
+
+// Sales confirms a paid order for one sample with the parameter: the sample's type, physical state and regulation, and
+// the way of testing the customer accepted, as `assignedTest` takes them. Yields the order's test request.
+function confirmedOrderRequest(parameter, { sampleType, state, regulation, accepted }) {
+  const ids = {};
+  refAs(SALES, sampleType).then(({ id }) => (ids.sampleType = id));
+  if (accepted) refAs(SALES, accepted).then(({ id }) => (ids.way = id));
+  return orderAt("claimed", { lines: [[parameter, 1]], sample: false })
+    .then((order) => {
+      ids.order = order.id;
+      return callAs(SALES, "medilab.order.sample", "create", [
+        {
+          order_id: order.id,
+          customer_sample_name: `Mẫu gửi thầu phụ ${Date.now()}`,
+          sample_type_id: ids.sampleType,
+          physical_state: state,
+          regulation_id: regulation || false,
+        },
+      ]);
+    })
+    .then((sampleId) => {
+      ids.sample = sampleId;
+      return callAs(SALES, "sale.order", "read", [[ids.order], ["order_line"]]);
+    })
+    .then(([order]) =>
+      callAs(SALES, "sale.order.line", "write", [
+        order.order_line,
+        { sample_id: ids.sample, sample_type_id: ids.sampleType, ...(ids.way ? { parameter_method_id: ids.way } : {}) },
+      ]),
+    )
+    .then(() => {
+      callAs(SALES, "sale.order", "write", [[ids.order], { payment_method: "bank_transfer", advance_mode: "full" }]);
+      callAs(SALES, "sale.order", "action_send_quotation", [[ids.order]]);
+      payAdvance({ id: ids.order });
+      callAs(SALES, "sale.order", "action_confirm_order", [[ids.order]]);
+      return callAs(SALES, "sale.order", "read", [[ids.order], ["test_request_id"]]);
+    })
+    .then(([order]) => order.test_request_id[0]);
+}
+
+// A sample test of a received sample, from a confirmed order, whose testing task the head of department assigned to the
+// tester. The head promises its results `days` from today: with none, its due date has passed, so no machine can
+// finish it and the scheduler suggests outsourcing it. `sample` can give another sample type and physical state, and a
+// regulation to compare the sample with, as external IDs; the regulation can also be a `{ model, id }`. `accepted` is
+// the external ID of the way of testing the customer accepted on the quotation, which the test keeps to; without it,
+// the in-house way with the method of the parameter's subcontracted way, so the test can be outsourced.
 export const assignedTest = helper("assignedTest", function assignedTest(kind = "lead", { days = 0, sample = {}, accepted } = {}) {
   const { parameter, sampleType, state } = { ...PARAMETERS[kind], ...sample };
   const test = { model: "medilab.sample.test", kind };
-  const ids = {};
+  const ids = { regulation: false };
+  if (typeof sample.regulation === "string") refAs(SALES, sample.regulation).then(({ id }) => (ids.regulation = id));
+  else if (sample.regulation) ids.regulation = sample.regulation.id;
   refAs(HEAD, "sol_demo.demo_person_tester").then(({ id }) => (ids.tester = id));
-  confirmedRequest({
-    customer: "sol_demo.demo_customer_green_farm",
-    samples: [
-      { name: `Mẫu gửi thầu phụ ${Date.now()}`, sampleType, state, regulation: sample.regulation, tests: [{ parameter, way: accepted }] },
-    ],
-    returnDate: inDays(days),
-  })
-    .then(({ id: requestId }) => {
+  const way = accepted || PARAMETERS[kind].sameMethod;
+  cy.then(() => confirmedOrderRequest(parameter, { sampleType, state, regulation: ids.regulation, accepted: way }))
+    .then((requestId) => {
       ids.request = requestId;
-      return callAs(RECEPTION, "medilab.test.request", "read", [[requestId], ["customer_id"]]);
+      return callAs(ADMINISTRATOR, "medilab.test.request", "read", [[requestId], ["customer_id"]]);
     })
     .then(([request]) => {
       test.customerName = request.customer_id[1];
@@ -132,8 +175,18 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
     })
     .then(([sample]) => {
       Object.assign(test, { id: sample.test_ids[0], code: sample.code, sampleName: sample.customer_sample_name });
-      callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
-      receiveInDepartments(sample);
+      ids.sample = sample;
+      // The head sets the due date before the sample arrives, so the plan weighs it once the tester is assigned. A due
+      // date already passed cannot be met, so the head keeps it at risk.
+      const dueDate = days ? `${inDays(days)} 16:59:59` : hoursFromNow(-1);
+      return callAs(HEAD, "medilab.sample.test.due.date.change", "create", [
+        { sample_test_id: test.id, due_date: dueDate, reason: "Khách hàng cần kết quả theo hạn đã hẹn." },
+      ]);
+    })
+    .then((wizard) => callAs(HEAD, "medilab.sample.test.due.date.change", days ? "action_change" : "action_keep_at_risk", [[wizard]]))
+    .then(() => {
+      receiveAs(RECEPTION, [ids.sample.id]);
+      receiveInDepartments(ids.sample);
       return callAs(ADMINISTRATOR, "medilab.task", "search", [
         [
           ["document_model", "=", test.model],
@@ -142,11 +195,10 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
       ]);
     })
     .then((tasks) => {
-      const context = { active_ids: tasks };
-      return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: ids.tester }], { context }).then((wizard) =>
-        callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context }),
-      );
-    });
+      ids.context = { active_ids: tasks };
+      return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: ids.tester }], { context: ids.context });
+    })
+    .then((wizard) => callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context: ids.context }));
   return cy.then(() => test);
 });
 

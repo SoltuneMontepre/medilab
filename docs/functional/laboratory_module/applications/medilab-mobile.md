@@ -50,7 +50,7 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 
 | Rule          | Description |
 | ------------- | ----------- |
-| Home          | The app opens on the Tasks tab: the person's apps, then their day ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)): today's planned tasks, the next tasks to do, the tasks waiting in the queues they can claim from, and their finished work. A task planned today shows once, on today's plan, and the next tasks leave it out. Each task shows the action it needs, which is taken from the day. Each part opens its list, and today's plan opens the calendar. |
+| Home          | The app opens on the Tasks tab: the person's apps, then their day ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)): today's planned tasks, the next tasks to do, the tasks waiting in the queues they can claim from, and their finished work. A task planned today shows once, on today's plan, and the next tasks leave it out. Each task shows the next action its own screen offers, taken from the day, so the Tasks tab never offers an action the task refuses, such as marking a collection done. Each part opens its list, and today's plan opens the calendar. |
 | To-do list    | The person's open tasks, soonest deadline first, their finished tasks, and the tasks waiting in their queues. Opening a task opens its document at the action to take. |
 | Lifecycle     | The person claims a task from a queue, starts it and marks a task created by hand done, as on the web. A task already claimed by someone else cannot be claimed. |
 | Managing      | A person with the task permissions, such as a head of department for their department, assigns a waiting task, reassigns one with a reason and creates a task by hand with an assignee and a deadline. |
@@ -75,7 +75,7 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 | Rule          | Description |
 | ------------- | ----------- |
 | Camera        | The app reads QR codes with the phone's camera. The code can be typed when a label cannot be read. |
-| Sample label  | Scanning a sample's label opens the sample by its lab code, showing only what the person may see of it. From it, a person of a department the sample was handed over to records its receipt ([US-HD06](../features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09)), and a tester claims the unassigned testing tasks of their department on it. A person outside the department is refused, as on the web. |
+| Sample label  | Scanning a sample's label opens the sample by its lab code, and scanning a portion's label opens its sample by the portion code, with the portion's department and tests; either shows only what the person may see of the sample. From it, a person of a department the sample was handed over to records its receipt ([US-HD06](../features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09)), and a tester claims the unassigned testing tasks of their department on it. A head of department whose department tests an insufficient sample on hold asks for it to be collected again from it, as on the web ([US-HD07](../features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09)). A person outside the department is refused, as on the web, and so is the label of another department's portion: the sample it opens says whose portion it is and offers no receipt. |
 | Container     | With Inventory installed, scanning a container's QR code opens it. A tester opens a sealed bottle, adds the bottles they use to a preparation, or adds the containers a test used to the result they are entering, following [Containers and use](../../inventory_module/features/tester.md#1-containers-and-use-us-t12-to-us-t16). |
 | Labels        | The label of an opened bottle or a prepared solution opens as a PDF that the person prints or shares from the phone. |
 
@@ -84,7 +84,7 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 | Rule          | Description |
 | ------------- | ----------- |
 | Test          | A testing task shows its sample's lab code, its parameter, its way of testing and its due date, and its method's steps, each with how long it takes, what to do, its note and where it is done. |
-| Result        | The tester enters the result as a number in the unit the way of testing has on the sample's type or as a text, and its conclusion, following [Results](../features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22). A result that is unusual or close to the regulation limit shows the same warning as on the web before it is sent. |
+| Result        | The tester enters the result as a number in the unit the way of testing has on the sample's type or as a text, and its conclusion, following [Results](../features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36). A result that is unusual or close to the regulation limit shows the same warning as on the web before it is sent. The tester types the value: the phone links no file, so a result is sent from it without raw data, also when its machine requires raw data on the web. |
 | Sending       | The tester sends the result for approval and signs it with a deliberate action and a confirmation, as on the web ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)). |
 | Approving     | A head of department sees the results of their department waiting for their signature, and signs or rejects one with a reason, following [Samples and results](../features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09). |
 | Read only     | A result that is approved, or waiting for someone else's signature, is shown and cannot be changed. |
@@ -97,11 +97,14 @@ A collection at the customer's site is done on the phone from start to arrival; 
 | ---------------- | ----------- |
 | Collection tasks | Sample delivery staff see their collection tasks with their time and place, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18). |
 | Start collection | **Start collection** on a claimed task, pressed when leaving for the site, sets the request's expected samples to collecting. |
-| At the site      | For each sample of the task's request, staff enter its physical state, the amount, its condition (good, unusable or insufficient) with a note, and extra samples or excess material. These fill the draft handover record. |
+| At the site      | For each sample of the task's request, staff see the samples expected with the container and amount each needs, and enter its physical state, the number of physical samples handed over, their packaging chosen from a dropdown of packaging types, such as bottle, jar or bag, and its condition (good, unusable or insufficient) with a note. They type no amount or unit. These fill the draft handover record with the same fields the web's record has. |
 | Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. Testers never see them. |
 | Handover record  | Sample delivery staff open the draft handover record of the request and give the phone to the customer. The app shows the record as the PDF that will be issued, in the customer's language, with what was just entered; **Sign** is enabled once the customer has scrolled to its end. The customer signs by hand on the screen and confirms. The staff member's own stored signature is added for their side. The signatures, the time and the phone are recorded, and the signed PDF, the one that was shown, is emailed to the customer. A signed record is only shown. |
-| Samples arrived  | **Samples arrived** on the task, pressed back at the laboratory, receives the samples the signed record lists in good condition; staff may enter where they are stored. It is refused while the record is unsigned. |
-| Handover to departments | Staff scan the labels of received samples, choose one of the departments that test them and confirm; each scanned sample says "Added <lab code>." and joins the list of scanned samples right under the camera, with the receiving departments under that list. After a handover, a sample that another department still tests stays listed for it, and one with no department left says so. Each sample's handover to that department is delivering until a person of the department scans the label to record the receipt ([Scanning](#scanning-us-hd06-us-t30-us-t31)). A sample without a printed label, or a department that tests none of its parameters, is refused. |
+| Samples arrived  | **Samples arrived** on the task, pressed back at the laboratory, receives the samples the signed record lists in good condition; staff may enter where they are stored. It ends the trip: the task is done, and the samples no signed record lists go back to expected. It is refused while the record is unsigned. |
+| Ending the trip  | A collection task offers no **Mark done**, on the task or in the Tasks tab. When the customer hands nothing over, staff press **Collection failed** and give a reason, while the trip has no signed record: the samples go back to expected, the draft record is deleted, the task is cancelled and the order's salesperson is notified. |
+| The record       | The task opens its trip's handover record while it is a draft and once it is signed, so staff always reach the signed record from the task. |
+| Correcting       | While the trip's samples have not arrived, the staff member who took them corrects a signed record of the trip with **Correct**: a new draft record lists the same samples with what the signed one holds, staff change what was wrong, and the customer reads and signs it as the first. Once signed it replaces the corrected record for its samples; the corrected record is kept and only shown. A correction the customer has not signed when the samples arrive is deleted. |
+| Handover to departments | Staff scan the labels of received samples and of their portions; each scanned label says "Added <code>." and joins, right under the camera, the group of every department its sample can still go to: a portion only its own department's, a sample's label each department that tests it and does not have it yet. Each group has its own button, "Hand over N to <department>", so a sample only one department tests needs no choice. After a handover, a sample's label stays listed under the other departments it can still go to, and one with no department left says so. Handing a portion over to another department is refused. Each sample's handover to that department is delivering until a person of the department scans the label to record the receipt ([Scanning](#scanning-us-hd06-us-t30-us-t31)). A sample without a printed label, or a department that tests none of its parameters, is refused. |
 
 ## Signing reports and change requests (US-LH01, US-LH02, US-LH03)
 
@@ -112,6 +115,17 @@ A collection at the customer's site is done on the phone from start to arrival; 
 | Rejecting       | Rejecting a report requires a reason and choosing the printed results to check again, which return to their department's approval as on the web. |
 | Change requests | A person on a change request's approval chain sees the change requests waiting for their approval from the apps of the Tasks tab, reads what is to change and why, and approves one with a confirmation or rejects it with a reason ([Reports and change requests](../overview.md#reports-and-change-requests)). |
 | Read only       | Anyone who may read a test request sees its code, status, expected report date, samples, tests and reports, and only people who read every test request see the customer and the customer's name for a sample. Anyone who may read a test report views its PDF; an issued report or a decided change request is only shown. |
+
+## Assistant (SH-16)
+
+Shown only while the Assistant module is installed.
+
+| Rule          | Description |
+| ------------- | ----------- |
+| Conversations | A person opens the assistant from the app's menu, starts a conversation or continues one from their history, and chooses its mode. The conversations are the same as on the web ([SH-16](../../shared.md#sh-16-assistant)). |
+| Changes       | A change to confirm is shown with what it changes and **Do it** or **Wait**. A change to a schedule lists each booking's slot before and after. |
+| Signing       | For a step that is a signature, the assistant opens the app's signing screen of the document, where the person signs with their confirmation. A document the app has no signing screen for is signed on the web, and the assistant says so. |
+| Documents     | A record the assistant names opens in the app when the app shows it, and is otherwise named by its code. The assistant opened from a document's screen attaches that document to the next message, and typing `@` tags a record the person may read. |
 
 ## Calendar (SH-11)
 
@@ -141,10 +155,20 @@ A collection at the customer's site is done on the phone from start to arrival; 
 - A head of department may approve their own result on the phone, as on the web; the Lab Head reviews it when signing the final report.
 - A photo taken on the phone appears on the sample on the web and not to testers.
 - A handover record signed on the phone records the phone and emails the PDF; it cannot be changed afterwards.
-- Starting a collection on the phone shows its samples as collecting on the web; confirming the arrival shows them as received, with the amounts and conditions entered at the site.
+- Starting a collection on the phone shows its samples as collecting on the web; confirming the arrival shows them as received, with the sample counts, packaging and conditions entered at the site.
 - The customer cannot sign a handover record on the phone before its PDF has been shown to its end.
 - Confirming the arrival of a collection whose handover record is unsigned is refused with a message.
-- Scanning two labelled, received samples and choosing a department creates one delivering handover for each; a sample whose label was not printed is refused.
+- Neither a collection task nor its card in the Tasks tab offers **Mark done**; confirming the arrival marks it done and puts the samples no signed record lists back to expected.
+- **Collection failed** without a reason is refused; with one, before the record is signed, the samples show as expected on the web and the order's salesperson is notified. After the record is signed, it is not offered.
+- A collection task whose record is signed still opens the record, read-only.
+- At the site, the app asks for the number of physical samples and a packaging type from the dropdown, shows the expected container and amount, and has no field for an amount or a unit.
+- Correcting a signed record of a trip not yet arrived creates a new draft with the same samples and values; once the customer signs it, the arrival receives what the correction holds, and the corrected record is unchanged.
+- A head of department scanning the label of an insufficient sample on hold of their department asks for it to be collected again, which schedules a collection task as on the web.
+- Scanning two labelled, received samples and handing them over to a department creates one delivering handover for each; a sample whose label was not printed is refused.
+- Scanning a portion lists it only under its own department; scanning the label of a sample two departments test lists it under both, and after handing it to one it stays under the other.
+- Handing a portion over to another department is refused and hands nothing over.
+- Scanning another department's portion opens its sample with the portion and its department and offers no receipt; scanning the department's own portion records the receipt.
+- Claiming a task or asking for a collection again on a sample opened by a portion's label keeps showing that portion; once the department has received the sample, another department's portion only says whose it is.
 - The Lab Head views a draft report's PDF and signs the report from the phone with a confirmation; the report shows as issued on the web.
 - Rejecting a report on the phone requires a reason and at least one printed result to check again, and sends the chosen results back to their department.
 - Approving or rejecting a change request on the phone applies or refuses it as on the web, and rejecting without a reason is refused.

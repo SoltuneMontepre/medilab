@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     maxHeight: "85%",
     alignSelf: "center",
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: radius.surface,
+    borderTopRightRadius: radius.surface,
   },
   handle: {
     alignSelf: "center",

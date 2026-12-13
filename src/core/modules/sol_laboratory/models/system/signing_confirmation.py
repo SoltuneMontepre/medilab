@@ -1,10 +1,11 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_APPROVAL_MIXIN,
+    MODEL_HANDOVER_RECORD,
     MODEL_PERSON,
     MODEL_SIGNING_CONFIRMATION,
 )
@@ -30,11 +31,43 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
         code = fields.Char()
         # Why the last code was refused.
         error = fields.Char(readonly=True)
+        # The record and the effect the signer is about to confirm.
+        review_summary = fields.Text(readonly=True)
+        # A warning the signer sees before confirming the action.
+        review_warning = fields.Text(readonly=True)
+        # When the reviewed record was last changed.
+        reviewed_write_date = fields.Char(readonly=True)
+        # True while the signer needs to enter a fresh code for this review.
+        review_needs_code = fields.Boolean(compute="_compute_review_needs_code")
+
+    @api.depends("review_summary")
+    @api.depends_context("uid")
+    def _compute_review_needs_code(self):
+        person = self.env[MODEL_PERSON]._current()
+        needs_code = not person or not person._signing_window_open()
+        for step in self:
+            step.review_needs_code = not step.review_summary or needs_code
 
     @api.model
     def _open(self, document):
-        """The code step that signs the document once the person enters a good code."""
+        """The code step that signs the document once the person enters a good code, or for a handover record opens
+        the customer's signing screen."""
         step = self.create({"document_model": document._name, "document_id": document.id})
+        return step._action()
+
+    @api.model
+    def _open_review(self, document, summary: str, warning: str | Literal[False] = False):
+        document._approval_check_actor()
+        self.env[MODEL_PERSON]._current()._signing_check_ready()
+        step = self.create(
+            {
+                "document_model": document._name,
+                "document_id": document.id,
+                "review_summary": summary,
+                "review_warning": warning,
+                "reviewed_write_date": str(document["write_date"]),
+            }
+        )
         return step._action()
 
     def _action(self):
@@ -53,19 +86,31 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
         person = self.env[MODEL_PERSON]._current()
         if not person:
             raise UserError(self.env._("Only a person of the laboratory signs documents."))
-        if not self.code:
-            self.error = self.env._("Enter the code your signing authenticator shows now.")
-            return self._action()
-        if error := person._signing_try_code(self.code):
-            # Shown on the step again rather than raised, so the count of wrong codes is kept.
-            self.write({"code": False, "error": error.args[0]})
-            return self._action()
+        if not self.review_summary or not person._signing_window_open():
+            if not self.code:
+                self.error = self.env._("Enter the code your signing authenticator shows now.")
+                return self._action()
+            if error := person._signing_try_code(self.code):
+                # Shown on the step again rather than raised, so the count of wrong codes is kept.
+                self.write({"code": False, "error": error.args[0]})
+                return self._action()
+        return self._confirm_document()
+
+    def _confirm_document(self):
         if not self.document_model:
             return {"type": "ir.actions.act_window_close"}
         if not self.document_id:
             raise UserError(self.env._("This action does not sign."))
+        if self.document_model == MODEL_HANDOVER_RECORD:
+            # The staff member confirmed before the customer signs, so the customer's signing screen opens next.
+            record = self.env[MODEL_HANDOVER_RECORD].browse(self.document_id).exists()
+            if not record:
+                raise UserError(self.env._("This action does not sign."))
+            return record.action_open_customer_signing()
         try:
             document = model_as(self.env, self.document_model, self.env[MODEL_APPROVAL_MIXIN]).browse(self.document_id)
         except (KeyError, TypeError):
             raise UserError(self.env._("This action does not sign.")) from None
+        if self.review_summary and str(document["write_date"]) != self.reviewed_write_date:
+            raise UserError(self.env._("This record changed. Open the confirmation again to review it."))
         return document.action_sign() or {"type": "ir.actions.act_window_close"}

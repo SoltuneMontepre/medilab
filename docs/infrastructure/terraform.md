@@ -12,12 +12,14 @@ Terraform manages the `soltunemontepre.tech` zone's records and the tunnel that 
 | Public hostnames | `modules/tunnel` | One per web host name, each sending its requests to `http://traefik.kube-system.svc.cluster.local:80` |
 | Fallback         | `modules/tunnel` | Any other host name on the tunnel gets a 404                                                          |
 | Web DNS records  | `modules/dns`    | A proxied CNAME per web host name to `<tunnel-id>.cfargotunnel.com`                                   |
-| Mail DNS records | `modules/dns`    | The unproxied records in `mail_dns_records` that authenticate the sending domain with Brevo           |
+| Mail DNS records | `modules/dns`    | The unproxied records Brevo returns for the sending domain, which authenticate it with Brevo          |
 
 - The web host names are `lims.soltunemontepre.tech`, `argocd.soltunemontepre.tech`, `mail.soltunemontepre.tech`, `cloudbeaver.soltunemontepre.tech`, `grafana.soltunemontepre.tech` and `office.soltunemontepre.tech`; add one by adding it to `web_hostnames` in `infra/dns.tf`, which creates its record and its public hostname together.
 - The tunnel's token is the sensitive output `tunnel_token`. Terraform does not store it in Doppler; see `CLOUDFLARE_TUNNEL_TOKEN` in [Secrets](secrets.md).
 - Deleting a host name from `web_hostnames` and applying removes its record and its public hostname.
-- `mail_dns_records` in `infra/variables.tf` holds the records Brevo shows when `notify.soltunemontepre.tech` is added as a sending domain: the `brevo-code` TXT, the DKIM record and the `_dmarc` TXT. They are not secret and are committed. The map is empty until Brevo is set up, and `task tf:plan` then shows no mail record; see [Setting up Brevo](../specs/brevo.md#setting-up).
+- `infra/mail.tf` adds `notify.soltunemontepre.tech` to Brevo through its API with `BREVO_API_KEY`, when Brevo does not have it yet. The next apply reads the records Brevo returns for the domain, the `brevo-code` TXT, the DKIM records, two `brevo1._domainkey` and `brevo2._domainkey` CNAMEs or one TXT, and the `_dmarc` TXT, and creates them. Once they are created or changed, it asks Brevo to authenticate the domain and waits up to two minutes for it; if Brevo has not authenticated it by then, the apply fails and the next apply asks again.
+- While `BREVO_API_KEY` is empty, Terraform does not call Brevo and creates no mail record. Emptying it later deletes the records, and Brevo stops authenticating the domain. See [Setting up Brevo](../specs/brevo.md#setting-up).
+- The local-exec steps that call Brevo need `sh` and `curl`.
 
 Terraform also creates the `medilab-release` R2 bucket, from which phones download Medilab Mobile; see [cd-mobile-app](pipelines.md#cd-mobile-app).
 

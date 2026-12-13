@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_machine_booking_move_refuse_form" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.move.refuse.form</field>
+        <field name="model">medilab.machine.booking.move.refuse</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="booking_id" readonly="1" string="Booking" />
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_refuse" type="object" string="Refuse Move" class="btn-danger" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

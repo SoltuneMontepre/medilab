@@ -15,8 +15,8 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_ORGANISATION,
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SOURCE,
+    MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import AI_KEY_PARAMETER
 from odoo.addons.sol_onboarding.services import fetcher
 
 MAX_PASSES = 50
@@ -34,8 +34,9 @@ class OnboardingCase(TransactionCase):
         cls.env[MODEL_ONBOARDING_ORGANISATION].search([]).write({"active": False})
         # The shipped sources would otherwise join every run and refresh.
         cls.env[MODEL_ONBOARDING_SOURCE].sudo().search([]).enabled = False
-        # A key set in the database would send the rows of every list to the real API.
-        cls.env["ir.config_parameter"].sudo().set_str(AI_KEY_PARAMETER, None)
+        # An assistant that is set up would send the rows of every list to the real model.
+        staged_model = type(cls.env[MODEL_ONBOARDING_STAGED_RECORD])
+        cls.startClassPatcher(patch.object(staged_model, "_ai_assistant", lambda _records: None))
         cls.source = (
             cls.env[MODEL_ONBOARDING_SOURCE]
             .sudo()

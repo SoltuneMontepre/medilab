@@ -8,4 +8,31 @@
         <!-- Odoo colours the portal's links and primary buttons with the company's e-mail colours; the theme's apply. -->
         <xpath expr="//head/t[@t-if='not website']" position="replace" />
     </template>
+
+    <template id="portal_breadcrumb_labels" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//a[@href='/my/home']" position="replace">
+            <a href="/my/home" class="o_medilab_portal_back"><i class="oi" data-icon="arrow_back" aria-hidden="true" /><span>My account</span></a>
+        </xpath>
+    </template>
+
+    <template id="portal_document_table" inherit_id="portal.portal_table">
+        <xpath expr="//div[contains(@t-attf-class, 'table-responsive')]" position="attributes">
+            <attribute name="t-attf-class">card table-responsive #{classes if classes else ''}</attribute>
+        </xpath>
+        <xpath expr="//table" position="attributes">
+            <attribute name="class">o_list_table position-relative table table-hover o_list_table_ungrouped o_portal_my_doc_table mb-0</attribute>
+        </xpath>
+    </template>
+
+    <template id="portal_document_sidebar" inherit_id="portal.portal_record_sidebar">
+        <xpath expr="//div[@id='sidebar_content']" position="attributes">
+            <attribute name="class" add="card card-body align-self-start w-100" separator=" " />
+        </xpath>
+    </template>
+
+    <template id="portal_document_heading" inherit_id="portal.portal_searchbar">
+        <xpath expr="//span[hasclass('navbar-brand')]" position="replace">
+            <h1 t-else="" class="mb-0 me-auto" t-out="title or 'No title'" />
+        </xpath>
+    </template>
 </odoo>

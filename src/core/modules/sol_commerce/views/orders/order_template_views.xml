@@ -15,7 +15,7 @@
         <field name="name">medilab.order.template.form</field>
         <field name="model">medilab.order.template</field>
         <field name="arch" type="xml">
-            <form create="0" duplicate="0">
+            <form create="0" duplicate="0" class="o_medilab_order_template">
                 <header>
                     <button name="action_create_order" type="object" string="Create order" class="btn-primary" invisible="not active or not source_customer_matches" groups="sol_laboratory.group_permission_order_create_all" />
                 </header>
@@ -24,22 +24,35 @@
                         The source order's customer has changed. This template cannot be reused. Archive or delete it, then save a new template from the correct order.
                     </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
-                    <div class="oe_title"><label for="name" /><h1><field name="name" /></h1></div>
-                    <group>
-                        <field name="customer_id" />
-                        <field name="source_order_id" />
-                        <field name="source_customer_matches" invisible="1" />
-                        <field name="active" invisible="1" />
-                    </group>
-                    <field name="line_ids" required="1">
-                        <list editable="bottom">
-                            <control>
-                                <create string="Add a parameter or package" />
-                            </control>
-                            <field name="product_id" string="Parameter or package" domain="['|', ('parameter_id', '!=', False), ('service_package_id', '!=', False)]" options="{'no_create': True}" />
-                            <field name="quantity" />
-                        </list>
-                    </field>
+                    <div class="o_medilab_order_template_heading">
+                        <div class="oe_title">
+                            <label for="name" />
+                            <h1><field name="name" /></h1>
+                        </div>
+                        <div class="o_medilab_order_template_metadata">
+                            <div>
+                                <label for="customer_id" />
+                                <field name="customer_id" />
+                            </div>
+                            <div>
+                                <label for="source_order_id" />
+                                <field name="source_order_id" />
+                            </div>
+                        </div>
+                    </div>
+                    <field name="source_customer_matches" invisible="1" />
+                    <field name="active" invisible="1" />
+                    <div class="o_medilab_order_template_lines">
+                        <field name="line_ids" required="1">
+                            <list editable="bottom">
+                                <control>
+                                    <create string="Add a parameter or package" />
+                                </control>
+                                <field name="product_id" string="Parameter or package" domain="['|', ('parameter_id', '!=', False), ('service_package_id', '!=', False)]" options="{'no_create': True}" />
+                                <field name="quantity" width="80px" />
+                            </list>
+                        </field>
+                    </div>
                 </sheet>
             </form>
         </field>

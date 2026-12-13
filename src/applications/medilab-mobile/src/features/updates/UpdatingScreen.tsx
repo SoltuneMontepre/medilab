@@ -60,11 +60,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.lg,
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.surface,
     padding: space.xl,
     ...shadow.md,
   },
-  logo: { width: 64, height: 64, borderRadius: radius.lg },
+  logo: { width: 64, height: 64, borderRadius: radius.surface },
   center: { textAlign: "center" },
   action: { alignSelf: "stretch" },
 });

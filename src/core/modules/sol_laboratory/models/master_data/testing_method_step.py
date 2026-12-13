@@ -47,6 +47,19 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
     _sequence_positive = models.Constraint("CHECK(sequence > 0)", "A step number must be 1 or more.")
     _duration_positive = models.Constraint("CHECK(duration_minutes > 0)", "A step takes at least one minute.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        steps = super().create(vals_list)
+        steps.method_id._close_completed_setup_of_ways()
+        return steps
+
+    def write(self, vals):
+        methods = self.method_id
+        result = super().write(vals)
+        if {"duration_minutes", "method_id"} & set(vals):
+            (methods | self.method_id)._close_completed_setup_of_ways()
+        return result
+
     @api.depends("method_id", "sequence")
     def _compute_display_name(self):
         for step in self:

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_machine_booking_form_preemption" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.form.preemption</field>
+        <field name="model">medilab.machine.booking</field>
+        <field name="inherit_id" ref="view_medilab_machine_booking_form" />
+        <field name="arch" type="xml">
+            <button name="action_cancel" position="after">
+                <field name="can_preempt" invisible="1" />
+                <button name="action_preempt" type="object" string="Preempt Booking" class="btn-danger" invisible="not can_preempt" />
+            </button>
+            <xpath expr="//sheet/group" position="after">
+                <group name="preemption" string="Preempted" invisible="not preempted_at">
+                    <field name="preempted_by_id" />
+                    <field name="preempted_at" />
+                    <field name="preempted_for_test_id" invisible="not preempted_for_test_id" />
+                    <field name="preempted_reason" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

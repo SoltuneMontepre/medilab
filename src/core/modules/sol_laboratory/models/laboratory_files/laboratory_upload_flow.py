@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     NOT_FOUND,
     PENDING,
     SYNCED,
+    UPLOADED,
 )
 from odoo.addons.sol_laboratory.constants.laboratory_uploads import (
     COMPLETED,
@@ -352,7 +353,7 @@ class LaboratoryUploadFlow(models.Model, LaboratoryUploadFlowBase):
         current = file.sudo().current_version_id
         version = file._add_version(
             content=self.content_id._canonical(),
-            source=SYNCED,
+            source=SYNCED if self.device_id else UPLOADED,
             user=uploader,
             device=self.device_id,
             base_version=self.base_version_id,

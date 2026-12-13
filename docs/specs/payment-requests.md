@@ -13,7 +13,7 @@ Ask the customer for money without posting a customer invoice before the money i
 - Sending a quotation with an advance creates its **advance payment request**: the order, the quotation version, the requested amount (full, a percentage or a fixed amount), the payment deadline and the payment means (PayOS online, bank transfer, cash). The request and its notice are written in the customer's language. Only the current request takes new payments.
 - Confirming the order of a customer who is not allowed to order on credit creates its **balance payment request**: the order total less the verified money already applied to the order. The request has no deadline. Verified installments stay applied to the order and the request remains open until the full balance is verified. Sales sets on the quotation when it is due: at sample collection, which puts the amount still due on the collection task, or before the report, the default. The balance holds back neither sample collection nor testing, and the issued report is released to the customer once the order is paid in full.
 - A customer allowed to order on credit gets no payment request. Their quotation is sent without an advance and accepted on the portal, and the accountant posts the final invoice once testing is completed ([Invoices](invoices.md)).
-- The portal shows each request's amount, the verified money applied to it, the payments awaiting verification and the amount still needed. An unpaid advance request past its deadline is expired, not an overdue invoice.
+- The portal payment request card shows the request's amount, verified payments applied to that request, payments awaiting verification and the amount still needed. The card omits the collection method. An unpaid advance request past its deadline is expired, not an overdue invoice.
 - A quotation that already has a posted advance invoice keeps that invoice. Its existing payment still accepts the quotation. Sales settles the posted advance before sending a revision.
 
 ### Payments and their invoices
@@ -41,6 +41,7 @@ Once the accountant confirms the payment, the rules for verified money apply; on
 
 ### Revisions
 
+- Declining a quotation immediately supersedes its advance request and cancels its open PayOS links.
 - Sending a revision supersedes the old request: it stops taking new payments and its open PayOS links are cancelled. A cancelled link does not guarantee that no money arrives; a transfer received through an old link is recorded once and reviewed by the accountant before it is applied to the new request.
 - Verified money stays on the same order. The new request deducts it from the advance still needed and never asks the customer to pay it again. A posted invoice is never reset or cancelled because the quotation changed; the final invoice deducts every advance invoice, and an overpayment is corrected by an adjustment.
 - Agreed service prices exclude VAT. When the applicable VAT changes before payment, Sales sends a new version with the new tax, total and advance.
@@ -56,7 +57,7 @@ stateDiagram-v2
     [*] --> open: quotation sent with an advance, or order confirmed with a balance due
     open --> funded: verified payments reach the requested amount
     open --> expired: the advance deadline passes before the full amount is received
-    open --> superseded: revision sent
+    open --> superseded: quotation declined or revision sent
     expired --> open: Sales extends the quotation
     expired --> funded: full amount received before the deadline, verified later
     expired --> superseded: revision sent

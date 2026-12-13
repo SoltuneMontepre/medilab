@@ -43,11 +43,12 @@
     </template>
 
     <template id="quotation_page" name="Quotation">
+        <t t-set="title" t-value="quotation.code" />
         <t t-call="portal.frontend_layout">
-            <t t-set="title" t-value="quotation.code" />
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
             <t t-set="quotation_classes" t-value="{'sent': 'text-bg-warning', 'accepted': 'text-bg-success', 'declined': 'text-bg-danger', 'expired': 'text-bg-danger', 'replaced': 'text-bg-light border'}" />
             <t t-set="show_discount" t-value="any(lines.mapped('discount'))" />
+            <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
             <div class="container py-4 o_medilab_order_page">
                 <a t-att-href="'/orders/%s' % order.id" class="d-inline-flex align-items-center text-decoration-none small mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to the order</a>
                 <div t-if="error" class="alert alert-danger" role="alert" t-out="error" />
@@ -57,6 +58,7 @@
                 <div t-if="revising" class="alert alert-warning" role="alert">
                     This quotation is being revised. Its items are shown again when the new revision is sent.
                 </div>
+                <div t-if="verifying" class="alert alert-info mb-4" role="status">We are verifying your payment.</div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <h1 class="mb-0">Quotation <t t-out="quotation.code" /></h1>
@@ -121,9 +123,8 @@
                                         </tr>
                                     </tbody>
                                     <tfoot>
-                                        <t t-if="not revising" t-call="sol_commerce.quoted_totals">
-                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
-                                        </t>
+                                        <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        <t t-if="not revising" t-call="sol_commerce.quoted_totals" />
                                         <tr t-else="">
                                             <th t-att-colspan="4 if show_discount else 3">Total including VAT</th>
                                             <th class="text-end text-nowrap" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
@@ -144,22 +145,35 @@
                         <div t-if="quotation.decline_reason" class="alert alert-danger mb-4" role="status">
                             <p class="mb-0">Reason for declining: <t t-out="quotation.decline_reason" /></p>
                         </div>
-                        <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
-                        <div t-if="verifying" class="alert alert-info mb-4" role="status">We are verifying your payment.</div>
                         <section t-if="quotation.status == 'sent' and not verifying" class="card mb-4" aria-labelledby="medilab_quotation_decline_title">
                             <div class="card-header bg-transparent">
                                 <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>
                             </div>
                             <div class="card-body">
-                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                                    <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
-                                    <div class="mb-3">
-                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label>
-                                        <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#quotation_decline_dialog"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
+                                <div class="modal fade" id="quotation_decline_dialog" tabindex="-1" aria-labelledby="quotation_decline_title" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <form class="modal-content" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                            <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
+                                            <div class="modal-header">
+                                                <h2 class="modal-title fs-5" id="quotation_decline_title">Decline quotation</h2>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+                                            </div>
+                                            <div class="modal-body">
+                                                <p t-out="quotation.code" />
+                                                <p>Sales will be notified and the order stays open.</p>
+                                                <p t-if="advance">The advance payment request will be superseded.</p>
+                                                <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
+                                                <textarea id="quotation_decline_reason" name="reason" class="form-control o_medilab_local_required" rows="3" placeholder="Reason" required="required" title="Enter a reason." />
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep the quotation</button>
+                                                <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
-                                </form>
+                                </div>
                             </div>
                         </section>
                         <section class="card mb-4" aria-labelledby="medilab_quotation_revisions_title">

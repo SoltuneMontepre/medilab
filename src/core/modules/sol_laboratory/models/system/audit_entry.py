@@ -43,9 +43,16 @@ class AuditEntry(models.Model, AuditEntryBase):
     if not TYPE_CHECKING:
         # The Odoo user who acted; empty when the system or someone not signed in acted.
         user_id = fields.Many2one(MODEL_RES_USERS, readonly=True, ondelete="restrict")
-        # Where the action came from: a screen, the API, a scheduled job or the system installing or upgrading a module.
+        # Where the action came from: a screen, the API, a scheduled job, the system installing or upgrading a module, or
+        # the assistant acting for the signed-in person, which the Assistant module records.
         source = fields.Selection(
-            [("screen", "Screen"), ("api", "API"), ("job", "Scheduled Job"), ("system", "System")],
+            [
+                ("screen", "Screen"),
+                ("api", "API"),
+                ("job", "Scheduled Job"),
+                ("system", "System"),
+                ("assistant", "Assistant"),
+            ],
             required=True,
             readonly=True,
         )
@@ -82,6 +89,10 @@ class AuditEntry(models.Model, AuditEntryBase):
         parent_id = fields.Integer(string="Parent Document ID", readonly=True)
         # The job run that acted, when the source is a job.
         job_run_id = fields.Many2one(MODEL_JOB_RUN, readonly=True, ondelete="restrict", index="btree_not_null")
+        # Technical name of the record another module names as the cause of the entry, such as an action of the assistant.
+        cause_model = fields.Char(string="Cause Type", readonly=True)
+        # Id of the record that caused the entry.
+        cause_id = fields.Integer(string="Cause ID", readonly=True)
         # What happened, for actions without field changes, such as the name of a deleted document; a note the system
         # writes is kept in every installed language.
         note = fields.Text(readonly=True, translate=True)
@@ -95,6 +106,7 @@ class AuditEntry(models.Model, AuditEntryBase):
     _user_date_index = models.Index("(user_id, create_date)")
     _action_date_index = models.Index("(action, create_date)")
     _create_date_index = models.Index("USING brin (create_date)")
+    _cause_index = models.Index("(cause_model, cause_id) WHERE cause_id IS NOT NULL")
 
     @api.model
     def _selection_document_model(self):
@@ -180,7 +192,8 @@ class AuditEntry(models.Model, AuditEntryBase):
 
     @api.model
     def _origin_values(self):
-        """The source, user and job run of an entry written now."""
+        """The source, user and job run of an entry written now. A module that acts for the person, such as the
+        assistant, overrides it to set its source and the record that caused the entry."""
         if run_id := self.env.context.get(JOB_RUN_CONTEXT):
             # The user who ran the job by hand, or none for a scheduled run.
             run = self.env[MODEL_JOB_RUN].sudo().browse(run_id)

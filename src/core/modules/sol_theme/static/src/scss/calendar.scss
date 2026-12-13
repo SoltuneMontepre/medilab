@@ -4,7 +4,7 @@
     .o_calendar_header {
         background: $ml-surface;
         border-bottom: 1px solid $ml-border !important;
-        border-radius: $ml-radius-lg $ml-radius-lg 0 0;
+        border-radius: $ml-radius-surface $ml-radius-surface 0 0;
 
         h5 {
             color: $ml-primary;
@@ -21,7 +21,7 @@
         .o_calendar_button_prev,
         .o_calendar_button_next,
         .o_calendar_button_today {
-            border-radius: $ml-radius-sm;
+            border-radius: $ml-radius-control;
         }
     }
 
@@ -40,7 +40,7 @@
     --o-cw-border-color: #{$ml-border};
     background: $ml-surface !important;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow;
     overflow: hidden;
 
@@ -82,6 +82,40 @@
 
         .fc-more-link {
             color: $ml-accent !important;
+            border-radius: $ml-radius-control;
+        }
+
+        .fc-daygrid-event:not(.fc-daygrid-block-event) {
+            border-radius: $ml-radius-control;
+        }
+
+        .fc-daygrid-block-event {
+            border-radius: 0;
+            &.fc-event-start {
+                border-start-start-radius: $ml-radius-control;
+                border-end-start-radius: $ml-radius-control;
+            }
+            &.fc-event-end {
+                border-start-end-radius: $ml-radius-control;
+                border-end-end-radius: $ml-radius-control;
+            }
+        }
+
+        .fc-timegrid-event {
+            border-radius: 0;
+            &.fc-event-start {
+                border-top-left-radius: $ml-radius-control;
+                border-top-right-radius: $ml-radius-control;
+            }
+            &.fc-event-end {
+                border-bottom-left-radius: $ml-radius-control;
+                border-bottom-right-radius: $ml-radius-control;
+            }
+        }
+
+        .fc-daygrid-week-number {
+            border-radius: 0;
+            border-end-end-radius: $ml-radius-control;
         }
 
         .fc-event:not(.o_event_dot):not(.fc-dragging) {
@@ -105,7 +139,7 @@
     .o_calendar_sidebar {
         background: $ml-surface;
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
         box-shadow: $ml-shadow-sm;
         padding-top: 0.75rem;
         padding-bottom: 0.75rem;
@@ -154,7 +188,7 @@
 
         .o_calendar_filter_item:hover {
             background: $ml-bg;
-            border-radius: $ml-radius-sm;
+            border-radius: $ml-radius-control;
         }
     }
 }
@@ -166,7 +200,7 @@
     .o_activity_view_table {
         background: $ml-surface !important;
         border: 1px solid $ml-border !important;
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
         box-shadow: $ml-shadow;
         overflow: hidden;
         margin-bottom: 0 !important;
@@ -192,7 +226,7 @@
             .o_template_element:hover {
                 color: $ml-success !important;
                 background: $ml-success-soft;
-                border-radius: $ml-radius-sm;
+                border-radius: $ml-radius-control;
             }
         }
     }

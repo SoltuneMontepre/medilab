@@ -120,7 +120,7 @@ describe("WF-03 manual test cases: task assignment and claiming", () => {
     receivedSample([PARAMETERS.lead]).then((sample) => {
       const [lead] = sample.tests;
       step("The head of department assigns the sample to himself from the department queue");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
       cy.contains(".o_data_row", lead.task.name).find("button[name=action_assign_sample]").click();
@@ -153,7 +153,7 @@ describe("WF-03 manual test cases: task assignment and claiming", () => {
         callAs(ADMINISTRATOR, "medilab.task", "read", [[doneTask.id, lead.task.id], fields]).then(([done, cancelled]) => {
           expect(done.status, "Clean fume hood 1").to.equal("done");
           expect(cancelled.status, "the cancelled testing task").to.equal("cancelled");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           [
             ["Clean fume hood 1", done],
             [lead.task.name, cancelled],
@@ -179,7 +179,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
   it("MTC-WF03-019 keeps the plan and the booking to the way of testing the customer accepted", () => {
     assignedSample({ accepted: "sol_demo.demo_parameter_method_lead_icpoes" }).then(({ test }) => {
       step("The head of department reads the accepted way of testing and the booking the plan reserved");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.get(".o_field_widget[name=accepted_method_id]").should("contain", "SMEWW 3120:2023");
       cy.get(".o_field_widget[name=accepted_method_id]").find("input").should("not.exist");
@@ -237,7 +237,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
       cy.get(".modal").should("not.exist");
       callAs(ADMINISTRATOR, "medilab.parameter.authorization", "search_count", [[["person_id.name", "=", "Lý Văn Hùng"], ["parameter_id.name", "=", NITRITE]]]).should("eq", 0);
       step("The head of department finds the test still with Lý Văn Hùng");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.get(".o_field_widget[name=status]").should("be.visible");
       cy.readRecord(test.task, ["assignee_id", "status"]).should((task) => {
@@ -301,7 +301,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
         toggleFilter("Calibration Overdue");
         cy.contains(".o_data_row", "UV-Vis spectrophotometer 1").should("be.visible");
         step(`The ${NITRITE} test goes back to the plan, which finds it no slot`);
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(test);
         cy.contains(".o_form_view .alert-warning", "No machine can finish this test before its due date, and no subcontractor offers a way of testing for it.").should(
           "be.visible",
@@ -356,7 +356,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
         callAs(HEAD, "medilab.overtime", "create", [{ person_id: tester.id, starts_at: at(20), ends_at: at(23), reason }]),
       );
       step("The head of department records OverTime that ends before it starts");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       newRecord(() => openMenu(MENU.laboratory, MENU.schedule, MENU.overtime));
       pick("person_id", "Đặng Thị Lan");
       typeTime(at(22), zone);
@@ -538,7 +538,7 @@ describe("WF-03 manual test cases: room booking with the machine", () => {
         expect(proposal.starts_at, "the slot the plan proposes for the queued test").to.be.a("string");
         return freeTester(proposal, test).then((selectedTester) => {
           step("The head of department opens the queued test's proposal from the machine schedule");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.visit(`/odoo/machine-schedule/${proposal.id}`);
           cy.contains(`${ACTIONS} button`, "Book Machine").should("be.visible");
           step("The administrator books the Colorimetry room over the proposal's colour-development step");

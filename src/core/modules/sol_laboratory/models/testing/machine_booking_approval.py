@@ -149,7 +149,7 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
                 booking,
                 f"machine_booking:{booking.id}:{tester.id}:{stamp}:approved",
                 lambda env, booking=booking, start=start: env._(
-                    "%(booking)s is approved: it starts at %(start)s.",
+                    "The booking of %(booking)s is approved: it starts at %(start)s.",
                     booking=booking.display_name,
                     start=notice_datetime(env, start),
                 ),

@@ -27,7 +27,6 @@ import {
   partnerOf,
   plannedTask,
   receivedSample,
-  recommendation,
   releaseFixtures,
   resetFixtures,
   restoreSettings,
@@ -119,7 +118,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
     receivedSample([PARAMETERS.nitrite, PARAMETERS.ph], { water: WATERS.domestic }).then((sample) => {
       const [nitrite] = sample.tests;
       step("The head of department finds the sample's tasks in the department queue");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
       // The queue opens each department's group under its name.
@@ -214,7 +213,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
     bookedLead().then(({ test, booking }) => {
       const task = { model: "medilab.task", id: booking.task_id[0] };
       step("The head of department moves the task to another person, with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openTask(task);
       openAssign();
       pick("assignee_id", "Lý Văn Hùng");
@@ -381,7 +380,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
     receivedSample([PARAMETERS.lead, PARAMETERS.ph, PARAMETERS.coliforms]).then((sample) => {
       const [lead, ph, coliforms] = sample.tests;
       step("The head of department assigns the sample from one of its tasks in the department queue");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
       cy.contains(".o_data_row", lead.task.name).find("button[name=action_assign_sample]").click();
@@ -461,7 +460,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
   it("TC-F23-03 preserves reservations after a missing reason and lets the head retry", () => {
     assignedNitrite().then(({ test: lead }) => {
       book(lead);
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openTask(lead.task);
       openAssign();
       pick("assignee_id", "Lý Văn Hùng");
@@ -514,7 +513,7 @@ describe("WF-03 planned OverTime", () => {
   });
 
   // Added by Cypress Author on 2026-11-18.
-  it("TC-WF03-A3 lets the head record OverTime and the tester move a booking into it", () => {
+  it("TC-WF03-A3 lets the head record OverTime and move the tester's booking into it", () => {
     const [booking] = fixture.bookings;
     const working = fixture.slots[0];
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: fixture.resourceZone }).format(new Date(`${working}Z`));
@@ -524,7 +523,7 @@ describe("WF-03 planned OverTime", () => {
     const fields = ["person_id", "starts_at", "ends_at", "reason", "create_uid", "write_date"];
 
     step("The head records planned OverTime for the tester without an HR overtime shift");
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     newRecord(() => openMenu(MENU.laboratory, MENU.schedule, MENU.overtime));
     pick("person_id", "Đặng Thị Lan");
     typeTime(evening, fixture.displayZone);
@@ -536,8 +535,7 @@ describe("WF-03 planned OverTime", () => {
       return callAs(ADMIN, "medilab.overtime", "read", [[overtime], fields]).then(([recorded]) => {
         expect(recorded.person_id[0]).to.equal(fixture.tester);
         expect([recorded.starts_at, recorded.ends_at, recorded.reason]).to.deep.equal([evening, night, reason]);
-        step("The tester moves the scheduled booking into the recorded OverTime");
-        cy.signInAs("tester");
+        step("The head moves the tester's scheduled booking into the recorded OverTime");
         cy.openRecord({ model: "medilab.machine.booking", id: booking });
         typeTime(evening, fixture.displayZone);
         cy.intercept("POST", "/web/dataset/call_kw/medilab.machine.booking/web_save").as("savedBooking");

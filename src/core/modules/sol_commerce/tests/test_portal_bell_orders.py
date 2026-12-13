@@ -43,7 +43,7 @@ class TestPortalBellOrders(PortalCase):
         self.assertTrue(notice.portal_visible)
         self.assertTrue(notice.mail_mail_id)
         portal = re.search(
-            rf'<input[^>]*name="{re.escape(EVENT_ORDER_UPDATED)}:popup"[^>]*>', self.page("/my/notifications")
+            rf'<input[^>]*name="{re.escape(EVENT_ORDER_UPDATED)}:popup"[^>]*>', self.page("/my/settings")
         )
         self.assertTrue(portal and "checked" in portal.group(0))
 
@@ -73,9 +73,24 @@ class TestPortalBellOrders(PortalCase):
         self.assertLess(language, bell)
         self.assertLess(bell, user_menu)
 
-    def test_the_list_of_notices_comes_before_the_preferences(self):
+    def test_a_notice_titled_with_its_order_shows_its_event_and_the_order_number(self):
+        notice = self.notice()
+
+        page = self.tree("/orders")
+
+        item = f"//a[@id='bell-notification-{notice.id}']"
+        subject = "".join(self.texts(page, f"{item}//span[contains(@class, 'o_medilab_notification_subject')]//text()"))
+        self.assertIn(self.event.name, subject)
+        self.assertEqual(
+            self.texts(page, f"{item}//span[@class='o_medilab_notification_reference']/text()"), [self.order.name]
+        )
+
+    def test_the_list_of_notices_links_to_preferences_in_settings(self):
         self.notice()
 
         page = self.page("/my/notifications")
 
-        self.assertLess(page.index('id="portal-notifications"'), page.index('id="notification-preferences"'))
+        self.assertIn('id="portal-notifications"', page)
+        self.assertNotIn('id="notification-preferences"', page)
+        self.assertIn('/my/settings#notification-preferences', page)
+        self.assertIn('id="notification-preferences"', self.page("/my/settings"))

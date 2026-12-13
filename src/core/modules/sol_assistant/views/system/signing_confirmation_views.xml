@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_signing_confirmation_form_assistant" model="ir.ui.view">
+        <field name="name">medilab.signing.confirmation.form.assistant</field>
+        <field name="model">medilab.signing.confirmation</field>
+        <field name="inherit_id" ref="sol_laboratory.view_medilab_signing_confirmation_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form/p" position="attributes">
+                <attribute name="invisible">window_open</attribute>
+            </xpath>
+            <xpath expr="//form/group" position="attributes">
+                <attribute name="invisible">window_open</attribute>
+            </xpath>
+            <xpath expr="//form/p" position="before">
+                <field name="window_open" invisible="1" />
+                <p invisible="not window_open">Your signing window is open. Confirm to sign.</p>
+            </xpath>
+        </field>
+    </record>
+</odoo>

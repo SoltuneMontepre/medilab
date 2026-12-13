@@ -64,7 +64,9 @@ class TestSampleRecollection(DispatchCase):
         self.as_person(self.sample, self.head).action_request_recollection()
         tasks = self.testing_tasks()
 
-        self.as_person(self.sample, self.head).action_receive_more("1 L")
+        self.as_person(self.sample, self.head).action_receive_more(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle")
+        )
 
         self.assertEqual(self.sample.status, "testing")
         self.assertEqual(self.collection_tasks().status, "done")

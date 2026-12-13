@@ -23,6 +23,20 @@ REASON_LAB_DATA_INCOMPLETE = "lab_data_incomplete"
 # approved.
 REASON_OVERRUN_UNESTIMATED = "overrun_unestimated"
 
+# What exactly keeps a way from being performed now, within its reason group.
+# It does not apply to the sample type.
+CAUSE_NOT_APPLICABLE = "not_applicable"
+# Nobody of its department is authorized for its parameter.
+CAUSE_NOBODY_AUTHORIZED = "nobody_authorized"
+# Its method has no machine and the way has no duration, so no test of it can be timed.
+CAUSE_NO_DURATION = "no_duration"
+# Its method has machines and none is in use with a valid calibration.
+CAUSE_NO_USABLE_MACHINE = "no_usable_machine"
+# Its subcontractor is archived or its accreditation has expired.
+CAUSE_SUBCONTRACTOR = "subcontractor"
+# The causes the laboratory's head of department resolves in the way's setup, so the way is not offered while one holds.
+SETUP_CAUSES = (CAUSE_NOBODY_AUTHORIZED, CAUSE_NO_DURATION)
+
 # The reasons of Can be performed, the first that applies given first.
 PERFORM_REASONS = (REASON_NO_EQUIPMENT, REASON_CANNOT_PERFORM_YET, REASON_SUBCONTRACTOR_UNAVAILABLE)
 # The reasons an order is not yet assessable, the first that applies given first.

@@ -227,10 +227,19 @@ class TestPayments(InvoicingCase):
         self.assertGreater(day.mismatch_count, 0)
         with self.assertRaises(UserError):
             day.action_lock()
-        day.discrepancies_acknowledged = True
+        self._accept_differences(day, "Settled outside PayOS")
         day.action_lock()
         self.assertEqual(day.status, "locked")
         self.assertEqual(transaction.payment_id.amount, paid)
+
+    def _accept_differences(self, day, note):
+        self.env["medilab.reconciliation.difference.accept"].create({"day_id": day.id, "note": note}).action_accept()
+        transactions = day.transaction_ids.filtered("difference_accepted_at")
+        self.assertTrue(transactions)
+        self.assertEqual(set(transactions.mapped("difference_note")), {note})
+        self.assertEqual(transactions.difference_accepted_by_id, self.env.user)
+        day.invalidate_recordset()
+        self.assertEqual(day.unaccepted_count, 0)
 
     def _payos_receipt_after_the_deadline(self):
         attachment = self.env["ir.attachment"].create({"name": "Quotation", "type": "binary"})
@@ -273,14 +282,13 @@ class TestPayments(InvoicingCase):
         day.action_post_missing_payments()
         self.assertEqual(receipt.payment_id, draft)
         self.assertEqual(draft.state, "draft")
-        day.discrepancies_acknowledged = True
+        self.assertEqual(day.review_count, 1)
         with self.assertRaises(UserError):
             day.action_lock()
         self.assertEqual(day.status, "open")
 
         receipt.payment_request_id.deadline = datetime(2020, 6, 3, 6)
         draft.action_post()
-        day.discrepancies_acknowledged = False
         day.action_lock()
 
         self.assertEqual(day.status, "locked")
@@ -298,7 +306,7 @@ class TestPayments(InvoicingCase):
         self.assertEqual(day.mismatch_count, 1)
         self.assertEqual((day.transfer_total, day.payment_total, day.difference_total), (1_000_000, 0, 1_000_000))
 
-        day.discrepancies_acknowledged = True
+        self._accept_differences(day, "Settled outside PayOS")
         day.action_lock()
         self.assertEqual(day.status, "locked")
 
@@ -347,6 +355,63 @@ class TestPayments(InvoicingCase):
             ),
             1,
         )
+
+    def test_payment_entry_onchange_fills_customer_amount_memo_and_journal(self):
+        payment = self.env["account.payment"].new({"invoice_ids": [Command.set(self.invoice.ids)], "method": "cash"})
+        payment._onchange_invoice_ids()
+
+        self.assertEqual(payment.partner_id, self.invoice.partner_id)
+        self.assertEqual(payment.amount, self.invoice.amount_residual)
+        self.assertEqual(payment.memo, self.invoice.name)
+        self.assertEqual(payment.journal_id.type, "cash")
+
+        empty = self.env["account.payment"].new({"method": "bank_transfer"})
+        empty._onchange_invoice_ids()
+        empty._onchange_payment_request_id()
+        self.assertEqual(empty.journal_id.type, "bank")
+
+        attachment = self.env["ir.attachment"].create({"name": "Quotation", "type": "binary"})
+        quotation = self.env["medilab.quotation"].create(
+            {"order_id": self.order.id, "amount_total": 5_000_000, "attachment_id": attachment.id}
+        )
+        request = self.env["medilab.payment.request"].create(
+            {"order_id": self.order.id, "quotation_id": quotation.id, "kind": "advance", "amount": 2_000_000}
+        )
+        self.assertEqual(request.display_name, request.quotation_id.display_name)
+        self.assertIn(
+            request, self.env["medilab.payment.request"].search([("display_name", "=", request.display_name)])
+        )
+        req_payment = self.env["account.payment"].new({"payment_request_id": request.id})
+        req_payment._onchange_payment_request_id()
+        self.assertEqual(req_payment.partner_id, request.partner_id)
+        self.assertEqual(req_payment.memo, request.quotation_id.code)
+
+    def test_payment_reject_wizard_rejects_the_draft_payment(self):
+        payment = self.pay(1_000_000)
+        action = payment.action_open_payment_rejection()
+        wizards = self.env["medilab.payment.reject"].with_context(**action["context"])
+        wizard = wizards.create({"reason": "Duplicate entry"})
+
+        result = wizard.action_reject()
+
+        self.assertEqual(result["type"], "ir.actions.act_window_close")
+        self.assertEqual(payment.state, "canceled")
+        self.assertEqual(payment.rejection_reason, "Duplicate entry")
+
+    def test_reconciliation_day_actions_and_difference_accept_guards(self):
+        day = self.env["medilab.reconciliation.day"].create({"day": "2020-06-02"})
+        open_action = day.with_context(reconciliation_state="matched").action_open_transactions()
+        self.assertEqual(open_action["res_model"], "payment.transaction")
+        accept_action = day.action_accept_differences()
+        self.assertEqual(accept_action["res_model"], "medilab.reconciliation.difference.accept")
+
+        wizard = self.env["medilab.reconciliation.difference.accept"].create({"day_id": day.id, "note": "Rounding"})
+        with self.assertRaises(UserError):
+            wizard.action_accept()
+
+        day.action_lock()
+        with self.assertRaises(UserError):
+            wizard.action_accept()
 
 
 @tagged("post_install", "-at_install")
@@ -659,6 +724,49 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
         self.assertFalse(refused.headers.get("Location"))
         self.assertEqual(len(transaction), 1)
         self.assertFalse(transaction.payment_id)
+
+    def test_a_link_that_cannot_be_created_is_explained_and_the_next_click_starts_another(self):
+        provider = self.env.ref("sol_commerce.payment_provider_payos")
+        method = self.env.ref("sol_commerce.payment_method_payos_qr")
+        provider.is_published = True
+        method.active = True
+        self.authenticate(self.customer.login, self.customer.login)
+        client = PayosClient("id", "key", "checksum-key")
+        # Every code PayOS is asked about belongs to an order of another database.
+        client.request = lambda method, path, payload=None: {
+            "data": {"amount": 61_600, "orderCode": int(path.rsplit("/", 1)[-1]), "status": "PAID"}
+        }
+        environment = patch.dict(
+            "os.environ",
+            {"PAYOS_CLIENT_ID": "id", "PAYOS_API_KEY": "key", "PAYOS_CHECKSUM_KEY": "checksum-key"},
+        )
+        client_from_env = "odoo.addons.sol_commerce.models.invoicing.scheduled_job.payos_client_from_env"
+
+        with environment, patch(client_from_env, return_value=client):
+            refused = self._pay(self.invoice, "payos")
+
+        stuck = self.env["payment.transaction"].search(
+            [("invoice_ids", "in", self.invoice.id), ("provider_code", "=", "payos")]
+        )
+        self.assertEqual(refused.status_code, 200)
+        self.assertIn('id="payos-unavailable"', refused.text)
+        self.assertIn("The payment link could not be created. Go back to the payment and try again.", refused.text)
+        self.assertNotIn("does not match", refused.text)
+        self.assertEqual(stuck.mapped("state"), ["error"])
+
+        client.request = lambda method, path, payload=None: (
+            None if method == "GET" else {"data": {"checkoutUrl": "https://pay.example/second"}}
+        )
+        with environment, patch(client_from_env, return_value=client):
+            opened = self._pay(self.invoice, "payos")
+
+        transactions = self.env["payment.transaction"].search(
+            [("invoice_ids", "in", self.invoice.id), ("provider_code", "=", "payos")]
+        )
+        self.assertEqual(opened.status_code, 303)
+        self.assertEqual(opened.headers["Location"], "https://pay.example/second")
+        self.assertEqual((transactions - stuck).state, "pending")
+        self.assertEqual(stuck.state, "error")
 
     def test_a_finished_payos_job_without_a_link_stays_pending(self):
         provider = self.env.ref("sol_commerce.payment_provider_payos")

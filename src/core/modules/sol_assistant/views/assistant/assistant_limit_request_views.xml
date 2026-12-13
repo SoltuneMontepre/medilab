@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_assistant_limit_request_list" model="ir.ui.view">
+        <field name="name">medilab.assistant.limit.request.list</field>
+        <field name="model">medilab.assistant.limit.request</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" duplicate="0">
+                <field name="create_date" string="Time" />
+                <field name="user_id" widget="many2one_avatar_user" />
+                <field name="used_tokens" />
+                <field name="limit_tokens" />
+                <field name="reason" />
+                <field name="state" widget="badge" decoration-success="state == 'granted'" decoration-danger="state == 'declined'" decoration-warning="state == 'requested'" />
+                <field name="decided_by_id" widget="many2one_avatar_user" optional="show" />
+                <field name="decided_at" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_assistant_limit_request_form" model="ir.ui.view">
+        <field name="name">medilab.assistant.limit.request.form</field>
+        <field name="model">medilab.assistant.limit.request</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" duplicate="0">
+                <header>
+                    <button
+                        name="action_grant_reset"
+                        type="object"
+                        string="Start Today's Count Again"
+                        class="btn-primary"
+                        invisible="state != 'requested'"
+                        groups="sol_laboratory.group_permission_assistant_limit_request_edit_all"
+                        confirm="Start this person's count of the assistant for today again?"
+                    />
+                    <button
+                        name="action_grant_limit"
+                        type="object"
+                        string="Set Daily Limit"
+                        invisible="state != 'requested'"
+                        groups="sol_laboratory.group_permission_assistant_limit_request_edit_all"
+                        confirm="Set this person's own daily limit to the new daily limit?"
+                    />
+                    <button
+                        name="action_decline"
+                        type="object"
+                        string="Decline"
+                        invisible="state != 'requested'"
+                        groups="sol_laboratory.group_permission_assistant_limit_request_edit_all"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="user_id" widget="many2one_avatar_user" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="day" />
+                            <field name="used_tokens" />
+                            <field name="limit_tokens" />
+                        </group>
+                        <group>
+                            <field name="decision" invisible="not decision" />
+                            <field name="decided_by_id" invisible="not decided_by_id" widget="many2one_avatar_user" />
+                            <field name="decided_at" invisible="not decided_at" />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" />
+                        <field name="granted_limit" readonly="state != 'requested'" invisible="state == 'declined'" />
+                        <field name="decline_reason" readonly="state != 'requested'" invisible="state == 'granted'" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_medilab_assistant_limit_request_search" model="ir.ui.view">
+        <field name="name">medilab.assistant.limit.request.search</field>
+        <field name="model">medilab.assistant.limit.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id" />
+                <filter name="requested" string="Requested" domain="[('state', '=', 'requested')]" />
+                <filter name="granted" string="Granted" domain="[('state', '=', 'granted')]" />
+                <filter name="declined" string="Declined" domain="[('state', '=', 'declined')]" />
+                <separator />
+                <filter name="period" string="Day" date="day" />
+                <group>
+                    <filter name="group_by_user" string="Person" context="{'group_by': 'user_id'}" />
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_medilab_assistant_limit_request" model="ir.actions.act_window">
+        <field name="name">Assistant Limit Requests</field>
+        <field name="res_model">medilab.assistant.limit.request</field>
+        <field name="path">assistant-limit-requests</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_requested': 1}</field>
+    </record>
+</odoo>

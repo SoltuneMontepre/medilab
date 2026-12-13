@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCK_MIXIN,
     MODEL_MACHINE_BOOKING,
     MODEL_PARAMETER_AUTHORIZATION,
+    MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_TEST_PARAMETER,
@@ -50,13 +51,20 @@ class ParameterAuthorization(models.Model, ParameterAuthorizationBase):
     def create(self, vals_list):
         authorizations = super().create(vals_list)
         authorizations._replan(authorizations._departments())
+        authorizations._close_completed_setup()
         return authorizations
 
     def write(self, vals):
         departments = self._departments()
         result = super().write(vals)
         self._replan(departments | self._departments())
+        self._close_completed_setup()
         return result
+
+    def _close_completed_setup(self):
+        """An authorization may complete the setup of the ways of its parameter."""
+        ways = self.env[MODEL_PARAMETER_METHOD].sudo().search([("parameter_id", "in", self.parameter_id.ids)])
+        ways._close_completed_setup()
 
     def unlink(self):
         departments = self._departments()

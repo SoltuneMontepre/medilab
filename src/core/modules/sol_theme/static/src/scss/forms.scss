@@ -1,35 +1,9 @@
-// The boxed look of every text input, select and picker: on forms, in the search panel and in the custom filter dialog.
-@mixin ml-input-box {
-  border: 1px solid $ml-border !important;
-  border-radius: $ml-radius !important;
-  background-color: $ml-surface !important;
-  color: $ml-text;
-  font-size: $ml-font-size-base !important;
-  font-weight: 400;
-  line-height: 1.35;
-  min-height: 2.25rem;
-  padding: 0.35rem 0.75rem !important;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-  box-shadow: none !important;
-  width: 100%;
-
-  &::placeholder {
-    color: $ml-text-muted;
-    opacity: 0.85;
-  }
-
-  &:hover:not(:disabled):not(:focus) {
-    border-color: $ml-border-control !important;
-  }
-
-  &:focus,
-  &:focus-visible,
-  &:focus-within {
-    border-color: rgba($ml-primary, 0.45) !important;
-    box-shadow: $ml-focus-ring !important;
-    outline: none;
+// Odoo sizes a list's columns once it is shown. A scrollbar that appears when the rows take their height would
+// narrow the list after that, so the part of a form that scrolls keeps the scrollbar's room.
+.o_action_manager > .o_form_view {
+  &:not(.o_xxl_form_view) > .o_form_view_container > .o_content,
+  &.o_xxl_form_view .o_form_sheet_bg {
+    scrollbar-gutter: stable;
   }
 }
 
@@ -57,7 +31,7 @@
     margin: 0 1.25rem 2rem;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
 
     > h3 {
@@ -124,7 +98,7 @@
       justify-content: center;
       width: 2rem;
       height: 2rem;
-      border-radius: $ml-radius-sm;
+      border-radius: $ml-radius-control;
       background: $ml-secondary-light;
       color: $ml-text-muted;
     }
@@ -207,7 +181,7 @@
     background: $ml-surface;
     border: 1px solid $ml-border;
     border-bottom: none;
-    border-radius: $ml-radius-lg $ml-radius-lg 0 0;
+    border-radius: $ml-radius-surface $ml-radius-surface 0 0;
     box-shadow: none;
     padding: 1.05rem 1.25rem 0;
     margin: 0;
@@ -257,7 +231,7 @@
     background: $ml-surface;
     border: 1px solid $ml-border;
     border-top: none;
-    border-radius: 0 0 $ml-radius-lg $ml-radius-lg;
+    border-radius: 0 0 $ml-radius-surface $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 0 1.25rem 1.25rem;
     margin: 0 0 1rem !important;
@@ -269,7 +243,7 @@
   .o_form_sheet > .o_group:not(:has(.o_field_one2many)):not(:has(.o_field_x2many)):not(:has(.o_list_renderer)):first-child {
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 0.85rem 1.25rem 0.65rem;
     margin: 0 0 1rem !important;
@@ -293,7 +267,7 @@
 
   .o_form_sheet > .oe_title:not(:has(+ .o_group)) {
     border-bottom: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     padding-bottom: 1rem;
   }
 
@@ -386,18 +360,15 @@
   .o_form_label,
   label.o_form_label,
   .o_wrap_label .o_form_label {
-    color: $ml-text-muted !important;
-    font-size: $ml-font-size-xs !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.04em;
-    line-height: 1.35;
+    @include ml-field-label;
     margin-bottom: 0;
   }
 
   .o_wrap_label:has(+ .o_wrap_input .o_required_modifier:not(.o_readonly_modifier)) .o_form_label::after,
   .o_wrap_label:has(+ .o_cell .o_required_modifier:not(.o_readonly_modifier)) .o_form_label::after,
   .o_wrap_label:has(+ .o_wrap_input .o_required_modifier.o_readonly_modifier > .o_many2one:empty) .o_form_label::after,
-  .o_wrap_label:has(+ .o_cell .o_required_modifier.o_readonly_modifier > .o_many2one:empty) .o_form_label::after {
+  .o_wrap_label:has(+ .o_cell .o_required_modifier.o_readonly_modifier > .o_many2one:empty) .o_form_label::after,
+  .o_form_label.o_medilab_signing_code_label::after {
     content: " *";
     color: $ml-danger;
     font-weight: 700;
@@ -461,13 +432,19 @@
   }
 
   .o_input:not(.o_searchview_input),
-  .form-control:not(.o_searchview),
+  .form-control:not(.o_searchview):not(.o-mail-Composer-inputStyle),
   .form-select,
   .o_field_widget input:not([type="checkbox"]):not([type="radio"]),
   .o_field_widget textarea,
   .o_field_widget select,
   .o_field_widget .o_input {
     @include ml-input-box;
+  }
+
+  select.form-select,
+  .o_field_widget select.o_input {
+    appearance: none;
+    -webkit-appearance: none;
   }
 
   .oe_title {
@@ -494,7 +471,7 @@
     width: 100% !important;
 
     .o_input {
-      border-radius: $ml-radius !important;
+      border-radius: $ml-radius-control !important;
     }
   }
 
@@ -518,13 +495,7 @@
     textarea,
     select,
     .o_input {
-      border-color: $ml-danger !important;
-      background-color: $ml-danger-soft !important;
-      color: $ml-text !important;
-
-      &:hover:not(:disabled):not(:focus) {
-        border-color: $ml-danger !important;
-      }
+      @include ml-invalid-control;
     }
 
     &:focus-within {
@@ -532,9 +503,7 @@
       textarea,
       select,
       .o_input {
-        border-color: $ml-danger !important;
-        box-shadow: 0 0 0 3px rgba($ml-danger, 0.16) !important;
-        background-color: $ml-surface !important;
+        @include ml-invalid-control-focus;
       }
     }
   }
@@ -568,7 +537,7 @@
     min-height: 2.25rem;
     padding: 0.35rem 0.75rem !important;
     border: 1px solid $ml-border !important;
-    border-radius: $ml-radius !important;
+    border-radius: $ml-radius-control !important;
     background-color: $ml-surface !important;
     color: $ml-text;
 
@@ -620,8 +589,8 @@
     }
 
     &:focus-within {
-      border-color: rgba($ml-primary, 0.45) !important;
-      box-shadow: $ml-focus-ring !important;
+      border-color: $input-focus-border-color !important;
+      box-shadow: $input-focus-box-shadow !important;
       background-color: $ml-surface !important;
     }
 
@@ -715,8 +684,8 @@
 
     &:focus-within .o_field_tags.o_input,
     &:focus-within .o_tags_input {
-      border-color: rgba($ml-primary, 0.45) !important;
-      box-shadow: $ml-focus-ring !important;
+      border-color: $input-focus-border-color !important;
+      box-shadow: $input-focus-box-shadow !important;
       background-color: $ml-surface !important;
     }
 
@@ -752,27 +721,6 @@
         border-color: $ml-danger !important;
         box-shadow: 0 0 0 3px rgba($ml-danger, 0.16) !important;
         background-color: $ml-surface !important;
-      }
-    }
-  }
-
-  .o-autocomplete--dropdown-menu {
-    border: 1px solid $ml-border !important;
-    border-radius: $ml-radius !important;
-    box-shadow: $ml-shadow !important;
-    background: $ml-surface !important;
-    padding: 0.25rem !important;
-
-    .dropdown-item,
-    .ui-menu-item-wrapper {
-      border-radius: $ml-radius-sm;
-      color: $ml-text;
-
-      &.ui-state-active,
-      &:hover,
-      &:focus {
-        background-color: $ml-primary-light !important;
-        color: $ml-primary !important;
       }
     }
   }
@@ -817,7 +765,7 @@
     min-height: 2.25rem;
     padding: 0.35rem 0.75rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-control;
     background: $ml-bg;
     color: $ml-text;
     font-weight: 400;
@@ -858,7 +806,7 @@
   .tab-content > .tab-pane > .alert {
     border: 1px solid transparent;
     border-left-width: 4px;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     box-shadow: none;
     font-size: $ml-font-size-base;
     font-weight: 500;
@@ -920,6 +868,10 @@
     }
   }
 
+  .o_field_statusbar > .o_statusbar_status {
+    border-radius: $ml-radius-surface;
+  }
+
   .o_form_statusbar {
     background-color: $ml-bg;
     border: none;
@@ -930,15 +882,12 @@
       background-color: $ml-surface;
     }
 
-    .o_statusbar_buttons .btn {
-      border-radius: $ml-radius !important;
-      font-weight: 600;
-      font-size: $ml-font-size-xs;
-      letter-spacing: 0.03em;
-      padding: 0.45rem 1rem;
-    }
 
     .o_statusbar_secondary_actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem;
       padding-left: 0.75rem;
       margin-left: 0.25rem;
       border-left: 1px solid $ml-border;
@@ -948,12 +897,19 @@
         margin-left: 0;
         border-left: none;
       }
+
+      &:not(:has(.btn:not(.o_invisible_modifier))) {
+        display: none;
+      }
     }
 
     .o_statusbar_buttons {
+      flex-shrink: 0;
       padding-right: 1rem;
       margin-right: 1rem;
       border-right: 1px solid $ml-border;
+
+      .btn { white-space: nowrap; }
 
       &:empty,
       &:not(:has(.btn)) {
@@ -967,9 +923,13 @@
       border-right: none !important;
     }
 
+    .o_field_statusbar {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .o_statusbar_status {
-      flex-wrap: nowrap !important;
-      flex-shrink: 0;
+      flex-shrink: 1;
       align-items: center;
 
       // A step's arrow tip and the notch of the step after it cover the caret's width, so those sides add it to their
@@ -1005,20 +965,11 @@
     }
   }
 
-  .oe_button_box .oe_stat_button {
-    border-radius: $ml-radius !important;
-    border-color: $ml-border !important;
-
-    &:hover {
-      background: $ml-bg !important;
-    }
-  }
-
   .oe_subtotal_footer,
   .o_subtotal_footer {
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 1rem 1.25rem;
     margin-top: 0.5rem;
@@ -1070,7 +1021,7 @@
 
       background: $ml-surface;
       border: 1px solid $ml-border;
-      border-radius: $ml-radius-lg;
+      border-radius: $ml-radius-surface;
       box-shadow: $ml-shadow-form;
       width: 100% !important;
       margin: 0 !important;
@@ -1100,14 +1051,6 @@
           .btn span {
             white-space: nowrap !important;
           }
-        }
-
-        .o_list_record_remove,
-        .o_list_controller,
-        .o_list_actions_header {
-          width: 2.5rem !important;
-          min-width: 2.5rem !important;
-          padding-right: 0.5rem !important;
         }
 
         &.table-striped {
@@ -1192,6 +1135,19 @@
   }
 }
 
+// The invoice totals read as a statement: the amount due is text aligned with its label, not a field box.
+.o_form_view .oe_subtotal_footer .o_cell > .d-flex {
+  align-items: baseline;
+
+  > .o_field_widget.o_readonly_modifier {
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-weight: 700 !important;
+  }
+}
+
 .o_form_view .o_notebook {
   margin-top: 0.25rem;
 
@@ -1214,38 +1170,7 @@
   }
 
   .nav-tabs {
-    border-bottom: 1px solid $ml-border;
-    gap: 0.25rem;
     margin-bottom: 0;
-
-    .nav-link {
-      color: $ml-text-muted;
-      border: none;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      margin-bottom: -1px;
-      font-size: $ml-font-size-xs;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-
-      padding: 0.65rem 0;
-      margin-right: 1.5rem;
-      background: transparent;
-      transition: $ml-transition;
-
-      &:hover {
-        color: $ml-text;
-        background: transparent;
-        border-bottom-color: $ml-border-strong;
-      }
-
-      &.active {
-        color: $ml-primary;
-        font-weight: 600;
-        background: transparent;
-        border-bottom-color: $ml-primary;
-      }
-    }
   }
 
   .tab-content {
@@ -1269,7 +1194,7 @@
     > .o_inner_group {
       background: $ml-surface;
       border: 1px solid $ml-border;
-      border-radius: $ml-radius-lg;
+      border-radius: $ml-radius-surface;
       box-shadow: $ml-shadow-form;
       padding: 0.85rem 1.25rem 0.65rem;
       margin: 0 0 1rem !important;
@@ -1313,7 +1238,7 @@
   .o_form_sheet > .d-flex.gap-3 {
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 1.15rem 1.35rem;
     margin: 0 0 1rem;
@@ -1400,7 +1325,7 @@
       padding: 0.85rem 1rem 0.45rem !important;
       background: $ml-surface;
       border: 1px solid $ml-border;
-      border-radius: $ml-radius-lg;
+      border-radius: $ml-radius-surface;
       box-shadow: $ml-shadow-sm;
       box-sizing: border-box;
     }
@@ -1434,7 +1359,7 @@
     flex-wrap: wrap;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 0.85rem 1.25rem 0.65rem;
     margin: 0 0 1rem !important;
@@ -1480,6 +1405,7 @@
   flex: 1 1 auto !important;
   min-width: 0;
   max-width: 40rem;
+  overflow: hidden;
 }
 
 .o_control_panel .o_searchview,
@@ -1488,7 +1414,7 @@
   --bs-box-shadow-inset: none;
   background: $ml-surface !important;
   border: 1px solid $ml-border !important;
-  border-radius: $ml-radius !important;
+  border-radius: $ml-radius-control !important;
   box-shadow: $ml-shadow-sm;
   min-height: 2.5rem;
   padding: 0.15rem 0.65rem !important;
@@ -1533,12 +1459,16 @@
   }
 
   .o_searchview_facet {
+    display: inline-flex;
+    align-items: stretch;
+    min-height: $ml-control-height-sm;
+    max-width: 100%;
     background: $ml-primary-light !important;
-    border: 1px solid rgba($ml-primary, 0.15) !important;
-    border-radius: $ml-radius-pill !important;
+    border: 1px solid rgba($ml-primary, 0.25) !important;
+    border-radius: $ml-radius-control !important;
     box-shadow: none !important;
-    color: $ml-primary !important;
-    margin: 0.15rem 0.25rem 0.15rem 0;
+    color: $ml-text !important;
+    margin: 0.125rem 0.25rem 0.125rem 0;
     overflow: hidden;
 
     > .position-absolute.opacity-100-hover,
@@ -1547,47 +1477,66 @@
     }
 
     .o_searchview_facet_label {
-      border-radius: $ml-radius-pill 0 0 $ml-radius-pill !important;
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      padding: 0 0.375rem 0 0.5rem !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: $ml-text-muted !important;
+      font-size: $ml-font-size-sm;
       box-shadow: none !important;
 
-      &.btn-primary {
-        background-color: $ml-primary !important;
-        border-color: $ml-primary !important;
-        color: $ml-text-on-primary !important;
+      i { font-size: $ml-font-size-sm; line-height: 1; }
 
-        &:hover,
-        &:focus,
-        &:active,
-        &:focus-visible {
-          background-color: $ml-primary !important;
-          border-color: $ml-primary !important;
-          color: $ml-text-on-primary !important;
-          box-shadow: none !important;
-        }
-      }
+      &:hover { color: $ml-text !important; }
 
-      &.text-bg-action {
-        background-color: $ml-accent !important;
-        color: $ml-text-on-primary !important;
-      }
-
-      &.btn-favourite {
-        background-color: $ml-favorite !important;
-        border-color: darken($ml-favorite, 8%) !important;
-        color: $ml-text !important;
+      &:focus-visible {
+        outline: 2px solid $ml-primary;
+        outline-offset: -2px;
       }
     }
 
-    .o_facet_values,
+    .o_facet_values {
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 0.25rem;
+      padding: 0 !important;
+      align-items: center;
+    }
+
     .o_facet_value {
-      color: $ml-primary !important;
+      padding-block: 0.25rem;
+      color: $ml-text !important;
+      font-size: $ml-font-size-sm;
+      line-height: $ml-line-height-control;
     }
 
     .o_facet_remove {
+      flex: none;
+      align-self: stretch;
+      justify-content: center;
+      width: 1.75rem;
+      min-width: 1.75rem;
+      min-height: 0;
+      margin: 0;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 $ml-radius-control $ml-radius-control 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
       color: $ml-text-muted !important;
+      font-size: $ml-font-size-base !important;
 
       &:hover {
-        color: $ml-danger !important;
+        background: rgba($ml-primary, 0.1) !important;
+        color: $ml-text !important;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $ml-primary;
+        outline-offset: -2px;
       }
     }
   }
@@ -1599,7 +1548,7 @@
 
   max-width: 40rem;
   box-shadow: $ml-shadow-sm;
-  border-radius: $ml-radius;
+  border-radius: $ml-radius-control !important;
   transition: box-shadow 0.15s ease;
 
   &:focus-within {
@@ -1608,7 +1557,7 @@
 
   .o_searchview {
     border-right: none !important;
-    border-radius: $ml-radius 0 0 $ml-radius !important;
+    border-radius: $ml-radius-control 0 0 $ml-radius-control !important;
     box-shadow: none !important;
 
     &:focus-within {
@@ -1617,7 +1566,7 @@
   }
 
   .o_searchview_dropdown_toggler {
-    border-radius: 0 $ml-radius $ml-radius 0 !important;
+    border-radius: 0 $ml-radius-control $ml-radius-control 0 !important;
     border: 1px solid $ml-border !important;
     background: $ml-surface !important;
     color: $ml-text-muted !important;
@@ -1657,7 +1606,7 @@
 }
 
 .o_search_bar_toggler {
-  border-radius: $ml-radius !important;
+  border-radius: $ml-radius-control !important;
   border: 1px solid $ml-border !important;
   background: $ml-surface !important;
   color: $ml-text-muted !important;
@@ -1668,7 +1617,7 @@
 
 .o_search_bar_menu {
   border-color: $ml-border !important;
-  border-radius: $ml-radius-lg !important;
+  border-radius: $ml-radius-surface !important;
   box-shadow: $ml-shadow;
 
   .o_dropdown_title {
@@ -1688,35 +1637,14 @@
     color: $ml-favorite !important;
   }
 
-  .o_menu_item.selected,
-  .o_menu_item.o_item_option.selected {
-    background-color: $ml-primary-light;
-    color: $ml-primary;
-    border-radius: $ml-radius-sm;
-  }
-
   .o_accordion {
-    margin-bottom: 0.2rem;
-  }
-
-  .o_accordion_toggle {
-    border-radius: $ml-radius !important;
-    margin: 0.1rem 0;
-
-    &:hover {
-      background-color: $ml-bg !important;
-    }
-
-    &.open {
-      background-color: $ml-bg !important;
-      border-radius: $ml-radius $ml-radius 0 0 !important;
-    }
+    margin-bottom: 0.25rem;
   }
 
   .o_accordion_values {
     background: $ml-bg;
     border-left-color: $ml-border !important;
-    border-radius: 0 0 $ml-radius $ml-radius;
+    border-radius: 0 0 $ml-radius-surface $ml-radius-surface;
     margin-bottom: 0.15rem;
     padding-bottom: 0.15rem;
   }
@@ -1725,12 +1653,12 @@
   .o_favorite_menu {
     .o_input,
     .form-control {
-      border-radius: $ml-radius !important;
+      border-radius: $ml-radius-control !important;
     }
 
     .o_save_favorite,
     .o_edit_favorite {
-      border-radius: $ml-radius !important;
+      border-radius: $ml-radius-control !important;
       font-weight: 600;
       font-size: $ml-font-size-sm;
     }
@@ -1772,21 +1700,13 @@
 
   .o_input,
   .form-control {
-    border-color: $ml-border !important;
+    border-color: $ml-border-control !important;
 
     &:focus {
-      border-color: rgba($ml-primary, 0.45) !important;
-      box-shadow: $ml-focus-ring !important;
+      border-color: $input-focus-border-color !important;
+      box-shadow: $input-focus-box-shadow !important;
     }
   }
-}
-
-.o_input,
-.form-control,
-.o_field_widget input,
-.o_field_widget textarea,
-.o_field_widget .o_input {
-  border-radius: $ml-radius-sm;
 }
 
 .o_form_view.o_bao_gia_template_form {
@@ -1829,24 +1749,46 @@
   }
 }
 
-.o_form_view .o_field_many2one_selection {
+// Odoo draws a field's links as light buttons, which the theme gives a border; as links, they stay borderless icons.
+.o_field_widget .o_external_button,
+.o_field_email a.btn-light,
+.o_field_url a.btn-light {
+  --ml-control-height: 1.5rem;
+  --ml-control-padding-y: 0;
+  --ml-control-padding-x: 0.375rem;
+  --btn-bg: transparent;
+  --btn-border-color: transparent;
+  --btn-hover-bg: #{$ml-bg};
+  --btn-hover-border-color: transparent;
+  --btn-active-bg: #{$ml-secondary-light};
+  --btn-active-border-color: transparent;
+  --btn-color: #{$ml-text-muted};
+  --btn-hover-color: #{$ml-primary};
+  border-radius: $ml-radius-control;
+  box-shadow: none;
+}
+
+.o_field_many2one_selection {
   position: relative;
 
   .o_external_button {
     position: absolute;
     top: 50%;
-    right: 1.5rem;
+    right: 2rem;
     transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 1.75rem;
-    min-width: 2.25rem;
-    padding: 0 0.5rem;
+    height: 1.5rem;
+    min-height: 1.5rem;
+    width: 1.75rem;
+    min-width: 1.75rem;
+    margin: 0 !important;
+    padding: 0 0.375rem !important;
   }
 
   &:has(.o_external_button) input {
-    padding-right: 3.5rem !important;
+    padding-right: 4.25rem !important;
   }
 }
 

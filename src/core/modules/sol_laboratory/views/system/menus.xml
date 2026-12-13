@@ -16,6 +16,12 @@
         <menuitem id="menu_task_mine" action="action_medilab_task_mine" sequence="10" />
         <menuitem id="menu_task_queue" action="action_medilab_task_queue" sequence="15" />
         <menuitem id="menu_task_finished" action="action_medilab_task_finished" sequence="20" />
+        <menuitem
+            id="menu_task_subcontract_dispatch"
+            action="action_medilab_subcontract_dispatch"
+            sequence="25"
+            groups="group_permission_subcontract_dispatch_read_all"
+        />
         <menuitem id="menu_task_all" action="action_medilab_task" sequence="30" />
         <menuitem
             id="menu_task_type"
@@ -25,7 +31,7 @@
         />
     </menuitem>
 
-    <menuitem id="menu_laboratory_root" name="Laboratory" sequence="10">
+    <menuitem id="menu_laboratory_root" name="Laboratory" sequence="10" groups="group_laboratory_work">
         <menuitem id="menu_laboratory_requests" name="Requests" sequence="10">
             <menuitem id="menu_test_request" action="action_medilab_test_request" sequence="10" />
             <menuitem id="menu_change_request" action="action_medilab_change_request" sequence="20" />
@@ -145,6 +151,12 @@
         </menuitem>
         <menuitem id="menu_laboratory_reporting" name="Reporting" sequence="90">
             <menuitem
+                id="menu_testing_dashboard"
+                action="action_medilab_testing_dashboard"
+                sequence="5"
+                groups="group_permission_testing_statistic_read_all,group_permission_testing_statistic_read_own_department"
+            />
+            <menuitem
                 id="menu_testing_statistic"
                 action="action_medilab_testing_statistic_period"
                 sequence="10"
@@ -183,8 +195,14 @@
     <!-- Every installed module lists its reports here too, grouped by area, so one app gives the overview; each report
          stays under the Reporting menu of the app it is about and shows to the same people. -->
     <menuitem id="menu_reports_root" name="Reports" sequence="25">
-        <menuitem id="menu_reports_overview" action="action_medilab_overview" sequence="1" />
+        <menuitem id="menu_reports_overview" action="action_medilab_overview" sequence="1" groups="group_laboratory_work" />
         <menuitem id="menu_reports_testing" name="Testing Reports" sequence="10">
+            <menuitem
+                id="menu_reports_testing_dashboard"
+                action="action_medilab_testing_dashboard"
+                sequence="5"
+                groups="group_permission_testing_statistic_read_all,group_permission_testing_statistic_read_own_department"
+            />
             <!-- The last six months' statistics open as a page, so opening the app shows its menus rather than the
                  period dialog over the previous app. -->
             <menuitem
@@ -203,7 +221,7 @@
         </menuitem>
     </menuitem>
 
-    <menuitem id="menu_master_data_root" name="Master Data" sequence="20">
+    <menuitem id="menu_master_data_root" name="Master Data" sequence="20" groups="group_laboratory_work">
         <menuitem id="menu_master_data_parameters" name="Parameter Catalog" sequence="10">
             <menuitem id="menu_test_parameter" action="action_medilab_test_parameter" sequence="10" />
             <menuitem id="menu_parameter_authorization" action="action_medilab_parameter_authorization" sequence="20" />
@@ -211,6 +229,7 @@
         </menuitem>
         <menuitem id="menu_master_data_sample_types" name="Sample Type Catalog" sequence="12">
             <menuitem id="menu_sample_type" action="action_medilab_sample_type" sequence="10" />
+            <menuitem id="menu_packaging_type" action="action_medilab_packaging_type" sequence="20" />
         </menuitem>
         <menuitem id="menu_master_data_methods" name="Testing Method Catalog" sequence="14">
             <menuitem id="menu_testing_method" action="action_medilab_testing_method" sequence="10" />
@@ -228,6 +247,7 @@
         <menuitem id="menu_master_data_machines" name="Machines and Chemicals" sequence="20">
             <menuitem id="menu_machine" action="action_medilab_machine" sequence="10" />
             <menuitem id="menu_chemical" action="action_medilab_chemical" sequence="20" />
+            <menuitem id="menu_result_file_format" action="action_medilab_result_file_format" sequence="30" />
         </menuitem>
         <menuitem id="menu_location" action="action_medilab_location" sequence="25" />
         <menuitem id="menu_subcontractor" action="action_medilab_subcontractor" sequence="30" />
@@ -327,12 +347,6 @@
         parent="menu_jobs"
         sequence="60"
         groups="base.group_system"
-    />
-    <menuitem
-        id="menu_notification_preference"
-        action="action_medilab_notification_preference"
-        parent="menu_jobs"
-        sequence="70"
     />
     <menuitem
         id="menu_document_lock"

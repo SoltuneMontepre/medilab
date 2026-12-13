@@ -13,6 +13,7 @@ tools/
 ├── taskfiles/
 │   ├── ai.taskfile.yml         AI tooling: local Serena, OdooLS, source mirror, verification, cloud environment variables and isolated Cursor setup
 │   ├── ansible.taskfile.yml    Ansible in a container: ping, inspect, check, apply, kubeconfig, lint
+│   ├── assistant.taskfile.yml  the assistant's replay set and self-check
 │   ├── setup.taskfile.yml      Guarded fresh-demo selection, switching and recovery
 │   ├── onlyoffice.taskfile.yml Owned local ONLYOFFICE lifecycle and verification
 │   ├── payos.taskfile.yml      PayOS webhook registration
@@ -30,6 +31,10 @@ tools/
     ├── ai_env.sh               ai:env: cloud environment variables from Doppler
     ├── odoo_source.sh          dev:odoo-source download and sparse checkout
     ├── compose_env.py          dev:compose-env: this checkout's compose project in tools/infrastructure/.env
+    ├── assistant_replay.py     assistant:replay and assistant:replay:check
+    ├── assistant_check.py      assistant:check
+    ├── assistant_check_install.sh  assistant:check:install step run inside a container
+    ├── assistant_content_check.py  ci-core check of the assistant's content against the changed documents
     ├── payos_webhook.py        payos:webhook
     ├── brevo_webhook.py        brevo:webhook
     ├── test_apps.sh            test:apps

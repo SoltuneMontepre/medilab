@@ -27,11 +27,14 @@ class TestOrderHistoryFilters(PortalCase):
     def test_each_status_finds_the_orders_the_customer_sees_under_it(self):
         accepted = self.sent_order()
         accepted.sudo().quotation_ids.status = "accepted"
+        declined = self.sent_order()
+        declined._latest_quotation().with_user(self.portal).sudo().action_decline("Too expensive")
         orders = (
             self.make_order([(self.lead_product, 1)])
             | self.make_order([(self.lead_product, 1)], status="submitted")
             | self.sent_order()
             | accepted
+            | declined
             | self.make_confirmed_order()
             | self.confirmed_with_request("testing")
             | self.confirmed_with_request("completed")
@@ -41,6 +44,7 @@ class TestOrderHistoryFilters(PortalCase):
         )
         shown = {order: order.customer_status for order in orders}
         self.assertEqual(set(shown.values()), set(dict(CUSTOMER_STATUSES)))
+        self.assertEqual((shown[accepted], shown[declined]), ("quoted", "quoted"))
 
         for status, _label in CUSTOMER_STATUSES:
             with self.subTest(status=status):
@@ -49,6 +53,23 @@ class TestOrderHistoryFilters(PortalCase):
                 self.assertEqual(found, expected)
                 others = orders.search([("id", "in", orders.ids), ("customer_status", "!=", status)])
                 self.assertEqual(others, orders - expected)
+
+    def test_sales_order_is_hidden_until_its_quotation_is_sent(self):
+        order = self.make_quotable_order()
+        order.source = "sales"
+        orders = self.env[MODEL_SALE_ORDER]
+        query = f"?search={order.name}"
+
+        self.assertFalse(order.customer_status)
+        self.assertFalse(self.listed(f"/orders{query}"))
+        self.assertFalse(orders._portal_order_count(self.portal, search=order.name))
+        self.assertEqual(self.url_open(f"/orders/{order.id}").status_code, 404)
+
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(order.customer_status, "quoted")
+        self.assertEqual(self.listed(f"/orders{query}&status=quoted"), order)
+        self.assertEqual(self.url_open(f"/orders/{order.id}").status_code, 200)
 
     def test_the_status_filter_narrows_the_list_and_the_pager(self):
         submitted = self.env[MODEL_SALE_ORDER]

@@ -2,17 +2,19 @@ import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } fro
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
 import { call, callAs, callRefused, refAs } from "../../../support/odoo";
-import { handOver, signShown } from "../../../support/reception";
+import { BOTTLE, handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
+import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
-import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, signedRecord, staffRequest, testingTasks } from "./setup";
+import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
 
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const SALES = "demo.sales";
 
-// Sample delivery staff record a sample's receipt on its open form.
+// Sample delivery staff record a sample's receipt on its open form: one physical sample, in a bottle.
 function fillReceipt(condition, note) {
-  cy.get(".o_field_widget[name=received_quantity] input").type("500 ml");
+  cy.get(".o_field_widget[name=received_count] input").clear().type("1");
+  pick("packaging_type_id", "Bottle");
   choose("condition", condition);
   if (note) {
     cy.get(".o_field_widget[name=condition_note] textarea").type(note);
@@ -27,28 +29,24 @@ function receiveOnForm(sample, condition, note) {
 }
 
 // Sample delivery staff fill in a handover record of one sample on the web, adjusting the expected samples to the
-// `actual` ones handed over and noting `excess` material when given. Choosing the request lists the sample while it is
-// still to be handed over; staff add the line of a sample received before. `list` opens the list of handover records.
-function fillHandoverRecord(request, sample, quantity, { actual, excess, list = "/odoo/handover-records" } = {}) {
+// `actual` ones handed over and choosing their `packaging` from the list. Choosing the request lists its samples still
+// to be handed over, so staff fill in the sample's line, or add one for a sample already handed over (`listed` false).
+// `list` opens the list of handover records.
+function fillHandoverRecord(request, sample, { actual, packaging = "Bottle", listed = true, list = "/odoo/handover-records" } = {}) {
   newRecord(list);
   pick("request_id", request.code);
   cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
   pick("received_by_id", "Võ Văn Tài");
-  cy.readRecord(sample, ["status"]).then(({ status }) => {
-    if (["expected", "collecting"].includes(status)) {
-      cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=quantity]").click();
-    } else {
-      cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add button").click();
-      pick("sample_id", sample.code);
-    }
-  });
+  if (listed) {
+    cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=packaging_type_id]").click();
+  } else {
+    cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add button").click();
+    pick("sample_id", sample.code);
+  }
   if (actual) {
     cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type(String(actual));
   }
-  cy.get(".o_selected_row .o_field_widget[name=quantity] input").type(quantity);
-  if (excess) {
-    cy.get(".o_selected_row .o_field_widget[name=excess_material] input").type(excess);
-  }
+  pick("packaging_type_id", packaging);
   choose("condition", "Good");
   save();
   return cy.location("pathname").then((path) => ({ model: "medilab.handover.record", id: Number(path.split("/").pop()) }));
@@ -64,23 +62,27 @@ function collectAgain(sample) {
   cy.contains(".o_data_row", name).find("button[name=action_claim]").click();
   cy.contains(".o_data_row", name).should("not.exist");
   cy.visit("/odoo/my-tasks");
-  search(name);
-  cy.contains(".o_data_row", name).click();
-  cy.get(".o_field_widget[name=received_quantity] input").clear().type("500 ml");
-  cy.get(".o_statusbar_buttons button[name=action_receive_more_entered]").click();
-  cy.get(".o_statusbar_buttons button[name=action_receive_more_entered]").should("not.exist");
-}
-
-// A person of a department scans the sample's label to record that the department received it; `open` opens the scan.
-function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.action_medilab_sample_scan")) {
-  open();
-  cy.get(".modal .o_field_widget[name=code] input").type(code);
+  search(name, { grouped: true });
+  cy.contains("td[name=document_ref_code] button", sample.code).click();
+  cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").click();
+  cy.contains(".modal", sample.code).should("be.visible");
+  cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "on_hold", received_count: 1 });
+  cy.get(".modal .o_field_widget[name=received_count] input").clear().type("2");
+  cy.get(".modal .o_field_widget[name=sufficient] input").check();
   cy.get(".modal button[name=action_confirm]").click();
+  cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").should("not.exist");
+  cy.readRecord(sample, ["condition", "received_count"]).should("include", { condition: "good", received_count: 2 });
 }
 
 // A department's receipt of a sample, once its label has been scanned; the scan opens again for the next label.
 function scanned(code, open) {
+  cy.intercept("POST", "/web/dataset/call_button/medilab.sample.scan/action_confirm").as("sampleScan");
   scanLabel(code, open);
+  cy.wait("@sampleScan", { responseTimeout: 60000 }).its("response.body.result").should((action) => {
+    expect(action.tag).to.equal("display_notification");
+    expect(action.params.type).to.equal("success");
+    expect(action.params.message).to.include(code);
+  });
   cy.get(".modal .o_field_widget[name=code] input").should("have.value", "");
 }
 
@@ -96,25 +98,27 @@ describe("WF-02 Sample reception and handover", () => {
       openRow(sample.code);
       cy.get(".o_field_widget[name=sample_type_id]").find("input").should("not.exist");
       callRefused("medilab.sample", "write", [[sample.id], { note: "Change the sample's general notes" }]).should("contain", "Edit");
-      step("Staff check the expected containers and record the sample's receipt");
+      step("Staff check the expected containers and record the samples received and their packaging, typing no amount");
       // Staff see the containers expected from the accepted quotation before they record the actual handover.
       openTab("expected_sampling");
       cy.get(".o_field_widget[name=expected_sample_count]").should("contain", "1");
       cy.get(".o_field_widget[name=expected_sampling_ids] .o_data_row").should("have.length", 1).and("contain", "Polyethylene bottle");
       choose("physical_state", "Liquid");
+      cy.get(".o_field_widget[name=received_quantity]").should("not.exist");
       fillReceipt("Good");
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
-      cy.readRecord(sample, ["status", "physical_state", "received_quantity", "storage_location"]).should("include", {
-        status: "received",
-        physical_state: "liquid",
-        received_quantity: "500 ml",
-        storage_location: "Tủ lạnh 2",
+      cy.readRecord(sample, ["status", "physical_state", "received_count", "packaging_type_id", "storage_location"]).should((read) => {
+        expect(read).to.include({ status: "received", physical_state: "liquid", received_count: 1, storage_location: "Tủ lạnh 2" });
+        expect(read.packaging_type_id[1], "packaging").to.equal("Bottle");
       });
       cy.readRecord(request, ["status"]).its("status").should("eq", "sample_received");
 
       step("Staff fill in the handover record, which the customer signs");
-      fillHandoverRecord(request, sample, "500 ml", { list: () => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords) }).then((record) => {
+      fillHandoverRecord(request, sample, { listed: false, list: () => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords) }).then((record) => {
+        // The line shows the containers and amounts expected beside the packaging chosen.
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_sampling]").should("contain", "Polyethylene bottle");
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").should("contain", "Bottle");
         callRefused("medilab.test.request", "action_print_labels", [[request.id]]).should("contain", "sign the handover record");
         // The customer signs on the phone of sample delivery staff.
         signShown(record.id, PNG);
@@ -138,7 +142,8 @@ describe("WF-02 Sample reception and handover", () => {
       search(sample.code);
       cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
       cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
-      pick("department_id", "Chemistry");
+      // Chemistry alone tests the sample, so the wizard fills it in.
+      cy.get(".modal .o_field_widget[name=department_id] input").should("have.value", "Chemistry");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
@@ -147,7 +152,7 @@ describe("WF-02 Sample reception and handover", () => {
       });
 
       step("The head of department scans the label, which queues the sample's testing task");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanned(sample.code);
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
         expect(status).to.equal("in_department");
@@ -177,14 +182,19 @@ describe("WF-02 Sample reception and handover", () => {
         expect(read.status).to.equal("assigned");
         expect(read.planned_start).to.equal(false);
       });
-      step("Staff open the task from their tasks: it opens the test request, which offers the collection's actions");
+      step("Staff open the related test request from My Tasks to reach the collection's actions");
       cy.visit("/odoo/my-tasks");
-      search(task.name);
-      cy.contains(".o_data_row", task.name).click();
+      search(task.name, { grouped: true });
+      cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
       step("Staff start the collection when they leave for the customer's site");
       cy.contains(".o_statusbar_buttons button", "Start Collection").click();
+      for (const each of request.samples) {
+        cy.contains(".modal .o_data_row", each.code).should("contain.text", "Expected");
+        cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
+      }
+      cy.get(".modal button[name=action_confirm]").click();
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
       cy.contains(".o_statusbar_buttons button", "Handover Record").should("be.visible");
       for (const each of request.samples) {
@@ -195,16 +205,20 @@ describe("WF-02 Sample reception and handover", () => {
         onPhone(key, "GET", `/tasks/${task.id}`).then(({ body: started }) => {
           const recordId = started.handover_record_id;
           expect(recordId, "draft handover record").to.be.a("number");
-          step("Staff record each sample's state, amount and condition at the site, and photograph it");
-          for (const each of request.samples) {
-            onPhone(key, "PUT", `/handover-records/${recordId}/samples/${each.id}`, {
-              physical_state: "liquid",
-              quantity: "2 chai 500 mL",
-              condition: "good",
-            })
-              .its("status")
-              .should("eq", 200);
-          }
+          step("Staff record each sample's state, number of samples, packaging from the list and condition at the site, and photograph it");
+          refAs(STAFF, BOTTLE).then(({ id: bottle }) => {
+            onPhone(key, "GET", "/packaging-types").its("body.packaging_types").should("deep.include", { id: bottle, name: "Bottle" });
+            for (const each of request.samples) {
+              onPhone(key, "PUT", `/handover-records/${recordId}/samples/${each.id}`, {
+                physical_state: "liquid",
+                actual_count: 2,
+                packaging_type_id: bottle,
+                condition: "good",
+              })
+                .its("status")
+                .should("eq", 200);
+            }
+          });
           callAs(STAFF, "medilab.sample", "action_attach_photo", [[sample.id], PNG, "collection.png"]);
 
           step("Confirming the arrival before the customer signs is refused");
@@ -234,23 +248,207 @@ describe("WF-02 Sample reception and handover", () => {
           step("Back at the laboratory, staff confirm the samples arrived and name where they are stored");
           cy.reload();
           cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+          cy.contains(".modal .o_field_widget[name=receiving_line_ids] .o_data_row", sample.code).within(() => {
+            cy.get("td[name=actual_count]").should("have.text", "2");
+            cy.get("td[name=packaging_type_id]").should("contain.text", "Bottle");
+          });
+          cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "collecting", received_count: 0 });
           cy.get(".modal .o_field_widget[name=storage_location] input").type("Tủ lạnh 2");
           cy.get(".modal button[name=action_confirm]").click();
           cy.get(".modal").should("not.exist");
-          cy.readRecord(sample, ["status", "physical_state", "received_quantity", "storage_location", "photo_ids"]).should(
+          cy.readRecord(sample, ["status", "physical_state", "received_count", "packaging_type_id", "storage_location", "photo_ids"]).should(
             (read) => {
               expect(read).to.include({
                 status: "received",
                 physical_state: "liquid",
-                received_quantity: "2 chai 500 mL",
+                received_count: 2,
                 storage_location: "Tủ lạnh 2",
               });
+              expect(read.packaging_type_id[1], "packaging").to.equal("Bottle");
               expect(read.photo_ids).to.have.length(1);
             },
           );
-          // The last sample received finishes the collection task.
+          // The arrival ends the trip, whose task still opens the record the customer signed.
           cy.readRecord(task, ["status"]).its("status").should("eq", "done");
           cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
+          onPhone(key, "GET", `/tasks/${task.id}`).its("body").should((done) => {
+            expect(done.actions.done, "Mark done").to.equal(false);
+            expect(done.handover_record_id).to.equal(recordId);
+            expect(done.handover_record_signed).to.equal(true);
+          });
+        });
+      });
+    });
+  });
+
+  it("keeps Tasks search clear of the Timeline switch at tablet and desktop widths", () => {
+    cy.signInAs("sample_delivery_staff");
+    cy.visit("/odoo/my-tasks");
+    for (const view of ["list", "timeline"]) {
+      const viewButton = `.o_cp_switch_buttons_left button.o_${view}`;
+      cy.get(viewButton).click();
+      cy.get(viewButton).should("have.attr", "aria-pressed", "true");
+      for (const width of [1024, 1440]) {
+        cy.viewport(width, 900);
+        cy.get(".o_control_panel").should(($panel) => {
+          const timeline = $panel.find(".o_cp_switch_buttons_left button.o_timeline")[0];
+          const searchBar = $panel.find(".o_cp_searchview")[0];
+          expect(timeline, "Timeline switch").to.exist;
+          expect(searchBar, "Search bar").to.exist;
+          const switchBounds = timeline.getBoundingClientRect();
+          const searchBounds = searchBar.getBoundingClientRect();
+          expect(switchBounds.width, "Timeline switch width").to.be.greaterThan(0);
+          expect(searchBounds.width, "Search bar width").to.be.greaterThan(0);
+          const overlaps =
+            switchBounds.left < searchBounds.right && switchBounds.right > searchBounds.left &&
+            switchBounds.top < searchBounds.bottom && switchBounds.bottom > searchBounds.top;
+          expect(overlaps, `${view} overlap at ${width}px`).to.equal(false);
+        });
+      }
+    }
+  });
+
+  it("Sales sees sample statuses before scheduling collection and cancelling the test request", () => {
+    orderAt("paid").then((order) => {
+      cy.viewport(960, 720);
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").click();
+      cy.contains(".modal th", "Trạng Thái").should("be.visible");
+      cy.contains(".modal td", "Đang chờ mẫu").should("be.visible");
+      cy.get(".modal .modal-footer .btn-secondary").click();
+
+      cy.readRecord(order, ["test_request_id"]).then(({ test_request_id: [id] }) => {
+        const request = { model: "medilab.test.request", id };
+        cy.openRecord(request);
+        cy.get(".o_statusbar_buttons button[name=action_open_request_cancellation]").click();
+        cy.contains(".modal .o_data_row", "Đang chờ mẫu").should("be.visible");
+        cy.readRecord(request, ["status"]).its("status").should("eq", "confirmed");
+        cy.get(".modal button[name=action_confirm]").click();
+        cy.get(".o_form_view .o_arrow_button_current").should("contain.text", "Đã hủy");
+        cy.readRecord(request, ["status"]).its("status").should("eq", "cancelled");
+      });
+    });
+  });
+
+  it("TC-WF02-E9 ends a collection on which the customer hands nothing over as failed, and the salesperson starts another", () => {
+    orderCollectionTask().then(({ request, task }) => {
+      step("Sample delivery staff claim and start the collection");
+      callAs(STAFF, "medilab.task", "action_claim", [[task.id]]);
+      callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
+      cy.signInAs("sample_delivery_staff");
+      cy.visit("/odoo/my-tasks");
+      search(task.name, { grouped: true });
+      cy.contains("td[name=document_ref_code] button", request.code).click();
+      cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
+      cy.contains(".o_statusbar_buttons button", "Mark Done").should("not.exist");
+
+      step("Nobody is at the site: staff record the failed collection with its reason");
+      cy.contains(".o_statusbar_buttons button", "Collection Failed").click();
+      cy.get(".modal .o_field_widget[name=reason] textarea").type("Không có ai ở nơi lấy mẫu");
+      cy.get(".modal button[name=action_confirm]").click();
+      cy.get(".modal").should("not.exist");
+      cy.contains(".o_statusbar_buttons button", "Collection Failed").should("not.exist");
+      cy.readRecord(task, ["status", "cancel_reason"]).should("include", {
+        status: "cancelled",
+        cancel_reason: "Không có ai ở nơi lấy mẫu",
+      });
+      for (const each of request.samples) {
+        cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
+      }
+
+      step("The order shows the failed collection, its salesperson is told and starts another collection");
+      callAs(SALES, "sale.order", "search_read", [[["name", "=", task.order]]], { fields: ["collection_stage", "collection_failure_reason"] }).then(
+        ([order]) => {
+          expect(order).to.include({ collection_stage: "failed", collection_failure_reason: "Không có ai ở nơi lấy mẫu" });
+          callAs(SALES, "mail.message", "search_count", [
+            [
+              ["model", "=", "sale.order"],
+              ["res_id", "=", order.id],
+              ["subtype_id.code", "=", "collection.failed"],
+            ],
+          ]).should("eq", 1);
+          cy.signInAs("sales");
+          cy.openRecord({ model: "sale.order", id: order.id });
+          openTab("sample_collection");
+          cy.get(".o_field_widget[name=collection_failure_reason]").should("contain.text", "Không có ai ở nơi lấy mẫu");
+          callAs(SALES, "sale.order", "action_start_sample_collection", [[order.id]]);
+          cy.readRecord({ model: "sale.order", id: order.id }, ["collection_stage"]).its("collection_stage").should("eq", "waiting");
+        },
+      );
+    });
+  });
+
+  it("TC-WF02-E10 corrects on the phone a signed handover record of a trip not yet arrived, and the arrival receives what the correction holds", () => {
+    orderCollectionTask().then(({ request, task }) => {
+      callAs(STAFF, "medilab.task", "action_claim", [[task.id]]);
+      callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
+      signedInPhone(STAFF).then((key) => {
+        // Records every sample of the trip at the site in the physical state and number of bottles given, and has the
+        // customer sign.
+        const recordAndSign = (recordId, state, count) => {
+          refAs(STAFF, BOTTLE).then(({ id: bottle }) => {
+            for (const each of request.samples) {
+              onPhone(key, "PUT", `/handover-records/${recordId}/samples/${each.id}`, {
+                physical_state: state,
+                actual_count: count,
+                packaging_type_id: bottle,
+                condition: "good",
+              })
+                .its("status")
+                .should("eq", 200);
+            }
+          });
+          onPhone(key, "GET", `/handover-records/${recordId}/preview`).then(({ body: preview }) =>
+            onPhone(key, "POST", `/handover-records/${recordId}/sign`, { signature: PNG, confirmed: true, preview_token: preview.token })
+              .its("body.status")
+              .should("eq", "signed"),
+          );
+        };
+        confirmSigningOnPhone(key);
+        onPhone(key, "GET", `/tasks/${task.id}`).then(({ body: started }) => {
+          const recordId = started.handover_record_id;
+          step("The customer signs the handover record, which wrongly records the samples as solid");
+          recordAndSign(recordId, "solid", 1);
+
+          step("Staff correct the signed record on the phone, record the samples again and the customer signs the correction");
+          onPhone(key, "GET", `/handover-records/${recordId}`).its("body.can_correct").should("eq", true);
+          onPhone(key, "POST", `/handover-records/${recordId}/correct`).then(({ status, body: correction }) => {
+            expect(status).to.eq(200);
+            expect(correction.status).to.eq("draft");
+            expect(correction.corrected_record.id).to.eq(recordId);
+            expect(correction.samples.map((line) => [line.physical_state_code, line.actual_count, line.packaging_type])).to.deep.equal(
+              request.samples.map(() => ["solid", 1, "Bottle"]),
+            );
+            recordAndSign(correction.id, "liquid", 2);
+
+            step("The web shows the signed correction naming the record it corrects, which stays signed and unchanged");
+            cy.signInAs("sample_delivery_staff");
+            openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords);
+            openRow(correction.code);
+            cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Signed");
+            cy.get(".o_field_widget[name=corrected_record_id]").should("contain", correction.corrected_record.code);
+            cy.get(".o_field_widget[name=corrected_record_id] a").click();
+            cy.get(".o_field_widget[name=correction_id]").should("contain", correction.code);
+            cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Signed");
+            cy.readRecord({ model: "medilab.handover.record", id: recordId }, ["sample_ids"]).then(({ sample_ids }) =>
+              callAs(STAFF, "medilab.handover.record.sample", "read", [sample_ids, ["physical_state"]]).should((lines) =>
+                expect(lines.map((line) => line.physical_state)).to.deep.equal(request.samples.map(() => "solid")),
+              ),
+            );
+            cy.get(".o_statusbar_buttons button[name=action_correct]").should("not.exist");
+
+            step("Back at the laboratory, the arrival receives the samples as the correction records them");
+            onPhone(key, "POST", `/tasks/${task.id}/samples-arrived`, { storage_location: "Tủ lạnh 2" }).its("status").should("eq", 200);
+            for (const each of request.samples) {
+              cy.readRecord(each, ["status", "physical_state", "received_count"]).should("include", {
+                status: "received",
+                physical_state: "liquid",
+                received_count: 2,
+              });
+            }
+            onPhone(key, "GET", `/handover-records/${correction.id}`).its("body.can_correct").should("eq", false);
+          });
         });
       });
     });
@@ -262,8 +460,8 @@ describe("WF-02 Sample reception and handover", () => {
       collectionTask(request, { planned_start: inMinutes(10), deadline: inMinutes(24 * 60) }).then((task) => {
         cy.signInAs("sample_delivery_staff");
         cy.visit("/odoo/my-tasks");
-        search(task.name);
-        cy.contains(".o_data_row", task.name).should("be.visible");
+        search(task.name, { grouped: true });
+        cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
         cy.contains(".fc-event", task.name).should("exist");
 
@@ -288,7 +486,7 @@ describe("WF-02 Sample reception and handover", () => {
       receive(sample);
       handOver(sample);
       step("Chemistry scans the label");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanned(sample.code);
       step("Microbiology scans the label");
       cy.signInAs("microbiology_tester");
@@ -299,7 +497,7 @@ describe("WF-02 Sample reception and handover", () => {
       openTab("handovers");
       cy.get(".o_field_widget[name=handover_ids] .o_data_row").should("have.length", 2);
       for (const [department, person] of [
-        ["Chemistry", "sol_demo.demo_person_head_of_department"],
+        ["Chemistry", "sol_demo.demo_person_head_of_chemistry"],
         ["Microbiology", "sol_demo.demo_person_microbiology_tester"],
       ]) {
         refAs("demo.administrator", person)
@@ -310,7 +508,7 @@ describe("WF-02 Sample reception and handover", () => {
   });
 
   it("TC-WF02-A4 puts an insufficient sample on hold until more is collected", () => {
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       step("Staff find the sample insufficient, which puts it on hold");
       receive(sample, "insufficient", "Chỉ có 50 ml.");
@@ -322,15 +520,17 @@ describe("WF-02 Sample reception and handover", () => {
         [
           ["model", "=", "medilab.sample"],
           ["res_id", "=", sample.id],
-          ["notification_ids.res_partner_id.user_ids.login", "=", "demo.head_of_department"],
+          ["notification_ids.res_partner_id.user_ids.login", "=", "demo.head_of_chemistry"],
         ],
       ]).should("eq", 1);
       step("The head asks for the sample to be collected again");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
+      cy.contains(".modal", "Queue a new collection task for this sample?").should("be.visible");
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_field_widget[name=recollection_requested_at]").invoke("text").should("match", /\d/);
-      refAs("demo.administrator", "sol_demo.demo_person_head_of_department").then((head) =>
+      refAs("demo.administrator", "sol_demo.demo_person_head_of_chemistry").then((head) =>
         cy.readRecord(sample, ["recollection_requested_by_id"]).its("recollection_requested_by_id.0").should("eq", head.id),
       );
 
@@ -342,7 +542,7 @@ describe("WF-02 Sample reception and handover", () => {
       handOver(sample);
 
       step("The head of department scans the label, which queues the sample's testing task");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanned(sample.code);
       testingTasks(sample).should("have.length", 1);
     });
@@ -352,18 +552,18 @@ describe("WF-02 Sample reception and handover", () => {
     staffRequest().then((request) => {
       const [sample] = request.samples;
       receive(sample);
-      step("A handover record with a wrong quantity is signed");
-      signedRecord(request, sample, "50 ml").then((wrong) => {
+      step("A handover record with the wrong packaging is signed");
+      signedRecord(request, sample, "jar").then((wrong) => {
         cy.signInAs("sample_delivery_staff");
         step("Staff record the correction on a new handover record, which the customer signs");
-        fillHandoverRecord(request, sample, "500 ml").then((correction) => {
+        fillHandoverRecord(request, sample, { listed: false }).then((correction) => {
           signShown(correction.id, PNG);
           cy.readRecord(correction, ["status"]).its("status").should("eq", "signed");
         });
         step("The wrong record stays signed and unchanged");
         cy.readRecord(wrong, ["status", "sample_ids"]).then((read) => {
           expect(read.status).to.equal("signed");
-          cy.readRecord({ model: "medilab.handover.record.sample", id: read.sample_ids[0] }, ["quantity"]).its("quantity").should("eq", "50 ml");
+          cy.readRecord({ model: "medilab.handover.record.sample", id: read.sample_ids[0] }, ["packaging_type_id"]).its("packaging_type_id.1").should("eq", "Jar");
         });
       });
     });
@@ -371,7 +571,7 @@ describe("WF-02 Sample reception and handover", () => {
 
   it("TC-WF02-E1 rejects an unusable sample with its condition note and opens no testing task", () => {
     const note = "Chai bị nứt, mẫu bị rò rỉ.";
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       step("Sample delivery staff find the sample unusable");
       cy.signInAs("sample_delivery_staff");
@@ -380,13 +580,17 @@ describe("WF-02 Sample reception and handover", () => {
       cy.contains(".o_statusbar_buttons button", "Receive").should("not.exist");
       cy.contains(".o_statusbar_buttons button", "Reject").should("be.visible");
       step("Rejecting without saying why is refused");
-      // An unusable condition requires the note, so the form marks it and keeps the sample as it was.
-      cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
-      cy.get(".o_field_widget[name=condition_note]").should("have.class", "o_field_invalid");
+      refAs(STAFF, BOTTLE).then(({ id }) =>
+        callRefused("medilab.sample", "action_receive", [[sample.id], 1, id, "unusable"])
+          .should("eq", "Enter why the sample cannot be tested."),
+      );
       cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
       step("Staff note why and reject the sample, which gets no testing task");
       cy.get(".o_field_widget[name=condition_note] textarea").type(note);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+      cy.contains(".modal", "Reject this unusable sample and cancel its tests?").should("be.visible");
+      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
       cy.readRecord(sample, ["status", "condition_note", "received_at"]).should((read) => {
         expect(read.status).to.equal("rejected");
@@ -441,9 +645,10 @@ describe("WF-02 Sample reception and handover", () => {
         const sample = { model: "medilab.sample", id: read.sample_id[0], code: test.code };
         testingTasks(sample).then((before) => {
           step("The head asks for the sample again, which goes on hold with its tests");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(sample);
           cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
+          cy.get(".modal .modal-footer .btn-primary").click();
           cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "On Hold");
           cy.readRecord(sample, ["test_ids"]).its("test_ids").should("deep.equal", [test.id]);
 
@@ -456,21 +661,24 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
-  it("TC-WF02-E6 records extra samples and excess material on the handover the customer confirms, adding no test and changing no order", () => {
+  it("TC-WF02-E6 records extra samples on the handover the customer confirms, adding no test and changing no order", () => {
     orderRequest().then((request) => {
       const [sample] = request.samples;
       callAs(SALES, "sale.order", "search_read", [[["test_request_id", "=", request.id]]], { fields: ["order_line", "amount_total"] }).then(([before]) => {
-        step("Staff record two samples and excess material on the handover record");
+        step("Staff record two samples, one more than expected, and their packaging on the handover record");
         cy.signInAs("sample_delivery_staff");
         cy.readRecord(sample, ["test_ids"]).then(({ test_ids: tests }) => {
-          fillHandoverRecord(request, sample, "2 chai 500 ml", { actual: 2, excess: "Dư khoảng 300 ml so với lượng cần" }).then((record) => {
-            cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("contain", "Dư khoảng 300 ml so với lượng cần");
-            step("The customer signs, confirming the extra sample and the excess");
+          fillHandoverRecord(request, sample, { actual: 2, packaging: "Jar" }).then((record) => {
+            cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=extra_count]").should("have.text", "1");
+            step("The customer signs, confirming the extra sample");
             signShown(record.id, PNG);
             cy.readRecord(record, ["sample_ids"]).then(({ sample_ids: [line] }) =>
               cy
-                .readRecord({ model: "medilab.handover.record.sample", id: line }, ["expected_count", "actual_count", "extra_count", "excess_material"])
-                .should("deep.include", { expected_count: 1, actual_count: 2, extra_count: 1, excess_material: "Dư khoảng 300 ml so với lượng cần" }),
+                .readRecord({ model: "medilab.handover.record.sample", id: line }, ["expected_count", "actual_count", "extra_count", "packaging_type_id"])
+                .should((read) => {
+                  expect(read).to.include({ expected_count: 1, actual_count: 2, extra_count: 1 });
+                  expect(read.packaging_type_id[1], "packaging").to.equal("Jar");
+                }),
             );
           });
           step("No test is added, and the order is unchanged");
@@ -491,7 +699,7 @@ describe("WF-02 Sample reception and handover", () => {
       cy.readRecord(second, ["status", "handover_line_ids"]).should("deep.include", { status: "expected", handover_line_ids: [] });
 
       step("A later collection records it on a handover record of its own");
-      fillHandoverRecord(request, second, "500 ml").then((later) => {
+      fillHandoverRecord(request, second).then((later) => {
         signShown(later.id, PNG);
         cy.readRecord(second, ["handover_line_ids"]).its("handover_line_ids").should("have.length", 1);
         cy.readRecord(first, ["handover_line_ids"]).its("handover_line_ids").should("have.length", 1);
@@ -504,7 +712,7 @@ describe("WF-02 Sample reception and handover", () => {
     orderRequest({ lines: [[PARAMETERS.lead, 1], [PARAMETERS.coliforms, 1]] }).then((request) => {
       const [sample] = request.samples;
       step("The customer hands over one of the two expected bottles and signs the record");
-      draftRecord(request, sample, "1 chai 500 ml").then((id) => {
+      draftRecord(request, sample).then((id) => {
         callAs(STAFF, "medilab.handover.record", "read", [[id], ["sample_ids"]]).then(([{ sample_ids: [line] }]) =>
           callAs(STAFF, "medilab.handover.record.sample", "write", [[line], { actual_count: 1 }]),
         );
@@ -527,8 +735,8 @@ describe("WF-02 Sample reception and handover", () => {
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_count]").should("have.text", "1");
       cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
       pick("received_by_id", "Võ Văn Tài");
-      cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=quantity]").click();
-      cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("1 chai 250 ml");
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").click();
+      pick("packaging_type_id", "Bottle");
       choose("condition", "Good");
       save();
       cy.location("pathname").then((path) => {
@@ -668,7 +876,7 @@ describe("WF-02 feature acceptance criteria", () => {
 
         step("Each department that tests the sample scans its label, which queues one testing task per sample test");
         handOver(sample);
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         scanned(sample.code);
         cy.signInAs("microbiology_tester");
         scanned(sample.code);

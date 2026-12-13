@@ -20,6 +20,10 @@ includes:
     taskfile: tools/taskfiles/ansible.taskfile.yml
     dir: .
     flatten: true
+  assistant:
+    taskfile: tools/taskfiles/assistant.taskfile.yml
+    dir: .
+    flatten: true
   app:
     taskfile: tools/taskfiles/app.taskfile.yml
     dir: .

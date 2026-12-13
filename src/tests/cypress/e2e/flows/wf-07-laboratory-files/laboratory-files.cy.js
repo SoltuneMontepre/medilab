@@ -102,10 +102,11 @@ describe("WF-07 laboratory files", () => {
   // Medilab Sync only shows and binds the folders to local directories, which the Sync suite covers.
   it("TC-SF11-M the head creates the folders of a sample, adds a tester, and the tester sees both", () => {
     sampleWithoutFolders().then((sample) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord({ model: "medilab.sample", id: sample.id });
       cy.get("button[name=action_open_laboratory_folders]").should("not.exist");
       cy.get("button[name=action_create_laboratory_folders]").click();
+      confirmDialog();
 
       cy.contains(".o_data_row", `${sample.code} Raw Data`).should("be.visible");
       cy.contains(".o_data_row", `${sample.code} Results`).should("be.visible");
@@ -300,7 +301,6 @@ describe("WF-07 laboratory files", () => {
         openTab("files");
         cy.contains(".o_field_widget[name=file_ids] .o_data_row", SEEDED_FILE).should("be.visible");
 
-        // A file is opened by its address; a click on its row is for the editor where the Files list has one.
         cy.visit(`/odoo/laboratory-files/${file.id}`);
         call("medilab.laboratory.file.version", "search_read", [[["file_id", "=", file.id]]], { fields: ["number", "sha256", "size"] }).then(
           (versions) => {

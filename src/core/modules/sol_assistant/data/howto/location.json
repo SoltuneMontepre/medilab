@@ -1,0 +1,48 @@
+{
+  "document_type": "location",
+  "model": "medilab.location",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "location",
+    "vi": "vị trí"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "location.record_unavailable_time",
+      "phrasings": {
+        "en": [
+          "the room is closed tomorrow morning",
+          "record when a room is unavailable",
+          "block a room for a time"
+        ],
+        "vi": [
+          "phòng đóng cửa sáng mai",
+          "phong dong cua sang mai",
+          "ghi thời gian phòng không dùng được",
+          "ghi thoi gian phong khong dung duoc"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "unavailability"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit locations",
+        "other": "Only a bookable location has Unavailable Times; add a line with its start, end and reason."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "No booking reserves the location in that time, and the not-started bookings that need it go back to the plan.",
+      "source": [
+        "sol_laboratory/views/master_data/location_views.xml",
+        "sol_laboratory/models/master_data/location_unavailability.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

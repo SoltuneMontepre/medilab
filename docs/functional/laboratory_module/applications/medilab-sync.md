@@ -10,6 +10,7 @@ Medilab Sync is the desktop application that keeps folders on the laboratory's c
 | Background    | It runs in the system tray, can start with the operating system, and keeps syncing while its window is closed. |
 | Languages     | Vietnamese by default, or English, chosen at sign-in, in the header or in the settings, and kept for the next start. |
 | Installing    | A testing task and the Documents menu offer Download Medilab Sync to a person with the laboratory files permission. It gives the latest release's Windows installer to a Windows computer and its DEB package to a Linux x86_64 one; any other computer gets the release page, which also has the RPM package. The installers are the same for every MediLab. |
+| Updating      | Check for updates in Settings offers to install a signed update. On Windows x64, it can also find a newer stable Medilab Sync release on GitHub and open its official installer download. A failed check shows an error. |
 | Opening       | Open in Medilab Sync, next to it, opens the application with this MediLab's address. Both stay on the testing task, for setting up another computer, such as an instrument's. |
 
 ## Signing in

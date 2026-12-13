@@ -1,0 +1,16 @@
+# How do I hand samples over to the departments that test them?
+Keywords: hand over samples, department handover, handover task, scan label, deliver to department, bàn giao tới phòng ban, bàn giao mẫu, quét tem, phòng ban, đang giao
+Receiving a sample hands it to nobody. You hand labelled, received samples over to each department that tests them (bàn giao tới phòng ban).
+
+- In Medilab Mobile: scan the samples' labels and choose the department.
+- On the web: select the samples and the department.
+
+Only the departments that test a sample are offered. A sample tested by two departments needs one handover to each, and shows both handovers and which department has received it. Handing over a sample with no printed label, or to a department that tests none of its parameters, is refused.
+
+A handover is delivering until the department records when and by whom it received the sample; it is then received. The first receipt sets the sample to in department. The testing tasks of a sample's tests enter a department's queue when that department scans the sample's label.
+
+**Department handover task.** Receiving samples of a test request, at the counter or by **Samples arrived**, gives the person who received them one Department handover task on the request, due 4 hours later by default. It opens the request's received samples still to hand over. It is done once each is handed over to every department that tests it, and is cancelled with the request.
+
+The list of handovers shows both statuses. Cancelling the sample or its test request leaves each handover's status unchanged.
+
+Source: docs/functional/laboratory_module/features/sample-delivery-staff.md

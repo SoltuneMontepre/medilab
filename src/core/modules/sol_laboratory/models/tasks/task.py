@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools.misc import format_datetime
+from odoo.tools.misc import format_datetime, format_time
 
 from odoo.addons.sol_laboratory.constants.departments import DEPARTMENT_DOMAIN
 from odoo.addons.sol_laboratory.constants.models import (
@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
+    MODEL_SUBCONTRACT_DISPATCH,
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TESTING_METHOD_STEP,
@@ -29,7 +30,7 @@ from odoo.addons.sol_laboratory.constants.scheduling import (
     PLAN_DEFERRED_TOKEN,
 )
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES, MANUAL_TRIGGER, TESTING_ACTION
-from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_ROLE, TASK_EDITOR_GROUP
+from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_ROLE, TASK_EDITOR_GROUPS
 from odoo.addons.sol_laboratory.fields.written_text import WrittenChar, WrittenText
 from odoo.addons.sol_laboratory.services.document_code import document_code
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
@@ -91,6 +92,8 @@ class Task(models.Model, TaskBase):
         assigned_by_id = fields.Many2one(MODEL_PERSON, string="Assigned By", ondelete="restrict", readonly=True)
         # Why the task was last moved to another person or department.
         reassign_reason = fields.Text(readonly=True)
+        # Why the task was cancelled, such as a collection on which the customer handed nothing over.
+        cancel_reason = fields.Text(readonly=True, copy=False)
         # People who moved the task to another department; they still read it, but no longer change it.
         moved_out_by_ids = fields.Many2many(
             MODEL_PERSON, "medilab_task_moved_out_by_rel", "task_id", "person_id", readonly=True, copy=False
@@ -191,7 +194,7 @@ class Task(models.Model, TaskBase):
                 == self.planned_end.replace(tzinfo=UTC).astimezone(zone).date()
             )
             end_text = (
-                format_datetime(self.env, self.planned_end, dt_format="HH:mm")
+                format_time(self.env, self.planned_end, time_format="short")
                 if same_day
                 else format_datetime(self.env, self.planned_end, dt_format="short")
             )
@@ -229,15 +232,15 @@ class Task(models.Model, TaskBase):
         person = self.env[MODEL_PERSON]._current()
         return Domain("assignee_id", "=", person.id) if person else Domain.FALSE
 
-    @api.depends("department_id", "department_id.name", "type_id.route", "type_id.role_id", "type_id.role_id.name")
+    @api.depends("department_id", "department_id.name", "type_id.route", "role_id", "role_id.name")
     def _compute_queue_name(self):
         # Compute in one canonical language so open tasks never split across language-specific groups.
         lang = self.env.company.partner_id.lang or "en_US"
         for task in self.sudo().with_context(lang=lang):
             if task.department_id:
                 task.queue_name = task.department_id.name
-            elif task.type_id.route == "role" and task.type_id.role_id:
-                task.queue_name = task.type_id.role_id.name
+            elif task.type_id.route == "role" and task.role_id:
+                task.queue_name = task.role_id.name
             elif task.type_id.route == "administrator":
                 task.queue_name = task.env._("Administrator")
             else:
@@ -278,12 +281,12 @@ class Task(models.Model, TaskBase):
         department_queue = (
             Domain("department_id", "=", person.department_id.id) if person.department_id else Domain.FALSE
         )
-        if person.sudo().user_id.has_group(TASK_EDITOR_GROUP):
+        if any(person.sudo().user_id.has_group(group) for group in TASK_EDITOR_GROUPS):
             department_queue |= Domain("department_id", "!=", False) & self._testing_domain()
         role_queue = (
             Domain("department_id", "=", False)
             & Domain("type_id.route", "=", "role")
-            & Domain("type_id.role_id", "in", person.role_ids.ids)
+            & Domain("role_id", "in", person.role_ids.ids)
         )
         administrator_queue = (
             Domain("department_id", "=", False) & Domain("type_id.route", "=", "administrator")
@@ -325,6 +328,9 @@ class Task(models.Model, TaskBase):
                     vals.setdefault("assigned_by_id", person.id)
         tasks = super().create(vals_list)
         tasks._sync_calendar_event()
+        assigned = tasks.filtered("assignee_id")
+        if assigned:
+            self.env[MODEL_SAMPLE]._follow_assignment(assigned)
         # A new testing task brings work to its department's plan, unless its creator plans the department after.
         if self.env.context.get(PLAN_DEFERRED_CONTEXT) is not PLAN_DEFERRED_TOKEN:
             self.env[MODEL_MACHINE_BOOKING]._plan(tasks.sudo().filtered_domain(self._testing_domain()).department_id)
@@ -339,7 +345,9 @@ class Task(models.Model, TaskBase):
             # A task whose type or document changes is no longer the one the system linked, whatever the call says;
             # only a separate confirmation trusts it again.
             vals = {**vals, LINKED_BY_SYSTEM: False}
-        if {"assignee_id", "department_id"} & set(vals):
+        if {"assignee_id", "department_id"} & set(vals) and not (
+            self.env.su and self.env.context.get("medilab_dispatch_task_sync")
+        ):
             self._check_reassign(vals)
         moved_out = self.filtered(
             lambda task: vals.get("department_id", task.department_id.id) != task.department_id.id
@@ -354,6 +362,7 @@ class Task(models.Model, TaskBase):
             self.env[MODEL_SAMPLE_TEST]._follow_assignment(self)
             self.env[MODEL_MACHINE_BOOKING]._follow_assignment(self)
             self.env[MODEL_SAMPLE]._follow_assignment(self)
+            self.env[MODEL_SUBCONTRACT_DISPATCH]._follow_assignment(self)
         if moved_out:
             # The departments the tasks moved between plan without and with them.
             self.env[MODEL_MACHINE_BOOKING]._plan(left | moved_out.sudo().department_id)
@@ -407,10 +416,10 @@ class Task(models.Model, TaskBase):
         if self.department_id:
             return self.department_id == person.department_id or (
                 bool(self.filtered_domain(self._testing_domain()))
-                and person.sudo().user_id.has_group(TASK_EDITOR_GROUP)
+                and any(person.sudo().user_id.has_group(group) for group in TASK_EDITOR_GROUPS)
             )
         if self.type_id.route == "role":
-            return self.type_id.role_id in person.role_ids
+            return self.role_id in person.role_ids
         return self.type_id.route == "administrator" and self.env.ref(ADMINISTRATOR_ROLE) in person.role_ids
 
     def action_claim(self):
@@ -536,12 +545,14 @@ class Task(models.Model, TaskBase):
     def _create_for_event(self, trigger, document=None, **values):
         """Create a task of each task type the trigger creates.
 
-        Features call this when their event happens. values may give department, assignee, deadline, planned_start,
-        planned_end, name and note; department and assignee are records, used when the type's route asks for them.
+        Features call this when their event happens. values may give department, assignee, role, deadline,
+        planned_start, planned_end, name and note; department, assignee and role are records, used when the type's
+        route asks for them, the role in place of the type's own.
         A name or note the system writes is given in every language. Returns the tasks created.
         """
         department = values.pop("department", None)
         assignee = values.pop("assignee", None)
+        role = values.pop("role", None)
         task_types = self.env[MODEL_TASK_TYPE].sudo().search([("trigger", "=", trigger)])
         vals_list = [
             {
@@ -558,6 +569,7 @@ class Task(models.Model, TaskBase):
                 "document_id": document.id if document else False,
                 "department_id": department.id if department and task_type.route == "department" else False,
                 "assignee_id": assignee.id if assignee and task_type.route == "person" else False,
+                **({"role_id": role.id} if role and task_type.route == "role" else {}),
                 **values,
             }
             for task_type in task_types
@@ -566,8 +578,15 @@ class Task(models.Model, TaskBase):
 
     @api.model
     def _close_for_document(self, document, action=None):
-        """Mark done the tasks the system created for the document, or only those of one action."""
-        self._system_tasks_of(document, action).write({"status": "done", "done_at": fields.Datetime.now()})
+        """Mark done the tasks the system created for the document, or only those of one action. A task nobody had
+        claimed goes to the person whose action finished it, when they could have claimed it, so it moves to their
+        finished tasks."""
+        tasks = self._system_tasks_of(document, action)
+        done = {"status": "done", "done_at": fields.Datetime.now()}
+        person = self.env[MODEL_PERSON]._current()
+        unclaimed = tasks.filtered(lambda task: not task.assignee_id and task._claimable_by(person))
+        unclaimed.write({**done, "assignee_id": person.id, "assigned_by_id": person.id})
+        (tasks - unclaimed).write(done)
 
     @api.model
     def _cancel_for_document(self, document, action=None):

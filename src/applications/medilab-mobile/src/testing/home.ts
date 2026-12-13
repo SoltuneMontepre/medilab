@@ -1,4 +1,4 @@
-import type { Me, Task, TaskDay } from "../api";
+import type { DayTask, Me, Task, TaskDay } from "../api";
 
 // What the app of demo.tester reads: the person, the installed modules and their day.
 export const PERSON = "Nguyễn Văn An";
@@ -45,6 +45,24 @@ export function task(values: Partial<Task> = {}): Task {
     location: "",
     closed_by_system: false,
     document: null,
+    ...values,
+  };
+}
+
+/** A task of the day with the actions its screen offers: claiming it from a queue, starting it once it is the person's,
+ * and marking it done while it is under way, unless the system closes it. */
+export function dayTask(values: Partial<DayTask> = {}): DayTask {
+  const base = task(values);
+  return {
+    ...base,
+    actions: {
+      claim: base.status === "open",
+      start: base.status === "assigned",
+      done: base.status === "in_progress" && !base.closed_by_system,
+      assign: false,
+      arrive: false,
+      fail: false,
+    },
     ...values,
   };
 }

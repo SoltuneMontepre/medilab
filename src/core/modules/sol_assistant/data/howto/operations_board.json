@@ -1,0 +1,427 @@
+{
+  "document_type": "operations_board",
+  "model": null,
+  "module": "sol_laboratory",
+  "screen": {
+    "action": "sol_laboratory.action_medilab_operations_board",
+    "path": "tasks",
+    "menu": ["Tasks", "Operations Board"],
+    "layout": {
+      "tabs": [
+        {"name": "machines", "label": "Machine bookings"},
+        {"name": "week", "label": "My week"}
+      ],
+      "sections": [
+        {"name": "o_ops_area_todo", "label": "Today", "tab": ""},
+        {"name": "o_ops_area_methods", "label": "Methods to prepare", "tab": ""},
+        {"name": "o_ops_area_center", "label": "Machine bookings", "tab": ""},
+        {"name": "o_ops_area_deadlines", "label": "Deadlines", "tab": ""},
+        {"name": "o_ops_section_attention", "label": "Operational Attention", "tab": ""},
+        {"name": "o_ops_section_proposals", "label": "Scheduling Decisions", "tab": ""},
+        {"name": "o_ops_section_departments", "label": "Department Workload", "tab": ""},
+        {"name": "o_ops_section_capacity", "label": "Machine Capacity", "tab": ""},
+        {"name": "o_ops_section_workload", "label": "Workload & Deadlines", "tab": ""},
+        {"name": "OperationsBoardDetail", "label": "Details", "tab": ""}
+      ],
+      "buttons": [
+        {"name": "start", "label": "Start", "section": "OperationsBoardDetail", "runs": "medilab.machine.booking.action_start", "shows": "On a scheduled booking of the person that has not started"},
+        {"name": "result", "label": "Enter result", "section": "OperationsBoardDetail", "runs": "medilab.sample.test.action_enter_result", "shows": "On a booking or test whose result the person may enter; Continue result for a draft result"},
+        {"name": "book", "label": "Book Machine", "section": "OperationsBoardDetail", "runs": "medilab.machine.booking.action_book", "shows": "On a test or booking with a proposed slot the person may book"},
+        {"name": "booking", "label": "Open booking", "section": "OperationsBoardDetail", "runs": "openRecord", "shows": "On a booking, or a test that has one"},
+        {"name": "test", "label": "Open test", "section": "OperationsBoardDetail", "runs": "openRecord", "shows": "On a booking or a test"},
+        {"name": "schedule", "label": "Machine schedule", "section": "OperationsBoardDetail", "runs": "openSchedule", "shows": "On a machine"},
+        {"name": "machine", "label": "Open machine", "section": "OperationsBoardDetail", "runs": "openRecord", "shows": "On a machine"},
+        {"name": "tasks", "label": "Tasks", "section": "", "runs": "sol_laboratory.action_medilab_task_mine", "shows": "In the personal board when the person has open tasks"},
+        {"name": "claim", "label": "To claim", "section": "", "runs": "sol_laboratory.action_medilab_task_queue", "shows": "In the personal board when tasks wait in the person's queue"},
+        {"name": "results", "label": "Results to approve", "section": "", "runs": "openList", "shows": "When results wait for the person's approval"},
+        {"name": "versions", "label": "File versions to sign", "section": "", "runs": "openList", "shows": "When file versions wait for the person's signature"},
+        {"name": "bookings", "label": "Bookings to approve", "section": "", "runs": "openList", "shows": "When machine bookings wait for the person's approval"},
+        {"name": "openSchedule", "label": "Machine schedule", "section": "o_ops_area_center", "runs": "sol_laboratory.action_medilab_machine_booking", "shows": "Always"},
+        {"name": "openPlanningBoard", "label": "Planning Board", "section": "", "runs": "sol_laboratory.action_medilab_planning_board", "shows": "In the department and laboratory board"},
+        {"name": "openProposal", "label": "Review Proposal", "section": "o_ops_section_proposals", "runs": "openRecord", "shows": "On a scheduling proposal waiting for a decision"},
+        {"name": "openOrder", "label": "Details", "section": "o_ops_section_workload", "runs": "openRecord", "shows": "On a test request of the workload list"},
+        {"name": "openQueue", "label": "Department Queue", "section": "o_ops_section_attention", "runs": "sol_laboratory.action_medilab_task_queue", "shows": "On a department with unassigned work"},
+        {"name": "toggleMethod", "label": "Method", "section": "o_ops_area_methods", "runs": "toggleMethod", "shows": "On each method to prepare"},
+        {"name": "clearFilters", "label": "Clear filters", "section": "", "runs": "clearFilters", "shows": "While a filter is on"}
+      ],
+      "filters": [
+        {"name": "search", "label": "Search sample, parameter, method, machine or tester"},
+        {"name": "running", "label": "Running"},
+        {"name": "overrun", "label": "Results overdue"},
+        {"name": "missed", "label": "Missed starts"},
+        {"name": "late", "label": "Past due"},
+        {"name": "risk", "label": "At risk"},
+        {"name": "urgent", "label": "Urgent"},
+        {"name": "range", "label": "Day, 3 days or Week"},
+        {"name": "sort", "label": "Most pressing or By due date"},
+        {"name": "machineFilter", "label": "Machines"},
+        {"name": "department", "label": "All Departments"},
+        {"name": "orderFilter", "label": "Orders"},
+        {"name": "capacityFilter", "label": "Machine capacity"}
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "operations_board.open_board",
+      "phrasings": {
+        "en": ["open the operations board", "show my day at the bench", "what is going on in the lab today", "open the board"],
+        "vi": ["bảng điều hành", "mở bảng điều hành", "bang dieu hanh", "mo bang dieu hanh"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": ""},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A tester sees their own work, a head of department their department's and the Lab Head the whole laboratory's",
+        "other": "A person with none of these sees My Tasks instead."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The board opens on the person's scope and refreshes itself every minute.",
+      "source": ["sol_laboratory/views/system/menus.xml", "sol_laboratory/models/testing/operations_board.py:get_board_data", "sol_laboratory/static/src/testing/operations_board/operations_board.js:load"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_today",
+      "phrasings": {
+        "en": ["what do I run today", "show my runs for today", "what is next on my machines"],
+        "vi": ["hôm nay tôi chạy gì", "việc hôm nay", "hom nay toi chay gi", "viec hom nay"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_area_todo"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A tester",
+        "other": "Clicking an item opens its details."
+      },
+      "roles": ["tester"],
+      "result": "The Today section lists the person's runs and tests of the day in order.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.xml", "sol_laboratory/static/src/testing/operations_board/operations_board.js:select"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_deadlines",
+      "phrasings": {
+        "en": ["which of my tests are due soon", "show my deadlines", "what is most pressing"],
+        "vi": ["chỉ tiêu sắp đến hạn", "việc gấp nhất", "chi tieu sap den han", "viec gap nhat"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_area_deadlines"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A tester",
+        "other": "Sort by Most pressing or By due date."
+      },
+      "roles": ["tester"],
+      "result": "The Deadlines section lists the person's tests, urgent and at-risk first or by due date.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.filter_flags",
+      "phrasings": {
+        "en": ["show only urgent tests", "which runs are overdue", "show the tests at risk", "which starts did I miss"],
+        "vi": ["chỉ xem chỉ tiêu khẩn", "lượt chạy quá hạn", "chi xem chi tieu khan", "luot chay qua han"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "toggleFlag"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A tester",
+        "other": "A chip shows only when it has items; Clear filters removes them all."
+      },
+      "roles": ["tester"],
+      "result": "The board keeps only the running, overdue, missed, past-due, at-risk or urgent items chosen.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:toggleFlag", "sol_laboratory/static/src/testing/operations_board/operations_board.js:clearFilters"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.search",
+      "phrasings": {
+        "en": ["find a sample on the board", "search the board for a machine", "filter the board by parameter"],
+        "vi": ["tìm mẫu trên bảng điều hành", "lọc theo máy", "tim mau tren bang dieu hanh", "loc theo may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "search"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the board",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The board keeps only the items whose sample, parameter, method, machine or tester match.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:matchesText"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.prepare_methods",
+      "phrasings": {
+        "en": ["which methods do I prepare today", "what do I need to prepare", "show the method steps for today"],
+        "vi": ["phương pháp cần chuẩn bị", "chuẩn bị gì hôm nay", "phuong phap can chuan bi", "chuan bi gi hom nay"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_area_methods"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A tester",
+        "other": "Clicking a method shows its steps."
+      },
+      "roles": ["tester"],
+      "result": "The Methods to prepare section lists the methods of the person's tests with their steps.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:toggleMethod"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_machine_bookings",
+      "phrasings": {
+        "en": ["show the machine bookings", "which machines are free", "show my week", "when is my machine booked"],
+        "vi": ["lịch đặt máy", "máy nào đang rảnh", "lich dat may", "may nao dang ranh"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "machines"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A tester",
+        "other": "My week sits in the next tab; the range switches between Day, 3 days and Week."
+      },
+      "roles": ["tester"],
+      "result": "The section shows the machines with their bookings, filtered by mine, available, busy, overrun or unavailable.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.xml", "sol_laboratory/static/src/testing/operations_board/operations_board.js:setRange"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.start_booking",
+      "phrasings": {
+        "en": ["start my machine run", "start the booking", "the machine is running now"],
+        "vi": ["bắt đầu chạy máy", "bắt đầu lượt đặt máy", "bat dau chay may", "bat dau luot dat may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "start"},
+      "conditions": {
+        "states": ["scheduled"],
+        "permission": "",
+        "who": "The tester of the booking",
+        "other": "Shown in the details of the booking."
+      },
+      "roles": ["tester"],
+      "result": "The booking starts and shows as running on the board.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:bookingDetail", "sol_laboratory/models/testing/machine_booking.py:action_start"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.enter_result",
+      "phrasings": {
+        "en": ["enter the result from the board", "record the result of this run", "continue my draft result"],
+        "vi": ["nhập kết quả", "nhập kết quả từ bảng điều hành", "nhap ket qua", "nhap ket qua tu bang dieu hanh"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "result"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may enter the test's result",
+        "other": "Shown in the details of the booking or test; Continue result when a draft exists."
+      },
+      "roles": ["tester"],
+      "result": "The result entry of the test opens.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:bookingDetail", "sol_laboratory/static/src/testing/operations_board/operations_board.js:testDetail"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.book_machine",
+      "phrasings": {
+        "en": ["book the machine from the board", "confirm the proposed slot", "book machine for this test"],
+        "vi": ["đặt lịch máy", "đặt máy từ bảng điều hành", "dat lich may", "dat may tu bang dieu hanh"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "book"},
+      "conditions": {
+        "states": ["proposed"],
+        "permission": "",
+        "who": "A person who may book the proposed slot",
+        "other": "Shown in the details of the test or booking."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The proposed booking is booked and the board reloads.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:testDetail", "sol_laboratory/models/testing/machine_booking_proposal.py:action_book"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.open_machine_schedule",
+      "phrasings": {
+        "en": ["open the machine schedule", "see all machine bookings", "full schedule of a machine"],
+        "vi": ["lịch máy", "xem toàn bộ lịch đặt máy", "lich may", "xem toan bo lich dat may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "openSchedule"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the board",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The Machine Bookings screen opens.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:openSchedule"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.open_approvals",
+      "phrasings": {
+        "en": ["which results wait for my approval", "what do I have to approve", "file versions to sign", "bookings to approve"],
+        "vi": ["kết quả chờ duyệt", "việc cần duyệt", "ket qua cho duyet", "viec can duyet"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "results"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who approves results, signs file versions or approves bookings",
+        "other": "The link shows only when something waits; versions and bookings have their own links."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The list of the waiting results, file versions or bookings opens.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:workLinks", "sol_laboratory/static/src/testing/operations_board/operations_board.js:openList"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.choose_department",
+      "phrasings": {
+        "en": ["show one department on the board", "filter the operations board by department", "see all departments"],
+        "vi": ["xem một phòng ban", "lọc bảng điều hành theo phòng", "xem mot phong ban", "loc bang dieu hanh theo phong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "department"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Lab Head",
+        "other": "Clicking a row of Department Workload chooses it too."
+      },
+      "roles": ["lab-head"],
+      "result": "The board keeps only the chosen department's orders, tests and machines.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.xml", "sol_laboratory/static/src/testing/operations_board/operations_board.js:selectDepartment"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_attention",
+      "phrasings": {
+        "en": ["what needs my attention", "what is blocked in the lab", "show the problems today"],
+        "vi": ["việc cần chú ý", "điểm nghẽn hôm nay", "viec can chu y", "diem nghen hom nay"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_section_attention"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A head of department or the Lab Head",
+        "other": "Each item has its own action: Inspect, Review, Open order, Filter machines, Planning Board or Department Queue."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Operational Attention section lists overrun runs, move requests, late orders, machines in maintenance and departments with unassigned work.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.review_proposal",
+      "phrasings": {
+        "en": ["review the scheduling proposal", "which scheduling decisions wait for me", "open the proposal"],
+        "vi": ["xem đề xuất lịch", "quyết định lịch chờ duyệt", "xem de xuat lich", "quyet dinh lich cho duyet"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "openProposal"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A head of department or the Lab Head",
+        "other": "Shown only when a proposal waits."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The proposal opens for a decision.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:openProposal"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_department_workload",
+      "phrasings": {
+        "en": ["how loaded is each department", "show the department workload", "which department has unassigned work"],
+        "vi": ["khối lượng công việc của phòng", "phòng nào quá tải", "khoi luong cong viec cua phong", "phong nao qua tai"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_section_departments"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A head of department or the Lab Head",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Department Workload table shows each department's orders, active, unassigned and overdue work and its load.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.xml", "sol_laboratory/static/src/testing/operations_board/operations_board.js:selectDepartment"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_machine_capacity",
+      "phrasings": {
+        "en": ["which machines are occupied", "show machine capacity", "machines in maintenance", "machine conflicts"],
+        "vi": ["công suất máy", "máy đang bảo trì", "cong suat may", "may dang bao tri"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_section_capacity"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A head of department or the Lab Head",
+        "other": "Filter by available, occupied, maintenance or conflict."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Machine Capacity section lists the machines with their use in the chosen range.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.xml", "sol_laboratory/static/src/testing/operations_board/operations_board.js:focusMachine"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.see_order_deadlines",
+      "phrasings": {
+        "en": ["which orders are overdue", "show the orders at risk", "unscheduled orders", "open the details of an order"],
+        "vi": ["phiếu yêu cầu quá hạn", "đơn có nguy cơ trễ", "phieu yeu cau qua han", "don co nguy co tre"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_section_workload"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A head of department or the Lab Head",
+        "other": "The figures at the top filter it; Details opens the test request."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Workload & Deadlines section lists the test requests by urgency or due date, filtered as chosen.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:focusOrderFilter", "sol_laboratory/static/src/testing/operations_board/operations_board.js:openOrder"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "operations_board.open_planning_board",
+      "phrasings": {
+        "en": ["go to the planning board", "plan the department's work", "open planning from the board"],
+        "vi": ["bảng lập kế hoạch", "mở bảng lập kế hoạch", "bang lap ke hoach", "mo bang lap ke hoach"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "openPlanningBoard"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A head of department or the Lab Head",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Planning Board opens.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:openPlanningBoard"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

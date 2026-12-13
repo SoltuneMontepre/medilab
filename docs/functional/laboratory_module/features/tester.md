@@ -16,6 +16,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T31** As a tester, I want to book the slot and machine of my booking myself when they are free, or ask the head when they are not, so that I test when and where suits the work.
 - **US-T32** As a tester, I want to see the slot the plan proposes for a testing task I may claim or hold, and to know when it changes, so that I can plan my work before the head approves it.
 - **US-T33** As a tester, I want one board of my day: what to do today, the methods to prepare, the bookings on my machines and my most pressing deadlines, so that I see at a glance what to do next.
+- **US-T34** As a tester, I want to ask the Lab Head to move my reserved booking with a reason, keeping its slot until they decide, so that my schedule changes only when nobody else's work or due date is put at risk.
 
 ### Results
 
@@ -27,6 +28,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T17** As a tester, I want to see the steps of the testing method of my test, each with how long it takes, what to do and its note, so that I run the test the way the laboratory defines it.
 - **US-T18** As a tester, I want to see where my sample was taken from and where each step of my test is done, so that I know where to go to get what I need.
 - **US-T22** As a tester, I want to be warned before sending a result that is unusual for its parameter and sample type or close to the regulation limit, so that I check it before it goes for approval.
+- **US-T36** As a tester, I want to read my result's value from a raw data file of its sample's Files, so that the result links its evidence and I do not copy the number by hand.
 
 ### Samples
 
@@ -45,6 +47,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T27** As a tester, I want to lock a working or result file that is not an Office document while I edit it, so that nobody changes it meanwhile.
 - **US-T28** As a tester, I want to share a folder I own with colleagues, so that we work on the same files.
 - **US-T29** As a tester, I want to browse and download the files of my samples in the back office, so that I can reach them from any computer.
+- **US-T35** As a tester, I want a result's form to list its sample's raw-data, working and result files, upload one from the browser and link the versions the result rests on, so that a result and its instrument files are kept together.
 
 ### Mobile
 
@@ -52,23 +55,24 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 
 ## II. Feature details
 
-### 1. Planning (US-T01 to US-T04, US-T19 to US-T21, US-T31)
+### 1. Planning (US-T01 to US-T04, US-T19 to US-T21, US-T31, US-T34)
 
 Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling), [Scheduling](../../../specs/scheduling.md), [SH-10](../../shared.md#sh-10-tasks-and-to-do-list) and [SH-11](../../shared.md#sh-11-schedules-and-reminders).
 
 | Rule           | Description                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Claiming | A tester may claim an unassigned testing task of their department only when the Lab Head's authorization list includes its parameter. There are no team queues and no authorization validity dates. A task someone else claimed first cannot be claimed. |
-| Worklist | The sample tests list opens on the tester's open tests and those they may claim, soonest due date first, with the way of testing and where the sample is kept. A test is claimed, and its result entered, from its row there and in the sample's tests. |
+| Worklist | The sample tests list opens on the tester's open tests and those they may claim, soonest due date first, with the way of testing and where the sample is kept. A test is claimed, and its result entered, from its row there and in the sample's tests, where each row also opens the test. |
 | Proposed booking | The department's plan proposes a booking of the already agreed way, with its explicit sample-type applicability; it does not select a different method or performing party. Once the task has a tester, the plan reserves it, which notifies the tester and reserves the tester, the required locations and the machine together, or nothing when any is taken. |
-| Own booking | The tester of a booking that has not started may put it in another slot, on another machine linked to its testing method, with Book Machine on the testing task's form and row and on the booking. Where they, the machine and the required locations are free and it finishes by the due date, it is reserved at once and records them as who booked it. Book Machine warns them first when it is not. A reserved booking keeps its slot while its move waits for the head, who approves or refuses it; the tester may take it back meanwhile and is told the decision. Otherwise it stays proposed and pinned as a request: recalculations plan the other bookings around it until the head approves it or returns it to the plan, or its task gets another tester. A request notifies the head of the department and puts the task in the department queue of the head and the Lab Head for approval. |
+| Own booking | The tester of a booking that has not started may put it in another slot, on another machine linked to its testing method, with Book Machine on the testing task's form and row and on the booking. Where they, the machine and the required locations are free and it finishes by the due date, a proposed booking is reserved at once and records them as who booked it. Book Machine warns them first when it is not. Otherwise it stays proposed and pinned as a request: recalculations plan the other bookings around it until the head approves it or returns it to the plan, or its task gets another tester. A request notifies the head of the department and puts the task in the department queue of the head and the Lab Head for approval. |
 | Booking | A booking has one sample test, one person, one time interval and a machine only if needed. Bookings whose ways use the same method share a machine only for exactly the same interval, within the capacity of the machine-and-method link. The plan places work by priority class: urgent, due soon, then normal. |
 | Marking urgent | The tester marks a test of their own testing task urgent, stating why, or removes the mark. A marked test is urgent whatever its due date. |
 | Deadline risk | Notify the tester and Head of Department when risk first appears, then include unresolved risks in a daily summary. Show the flag on tasks and schedules. Sales contacts the customer only when the expected return date is affected or at risk. |
 | Machine heads-up | Warn within the separate calibration, maintenance or recent-repair windows, each defaulting to 7 days. Valid warnings allow booking only while calibration, maintenance and availability requirements are satisfied. |
 | Releasing the machine | Submitting the result or marking the measurement finished frees the machine before the booking's end. A booking whose end passes without either keeps the machine, flags the next bookings on it at risk and notifies the tester and head. |
 | Overrun | The tester of a measurement in progress past its end reports when it is expected to end, or that they cannot tell, with a note; the head reviews it. Without a report the machine is free again at the end of the slot; with one, it is held until the reported end, or with no end until the head decides. |
-| Adjusting | Move or cancel their own not-started booking, keeping all required reservations synchronized under SH-11. Cancelling the booking returns its sample test to the plan without cancelling it. A move is made from the booking's form or by dragging it on the machine schedule, only to a free slot. |
+| Adjusting | Cancel their own not-started booking, which returns its sample test to the plan without cancelling it. A tester never moves a reserved booking themselves: its form and their calendar refuse a new start. |
+| Reschedule request | To move a reserved booking that has not started, the tester uses Book Machine on it to ask the Lab Head, with a reason, for another free slot or machine linked to its testing method. A slot where they, the machine or a required location is taken, or a machine not linked to the method, is refused. The booking keeps its slot, calendar event and locations until the Lab Head decides, and the Lab Head is notified. The tester may take the request back until then. They are told the decision, with the Lab Head's reason when it is refused, which the booking shows until their next request; an approved move pins the booking in its new slot, with all required reservations synchronized under SH-11. |
 | Missed start | A scheduled booking whose start passed without being started is missed: the tester and the head are notified once, and the tester reschedules it to the earliest free slot of the tester, machine and locations, or starts it late or cancels it. Nothing frees the booking's reservations until then. |
 | Assignment | The form of a sample test shows its tester and who assigned its testing task. The reason the task was last moved shows to the people of its department, the previous tester included, and to whoever reads the task, such as the Lab Head. |
 | Log | The form of a sample test has an Audit Log panel beside the sheet, below it on narrow screens, for whoever reads sample tests, such as the tester and the head of department. It lists, newest first, when and by whom the test, its bookings, its results and its testing tasks were created or changed, with the fields changed and their old and new values, from the [audit trail](../../../specs/audit-trail.md#log-of-a-form). It does not give access to the Audit Trail app. |
@@ -82,7 +86,9 @@ Acceptance criteria:
 - A reminder arrives before the booking starts.
 - Assigning a task to a tester notifies them; claiming a task notifies nobody.
 - Approving a booking checks that the tester, every required location and a machine when required are available; an unavailable room blocks a booking without a machine too.
-- A tester books a free slot or another linked machine for their booking and it is reserved at once, naming them as who booked it; a slot they cannot reserve stays a request, the head is notified and approves it; a reserved booking keeps its slot until then.
+- A tester books a free slot or another linked machine for their proposed booking and it is reserved at once, naming them as who booked it; a slot they cannot reserve stays a request, the head is notified and approves it.
+- A tester cannot move a reserved booking with Book Machine, its form or the calendar; asking to move it without a reason, to a slot that is not free or to a machine not linked to its method is refused.
+- While a reschedule request waits, the booking keeps its slot, calendar event and room bookings, and the Lab Head is notified; the tester can take the request back before the Lab Head decides.
 - A slot that is not free is refused with a message naming the tester, machine or location that is taken and the earliest free time, or that none was found in the next 14 days.
 - A tester cannot book a slot for another tester, nor for a booking that is not theirs.
 - A slot where the tester, the machine or a required location is taken is refused, and so is a machine not linked to the booking's testing method.
@@ -127,24 +133,26 @@ Acceptance criteria:
 - A tester cannot approve a booking or read a plan revision.
 - The slot shows the sample's lab code, never its customer.
 
-### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22)
+### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22, US-T36)
 
 Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 
 | Rule        | Description                                                                                          |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | Limit copy | Creating a result copies its way of testing, sample type, unit, LOD and LOQ from its way and sample type. If comparison is requested, copy the exact regulation, parameter and sample-type limit and unit; missing configuration remains visible. Comparison is requested for a result when the sample's regulation sets a limit for its parameter on some sample type. Only the system writes the copy, and catalog edits never change it. |
-| Measurement | A result measured in the laboratory belongs to exactly one booking; an outsourced result belongs to its sample test, which a subcontract dispatch sends. Its booking supplies the performer, interval and machine when required; entering one result does not complete the other bookings sharing its machine interval. |
+| Measurement | A result measured in the laboratory belongs to exactly one booking. An outsourced result belongs to its sample test, which a subcontract dispatch sends. Its booking supplies the performer, interval and machine when required. Entering one result leaves the other bookings sharing its machine interval open. Saving the web form requires a numeric measurement or text. |
 | Booking a machine | A draft result measured in the laboratory without a machine, because no booking supplied one, offers its tester the machines linked to its way's testing method that are fit to use and have no other booking from the result's start for the method's duration on them. Choosing one records a done booking of the tester on it for that interval, without the head's approval, and takes its machine for the result. A result sent for approval keeps its machine as it is. |
 | Conclusion | No conclusion is needed without requested regulation comparison. For a requested comparison, the tester assesses pass, fail or insufficient basis. Text and below-LOD/LOQ values need professional assessment, never automatic passing or substitution with zero. A result without an exact-type limit can only be assessed as insufficient basis. A result outside the requested comparison takes no conclusion. A value below the LOD, or else below the LOQ, suggests a text such as "<0.05 mg/L (below LOQ)" with the copied threshold and unit, which the result form offers to use; using it writes the text in each installed language and keeps the measured value. Reports show the threshold and unit from the result's snapshot. A numeric value outside the copied limit, once converted to the result's unit, cannot be sent as a pass. |
 | Retest | A retest is a new result with a new booking; the rejected or interrupted result stays on record. Rejecting a result returns its sample test to the department's plan, which proposes the new booking for the head to approve. A booking an earlier result was measured in is never taken by a later one. The system does not count or limit retests. |
 | Result links | The result's Booking tab shows the machine booking it was measured in: machine, who ran it, start and end. Once approved, the result links to its test request and the request's latest report. A rejected result shows who its retest is assigned to. |
-| Retracting a result | While a result awaits approval, its tester retracts it with **Retract**: their signature is withdrawn, the result is a draft again and their testing task reopens. Once approved, the result is changed only through its approvers withdrawing their signatures or a change request. |
-| Sanity check | Before a numeric result is sent for approval, it is compared with past approved results and the regulation limit. On the web the result shows its usual range, the mean of the approved results of its way of testing on its sample type plus or minus the allowed standard deviations, and its regulation limit. The value is red outside the limit, yellow outside the usual range only and green within the limit; the head of department judges it. Medilab Mobile shows the reason as a warning. The tester may still send the value, and the reason found when it is sent stays on the result. Values are compared with the limit to 12 decimals, so a value exactly on the margin warns. |
-| Claimed first | Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test; anyone else, the head of department included, claims or is assigned the task first. A rejected result's new testing task goes back to the same tester, who does not claim it again. |
+| Withdrawing a result | While a result awaits approval, its tester withdraws it with **Withdraw**: their signature is withdrawn, the result is a draft again and their testing task reopens. Once approved, the result is changed only through its approvers withdrawing their signatures or a change request. |
+| Sanity check | Before a numeric result is sent for approval, it is compared with past approved results and the regulation limit. On the web the result shows its usual range, the mean of approved results of its way of testing on its sample type plus or minus the allowed standard deviations, and its regulation limit. The web and Medilab Mobile explain the warning before the tester confirms sending. The tester may still send the value, and the head of department reads the same warning when reviewing the result. Values are compared with the limit to 12 decimals, so a value exactly on the margin warns. |
+| Claimed first | Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test; anyone else, the head of department included, claims or is assigned the task first. The Lab Head enters the result of any in-house sample test without claiming its task. A rejected result's new testing task goes back to the same tester, who does not claim it again. |
 | Task done   | The testing task is done when the tester submits the result; approving it is the head's work at the result approval level. A rejected result keeps its record and review, and opens a new testing task for the same sample test, assigned to the same tester, for a correction or a new measurement. |
 | Telling the head | Submitting a result tells the head of the department that tested it, unless the head submitted it, through the mandatory `test_result.sent` notification. A result submitted again after its tester withdrew it tells the head again. |
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
+| Raw data | A machine marked as requiring raw data ([Administrator](admin.md#2-machines-and-chemicals-us-ad09-to-us-ad11-us-ad42-us-ad43)) refuses to send its result from the web until a file version is linked to it in the result's Files ([Laboratory files](#5-laboratory-files-us-t23-to-us-t29-us-t35)). A draft saves without one, so the value can be typed before the file is synced. Medilab Mobile links no file, so a result typed and sent on the phone needs none. An outsourced result has none. |
+| Reading a value | When the draft result's machine has a result file format with a column for the result's parameter, each CSV or text file of the result's Files has Read Value. It links the file's current version to the result and puts on it the value of that column on the one row whose lab code column holds the sample's lab code, converted from the column's unit to the result's. The result shows the version and the line the value was read from, and warns when the file is saved again afterwards. Column names are compared without diacritics, letter case or punctuation, so `nong_do_ppb` matches "Nồng độ (ppb)", and lab codes by their letters and digits, so `PTN-26-11-0006` matches `PTN.26.11.0006`. Only files up to 5 MiB, in UTF-8 or the Vietnamese Windows encoding, are read. A file without the column, without a row for the sample, with several rows for it or whose cell is not a number, such as `<0.05`, is refused with the reason and is not linked, and the tester enters the result by hand. Typing the value afterwards, or unlinking the file, forgets where the value was read; the link stays until it is removed. Reading never sends the result: the sanity check, the conclusion and the signature follow as for a typed value. |
 | Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
 
 Acceptance criteria:
@@ -171,6 +179,14 @@ Acceptance criteria:
 - Submitting the result closes the tester's testing task and tells the head of the department that tested it.
 - Submitting a result again after withdrawing it tells the head again; approving it tells the head nothing more.
 - No result is entered for a sample test whose testing task is unassigned or assigned to someone else, and Enter Result is not shown.
+- A result measured on a machine requiring raw data is refused when it is sent with no linked file, and sent once a file of its sample's folders is linked; a machine not requiring it sends the result without one.
+- A result of a machine requiring raw data is sent from Medilab Mobile with no linked file.
+- Read Value on a file whose sample row holds 3.02 in a ppb column puts 0.00302 on a result in mg/L, links the file's version and records the row's line; typing another value forgets the line and keeps the link.
+- A file of another sample, or of a folder of no sample, is not read into a result.
+- A raw data file whose column names have no diacritics and whose lab codes use dashes is read with a format written with diacritics and a lab code with dots.
+- A file without the parameter's column, without a row for the sample, with two rows for it or with a cell that is not a number is refused; the result keeps no value and links nothing.
+- A sent result reads no value from a file.
+- Saving the file again after its value was read shows on the result that a newer version exists, and the result keeps the version it read.
 
 ### 3. Samples (US-T10)
 
@@ -206,23 +222,25 @@ Acceptance criteria:
 - An old signing task cannot sign a report whose results are being corrected.
 - An approved change request on a result creates a new version linked to the old one, which stays readable and is marked as replaced.
 
-### 5. Laboratory files (US-T23 to US-T29)
+### 5. Laboratory files (US-T23 to US-T29, US-T35)
 
 Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](../applications/medilab-sync.md).
 
 | Rule        | Description |
 | ----------- | ----------- |
 | Setting up  | The testing task offers to download Medilab Sync and to open it with this MediLab's address, so on each computer the tester only installs it and signs in. |
-| Sample folders | A tester given a testing task, by claiming it or by the head's assignment, becomes a member of the raw-data and result folders of its sample. Those folders appear by themselves inside Medilab Sync's home folder, `MediLab` in Documents unless the tester chose another. The testing task opens the files of its sample. |
+| Sample folders | A tester given a testing task, by claiming it or by the head's assignment, becomes a member of the raw-data and result folders of its sample. When the sample has no folders yet they are created then, owned by the head of the department, or by the tester when the department has no head who uses laboratory files. A tester also creates the folders of a sample their department tests with **Create Folders** on the sample, before any of its tasks is theirs. Those folders appear by themselves inside Medilab Sync's home folder, `MediLab` in Documents unless the tester chose another. The testing task opens the files of its sample. |
 | Syncing     | Medilab Sync uploads every saved file of a bound local folder that matches the folder's sync rules, and in two-way folders downloads the new current versions others saved. |
 | History     | Every version stays readable and downloadable; restoring one adds a new current version. |
 | Conflicts   | A conflict keeps both versions; the tester keeps their own file or takes the server's in Medilab Sync. |
 | Editing     | Office result and working files open in the browser editor; raw-data files never do. |
 | Sharing     | The owner of a folder adds and removes its members; a member cannot leave a folder, only stop syncing it on their computer. |
+| Result files | A result's form has a Files section that browses its sample's raw-data, working and result folders like a drive: the folders, then the subfolders and files inside, in a grid or a list with the file's type, size, who saved it and when, and a search. A member previews an image or a PDF, downloads a file, opens an Office result file in the browser editor, and uploads files chosen or dropped into the open folder, which adds a version uploaded in the browser. A new subfolder opens empty and exists once a file is uploaded into it. While the result is a draft, whoever may change it links a file's current version to the result and removes a link; a sent result keeps its links. |
 
 Acceptance criteria:
 
 - A tester who claims a testing task is a member of the raw-data and result folders of its sample without anyone adding them.
+- A tester of a department that tests a sample creates its raw-data and result folders from the sample and owns them; a tester of another department is refused.
 - Saving a file in a bound local folder adds a version on the server with the tester, the computer, the size and the hash.
 - A file that does not match the folder's sync rules is not uploaded.
 - A file uploaded from version 10 while the server holds version 11 is kept as a conflict version, and version 11 stays current.
@@ -234,6 +252,10 @@ Acceptance criteria:
 - Uploading a file someone else has locked is refused.
 - A tester who is not a member of a folder, or cannot see its sample, gets nothing from it.
 - Removing a member stops their uploads to the folder at once, and the files on their computer stay.
+- A result's form lists the files of its sample's raw-data, working and result folders, and no file of another sample.
+- Uploading a file from a result's form adds a version marked as uploaded in the browser, with no computer, whose bytes go straight to the bucket.
+- Linking a file on a draft result links its current version; a later version of the file leaves the link on the version linked.
+- The links of a result that is not a draft cannot be changed.
 
 ### 6. Mobile (US-T30)
 
@@ -242,7 +264,7 @@ Follows [Medilab Mobile](../applications/medilab-mobile.md#testing-at-the-bench-
 | Rule     | Description |
 | -------- | ----------- |
 | Claiming | Scanning a sample's label lists the unassigned testing tasks of the tester's department on it; the tester claims one or more. |
-| Results  | Entering, sending and signing a result on the phone follow the [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) rules. |
+| Results  | Entering, sending and signing a result on the phone follow the [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36) rules. |
 
 Acceptance criteria:
 

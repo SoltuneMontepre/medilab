@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The page and its messages follow the editor page, whose script opens the viewer the same way. -->
+    <template id="pdf_viewer_page" name="PDF Viewer">
+        <html t-att-lang="language">
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <title t-out="title" />
+                <link rel="preconnect" t-att-href="public_origin" />
+                <link rel="preload" as="script" referrerpolicy="no-referrer" t-att-href="script_url" />
+                <link rel="stylesheet" t-att-href="assets + 'editor.css?v=' + asset_version" />
+                <script defer="defer" t-att-src="assets + 'editor.js?v=' + asset_version" />
+            </head>
+            <body>
+                <main id="laboratory-editor" t-att-data-editor-config="config_json" t-att-data-script-url="script_url">
+                    <header>
+                        <h1 t-out="title" />
+                        <p id="editor-status" role="status" aria-live="polite">Loading viewer...</p>
+                        <a id="editor-retry" t-att-href="retry_path" hidden="hidden">Reopen viewer</a>
+                    </header>
+                    <section id="editor-region" aria-label="PDF viewer" tabindex="-1">
+                        <div id="onlyoffice-editor" />
+                    </section>
+                    <noscript>JavaScript is required to open the viewer.</noscript>
+                    <div id="editor-messages" hidden="hidden">
+                        <p data-message="connecting">Connecting to the viewer...</p>
+                        <p data-message="ready">Viewer ready.</p>
+                        <p data-message="failed">The viewer could not connect or reported an error.</p>
+                        <p data-message="expired">The viewer needs a fresh configuration. Reopen it.</p>
+                        <p data-message="timeout">The viewer is taking longer to connect. You can wait or reopen it.</p>
+                    </div>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

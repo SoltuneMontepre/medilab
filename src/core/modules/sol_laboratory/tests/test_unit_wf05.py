@@ -244,31 +244,46 @@ class TestUnitWf05(DispatchCase):
 
         self.assertEqual(self.test.status, "assigned")
 
-    def test_a_test_in_testing_is_not_outsourced_straight_away_and_stays_unchanged(self):
+    def test_a_test_with_a_result_is_not_outsourced_straight_away_and_stays_unchanged(self):
         booking = self.schedule(self.test, self.tester)
         self.as_person(booking, self.tester).action_start()
+        self.enter()
         self.test.outsourcing_suggested = False
 
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.northern_way, REASON),
             self.test,
-            f"Only a waiting or assigned sample test can be outsourced straight away: {self.test.display_name}",
+            f"{self.test.display_name} already has a result, so it cannot be outsourced.",
         )
 
         self.assertEqual(self.test.status, "testing")
 
-    def test_a_suggestion_for_a_test_in_testing_is_not_accepted_and_the_test_stays_unchanged(self):
+    def test_a_suggestion_for_a_test_with_a_result_is_not_accepted_and_the_test_stays_unchanged(self):
         booking = self.schedule(self.test, self.tester)
         self.as_person(booking, self.tester).action_start()
+        self.enter()
         self.test.outsourcing_suggested = True
 
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.northern_way),
             self.test,
-            f"{self.test.display_name} is not suggested for outsourcing.",
+            f"{self.test.display_name} already has a result, so it cannot be outsourced.",
         )
 
         self.assertEqual(self.test.status, "testing")
+
+    def test_an_approved_test_is_not_outsourced_straight_away(self):
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE medilab_sample_test SET status = 'approved' WHERE id = %s", [self.test.id])
+        self.test.invalidate_recordset(["status"])
+        self.test.outsourcing_suggested = False
+
+        self.assert_outsourcing_refused(
+            self.wizard(self.test, self.northern_way, REASON),
+            self.test,
+            "Only a sample test that is waiting, assigned or in testing can be outsourced straight away: "
+            f"{self.test.display_name}",
+        )
 
     def test_accepting_a_suggestion_through_another_method_is_refused_and_the_test_stays_unchanged(self):
         icp = self.icp_northern()

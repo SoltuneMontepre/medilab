@@ -35,6 +35,8 @@ model TestParameter {
   scope_lines       AccreditationScopeLineParameter[]
   /// People the Lab Head authorized to test the parameter.
   authorizations    ParameterAuthorization[]
+  /// Result file columns holding the parameter's measured value.
+  result_file_columns ResultFileColumn[]
 
   @@index([main_group_id])
   @@map("medilab_test_parameter")
@@ -245,6 +247,8 @@ model TestingMethod {
   sampling_requirements SamplingRequirement[]
   /// Expected sampling rows that add or list the method.
   expected_sampling ExpectedSamplingMethod[]
+  /// Sample portions the method sizes.
+  sample_portions   SamplePortionMethod[]
   /// Machines that run the method, with the duration and capacity on each; a way of testing needs a machine when its method has one.
   machines   MachineMethod[]
   /// Bookings measured by the method.
@@ -309,6 +313,24 @@ model SamplingRequirement {
   @@index([sample_type_id])
   @@index([unit_id])
   @@map("medilab_sampling_requirement")
+}
+
+/// What the physical samples of a sample are handed over in (Loại Bao Bì), such as a bottle, a jar or a bag; staff choose it at collection and at the counter.
+model PackagingType {
+  /// Row identifier.
+  id       Int     @id @default(autoincrement())
+  /// Name of the packaging, such as "Bottle", in each language.
+  name     Json
+  /// Order in the list staff choose from.
+  sequence Int     @default(10)
+  /// False once archived; an archived type is no longer offered but stays on the records that use it.
+  active   Boolean @default(true)
+  /// Handover record lines whose samples came in this packaging.
+  handover_lines HandoverRecordSample[]
+  /// Samples received in this packaging.
+  samples  Sample[]
+
+  @@map("medilab_packaging_type")
 }
 
 /// A place in the company's premises (Vị trí), such as a room, a bench, an area or a sampling point. Every module uses it.
@@ -506,6 +528,8 @@ model Department {
   task_reassigns    TaskReassign[]
   /// Samples handed over to the department.
   handovers         SampleHandover[]
+  /// Sample portions the department tests.
+  sample_portions   SamplePortion[]
   /// Machine bookings of the department's testing tasks: its plan.
   bookings          MachineBooking[]
   /// Plan revisions of the department's plan.
@@ -549,6 +573,10 @@ model MeasurementUnit {
   sampling_requirements SamplingRequirement[]
   /// Expected sampling whose amount is in this unit.
   expected_sampling ExpectedSampling[]
+  /// Sample portions whose amount is in this unit.
+  sample_portions   SamplePortion[]
+  /// Result file columns whose values are in the unit.
+  result_file_columns ResultFileColumn[]
 
   @@index([category_id])
   @@map("medilab_measurement_unit")
@@ -749,6 +777,12 @@ model Machine {
   next_maintenance_date DateTime?              @db.Date
   /// False when the machine is archived.
   active                Boolean                @default(true)
+  /// True when a result measured on the machine is sent only once a file of its sample's folders is linked to it.
+  raw_data_required     Boolean                @default(false)
+  /// The format of the files the machine saves, which a result's value is read from; empty when none is read.
+  result_file_format_id Int?
+  /// The format of the files the machine saves.
+  result_file_format    ResultFileFormat?      @relation(fields: [result_file_format_id], references: [id], onDelete: Restrict)
   /// Calibration, maintenance and repair records of the machine.
   services              MachineService[]
   /// Testing methods the machine runs, with the duration and capacity of each.
@@ -766,7 +800,54 @@ model Machine {
 
   @@index([next_calibration_date])
   @@index([location_id])
+  @@index([result_file_format_id])
   @@map("medilab_machine")
+}
+
+/// Định Dạng Tệp Kết Quả: how the table a machine saves as text is read: its separators, the column of the lab code and the column of each parameter.
+model ResultFileFormat {
+  /// Row identifier.
+  id                Int                @id @default(autoincrement())
+  /// Name of the format, unique, such as the instrument's export it reads.
+  name              String             @unique @db.VarChar
+  /// comma, semicolon or tab: the character between the columns of the file.
+  delimiter         String             @db.VarChar
+  /// point or comma: the character before the decimals of a number in the file.
+  decimal_separator String             @db.VarChar
+  /// Header of the column holding each row's lab code, compared without diacritics, letter case or punctuation.
+  sample_column     String             @db.VarChar
+  /// False when the format is archived.
+  active            Boolean            @default(true)
+  /// The column of each parameter the file holds.
+  columns           ResultFileColumn[]
+  /// The machines whose files are in this format.
+  machines          Machine[]
+
+  @@map("medilab_result_file_format")
+}
+
+/// Cột Tệp Kết Quả: the column of a result file format holding one parameter's measured value, and its unit.
+model ResultFileColumn {
+  /// Row identifier.
+  id           Int              @id @default(autoincrement())
+  /// The format the column belongs to.
+  format_id    Int
+  /// The parameter whose measured value the column holds.
+  parameter_id Int
+  /// Header of the column, compared without diacritics, letter case or punctuation, such as nong_do_ppb.
+  column       String           @db.VarChar
+  /// The unit of the values in the column; empty when they are in the unit of the result.
+  unit_id      Int?
+  /// The format the column belongs to.
+  format       ResultFileFormat @relation(fields: [format_id], references: [id], onDelete: Cascade)
+  /// The parameter whose value the column holds.
+  parameter    TestParameter    @relation(fields: [parameter_id], references: [id], onDelete: Restrict)
+  /// The unit of the values in the column.
+  unit         MeasurementUnit? @relation(fields: [unit_id], references: [id], onDelete: Restrict)
+
+  @@unique([format_id, parameter_id])
+  @@index([parameter_id])
+  @@map("medilab_result_file_column")
 }
 
 /// One calibration, maintenance or repair of a machine, done or planned. Only done records give the next calibration and maintenance dates.
@@ -1124,8 +1205,10 @@ model Sample {
   received_at          DateTime?
   /// Person who received the sample in good condition.
   received_by_id       Int?
-  /// Amount that arrived, such as "2 bottles of 1 L".
-  received_quantity    String?      @db.VarChar
+  /// Physical samples that arrived, or that the customer handed over of a sample settled at the site.
+  received_count       Int?
+  /// What the physical samples came in.
+  packaging_type_id    Int?
   /// Condition staff decide on arrival, before any receipt: good, unusable or insufficient.
   condition            String?      @db.VarChar
   /// What was wrong with the sample on arrival.
@@ -1160,6 +1243,8 @@ model Sample {
   tests                SampleTest[]
   /// Person who received the sample.
   received_by          Person?      @relation("SampleReceiver", fields: [received_by_id], references: [id], onDelete: Restrict)
+  /// What the physical samples came in.
+  packaging_type       PackagingType? @relation(fields: [packaging_type_id], references: [id], onDelete: Restrict)
   /// Head of department who asked for the sample to be collected again.
   recollection_requested_by Person? @relation("RecollectionRequester", fields: [recollection_requested_by_id], references: [id], onDelete: Restrict)
   /// Person who disposed of the sample.
@@ -1176,12 +1261,15 @@ model Sample {
   folders              LaboratoryFolder[]
   /// Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
   expected_sampling    ExpectedSampling[]
+  /// Portions the laboratory split the sample into.
+  portions             SamplePortion[]
 
   @@index([request_id])
   @@index([sample_type_id])
   @@index([regulation_id])
   @@index([status])
   @@index([sampling_location_id])
+  @@index([packaging_type_id])
   @@map("medilab_sample")
 }
 
@@ -1286,9 +1374,13 @@ model SampleTest {
   /// Results of the test, the latest entered first.
   results             TestResult[]
   /// Machine bookings for the test.
-  bookings            MachineBooking[]
+  bookings            MachineBooking[] @relation("BookingSampleTest")
+  /// Bookings the Lab Head preempted to make room for the test.
+  preempted_bookings  MachineBooking[] @relation("BookingPreemptedFor")
   /// Dispatches that send the test to a subcontractor.
   dispatches          SubcontractDispatchTest[]
+  /// Sample portions the test is done on.
+  portions            SamplePortionTest[]
 
   @@index([sample_id])
   @@index([parameter_id])
@@ -1354,6 +1446,12 @@ model TestResult {
   machine_id     Int?
   /// When the measurement started, taken from the booking's start and correctable by the lab QA.
   started_at     DateTime?
+  /// The linked file version the value was read from; empty when the tester typed the value.
+  source_version_id Int?
+  /// The line of that file the value was read from, header first.
+  source_line    Int?
+  /// The file version the value was read from.
+  source_version LaboratoryFileVersion? @relation(fields: [source_version_id], references: [id], onDelete: Restrict)
   /// True when the machine broke down or lost calibration during the booking, so the result keeps the data recorded until then.
   is_interrupted Boolean          @default(false)
   /// usable, retest or more_sample: the head of department's assessment of an interrupted result; empty until assessed and for a result not interrupted.
@@ -1404,11 +1502,14 @@ model TestResult {
   report_candidates TestReportCandidateResult[]
   /// The phone the result was entered on.
   created_by_device LaboratoryDevice? @relation(fields: [created_by_device_id], references: [id], onDelete: SetNull)
+  /// The file versions linked to the result.
+  file_versions  TestResultFileVersion[]
 
   @@index([sample_test_id])
   @@index([booking_id])
   @@index([parameter_method_id])
   @@index([status])
+  @@index([source_version_id])
   @@map("medilab_test_result")
 }
 
@@ -1460,6 +1561,8 @@ model Person {
   held_bookings MachineBooking[] @relation("BookingHeldTester")
   /// Machine bookings the person reserved.
   reserved_bookings MachineBooking[] @relation("BookingBookedBy")
+  /// Machine bookings the person preempted as Lab Head.
+  preempted_bookings MachineBooking[] @relation("BookingPreemptedBy")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -1657,6 +1760,8 @@ model Role {
   approval_levels ApprovalLevel[]
   /// Task types whose tasks go to the role.
   task_types      TaskType[]
+  /// Tasks routed to the role.
+  tasks           Task[]
   /// Notification events whose notifications go to the role.
   notification_recipients NotificationEventRecipient[]
 
@@ -1992,12 +2097,16 @@ model Task {
   linked_by_system Boolean    @default(false)
   /// Department whose queue holds the task until someone is assigned.
   department_id  Int?
+  /// Role whose holders receive the task while its type routes to a role: the type's role, or the one the feature creating it names, such as a quotation's signing level.
+  role_id        Int?
   /// Person who does the task; empty while it waits in the department's queue.
   assignee_id    Int?
   /// Person who assigned the task; the assignee themselves when they claimed it.
   assigned_by_id Int?
   /// Why the task was last moved to another person or department.
   reassign_reason String?     @db.Text
+  /// Why the task was cancelled, such as a collection on which the customer handed nothing over.
+  cancel_reason  String?      @db.Text
   /// When the task must be done.
   deadline       DateTime?
   /// Planned start on the assignee's schedule.
@@ -2018,6 +2127,8 @@ model Task {
   type           TaskType     @relation(fields: [type_id], references: [id], onDelete: Restrict)
   /// Department whose queue holds the task.
   department     Department?  @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  /// Role whose holders receive the task.
+  role           Role?        @relation(fields: [role_id], references: [id], onDelete: Restrict)
   /// Person who does the task.
   assignee       Person?      @relation("TaskAssignee", fields: [assignee_id], references: [id], onDelete: Restrict)
   /// Person who assigned the task.
@@ -2172,7 +2283,9 @@ model MachineBooking {
   ends_at          DateTime?
   /// proposed, scheduled, in_progress, done or cancelled. Done once its result is submitted or its measurement is marked finished; its machine is available again once no booking sharing the interval is in progress.
   status           String     @db.VarChar
-  /// True when the head of department placed or moved the booking by hand; plan revisions never move it and report a conflict instead.
+  /// When the result was submitted or the measurement marked finished, which freed the machine; empty until the booking is done. Once no booking of its interval runs, the rooms of its steps are free from the latest such time.
+  finished_at      DateTime?
+  /// True when the head of department placed or moved the booking by hand, or the Lab Head pulled it earlier; plan revisions never move it and report a conflict instead.
   is_pinned        Boolean    @default(false)
   /// overdue, awaiting_review, extended or unknown while the measurement runs past its end; empty otherwise.
   overrun_state    String?    @db.VarChar
@@ -2188,6 +2301,18 @@ model MachineBooking {
   requested_start  DateTime?
   /// Machine of that slot.
   requested_machine_id Int?
+  /// The Lab Head who preempted the booking.
+  preempted_by_id  Int?
+  /// When the booking was preempted.
+  preempted_at     DateTime?
+  /// Why the Lab Head preempted the booking.
+  preempted_reason String?
+  /// The higher-priority sample test the booking made room for; empty when the Lab Head named none.
+  preempted_for_test_id Int?
+  /// Why the tester asks to move the booking; kept with the Lab Head's refusal until the next request.
+  move_reason      String?
+  /// Why the Lab Head refused the tester's last move; cleared by the next request.
+  move_refusal_reason String?
   /// The calendar event showing a scheduled booking on the person's schedule, with its reminder; empty while the booking is proposed.
   calendar_event_id Int?     @unique
   /// The calendar event of the booking.
@@ -2195,7 +2320,7 @@ model MachineBooking {
   /// The machine booked.
   machine          Machine?   @relation("BookingMachine", fields: [machine_id], references: [id], onDelete: Restrict)
   /// The sample test booked.
-  sample_test      SampleTest @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
+  sample_test      SampleTest @relation("BookingSampleTest", fields: [sample_test_id], references: [id], onDelete: Restrict)
   /// The testing method of the sample test's way.
   method           TestingMethod @relation(fields: [method_id], references: [id], onDelete: Restrict)
   /// The testing task the booking belongs to.
@@ -2210,6 +2335,10 @@ model MachineBooking {
   booked_by        Person?    @relation("BookingBookedBy", fields: [booked_by_id], references: [id], onDelete: SetNull)
   /// Machine the tester asks to move the booking to.
   requested_machine Machine?  @relation("BookingRequestedMachine", fields: [requested_machine_id], references: [id], onDelete: SetNull)
+  /// The Lab Head who preempted the booking.
+  preempted_by     Person?    @relation("BookingPreemptedBy", fields: [preempted_by_id], references: [id], onDelete: SetNull)
+  /// The sample test the booking made room for.
+  preempted_for_test SampleTest? @relation("BookingPreemptedFor", fields: [preempted_for_test_id], references: [id], onDelete: SetNull)
   /// Calendar events booking the locations of the method's steps for this booking.
   room_events      CalendarEvent[] @relation("BookingRoomEvents")
   /// Results measured in the booking.
@@ -2377,6 +2506,73 @@ model SampleHandover {
   @@map("medilab_sample_handover")
 }
 
+/// A portion of a sample (Phần Mẫu) the laboratory splits off for one department: one per department and sampling group of the testing methods its tests use there, made when the label of a sample that needs more than one is first printed, with the sampling requirements as they stood then. Unique on code; listed by sample and number.
+model SamplePortion {
+  /// Row identifier.
+  id             Int                   @id @default(autoincrement())
+  /// The sample the portion is split from.
+  sample_id      Int
+  /// The portion's number among the sample's portions, counted from 1.
+  number         Int
+  /// The sample's lab code followed by the portion's number, printed on its label.
+  code           String                @unique @db.VarChar
+  /// The department that tests the portion.
+  department_id  Int
+  /// Which sampling group of the department the portion is, from 1; 0 for the methods that state no sampling requirement.
+  group_number   Int                   @default(0)
+  /// Container of the group, as the requirements stated it, in each language; empty without a requirement.
+  container_type Json?
+  /// Preservation condition of the group, as the requirements stated it, in each language; empty without a requirement.
+  preservation   Json?
+  /// Amount the group's methods need together in the unit.
+  amount         Decimal?              @db.Decimal
+  /// Unit of the amount; empty without a requirement.
+  unit_id        Int?
+  /// The sample.
+  sample         Sample                @relation(fields: [sample_id], references: [id], onDelete: Cascade)
+  /// The department that tests the portion.
+  department     Department            @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  /// Unit of the amount.
+  unit           MeasurementUnit?      @relation(fields: [unit_id], references: [id], onDelete: Restrict)
+  /// The testing methods whose requirements size the portion, or that state none.
+  methods        SamplePortionMethod[]
+  /// The sample tests the portion is for; a test cancelled after the split is left out when read.
+  tests          SamplePortionTest[]
+
+  @@index([sample_id])
+  @@map("medilab_sample_portion")
+}
+
+/// Links a sample portion to the testing methods that size it.
+model SamplePortionMethod {
+  /// The portion.
+  medilab_sample_portion_id Int
+  /// The testing method.
+  medilab_testing_method_id Int
+  /// The portion.
+  portion                   SamplePortion @relation(fields: [medilab_sample_portion_id], references: [id], onDelete: Cascade)
+  /// The testing method.
+  method                    TestingMethod @relation(fields: [medilab_testing_method_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_sample_portion_id, medilab_testing_method_id])
+  @@map("medilab_sample_portion_medilab_testing_method_rel")
+}
+
+/// Links a sample portion to the sample tests it is for.
+model SamplePortionTest {
+  /// The portion.
+  medilab_sample_portion_id Int
+  /// The sample test.
+  medilab_sample_test_id    Int
+  /// The portion.
+  portion                   SamplePortion @relation(fields: [medilab_sample_portion_id], references: [id], onDelete: Cascade)
+  /// The sample test.
+  test                      SampleTest    @relation(fields: [medilab_sample_test_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_sample_portion_id, medilab_sample_test_id])
+  @@map("medilab_sample_portion_medilab_sample_test_rel")
+}
+
 /// Links samples to their photos, Odoo attachments on the sample that only people who can read test requests see.
 model SamplePhoto {
   /// The sample.
@@ -2440,6 +2636,8 @@ model HandoverRecord {
   attachment_id        Int?
   /// When the PDF was emailed to the customer.
   sent_at              DateTime?
+  /// The signed record this one corrects; empty for a record that corrects none. Once signed, it replaces that record for the samples it lists.
+  corrected_record_id  Int?
   /// The test request whose samples are handed over.
   request              TestRequest            @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// Sample delivery staff who took the samples.
@@ -2448,8 +2646,13 @@ model HandoverRecord {
   signed_device        LaboratoryDevice?      @relation(fields: [signed_device_id], references: [id], onDelete: Restrict)
   /// Samples on the record.
   samples              HandoverRecordSample[]
+  /// The signed record this one corrects.
+  corrected_record     HandoverRecord?        @relation("HandoverRecordCorrection", fields: [corrected_record_id], references: [id], onDelete: Restrict)
+  /// Records that correct this one.
+  corrections          HandoverRecord[]       @relation("HandoverRecordCorrection")
 
   @@index([request_id])
+  @@index([corrected_record_id])
   @@map("medilab_handover_record")
 }
 
@@ -2471,25 +2674,26 @@ model HandoverRecordSample {
   missing_count  Int?
   /// solid, liquid, gas or semi_solid, as staff see the sample at the customer's site; empty when not recorded.
   physical_state String?   @db.VarChar
-  /// Amount handed over, such as "2 bottles of 1 L".
-  quantity  String         @db.VarChar
-  /// Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and stays with the sample.
-  excess_material String?  @db.VarChar
-  /// good, unusable or insufficient, as handed over.
-  condition String         @db.VarChar
+  /// What the physical samples are handed over in; empty until staff record the sample at the site.
+  packaging_type_id Int?
+  /// good, unusable or insufficient, as handed over; empty until staff record the sample at the site, and a line left empty leaves the record when the customer signs it.
+  condition String?        @db.VarChar
   /// What was wrong with the sample when handed over.
   condition_note String?   @db.Text
   /// The handover record.
   record    HandoverRecord @relation(fields: [record_id], references: [id], onDelete: Cascade)
   /// The sample handed over.
   sample    Sample         @relation(fields: [sample_id], references: [id], onDelete: Restrict)
+  /// What the physical samples are handed over in.
+  packaging_type PackagingType? @relation(fields: [packaging_type_id], references: [id], onDelete: Restrict)
 
   @@unique([record_id, sample_id])
   @@index([sample_id])
+  @@index([packaging_type_id])
   @@map("medilab_handover_record_sample")
 }
 
-/// A return of sample material to the customer (trả mẫu): the extra samples and excess material testing never uses, or the retained sample once its retention period is over, which then ends as returned. Never changed or deleted.
+/// A return of sample material to the customer (trả mẫu): the extra samples testing never uses, or the retained sample once its retention period is over, which then ends as returned. Never changed or deleted.
 model SampleReturn {
   /// Row identifier.
   id               Int      @id @default(autoincrement())
@@ -2497,7 +2701,7 @@ model SampleReturn {
   sample_id        Int
   /// extras or retained.
   kind             String   @db.VarChar
-  /// What was handed back, such as "1 extra 500 mL bottle and 300 mL of excess material".
+  /// What was handed back, such as "1 extra 500 mL bottle".
   description      String   @db.Text
   /// When it was handed back.
   returned_at      DateTime
@@ -2689,6 +2893,22 @@ model TestReportDraftResult {
   @@map("medilab_test_report_draft_result_rel")
 }
 
+/// Links a test result to the versions of its sample's raw-data and result files it rests on, linked while the result is a draft.
+model TestResultFileVersion {
+  /// The result.
+  result_id  Int
+  /// A linked file version.
+  version_id Int
+  /// The result.
+  result     TestResult            @relation(fields: [result_id], references: [id], onDelete: Cascade)
+  /// The file version.
+  version    LaboratoryFileVersion @relation(fields: [version_id], references: [id], onDelete: Cascade)
+
+  @@id([result_id, version_id])
+  @@index([version_id])
+  @@map("medilab_test_result_file_version_rel")
+}
+
 /// The PDF prepared from one saved DOCX of a report (bản PDF chờ duyệt), frozen for the lab head's review and signature. Only its status changes.
 /// At most one per report waits for review (a partial unique index on report_id where status is review). A prepared one keeps its template version and DOCX; a migrated one, kept from a report issued before report templates, has neither. sha256, and stamped_sha256 when set, are 64 hexadecimal digits.
 model TestReportCandidate {
@@ -2834,7 +3054,7 @@ model AuditEntry {
   create_date    DateTime
   /// The Odoo user who acted; empty when the system or someone not signed in acted.
   user_id        Int?
-  /// screen, api, job or system.
+  /// screen, api, job, system or assistant.
   source         String        @db.VarChar
   /// create, edit, delete, archive, approve, reject, sign, withdraw, download, job, integration or error.
   action         String        @db.VarChar
@@ -2848,6 +3068,10 @@ model AuditEntry {
   parent_id      Int?
   /// The job run that acted, when a MediLab job acted; empty for another Odoo cron.
   job_run_id     Int?
+  /// Technical name of the record another module names as the cause of the entry, such as medilab.assistant.action.
+  cause_model    String?       @db.VarChar
+  /// Id of the record that caused the entry.
+  cause_id       Int?
   /// What happened, for actions without field changes, such as an integration error, in each language.
   note           Json?
   /// The Odoo user who acted.
@@ -2862,6 +3086,7 @@ model AuditEntry {
   @@index([user_id, create_date])
   @@index([action, create_date])
   @@index([job_run_id])
+  @@index([cause_model, cause_id])
   @@map("medilab_audit_entry")
 }
 
@@ -3389,7 +3614,7 @@ model LaboratoryFileVersion {
   parent_version_id  Int?
   /// The version a restore copied.
   restored_from_id   Int?
-  /// synced, conflict, restored, edited_online, or generated by MediLab from business records, such as a report draft.
+  /// synced, uploaded from the browser, conflict, restored, edited_online, or generated by MediLab from business records, such as a report draft.
   source             String         @db.VarChar
   /// Size of the content in bytes, as the server computed it.
   size               BigInt
@@ -3423,6 +3648,8 @@ model LaboratoryFileVersion {
   restored_from      LaboratoryFileVersion? @relation("VersionRestore", fields: [restored_from_id], references: [id], onDelete: Restrict)
   /// Versions restored from this one.
   restores           LaboratoryFileVersion[] @relation("VersionRestore")
+  /// Results measured into this version.
+  results            TestResult[]
   /// The user who saved the version.
   user               User           @relation("VersionAuthor", fields: [user_id], references: [id], onDelete: Restrict)
   /// The device it came from.
@@ -3445,6 +3672,8 @@ model LaboratoryFileVersion {
   report_drafts      TestReportDraft[]
   /// PDFs prepared from this version.
   report_candidates  TestReportCandidate[]
+  /// Results this version is linked to.
+  test_results       TestResultFileVersion[]
 
   @@unique([file_id, number])
   @@index([content_id])
@@ -3503,8 +3732,8 @@ model LaboratoryUpload {
   version_id      Int?             @unique
   /// The user uploading.
   user_id         Int
-  /// The device uploading.
-  device_id       Int
+  /// The device uploading; empty for an upload from the browser.
+  device_id       Int?
   /// The Idempotency-Key the device sent with the request that prepared the upload.
   idempotency_key String?          @db.VarChar
   /// When an upload not finalized by then expires and its parts are removed.
@@ -3524,7 +3753,7 @@ model LaboratoryUpload {
   /// The user uploading.
   user            User             @relation("UploadUser", fields: [user_id], references: [id], onDelete: Restrict)
   /// The device uploading.
-  device          LaboratoryDevice @relation(fields: [device_id], references: [id], onDelete: Restrict)
+  device          LaboratoryDevice? @relation(fields: [device_id], references: [id], onDelete: Restrict)
 
   @@index([status, expires_at])
   @@map("medilab_laboratory_upload")

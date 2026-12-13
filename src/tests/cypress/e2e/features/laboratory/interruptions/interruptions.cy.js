@@ -27,7 +27,7 @@ describe("Interrupted results", () => {
     cy.get(".o_form_view .alert-warning").should("contain", "The machine stopped during this measurement");
     cy.get('.o_statusbar_buttons button[name="action_assess_usable"]').should("not.exist");
 
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     cy.visit(`/odoo/test-results/${resultId}`);
     cy.get('.o_statusbar_buttons button[name="action_assess_retest"]').should("be.visible");
     cy.get('.o_statusbar_buttons button[name="action_assess_more_sample"]').should("be.visible");

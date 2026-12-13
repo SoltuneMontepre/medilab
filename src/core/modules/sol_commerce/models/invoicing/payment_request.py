@@ -71,6 +71,17 @@ class PaymentRequest(models.Model, PaymentRequestBase):
 
     _per_quotation_kind = models.Constraint("UNIQUE(quotation_id, kind)", "A quotation has one request of each kind.")
 
+    @api.depends("quotation_id")
+    def _compute_display_name(self):
+        """The quotation code, which the accountant sees on a payment without access to quotations."""
+        for request in self:
+            request.display_name = request.sudo().quotation_id.display_name
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        quotations = self.env[MODEL_QUOTATION].sudo().search([("display_name", operator, value)])
+        return [("quotation_id", "in", quotations.ids)]
+
     @api.constrains("kind", "deadline")
     def _check_balance_deadline(self):
         if any(request.kind == "balance" and request.deadline for request in self):

@@ -246,6 +246,9 @@ class TestBoaAdapter(OnboardingCase):
         self.assertTrue(all(parameter.suggested_by == "rules" for parameter in parameters.values()))
         # A line that names suggested parameters shows the same origin.
         self.assertTrue(all(line.suggested_by == "rules" for line in lines if line.links))
+        # Each line says what the rules did.
+        self.assertEqual({line.note for line in freezing_lines}, {'Dropped "Determination of"'})
+        self.assertEqual(hydrocarbons.note, "Labels of the limit")
 
     def test_list_without_table_falls_back_to_the_text_reader(self):
         records = self.parse(SECOND_PDF, "pdf", "annex.pdf").records

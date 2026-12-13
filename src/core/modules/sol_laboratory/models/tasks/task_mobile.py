@@ -76,10 +76,17 @@ class TaskMobile(models.Model, TaskMobileBase):
             "finished_week_count": day["finished_week_count"],
             "claimable_count": day["claimable_count"],
             **{
-                name: self.browse([task["id"] for task in day[name]])._mobile_values()
+                name: self.browse([task["id"] for task in day[name]])._mobile_day_values()
                 for name in ("next_up", "planned_today", "claimable")
             },
         }
+
+    def _mobile_day_values(self):
+        """The tasks as the day lists them: each with the actions its own screen offers, so the day offers no other."""
+        return [
+            {**values, "actions": task._mobile_actions()}
+            for task, values in zip(self, self._mobile_values(), strict=True)
+        ]
 
     def _mobile_values(self):
         """The tasks as Medilab Mobile lists them. The department's and the assignee's names are read with full
@@ -136,6 +143,7 @@ class TaskMobile(models.Model, TaskMobileBase):
             **task._mobile_values()[0],
             "note": task.note or "",
             "reassign_reason": task.reassign_reason or "",
+            "cancel_reason": task.cancel_reason or "",
             "assigned_by": task.sudo().assigned_by_id.name or "",
             "steps": [
                 {
@@ -179,20 +187,39 @@ class TaskMobile(models.Model, TaskMobileBase):
         return self._has_permission("create")
 
     @api.model
-    def _create_from_phone(self, device, values, key=None):
-        """The task the person creates by hand on the phone: of the general type, opening no document, in the
-        assignee's department. A request repeated with its Idempotency-Key gets the task it created."""
-        assignee = self.env[MODEL_PERSON].browse(values["assignee_id"]).exists()
+    def _by_hand_values(self, values):
+        """The values of a task the person creates by hand: of the general type, opening no document, for one of the
+        people they may give a task to, in that person's department; `deadline` is in UTC."""
+        assignee = self._assignable_people([("id", "=", values["assignee_id"])])
         if not assignee:
             raise not_found(self.env)
-        task_values = {
+        return {
             "type_id": self.env.ref(GENERAL_TASK_TYPE).id,
             "name": values["name"],
             "note": values.get("note") or False,
             "assignee_id": assignee.id,
-            "department_id": assignee.sudo().department_id.id or False,
-            "deadline": utc_datetime(values["deadline"]),
+            "department_id": assignee.department_id.id or False,
+            "deadline": values["deadline"],
         }
+
+    @api.model
+    def _create_by_hand(self, values):
+        """Create the task the person makes by hand, with the checks of the phone's create route."""
+        if not self._may_create():
+            raise LaboratoryFileError(PERMISSION_DENIED, self.env._("You may not create tasks."))
+        task_values = self._by_hand_values(values)
+        try:
+            return self.create(task_values)
+        except AccessError as error:
+            raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
+
+    @api.model
+    def _create_from_phone(self, device, values, key=None):
+        """The task the person creates by hand on the phone. A request repeated with its Idempotency-Key gets the
+        task it created."""
+        if not self._may_create():
+            raise LaboratoryFileError(PERMISSION_DENIED, self.env._("You may not create tasks."))
+        task_values = self._by_hand_values({**values, "deadline": utc_datetime(values["deadline"])})
         created = self._created_with_key(device, key)
         if created:
             if (created.name, created.note or False, created.assignee_id.id, created.deadline) != (
@@ -205,8 +232,6 @@ class TaskMobile(models.Model, TaskMobileBase):
                     IDEMPOTENCY_CONFLICT, self.env._("This Idempotency-Key was already sent with another request.")
                 )
             return created
-        if not self._may_create():
-            raise LaboratoryFileError(PERMISSION_DENIED, self.env._("You may not create tasks."))
         try:
             return self._create_once(device, key, task_values)
         except AccessError as error:
@@ -246,25 +271,35 @@ class TaskMobile(models.Model, TaskMobileBase):
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
 
     @api.model
-    def _mobile_assignees(self, query):
-        """The active people with a login and the departments whose name has the query, whom the person may give a
-        task to."""
-        if not self._may_assign() and not self._may_create():
-            raise LaboratoryFileError(PERMISSION_DENIED, self.env._("You may not assign tasks."))
-        query = (query or "").strip()
-        # The people the person may read, among them those with a login, which only full rights read.
-        readable = self.env[MODEL_PERSON]._search([("name", "ilike", query)])
-        people = (
+    def _assignable_people(self, domain):
+        """The active people with a login, among those the person may read and the domain gives, whom the person may
+        give a task to; with full rights, so their department can be read."""
+        readable = self.env[MODEL_PERSON]._search(domain)
+        # sudo: the people's login, which only full rights read.
+        return (
             self.env[MODEL_PERSON]
             .sudo()
             .search([("id", "in", readable), ("user_id", "!=", False)], order="name", limit=ASSIGNEE_LIMIT)
         )
-        departments = self.env[MODEL_DEPARTMENT].search(
-            [("parent_id", "=", False), ("name", "ilike", query)], order="name", limit=ASSIGNEE_LIMIT
+
+    @api.model
+    def _assignable_departments(self, domain):
+        """The top departments the person may read and the domain gives, to whose queue they may give a task."""
+        return self.env[MODEL_DEPARTMENT].search(
+            [("parent_id", "=", False), *domain], order="name", limit=ASSIGNEE_LIMIT
         )
+
+    @api.model
+    def _mobile_assignees(self, query):
+        """The people and departments whose name has the query, whom the person may give a task to."""
+        if not self._may_assign() and not self._may_create():
+            raise LaboratoryFileError(PERMISSION_DENIED, self.env._("You may not assign tasks."))
+        query = (query or "").strip()
+        people = self._assignable_people([("name", "ilike", query)])
+        departments = self._assignable_departments([("name", "ilike", query)])
         return {
             "people": [
-                {"id": person.id, "name": person.name, "department": person.sudo().department_id.name or ""}
+                {"id": person.id, "name": person.name, "department": person.department_id.name or ""}
                 for person in people
             ],
             "departments": [{"id": department.id, "name": department.name} for department in departments],

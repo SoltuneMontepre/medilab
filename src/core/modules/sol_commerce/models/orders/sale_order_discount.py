@@ -35,3 +35,10 @@ class SaleOrderDiscount(models.TransientModel, SaleOrderDiscountBase):
     def _get_discount_product(self):
         """The module's discount service, so Sales never needs to create a product or change the company."""
         return self.env.ref(DISCOUNT_PRODUCT)
+
+    def _prepare_global_discount_so_lines(self, base_lines):
+        """Each discount line keeps its percentage, to be calculated again when the order's prices change."""
+        values_list = super()._prepare_global_discount_so_lines(base_lines)
+        for values in values_list:
+            values["quotation_discount_percent"] = self.discount_percentage * 100
+        return values_list

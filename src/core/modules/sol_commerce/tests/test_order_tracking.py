@@ -23,7 +23,7 @@ class TestOrderTracking(ChangeRequestCase):
             {
                 "partner_id": cls.contact.id,
                 "customer_id": cls.customer.partner_id.id,
-                "source": "sales",
+                "source": "portal",
                 "order_status": "confirmed",
                 "user_id": cls.create_person("Nguyen Thi Thu", login="thu.tracking").user_id.id,
                 "test_request_id": cls.request.id,

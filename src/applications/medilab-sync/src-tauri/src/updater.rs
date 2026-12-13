@@ -2,10 +2,10 @@
 //!
 //! Lấy manifest cập nhật từ endpoint backend Odoo
 //! `{odoo_url}/medilab/api/v1/updates/{target}/{arch}/{version}` lúc khởi động
-//! và mỗi khi frontend gọi `check_update`. Network/manifest failures are best effort;
-//! a typed migration refusal is surfaced separately and holds queued transfers.
-//!
-//! Signing keys are managed by the release owner; the desktop never replaces them.
+//! và khi kiểm tra thủ công. Trên Windows, kiểm tra thủ công còn tìm bộ cài chính thức.
+
+#[path = "updater_releases.rs"]
+mod releases;
 
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -24,6 +24,7 @@ pub struct UpdateAvailable {
     pub new_version: String,
     pub notes: Option<String>,
     pub pub_date: Option<String>,
+    pub manual_install: bool,
 }
 
 /// Đánh dấu bản cập nhật đang chờ là đã bỏ qua cho phiên chạy này.
@@ -83,80 +84,89 @@ fn os_to_target(os: &str) -> &'static str {
     }
 }
 
-/// Kiểm tra bản mới hơn trên endpoint cập nhật của Odoo.
-///
-/// Trả về `Some(UpdateAvailable)` khi có bản mới hơn, `None` nếu không (kể cả khi lỗi mạng hoặc
-/// lỗi parse).
-///
-/// # Lỗi
-/// Mọi lỗi được log ở mức `warn` rồi chuyển thành `None` để một lượt kiểm thất bại không bao giờ
-/// lan tới caller.
+/// Kiểm tra nền; lỗi được ghi log để app vẫn khởi động.
 pub async fn check_for_update(app: &AppHandle, odoo_url: &str) -> Option<UpdateAvailable> {
-    if odoo_url.is_empty() {
-        return None;
-    }
+    check_signed_update(app, odoo_url)
+        .await
+        .inspect_err(|err| warn!("Update check failed: {err}"))
+        .ok()
+        .flatten()
+}
 
-    let target = os_to_target(std::env::consts::OS);
-    let arch = std::env::consts::ARCH;
+async fn check_signed_update(
+    app: &AppHandle,
+    odoo_url: &str,
+) -> Result<Option<UpdateAvailable>, String> {
     let current = app.package_info().version.to_string();
+    let endpoint = build_endpoint_url(
+        odoo_url,
+        os_to_target(std::env::consts::OS),
+        std::env::consts::ARCH,
+        &current,
+    )?;
 
-    let endpoint = build_endpoint_url(odoo_url, target, arch, &current)
-        .map_err(|err| warn!("Invalid updater endpoint: {err}"))
-        .ok()?;
-
-    match crate::client_migration::updater_requirement(odoo_url, &endpoint).await {
-        Ok(Some(_)) => return None,
-        Err(err) => {
-            warn!("Update preflight failed: {err}");
-            return None;
-        }
-        Ok(None) => {}
+    if let Some(notice) = crate::client_migration::updater_requirement(odoo_url, &endpoint).await? {
+        return Err(notice.to_string());
     }
 
-    let updater = match app
+    let endpoint = url::Url::parse(&endpoint).map_err(|err| err.to_string())?;
+    let update = app
         .updater_builder()
         .header(
             "User-Agent",
             concat!("MediLab-Sync/", env!("CARGO_PKG_VERSION")),
         )
-        .map_err(|err| warn!("Invalid updater header: {err}"))
-        .ok()?
-        .endpoints(vec![endpoint
-            .parse()
-            .map_err(|err| warn!("Invalid updater endpoint '{endpoint}': {err}"))
-            .ok()?])
-        .map_err(|err| warn!("Failed to configure updater endpoints: {err}"))
-        .ok()?
-        .build()
-    {
-        Ok(u) => u,
-        Err(err) => {
-            warn!("Failed to build updater: {err}");
-            return None;
-        }
-    };
+        .and_then(|builder| builder.endpoints(vec![endpoint]))
+        .and_then(|builder| builder.timeout(std::time::Duration::from_secs(15)).build())
+        .map_err(|err| err.to_string())?
+        .check()
+        .await
+        .map_err(|err| err.to_string())?;
 
-    match updater.check().await {
-        Ok(Some(update)) => {
-            crate::client_migration::clear(odoo_url);
-            info!("Update available: {} → {}", current, update.version);
-            Some(UpdateAvailable {
-                current_version: current,
-                new_version: update.version.clone(),
-                notes: update.body.clone(),
-                pub_date: update.date.map(|d| d.to_string()),
-            })
+    crate::client_migration::clear(odoo_url);
+    Ok(update.map(|update| {
+        info!("Update available: {} → {}", current, update.version);
+        UpdateAvailable {
+            current_version: current,
+            new_version: update.version,
+            notes: update.body,
+            pub_date: update.date.map(|date| date.to_string()),
+            manual_install: false,
         }
-        Ok(None) => {
-            crate::client_migration::clear(odoo_url);
-            info!("No update available (current: {current})");
-            None
-        }
-        Err(err) => {
-            warn!("Update check failed: {err}");
-            None
-        }
+    }))
+}
+
+pub async fn check_manually(
+    app: &AppHandle,
+    odoo_url: &str,
+) -> Result<Option<UpdateAvailable>, String> {
+    let signed = check_signed_update(app, odoo_url).await;
+    if let Some(notice) = crate::client_migration::required(odoo_url) {
+        return Err(notice.to_string());
     }
+    if matches!(signed, Ok(Some(_))) || UPDATE_CHANNEL != "stable" || !releases::supported() {
+        return signed;
+    }
+
+    let current = &app.package_info().version;
+    match releases::check(current).await {
+        Ok(Some(version)) => Ok(Some(UpdateAvailable {
+            current_version: current.to_string(),
+            new_version: version.to_string(),
+            notes: None,
+            pub_date: None,
+            manual_install: true,
+        })),
+        Ok(None) => signed,
+        Err(err) => Err(err.to_string()),
+    }
+}
+
+pub fn manual_download_url(app: &AppHandle, version: &str) -> Option<String> {
+    if UPDATE_CHANNEL != "stable" {
+        return None;
+    }
+    releases::download_url(version, &app.package_info().version)
 }
 
 /// Tải và cài đặt bản cập nhật đang chờ.

@@ -32,7 +32,7 @@ describe("SF-10 cancelling a sample test", () => {
               scheduleState([other]).then((otherBefore) =>
                 scheduleState([nitrite]).then((before) => {
                   expect(before.bookings[0].status).to.equal("scheduled");
-                  cy.signInAs("head_of_department");
+                  cy.signInAs("head_of_chemistry");
                   cy.openRecord(nitrite);
                   openCancelTest();
                   // A blank reason is refused on the dialog, which stays open with everything as it was.
@@ -48,7 +48,7 @@ describe("SF-10 cancelling a sample test", () => {
                     .contains("button", /^Cancel Test$/)
                     .should("not.exist");
 
-                  refAs(ADMINISTRATOR, "sol_demo.demo_person_head_of_department").then((head) =>
+                  refAs(ADMINISTRATOR, "sol_demo.demo_person_head_of_chemistry").then((head) =>
                     cancellation(nitrite).should((read) => {
                       expect(read.status).to.equal("cancelled");
                       expect(read.cancel_reason).to.equal(REASON);

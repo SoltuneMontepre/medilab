@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files are made by saving them from Medilab Sync or online; the back office reads them. A click on a row of the
-     list opens an Office file in the online editor and any other file in its form. -->
+<!-- Files are made by saving them from Medilab Sync or online; the back office reads them. -->
 <odoo>
     <record id="view_medilab_laboratory_file_list" model="ir.ui.view">
         <field name="name">medilab.laboratory.file.list</field>
         <field name="model">medilab.laboratory.file</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0" delete="0" duplicate="0" action="action_open" type="object">
+            <list create="0" edit="0" delete="0" duplicate="0">
                 <field name="path" />
                 <field name="folder_id" />
-                <field name="current_number" />
-                <field name="current_size" />
-                <field name="current_user_id" widget="many2one_avatar_user" optional="show" />
-                <field name="write_date" string="Last Saved" optional="show" />
+                <field name="current_number" string="Version" />
+                <field name="current_size_display" />
+                <field name="current_user_id" widget="many2one_avatar_user" optional="hide" />
+                <field name="write_date" string="Last Saved" optional="hide" />
             </list>
         </field>
     </record>
@@ -32,7 +31,7 @@
                             <field name="current_number" />
                         </group>
                         <group name="current_version">
-                            <field name="current_size" />
+                            <field name="current_size_display" />
                             <field name="current_user_id" widget="many2one_avatar_user" />
                         </group>
                     </group>
@@ -44,7 +43,7 @@
                                     <field name="source" widget="badge" decoration-warning="source == 'conflict'" />
                                     <field name="user_id" widget="many2one_avatar_user" />
                                     <field name="device_id" />
-                                    <field name="size" />
+                                    <field name="size_display" />
                                     <field name="create_date" string="Saved On" />
                                     <field name="sha256" optional="hide" />
                                 </list>

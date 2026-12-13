@@ -374,9 +374,9 @@ sequenceDiagram
         M->>+D: Keep old signed BBGN and create new BBGN
         D-->>-M: Confirm created
         M-->>-C: Present replacement BBGN for re-signing
-    else Extra samples or excess material handed over
-        S->>+M: Record actual handover quantities
-        M->>+D: Keep excess material without adding tests
+    else Extra samples handed over
+        S->>+M: Record actual sample counts and packaging
+        M->>+D: Keep extra samples without adding tests
         D-->>-M: Confirm saved
         M-->>-S: Confirm scope unchanged
     end

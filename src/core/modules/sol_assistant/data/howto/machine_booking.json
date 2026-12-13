@@ -1,0 +1,1406 @@
+{
+  "document_type": "machine_booking",
+  "model": "medilab.machine.booking",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "machine booking",
+    "vi": "lịch đặt máy"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "machine_booking.find",
+      "phrasings": {
+        "en": [
+          "open the machine schedule",
+          "find a booking",
+          "when is my next booking",
+          "show the bookings of a machine"
+        ],
+        "vi": [
+          "mở lịch máy",
+          "mo lich may",
+          "tìm lịch đặt máy",
+          "tim lich dat may",
+          "lịch đặt máy tiếp theo của tôi khi nào",
+          "lich dat may tiep theo cua toi khi nao"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Laboratory · Schedule · Machine Schedule shows the bookings not finished on a calendar by machine, also as a timeline and a list, searchable by machine, tester, sample test and department.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_lab_workload",
+      "phrasings": {
+        "en": [
+          "show the lab workload",
+          "workload timeline by tester",
+          "how loaded is each machine"
+        ],
+        "vi": [
+          "xem khối lượng công việc phòng thí nghiệm",
+          "xem khoi luong cong viec phong thi nghiem",
+          "dòng thời gian theo thử nghiệm viên",
+          "dong thoi gian theo thu nghiem vien"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_machine_workload"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads machine bookings of their department or of every department",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Laboratory · Schedule · Lab Workload shows the bookings on a timeline by machine, tester or department, idle rows included, with shared runs as one bar.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_to_approve",
+      "phrasings": {
+        "en": [
+          "bookings waiting for my approval",
+          "which slots do I need to approve",
+          "show booking requests"
+        ],
+        "vi": [
+          "lịch đặt chờ tôi duyệt",
+          "lich dat cho toi duyet",
+          "các khung giờ cần duyệt",
+          "cac khung gio can duyet"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_machine_booking",
+        "name": "to_approve"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The To Approve filter lists the proposed bookings a tester placed with a slot and the reserved bookings whose tester asked to move them.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_missed",
+      "phrasings": {
+        "en": [
+          "which bookings were missed",
+          "bookings that did not start",
+          "show missed bookings"
+        ],
+        "vi": [
+          "lịch đặt bị lỡ",
+          "lich dat bi lo",
+          "lịch đặt chưa bắt đầu đúng giờ",
+          "lich dat chua bat dau dung gio"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_machine_booking",
+        "name": "missed"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Missed filter lists the scheduled bookings whose start passed without being started; Overrun, At Risk, Urgent and Pinned filter the others.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_missed.py:_search_is_missed"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.book",
+      "phrasings": {
+        "en": [
+          "book a machine slot",
+          "choose the slot and machine for my test",
+          "book this test on a machine"
+        ],
+        "vi": [
+          "đặt lịch máy",
+          "dat lich may",
+          "chọn khung giờ và máy cho chỉ tiêu",
+          "chon khung gio va may cho chi tieu",
+          "đặt máy cho phép thử",
+          "dat may cho phep thu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_book"
+      },
+      "conditions": {
+        "states": [
+          "proposed",
+          "scheduled"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester for their own booking, or the head of its department or the Lab Head",
+        "other": "The slot must be free for the tester, the machine and the rooms of the method's steps, on a machine linked to the booking's testing method, and the task needs a tester."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Book Machine opens a dialog with the start and machine, which previews whether the slot is free; Book reserves a free slot that ends by the due date at once, otherwise it stays a request for the head to approve.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_book_views.xml",
+        "sol_laboratory/models/testing/machine_booking_proposal.py:action_book",
+        "sol_laboratory/models/testing/machine_booking_proposal.py:_book",
+        "sol_laboratory/models/testing/machine_booking_book.py:action_confirm"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.book_for_tester",
+      "phrasings": {
+        "en": [
+          "book a slot for a tester",
+          "assign and book the test",
+          "book the machine for someone in my department"
+        ],
+        "vi": [
+          "đặt lịch máy cho thử nghiệm viên",
+          "dat lich may cho thu nghiem vien",
+          "phân công và đặt lịch",
+          "phan cong va dat lich"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_book"
+      },
+      "conditions": {
+        "states": [
+          "proposed",
+          "scheduled"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": "Only testers of the department authorized for the parameter are offered; choosing someone other than the task's assignee needs a reason."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "In Book Machine the head chooses the Tester, machine and start; Book assigns the task to that tester, puts the booking there and reserves it, or changes nothing when the slot is not free.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_book_views.xml",
+        "sol_laboratory/models/testing/machine_booking_book.py:action_confirm",
+        "sol_laboratory/models/testing/machine_booking_proposal.py:_book"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.approve_request",
+      "phrasings": {
+        "en": [
+          "approve the slot a tester picked",
+          "approve a booking request",
+          "accept the proposed booking"
+        ],
+        "vi": [
+          "duyệt khung giờ thử nghiệm viên chọn",
+          "duyet khung gio thu nghiem vien chon",
+          "duyệt yêu cầu đặt lịch",
+          "duyet yeu cau dat lich",
+          "chấp nhận lịch đặt đề xuất",
+          "chap nhan lich dat de xuat"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_book"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": "The slot must still be free and end by the internal due date; move the due date first when it ends after it."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Book in the Book Machine dialog reserves the tester's slot, the machine and the rooms together and tells the tester; the sample test's Approve Booking and the planning board's Approve request do the same.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_book_views.xml",
+        "sol_laboratory/models/testing/machine_booking_approval.py:action_approve"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.change_start",
+      "phrasings": {
+        "en": [
+          "move the booking to another time",
+          "change the start of the booking",
+          "reschedule a booking of my department",
+          "move the run to another day"
+        ],
+        "vi": [
+          "dời giờ lịch đặt",
+          "doi gio lich dat",
+          "đổi giờ bắt đầu lịch đặt",
+          "doi gio bat dau lich dat",
+          "dời lịch đặt của phòng",
+          "doi lich dat cua phong"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "starts_at"
+      },
+      "conditions": {
+        "states": [
+          "proposed",
+          "scheduled"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department or the Lab Head; a tester only on their own proposed booking",
+        "other": "Only to a slot the scheduler finds free; the length stays the method's duration."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Saving the new Start moves the booking with its calendar event and rooms; a booking the head moves is pinned, so plan revisions leave it where it is.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:write",
+        "sol_laboratory/models/testing/machine_booking.py:_move"
+      ],
+      "verified": false,
+      "operation": "booking.move"
+    },
+    {
+      "id": "machine_booking.change_machine",
+      "phrasings": {
+        "en": [
+          "use another machine for the booking",
+          "change the machine of the booking",
+          "book it on a different machine"
+        ],
+        "vi": [
+          "đổi máy cho lịch đặt",
+          "doi may cho lich dat",
+          "chuyển sang máy khác",
+          "chuyen sang may khac"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "machine_id"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester for their own booking, or the head of its department or the Lab Head",
+        "other": "Only machines linked to the booking's testing method are offered; a reserved booking changes machine through Book Machine."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The proposed booking moves to the chosen machine where its tester, the machine and the rooms are free and is pinned there until it is approved or returned to the plan.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:write",
+        "sol_laboratory/models/testing/machine_booking_proposal.py:_propose"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.ask_to_move",
+      "phrasings": {
+        "en": [
+          "ask to move my booking",
+          "request another slot for my reserved booking",
+          "I can't make my booking time"
+        ],
+        "vi": [
+          "yêu cầu dời lịch",
+          "yeu cau doi lich",
+          "xin dời lịch đặt máy",
+          "xin doi lich dat may",
+          "xin đổi khung giờ đã đặt",
+          "xin doi khung gio da dat"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_book"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "",
+        "who": "The booking's tester",
+        "other": "A reason is required, and the slot must be free on a machine linked to the method."
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Book Machine shows Reason to Move and Ask to Move: the booking keeps its slot until the Lab Head approves or refuses, and the Lab Head is notified.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_book_views.xml",
+        "sol_laboratory/models/testing/machine_booking_proposal.py:_book",
+        "sol_laboratory/models/testing/machine_booking_move_request.py:_request_move"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.take_back_move",
+      "phrasings": {
+        "en": [
+          "cancel my move request",
+          "take back my request to move",
+          "withdraw the reschedule request",
+          "never mind, keep my slot"
+        ],
+        "vi": [
+          "rút lại yêu cầu dời lịch",
+          "rut lai yeu cau doi lich",
+          "hủy yêu cầu dời lịch",
+          "huy yeu cau doi lich",
+          "giữ nguyên lịch của tôi",
+          "giu nguyen lich cua toi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_take_back_move"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "",
+        "who": "The booking's tester, while the request waits",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Take Back Move drops the request and the booking stays in its slot.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_move_request.py:action_take_back_move"
+      ],
+      "verified": false,
+      "operation": "booking.take_back_move"
+    },
+    {
+      "id": "machine_booking.approve_move",
+      "phrasings": {
+        "en": [
+          "approve the tester's move request",
+          "accept the reschedule request",
+          "move the booking as the tester asked"
+        ],
+        "vi": [
+          "duyệt yêu cầu dời lịch",
+          "duyet yeu cau doi lich",
+          "đồng ý dời lịch đặt",
+          "dong y doi lich dat"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_approve_move"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "",
+        "who": "Only the Lab Head, who edits the bookings of every department",
+        "other": "The slot is checked again; one taken meanwhile is refused, and one ending after the due date puts the test at risk, which the form warns of."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "Approve Move moves and pins the booking with its calendar event and rooms, recalculates the plan and tells the tester.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_move_request.py:action_approve_move"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.refuse_move",
+      "phrasings": {
+        "en": [
+          "refuse the move request",
+          "reject the reschedule request",
+          "say no to the tester's move"
+        ],
+        "vi": [
+          "từ chối yêu cầu dời lịch",
+          "tu choi yeu cau doi lich",
+          "không đồng ý dời lịch",
+          "khong dong y doi lich"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_refuse_move"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "",
+        "who": "Only the Lab Head, who edits the bookings of every department",
+        "other": "A reason is required."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "Refuse Move asks for the reason; the booking keeps its slot, the tester is told why and the reason shows on the booking until their next request.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_move_refuse_views.xml",
+        "sol_laboratory/models/testing/machine_booking_move_request.py:action_refuse_move",
+        "sol_laboratory/models/testing/machine_booking_move_request.py:_refuse_move"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_refusal_reason",
+      "phrasings": {
+        "en": [
+          "why was my move refused",
+          "reason the move was refused",
+          "see the refusal of my request"
+        ],
+        "vi": [
+          "vì sao yêu cầu dời lịch bị từ chối",
+          "vi sao yeu cau doi lich bi tu choi",
+          "lý do từ chối dời lịch",
+          "ly do tu choi doi lich"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "move_refusal_reason"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Move Refused Because shows the Lab Head's reason until the tester's next request.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_move_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.return_to_plan",
+      "phrasings": {
+        "en": [
+          "return the booking to the plan",
+          "let the plan place it again",
+          "unpin the proposed slot"
+        ],
+        "vi": [
+          "trả lịch đặt về kế hoạch",
+          "tra lich dat ve ke hoach",
+          "để kế hoạch xếp lại",
+          "de ke hoach xep lai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_return_to_plan"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": "Only a proposed booking that was placed by hand."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Return to Plan unpins the slot and the department's plan places the booking again.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_proposal.py:action_return_to_plan"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.start",
+      "phrasings": {
+        "en": [
+          "start the booking",
+          "start the measurement",
+          "I am starting the test now"
+        ],
+        "vi": [
+          "bắt đầu lịch đặt",
+          "bat dau lich dat",
+          "bắt đầu đo",
+          "bat dau do",
+          "bắt đầu chạy máy",
+          "bat dau chay may"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_start"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Start puts the booking in progress and starts its sample test.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:action_start"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.finish",
+      "phrasings": {
+        "en": [
+          "the measurement is finished",
+          "mark the booking done",
+          "free the machine"
+        ],
+        "vi": [
+          "đã đo xong",
+          "da do xong",
+          "đánh dấu lịch đặt hoàn thành",
+          "danh dau lich dat hoan thanh",
+          "giải phóng máy",
+          "giai phong may"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_done"
+      },
+      "conditions": {
+        "states": [
+          "in_progress"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Done ends the booking, which frees its place on the machine, and recalculates the department's plan.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:action_done"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.cancel",
+      "phrasings": {
+        "en": [
+          "cancel the booking",
+          "I don't need this slot any more",
+          "cancel a booking of my department"
+        ],
+        "vi": [
+          "hủy lịch đặt máy",
+          "huy lich dat may",
+          "không cần khung giờ này nữa",
+          "khong can khung gio nay nua"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_cancel"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": "Asks for confirmation first."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Cancel Booking frees the slot and its sample test goes back to the plan to be booked again; the test itself stays open.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:action_cancel"
+      ],
+      "verified": false,
+      "operation": "booking.cancel"
+    },
+    {
+      "id": "machine_booking.reschedule_missed",
+      "phrasings": {
+        "en": [
+          "I missed my booking",
+          "book the next free slot after a missed start",
+          "reschedule the missed booking"
+        ],
+        "vi": [
+          "tôi lỡ lịch đặt máy",
+          "toi lo lich dat may",
+          "đặt lại lịch bị lỡ",
+          "dat lai lich bi lo",
+          "dời lịch đặt bị lỡ sang giờ trống",
+          "doi lich dat bi lo sang gio trong"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_reschedule"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "edit",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": "Only a booking whose start passed without being started; refused when no slot is free in the next 30 days."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Reschedule moves the booking to the earliest slot after now where its tester, machine and rooms are free; a head's reschedule pins it, the tester's does not.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_missed.py:action_reschedule"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.report_overrun",
+      "phrasings": {
+        "en": [
+          "the measurement is running late",
+          "report when the measurement will end",
+          "keep the machine longer"
+        ],
+        "vi": [
+          "đo bị kéo dài",
+          "do bi keo dai",
+          "báo giờ đo xong dự kiến",
+          "bao gio do xong du kien",
+          "giữ máy thêm thời gian",
+          "giu may them thoi gian"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_report_overrun"
+      },
+      "conditions": {
+        "states": [
+          "in_progress"
+        ],
+        "permission": "",
+        "who": "The booking's tester",
+        "other": "Only past the booking's end; the expected end must be later than now."
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "Report Overrun opens a dialog with quick picks for the Expected End and a note; Submit Estimate, or Cannot Estimate, holds the machine and asks the head to review it.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_overrun_estimate_views.xml",
+        "sol_laboratory/models/testing/machine_booking_overrun.py:action_report_overrun",
+        "sol_laboratory/models/testing/machine_booking_overrun.py:_report_overrun"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.set_overrun_estimate",
+      "phrasings": {
+        "en": [
+          "set the expected end of an overrunning measurement",
+          "extend the booking",
+          "set a new end time for the run",
+          "hold the machine until a set time"
+        ],
+        "vi": [
+          "đặt giờ kết thúc dự kiến",
+          "dat gio ket thuc du kien",
+          "gia hạn lịch đặt",
+          "gia han lich dat",
+          "kéo dài thời gian dùng máy",
+          "keo dai thoi gian dung may"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_report_overrun"
+      },
+      "conditions": {
+        "states": [
+          "in_progress"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": "Only past the booking's end; the end must be later than now."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Set Estimate opens the dialog; Approve Estimate holds the machine until that end and recalculates the department's plan.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_overrun_estimate_views.xml",
+        "sol_laboratory/models/testing/machine_booking_overrun.py:_set_overrun_estimate"
+      ],
+      "verified": false,
+      "operation": "booking.review_overrun"
+    },
+    {
+      "id": "machine_booking.accept_overrun_estimate",
+      "phrasings": {
+        "en": [
+          "accept the tester's estimate",
+          "approve the expected end",
+          "agree to the overrun"
+        ],
+        "vi": [
+          "chấp nhận ước tính của thử nghiệm viên",
+          "chap nhan uoc tinh cua thu nghiem vien",
+          "duyệt giờ kết thúc dự kiến",
+          "duyet gio ket thuc du kien"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_accept_overrun_estimate"
+      },
+      "conditions": {
+        "states": [
+          "in_progress"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": "Only while the tester's estimate awaits review and has an end."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Accept Estimate makes the overrun Extended: the machine is held until that end and the plan places work after it.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_overrun.py:action_accept_overrun_estimate"
+      ],
+      "verified": false,
+      "operation": "booking.review_overrun"
+    },
+    {
+      "id": "machine_booking.mark_end_unknown",
+      "phrasings": {
+        "en": [
+          "we don't know when the measurement ends",
+          "mark the end unknown",
+          "hold the machine until it finishes"
+        ],
+        "vi": [
+          "không biết khi nào đo xong",
+          "khong biet khi nao do xong",
+          "đánh dấu chưa rõ giờ kết thúc",
+          "danh dau chua ro gio ket thuc"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_report_overrun"
+      },
+      "conditions": {
+        "states": [
+          "in_progress"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": "Asks for confirmation first."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Mark End Unknown in the Set Estimate dialog holds the machine until the measurement is finished, and orders that need it are not yet assessable.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/views/testing/machine_booking_overrun_estimate_views.xml",
+        "sol_laboratory/models/testing/machine_booking_overrun.py:_set_overrun_estimate"
+      ],
+      "verified": false,
+      "operation": "booking.review_overrun"
+    },
+    {
+      "id": "machine_booking.preempt",
+      "phrasings": {
+        "en": [
+          "give this slot to urgent work",
+          "preempt a lower priority booking",
+          "cancel a booking for an urgent test"
+        ],
+        "vi": [
+          "nhường lịch cho việc ưu tiên",
+          "nhuong lich cho viec uu tien",
+          "hủy lịch đặt để làm mẫu khẩn",
+          "huy lich dat de lam mau khan",
+          "lấy khung giờ cho chỉ tiêu khẩn",
+          "lay khung gio cho chi tieu khan"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_preempt"
+      },
+      "conditions": {
+        "states": [
+          "scheduled"
+        ],
+        "permission": "",
+        "who": "Only the Lab Head, who edits the bookings of every department",
+        "other": "A reason is required; a named test must be of a higher priority class and able to use the booking's machine or tester."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "Preempt Booking opens a dialog with the reason and optional For Test; confirming cancels the booking at once, recalculates the plans and tells its tester, even when its test then misses its date.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_preemption_views.xml",
+        "sol_laboratory/views/testing/machine_booking_preempt_views.xml",
+        "sol_laboratory/models/testing/machine_booking_preemption.py:action_preempt",
+        "sol_laboratory/models/testing/machine_booking_preemption.py:_preempt"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_preemption",
+      "phrasings": {
+        "en": [
+          "why was my booking cancelled",
+          "who preempted this booking",
+          "see the preemption reason"
+        ],
+        "vi": [
+          "vì sao lịch đặt của tôi bị hủy",
+          "vi sao lich dat cua toi bi huy",
+          "ai đã nhường lịch này",
+          "ai da nhuong lich nay"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "preempted_reason"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "result": "The Preempted group shows who preempted the booking, when, why and for which test.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_preemption_views.xml",
+        "sol_laboratory/models/testing/machine_booking_preemption.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.push_back_day",
+      "phrasings": {
+        "en": [
+          "push back the rest of the machine's day",
+          "fit an urgent test in today",
+          "shift today's bookings later"
+        ],
+        "vi": [
+          "lùi lịch trong ngày",
+          "lui lich trong ngay",
+          "chen mẫu khẩn vào lịch hôm nay",
+          "chen mau khan vao lich hom nay",
+          "lùi các lịch đặt còn lại của máy",
+          "lui cac lich dat con lai cua may"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_planning_board",
+        "name": "push_back"
+      },
+      "conditions": {
+        "states": [
+          "proposed"
+        ],
+        "permission": "edit",
+        "who": "The head of the booking's department, or the Lab Head for any department",
+        "other": "Only for an urgent test with a tester; every moved booking must stay free for its tester and rooms and end by its due date."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Push back the day, among the ways out of the test on the planning board, opens a dialog with the machine, start and minutes and a preview; Ask to Push Back proposes a plan revision the affected heads allow.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_push_views.xml",
+        "sol_laboratory/models/testing/machine_booking_push.py:action_request",
+        "sol_laboratory/models/testing/planning_board_actions.py:action_way_out"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_who_booked",
+      "phrasings": {
+        "en": [
+          "who booked this slot",
+          "who reserved the booking",
+          "was it booked by the plan"
+        ],
+        "vi": [
+          "ai đã đặt lịch này",
+          "ai da dat lich nay",
+          "ai giữ chỗ lịch đặt",
+          "ai giu cho lich dat"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "booked_by_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Booked By names who reserved the booking, or says The plan when the plan reserved it.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_approval.py:_booked_by"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_machine_warning",
+      "phrasings": {
+        "en": [
+          "is the machine due for calibration",
+          "warnings about my booking's machine",
+          "was the machine repaired recently"
+        ],
+        "vi": [
+          "máy sắp hết hạn hiệu chuẩn không",
+          "may sap het han hieu chuan khong",
+          "cảnh báo về máy của lịch đặt",
+          "canh bao ve may cua lich dat"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "machine_warning"
+      },
+      "conditions": {
+        "states": [
+          "scheduled",
+          "in_progress"
+        ],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "A warning above the booking names a calibration or maintenance due soon or a recent repair of its machine.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_conditions_views.xml",
+        "sol_laboratory/models/testing/machine_booking_conditions.py:_compute_machine_warning"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_method_steps",
+      "phrasings": {
+        "en": [
+          "what are the steps of this test",
+          "how do I run this method",
+          "show the method steps"
+        ],
+        "vi": [
+          "các bước của phương pháp",
+          "cac buoc cua phuong phap",
+          "làm phép thử này thế nào",
+          "lam phep thu nay the nao"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "method_steps"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "The Method Steps tab lists the method's steps in order with their minutes, instruction, location and note, and how many hours the method takes in all.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_results",
+      "phrasings": {
+        "en": [
+          "results measured in this booking",
+          "show the booking's results",
+          "what did this run measure"
+        ],
+        "vi": [
+          "kết quả đo trong lịch đặt này",
+          "ket qua do trong lich dat nay",
+          "xem kết quả của lịch đặt",
+          "xem ket qua cua lich dat"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "results"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads every test result",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Results tab lists the results measured in the booking with their value, conclusion and status.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking_result.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_room_bookings",
+      "phrasings": {
+        "en": [
+          "which rooms does this booking reserve",
+          "room bookings of the steps",
+          "is the room booked for my test"
+        ],
+        "vi": [
+          "lịch đặt phòng của các bước",
+          "lich dat phong cua cac buoc",
+          "lịch đặt này giữ phòng nào",
+          "lich dat nay giu phong nao"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "room_bookings"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the booking: its tester, the head of its department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "result": "The Room Bookings tab lists the locations the method's steps reserve, with each step's start and end.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:_sync_room_events"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.see_history",
+      "phrasings": {
+        "en": [
+          "who changed this booking",
+          "history of the booking",
+          "who moved my booking"
+        ],
+        "vi": [
+          "ai đã đổi lịch đặt này",
+          "ai da doi lich dat nay",
+          "lịch sử lịch đặt máy",
+          "lich su lich dat may"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the audit trail; the sample test's Audit Log shows the same to its readers",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "administrator"
+      ],
+      "result": "History lists who created, moved, approved or cancelled the booking and when, with the old and new values.",
+      "source": [
+        "sol_laboratory/models/mixins/audit_mixin.py:_add_history_button",
+        "sol_laboratory/models/testing/machine_booking.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the booking back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả lịch đặt máy về như cũ", "hoan tac", "hoan tac viec vua lam", "tra lich dat may ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the booking's status.",
+      "by_state": [
+        {"states": ["proposed"], "instead": {"en": "A proposed booking placed by hand goes back to the plan with Return to Plan, which unpins it so the plan places it again.", "vi": "Lịch đặt đề xuất được đặt tay trở về kế hoạch bằng Trả Về Kế Hoạch, việc này bỏ ghim để kế hoạch xếp lại nó."}, "operation": "booking.return_to_plan", "target": {"kind": "button", "name": "action_return_to_plan"}},
+        {"states": ["scheduled"], "instead": {"en": "A booked slot is given back with Cancel Booking, which frees it and returns the test to the plan to be booked again; a move the tester asked for that still waits is taken back with Take Back Move.", "vi": "Khung giờ đã đặt được trả lại bằng Hủy lịch đặt máy, việc này giải phóng khung giờ và đưa chỉ tiêu về kế hoạch để đặt lại; yêu cầu dời lịch của thử nghiệm viên còn đang chờ thì rút lại bằng Rút Yêu Cầu Dời Lịch."}, "operation": "booking.cancel", "target": {"kind": "button", "name": "action_cancel"}},
+        {"states": ["in_progress"], "instead": {"en": "A measurement that has started cannot be undone: its tester ends it with Done, or reports an overrun when it runs late.", "vi": "Phép đo đã bắt đầu thì không hoàn tác được: thử nghiệm viên kết thúc nó bằng Hoàn thành, hoặc báo vượt giờ khi nó chạy quá giờ."}, "target": {"kind": "button", "name": "action_done"}},
+        {"states": ["done"], "instead": {"en": "A finished booking cannot be reopened; a wrong measurement is corrected on its result.", "vi": "Lịch đặt đã xong không mở lại được; phép đo sai được sửa trên kết quả của nó."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled booking cannot be restored; its test is back in the plan, and its tester or the head books it again.", "vi": "Lịch đặt đã huỷ không khôi phục được; chỉ tiêu của nó đã về kế hoạch, và thử nghiệm viên hoặc trưởng bộ phận đặt lại."}}
+      ],
+      "source": ["sol_laboratory/views/testing/machine_booking_views.xml", "sol_laboratory/models/testing/machine_booking_proposal.py:action_return_to_plan", "sol_laboratory/models/testing/machine_booking.py:action_cancel", "sol_laboratory/models/testing/machine_booking_move_request.py:action_take_back_move"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine_booking.delete",
+      "phrasings": {
+        "en": [
+          "delete a machine booking",
+          "delete the machine booking",
+          "remove the machine booking"
+        ],
+        "vi": [
+          "xoá lịch đặt máy",
+          "xoa lich dat may",
+          "xóa lịch đặt máy",
+          "bỏ lịch đặt máy"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Nobody: a booking is cancelled or returned to the plan, not deleted.",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The booking is cancelled or returned to the plan, and stays on its testing task.",
+      "by_state": [
+        {
+          "states": [
+            "proposed"
+          ],
+          "instead": {
+            "en": "A proposed booking is a slot of the plan and reserves nothing; a pinned one is returned to the plan.",
+            "vi": "Lịch đặt đề xuất chỉ là một khung giờ của kế hoạch và không giữ chỗ; lịch đã ghim được trả về kế hoạch."
+          },
+          "operation": "booking.return_to_plan",
+          "target": {
+            "kind": "button",
+            "name": "action_return_to_plan"
+          }
+        },
+        {
+          "states": [
+            "scheduled"
+          ],
+          "instead": {
+            "en": "A booking is not deleted: one not started is cancelled by its tester or the department's head, which frees the slot and returns its test to the plan.",
+            "vi": "Lịch đặt máy không bị xoá: lịch chưa bắt đầu được kiểm nghiệm viên hoặc trưởng bộ phận huỷ, việc này giải phóng khung giờ và trả chỉ tiêu về kế hoạch."
+          },
+          "operation": "booking.cancel",
+          "target": {
+            "kind": "button",
+            "name": "action_cancel"
+          }
+        },
+        {
+          "states": [
+            "in_progress"
+          ],
+          "instead": {
+            "en": "A started booking is not cancelled or moved: the tester finishes it, or reports an overrun.",
+            "vi": "Lịch đặt đã bắt đầu không thể huỷ hay dời: kiểm nghiệm viên hoàn tất, hoặc báo chạy quá giờ."
+          },
+          "operation": "booking.report_overrun",
+          "target": {
+            "kind": "button",
+            "name": "action_report_overrun"
+          }
+        },
+        {
+          "states": [
+            "done",
+            "cancelled"
+          ],
+          "instead": {
+            "en": "A finished or cancelled booking stays on its testing task's record.",
+            "vi": "Lịch đặt đã xong hoặc đã huỷ được giữ trong hồ sơ của nhiệm vụ thử nghiệm."
+          },
+          "operation": ""
+        }
+      ],
+      "source": [
+        "docs/specs/scheduling.md",
+        "docs/functional/shared.md"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

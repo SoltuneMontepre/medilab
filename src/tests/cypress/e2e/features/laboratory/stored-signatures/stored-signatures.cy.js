@@ -75,6 +75,9 @@ describe("Stored signatures", () => {
     cy.wait("@signing").its("response.body.result.res_model").should("eq", SIGNING_CONFIRMATION);
     cy.get(".modal:visible").should("contain", "Confirm Your Signature");
     cy.get(".modal:visible .o_field_invalid").should("not.exist");
+    cy.get(".modal:visible .o_medilab_signing_code_label").should(($label) => {
+      expect(getComputedStyle($label[0], "::after").content).to.contain("*");
+    });
 
     wrongCode().then((code) => {
       cy.get('.modal:visible [name="code"] input').type(code);

@@ -103,7 +103,7 @@ def seed_sampling(env):
         order.write(
             {"order_line": [Command.create({"product_id": package.product_variant_ids.id, "product_uom_qty": 3})]}
         )
-        order._catalog_lines().filtered(lambda line: not line.sample_id).sample_id = order.sample_ids
+        order._catalog_lines().filtered(lambda line: not line.sample_id).sample_id = order.sample_ids[:1]
         _as(order, head).action_send_quotation()
         orders.append(order)
     orders[1]._latest_quotation()._accept()

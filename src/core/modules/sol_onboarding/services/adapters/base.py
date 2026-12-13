@@ -30,6 +30,7 @@ class StagedValues:
     parent: tuple[str, str] | None = None  # (kind, key) of the staged record it belongs to
     links: tuple[tuple[str, str], ...] = ()  # (kind, key) of the staged records of other kinds it names
     suggested_by: str | None = None  # SUGGESTED_RULES or SUGGESTED_AI, for a suggestion
+    note: str | None = None  # why it was suggested; not a value of the source, so not in the checksum
 
 
 @dataclass(frozen=True)

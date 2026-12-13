@@ -19,8 +19,8 @@ else:
 
 EXTRAS = "extras"
 RETAINED = "retained"
-# What a sample can return: its extra samples and excess material, or itself once retained past its retention period.
-RETURN_KINDS = [(EXTRAS, "Extra Samples and Excess Material"), (RETAINED, "Retained Sample")]
+# What a sample can return: its extra samples, or itself once retained past its retention period.
+RETURN_KINDS = [(EXTRAS, "Extra Sample"), (RETAINED, "Retained Sample")]
 
 
 # Trả Mẫu
@@ -36,15 +36,15 @@ class SampleReturn(models.Model, SampleReturnBase):
     if not TYPE_CHECKING:
         # The sample whose material is returned.
         sample_id = fields.Many2one(MODEL_SAMPLE, required=True, ondelete="restrict", index=True)
-        # What is returned: the extra samples and excess material testing never uses, or the retained sample once its
-        # retention period is over.
+        # What is returned: the extra samples testing never uses, or the retained sample once its retention period is
+        # over.
         kind = fields.Selection(
             RETURN_KINDS,
             string="Returned",
             required=True,
             default=EXTRAS,
         )
-        # What was handed back, such as "1 extra 500 mL bottle and 300 mL of excess material".
+        # What was handed back, such as "1 extra 500 mL bottle".
         description = fields.Text(string="What Was Returned", required=True)
         # When it was handed back.
         returned_at = fields.Datetime(required=True, readonly=True, default=fields.Datetime.now)
@@ -88,4 +88,4 @@ class SampleReturn(models.Model, SampleReturnBase):
                     self.env._("Sample %s is no longer kept, so nothing of it can be returned.", sample.code)
                 )
             elif not sample._extras_kept():
-                raise UserError(self.env._("Sample %s keeps no extra samples or excess material.", sample.code))
+                raise UserError(self.env._("Sample %s keeps no extra samples.", sample.code))

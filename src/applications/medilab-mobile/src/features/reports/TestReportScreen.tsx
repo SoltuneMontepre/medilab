@@ -21,6 +21,7 @@ import { Facts, type Fact as FactRow } from "../shared/Facts";
 import { Icon } from "../shared/Icon";
 import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
+import { AskAssistant } from "../assistant/AskAssistant";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
@@ -73,6 +74,9 @@ export function TestReportScreen() {
   return (
     <Screen
       title={report?.code || report?.title || t("report.title")}
+      actions={
+        report && <AskAssistant document={{ model: "medilab.test.report", id: report.id, name: report.code || report.title }} />
+      }
       onRefresh={refresh}
       footer={report && step === "reading" && <ActionBar actions={actions(report, setStep, t)}>{failure}</ActionBar>}
     >
@@ -350,7 +354,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.sm,
     padding: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     borderWidth: 1,
     borderColor: colors.warning,
     backgroundColor: colors.warningSoft,
@@ -373,7 +377,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     padding: space.md,
   },
   chosen: { borderColor: colors.primary, backgroundColor: colors.primaryLight },

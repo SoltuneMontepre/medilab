@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .request_case import RequestCase
@@ -56,12 +57,13 @@ class TestSampleCollection(RequestCase):
         self.assertEqual(reminder.subtype_id, self.env.ref("sol_laboratory.event_task_reminder"))
         self.assertIn(self.delivery.user_id.partner_id, reminder.notification_ids.res_partner_id)
 
-    def test_a_collection_task_is_marked_done_by_hand(self):
+    def test_a_collection_task_is_not_marked_done_by_hand(self):
         task = self.collection_task(fields.Datetime.now() + timedelta(days=1))
 
-        task.with_user(self.delivery.user_id).action_done()
+        with self.assertRaisesRegex(UserError, "ends when its samples arrive"):
+            task.with_user(self.delivery.user_id).action_done()
 
-        self.assertEqual(task.status, "done")
+        self.assertEqual(task.status, "assigned")
 
     def test_recollection_task_shows_the_sample_it_is_for(self):
         role = self.env[MODEL_ROLE].create({"code": "collector", "name": "Sample delivery staff"})
@@ -70,7 +72,7 @@ class TestSampleCollection(RequestCase):
         )
         self.request.action_confirm()
         sample = self.sample.with_user(self.staff.user_id)
-        sample.action_receive("50 mL", "insufficient")
+        sample.action_receive(1, self.env.ref("sol_laboratory.packaging_type_bottle"), "insufficient")
 
         sample.with_user(self.head_of(self.department).user_id).action_request_recollection()
         task = self.env[MODEL_TASK].search(

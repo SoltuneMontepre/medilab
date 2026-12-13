@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu-only group implied by order create/edit permissions so Sales stays hidden from read-only order readers such as accountants. -->
+    <record id="group_sales_work" model="res.groups">
+        <field name="name">Sales work</field>
+        <field
+            name="implied_by_ids"
+            eval="[
+                Command.link(ref('sol_laboratory.group_role_administrator')),
+                Command.link(ref('sol_laboratory.group_permission_order_create_all')),
+                Command.link(ref('sol_laboratory.group_permission_order_edit_all')),
+                Command.link(ref('sol_laboratory.group_permission_order_edit_own')),
+            ]"
+        />
+    </record>
+</odoo>

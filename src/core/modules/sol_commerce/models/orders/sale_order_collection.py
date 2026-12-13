@@ -15,6 +15,8 @@ from odoo.addons.sol_commerce.constants.orders import (
     COLLECTION_TIMES,
     STATUS_DRAFT,
 )
+from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEPTION_ACTION
 from odoo.addons.sol_laboratory.fields.written_text import WrittenText
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
@@ -50,8 +52,8 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
                 or (order.test_request_id and not order.expects_samples)
             )
 
-    def _quotation_missing_field_errors(self, lines):
-        missing = super()._quotation_missing_field_errors(lines)
+    def _quotation_order_errors(self, lines):
+        missing = super()._quotation_order_errors(lines)
         if not self.collection_method:
             missing.append(self.env._("Choose how the samples reach the laboratory."))
         elif self.collection_method == COLLECTION_PICKUP and not (self.collection_address or "").strip():
@@ -65,7 +67,20 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
             raise UserError(
                 self.env._("Sample collection has started; change its appointment instead of the order's collection.")
             )
-        return super().write(vals)
+        result = super().write(vals)
+        if "collection_method" in vals:
+            self._sync_counter_reception()
+        return result
+
+    def _sync_counter_reception(self):
+        """Keep the counter reception task of a confirmed order's test request in step with its collection method: a
+        drop-off waits for the samples at the counter, a pickup does not."""
+        for order in self.filtered("test_request_id"):
+            request = order.test_request_id
+            if order.collection_method == COLLECTION_DROP_OFF:
+                request._create_counter_reception_task()
+            else:
+                self.env[MODEL_TASK]._cancel_for_document(request, SAMPLE_RECEPTION_ACTION)
 
     def _collection_days(self):
         """The working days the customer can choose for the pickup or the drop-off: from tomorrow to a month ahead."""

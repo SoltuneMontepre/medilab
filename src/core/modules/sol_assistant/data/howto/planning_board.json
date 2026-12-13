@@ -1,0 +1,338 @@
+{
+  "document_type": "planning_board",
+  "model": null,
+  "module": "sol_laboratory",
+  "screen": {
+    "action": "sol_laboratory.action_medilab_planning_board",
+    "path": "planning-board",
+    "menu": ["Tasks", "Planning Board"],
+    "layout": {
+      "tabs": [
+        {"name": "machines", "label": "Machines"},
+        {"name": "testers", "label": "Testers"}
+      ],
+      "sections": [
+        {"name": "o_plan_head", "label": "Planning board", "tab": ""},
+        {"name": "o_plan_result", "label": "No department, Push-back requested", "tab": ""},
+        {"name": "o_plan_queue", "label": "Queue", "tab": ""},
+        {"name": "o_plan_timeline", "label": "Timeline", "tab": ""},
+        {"name": "o_plan_drawer", "label": "Details", "tab": ""},
+        {"name": "o_plan_assign", "label": "Assign suggested testers", "tab": ""}
+      ],
+      "buttons": [
+        {"name": "openAssigning", "label": "Assign suggested", "section": "o_plan_head", "runs": "openAssigning", "shows": "When the plan suggests a tester for unassigned tests"},
+        {"name": "confirmAssigning", "label": "Assign", "section": "o_plan_assign", "runs": "medilab.planning.board.action_assign_suggested", "shows": "In the Assign suggested testers panel"},
+        {"name": "routeTest", "label": "Route", "section": "o_plan_result", "runs": "medilab.planning.board.action_route_test", "shows": "On a test that has no department"},
+        {"name": "decideRequest", "label": "Allow", "section": "o_plan_result", "runs": "medilab.plan.revision.action_approve", "shows": "On a push-back request the person may approve"},
+        {"name": "decideRequest", "label": "Refuse", "section": "o_plan_result", "runs": "medilab.plan.revision.action_reject", "shows": "On a push-back request the person may refuse"},
+        {"name": "onDrop", "label": "Drag to the timeline", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_book_slot", "shows": "On a queue card with a proposed, pinned, waiting or unplaced booking"},
+        {"name": "onPullStart", "label": "Pull a run earlier", "section": "o_plan_timeline", "runs": "medilab.machine.booking.action_pull_run", "shows": "On a scheduled bar, for the Lab Head"},
+        {"name": "assign", "label": "Assign", "section": "o_plan_drawer", "runs": "openAssigning", "shows": "On an unassigned test the plan suggests a tester for"},
+        {"name": "approve", "label": "Approve move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_approve_move", "shows": "On a booking whose tester asks to move it"},
+        {"name": "refuse", "label": "Refuse move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_refuse_move", "shows": "On a booking whose tester asks to move it"},
+        {"name": "approve", "label": "Approve request", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_approve", "shows": "On a booking waiting for approval"},
+        {"name": "book", "label": "Book Machine", "section": "o_plan_drawer", "runs": "medilab.planning.board.action_book_slot", "shows": "On a proposed booking; Assign and book when it has no tester"},
+        {"name": "return", "label": "Return to plan", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_return_to_plan", "shows": "On a proposed booking pinned by hand"},
+        {"name": "preempt", "label": "Preempt booking", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_preempt", "shows": "On a scheduled booking that has not started, for the Lab Head"},
+        {"name": "wayOut", "label": "Ways out", "section": "o_plan_drawer", "runs": "medilab.planning.board.action_way_out", "shows": "On a test the schedule cannot finish in time"},
+        {"name": "test", "label": "Open test", "section": "o_plan_drawer", "runs": "openRecord", "shows": "On a test"},
+        {"name": "booking", "label": "Open booking", "section": "o_plan_drawer", "runs": "openRecord", "shows": "On a test with a booking, or a booking"}
+      ],
+      "filters": [
+        {"name": "department", "label": "Department"},
+        {"name": "range", "label": "Day, 3 days or Week"},
+        {"name": "search", "label": "Sample, parameter, machine or tester"},
+        {"name": "all", "label": "All"},
+        {"name": "unassigned", "label": "Unassigned"},
+        {"name": "requests", "label": "Requests"}
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "planning_board.open_board",
+      "phrasings": {
+        "en": ["open the planning board", "plan my department's tests", "where do I schedule the tests", "open planning"],
+        "vi": ["bảng lập kế hoạch", "lập kế hoạch cho phòng", "bang lap ke hoach", "lap ke hoach cho phong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": ""},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit the machine bookings of their department or of all departments",
+        "other": "Anyone else is sent to the operations board."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The board opens on the person's department with its queue and timeline.",
+      "source": ["sol_laboratory/views/system/menus.xml", "sol_laboratory/models/testing/planning_board.py:get_planning_data"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.choose_department",
+      "phrasings": {
+        "en": ["plan another department", "switch the department on the planning board", "show the plan of a department"],
+        "vi": ["đổi phòng ban trên bảng lập kế hoạch", "xem kế hoạch của phòng khác", "doi phong ban tren bang lap ke hoach", "xem ke hoach cua phong khac"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "department"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The Lab Head",
+        "other": "Only departments with testers are offered."
+      },
+      "roles": ["lab-head"],
+      "result": "The board reloads with the chosen department's queue and timeline.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:setDepartment"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.find_test",
+      "phrasings": {
+        "en": ["find a test in the queue", "which tests are unassigned", "show the requests on the planning board"],
+        "vi": ["tìm chỉ tiêu trong hàng đợi", "chỉ tiêu chưa phân công", "tim chi tieu trong hang doi", "chi tieu chua phan cong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "o_plan_queue"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head",
+        "other": "Filter by All, Unassigned or Requests; groups fold open and closed."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The queue keeps only the tests that match, grouped by what they need.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.xml", "sol_laboratory/static/src/testing/planning_board/planning_board.js:toggleGroup"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.assign_suggested",
+      "phrasings": {
+        "en": ["assign the suggested testers", "accept the plan's suggestions", "assign testers to the unassigned tests", "assign a tester to this test"],
+        "vi": ["phân công người được đề xuất", "giao chỉ tiêu cho kiểm nghiệm viên", "phan cong nguoi duoc de xuat", "giao chi tieu cho kiem nghiem vien"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "openAssigning"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head",
+        "other": "Shown only when the plan suggests testers; untick the tests to leave out, then Assign."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The chosen tests are assigned to the suggested testers and the board lists who got what.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:openAssigning", "sol_laboratory/static/src/testing/planning_board/planning_board.js:confirmAssigning"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.book_slot",
+      "phrasings": {
+        "en": ["book a machine for this test", "drag the test onto a machine", "schedule the test on the timeline", "assign and book"],
+        "vi": ["đặt lịch máy", "xếp lịch chỉ tiêu", "dat lich may", "xep lich chi tieu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "book"},
+      "conditions": {
+        "states": ["proposed"],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head",
+        "other": "Drop a queue card on a machine or tester row at a time, or press Book Machine in the test's details."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Book Machine dialog opens on the chosen slot and the board reloads after booking.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:book", "sol_laboratory/static/src/testing/planning_board/planning_board.js:onDrop"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.return_to_plan",
+      "phrasings": {
+        "en": ["let the plan place this test again", "unpin the booking", "return the test to the plan"],
+        "vi": ["trả lại cho kế hoạch", "bỏ ghim lịch đặt máy", "tra lai cho ke hoach", "bo ghim lich dat may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "return"},
+      "conditions": {
+        "states": ["proposed"],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head",
+        "other": "Shown only on a booking pinned by hand."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The booking is unpinned and the plan places it again.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:returnToPlan", "sol_laboratory/models/testing/machine_booking_proposal.py:action_return_to_plan"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.decide_move",
+      "phrasings": {
+        "en": ["approve the move request", "refuse the tester's request to move", "a tester asks to move a booking"],
+        "vi": ["duyệt yêu cầu dời lịch", "từ chối yêu cầu dời lịch", "duyet yeu cau doi lich", "tu choi yeu cau doi lich"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "approve"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may decide the move",
+        "other": "Refuse move sits next to it; the details show the asked slot, the reason and whether it ends after the due date."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The booking moves to the asked slot, or stays and the tester sees the refusal.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:testDetail", "sol_laboratory/models/testing/machine_booking_move_request.py:action_approve_move", "sol_laboratory/models/testing/machine_booking_move_request.py:action_refuse_move"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.approve_booking",
+      "phrasings": {
+        "en": ["approve the booking request", "approve this machine booking", "bookings waiting for my approval"],
+        "vi": ["duyệt lịch đặt máy", "duyệt yêu cầu đặt máy", "duyet lich dat may", "duyet yeu cau dat may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "approve"},
+      "conditions": {
+        "states": ["to_approve"],
+        "permission": "",
+        "who": "A person who may approve the booking",
+        "other": "Shown as Approve request in the test's details."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The booking is approved and shows as booked on the timeline.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:approve", "sol_laboratory/models/testing/machine_booking_approval.py:action_approve"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.decide_push_back",
+      "phrasings": {
+        "en": ["allow the push-back", "refuse the push-back request", "a tester asks to push back the day"],
+        "vi": ["cho phép dời lịch", "từ chối dời lịch", "cho phep doi lich", "tu choi doi lich"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "decideRequest"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may approve or refuse the plan revision",
+        "other": "Shown as Allow and Refuse on the Push-back requested banner."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The plan revision is approved or rejected and the board reloads.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:decideRequest", "sol_laboratory/models/testing/plan_revision.py:action_approve"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.route_test",
+      "phrasings": {
+        "en": ["send a test to a department", "route the test", "this test has no department"],
+        "vi": ["chuyển chỉ tiêu cho phòng ban", "chỉ tiêu chưa có phòng", "chuyen chi tieu cho phong ban", "chi tieu chua co phong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "routeTest"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The Lab Head",
+        "other": "Shown as Route on the No department banner."
+      },
+      "roles": ["lab-head"],
+      "result": "A dialog opens to choose the department that tests it.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:routeTest"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.use_way_out",
+      "phrasings": {
+        "en": ["this test cannot finish in time", "plan overtime for this test", "outsource the test", "change the due date of the test", "mark the test urgent"],
+        "vi": ["lên kế hoạch làm thêm giờ", "gửi thầu phụ", "điểm nghẽn lịch", "len ke hoach lam them gio", "gui thau phu", "diem nghen lich"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "wayOut"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head",
+        "other": "Only the ways that fit the test show, such as Plan OverTime, Add machine, Preempt lower-priority booking, Mark urgent, Change due date, Outsource or Push back the day."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The chosen way out runs, or opens the screen that completes it.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:wayOut", "sol_laboratory/models/testing/planning_board_bottleneck.py:action_way_out"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.preempt_booking",
+      "phrasings": {
+        "en": ["preempt a booking", "give the machine to an urgent test", "take a lower-priority slot"],
+        "vi": ["nhường lịch cho việc ưu tiên", "nhường lịch đặt", "nhuong lich cho viec uu tien", "nhuong lich dat"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "preempt"},
+      "conditions": {
+        "states": ["scheduled"],
+        "permission": "",
+        "who": "The Lab Head",
+        "other": "Shown only on a booking that has not started."
+      },
+      "roles": ["lab-head"],
+      "result": "The preemption dialog opens for the booking and the board reloads after it.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:preempt", "sol_laboratory/models/testing/machine_booking_preemption.py:action_preempt"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.pull_run",
+      "phrasings": {
+        "en": ["move a run earlier", "pull the booking forward", "drag a scheduled run to another slot"],
+        "vi": ["kéo lịch chạy sớm hơn", "dời lượt chạy lên trước", "keo lich chay som hon", "doi luot chay len truoc"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "onPullStart"},
+      "conditions": {
+        "states": ["scheduled"],
+        "permission": "",
+        "who": "The Lab Head",
+        "other": "Every booking of the run moves, or none when the slot is no longer free."
+      },
+      "roles": ["lab-head"],
+      "result": "The run moves to the dropped slot and the board reloads.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:onPullStart", "sol_laboratory/static/src/testing/planning_board/planning_board.js:pull"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.switch_timeline",
+      "phrasings": {
+        "en": ["show the timeline by tester", "show the timeline by machine", "see next week on the planning board"],
+        "vi": ["xem theo kiểm nghiệm viên", "xem theo máy", "xem theo kiem nghiem vien", "xem theo may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "o_plan_timeline"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A head of department or the Lab Head",
+        "other": "The range switches between Day, 3 days and Week, with Earlier, Later and Today."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The timeline shows the bookings by machine or by tester for the chosen days.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.xml", "sol_laboratory/static/src/testing/planning_board/planning_board.js:setRange"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "planning_board.open_record",
+      "phrasings": {
+        "en": ["open the test from the planning board", "open the booking", "see the full record of this test"],
+        "vi": ["mở chỉ tiêu", "mở lượt đặt máy", "mo chi tieu", "mo luot dat may"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_planning_board", "name": "test"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A head of department or the Lab Head",
+        "other": "Open booking sits next to it when the test has a booking."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The sample test or machine booking opens in its form.",
+      "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.js:openRecord"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

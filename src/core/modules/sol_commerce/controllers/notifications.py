@@ -19,7 +19,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SUBCONTRACT_DISPATCH,
 )
 from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP, EVENT_TEST_REPORT_PICKUP
-from odoo.addons.sol_laboratory.constants.portal import NOTIFICATIONS_PAGE
+from odoo.addons.sol_laboratory.constants.portal import NOTIFICATIONS_PAGE, SETTINGS_PAGE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.controllers.portal_notifications import MedilabNotificationPortal
 from odoo.addons.sol_laboratory.services.request_env import request_env
@@ -38,9 +38,9 @@ CUSTOMER_EVENTS = (
 
 
 class NotificationPortal(MedilabNotificationPortal):
-    """A portal user's notification preferences, below the list of their notices."""
+    """The customer's notification preferences in account settings."""
 
-    @http.route(NOTIFICATIONS_PAGE, type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
+    @http.route([SETTINGS_PAGE, NOTIFICATIONS_PAGE], type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
     def portal_save_notifications(self, **post):
         if not self._chooses_events():
             return request.redirect(NOTIFICATIONS_PAGE)
@@ -57,7 +57,7 @@ class NotificationPortal(MedilabNotificationPortal):
                     lambda contact, code=event.code: str(contact.id) == post.get(f"contact:{code}")
                 )
                 routes.set_own(event, chosen[:1])
-        return request.redirect(f"{NOTIFICATIONS_PAGE}?saved=1#notification-preferences")
+        return request.redirect(f"{SETTINGS_PAGE}?saved=1#notification-preferences")
 
     def _chooses_events(self):
         """False for a subcontractor's person who is no customer's: none of the events is about them."""
@@ -77,8 +77,8 @@ class NotificationPortal(MedilabNotificationPortal):
         events = request_env()[MODEL_MAIL_MESSAGE_SUBTYPE].sudo().search([("code", "in", CUSTOMER_EVENTS)])
         return events.sorted(key=lambda event: CUSTOMER_EVENTS.index(event.code))
 
-    def _page_values(self, page=1):
-        values = super()._page_values(page)
+    def _settings_values(self):
+        values = super()._settings_values()
         values["rows"] = []
         if not self._chooses_events():
             return values

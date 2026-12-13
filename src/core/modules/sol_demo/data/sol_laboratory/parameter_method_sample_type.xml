@@ -879,4 +879,113 @@
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
     </record>
+    <!-- The subcontracted ways keep the unit and limits of the in-house way with the same method. -->
+    <record
+        id="demo_parameter_method_sample_type_lead_aas_subcontracted_bottled_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_lead" />
+        <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="lod">0.001</field>
+        <field name="loq">0.003</field>
+        <field name="result_decimals">3</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_lead_aas_subcontracted_domestic_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_lead" />
+        <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="lod">0.001</field>
+        <field name="loq">0.003</field>
+        <field name="result_decimals">3</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_cadmium_subcontracted_bottled_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_cadmium" />
+        <field name="parameter_method_id" ref="demo_parameter_method_cadmium_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="lod">0.0007</field>
+        <field name="loq">0.002</field>
+        <field name="result_decimals">4</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_cadmium_subcontracted_domestic_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_cadmium" />
+        <field name="parameter_method_id" ref="demo_parameter_method_cadmium_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="lod">0.0007</field>
+        <field name="loq">0.002</field>
+        <field name="result_decimals">4</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_coliforms_subcontracted_bottled_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
+        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
+        <field name="result_decimals">0</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_coliforms_subcontracted_domestic_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
+        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
+        <field name="result_decimals">0</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_coliforms_subcontracted_surface_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
+        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
+        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
+        <field name="result_decimals">0</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_e_coli_subcontracted_bottled_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
+        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
+        <field name="result_decimals">0</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_e_coli_subcontracted_domestic_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
+        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
+        <field name="result_decimals">0</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_e_coli_subcontracted_surface_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
+        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
+        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
+        <field name="result_decimals">0</field>
+    </record>
 </odoo>

@@ -140,6 +140,7 @@ flowchart TD
         Waiting -->|Head assigns or tester claims| Assigned(Assigned)
         Waiting -->|Head outsources the test| Outsourced(Outsourced)
         Assigned -->|Booking starts| Testing(Testing)
+        Testing -->|Head outsources the test before any result| Outsourced
         Testing -->|Tester sends the result| Entered(Result entered)
         Outsourced -->|Subcontractor's result is entered| Entered
         Entered -->|Head rejects the result| Testing

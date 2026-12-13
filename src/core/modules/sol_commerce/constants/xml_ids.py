@@ -13,6 +13,8 @@ MAIN_COMPANY = "base.main_company"
 # The service product of the surcharge line an accepted priority order adds.
 PRIORITY_SURCHARGE_PRODUCT = "sol_commerce.product_priority_surcharge"
 PAYMENT_RECEIPT_REPORT = "account.action_report_payment_receipt"
+# The sequence PayOS order codes are taken from.
+PAYOS_ORDER_SEQUENCE = "sol_commerce.seq_payos_order"
 PUBLIC_PARTNER = "base.public_partner"
 QUOTATION_REPORT = "sale.action_report_saleorder"
 RECONCILIATION_DAY_REPORT = "sol_commerce.action_report_reconciliation_day"
@@ -28,6 +30,11 @@ SUPPORT_READ_ACCESS = "sol_laboratory.access_permission_support_request_read_all
 SUPPORT_EDIT_ACCESS = "sol_laboratory.access_permission_support_request_edit_all"
 VIETNAM = "base.vn"
 VND = "base.VND"
-# The lists the overview counts and opens.
+# The lists the overviews count and open.
+CASH_FLOW_REPORT_ACTION = "sol_commerce.action_medilab_cash_flow_report"
 INVOICE_ACTION = "sol_commerce.action_medilab_invoice"
 ORDER_ACTION = "sol_commerce.action_medilab_sale_order"
+OUTSTANDING_REPORT_ACTION = "sol_commerce.action_medilab_outstanding_report"
+PAYMENT_ACTION = "sol_commerce.action_medilab_payment"
+RECONCILIATION_ACTION = "sol_commerce.action_medilab_reconciliation_day"
+REVENUE_REPORT_ACTION = "sol_commerce.action_medilab_revenue_report"

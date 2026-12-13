@@ -86,6 +86,12 @@
         </field>
     </record>
 
+    <record id="action_medilab_testing_dashboard" model="ir.actions.client">
+        <field name="name">Testing Dashboard</field>
+        <field name="tag">sol_laboratory.testing_dashboard</field>
+        <field name="path">testing-dashboard</field>
+    </record>
+
     <record id="action_medilab_testing_statistic" model="ir.actions.act_window">
         <field name="name">Testing Statistics</field>
         <field name="res_model">medilab.testing.statistic</field>

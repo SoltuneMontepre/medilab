@@ -74,7 +74,7 @@ describe("WF-03 current permission and validation boundaries", () => {
   it("TC-F24-03 RPC refuses an unassigned test and a duplicate approval without creating extra events", () => {
     receivedSample([PARAMETERS.nitrite], { water: WATERS.domestic }).then((sample) => {
       const [test] = sample.tests;
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scheduleState(test).then((before) => {
         callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", /^Assign .+ to a person before approving its booking\.$/);
         scheduleState(test).should("deep.equal", before);
@@ -94,7 +94,7 @@ describe("WF-03 current permission and validation boundaries", () => {
   it("TC-WF03-E2 partial flags a test no machine can finish before its due date for the head's review, hides Approve Booking and refuses RPC", () => {
     assignedNitrite({ days: 0 }).then(({ sample, test }) => {
       step("The head of department opens a test no machine can finish before its due date");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.get(".o_form_view .o_field_widget[name=status]").should("be.visible");
       cy.get(".o_form_view .alert.alert-warning").should("be.visible");
@@ -123,7 +123,7 @@ describe("WF-03 current permission and validation boundaries", () => {
     const reason = "Lý Văn Hùng will take over this sample.";
     assignedNitrite().then(({ sample, test }) =>
       book(test).then((booking) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.visit("/odoo/all-tasks");
         search(sample.code);
         cy.contains(".o_data_row", test.task.name).find("button[name=action_assign_sample]").click();

@@ -23,6 +23,7 @@ jobs:
       pull-requests: read
     outputs:
       relevant: ${{ steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch' }}
+      platforms: ${{ steps.platforms.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -46,6 +47,21 @@ jobs:
               - "tools/taskfiles/test.taskfile.yml"
               - "taskfile.yml"
               - ".github/workflows/ci.sync-app.yml"
+            native:
+              - "src/applications/medilab-sync/**"
+              - ".github/workflows/ci.sync-app.yml"
+
+      # GitHub's macOS runners are often unavailable, so macOS builds only when the app itself changes.
+      - name: Pick the platforms
+        id: platforms
+        env:
+          NATIVE: ${{ steps.filter.outputs.native == 'true' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          platforms='{"label":"Linux","os":"ubuntu-24.04","shell":"bash"},{"label":"Windows","os":"windows-2025","shell":"pwsh"}'
+          if [ "$NATIVE" = true ]; then
+            platforms="$platforms"',{"label":"macOS","os":"macos-15","shell":"bash"}'
+          fi
+          echo "matrix=[$platforms]" >> "$GITHUB_OUTPUT"
 
   lint:
     needs: changes
@@ -111,16 +127,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - label: Linux
-            os: ubuntu-24.04
-            shell: bash
-          - label: Windows
-            os: windows-2025
-            shell: pwsh
-          - label: macOS
-            os: macos-15
-            shell: bash
+        include: ${{ fromJSON(needs.changes.outputs.platforms) }}
     defaults:
       run:
         shell: ${{ matrix.shell }}

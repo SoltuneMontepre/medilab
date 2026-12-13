@@ -1,10 +1,12 @@
 import base64
 import re
+from datetime import timedelta
 
+from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
+from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SAMPLE_TYPE
 
 PASSWORD = "portal-customer-pass-1"
 PNG = base64.b64decode(
@@ -60,6 +62,35 @@ class TestCustomerPortal(HttpCase, OrderCase):
             self.assertIn(self.package.regulation_id.code, html)
             self.assertIn(self.sample_type.name, html)
         self.assertNotIn("o_medilab_package_extra", page)
+
+    def test_the_sample_type_filter_lists_only_items_a_customer_can_order_on_it(self):
+        unaccredited = self.env[MODEL_SAMPLE_TYPE].create({"name": "Surface water", "code": "LM-PORTAL-SURFACE"})
+        self.offer(self.parameter, unaccredited)
+        water = self.env[MODEL_SAMPLE_TYPE].create({"name": "Water", "code": "LM-PORTAL-WATER"})
+        ground = self.env[MODEL_SAMPLE_TYPE].create(
+            {"name": "Ground water", "code": "LM-PORTAL-GROUND", "parent_id": water.id}
+        )
+        self.offer(self.parameter, ground)
+        self.accredit(self.method, self.parameter, ground)
+        lead = rf'name="product_tmpl_id" value="{self.lead_product.id}"'
+
+        self.assertRegex(self.url_open(f"/catalog?sample_type={self.sample_type.id}").text, lead)
+        self.assertRegex(self.url_open(f"/catalog?sample_type={water.id}").text, lead)
+        self.assertNotRegex(self.url_open(f"/catalog?sample_type={unaccredited.id}").text, lead)
+
+    def test_the_package_page_gives_each_parameter_its_next_price(self):
+        start = fields.Date.today() + timedelta(days=30)
+        self.lead_price._set_price_from(start, 200000)
+
+        page = self.url_open(f"/catalog/packages/{self.package_product.id}").text
+
+        self.assertIn("o_medilab_package_next_total", page)
+        for line in self.package.line_ids:
+            match = re.search(rf'value="{line.parameter_id.id}"[^>]*data-next-price="([\d.]+)"', page)
+            if match is None:
+                self.fail(f"{line.parameter_id.name} has no next price on the package page.")
+            expected = line.parameter_id.price_ids[:1]._price_on(start) * line.quantity
+            self.assertEqual(float(match.group(1)), expected)
 
     def test_a_package_card_counts_its_parameters(self):
         self.create_package((self.parameter, 1), code="PKG-ONE", sample_type=self.sample_type)
@@ -172,13 +203,15 @@ class TestCustomerPortal(HttpCase, OrderCase):
 
         self.post("/catalog/add", {"product_tmpl_id": self.lead_product.id}, page="/catalog")
         self.assertRegex(self.url_open("/cart/details").text, rf'<option value="{lan.id}" selected')
-        self.post(
+        submitted = self.post(
             "/cart/submit",
             {"contact_id": self.contact.id, "collection_method": "pickup", "collection_address": "12 Le Loi"},
             page="/cart/details",
         )
         order = self.env["sale.order"].search([("customer_id", "=", self.customer.id)], order="id desc", limit=1)
         self.assertEqual((order.order_status, order.partner_id), ("submitted", self.contact))
+        link = re.search(r'<a[^>]*id="order_submitted_view"[^>]*>', submitted.text)
+        self.assertRegex(link.group(0) if link else "", rf'href="[^"]*/orders/{order.id}"')
 
         self.post(f"/my/contacts/{lan.id}/remove", {}, page="/my/contacts")
         self.assertFalse(lan.active)

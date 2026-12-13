@@ -34,7 +34,13 @@ class TestHandoverRecordWebSigning(HttpCase, RequestCase):
                 "handed_over_by_name": "Tran Van Khach",
                 "received_by_id": cls.staff.id,
                 "sample_ids": [
-                    Command.create({"sample_id": cls.sample.id, "quantity": "1 bottle", "condition": "good"})
+                    Command.create(
+                        {
+                            "sample_id": cls.sample.id,
+                            "packaging_type_id": cls.env.ref("sol_laboratory.packaging_type_bottle").id,
+                            "condition": "good",
+                        }
+                    )
                 ],
             }
         )

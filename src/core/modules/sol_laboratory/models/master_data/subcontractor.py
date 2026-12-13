@@ -8,6 +8,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CODE_MIXIN,
     MODEL_CONTACT_MIXIN,
     MODEL_LOCK_MIXIN,
+    MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION_MIXIN,
     MODEL_SUBCONTRACTOR,
 )
@@ -61,6 +62,8 @@ class Subcontractor(models.Model, SubcontractorBase):
         accreditation_expiry = fields.Date()
         # Reference of the contract between the laboratory and the subcontractor.
         contract_reference = fields.Char()
+        # The ways of testing the subcontractor tests, which name the parameters it does for the laboratory.
+        parameter_method_ids = fields.One2many(MODEL_PARAMETER_METHOD, "subcontractor_id", string="Ways of Testing")
         # Free notes about working with the subcontractor.
         note = fields.Text()
         # False when the laboratory no longer uses the subcontractor.

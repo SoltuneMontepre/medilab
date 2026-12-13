@@ -32,7 +32,9 @@
                             <field name="ends_at" />
                         </group>
                     </group>
-                    <field name="reason" placeholder="Why the tester works outside normal hours" />
+                    <group>
+                        <field name="reason" placeholder="Why the tester works outside normal hours" />
+                    </group>
                 </sheet>
             </form>
         </field>

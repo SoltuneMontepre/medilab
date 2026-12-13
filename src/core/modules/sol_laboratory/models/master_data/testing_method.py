@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_CHEMICAL,
     MODEL_LOCK_MIXIN,
+    MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLING_REQUIREMENT,
     MODEL_TESTING_FIELD,
@@ -91,3 +92,8 @@ class TestingMethod(models.Model, TestingMethodBase):
     def write(self, vals):
         self._refuse_certificate_ids(vals)
         return super().write(vals)
+
+    def _close_completed_setup_of_ways(self):
+        """Close the setup tasks of the methods' ways that their steps' durations completed."""
+        ways = self.env[MODEL_PARAMETER_METHOD].sudo().search([("method_id", "in", self.ids)])
+        ways._close_completed_setup()

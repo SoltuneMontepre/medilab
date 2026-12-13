@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Odoo shows its Sales app only once sale_management is installed; the E-commerce menus live in it. -->
+    <!-- Odoo shows its Sales app only once sale_management is installed; MediLab adds its sales menus to it. -->
     <record id="sale.sale_menu_root" model="ir.ui.menu">
         <field name="active" eval="True" />
         <field name="web_icon">sale,static/description/icon.png</field>
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
     </record>
 
+    <!-- The Sales app opens on its first entry, the orders. -->
+    <menuitem id="menu_sale_order" name="Orders" parent="sale.sale_menu_root" action="action_medilab_sale_order" sequence="14" />
     <menuitem id="menu_sale_order_queue" name="Unclaimed queue" parent="sale.sale_menu_root" action="action_medilab_sale_order_queue" sequence="15" />
-    <menuitem id="menu_sale_order" name="Orders" parent="sale.sale_menu_root" action="action_medilab_sale_order" sequence="16" />
+    <menuitem id="menu_testing_lookup" name="Testing Lookup" parent="sale.sale_menu_root" action="action_medilab_testing_lookup" sequence="18" />
     <menuitem
         id="menu_sale_order_report_delivery"
         name="Reports to deliver"
@@ -23,7 +26,7 @@
         name="Feedback"
         parent="sale.sale_menu_root"
         action="action_medilab_order_feedback"
-        groups="sol_laboratory.group_permission_order_read_all,sol_laboratory.group_permission_order_read_own,group_all_orders"
+        groups="group_sales_work"
         sequence="19"
     />
     <menuitem
@@ -35,6 +38,39 @@
         sequence="20"
     />
 
+    <menuitem id="menu_prices" name="Prices" parent="sale.sale_menu_root" sequence="30">
+        <menuitem
+            id="menu_parameter_price"
+            action="action_medilab_parameter_price"
+            sequence="10"
+            groups="sol_laboratory.group_permission_parameter_price_read_all"
+        />
+        <menuitem
+            id="menu_service_package"
+            action="action_medilab_service_package"
+            sequence="20"
+            groups="sol_laboratory.group_permission_service_package_read_all"
+        />
+        <menuitem
+            id="menu_subcontract_cost"
+            action="action_medilab_subcontract_cost"
+            sequence="30"
+            groups="sol_laboratory.group_permission_subcontract_cost_read_all"
+        />
+        <menuitem
+            id="menu_tax"
+            action="action_medilab_tax"
+            sequence="40"
+            groups="sol_laboratory.group_permission_tax_read_all"
+        />
+    </menuitem>
+    <menuitem
+        id="menu_customer_sales_terms"
+        parent="sale.sale_menu_root"
+        action="action_medilab_customer_sales_terms"
+        sequence="31"
+    />
+
     <!-- Odoo shows its Reporting menu to its sales managers only; salespeople reach the pipeline and performance through
          their order permission. Odoo's own analyses under it show to whoever reads the sales report, which the order
          permission gives for the salesperson's own orders. -->
@@ -43,14 +79,20 @@
     </record>
     <menuitem id="menu_sales_pipeline" name="Pipeline" parent="sale.menu_sale_report" action="action_medilab_sales_pipeline" sequence="1" />
     <menuitem id="menu_sales_performance" name="Performance" parent="sale.menu_sale_report" action="action_medilab_sales_performance" sequence="2" />
-    <menuitem id="menu_revenue_report" parent="sale.menu_sale_report" action="action_medilab_revenue_report" sequence="3" />
-    <menuitem id="menu_outstanding_report" parent="sale.menu_sale_report" action="action_medilab_outstanding_report" sequence="4" />
-    <menuitem id="menu_cash_flow_report" parent="sale.menu_sale_report" action="action_medilab_cash_flow_report" sequence="5" />
-    <menuitem id="menu_collection_report" parent="sale.menu_sale_report" action="action_medilab_collection_report" sequence="6" />
-    <menuitem id="menu_pending_payment_report" parent="sale.menu_sale_report" action="action_medilab_pending_payment_report" sequence="7" />
+
+    <!-- Salespeople also open the Reports overview; accountants use Accounting > Overview instead. -->
+    <record id="sol_laboratory.menu_reports_overview" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_sales_work'))]" />
+    </record>
 
     <!-- The same reports in the Reports app, which shows them to the same people. -->
-    <menuitem id="menu_reports_sales" name="Sales Reports" parent="sol_laboratory.menu_reports_root" sequence="20">
+    <menuitem
+        id="menu_reports_sales"
+        name="Sales Reports"
+        parent="sol_laboratory.menu_reports_root"
+        sequence="20"
+        groups="group_sales_work"
+    >
         <menuitem id="menu_reports_sales_pipeline" name="Pipeline" action="action_medilab_sales_pipeline" sequence="1" />
         <menuitem id="menu_reports_sales_performance" name="Performance" action="action_medilab_sales_performance" sequence="2" />
         <menuitem id="menu_reports_sales_analysis" name="Sales Analysis" action="sale.action_order_report_all" sequence="10" />
@@ -58,7 +100,13 @@
         <menuitem id="menu_reports_products" name="Products" action="sale.action_order_report_products" sequence="30" />
         <menuitem id="menu_reports_customers" name="Customers" action="sale.action_order_report_customers" sequence="40" />
     </menuitem>
-    <menuitem id="menu_reports_finance" name="Finance" parent="sol_laboratory.menu_reports_root" sequence="30">
+    <menuitem
+        id="menu_reports_finance"
+        name="Finance"
+        parent="sol_laboratory.menu_reports_root"
+        sequence="30"
+        groups="sol_laboratory.group_laboratory_work,group_sales_work"
+    >
         <menuitem id="menu_reports_revenue" action="action_medilab_revenue_report" sequence="1" />
         <menuitem id="menu_reports_outstanding" action="action_medilab_outstanding_report" sequence="2" />
         <menuitem id="menu_reports_cash_flow" action="action_medilab_cash_flow_report" sequence="3" />
@@ -73,7 +121,7 @@
         />
     </menuitem>
 
-    <!-- Accountants work in the E-commerce app and analyse in the Reports app, so Odoo's Invoicing app and its
+    <!-- Accountants work in the Accounting app and analyse in the Reports app, so Odoo's Invoicing app and its
          spreadsheet Dashboards app are hidden from everyone. Their records and access stay. -->
     <record id="account.menu_finance" model="ir.ui.menu">
         <field name="active" eval="False" />
@@ -82,36 +130,23 @@
         <field name="active" eval="False" />
     </record>
 
-    <menuitem id="menu_commerce_root" name="E-commerce" sequence="40">
+    <!-- The accountant's own app. It opens on its overview; whoever only reads a finance report sees Reporting. -->
+    <menuitem id="menu_accounting_root" name="Accounting" sequence="40">
+        <menuitem
+            id="menu_accounting_overview"
+            action="action_medilab_accounting_overview"
+            sequence="1"
+            groups="account.group_account_invoice"
+        />
         <menuitem id="menu_invoice" action="action_medilab_invoice" sequence="5" groups="account.group_account_invoice" />
         <menuitem id="menu_payment" action="action_medilab_payment" sequence="6" groups="account.group_account_invoice" />
         <menuitem id="menu_reconciliation" action="action_medilab_reconciliation_day" sequence="7" groups="account.group_account_invoice" />
-        <menuitem id="menu_prices" name="Prices" sequence="10">
-            <menuitem
-                id="menu_parameter_price"
-                action="action_medilab_parameter_price"
-                sequence="10"
-                groups="sol_laboratory.group_permission_parameter_price_read_all"
-            />
-            <menuitem
-                id="menu_service_package"
-                action="action_medilab_service_package"
-                sequence="20"
-                groups="sol_laboratory.group_permission_service_package_read_all"
-            />
-            <menuitem
-                id="menu_subcontract_cost"
-                action="action_medilab_subcontract_cost"
-                sequence="30"
-                groups="sol_laboratory.group_permission_subcontract_cost_read_all"
-            />
-            <menuitem
-                id="menu_tax"
-                action="action_medilab_tax"
-                sequence="40"
-                groups="sol_laboratory.group_permission_tax_read_all"
-            />
+        <menuitem id="menu_accounting_reporting" name="Reporting" sequence="50">
+            <menuitem id="menu_revenue_report" action="action_medilab_revenue_report" sequence="1" />
+            <menuitem id="menu_outstanding_report" action="action_medilab_outstanding_report" sequence="2" />
+            <menuitem id="menu_cash_flow_report" action="action_medilab_cash_flow_report" sequence="3" />
+            <menuitem id="menu_collection_report" action="action_medilab_collection_report" sequence="4" />
+            <menuitem id="menu_pending_payment_report" action="action_medilab_pending_payment_report" sequence="5" />
         </menuitem>
-        <menuitem id="menu_customer_sales_terms" action="action_medilab_customer_sales_terms" sequence="20" />
     </menuitem>
 </odoo>

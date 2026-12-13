@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_result_file_format_aas_concentration" model="medilab.result.file.format">
+        <field name="name">AAS – bảng nồng độ (CSV)</field>
+        <field name="sample_column">mau</field>
+        <field name="delimiter">comma</field>
+        <field name="decimal_separator">point</field>
+    </record>
+</odoo>

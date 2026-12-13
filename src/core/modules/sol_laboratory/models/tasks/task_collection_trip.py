@@ -2,8 +2,10 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_COLLECTION_START,
     MODEL_HANDOVER_RECORD,
     MODEL_HANDOVER_RECORD_SAMPLE,
     MODEL_SAMPLE,
@@ -24,7 +26,8 @@ OPEN_STATUSES = ("assigned", "in_progress")
 
 
 # Nhiệm Vụ: the collection trip of a sample collection task. Starting it sets the samples collecting and opens the draft
-# handover record staff fill at the customer's site; confirming the arrival receives what the signed record lists.
+# handover record staff fill at the customer's site; confirming the arrival receives what the signed record lists and
+# ends the trip. Nobody marks a trip done by hand.
 class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
     _name = MODEL_TASK
     _inherit = MODEL_TASK
@@ -32,16 +35,30 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
     if not TYPE_CHECKING:
         # True for a sample collection task that names the sample or the test request it collects for.
         is_collection = fields.Boolean(compute="_compute_is_collection")
+        # Samples the collection task is for, with their codes, types and states before the trip starts.
+        collection_sample_ids = fields.Many2many(
+            MODEL_SAMPLE,
+            compute="_compute_collection_sample_ids",
+            string="Samples",
+            groups="sol_laboratory.group_permission_sample_read_all",
+        )
         # True when the current user may confirm that the task's collected samples arrived at the laboratory: a sample is
         # collecting and its request lets staff receive it.
         can_confirm_arrival = fields.Boolean(compute="_compute_can_confirm_arrival")
         # True while a signed handover record lists a sample of the collection in good condition that has not arrived.
         awaits_arrival = fields.Boolean(compute="_compute_awaits_arrival")
+        # True when the current user took the collection and its trip has a handover record, draft or signed, to open.
+        can_open_trip_record = fields.Boolean(compute="_compute_can_open_trip_record")
 
     @api.depends("type_id", "document_model", "document_id")
     def _compute_is_collection(self):
         for task in self:
             task.is_collection = task._is_collection_trip()
+
+    @api.depends("type_id", "document_model", "document_id")
+    def _compute_collection_sample_ids(self):
+        for task in self:
+            task.collection_sample_ids = task._collection_samples()
 
     @api.depends("status", "assignee_id", "document_model", "document_id")
     @api.depends_context("uid")
@@ -62,17 +79,29 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         for task in self:
             task.awaits_arrival = task.status in OPEN_STATUSES and bool(task.sudo()._signed_lines())
 
+    @api.depends("status", "assignee_id", "document_model", "document_id")
+    @api.depends_context("uid")
+    def _compute_can_open_trip_record(self):
+        for task in self:
+            task.can_open_trip_record = (
+                task.is_mine and task.status in ("in_progress", "done") and bool(task._trip_record())
+            )
+
     def _signed_lines(self):
         """The lines of signed handover records that list a still collecting sample of the collection in good
-        condition: what Samples Arrived receives."""
+        condition, less those a signed correction replaces: what Samples Arrived receives."""
         self.ensure_one()
         collecting = self._collection_samples().filtered(lambda sample: sample.status == "collecting")
-        return self.env[MODEL_HANDOVER_RECORD_SAMPLE].search(
-            [
-                ("sample_id", "in", collecting.ids),
-                ("record_id.status", "=", "signed"),
-                ("condition", "=", "good"),
-            ]
+        return (
+            self.env[MODEL_HANDOVER_RECORD_SAMPLE]
+            .search(
+                [
+                    ("sample_id", "in", collecting.ids),
+                    ("record_id.status", "=", "signed"),
+                ]
+            )
+            ._not_replaced()
+            .filtered(lambda line: line.condition == "good")
         )
 
     def _is_collection_trip(self):
@@ -94,59 +123,93 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         field = SAMPLE_OF_DOCUMENT[self.document_model or ""]
         return samples.search([(field, "=", self.document_id)], order="code, id")
 
-    def _trip_record(self):
-        """The draft handover record staff fill for the task's samples at the customer's site: the latest draft of the
-        request that the assignee takes, or none."""
+    def _trip_records(self):
+        """The handover records of the trip, latest first, with full rights: the drafts of the request the assignee
+        takes, and the records the customer signed for a sample of the task since the task was created."""
         self.ensure_one()
-        request = self.sudo()._collection_samples().request_id[:1]
-        if not request or not self.assignee_id:
-            return self.env[MODEL_HANDOVER_RECORD]
-        return (
-            self.env[MODEL_HANDOVER_RECORD]
-            .sudo()
-            .search(
-                [
-                    ("request_id", "=", request.id),
-                    ("status", "=", "draft"),
-                    ("received_by_id", "=", self.assignee_id.id),
-                ],
-                order="id desc",
-                limit=1,
-            )
+        task = self.sudo()
+        samples = task._collection_samples()
+        records = self.env[MODEL_HANDOVER_RECORD].sudo()
+        if not samples or not task.assignee_id:
+            return records
+        signed = (
+            Domain("status", "=", "signed")
+            & Domain("signed_at", ">=", task.create_date)
+            & Domain("sample_ids.sample_id", "in", samples.ids)
         )
+        return records.search(
+            Domain("request_id", "in", samples.request_id.ids)
+            & Domain("received_by_id", "=", task.assignee_id.id)
+            & (Domain("status", "=", "draft") | signed),
+            order="id desc",
+        )
+
+    def _trip_record(self):
+        """The handover record the task opens: the latest draft staff fill at the customer's site, else the latest
+        record the customer signed on the trip, or none."""
+        records = self._trip_records()
+        return records.filtered(lambda record: record.status == "draft")[:1] or records[:1]
+
+    def _trip_signed(self):
+        """True once the customer signed a handover record of the trip."""
+        return any(record.status == "signed" for record in self._trip_records())
+
+    def _samples_to_collect(self):
+        return self._collection_samples().filtered(
+            lambda sample: sample.status == "expected" or sample.missing_count > 0
+        )
+
+    def action_open_start_collection(self):
+        self.ensure_one()
+        task = self._own_tasks()
+        if not task._is_collection_trip():
+            return self.action_start()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Start Collection"),
+            "res_model": MODEL_COLLECTION_START,
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_task_id": self.id},
+        }
 
     def action_start(self):
         result = super().action_start()
         for task in self.sudo().filtered(lambda task: task._is_collection_trip()):
             # A sample handed over short is collected again without changing its status.
-            samples = task._collection_samples().filtered(
-                lambda sample: sample.status == "expected" or sample.missing_count > 0
-            )
+            samples = task._samples_to_collect()
             if not samples:
                 continue
             samples._start_collection()
-            if not task._trip_record():
+            # The trip's draft record lists every sample it collects, also a draft the collector already had.
+            draft = task._trip_records().filtered(lambda record: record.status == "draft")[:1]
+            if not draft:
                 request = samples.request_id[:1]
                 contact = request.report_recipient_id or request.customer_id.partner_id
-                self.env[MODEL_HANDOVER_RECORD].sudo().create(
-                    {
-                        "request_id": request.id,
-                        "handed_over_by_name": contact.name or request.customer_id.display_name,
-                        "received_by_id": task.assignee_id.id,
-                    }
+                draft = (
+                    self.env[MODEL_HANDOVER_RECORD]
+                    .sudo()
+                    .create(
+                        {
+                            "request_id": request.id,
+                            "handed_over_by_name": contact.name or request.customer_id.display_name,
+                            "received_by_id": task.assignee_id.id,
+                        }
+                    )
                 )
+            draft._list_samples(samples)
         return result
 
     def action_confirm_arrival(self, storage_location=None):
         """Receive the samples of the trip that a signed handover record lists in good condition, once they are back at
-        the laboratory. Refused while no record of them is signed."""
+        the laboratory, and end the trip. Refused while no record of the trip is signed."""
         tasks = self._own_tasks()
         received = self.env[MODEL_SAMPLE]
         for task in tasks:
             if not task._is_collection_trip() or task.status != "in_progress":
                 raise UserError(self.env._("Start the collection of %s before confirming its arrival.", task.name))
             lines = task._signed_lines()
-            if not lines:
+            if not lines and not task._trip_signed():
                 raise UserError(
                     self.env._(
                         "Have the customer sign the handover record of %s before confirming the samples' arrival.",
@@ -154,21 +217,41 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
                     )
                 )
             received |= self.env[MODEL_SAMPLE]._receive_on_arrival(lines, storage_location)
+        tasks._end_trip()
         return received
 
+    def _end_trip(self):
+        """Mark the trips done and put the samples they did not bring back, still collecting, back to expected."""
+        open_trips = self.filtered(lambda task: task.status in OPEN_STATUSES)
+        open_trips.write({"status": "done", "done_at": fields.Datetime.now()})
+        self._release_uncollected()
+        self._drop_unsigned_corrections()
+
     def action_done(self):
-        trips = self._own_tasks().filtered(lambda task: task._is_collection_trip())
-        trips._check_nothing_awaits_arrival()
-        result = super().action_done()
-        trips._release_uncollected()
-        return result
+        trips = self.filtered(lambda task: task._is_collection_trip())
+        if trips:
+            raise UserError(
+                self.env._(
+                    "%s ends when its samples arrive, with Samples Arrived, or as a failed collection.", trips[0].name
+                )
+            )
+        return super().action_done()
 
     def action_cancel(self):
         trips = self.sudo().filtered(lambda task: task._is_collection_trip())
         trips._check_nothing_awaits_arrival()
         result = super().action_cancel()
         trips._release_uncollected()
+        trips._drop_unsigned_corrections()
         return result
+
+    def _drop_unsigned_corrections(self):
+        """Delete the draft corrections of the trips' signed records: once a trip ends, its records are no longer
+        corrected on it."""
+        for task in self:
+            task._trip_records().filtered(
+                lambda record: record.status == "draft" and bool(record.corrected_record_id)
+            ).unlink()
 
     def _check_nothing_awaits_arrival(self):
         """Refuse to end a collection whose signed samples are still on their way: only Samples Arrived receives them."""
@@ -202,7 +285,7 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         }
 
     def action_open_trip_record(self):
-        """Open the handover record the collection fills, as the person may read it."""
+        """Open the handover record of the trip, draft or signed, as the person may read it."""
         self.ensure_one()
         record = self._trip_record()
         if not record:

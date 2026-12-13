@@ -106,10 +106,16 @@ class TestSamplePhoto(RequestCase):
         sample = self.sample.with_user(self.delivery)
 
         photo = self.upload(sample, "collected.png")
-        sample.write({"received_quantity": "1 bottle", "photo_ids": [Command.link(persisted_id(photo))]})
+        sample.write(
+            {
+                "received_count": 1,
+                "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+                "photo_ids": [Command.link(persisted_id(photo))],
+            }
+        )
 
         self.assertEqual(sample.photo_ids, photo)
-        self.assertEqual(self.sample.received_quantity, "1 bottle")
+        self.assertEqual(self.sample.received_count, 1)
 
     def test_delivery_cannot_upload_a_photo_once_the_sample_is_tested(self):
         self.sample.status = "testing"

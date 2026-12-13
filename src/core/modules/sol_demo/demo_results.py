@@ -3,6 +3,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.fields import Command
 
+from .demo_handover_signatures import sign_split_samples
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_MODEL_DATA,
     MODEL_PERSON,
@@ -31,7 +32,7 @@ def seed_results(env):
     if env.ref("sol_demo.demo_test_request_results", raise_if_not_found=False):
         return
     tester = env.ref(TESTER)
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     lead = env.ref(LEAD)
     ph = env.ref("sol_demo.demo_test_parameter_ph")
     request = _received_request(
@@ -165,7 +166,7 @@ def _receive(env, request):
     # Staff record the physical state at handover.
     request.sample_ids.filtered(lambda sample: not sample.physical_state).physical_state = "liquid"
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
-        "2 bottles", "good"
+        2, env.ref("sol_laboratory.packaging_type_bottle"), "good"
     )
     hand_over(env, request.sample_ids)
     _scan(env, request.sample_ids)
@@ -174,14 +175,16 @@ def _receive(env, request):
     ).write(
         {
             "assignee_id": env.ref("sol_demo.demo_person_tester").id,
-            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_department").id,
+            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_chemistry").id,
             "status": "assigned",
         }
     )
 
 
 def hand_over(env, samples):
-    """Sample delivery staff print the received samples' labels and hand each over to the departments that test it."""
+    """Sample delivery staff print the received samples' labels and hand each over to the departments that test it.
+    The customer first signs the handover record of a sample its labels split into portions."""
+    sign_split_samples(env, samples)
     samples._mark_labels_printed()
     handovers = env[MODEL_SAMPLE_HANDOVER].with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff"))
     for sample in samples:

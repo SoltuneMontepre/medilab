@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>MediLab Assistant — chữ M trong khung trò chuyện</title>
+  <rect width="1024" height="1024" rx="224" fill="#0083EF"/>
+  <path fill="#FFFFFF" d="M212 190H812C845 190 872 217 872 250V690C872 723 845 750 812 750H452L282 878V750H212C179 750 152 723 152 690V250C152 217 179 190 212 190Z"/>
+  <path fill="#0083EF" transform="translate(384 302) scale(1)" d="M0 0H64L128 56L192 0H256V224H211L149 126V91H152C160 91 160 79 152 79H104C96 79 96 91 104 91H107V126L45 224H0Z"/>
+</svg>

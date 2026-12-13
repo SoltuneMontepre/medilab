@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="account_navigation" name="Account navigation">
+        <t t-set="account_customer" t-value="request.env['medilab.customer']._of_user(request.env.user)" />
+        <t t-set="account_path" t-value="request.httprequest.path" />
+        <nav class="nav nav-pills o_medilab_account_tabs" aria-label="Account">
+            <a href="/my/account" t-attf-class="nav-link #{'active' if account_path == '/my/account' else ''}" t-att-aria-current="'page' if account_path == '/my/account' else None">Profile</a>
+            <a href="/my/addresses" t-attf-class="nav-link #{'active' if account_path.startswith('/my/address') else ''}" t-att-aria-current="'page' if account_path.startswith('/my/address') else None">Addresses</a>
+            <a t-if="account_customer.is_company" href="/my/contacts" t-attf-class="nav-link #{'active' if account_path.startswith('/my/contacts') else ''}" t-att-aria-current="'page' if account_path.startswith('/my/contacts') else None">Contacts</a>
+            <a href="/my/settings" t-attf-class="nav-link #{'active' if account_path.startswith(('/my/settings', '/my/security')) else ''}" t-att-aria-current="'page' if account_path.startswith(('/my/settings', '/my/security')) else None">Settings</a>
+        </nav>
+    </template>
+
+    <template id="account_security_layout" inherit_id="portal.portal_my_security">
+        <xpath expr="//div[hasclass('o_portal_security_body')]" position="attributes">
+            <attribute name="class">o_portal_security_body pb-4</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_portal_security_body')]/div[hasclass('d-flex')]/a" position="replace">
+            <a href="/my/settings" class="btn btn-secondary"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Settings</a>
+        </xpath>
+        <xpath expr="//h3" position="attributes">
+            <attribute name="class">h1 mb-0</attribute>
+        </xpath>
+    </template>
+
+    <template id="portal_account_navigation" inherit_id="portal.portal_layout">
+        <xpath expr="//div[@id='wrap']/div/t[@t-if='my_details']" position="before">
+            <t t-if="request.httprequest.path.startswith(('/my/account', '/my/address', '/my/settings', '/my/security'))" t-call="sol_commerce.account_navigation" />
+        </xpath>
+    </template>
+
+    <template id="account_addresses_layout" inherit_id="portal.my_addresses">
+        <xpath expr="//section[hasclass('o_portal_addresses')]" position="before">
+            <div class="o_medilab_page_heading"><h1 class="mb-0">Addresses</h1></div>
+        </xpath>
+        <xpath expr="(//a[@t-att-href='new_address_url'])[1]" position="attributes">
+            <attribute name="class">o_address_card_add_new btn btn-primary</attribute>
+        </xpath>
+    </template>
+
+    <template id="account_address_form_layout" inherit_id="portal.address_management">
+        <xpath expr="//div[@name='address_div']" position="attributes">
+            <attribute name="class">oe_clear_stucture col-12</attribute>
+        </xpath>
+        <xpath expr="//div[@name='address_div']/div" position="attributes">
+            <attribute name="class">card card-body o_medilab_address_form</attribute>
+        </xpath>
+        <xpath expr="//h3" position="attributes">
+            <attribute name="class">h1 mb-4</attribute>
+        </xpath>
+    </template>
+
+    <template id="account_profile_fields" inherit_id="portal.address_form_fields">
+        <xpath expr="//div[@id='div_country']" position="before">
+            <div t-if="medilab_customer" class="col-12"><h2 class="h5 mb-2">Address</h2></div>
+        </xpath>
+        <xpath expr="//div[@id='company_name_div']" position="before">
+            <div t-if="medilab_customer" class="col-12">
+                <h2 t-if="medilab_customer.is_company" class="h5 mb-2">Company details</h2>
+                <h2 t-else="" class="h5 mb-2">Tax information</h2>
+            </div>
+        </xpath>
+        <xpath expr="//label[@for='o_vat']" position="replace">
+            <label t-if="medilab_customer" for="o_vat" class="col-form-label">Tax code</label>
+            <label t-else="" t-out="vat_label" for="o_vat" class="col-form-label fw-normal label-optional" />
+        </xpath>
+    </template>
+
+    <template id="portal_address_footer" inherit_id="portal.address_footer" name="Address form actions">
+        <xpath expr="//i[@data-icon='keyboard_arrow_left']" position="attributes">
+            <attribute name="class">oi me-1</attribute>
+            <attribute name="data-icon">close</attribute>
+            <attribute name="aria-hidden">true</attribute>
+        </xpath>
+        <xpath expr="//i[@data-icon='keyboard_arrow_right']" position="replace" />
+        <xpath expr="//t[@name='save_address_label']" position="replace">
+            <i class="oi me-1" data-icon="save" aria-hidden="true" />
+            <t name="save_address_label"><t t-if="medilab_customer">Save profile</t><t t-else="">Save Address</t></t>
+        </xpath>
+    </template>
+
+    <template id="account_language_settings" inherit_id="sol_laboratory.portal_settings">
+        <xpath expr="//section[@id='account-security']" position="before">
+            <section class="card o_medilab_settings_section" id="account-language">
+                <label for="account_language" class="h5 mb-0">Language</label>
+                <form action="/my/language" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                    <input type="hidden" name="redirect" value="/my/settings" />
+                    <select id="account_language" name="lang" class="form-select" aria-label="Language">
+                        <option t-foreach="frontend_languages.values()" t-as="language" t-att-value="language.code" t-att-selected="language.code == request.env.lang" t-out="language.name.split('/')[-1].strip()" />
+                    </select>
+                    <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="save" aria-hidden="true" />Save</button>
+                </form>
+            </section>
+        </xpath>
+    </template>
+</odoo>

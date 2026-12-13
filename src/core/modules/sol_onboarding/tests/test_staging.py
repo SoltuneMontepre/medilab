@@ -194,6 +194,15 @@ class TestStaging(OnboardingCase):
         self.assertEqual(old_line.parameter_record_ids, new_parameter)
         self.assertEqual(old_line._live_parameter_records(), new_parameter)
 
+    def test_a_line_keeps_the_note_of_its_suggestion(self):
+        line = self.scope_line("2 ~ 12")
+        noted = StagedValues(line.kind, line.key, line.values, line.lang, note="Labels of the limit")
+        [staged] = self.stage(noted)
+        self.assertEqual(staged.suggestion_note, "Labels of the limit")
+        # Another note with the same values is no change at the source.
+        renoted = StagedValues(line.kind, line.key, line.values, line.lang, note="Other")
+        self.assertFalse(self.stage(renoted))
+
     def test_unchanged_rows_stage_nothing(self):
         rows = (self.method("TCVN 1"), self.scope_line("2 ~ 12"))
         self.assertEqual(len(self.stage(*rows)), 2)

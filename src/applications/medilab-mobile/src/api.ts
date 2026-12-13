@@ -2,7 +2,7 @@ import type { Locale } from "./i18n";
 
 // The path of MediLab's API under the server address.
 const API_PATH = "/medilab/api/v1";
-// Seconds a call waits for MediLab before it counts as unreachable.
+// Seconds a call waits for MediLab before it counts as unreachable, unless the call names its own.
 const TIMEOUT_SECONDS = 20;
 
 /** MediLab refused the call: the app acts on the code and shows the message, which is in the person's language. */
@@ -24,6 +24,8 @@ export interface Call {
   body?: unknown;
   key?: string | null;
   headers?: Record<string, string>;
+  /** Seconds to wait for MediLab, for a call that takes longer than most, such as the assistant's turn. */
+  timeoutSeconds?: number;
 }
 
 /** The address of MediLab's API at the path. */
@@ -45,7 +47,7 @@ export async function callApi<T>(serverUrl: string, language: Locale, path: stri
     headers.Authorization = `Bearer ${call.key}`;
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_SECONDS * 1000);
+  const timeout = setTimeout(() => controller.abort(), (call.timeoutSeconds ?? TIMEOUT_SECONDS) * 1000);
   let response: Response;
   try {
     response = await fetch(apiUrl(serverUrl, path), {
@@ -207,16 +209,34 @@ export interface CollectionSample {
   missing_count: number;
 }
 
-/** A task with its note, its method's steps, the samples a collection task is for, the draft handover record a
- * started collection fills and the actions the person may take on it. */
+/** What the person may do on a task: a collection task offers no `done`, and `fail` while its trip has no signed
+ * handover record. */
+export interface TaskActions {
+  claim: boolean;
+  start: boolean;
+  done: boolean;
+  assign: boolean;
+  arrive: boolean;
+  fail: boolean;
+}
+
+/** A task of the day, with the actions its screen offers. */
+export interface DayTask extends Task {
+  actions: TaskActions;
+}
+
+/** A task with its note, its method's steps, the samples a collection task is for, the handover record of a started
+ * collection, draft or signed, and the actions the person may take on it. */
 export interface TaskDetail extends Task {
   note: string;
   reassign_reason: string;
+  cancel_reason: string;
   assigned_by: string;
   steps: TaskStep[];
   samples: CollectionSample[];
   handover_record_id: number | null;
-  actions: { claim: boolean; start: boolean; done: boolean; assign: boolean; arrive: boolean };
+  handover_record_signed: boolean;
+  actions: TaskActions;
 }
 
 /** The person's day, as the Tasks app opens on it. */
@@ -228,9 +248,9 @@ export interface TaskDay {
   finished_count: number;
   finished_week_count: number;
   claimable_count: number;
-  next_up: Task[];
-  planned_today: Task[];
-  claimable: Task[];
+  next_up: DayTask[];
+  planned_today: DayTask[];
+  claimable: DayTask[];
 }
 
 export type TaskList = "open" | "finished" | "queue";
@@ -255,8 +275,9 @@ export interface SampleHandover {
 }
 
 /** A sample as the person may see it, with its handover to their department, the unassigned testing tasks of their
- * department on it and whether they may photograph it. The customer is null for a person who may not see it, such as a
- * tester, who never adds or sees photos either. */
+ * department on it, whether they may photograph it and whether they may ask for it to be collected again. The customer
+ * is null for a person who may not see it, such as a tester, who never adds or sees photos either. The portion is the
+ * one whose label was scanned, null for the sample's own label. */
 export interface Sample {
   id: number;
   code: string;
@@ -277,6 +298,17 @@ export interface Sample {
   tests_samples: boolean;
   label_printed: boolean;
   handover_departments: HandoverDepartment[];
+  can_collect_again: boolean;
+  portion: SamplePortion | null;
+}
+
+/** A portion of a sample split for one department, with its own label: its code, its department, the tests it goes
+ * to and whether that department is the person's. */
+export interface SamplePortion {
+  code: string;
+  department: { id: number; name: string };
+  tests: string[];
+  own: boolean;
 }
 
 /** A department that tests a sample and does not have it yet, which the person may hand it over to. */
@@ -447,13 +479,27 @@ export interface HandoverRecordSample {
   customer_sample_name: string | null;
   expected_count: number;
   actual_count: number;
+  expected_sampling: ExpectedSamplingGroup[];
   physical_state: string;
   physical_state_code: PhysicalState | null;
-  quantity: string;
-  excess_material: string;
+  packaging_type: string;
+  packaging_type_id: number | null;
   condition: string;
-  condition_code: SampleCondition;
+  condition_code: SampleCondition | null;
   condition_note: string;
+}
+
+/** A sampling group of a sample: the container and the amount in its unit its methods need together. */
+export interface ExpectedSamplingGroup {
+  container_type: string;
+  amount: number;
+  unit: string;
+}
+
+/** What the physical samples of a sample are handed over in, such as a bottle. */
+export interface PackagingType {
+  id: number;
+  name: string;
 }
 
 export type PhysicalState = "solid" | "liquid" | "gas" | "semi_solid";
@@ -463,21 +509,28 @@ export type SampleCondition = "good" | "unusable" | "insufficient";
 /** What staff record of a sample at the customer's site. */
 export interface SampleAtSite {
   physical_state: PhysicalState | null;
-  quantity: string;
+  actual_count: number;
+  packaging_type_id: number;
   condition: SampleCondition;
   condition_note: string | null;
-  actual_count?: number;
-  excess_material: string | null;
 }
 
-/** A handover record with its samples, the phone it was signed on, whether staff may record samples on it at the site
- * and whether the customer may sign it now. */
+/** Another handover record, by its code. */
+export interface HandoverRecordReference {
+  id: number;
+  code: string;
+}
+
+/** A handover record with its samples, the phone it was signed on, the signed record it corrects, whether staff may
+ * record samples on it at the site, whether the customer may sign it now and whether staff may correct it. */
 export interface HandoverRecord extends HandoverRecordSummary {
   received_by: string;
   signed_device: string;
   samples: HandoverRecordSample[];
   can_record: boolean;
   can_sign: boolean;
+  corrected_record: HandoverRecordReference | null;
+  can_correct: boolean;
 }
 
 /** A draft handover record as the PDF that will be issued, in base64, with the token signing it sends back. */
@@ -635,4 +688,211 @@ export interface CalendarEvent {
 
 export interface CalendarEventList {
   events: CalendarEvent[];
+}
+
+export type AssistantMode = "read_only" | "ask_first" | "act";
+
+/** A conversation with the assistant, as its history lists it. */
+export interface AssistantConversation {
+  id: number;
+  title: string;
+  mode: AssistantMode;
+  /** In UTC, as `YYYY-MM-DD HH:MM:SS`. */
+  last_used_at: string;
+}
+
+/** A record the assistant names, as a chip. */
+export interface AssistantRecord {
+  model: string;
+  id: number;
+  type: string;
+  icon: string;
+  code: string;
+  name: string;
+  status: string;
+}
+
+export type AssistantActionState =
+  "proposed" | "waiting" | "done" | "refused" | "failed" | "cancelled" | "signing" | "skipped";
+
+/** One changed value of a change the assistant proposes. */
+export interface AssistantFieldChange {
+  field: string;
+  before: string;
+  after: string;
+}
+
+/** A line of a document a change adds, changes or removes, such as an order's, with its own changed values. */
+export interface AssistantSummaryLine {
+  state: "added" | "changed" | "removed";
+  label: string;
+  changes: AssistantFieldChange[];
+}
+
+/** A slot of a booking, in the person's time zone. */
+export interface AssistantSlot {
+  start: string;
+  end: string | null;
+}
+
+/** A booking a change to a schedule moves, with its machine, its slot before and after and whether the move is safe. */
+export interface AssistantMove {
+  record: { model: string; id: number; name: string };
+  machine: string;
+  from: AssistantSlot | null;
+  to: AssistantSlot | null;
+  state: "safe" | "at_risk" | "conflict";
+}
+
+/** A file a change attaches to a record. */
+export interface AssistantSummaryFile {
+  id: number;
+  name: string;
+  mimetype: string;
+  size: number;
+}
+
+/** What the person should know before deciding on a change; one to `acknowledge` is ticked before Do it. */
+export interface AssistantWarning {
+  text: string;
+  acknowledge: boolean;
+}
+
+/** What a change would do, as its card shows it: the values it sets, the lines it adds, changes or removes, the
+ * bookings it moves, or the files it attaches, with the warnings to read first. */
+export interface AssistantSummary {
+  kind?: string;
+  document?: { model: string; id: number; name: string } | null;
+  changes?: AssistantFieldChange[];
+  lines?: AssistantSummaryLine[];
+  moves?: AssistantMove[];
+  /** How many bookings move, when the card lists only the first ones. */
+  moves_count?: number;
+  counts?: Record<string, number>;
+  label?: string;
+  files?: AssistantSummaryFile[];
+  warnings?: AssistantWarning[];
+}
+
+/** The state of a line of a plan's card: waiting for Do it, being made, made, not made, or not attempted. */
+export type AssistantLineState = "proposed" | "running" | "done" | "failed" | "skipped";
+
+/** One change of a plan's card, which one Do it makes in order with the others. */
+export interface AssistantPlanLine {
+  id: number;
+  operation: string;
+  label: string;
+  running_label: string;
+  done_label: string;
+  summary: AssistantSummary | null;
+  state: AssistantLineState;
+  confirmation: string;
+  records: AssistantRecord[];
+  /** Why it was not made, for a failed line. */
+  message: string;
+}
+
+/** A change the assistant proposed or made, or a plan's card of several changes with its lines in `actions`. */
+export interface AssistantAction {
+  id: number;
+  operation: string;
+  label: string;
+  running_label?: string;
+  done_label?: string;
+  summary: AssistantSummary | null;
+  state: AssistantActionState;
+  result: { refused?: string; message?: string } | null;
+  /** The sentence that says it was done, worded from its result; empty until it is done. */
+  confirmation: string;
+  records: AssistantRecord[];
+  actions?: AssistantPlanLine[];
+}
+
+/** Where on MediLab's screens the person does what the assistant cannot do for them, as `guide.where` answers it. */
+export interface AssistantGuide {
+  subject: string;
+  record: AssistantRecord | null;
+  instead: string;
+  steps: { label: string }[];
+  reachable: boolean;
+  reason: string;
+}
+
+/** The daily limit a person or the laboratory is past, with the person's request for more of the day. */
+export interface AssistantLimit {
+  scope: "person" | "laboratory";
+  used: number;
+  limit: number;
+  resets_at: string;
+  request: { id: number; state: "requested" | "granted" | "declined" } | null;
+  can_request: boolean;
+  message: string;
+}
+
+export type AssistantQuestionKind = "yes_no" | "records" | "values" | "value";
+
+/** A document the person signs on its own screen, from a change the assistant keeps `signing` until they leave it: what
+ * refuses the signature anyway, what they must set up first, and how the signing stands. */
+export interface AssistantSign {
+  action_id: number;
+  model: string;
+  id: number;
+  title: string;
+  blocked: string | null;
+  needs: string[];
+  state: AssistantActionState;
+}
+
+/** One event of a turn, as the web is given it. */
+export type AssistantEvent =
+  | {
+      type: "person";
+      id: number | string;
+      text: string;
+      images: { id: number; name: string }[];
+      records: AssistantRecord[];
+      at: string;
+      action: number | false;
+    }
+  | { type: "reply"; id: number | string; at: string }
+  | { type: "title"; title: string }
+  | { type: "writing" }
+  | { type: "text"; text: string }
+  | {
+      type: "step";
+      id: string;
+      label: string;
+      done_label: string;
+      state: "running" | "done" | "refused" | "failed" | "skipped";
+      /** For a line of a plan's card: the card's action and the line's place on it. */
+      kind?: string;
+      action?: number;
+      index?: number;
+    }
+  | { type: "plan"; steps: { title: string; state: "pending" | "in_progress" | "completed" }[] }
+  /** `decided` marks a card shown again where it is, such as the card a Do it made or a change withdrawn. */
+  | { type: "action"; action: AssistantAction; decided?: boolean }
+  | { type: "records"; records: AssistantRecord[] }
+  | {
+      type: "question";
+      id: string;
+      kind: AssistantQuestionKind;
+      text: string;
+      records: AssistantRecord[];
+      options: string[];
+      value: string;
+      placeholder: string;
+      /** A question of several records, with those ticked at first. */
+      multiple?: boolean;
+      chosen?: { model: string; id: number }[];
+    }
+  | { type: "answered"; question: string; records: AssistantRecord[] }
+  | { type: "guide"; id: string; guide: AssistantGuide }
+  | ({ type: "sign" } & AssistantSign)
+  | ({ type: "limit" } & AssistantLimit)
+  | { type: "error"; message: string }
+  | { type: "done"; usage: { person: number | null; laboratory: number | null } };
+
+export interface AssistantConversationDetail extends AssistantConversation {
+  events: AssistantEvent[];
 }

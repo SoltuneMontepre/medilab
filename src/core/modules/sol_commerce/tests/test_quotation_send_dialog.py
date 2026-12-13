@@ -8,6 +8,7 @@ from odoo.tests import Form, tagged
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND, MODEL_SAMPLE_COLLECTION_START
+from odoo.addons.sol_commerce.constants.xml_ids import QUOTATION_REPORT
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_REQUEST
 
 SATURDAY = 5
@@ -39,6 +40,26 @@ class TestQuotationSendDialog(OrderCase):
         form.save().action_send()
 
         self.assertEqual(order._latest_quotation().status, "sent")
+
+    def test_the_dialog_does_not_open_before_the_order_has_its_pickup_day(self):
+        order = self.make_quotable_order()
+        order.expected_collection_date = False
+
+        with self.assertRaisesRegex(UserError, "Give the expected pickup day before sending the quotation."):
+            order.with_user(self.sales).with_context(medilab_quotation_dialog=True).action_send_quotation()
+
+    def test_a_revision_is_due_the_configured_days_after_it_is_sent(self):
+        order = self.make_quotable_order()
+        self.dialog(order).save().action_send()
+        first_deadline = order.payment_deadline
+        order.with_user(self.sales).action_revise_quotation()
+
+        with self.mock_datetime_and_now(fields.Datetime.now() + timedelta(hours=1)):
+            deadline = self.dialog(order).payment_deadline
+
+        assert isinstance(deadline, datetime)
+        assert isinstance(first_deadline, datetime)
+        self.assertGreater(deadline, first_deadline)
 
     def test_the_expected_return_date_counts_from_the_pickup_day(self):
         order = self.make_quotable_order()
@@ -131,12 +152,20 @@ class TestQuotationSendDialog(OrderCase):
 
         self.assertEqual(form.advance_value, 0)
 
-    def test_the_preview_prints_the_quotation(self):
+    def test_the_preview_opens_the_quotation_in_the_viewer(self):
         order = self.make_quotable_order()
 
         action = self.dialog(order).save().action_preview()
 
-        self.assertEqual(action["type"], "ir.actions.report")
+        report = self.env.ref(QUOTATION_REPORT)
+        self.assertEqual(
+            action,
+            {
+                "type": "ir.actions.act_url",
+                "url": f"/medilab/pdf-viewer/reports/{report.id}/{order.id}",
+                "target": "new",
+            },
+        )
 
     def test_a_past_payment_deadline_is_refused(self):
         order = self.make_quotable_order()

@@ -1,3 +1,4 @@
+from datetime import datetime
 from io import BytesIO
 from zipfile import ZipFile
 
@@ -25,6 +26,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_uploads import (
 )
 from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_UPLOAD
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -32,7 +34,7 @@ class TestLaboratoryFileDemo(TransactionCase):
     def test_the_completed_samples_result_file_is_readable_but_cannot_add_a_version(self):
         sample = self.env.ref("sol_demo.demo_sample_cabbage_completed")
         file = self.env.ref("sol_demo.demo_laboratory_file_cabbage_results")
-        head = self.env.ref("sol_demo.demo_res_users_head_of_department")
+        head = self.env.ref("sol_demo.demo_res_users_head_of_chemistry")
 
         self.assertEqual(sample.status, "completed")
         self.assertEqual(file.folder_id.sample_id, sample)
@@ -85,6 +87,17 @@ class TestLaboratoryFileDemo(TransactionCase):
         seed_laboratory_file_restores(self.env)
 
         self.assertEqual(len(results.version_ids), 5)
+
+    def test_every_editing_session_of_the_lead_results_was_opened_before_its_last_activity(self):
+        sessions = (
+            self.env.ref("sol_demo.demo_laboratory_editing_session_lead_results_saved")
+            | self.env.ref("sol_demo.demo_laboratory_editing_session_lead_results_expired")
+            | self.env.ref("sol_demo.demo_laboratory_editing_session_lead_results_open")
+        )
+        for session in sessions:
+            with self.subTest(session=session.id):
+                opened = assert_instance(session.create_date, datetime)
+                self.assertLessEqual(opened, assert_instance(session.last_activity_at, datetime))
 
     def test_the_uploads_of_the_testers_computers_are_in_each_state_a_computer_reads(self):
         uploads = self.env[MODEL_LABORATORY_UPLOAD].sudo().search([("idempotency_key", "=like", "demo-%")])

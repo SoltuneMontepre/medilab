@@ -72,7 +72,7 @@ describe("SF-08 settings and thresholds (F-22)", () => {
       testOf(before, PARAMETERS.lead).then((test) => callAs(ADMINISTRATOR, "medilab.sample.test", "read", [[test.id], ["due_date"]]).as("due"));
       settings().then(({ safety_margin_days: margin }) => saveSettings({ safety_margin_days: margin + 1 }));
       receivedSample().then((after) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.get("@due").then(([{ due_date: due }]) => {
           testOf(before, PARAMETERS.lead).then((test) => cy.readRecord(test, ["due_date"]).its("due_date").should("eq", due));
           testOf(after, PARAMETERS.lead).then((test) =>

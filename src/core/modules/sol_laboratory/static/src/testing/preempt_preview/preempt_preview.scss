@@ -1,0 +1,59 @@
+.o_preempt_preview {
+    .o_booking_preview_row {
+        grid-template-columns: 10rem minmax(var(--o-preempt-lane-width, 28rem), 1fr);
+    }
+
+    .o_booking_preview_name {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        background: $o-view-background-color;
+    }
+
+    .o_booking_preview_item {
+        margin: 0;
+        text-align: start;
+    }
+
+    .o_preempt_preview_candidate {
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            z-index: 3;
+            box-shadow: 0 0 0 2px rgba($o-action, 0.4);
+        }
+    }
+
+    .o_preempt_preview_candidate.o_preempt_preview_normal {
+        border-color: $o-info;
+        background: mix($o-info, $o-view-background-color, 14%);
+    }
+
+    .o_preempt_preview_candidate.o_preempt_preview_due_soon {
+        border-color: $o-warning;
+        background: mix($o-warning, $o-view-background-color, 18%);
+    }
+
+    .o_preempt_preview_chosen {
+        z-index: 3;
+        font-weight: 700;
+        border-style: dashed;
+        border-width: 2px;
+        border-color: $o-danger !important;
+        background: rgba($o-danger, 0.14) !important;
+        color: $o-main-text-color;
+    }
+
+    .o_preempt_preview_key {
+        display: inline-block;
+        width: 0.875rem;
+        height: 0.625rem;
+        margin-right: 0.25rem;
+        vertical-align: baseline;
+        border: 1px solid $o-gray-500;
+        border-left-width: 3px;
+        border-radius: 2px;
+        background: $o-gray-200;
+    }
+}

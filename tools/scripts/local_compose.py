@@ -84,6 +84,10 @@ def _completed_configuration(project, marker):
     environment = _compose_environment(project, owner, config)
     if dev_mode := os.environ.get("ODOO_DEV"):
         environment["ODOO_DEV"] = dev_mode
+    # The assistant's Bedrock key and region, when the command runs under `doppler run`.
+    for name in ("BEDROCK_API_KEY", "BEDROCK_REGION"):
+        if value := os.environ.get(name):
+            environment[name] = value
     return project, marker, files, environment
 
 

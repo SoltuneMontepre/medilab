@@ -38,6 +38,16 @@
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3113b')])]" />
     </record>
+    <!-- The retained sample is handed over with one extra bottle, which the customer takes back. -->
+    <record id="demo_expected_sampling_retained_soon" model="medilab.expected.sampling">
+        <field name="sample_id" ref="demo_sample_retained_soon" />
+        <field name="group_number">1</field>
+        <field name="container_type">Polyethylene bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3113b')])]" />
+    </record>
     <!-- The samples of the collection trips. -->
     <record id="demo_expected_sampling_collecting" model="medilab.expected.sampling">
         <field name="sample_id" ref="demo_sample_collecting" />

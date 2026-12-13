@@ -13,7 +13,8 @@ else:
 
 
 # Chỉ Tiêu Của Mẫu: the salesperson of the order hears when one of its tests may miss the date promised to the customer,
-# so they can agree a feasible date with the customer.
+# so they can agree a feasible date with the customer; for tests displaced for priority work, with the earliest return
+# date the laboratory can give.
 class SampleTestRisk(models.Model, SampleTestRiskBase):
     _inherit = MODEL_SAMPLE_TEST
 
@@ -26,11 +27,15 @@ class SampleTestRisk(models.Model, SampleTestRiskBase):
                 continue
             salesperson = order.user_id
             env = staff_env(self.env, salesperson)
-            body = env._(
-                "Some tests of order %(order)s are at risk of missing the expected return date %(date)s. Agree a "
-                "feasible date with the customer if the laboratory cannot catch up.",
-                order=order.name,
-                date=format_date(env, request.committed_date),
-            )
+            preempted = request._preempted_tests()
+            if preempted & new:
+                body = order._preempted_notice(env, preempted, request)
+            else:
+                body = env._(
+                    "Some tests of order %(order)s are at risk of missing the expected return date %(date)s. Agree a "
+                    "feasible date with the customer if the laboratory cannot catch up.",
+                    order=order.name,
+                    date=format_date(env, request.committed_date),
+                )
             order.message_post(body=body, partner_ids=salesperson.partner_id.ids, subtype_xmlid="mail.mt_comment")
         return result

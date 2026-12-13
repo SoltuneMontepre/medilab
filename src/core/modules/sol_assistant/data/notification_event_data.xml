@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="event_assistant_limit_requested" model="mail.message.subtype">
+        <field name="name">More of the assistant asked for</field>
+        <field name="description">A person reached their daily limit of the assistant and asks for more</field>
+        <field name="code">assistant_limit.requested</field>
+        <field name="res_model">medilab.assistant.limit.request</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <record id="event_assistant_limit_decided" model="mail.message.subtype">
+        <field name="name">Request for more of the assistant decided</field>
+        <field name="description">An administrator granted or declined your request for more of the assistant</field>
+        <field name="code">assistant_limit.decided</field>
+        <field name="res_model">medilab.assistant.limit.request</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <!-- Administrators are notified out of the box; they choose other recipients afterwards. -->
+    <data noupdate="1">
+        <record id="event_recipient_assistant_limit_requested" model="medilab.notification.event.recipient">
+            <field name="event_id" ref="event_assistant_limit_requested" />
+            <field name="role_id" ref="sol_laboratory.role_administrator" />
+        </record>
+    </data>
+</odoo>

@@ -17,7 +17,7 @@ The script for presenting [WF-04 Result entry and approval](../../functional/bus
    | Login                      | Person         | Plays                                       |
    | -------------------------- | -------------- | ------------------------------------------- |
    | `demo.tester`              | Đặng Thị Lan   | Tester of Chemistry, assigned every test    |
-   | `demo.head_of_department`  | Hoàng Văn Minh | Head of Chemistry, owner of sample folders  |
+   | `demo.head_of_chemistry`  | Hoàng Văn Minh | Head of Chemistry, owner of sample folders  |
    | `demo.chemistry_tester`    | Lý Văn Hùng    | The colleague of DS-04e, through `seed.py`  |
 
 3. Start Medilab Sync with `task sync:dev`, sign in as `demo.tester` and, on the Folders tab, choose an empty `C:\MediLab` as the folder for your samples. The folders of every seeded sample appear inside it, as `C:\MediLab\<lab code>\Raw Data` and `C:\MediLab\<lab code>\Results`; the steps below copy files into the Results folder of DS-04a, DS-04e, DS-04f and DS-04g.
@@ -119,7 +119,7 @@ The sample: `DS-04g editor down`.
 | #   | Who    | Do                                                                                             | Show                                                                                                      |
 | --- | ------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | 1   | Tester | Copy `DS-04g/so-ket-qua-pb.xlsx` into the bound Results folder                                 | Version 1                                                                                                 |
-| 2   | Tester | Documents › Files, click `so-ket-qua-pb.xlsx`                                                  | The editor page shows the editing service's error and a retry button                                      |
+| 2   | Tester | Documents › Files, click `so-ket-qua-pb.xlsx`, then Edit Online                                | The file's form shows version 1; the editor page opens in a new tab with the editing service's error and a retry button |
 | 3   | Tester | Open the workbook from the local folder in Excel and save it, or replace it with `DS-04g/edited/so-ket-qua-pb.xlsx` | Medilab Sync uploads version 2                                                                            |
 | 4   | Tester | In Medilab Sync's version history, restore version 1                                           | Version 3, Restored, with the SHA-256 of version 1; versions 1 and 2 stay                                 |
 | 5   | Tester | Optionally, start the booking, Enter Result 0.007, assess Pass and send; the head approves     | The sample completes                                                                                      |

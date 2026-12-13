@@ -28,6 +28,9 @@ function versionSourceLabel(version: FileVersion, t: ReturnType<typeof useT>): s
   if (version.source === "edited_online") {
     return t("source.office");
   }
+  if (version.source === "uploaded") {
+    return t("source.browser");
+  }
   const device = version.device?.name;
   return device ? t("source.device", { device }) : t("source.desktop");
 }

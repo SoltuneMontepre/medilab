@@ -3,38 +3,42 @@
     <template id="support_list" name="Support requests">
         <t t-call="portal.frontend_layout">
             <div class="container py-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h1>Support requests</h1>
+                <div class="o_medilab_page_heading">
+                    <h1 class="mb-0">Support requests</h1>
                     <a class="btn btn-primary" href="/support/new"><i class="oi me-1" data-icon="add" aria-hidden="true" />New request</a>
                 </div>
-                <p t-if="not requests">You have not asked for help yet.</p>
-                <div t-if="requests" class="table-responsive">
-                    <table class="table align-middle">
-                        <thead>
-                            <tr>
-                                <th>Request</th>
-                                <th>Subject</th>
-                                <th>Order</th>
-                                <th>Status</th>
-                                <th class="d-none d-md-table-cell">Opened</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-set="statuses" t-value="dict(requests._fields['status']._description_selection(requests.env))" />
-                            <tr t-foreach="requests" t-as="support_request">
-                                <td><a t-att-href="'/support/%s' % support_request.id" t-out="support_request.code" /></td>
-                                <td>
-                                    <t t-out="support_request.subject" />
-                                    <div class="small text-muted d-md-none" t-out="support_request.create_date" t-options="{'widget': 'datetime'}" />
-                                </td>
-                                <td>
-                                    <a t-if="support_request.order_id" t-att-href="'/orders/%s' % support_request.order_id.id" t-out="support_request.order_id.name" />
-                                </td>
-                                <td><t t-call="sol_commerce.support_status" /></td>
-                                <td class="d-none d-md-table-cell" t-out="support_request.create_date" t-options="{'widget': 'datetime'}" />
-                            </tr>
-                        </tbody>
-                    </table>
+                <div t-if="not requests" class="card card-body text-center py-5">
+                    <p class="mb-0 text-muted">You have not asked for help yet.</p>
+                </div>
+                <div t-if="requests" class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 o_medilab_card_table">
+                            <thead>
+                                <tr>
+                                    <th>Request</th>
+                                    <th>Subject</th>
+                                    <th class="d-none d-sm-table-cell">Order</th>
+                                    <th>Status</th>
+                                    <th class="d-none d-md-table-cell">Opened</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="statuses" t-value="dict(requests._fields['status']._description_selection(requests.env))" />
+                                <tr t-foreach="requests" t-as="support_request">
+                                    <td class="text-nowrap"><a class="fw-semibold" t-att-href="'/support/%s' % support_request.id" t-out="support_request.code" /></td>
+                                    <td>
+                                        <a class="text-body" t-att-href="'/support/%s' % support_request.id" t-out="support_request.subject" />
+                                        <div class="small text-muted d-md-none" t-out="support_request.create_date" t-options="{'widget': 'datetime'}" />
+                                    </td>
+                                    <td class="d-none d-sm-table-cell text-nowrap">
+                                        <a t-if="support_request.order_id" t-att-href="'/orders/%s' % support_request.order_id.id" t-out="support_request.order_id.name" />
+                                    </td>
+                                    <td class="text-nowrap"><t t-call="sol_commerce.support_status" /></td>
+                                    <td class="d-none d-md-table-cell text-nowrap" t-out="support_request.create_date" t-options="{'widget': 'datetime'}" />
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </t>
@@ -49,9 +53,9 @@
         <t t-call="portal.frontend_layout">
             <div class="container py-4">
                 <p><a href="/support">Back to the support requests</a></p>
-                <h1>New support request</h1>
-                <p t-if="error" class="text-danger" t-out="error" />
-                <form action="/support/open" method="post" enctype="multipart/form-data">
+                <h1 class="mb-4">New support request</h1>
+                <p t-if="error" class="alert alert-danger" t-out="error" />
+                <form action="/support/open" method="post" enctype="multipart/form-data" class="card card-body">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <div class="mb-3">
                         <label class="form-label" for="subject">Subject</label>
@@ -74,8 +78,10 @@
                         <label class="form-label" for="attachments">Files</label>
                         <input type="file" id="attachments" name="attachments" class="form-control" multiple="multiple" />
                     </div>
-                    <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="send" aria-hidden="true" />Send</button>
-                    <a class="btn btn-secondary" href="/support"><i class="oi me-1" data-icon="close" aria-hidden="true" />Cancel</a>
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="send" aria-hidden="true" />Send</button>
+                        <a class="btn btn-secondary" href="/support"><i class="oi me-1" data-icon="close" aria-hidden="true" />Cancel</a>
+                    </div>
                 </form>
             </div>
         </t>
@@ -85,18 +91,22 @@
         <t t-call="portal.frontend_layout">
             <div class="container py-4">
                 <p><a href="/support">Back to the support requests</a></p>
-                <h1><t t-out="support_request.code" /> <t t-out="support_request.subject" /></h1>
-                <t t-set="statuses" t-value="dict(support_request._fields['status']._description_selection(support_request.env))" />
-                <p>Status: <t t-call="sol_commerce.support_status" /></p>
-                <p t-if="support_request.order_id">
-                    Order: <a t-att-href="'/orders/%s' % support_request.order_id.id" t-out="support_request.order_id.name" />
-                </p>
-                <p t-if="support_request.handled_by_id">Handled by: <t t-out="support_request.handled_by_id.name" /></p>
+                <div class="card card-body mb-4">
+                    <h1 class="h3 mb-3 text-break"><t t-out="support_request.code" /> <t t-out="support_request.subject" /></h1>
+                    <t t-set="statuses" t-value="dict(support_request._fields['status']._description_selection(support_request.env))" />
+                    <p>Status: <t t-call="sol_commerce.support_status" /></p>
+                    <p t-if="support_request.order_id">
+                        Order: <a t-att-href="'/orders/%s' % support_request.order_id.id" t-out="support_request.order_id.name" />
+                    </p>
+                    <p t-if="support_request.handled_by_id" class="mb-0">Handled by: <t t-out="support_request.handled_by_id.name" /></p>
+                </div>
                 <div t-if="support_request.status == 'closed'" class="alert alert-secondary" role="alert">
                     This request is closed. <a href="/support/new">Open a new request</a> if you need more help.
                 </div>
-                <h2>Conversation</h2>
-                <t t-call="portal.message_thread" hide_header="True" />
+                <section class="card">
+                    <div class="card-header"><h2 class="h5 mb-0">Conversation</h2></div>
+                    <div class="card-body"><t t-call="portal.message_thread" hide_header="True" /></div>
+                </section>
             </div>
         </t>
     </template>

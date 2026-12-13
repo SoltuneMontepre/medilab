@@ -34,7 +34,7 @@ class TestPortalHome(PortalCase):
 
         self.assertEqual(
             self.texts(tree, f"{SETTINGS}/@href"),
-            ["/my/account", "/my/addresses", "/my/security", "/my/notifications"],
+            ["/my/account", "/my/addresses", "/my/security", "/my/settings#notification-preferences"],
         )
         self.assertNotIn("/my/security", self.texts(tree, f"{CARDS}/@href"))
 

@@ -57,7 +57,9 @@ class TestCommittedDateChange(RequestCase):
 
         head = self.head_of(self.department).user_id
 
-        request.sample_ids.with_user(head).action_receive("1 bottle of 1 L", "good")
+        request.sample_ids.with_user(head).action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
 
         committed = request.committed_date
         assert isinstance(committed, date)

@@ -83,7 +83,8 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
         )
         return next((begin for begin, _finish in intervals if begin >= start), False)
 
-    @api.depends("order_id")
+    @api.depends("order_id", "order_id.test_request_id.sample_ids.status")
+    @api.depends_context("lang")
     def _compute_order_context(self):
         for wizard in self:
             order = wizard.order_id.sudo()
@@ -101,26 +102,29 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
             if not samples:
                 wizard.samples_summary_html = False
                 continue
+            statuses = dict(samples._fields["status"]._description_selection(self.env))
             rows = Markup("").join(
-                Markup("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>")
+                Markup("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>")
                 % (
                     escape(sample.code or ""),
                     escape(sample.customer_sample_name or ""),
                     escape(sample.sample_type_id.display_name or ""),
                     escape(order._sample_expected_quantity_summary(sample)),
+                    escape(statuses.get(sample.status or "", "")),
                 )
                 for sample in samples
             )
             wizard.samples_summary_html = Markup(
-                '<div class="bg-white border rounded-3 overflow-hidden">'
+                '<div class="bg-white border rounded-3 table-responsive">'
                 '<table class="table table-sm align-middle mb-0">'
-                '<thead class="table-light"><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr></thead>'
+                '<thead class="table-light"><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr></thead>'
                 "<tbody>%s</tbody></table></div>"
             ) % (
                 escape(self.env._("Lab Code")),
                 escape(self.env._("Sample")),
                 escape(self.env._("Sample Type")),
                 escape(self.env._("Expected")),
+                escape(self.env._("Status")),
                 rows,
             )
 

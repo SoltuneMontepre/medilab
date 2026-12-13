@@ -1,5 +1,7 @@
 from datetime import date, datetime
 
+from freezegun import freeze_time
+
 from odoo.tests import tagged
 from odoo.tools import format_date, format_datetime
 
@@ -30,3 +32,30 @@ class TestPortalDates(PortalCase):
 
         self.assertTrue(days)
         self.assertEqual(labels, [format_date(env, date.fromisoformat(day), date_format="MM/dd") for day in days])
+
+    # The page counts days in the customer's timezone and the test in the server's: run at an hour both share the day.
+    @freeze_time("2026-12-07 02:00:00")
+    def test_the_checkout_omits_days_too_late_for_results(self):
+        order = self.make_order([(self.lead_product, 1)])
+        # The days start tomorrow in the customer's time zone, as the page counts them.
+        collection_days = order.with_context(tz=self.portal.tz or "UTC")._collection_days()
+        order.write({"requested_date": collection_days[3], "expected_collection_date": collection_days[4]})
+
+        tree = self.tree("/cart/details")
+        days = self.texts(tree, "//input[@name='collection_date'][@value!='']/@value")
+        checked = self.texts(tree, "//input[@name='collection_date'][@checked]/@value")
+
+        self.assertEqual(days, [day.isoformat() for day in collection_days[:3]])
+        self.assertEqual(checked, [""])
+        self.assertEqual(order.expected_collection_date, collection_days[4])
+
+        path = "/cart/details/save"
+        bad_day = self.post(path, "/cart/details", collection_date=collection_days[5].isoformat())
+        self.assertEqual(bad_day.status_code, 204)
+        order.invalidate_recordset(["expected_collection_date"])
+        self.assertEqual(order.expected_collection_date, collection_days[4])
+
+        flexible = self.post(path, "/cart/details", collection_date="")
+        self.assertEqual(flexible.status_code, 204)
+        order.invalidate_recordset(["expected_collection_date"])
+        self.assertFalse(order.expected_collection_date)

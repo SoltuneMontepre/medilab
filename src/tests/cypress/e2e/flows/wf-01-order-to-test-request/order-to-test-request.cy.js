@@ -5,18 +5,14 @@ import { step } from "../../../support/steps";
 import {
   CUSTOMERS,
   REASON,
-  SAMPLING_LINES,
   addToCart,
   clearCarts,
   continueToDetails,
   currentRequest,
-  declineQuotation,
   latestQuotation,
   orderAt,
   payAdvance,
   pickupDay,
-  requestPaymentPath,
-  reviseQuotation,
 } from "./setup";
 
 // The advance request keeps the exact quotation deadline.
@@ -119,6 +115,8 @@ describe("WF-01 Order to confirmed test request", () => {
         cy.openRecord(order);
         cy.intercept("POST", "**/web/dataset/call_button/sale.order/action_confirm_order*").as("confirmOrder");
         cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+        cy.contains(".modal-body", "Xác nhận đơn hàng từ báo giá này?").should("be.visible");
+        cy.get(".modal-footer .btn-primary").click();
         cy.wait("@confirmOrder").its("response.body").should("not.have.property", "error");
         currentRequest(order).should("include", { kind: "balance", state: "open" });
         cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
@@ -146,13 +144,19 @@ describe("WF-01 Order to confirmed test request", () => {
     cy.get(".o_field_widget[name=product_line_ids] .o_data_row").should("contain", "280.000");
     save();
     step("The order comes from sales and is already claimed by its salesperson");
-    cy.location("pathname")
-      .then((path) => cy.readRecord({ model: "sale.order", id: Number(path.split("/").pop()) }, ["source", "order_status", "user_id"]))
-      .should((read) => {
+    cy.location("pathname").then((path) => {
+      const order = { model: "sale.order", id: Number(path.split("/").pop()) };
+      cy.readRecord(order, ["name", "source", "order_status", "user_id"]).then((read) => {
         expect(read.source).to.equal("sales");
         expect(read.order_status).to.equal("claimed");
         expect(read.user_id[1]).to.equal("Nguyễn Thị Thu");
+        cy.get(".o_field_widget[name=customer_status]:visible").should("not.exist");
+        cy.signInAs("customer");
+        cy.visit(`/orders?search=${encodeURIComponent(read.name)}`);
+        cy.get(`a[href^="/orders/${order.id}?"]`).should("not.exist");
+        cy.request({ url: `/orders/${order.id}`, failOnStatusCode: false }).its("status").should("eq", 404);
       });
+    });
   });
 
   it("TC-WF01-A2 lets a visitor who is not signed in submit a cart with their details", () => {
@@ -223,9 +227,18 @@ describe("WF-01 Order to confirmed test request", () => {
       step("The customer declines the quotation with a reason");
       cy.signInAs("customer");
       cy.visit(`/orders/${order.id}/quotation`);
-      cy.get("form[action$='/quotation/decline'] textarea[name=reason]").type(REASON);
-      cy.get("form[action$='/quotation/decline'] button").click();
+      cy.get("[data-bs-target='#quotation_decline_dialog']").click();
+      latestQuotation(order.id).then(({ code }) => cy.get("#quotation_decline_dialog").should("contain", code));
+      cy.get("#quotation_decline_dialog").should("contain", "Sales will be notified and the order stays open.");
+      cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON);
+      cy.get("#quotation_decline_dialog [data-bs-dismiss=modal]").last().click();
+      latestQuotation(order.id).its("status").should("eq", "sent");
+      cy.get("[data-bs-target='#quotation_decline_dialog']").click();
+      cy.get("#quotation_decline_dialog button[type=submit]").click();
       cy.contains("p", `Reason for declining: ${REASON}`);
+      cy.get("#medilab_payment_request").should("contain", "Superseded");
+      cy.visit("/orders?status=quoted");
+      cy.get(`a[href^="/orders/${order.id}?"]`).should("be.visible");
 
       step("Sales revises the quotation and sends the new version");
       cy.signInAs("sales");
@@ -238,6 +251,7 @@ describe("WF-01 Order to confirmed test request", () => {
       payAdvance(order);
       step("The first version is replaced, and the new one is accepted");
       cy.signInAs("sales");
+      cy.readRecord(order, ["customer_status"]).its("customer_status").should("eq", "quoted");
       call("medilab.quotation", "search_read", [[["order_id", "=", order.id]]], { fields: ["revision", "status"], order: "revision" }).should(
         (quotations) => expect(quotations.map((quotation) => quotation.status)).to.deep.equal(["replaced", "accepted"]),
       );
@@ -296,6 +310,7 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("sales");
       cy.openRecord(order);
       cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+      cy.get(".modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
       cy.readRecord(order, ["payment_status", "test_request_id"]).then(({ payment_status, test_request_id: [id] }) => {
         expect(payment_status).to.equal("not_paid");

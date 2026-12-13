@@ -4,8 +4,8 @@
         <field name="name">PayOS order code</field>
         <field name="code">medilab.payos.order</field>
         <field name="padding">1</field>
-        <field name="number_next">100000</field>
     </record>
+    <function model="payment.transaction" name="_payos_start_order_codes" />
 
     <record id="payment_provider_payos" model="payment.provider">
         <field name="name">PayOS</field>

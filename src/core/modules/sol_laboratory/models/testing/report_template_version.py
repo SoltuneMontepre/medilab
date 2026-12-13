@@ -183,7 +183,8 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
         attachment = self.sudo().preview_attachment_id
         if not attachment:
             raise UserError(self.env._("This version has no preview yet."))
-        return {"type": "ir.actions.act_url", "url": f"/web/content/{attachment.id}", "target": "new"}
+        # Downloaded in place: a tab opened once the button's call returns is blocked as a popup.
+        return {"type": "ir.actions.act_url", "url": f"/web/content/{attachment.id}?download=true", "target": "self"}
 
     def action_make_available(self):
         """Freeze the draft's last save as the version new reports of its language use, once its bindings are complete,

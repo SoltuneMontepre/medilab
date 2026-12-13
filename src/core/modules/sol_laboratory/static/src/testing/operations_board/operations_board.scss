@@ -179,15 +179,7 @@ $ops-tones: (
         "methods center deadlines";
 }
 
-.o_ops_body_lead {
-    grid-template-columns: minmax(0, 2.6fr) minmax(25rem, 1.1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas:
-        "center deadlines"
-        "departments deadlines";
-}
-
-@each $area in (todo, methods, center, deadlines, departments) {
+@each $area in (todo, methods, center, deadlines) {
     .o_ops_area_#{$area} {
         grid-area: $area;
     }
@@ -202,7 +194,7 @@ $ops-tones: (
     padding: 0.875rem 1rem;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-sm;
 }
 
@@ -460,7 +452,7 @@ $ops-tones: (
     position: relative;
     margin: 0.25rem 0;
     background: $ml-bg;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
 }
 
 .o_ops_gantt_blocked {
@@ -484,7 +476,7 @@ $ops-tones: (
     bottom: 0;
     background: repeating-linear-gradient(135deg, $ml-warning-soft, $ml-warning-soft 5px, $ml-surface 5px, $ml-surface 10px);
     border: 1px solid $ml-warning;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
 }
 
 .o_ops_now {
@@ -514,7 +506,7 @@ $ops-tones: (
     height: 22px;
     padding: 0 0.375rem;
     border: 0;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     font-size: 0.75rem;
     font-weight: 600;
     text-align: left;
@@ -639,7 +631,7 @@ $ops-tones: (
     width: 100%;
     padding: 0.5rem 0.625rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
     text-align: left;
     color: inherit;
@@ -742,7 +734,7 @@ $ops-tones: (
     min-height: 12rem;
     padding: 0.375rem 0.25rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
 }
 
@@ -775,7 +767,7 @@ $ops-tones: (
     width: 100%;
     min-width: 0;
     padding: 0.2rem 0.25rem;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     font-size: 0.6875rem;
     text-align: left;
 }
@@ -809,38 +801,840 @@ $ops-tones: (
     color: $ml-text-muted;
 }
 
-// Departments today.
-.o_ops_departments {
-    width: 100%;
-    font-size: 0.875rem;
+.o_ops_gantt_row:not(:first-of-type) .o_ops_now::before {
+    display: none;
+}
 
+.o_ops_gantt_week {
+    min-width: 58rem;
+}
+
+// ============================================================================
+// Control Center (Lab Head & Head of Department)
+// ============================================================================
+
+.o_ops_board_cc {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.o_ops_cc_main {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+}
+
+.o_ops_cc_content {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 0.75rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.o_ops_cc_main > .o_ops_drawer {
+    flex: none;
+    width: 23rem;
+    max-width: 100%;
+    height: 100%;
+    grid-area: auto;
+    border: 0;
+    border-left: 1px solid $ml-border;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.o_ops_cc_header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    background: $ml-surface;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+}
+
+.o_ops_cc_top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+}
+
+.o_ops_cc_title_block {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    min-width: 0;
+
+    h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: $ml-letter-spacing-heading;
+        color: $ml-text;
+        white-space: nowrap;
+    }
+}
+
+.o_ops_cc_timestamp {
+    font-size: $ml-font-size-sm;
+    font-weight: 500;
+    color: $ml-text-muted;
+    white-space: nowrap;
+}
+
+.o_ops_cc_controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.o_ops_cc_select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    height: 32px;
+    min-width: 9.5rem;
+    max-width: 14rem;
+    padding: 0 1.85rem 0 0.625rem;
+    border: 1px solid $ml-border-control;
+    border-radius: $ml-radius-control;
+    background-color: $ml-surface;
+    background-image: $ml-icon-chevron-down;
+    background-repeat: no-repeat;
+    background-position: right 0.55rem center;
+    background-size: 0.75rem;
+    font-size: $ml-font-size-sm;
+    font-weight: 500;
+    line-height: 30px;
+    color: $ml-text;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:focus {
+        outline: none;
+        border-color: $ml-primary;
+        box-shadow: $ml-focus-ring;
+    }
+}
+
+.o_ops_cc_segment {
+    height: 32px;
+    align-items: center;
+    border-radius: $ml-radius-control;
+
+    button {
+        height: 26px;
+        padding: 0 0.65rem;
+        border-radius: $ml-radius-control;
+        line-height: 26px;
+    }
+}
+
+.o_ops_cc_stepper {
+    height: 32px;
+    gap: 0.25rem;
+
+    strong {
+        min-width: 8rem;
+        font-size: $ml-font-size-sm;
+        white-space: nowrap;
+    }
+}
+
+.o_ops_step_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-control;
+    background: $ml-surface;
+    color: $ml-text-secondary;
+
+    &:hover:not(:disabled) {
+        background: $ml-bg;
+        border-color: $ml-border-strong;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+    }
+}
+
+.o_ops_cc_search {
+    position: relative;
+    width: 14rem;
+    margin: 0;
+
+    .oi {
+        position: absolute;
+        top: 50%;
+        left: 0.55rem;
+        transform: translateY(-50%);
+        font-size: 0.95rem;
+        color: $ml-text-muted;
+        pointer-events: none;
+    }
+}
+
+.o_ops_cc_search_input {
+    width: 100%;
+    height: 32px;
+    padding: 0 0.625rem 0 1.9rem;
+    border: 1px solid $ml-border-control;
+    border-radius: $ml-radius-control;
+    background: $ml-surface;
+    font-size: $ml-font-size-sm;
+    color: $ml-text;
+
+    &:focus {
+        outline: none;
+        border-color: $ml-primary;
+        box-shadow: $ml-focus-ring;
+    }
+}
+
+.o_ops_kpi_strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-control;
+    background: $ml-surface;
+    overflow: hidden;
+}
+
+.o_ops_kpi_cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.45rem 0.75rem;
+    border: 0;
+    border-right: 1px solid $ml-border;
+    background: $ml-surface;
+    text-align: left;
+    color: $ml-text;
+    min-width: 0;
+
+    &:last-child {
+        border-right: 0;
+    }
+
+    &:is(button):hover {
+        background: $ml-bg;
+    }
+}
+
+.o_ops_kpi_row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.o_ops_kpi_label {
+    font-size: $ml-font-size-xs;
+    font-weight: 600;
+    color: $ml-text-muted;
+    text-transform: uppercase;
+    letter-spacing: $ml-letter-spacing-label;
+    white-space: nowrap;
+}
+
+.o_ops_kpi_value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.o_ops_kpi_sub {
+    font-size: $ml-font-size-xs;
+    color: $ml-text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.o_ops_kpi_danger {
+    box-shadow: inset 0 2px 0 $ml-danger;
+
+    .o_ops_kpi_value {
+        color: $ml-danger;
+    }
+}
+
+.o_ops_kpi_warning {
+    box-shadow: inset 0 2px 0 $ml-warning;
+
+    .o_ops_kpi_value {
+        color: $ml-warning;
+    }
+}
+
+.o_ops_kpi_success {
+    box-shadow: inset 0 2px 0 $ml-success;
+
+    .o_ops_kpi_value {
+        color: $ml-success;
+    }
+}
+
+.o_ops_cc_links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 1rem;
+    padding-top: 0.1rem;
+}
+
+.o_ops_cc_link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: $ml-font-size-sm;
+    font-weight: 600;
+    color: $ml-primary;
+
+    &:hover span {
+        text-decoration: underline;
+    }
+}
+
+.o_ops_cc_row_primary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+}
+
+.o_ops_cc_right_stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+}
+
+.o_ops_surface {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: $ml-surface;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+}
+
+.o_ops_surface_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.55rem 0.875rem;
+    border-bottom: 1px solid $ml-border;
+
+    h2 {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        font-size: $ml-font-size-base;
+        font-weight: 700;
+        letter-spacing: $ml-letter-spacing-heading;
+        color: $ml-text;
+    }
+}
+
+// A card that grows with its data keeps its header in place and scrolls its body, so the page stays short.
+.o_ops_section_attention > .o_ops_scroll {
+    max-height: clamp(16rem, 52vh, 34rem);
+}
+
+.o_ops_section_proposals > .o_ops_scroll {
+    max-height: clamp(12rem, 32vh, 22rem);
+}
+
+.o_ops_section_departments > .o_ops_scroll {
+    max-height: clamp(9rem, 24vh, 16rem);
+}
+
+.o_ops_section_capacity > .o_ops_scroll,
+.o_ops_section_workload > .o_ops_scroll {
+    max-height: clamp(18rem, 58vh, 38rem);
+}
+
+.o_ops_surface_title_group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.o_ops_surface_actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_ops_filter_pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.o_ops_filter_pill {
+    padding: 0.15rem 0.55rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-pill;
+    background: $ml-surface;
+    font-size: $ml-font-size-xs;
+    font-weight: 500;
+    color: $ml-text-secondary;
+
+    span {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        margin-left: 0.15rem;
+    }
+
+    &:hover {
+        border-color: $ml-border-strong;
+        background: $ml-bg;
+    }
+
+    &.active {
+        border-color: $ml-primary;
+        background: $ml-primary;
+        color: $ml-text-on-primary;
+    }
+}
+
+// Scheduling Decisions (Priority Requests & Plan Revisions)
+.o_ops_proposals {
+    display: flex;
+    flex-direction: column;
+    background: $ml-warning-soft;
+}
+
+.o_ops_proposal_item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.6rem 0.875rem;
+    border-bottom: 1px solid $ml-border;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.o_ops_proposal_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.o_ops_proposal_title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: $ml-font-size-sm;
+    min-width: 0;
+}
+
+.o_ops_proposal_btn {
+    flex: none;
+    white-space: nowrap;
+}
+
+.o_ops_proposal_kind {
+    font-size: $ml-font-size-xs;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: $ml-letter-spacing-label;
+    color: $ml-warning;
+}
+
+.o_ops_proposal_meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    font-size: $ml-font-size-xs;
+    color: $ml-text-secondary;
+}
+
+.o_ops_proposal_moves {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-top: 0.25rem;
+    border-top: 1px dashed $ml-border-strong;
+}
+
+.o_ops_proposal_move {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: $ml-font-size-xs;
+    color: $ml-text-secondary;
+}
+
+.o_ops_move_shift {
+    flex: none;
+    font-weight: 600;
+    color: $ml-text;
+    font-variant-numeric: tabular-nums;
+}
+
+// Intervention Queue
+.o_ops_queue_list {
+    display: flex;
+    flex-direction: column;
+}
+
+.o_ops_queue_row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid $ml-border;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &:hover {
+        background: $ml-bg;
+    }
+}
+
+.o_ops_sev_bar {
+    flex: none;
+    width: 3px;
+    align-self: stretch;
+    border-radius: 2px;
+    background: $ml-border-strong;
+}
+
+.o_ops_sev_critical .o_ops_sev_bar {
+    background: $ml-danger;
+}
+
+.o_ops_sev_high .o_ops_sev_bar {
+    background: $ml-warning;
+}
+
+.o_ops_sev_medium .o_ops_sev_bar {
+    background: $ml-primary;
+}
+
+.o_ops_queue_body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.o_ops_queue_top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.375rem;
+    font-size: $ml-font-size-sm;
+}
+
+.o_ops_queue_cat {
+    font-size: $ml-font-size-xs;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: $ml-letter-spacing-label;
+    color: $ml-text-muted;
+}
+
+.o_ops_sev_critical .o_ops_queue_cat {
+    color: $ml-danger;
+}
+
+.o_ops_sev_high .o_ops_queue_cat {
+    color: $ml-warning;
+}
+
+.o_ops_queue_affected {
+    font-size: $ml-font-size-xs;
+    color: $ml-text-muted;
+}
+
+.o_ops_queue_why {
+    margin: 0.1rem 0 0;
+    font-size: $ml-font-size-xs;
+    color: $ml-text-secondary;
+}
+
+.o_ops_queue_action {
+    flex: none;
+    font-size: $ml-font-size-xs;
+    padding: 0.2rem 0.55rem;
+    white-space: nowrap;
+}
+
+// Enterprise Tables (Departments, Machine Capacity, Order Workload)
+.o_ops_table_wrap {
+    overflow-x: auto;
+}
+
+.o_ops_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $ml-font-size-sm;
+
+    // Column headers stay at the top of the card's scrolling body; a shadow draws their divider, as a collapsed
+    // border would scroll away with the rows.
     th {
-        padding: 0.25rem 0.5rem;
-        font-size: 0.75rem;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 0.45rem 0.65rem;
+        background: $ml-bg;
+        box-shadow: inset 0 -1px 0 $ml-border;
+        font-size: $ml-font-size-xs;
         font-weight: 600;
         color: $ml-text-muted;
         text-transform: uppercase;
-        letter-spacing: 0.02em;
+        letter-spacing: $ml-letter-spacing-label;
+        white-space: nowrap;
     }
 
     td {
-        padding: 0.5rem;
-        border-top: 1px solid $ml-border;
-
-        small {
-            color: $ml-text-muted;
-        }
+        padding: 0.45rem 0.65rem;
+        border-bottom: 1px solid $ml-border;
+        vertical-align: middle;
     }
 
-    tbody tr {
-        cursor: pointer;
-
-        &:hover,
-        &.o_ops_selected {
-            outline: none;
-            background: $ml-primary-light;
-        }
+    tbody tr:last-child td {
+        border-bottom: 0;
     }
+}
+
+.o_ops_dept_table {
+    th,
+    td {
+        padding: 0.4rem 0.5rem;
+    }
+}
+
+.o_ops_dept_table tbody tr,
+.o_ops_capacity_table tbody tr,
+.o_ops_order_row {
+    cursor: pointer;
+
+    &:hover {
+        background: $ml-bg;
+    }
+
+    &.o_ops_row_active {
+        background: $ml-primary-light;
+    }
+}
+
+.o_ops_num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.o_ops_muted_inline {
+    color: $ml-text-muted;
+    font-weight: 400;
+}
+
+.o_ops_status_dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: $ml-font-size-xs;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+// Utilization bar
+.o_ops_col_util {
+    width: 11.5rem;
+}
+
+.o_ops_util_cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 11rem;
+}
+
+.o_ops_util_track {
+    flex: 1 1 auto;
+    height: 6px;
+    border-radius: $ml-radius-pill;
+    background: $ml-bg;
+    overflow: hidden;
+}
+
+.o_ops_util_fill {
+    height: 100%;
+    border-radius: $ml-radius-pill;
+
+    &.o_ops_tone_success {
+        background: $ml-success;
+    }
+
+    &.o_ops_tone_warning {
+        background: $ml-warning;
+    }
+
+    &.o_ops_tone_danger {
+        background: $ml-danger;
+    }
+
+    &.o_ops_tone_muted {
+        background: $ml-border-strong;
+    }
+}
+
+.o_ops_util_pct {
+    width: 2.5rem;
+    text-align: right;
+    font-size: $ml-font-size-xs;
+    font-weight: 600;
+    color: $ml-text-secondary;
+}
+
+.o_ops_cap_notes {
+    font-size: $ml-font-size-xs;
+    max-width: 18rem;
+}
+
+// Machine Scheduling Timeline inside Capacity section
+.o_ops_timeline_block {
+    border-top: 1px solid $ml-border;
+    padding: 0.625rem 0.875rem 0.75rem;
+    background: $ml-surface;
+
+    .o_ops_gantt_title strong {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.o_ops_timeline_subhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+
+    h3 {
+        margin: 0;
+        font-size: $ml-font-size-xs;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: $ml-letter-spacing-label;
+        color: $ml-text-muted;
+    }
+}
+
+.o_ops_timeline_scroll {
+    max-height: clamp(16rem, 50vh, 34rem);
+}
+
+// Order-Aggregated Workload Table & Expandable Subtests
+.o_ops_table .o_ops_col_expand {
+    width: 1.75rem;
+    padding-right: 0;
+    color: $ml-text-muted;
+}
+
+.o_ops_col_customer {
+    max-width: 15rem;
+}
+
+.o_ops_order_expanded {
+    background: $ml-bg;
+}
+
+.o_ops_order_detail_row > td {
+    padding: 0;
+    background: $ml-bg;
+}
+
+.o_ops_subtests {
+    display: flex;
+    flex-direction: column;
+    margin: 0.25rem 0.75rem 0.5rem 2.25rem;
+    border-left: 2px solid $ml-primary;
+    background: $ml-surface;
+    border-radius: 0 $ml-radius-control $ml-radius-control 0;
+}
+
+.o_ops_subtest_row {
+    display: grid;
+    grid-template-columns: 8.75rem minmax(9rem, 1.3fr) minmax(8.5rem, 1.1fr) minmax(8.5rem, 1fr) minmax(7rem, 0.8fr) 11.5rem;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-bottom: 1px solid $ml-border;
+    font-size: $ml-font-size-xs;
+    cursor: pointer;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &:hover {
+        background: $ml-primary-light;
+    }
+
+    > span,
+    > strong {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.o_ops_subtest_code {
+    font-family: inherit;
+    font-weight: 600;
+    color: $ml-text-secondary;
+}
+
+.o_ops_subtest_param {
+    color: $ml-text;
+}
+
+.o_ops_subtest_machine,
+.o_ops_subtest_slot,
+.o_ops_subtest_tester {
+    color: $ml-text-secondary;
+}
+
+.o_ops_subtest_status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    white-space: nowrap;
 }
 
 // The detail drawer.
@@ -852,7 +1646,7 @@ $ops-tones: (
     min-height: 0;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-lift;
 
     h3 {
@@ -929,7 +1723,7 @@ $ops-tones: (
     gap: 0.25rem;
     margin: 0;
     padding: 0.5rem 0.625rem;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     background: $ml-warning-soft;
     font-size: 0.8125rem;
     color: $ml-warning;
@@ -946,7 +1740,7 @@ $ops-tones: (
     gap: 0 0.5rem;
     margin-bottom: 0.375rem;
     padding: 0.375rem 0.5rem;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     background: $ml-accent-soft;
     font-size: 0.8125rem;
 
@@ -983,7 +1777,7 @@ $ops-tones: (
 .o_ops_line_button {
     padding: 0.3125rem 0.5rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     background: $ml-surface;
     text-align: left;
     color: inherit;
@@ -1042,8 +1836,7 @@ $ops-tones: (
         padding: 0.75rem;
     }
 
-    .o_ops_body_personal,
-    .o_ops_body_lead {
+    .o_ops_body_personal {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
         grid-template-areas: none;
@@ -1053,13 +1846,39 @@ $ops-tones: (
         }
     }
 
+    .o_ops_cc_row_primary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .o_ops_kpi_strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .o_ops_cc_main > .o_ops_drawer {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: 80vh;
+        border-left: 0;
+        border-top: 1px solid $ml-border;
+        border-radius: $ml-radius-surface $ml-radius-surface 0 0;
+        box-shadow: $ml-shadow-lift;
+    }
+
+    .o_ops_subtest_row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
     .o_ops_body .o_ops_drawer {
         position: fixed;
         top: auto;
         left: 0;
         max-height: 80vh;
         width: 100%;
-        border-radius: $ml-radius-lg $ml-radius-lg 0 0;
+        border-radius: $ml-radius-surface $ml-radius-surface 0 0;
     }
 
     .o_ops_chips {

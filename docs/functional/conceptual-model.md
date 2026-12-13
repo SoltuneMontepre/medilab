@@ -51,7 +51,7 @@ erDiagram
 | Accreditation | A sample test is accredited only when its in-house way's method, parameter and sample type or ancestor match a valid certificate scope line. A method outside accreditation can still be used. |
 | Regulation | Comparison is optional. Scope includes descendants; limits are explicit per regulation, parameter and sample type and never inherited. The selected method, such as a TCVN, determines how to test; a QCVN determines requested comparisons. |
 | Result | Each result keeps its unit and LOD/LOQ snapshot and any exact sample-type regulation limit snapshot. A result measured in the laboratory belongs to exactly one booking; an outsourced result belongs to its sample test, which a subcontract dispatch sends to the subcontractor. A retest is a new result with a new booking. |
-| Sample return | A return records what was returned to the customer, when, by whom and to whom. Returning extra samples or excess material leaves the sample's state unchanged; returning a retained sample after its retention period ends it as returned. |
+| Sample return | A return records what was returned to the customer, when, by whom and to whom. Returning extra samples leaves the sample's state unchanged; returning a retained sample after its retention period ends it as returned. |
 | Report preparation | A report uses one template version and approved business data to create its internal draft. Approval binds the saved draft, result versions and prepared PDF; issued files stay unchanged. Template versions and working files are omitted at this conceptual level. |
 
 ## Bookings and people

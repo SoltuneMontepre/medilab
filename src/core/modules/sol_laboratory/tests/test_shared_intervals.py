@@ -250,6 +250,7 @@ class TestSharedIntervals(PlanProposesOnly, ScheduleInvariantsCase, LocationCase
             {"parameter_id": odour.id, "method_id": sensory.id, "department_id": self.department.id}
         )
         self.offer(odour, self.sample_type, way)
+        way.duration_minutes = 0
         test = self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": odour.id})
         self.testing_task(test, self.tester)
         # Queued, the sample's lead test would hold the first authorized tester on the ICP-MS; another tester takes it.

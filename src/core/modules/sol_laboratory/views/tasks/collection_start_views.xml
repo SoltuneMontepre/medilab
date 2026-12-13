@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_collection_start_form" model="ir.ui.view">
+        <field name="name">medilab.collection.start.form</field>
+        <field name="model">medilab.collection.start</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>The expected samples move to Collecting. All samples listed here appear on the draft handover record.</p>
+                <field name="task_id" invisible="1" force_save="1" />
+                <field name="sample_ids" readonly="1" groups="sol_laboratory.group_permission_sample_read_all">
+                    <list create="0" edit="0" delete="0">
+                        <field name="code" />
+                        <field name="sample_type_id" />
+                        <field name="status" widget="badge" />
+                        <field name="missing_count" />
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Start Collection" class="btn-primary" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

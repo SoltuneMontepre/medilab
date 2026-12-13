@@ -201,6 +201,8 @@ def _checked_body(env, operation):
         if data:
             raise LaboratoryFileError(INVALID_REQUEST, env._("This route takes no body."))
         return None
+    if not data and not openapi_document.request_body_required(operation):
+        return None
     if request.httprequest.mimetype != "application/json":
         raise LaboratoryFileError(INVALID_REQUEST, env._("The body of this route is JSON."))
     try:

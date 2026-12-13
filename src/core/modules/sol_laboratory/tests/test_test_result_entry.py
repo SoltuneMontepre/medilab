@@ -209,3 +209,12 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
 
         with self.assertRaises(AccessError):
             result.with_user(self.env.ref("base.user_admin")).unlink()
+
+    def test_computing_source_without_a_sample_test_leaves_source_fields_empty(self):
+        result = self.env["medilab.test.result"].new({})
+
+        result._compute_source()
+
+        self.assertFalse(result.parameter_method_id)
+        self.assertFalse(result.sample_type_id)
+        self.assertFalse(result.unit_id)

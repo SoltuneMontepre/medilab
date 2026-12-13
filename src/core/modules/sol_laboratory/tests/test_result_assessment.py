@@ -147,6 +147,26 @@ class TestResultAssessment(ResultCase):
         self.assertEqual(result.value_suggestion, "<0.002 mg/g (below LOD)")
         self.assertEqual(result.value_display, "0.000")
 
+    def test_web_save_refuses_to_create_a_result_without_a_measurement(self):
+        results = self.as_person(self.env[MODEL_TEST_RESULT], self.tester)
+
+        with self.assertRaisesRegex(UserError, "Enter the result as a number or as a text"):
+            results.web_save({"sample_test_id": self.test.id, "value_text": "  "}, {})
+        self.assertFalse(self.test.result_ids)
+
+    def test_web_save_accepts_zero_and_text_and_refuses_to_clear_both(self):
+        results = self.as_person(self.env[MODEL_TEST_RESULT], self.tester)
+        [reading] = results.web_save({"sample_test_id": self.test.id, "value": 0}, {"value": {}})
+        result = results.browse(reading["id"])
+        self.assertEqual(reading["value"], 0)
+
+        result.web_save({"value": False, "value_text": "Not detected"}, {})
+
+        with self.assertRaisesRegex(UserError, "Enter the result as a number or as a text"):
+            result.web_save({"value_text": False}, {})
+        self.assertIs(result.value, False)
+        self.assertEqual(result.value_text, "Not detected")
+
     def test_the_tester_confirms_the_suggested_text_and_the_measured_value_stays(self):
         result = self.enter(value=0.004, conclusion="insufficient")
 

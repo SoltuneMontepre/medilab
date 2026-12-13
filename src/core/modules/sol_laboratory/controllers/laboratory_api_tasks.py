@@ -67,6 +67,14 @@ class LaboratoryApiTasks(http.Controller):
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
         return task._mobile_detail()
 
+    @laboratory_api_route(
+        "/tasks/<int:task_id>/collection-failed", ["POST"], "recordCollectionFailed", permission=False
+    )
+    def fail_collection(self, device, body, task_id):
+        task = readable(device.env[MODEL_TASK].browse(task_id))
+        task.action_collection_failed(body["reason"])
+        return task._mobile_detail()
+
     @laboratory_api_route("/tasks/<int:task_id>/done", ["POST"], "finishTask", permission=False)
     def finish_task(self, device, _body, task_id):
         task = readable(device.env[MODEL_TASK].browse(task_id))

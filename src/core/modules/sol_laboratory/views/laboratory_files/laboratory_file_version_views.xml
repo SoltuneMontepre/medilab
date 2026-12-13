@@ -11,8 +11,8 @@
                 <field name="number" />
                 <field name="source" widget="badge" decoration-warning="source == 'conflict'" />
                 <field name="user_id" widget="many2one_avatar_user" />
-                <field name="device_id" optional="show" />
-                <field name="size" />
+                <field name="device_id" optional="hide" />
+                <field name="size_display" />
                 <field name="create_date" string="Saved On" />
                 <field name="sha256" optional="hide" />
                 <field name="content_removed_at" optional="hide" />
@@ -45,12 +45,13 @@
                             <field name="user_id" widget="many2one_avatar_user" />
                             <field name="device_id" invisible="not device_id" />
                             <field name="create_date" string="Saved On" />
+                            <field name="size_display" />
+                            <details class="text-break" colspan="2">
+                                <summary>SHA-256</summary>
+                                <field name="sha256" nolabel="1" />
+                            </details>
+                            <field name="content_removed_at" invisible="not content_removed_at" />
                         </group>
-                    </group>
-                    <group name="content">
-                        <field name="size" />
-                        <field name="sha256" />
-                        <field name="content_removed_at" invisible="not content_removed_at" />
                     </group>
                 </sheet>
             </form>

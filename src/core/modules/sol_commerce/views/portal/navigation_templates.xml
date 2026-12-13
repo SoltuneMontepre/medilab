@@ -18,7 +18,7 @@
                 <t t-call="sol_commerce.portal_navigation_link" url="'/support'" icon="'support'" paths="('/support',)">Support</t>
             </t>
             <t t-if="subcontractor" t-call="sol_commerce.portal_navigation_link" url="'/my/dispatches'" icon="'local_shipping'" paths="('/my/dispatches',)">Dispatches</t>
-            <t t-if="customer or subcontractor" t-call="sol_commerce.portal_navigation_link" url="'/my/account'" icon="'person'" paths="('/my/account', '/my/contacts', '/my/address', '/my/notifications', '/my/security')">Account</t>
+            <t t-if="customer or subcontractor" t-call="sol_commerce.portal_navigation_link" url="'/my/account'" icon="'person'" paths="('/my/account', '/my/contacts', '/my/address', '/my/settings', '/my/security')">Account</t>
         </ul>
     </template>
 

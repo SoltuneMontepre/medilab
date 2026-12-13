@@ -152,7 +152,9 @@ class CrossDepartmentRaceCase(ScheduleRaceCase):
         self.test_ids.append(test.id)
         administrator = env.ref(ADMINISTRATOR_PERSON).user_id
         request.with_user(administrator).action_confirm()
-        request.sample_ids.with_user(administrator).action_receive("1 vial", "good")
+        request.sample_ids.with_user(administrator).action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         # Staff hand the sample over to the department that tests it, which has received it.
         request.sample_ids._mark_labels_printed()
         env[MODEL_SAMPLE_HANDOVER].create(

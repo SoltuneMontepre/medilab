@@ -1,18 +1,18 @@
 import { newRecord, pick, save } from "../../../support/form";
 import { callAs, refAs } from "../../../support/odoo";
-import { receiveInDepartments } from "../../../support/reception";
+import { BOTTLE, receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 import { CUSTOMERS, orderAt, payAdvance, pickupDay } from "../wf-01-order-to-test-request/setup";
 import { signedRecord } from "../wf-02-sample-reception/setup";
 import { book } from "../wf-03-testing-scheduling/setup";
 import { PARAMETERS as SUBCONTRACTED, inDays } from "../wf-05-outsourced-testing/setup";
-import { assignToTester, reviewPdf, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
+import { assignToTester, reviewPdf, reviewPdfDownload, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
 
 export const SALES = "demo.sales";
 export const HEAD_OF_SALES = "demo.head_of_sales";
 export const ACCOUNTANT = "demo.accountant";
 export const STAFF = "demo.sample_delivery_staff";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 export const LAB_HEAD = "demo.lab_head";
 export const SUBCONTRACTOR = "demo.subcontractor";
@@ -47,10 +47,17 @@ export const addBottledWater = helper("addBottledWater", function addBottledWate
 
 // A claimed portal order for one bottled water sample, whose quotation Sales sent: with a full advance paid by `method`,
 // or without an advance by the Head of Sales. `way` is the external ID of the way of testing Sales selects for lead.
-export const sentQuotation = helper("sentQuotation", function sentQuotation({ customer = CUSTOMERS.nuocSach, advance = true, method = "bank_transfer", way } = {}) {
+export const sentQuotation = helper("sentQuotation", function sentQuotation({ customer = CUSTOMERS.nuocSach, advance = true, method = "bank_transfer", way, regulation } = {}) {
   return orderAt("claimed", { customer, advance }).then((order) => {
     if (way) {
       refAs(SALES, way).then(({ id }) => pricedLines(order).then((ids) => callAs(SALES, "sale.order.line", "write", [ids, { parameter_method_id: id }])));
+    }
+    if (regulation) {
+      refAs(SALES, regulation).then(({ id }) =>
+        callAs(SALES, "medilab.order.sample", "search", [[["order_id", "=", order.id]]]).then((ids) =>
+          callAs(SALES, "medilab.order.sample", "write", [ids, { regulation_id: id }]),
+        ),
+      );
     }
     if (advance) {
       callAs(SALES, "sale.order", "write", [[order.id], { payment_method: method, advance_mode: "full" }]);
@@ -105,7 +112,7 @@ export const confirmedOrder = helper("confirmedOrder", function confirmedOrder(o
 // Sample delivery staff receive the sample in good condition, the customer signs its handover record, staff print its
 // label and each department that tests it scans the label.
 export const receiveAndHandOver = helper("receiveAndHandOver", function receiveAndHandOver(request, sample) {
-  callAs(STAFF, "medilab.sample", "action_receive", [[sample.id], "500 ml", "good", false, "Tủ lạnh 2"]);
+  receiveAs(STAFF, [sample.id], "good", { storage: "Tủ lạnh 2" });
   signedRecord(request, sample);
   callAs(STAFF, "medilab.test.request", "action_print_labels", [[request.id]]);
   return receiveInDepartments(sample);
@@ -193,11 +200,10 @@ export function labHeadIssues(report) {
   });
   cy.signInAs("lab_head");
   cy.openRecord(report);
-  cy.window().then((win) => cy.stub(win, "open").as("reviewPdf"));
-  cy.get(`${ACTIONS} button[name=action_open_candidate]`).click();
-  cy.get("@reviewPdf").should("have.been.called");
-  cy.signRecord("action_request_sign", { confirm: true });
-  cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
+  reviewPdfDownload(report);
+  cy.signRecord();
+  cy.get(".modal:visible .modal-footer .btn-primary").click();
+  cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
   return cy.then(() => cy.wrap(prepared, { log: false }));
 }
 
@@ -281,16 +287,18 @@ export const handOver = helper("handOver", function handOver(dispatch) {
   );
 });
 
-// Sample delivery staff claim the collection task asking for the sample again, collect it and record the amount received.
+// Sample delivery staff claim the collection task asking for the sample again, collect it and record the bottle received.
 export const collectAgain = helper("collectAgain", function collectAgain(sample) {
   return callAs(STAFF, "medilab.task", "search", [
     [
       ["name", "=", `Collect ${sample.code} again`],
       ["status", "not in", ["done", "cancelled"]],
     ],
-  ]).then((tasks) => {
-    expect(tasks, "collection task of the sample").to.have.length(1);
-    callAs(STAFF, "medilab.task", "action_claim", [tasks]);
-    return callAs(STAFF, "medilab.sample", "action_receive_more", [[sample.id], "500 ml"]);
-  });
+  ])
+    .then((tasks) => {
+      expect(tasks, "collection task of the sample").to.have.length(1);
+      callAs(STAFF, "medilab.task", "action_claim", [tasks]);
+      return refAs(STAFF, BOTTLE);
+    })
+    .then(({ id }) => callAs(STAFF, "medilab.sample", "action_receive_more", [[sample.id], 1, id]));
 });

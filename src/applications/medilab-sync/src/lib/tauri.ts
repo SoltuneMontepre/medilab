@@ -254,6 +254,7 @@ export async function openOfficeEditor(fileId: number) {
 export type UpdateAvailable = {
   current_version: string;
   new_version: string;
+  manual_install: boolean;
   notes?: string;
   pub_date?: string;
 };
@@ -261,6 +262,10 @@ export type UpdateAvailable = {
 /** Kiểm tra bản cập nhật mới; `null` nếu đã là bản mới nhất hoặc lượt kiểm thất bại. */
 export async function checkUpdate(): Promise<UpdateAvailable | null> {
   return profiledInvoke<UpdateAvailable | null>("check_update");
+}
+
+export function openUpdateInstaller(version: string): Promise<void> {
+  return profiledInvoke<void>("open_update_installer", { version });
 }
 
 /** Tải và cài đặt bản cập nhật đang chờ. */

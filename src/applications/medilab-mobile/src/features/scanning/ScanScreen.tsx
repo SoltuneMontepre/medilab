@@ -18,7 +18,7 @@ import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 
 /** Reads a sample's label with the camera, or takes its lab code typed when the label cannot be read, and opens the
- * sample as the person may see it. */
+ * sample as the person may see it, by the label read: a portion's label opens the sample with that portion. */
 export function ScanScreen() {
   const t = useT();
   const { call } = useSession();
@@ -53,7 +53,7 @@ export function ScanScreen() {
       try {
         const sample = await call<Sample>(`/samples/lookup?code=${encodeURIComponent(label)}`);
         if (sample) {
-          router.push(samplePath(sample.id));
+          router.push(samplePath(sample.id, label));
         }
       } catch (error) {
         setProblem({ code: label, load: failed(error) });
@@ -131,7 +131,7 @@ export function ScanScreen() {
 const styles = StyleSheet.create({
   camera: {
     aspectRatio: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.surface,
     overflow: "hidden",
     backgroundColor: colors.secondary,
     alignItems: "center",
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   frame: {
     width: "62%",
     aspectRatio: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.surface,
     borderWidth: 3,
     borderColor: colors.textOnPrimary,
     opacity: 0.85,

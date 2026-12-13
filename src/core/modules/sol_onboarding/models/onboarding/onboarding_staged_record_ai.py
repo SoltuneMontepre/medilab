@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 from odoo import api, models
 from odoo.fields import Command
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS, MODEL_TEST_PARAMETER
-from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_STAGED_RECORD
+from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_PARAMETER
+from odoo.addons.sol_onboarding.constants.models import MODEL_ASSISTANT_ANSWER, MODEL_ONBOARDING_STAGED_RECORD
 from odoo.addons.sol_onboarding.constants.onboarding import (
     ACTION_CREATE,
     AI_BATCH_ROWS,
@@ -37,20 +37,27 @@ _logger = logging.getLogger(__name__)
 LIVE_STATES = (STAGED_TO_REVIEW, STAGED_ACCEPTED)
 
 
-# Bản Ghi Chờ Duyệt: the parameters of scope lines that Claude suggests.
+# Bản Ghi Chờ Duyệt: the parameters of scope lines that the assistant's model suggests.
 class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
     _inherit = MODEL_ONBOARDING_STAGED_RECORD
 
     @api.model
-    def _ai_key(self) -> str:
-        """The Anthropic API key Settings holds, empty when none is set."""
-        return (self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("onboarding_ai_api_key") or "").strip()
+    def _ai_assistant(self):
+        """The Assistant module's model that answers outside a conversation, or None while the Assistant is not
+        installed or not set up: the lines then keep the rules' suggestions and nothing is sent."""
+        if MODEL_ASSISTANT_ANSWER not in self.env:
+            return None
+        assistant = self.env[MODEL_ASSISTANT_ANSWER]
+        return assistant if assistant._available() else None
 
     def _ask_ai(self) -> tuple[list, str]:
-        """Ask Claude about the rows of these scope lines, batch by batch, and return its answers, each as (batch, the
-        parameters it names by row key), with why it stopped, empty when it answered every batch. The calls take at most
-        the time the AI gets for a page, each waiting only what is left of it, and hold no lock."""
-        api_key = self._ai_key()
+        """Ask the assistant's model about the rows of these scope lines, batch by batch, and return its answers, each
+        as (batch, the parameters and reason it gives by row key), with why it stopped, empty when it answered every
+        batch. The calls take at most the time the AI gets for a page, each waiting only what is left of it, and hold
+        no lock."""
+        assistant = self._ai_assistant()
+        if assistant is None:
+            return [], "not set up"
         rows = self._ai_rows()
         english = self.env[MODEL_TEST_PARAMETER].sudo().with_context(lang="en_US")
         catalog = [name for name in english.search([], order="name", limit=AI_CATALOG_SIZE).mapped("name") if name]
@@ -63,7 +70,10 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
             batch = rows[start : start + AI_BATCH_ROWS]
             try:
                 answered = refine_parameters(
-                    api_key, [row for row, _group in batch], catalog, timeout=min(AI_TIMEOUT_SECONDS, remaining)
+                    assistant._structured,
+                    [row for row, _group in batch],
+                    catalog,
+                    timeout=min(AI_TIMEOUT_SECONDS, remaining),
                 )
             except AiUnavailable as error:
                 return answers, str(error)
@@ -136,8 +146,8 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
         """Give the lines of each row of the batch the parameters the AI named for it and return how many lines that
         refined. The parameters the rules staged for those lines that no line names any more are rejected, so that
         accepting every staged record does not put them into Laboratory."""
-        named = [(group, answered[row["key"]]) for row, group in batch if answered.get(row["key"])]
-        refined = self.browse().concat(group for group, _names in named)
+        named = [(group, answer) for row, group in batch if (answer := answered.get(row["key"])) and answer.parameters]
+        refined = self.browse().concat(group for group, _answer in named)
         replaced = refined.parameter_record_ids.filtered(
             lambda parameter: (
                 parameter.suggested_by == SUGGESTED_RULES
@@ -146,16 +156,23 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
             )
         )
         parameters_by_key, count = {}, 0
-        for group, names in named:
+        for group, answer in named:
             parameters = self.browse()
-            for name in names:
+            for name in answer.parameters:
                 key = name.name_en.lower()
                 # The first row to name a parameter sets its names; the others share it.
                 if key not in parameters_by_key:
                     parameters_by_key[key] = group[0]._ai_parameter(name, refined)
                 parameters |= parameters_by_key[key]
             if parameters:
-                group.write({"parameter_record_ids": [Command.set(parameters.ids)], "suggested_by": SUGGESTED_AI})
+                note = f"AI: {answer.reason}" if answer.reason else "AI"
+                group.write(
+                    {
+                        "parameter_record_ids": [Command.set(parameters.ids)],
+                        "suggested_by": SUGGESTED_AI,
+                        "suggestion_note": note,
+                    }
+                )
                 count += len(group)
         if replaced:
             linked = self.search(

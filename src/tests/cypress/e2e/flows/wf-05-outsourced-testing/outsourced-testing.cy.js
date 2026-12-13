@@ -48,7 +48,7 @@ describe("WF-05 Outsourced testing", () => {
     clearDrafts();
     suggestedTest().then((test) => {
       step("The head of department outsources the suggested test");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       // The list shows the newest samples first, and its search looks up parameters, not sample codes.
       openMenu(MENU.laboratory, MENU.schedule, MENU.outsourcingSuggestions);
       cy.contains(".o_data_row", test.code).contains("button", "Outsource").click();
@@ -95,7 +95,7 @@ describe("WF-05 Outsourced testing", () => {
           });
           cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
           step("The dispatch shows in the outsourcing schedule");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           openMenu(MENU.laboratory, MENU.schedule, MENU.outsourcingSchedule);
           cy.get(".o_switch_view.o_list").click();
           cy.contains(".o_data_row", read.code).find("td[name=expected_date]").should("contain", listedDate(expected));
@@ -176,7 +176,7 @@ describe("WF-05 Outsourced testing", () => {
   it("TC-WF05-A2 lets a lab QA enter the result the subcontractor sent back", () => {
     sentDispatch().then(({ test, dispatch }) => {
       step("The head of department records that the subcontractor received the samples");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(`${ACTIONS} button[name=action_receive]:visible`).click();
       cy.get(`${ACTIONS} button[name=action_receive]`).should("not.exist");
@@ -202,7 +202,8 @@ describe("WF-05 Outsourced testing", () => {
     clearDrafts();
     unsuggestedTest().then((test) => {
       step("The head of department outsources a test that has no suggestion, with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
+      cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", false);
       cy.openRecord(test);
       openOutsource().within(() => {
         cy.get("[name=reason] textarea").type(REASON);
@@ -228,7 +229,7 @@ describe("WF-05 Outsourced testing", () => {
     const reason = "Kết quả vượt ngưỡng phát hiện của phương pháp, đề nghị đo lại.";
     resultAwaitingApproval().then(({ test, dispatch, result }) => {
       step("The head of department rejects the subcontractor's result with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.rejectRecord(reason);
       cy.readRecord(result, ["status"]).its("status").should("eq", "rejected");
@@ -266,7 +267,7 @@ describe("WF-05 Outsourced testing", () => {
     resultAwaitingApproval("lead", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
       step("The subcontractor's result waits for approval with its warning and no assessment");
       expect(result.status).to.equal("requested");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.get(".o_test_result_display").should("contain.text", "46.0").and("contain.text", "≤ 0.010 mg/L");
       step("The head cannot approve it before assessing it");
@@ -292,7 +293,7 @@ describe("WF-05 Outsourced testing", () => {
   it("TC-WF05-E2 cancels a dispatch before any result, and its test goes in another dispatch", () => {
     sentDispatch().then(({ test, dispatch }) => {
       step("The head of department cancels a dispatch that has no result");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(`${ACTIONS} button[name=action_cancel]:visible`).click();
       cy.get(".modal:visible .modal-footer .btn-primary").click();
@@ -332,7 +333,7 @@ describe("WF-05 Outsourced testing", () => {
       });
       step("The test stays outsourced for a new dispatch");
       cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(".o_form_view").should("contain", FAILURE);
       cy.contains(`${ACTIONS} button`, "Delivery Failed").should("not.exist");

@@ -31,8 +31,9 @@
                         type="object"
                         string="Have the Customer Sign"
                         class="btn-primary"
-                        invisible="status != 'draft' or not sample_ids or not id or signing_notice"
+                        invisible="status != 'draft' or not id or signing_notice"
                     />
+                    <button name="action_correct" type="object" string="Correct" invisible="not can_correct" />
                     <button name="action_download" type="object" string="Download PDF" invisible="not attachment_id" />
                     <field name="status" widget="statusbar" statusbar_visible="draft,signed" />
                 </header>
@@ -40,21 +41,32 @@
                     <div class="alert alert-warning" role="alert" invisible="status != 'draft' or not signing_notice">
                         <field name="signing_notice" />
                     </div>
+                    <div class="alert alert-info" role="status" invisible="not other_draft_notice">
+                        <field name="other_draft_notice" />
+                    </div>
                     <div class="oe_title">
                         <label for="code" />
                         <h1><field name="code" required="0" placeholder="Filled from the sequence when left empty" /></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="request_id" readonly="status == 'signed'" />
-                            <field name="handed_over_at" readonly="status == 'signed'" />
+                            <field name="request_id" readonly="status == 'signed'" options="{'no_create': True}" />
                             <field name="handed_over_by_name" readonly="status == 'signed'" />
+                            <field name="corrected_record_id" invisible="not corrected_record_id" />
+                            <field name="correction_id" invisible="not correction_id" />
+                        </group>
+                        <group>
+                            <field name="handed_over_at" readonly="status == 'signed'" />
                             <field name="received_by_id" readonly="status == 'signed'" />
                         </group>
+                    </group>
+                    <group invisible="status == 'draft'">
                         <group>
                             <field name="signed_at" />
                             <field name="signed_device_id" invisible="signed_browser" />
                             <field name="signed_browser" invisible="not signed_browser" />
+                        </group>
+                        <group>
                             <field name="sent_at" />
                             <field name="attachment_id" options="{'no_open': True}" />
                             <field name="signature_image" widget="image" options="{'size': [0, 90]}" invisible="not signature_image" />
@@ -65,16 +77,18 @@
                         <page string="Samples" name="samples">
                             <!-- Staff adjust the expected samples to what is actually handed over; the customer
                                  confirms it by signing. Extras add no test and stay with the sample. -->
-                            <field name="sample_ids" readonly="status == 'signed'">
+                            <field name="sample_ids" class="o_ml_handover_samples" readonly="status == 'signed'">
                                 <list editable="bottom">
                                     <field
                                         name="sample_id"
                                         domain="[('request_id', '=', parent.request_id)]"
-                                        options="{'no_create': True}"
+                                        options="{'no_create': True, 'no_open': True}"
+                                        width="[150]"
                                     />
-                                    <field name="physical_state" />
+                                    <field name="expected_sampling" width="[150]" optional="show" />
+                                    <field name="physical_state" required="condition" width="[110]" />
                                     <field name="expected_count" width="[120]" />
-                                    <field name="actual_count" width="[120]" />
+                                    <field name="actual_count" required="condition" width="[120]" />
                                     <field name="extra_count" width="[120]" invisible="not expected_count" />
                                     <field
                                         name="missing_count"
@@ -82,10 +96,14 @@
                                         decoration-warning="missing_count"
                                         invisible="not expected_count"
                                     />
-                                    <field name="quantity" />
-                                    <field name="excess_material" optional="show" />
-                                    <field name="condition" />
-                                    <field name="condition_note" />
+                                    <field
+                                        name="packaging_type_id"
+                                        required="condition"
+                                        options="{'no_create': True, 'no_open': True}"
+                                        width="[140]"
+                                    />
+                                    <field name="condition" width="[110]" />
+                                    <field name="condition_note" width="[160]" />
                                 </list>
                             </field>
                         </page>

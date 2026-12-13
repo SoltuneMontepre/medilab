@@ -2,9 +2,9 @@ import { addLine, choose, discard, newRecord, openMenu, openTab, pick, save, sea
 import { MENU } from "../../../support/menus";
 import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
-import { handOver } from "../../../support/reception";
+import { BOTTLE, handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
-import { STAFF, draftRecord, draftRequest, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
+import { STAFF, draftRecord, draftRequest, orderCollectionTask, orderRequest, receive, scanLabel, staffRequest, testingTasks } from "./setup";
 
 const ADMIN = "demo.administrator";
 const ACTIONS = ".o_statusbar_buttons";
@@ -23,13 +23,6 @@ function workingDayAhead(days) {
   const pad = (value) => String(value).padStart(2, "0");
   const [year, month, date] = [local.getFullYear(), pad(local.getMonth() + 1), pad(local.getDate())];
   return { iso: `${year}-${month}-${date}`, typed: `${month}/${date}/${year}` };
-}
-
-// A person scans a sample's label in Laboratory > Samples > Scan Label.
-function scanLabel(code) {
-  cy.visit("/odoo/action-sol_laboratory.action_medilab_sample_scan");
-  cy.get(".modal .o_field_widget[name=code] input").type(code);
-  cy.get(".modal button[name=action_confirm]").click();
 }
 
 // A scan that succeeded: the receipt is confirmed and the scan opens again, empty, for the next label.
@@ -166,7 +159,7 @@ describe("WF-02 manual test cases", () => {
           addLine("sample_ids");
           pick("sample_id", sample.code);
           cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type("0");
-          cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("500 ml");
+          pick("packaging_type_id", "Bottle");
           choose("condition", "Good");
           cy.expectRefusal({
             read: lines,
@@ -183,7 +176,7 @@ describe("WF-02 manual test cases", () => {
           cy.readRecord(record, ["sample_ids"]).its("sample_ids").should("have.length", 1);
           addLine("sample_ids");
           pick("sample_id", sample.code);
-          cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("500 ml");
+          pick("packaging_type_id", "Bottle");
           choose("condition", "Good");
           cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 2);
           cy.expectRefusal({
@@ -215,7 +208,7 @@ describe("WF-02 manual test cases", () => {
     staffRequest().then(({ samples: [sample] }) => {
       receive(sample);
       handOver(sample);
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       scanLabel(sample.code);
       scanConfirmed();
       receipts(sample).then((first) => {
@@ -258,11 +251,11 @@ describe("WF-02 manual test cases", () => {
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
       cy.contains(".o_form_sheet .alert-warning", message).should("be.visible");
-      for (const action of ["action_receive_entered", "action_receive_more_entered"]) {
+      for (const action of ["action_receive_entered", "action_open_receive_more"]) {
         cy.get(`${ACTIONS} button[name=${action}]`).should("not.exist");
       }
       step("Receiving it anyway is refused; the sample stays expected and no testing task is queued");
-      callRefused("medilab.sample", "action_receive", [[sample.id], "500 ml", "good"]).should("eq", message);
+      refAs(STAFF, BOTTLE).then(({ id }) => callRefused("medilab.sample", "action_receive", [[sample.id], 1, id, "good"]).should("eq", message));
       cy.readRecord(sample, ["status", "received_at"]).should("deep.include", { status: "expected", received_at: false });
       testingTasks(sample).should("be.empty");
 
@@ -279,8 +272,8 @@ describe("WF-02 manual test cases", () => {
     });
   });
 
-  it("MTC-WF02-033 lets only the head of a testing department ask once for more, and receiving more needs the amount", () => {
-    staffRequest().then(({ samples: [sample] }) => {
+  it("MTC-WF02-033 lets only the head of a testing department ask once for more, and receiving more needs the number of samples", () => {
+    orderRequest().then(({ samples: [sample] }) => {
       receive(sample, "insufficient", "Chỉ có 50 ml.");
       callAs(STAFF, "medilab.sample", "read", [[sample.id], ["status"]]).its("0.status").should("eq", "on_hold");
       step("A Chemistry tester who is not the head is refused");
@@ -293,23 +286,26 @@ describe("WF-02 manual test cases", () => {
       collectionTasks(sample).should("be.empty");
 
       step("The head of Chemistry asks to collect it again, after which Collect Again is hidden");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(sample);
       cy.get(`${ACTIONS} button[name=action_request_recollection]:visible`).click();
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_field_widget[name=recollection_requested_at]").invoke("text").should("match", /\d/);
       cy.reload();
       cy.get(".o_form_view").should("be.visible");
       cy.get(`${ACTIONS} button[name=action_request_recollection]`).should("not.exist");
       collectionTasks(sample).should("have.length", 1);
 
-      step("Receiving more without an amount is refused");
+      step("Receiving more without the number of samples is refused");
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
-      cy.get(".o_field_widget[name=received_quantity] input").clear();
+      cy.get(`${ACTIONS} button[name=action_open_receive_more]:visible`).click();
+      cy.get(".modal .o_field_widget[name=received_count] input").clear().type("0");
+      cy.get(".modal .o_field_widget[name=sufficient] input").check();
       cy.expectRefusal({
         read: () => cy.readRecord(sample, ["status", "recollection_requested_at"]),
-        action: () => cy.get(`${ACTIONS} button[name=action_receive_more_entered]:visible`).click(),
-        message: `Enter the amount received for ${sample.code}.`,
+        action: () => cy.get(".modal button[name=action_confirm]").click(),
+        message: "Enter the number of physical samples received.",
       });
     });
   });

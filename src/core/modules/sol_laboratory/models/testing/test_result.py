@@ -34,7 +34,7 @@ from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_READER_GROUP
 from odoo.addons.sol_laboratory.fields.nullable_float import NullableFloat
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES
-from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
+from odoo.addons.sol_laboratory.services.number_text import plain_digits
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_result as TestResultBase
@@ -71,6 +71,8 @@ SYSTEM_FIELDS = frozenset(
         "check_warning",
         "booking_id",
         "machine_id",
+        "source_version_id",
+        "source_line",
         *SOURCE_FIELDS,
         *LIMIT_FIELDS,
     }
@@ -308,7 +310,9 @@ class TestResult(models.Model, TestResultBase):
                 continue
             test = result.sample_test_id.sudo()
             sample_type = test.sample_id.sample_type_id
-            way = test.parameter_method_id or test.parameter_id._default_way(sample_type)
+            way = test.parameter_method_id or (
+                test.parameter_id._default_way(sample_type) if test.parameter_id else False
+            )
             applicability = way._applicability(sample_type) if way else self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE]
             result.parameter_method_id = way
             result.sample_type_id = sample_type
@@ -639,7 +643,8 @@ class TestResult(models.Model, TestResultBase):
             return False
         for threshold, which in ((self.lod, env._("below LOD")), (self.loq, env._("below LOQ"))):
             if threshold is not False and self.value < threshold:
-                shown = plain_number(env, threshold)
+                digits = max(self.value_decimals or 0, plain_digits(threshold))
+                shown = formatLang(env, threshold, digits=digits, rounding_method="HALF-UP")
                 unit = self.unit_id.with_env(env).name
                 return f"<{shown} {unit} ({which})" if unit else f"<{shown} ({which})"
         return False
@@ -685,8 +690,16 @@ class TestResult(models.Model, TestResultBase):
         return self._approval_levels()[-1:]
 
     def _approval_department(self):
-        # The department that tested it, also once its testing task is done, for the change requests on it.
-        return self.sample_test_id._tested_by()
+        # The department the test belongs to, also once its testing task is done, for the change requests on it, and
+        # before it has one, such as a test outsourced before a department received its sample.
+        return self.sample_test_id._testing_department()
+
+    def _approval_department_matches(self, department, person):
+        # A result whose test belongs to no department, such as one the customer accepted on a subcontracted way that no
+        # in-house way of the sample's type backs, is approved by the Lab Head, who belongs to every department.
+        if not department:
+            return bool(person) and self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
+        return super()._approval_department_matches(department, person)
 
     def _approval_content_fields(self):
         return CONTENT_FIELDS
@@ -723,7 +736,7 @@ class TestResult(models.Model, TestResultBase):
             test.sample_id.request_id, self.env._("A reported result is corrected.")
         )
         test._progress(test._work_status())
-        test._open_testing_task(test._tested_by(), change_request.requested_change)
+        test._open_testing_task(test._testing_department(), change_request.requested_change)
         return version
 
     def _approval_set_state(self, state):
@@ -752,7 +765,7 @@ class TestResult(models.Model, TestResultBase):
         for result in self.sudo():
             result._approval_restart()
             test = result.sample_test_id
-            test._open_testing_task(test._tested_by(), note)
+            test._open_testing_task(test._testing_department(), note)
 
     def _approval_notify_rejected(self, reason):
         self.ensure_one()

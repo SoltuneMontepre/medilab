@@ -23,7 +23,7 @@ spec:
           args:
             - odoo
             - --database=medilab
-            - --init=sol_laboratory,sol_commerce,sol_inventory,sol_theme,sol_demo
+            - --init=sol_laboratory,sol_commerce,sol_inventory,sol_theme,sol_assistant,sol_demo
             - --update=all
             - --max-cron-threads=0
             # With workers, Odoo opens its HTTP port but starts no worker before it stops, so a report rendered during

@@ -72,4 +72,4 @@ class MachineBookingMissed(models.Model, MachineBookingMissedBase):
                         days=HORIZON_DAYS,
                     )
                 )
-            booking._move(slot)
+            booking._move(slot, missed=True)

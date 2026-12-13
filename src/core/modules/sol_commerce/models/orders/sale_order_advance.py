@@ -30,11 +30,11 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
         fields = super().fields_get(allfields, attributes)
         if self.env.su or self.env.user.has_group(ALL_ORDERS_GROUP):
             return fields
-        # Only the Head of Sales is offered no advance.
-        for name in ("advance_mode", "advance_method"):
-            field = fields.get(name)
-            if field and "selection" in field:
-                field["selection"] = [choice for choice in field["selection"] if choice[0] != ADVANCE_NONE]
+        # Only the Head of Sales is offered no advance on editable selectors; advance_mode on the order form is
+        # readonly and keeps its label so salespeople read "No advance" instead of the raw key.
+        field = fields.get("advance_method")
+        if field and "selection" in field:
+            field["selection"] = [choice for choice in field["selection"] if choice[0] != ADVANCE_NONE]
         return fields
 
     def _quotation_missing_field_errors(self, lines):

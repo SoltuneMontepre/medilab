@@ -288,16 +288,29 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             )
             line.default_way_notice = " ".join(notice for notice in notices if isinstance(notice, str)) or False
 
-    def _check_offered_on_sample(self):
-        """Refuse a parameter its sample type cannot be ordered on. It is checked when the line is ordered, not when a
-        stored field is recomputed, since availability changes after an order is placed."""
+    def _check_offered_on_sample(self, check_ways=True):
+        """Refuse a parameter its sample type cannot be ordered on, or a way of testing that cannot be chosen there. It
+        is checked when the line is ordered, not when a stored field is recomputed, since availability changes after an
+        order is placed."""
         for line in self._catalog_lines().filtered("sample_type_id"):
             sample_type = line.sample_type_id
             refusals = [
                 parameter.with_context(**{WAY_BY_METHOD: True})._order_refusal(sample_type)
                 for parameter in line._parameters()
             ]
-            refusals = [refusal for refusal in refusals if refusal]
+            refusals = [refusal for refusal in refusals if isinstance(refusal, str) and refusal]
+            if check_ways:
+                way = line.parameter_method_id.sudo().with_context(**{WAY_BY_METHOD: True})
+                blocked = way and way._blocked_reason(sample_type)
+                if blocked and not refusals:
+                    refusals.append(
+                        self.env._(
+                            "%(way)s cannot be chosen on %(sample_type)s: %(reason)s",
+                            way=way.display_name,
+                            sample_type=sample_type.display_name,
+                            reason=blocked,
+                        )
+                    )
             if refusals:
                 raise ValidationError(" ".join(refusals))
 
@@ -581,7 +594,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         parts = self.linked_line_ids if "sample_id" in vals else self.browse()
         if parts:
             parts.write({"sample_id": vals["sample_id"]})
-        if {"product_id", "sample_type_id", "sample_id", "linked_line_id"} & set(vals):
+        if {"product_id", "sample_type_id", "sample_id", "linked_line_id", "parameter_method_id"} & set(vals):
             self._check_offered_on_sample()
         return result
 

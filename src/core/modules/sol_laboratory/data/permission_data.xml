@@ -268,6 +268,17 @@
         <field name="action">edit</field>
         <field name="scope">own_department</field>
     </record>
+    <record id="permission_sample_portion_read_all" model="medilab.permission">
+        <field name="name">Read sample portions</field>
+        <field name="document_model">medilab.sample.portion</field>
+        <field name="action">read</field>
+    </record>
+    <record id="permission_sample_portion_read_own_department" model="medilab.permission">
+        <field name="name">Read sample portions of their department</field>
+        <field name="document_model">medilab.sample.portion</field>
+        <field name="action">read</field>
+        <field name="scope">own_department</field>
+    </record>
     <record id="permission_handover_record_read_all" model="medilab.permission">
         <field name="name">Read handover records</field>
         <field name="document_model">medilab.handover.record</field>
@@ -468,6 +479,30 @@
         <field name="name">Delete tasks</field>
         <field name="document_model">medilab.task</field>
         <field name="action">delete</field>
+    </record>
+    <record id="permission_task_read_any_department" model="medilab.permission">
+        <field name="name">Read tasks of every department</field>
+        <field name="document_model">medilab.task</field>
+        <field name="action">read</field>
+        <field name="scope">any_department</field>
+    </record>
+    <record id="permission_task_create_any_department" model="medilab.permission">
+        <field name="name">Create tasks of every department</field>
+        <field name="document_model">medilab.task</field>
+        <field name="action">create</field>
+        <field name="scope">any_department</field>
+    </record>
+    <record id="permission_task_edit_any_department" model="medilab.permission">
+        <field name="name">Edit tasks of every department</field>
+        <field name="document_model">medilab.task</field>
+        <field name="action">edit</field>
+        <field name="scope">any_department</field>
+    </record>
+    <record id="permission_task_delete_any_department" model="medilab.permission">
+        <field name="name">Delete tasks of every department</field>
+        <field name="document_model">medilab.task</field>
+        <field name="action">delete</field>
+        <field name="scope">any_department</field>
     </record>
     <record id="permission_task_read_own_department" model="medilab.permission">
         <field name="name">Read tasks of their department</field>
@@ -726,6 +761,26 @@
         <field name="document_model">medilab.measurement.unit</field>
         <field name="action">delete</field>
     </record>
+    <record id="permission_packaging_type_create_all" model="medilab.permission">
+        <field name="name">Create packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_packaging_type_edit_all" model="medilab.permission">
+        <field name="name">Edit packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_packaging_type_archive_all" model="medilab.permission">
+        <field name="name">Archive packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">archive</field>
+    </record>
+    <record id="permission_packaging_type_delete_all" model="medilab.permission">
+        <field name="name">Delete packaging types</field>
+        <field name="document_model">medilab.packaging.type</field>
+        <field name="action">delete</field>
+    </record>
     <record id="permission_parameter_authorization_create_all" model="medilab.permission">
         <field name="name">Create parameter authorizations</field>
         <field name="document_model">medilab.parameter.authorization</field>
@@ -931,6 +986,41 @@
     <record id="permission_regulation_limit_delete_all" model="medilab.permission">
         <field name="name">Delete regulation limits</field>
         <field name="document_model">medilab.regulation.limit</field>
+        <field name="action">delete</field>
+    </record>
+    <record id="permission_result_file_format_create_all" model="medilab.permission">
+        <field name="name">Create result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_result_file_format_edit_all" model="medilab.permission">
+        <field name="name">Edit result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_result_file_format_archive_all" model="medilab.permission">
+        <field name="name">Archive result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">archive</field>
+    </record>
+    <record id="permission_result_file_format_delete_all" model="medilab.permission">
+        <field name="name">Delete result file formats</field>
+        <field name="document_model">medilab.result.file.format</field>
+        <field name="action">delete</field>
+    </record>
+    <record id="permission_result_file_column_create_all" model="medilab.permission">
+        <field name="name">Create result file columns</field>
+        <field name="document_model">medilab.result.file.column</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_result_file_column_edit_all" model="medilab.permission">
+        <field name="name">Edit result file columns</field>
+        <field name="document_model">medilab.result.file.column</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_result_file_column_delete_all" model="medilab.permission">
+        <field name="name">Delete result file columns</field>
+        <field name="document_model">medilab.result.file.column</field>
         <field name="action">delete</field>
     </record>
     <record id="permission_sample_type_create_all" model="medilab.permission">

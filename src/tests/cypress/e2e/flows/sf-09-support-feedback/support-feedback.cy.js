@@ -146,6 +146,7 @@ describe("SF-09 Customer support and feedback", () => {
 
     cy.visit("/my/account");
     cy.contains("main dd", /^KH\./);
+    cy.get("main a[href='/my/settings']").click();
     cy.get("main select[name=lang]").select("en_US");
     cy.get("main form[action='/my/language'] button[type=submit]").click();
     cy.get("main select[name=lang]").should("have.value", "en_US");
@@ -168,7 +169,7 @@ describe("SF-09 Customer support and feedback", () => {
       contents: Cypress.Buffer.from(LOGO, "base64"),
       fileName: "logo.png",
       mimeType: "image/png",
-    });
+    }, { force: true });
     cy.get("main form[action='/my/logo'] button[type=submit]").click();
     cy.get("main .o_medilab_account_logo img").should("be.visible");
   });

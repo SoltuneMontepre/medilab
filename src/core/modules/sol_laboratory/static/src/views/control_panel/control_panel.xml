@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!-- Actions whose context has view_switcher_left show the view switcher after the title instead of on the right. -->
+    <!-- Actions whose context has view_switcher_left show the view switcher and quick Group selector after the title. -->
     <t t-name="sol_laboratory.ControlPanel" t-inherit="web.ControlPanel" t-inherit-mode="extension">
         <xpath expr="//t[@t-if='this.env.config.viewSwitcherEntries?.length &gt; 1']" position="attributes">
             <attribute name="t-if">this.env.config.viewSwitcherEntries?.length &gt; 1 and !(this.env.searchModel?.globalContext?.view_switcher_left and !this.uiService.isSmall)</attribute>
@@ -17,12 +17,45 @@
                             t-custom-click="(ev, isMiddleClick) => this.switchView(view.type, isMiddleClick)">
                         <i class="oi oi-fw" t-att-data-icon="view.icon" aria-hidden="true"/>
                         <span t-if="view.type === 'list'">List</span>
+                        <span t-elif="view.type === 'kanban'">Board</span>
                         <span t-elif="view.type === 'calendar'">Calendar</span>
                         <span t-elif="view.type === 'timeline'">Timeline</span>
                         <span t-else="" t-out="view.name"/>
                     </button>
                 </t>
             </nav>
+
+            <Dropdown t-if="this.showTaskQuickGroup and this.taskGroupItems.length"
+                      menuClass="'o_ml_cp_group_menu'">
+                <button type="button"
+                        class="btn btn-secondary o_ml_cp_group_btn d-print-none"
+                        t-att-class="{ active: this.hasActiveTaskGrouping }">
+                    <i class="oi" data-icon="tune" aria-hidden="true"/>
+                    <span t-if="this.activeTaskGroupLabel">
+                        Group: <strong t-out="this.activeTaskGroupLabel"/>
+                    </span>
+                    <span t-else="">Group</span>
+                    <i class="oi o_ml_cp_caret" data-icon="keyboard_arrow_down" aria-hidden="true"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem
+                        tag="'button'"
+                        class="{ selected: !this.hasActiveTaskGrouping }"
+                        onSelected="() => this.clearTaskGrouping()">
+                        <span>None (Ungrouped)</span>
+                    </DropdownItem>
+                    <div role="separator" class="dropdown-divider"/>
+                    <t t-foreach="this.taskGroupItems" t-as="gItem" t-key="gItem.id">
+                        <t t-set="isGroupActive" t-value="this.isTaskGroupItemActive(gItem)"/>
+                        <DropdownItem
+                            tag="'button'"
+                            class="{ selected: isGroupActive }"
+                            onSelected="() => this.selectTaskGroup(gItem)">
+                            <span t-out="gItem.description"/>
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
         </xpath>
     </t>
 

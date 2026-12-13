@@ -43,12 +43,12 @@ class TestUnitWf06(HttpCase, ReportCase):
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)
 
     def new_order(self, contact):
-        """The confirmed order of the lead request with the contact, nothing paid."""
+        """The confirmed portal order of the lead request with the contact, nothing paid."""
         return self.env[MODEL_SALE_ORDER].create(
             {
                 "partner_id": contact.id,
                 "customer_id": self.customer.partner_id.id,
-                "source": "sales",
+                "source": "portal",
                 "state": "sale",
                 "order_status": "confirmed",
                 "test_request_id": self.request.id,

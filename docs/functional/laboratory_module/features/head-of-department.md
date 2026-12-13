@@ -55,7 +55,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Rule                | Description                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Queue | Testing tasks queue by department. The head assigns them or an authorized tester claims them; team membership does not create a separate testing queue. A testing task whose tester proposed a slot waits in the queue of the head and the Lab Head until one of them books it or returns it to the plan. |
-| Assignment | The head assigns a sample's department tasks or one task to a person authorized by the Lab Head for each parameter. The department's plan proposes a booking for the agreed way. Reassignment to another person requires a reason, which the new tester's notice gives and the sample test's form shows. A testing task stays in the department of its way of testing; the assign dialog shows only that department. Another task moved to another department also requires a reason, and a head who moves one still reads it, but no longer changes it, so its form stays open, read-only. |
+| Assignment | The head assigns a sample's department tasks or one task to a person authorized by the Lab Head for each parameter, from the tasks or from a test on the sample's Tests tab. The department's plan proposes a booking for the agreed way. Reassignment to another person requires a reason, which the new tester's notice gives and the sample test's form shows. A testing task stays in the department of its way of testing; the assign dialog shows only that department. Another task moved to another department also requires a reason, and a head who moves one still reads it, but no longer changes it, so its form stays open, read-only. |
 | Adjusting | The head moves or cancels not-started bookings of the department. Changes synchronize its tester, machine when needed and required location reservations; cancelling asks for confirmation first and returns its sample test to the plan without cancelling it. A booking the head places or moves by hand is pinned: plan revisions do not move it and report a conflict instead. |
 | Booking approval | The department's plan places a booking for each assigned or claimed task. When it is feasible before the due date, it is reserved at once: its tester, machine when needed and required locations together, and the tester is notified. A slot its tester proposed by hand stays pinned for the head's approval, or the Lab Head's; the head may instead return it to the plan, which places it again. A tester's proposed slot sends the head the `machine_booking.proposed` notification. |
 | Booking for a tester | Book Machine, on a testing task in the department queue, on the task's form and on a proposed booking in the machine schedule, opens a dialog with the plan's tester, machine and start. The head chooses an authorized tester of the department, a machine linked to the booking's testing method and a start; a tester other than the task's assignee needs a reason. Booking assigns the task to the tester, places the booking there and approves it, or does nothing when the slot is not free. It is offered once the department has received the sample. |
@@ -91,7 +91,7 @@ Acceptance criteria:
 - A running booking is not moved by a plan revision.
 - A move whose planned finish passes its internal due date is held back, and its booking keeps its slot, until Sales records the customer's agreement to a new date.
 - A booking the head moved by hand stays where it is when the plan is recalculated, and the conflict is reported.
-- A booking its own tester moved is not pinned, and a revision may move it.
+- A missed booking its own tester rescheduled is not pinned, and a revision may move it.
 - GC-01: urgent X displaces Z and Y; Y's move is held back and so is Z's; X is flagged at risk until the head records OverTime, after which the revision puts X, Z and Y before the end of Wednesday and the head approves it without asking any customer.
 - A risk sends an initial notice and remains in daily consolidated summaries until resolved.
 - A manual due-date override survives a customer-date change; automatic dates are recalculated.
@@ -127,14 +127,15 @@ Follows [Reception](../overview.md#reception), [Results](../overview.md#results)
 
 | Rule          | Description                                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------ |
-| Handover | A person of the department records when and by whom it received a sample by scanning its label through the web interface. |
-| Collect again | Asking for an insufficient sample, or for a sample whose delivery to a subcontractor failed, to be collected again schedules a sample collection task for sample delivery staff. The sample waits on hold with its lab code, sample tests and testing tasks. |
+| Handover | Handing a sample over to the department puts a Department receipt task (phòng ban tiếp nhận mẫu) in the department's queue, due 4 hours later by default, and notifies its people. A person of the department records when and by whom it received the sample by scanning its label, or the label of the department's own portion of a split sample, through the web interface, or with **Receive** on the handover, which the task opens and the list of handovers and the sample's handovers offer to the department's people; either ends the task. Scanning the label of a sample the department already received keeps the first receipt and warns when and by whom it was received. |
+| Collect again | Asking for an insufficient sample, or for a sample whose delivery to a subcontractor failed, to be collected again, on the web or from the sample whose label they scan in Medilab Mobile, schedules a sample collection task for sample delivery staff. The sample waits on hold with its lab code, sample tests and testing tasks. |
 | Approval | The head signs or rejects results at the result approval level, recording a rejection reason. They may approve a result they entered, including when they are the department's only result signer. The Lab Head reviews the approved results and signs the report before issue. |
 | Cancelling    | The head cancels a sample test of the department that has no approved result, with a reason. Cancelling is offered only on a test the head's department is testing. Its testing task and its own booking end, and the report leaves it out. Bookings sharing its machine interval continue unchanged. |
 
 Acceptance criteria:
 
-- Scanning a sample's label records the handover for the scanner's department and puts the department's testing tasks for the sample in its queue; scanning it again adds none. A person outside the department is refused.
+- Scanning a sample's label, or the label of the department's own portion of it, records the handover for the scanner's department and puts the department's testing tasks for the sample in its queue; scanning it again adds none and warns that the department already received it. A person outside the department is refused, and so is the label of another department's portion.
+- Handing a sample over to the department queues a receipt task for it and notifies the department's people; **Receive** on the handover records the receipt like scanning the label, and either ends the task. **Receive** is offered and allowed only to the department's people.
 - Asking for a sample to be collected again creates a sample collection task and records who asked and when.
 - The head of the department that tested a result is notified when its tester submits it for approval.
 - Rejecting a result sends its sample test back to testing, opens a new testing task for it assigned to the same tester, tells them the reason and proposes a new booking for the retest in the department's plan.
@@ -155,7 +156,12 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Subcontractor | The head outsources to a subcontractor in use under its contract; its accreditation is not checked. A sent dispatch is received and its results approved. |
 | Receipt | The subcontractor confirms receipt of a sent dispatch on the portal, which marks it received and notifies the head; for a subcontractor that does not use the portal, the head marks it received. Results are entered only once the dispatch is received. |
 | Failed delivery | A dispatch is sent once its carrier takes it. A delivery that fails cancels the sent dispatch with the carrier's reason, before any result, and its tests stay outsourced. Once the same sample is received again through WF-02 Sample reception and handover, the head puts them in a new dispatch. |
-| Emergency | The head may initiate outsourcing for a waiting or assigned test with a reason, without waiting for a scheduler suggestion. Only the department testing a test with no suggestion sees the emergency action, and its reason is shown on the test. The head chooses a subcontracted way with the test's parameter and method; the customer is neither told nor asked. Its not-started bookings are cancelled and its sample tests go in a draft dispatch. |
+| Emergency | The head may initiate outsourcing for a waiting, assigned or in-testing test with a reason, without waiting for a scheduler suggestion. Only the department testing a test with no suggestion, and the [Lab Head](lab-head.md), who belongs to every department, see the emergency action, and its reason is shown on the test. Before a department received the sample, the department testing it is the one whose head approves its result, below. The head chooses a subcontracted way with the test's parameter and method; the customer is neither told nor asked. Its not-started bookings are cancelled and its sample tests go in a draft dispatch. |
+| Where | The head outsources a test from the row of the test on its sample's Tests tab, from the test itself, from the outsourcing suggestions and from the planning board, and a person who reads test requests, such as the Lab Head, also from the row of the test on its test request's Tests tab; each opens the same dialog, which then opens the subcontractor's draft dispatch. |
+| No result | A test is outsourced only while it is waiting, assigned or in testing and has no result, also one whose rejected result stays on record; every place hides the Outsource action otherwise. A test in testing without a result, such as one whose machine broke down during the measurement, may still be outsourced: its running booking ends at once, which frees its machine and rooms from then on, its testing task is closed and the started measurement is not recorded. |
+| Sample held | A test is outsourced only once the laboratory holds its sample: from its receipt, while it is received, in a department or in testing, also before a department received it. While the sample is expected, being collected or on hold, every place hides the Outsource action and outsourcing is refused, from a suggestion, straight away or from the planning board. |
+| Approval | The head of the department the test belongs to approves the outsourced result ([Result approval](../overview.md#results)): the department of its testing task, or for a test outsourced before a department received its sample, of the way of testing the customer accepted, else of the default in-house way of its parameter on the sample's type, else of the in-house way the Lab Head routed it to. The head of another department cannot approve it. A test none of these gives a department, such as one the customer accepted on a subcontracted way of a parameter the laboratory never tests in-house, is approved by the Lab Head. The head of that department is also the one notified when the dispatch is received and when the result is sent for approval. |
+| Sending | The dispatch shows the Send action only once it can be sent; until then it says what is still missing, such as its sample delivery staff or delivery service. |
 
 Acceptance criteria:
 
@@ -164,12 +170,21 @@ Acceptance criteria:
 - A sent dispatch appears on the outsourcing schedule with its expected date.
 - Sending a dispatch notifies each portal user of its subcontractor once; the notice never names the customer.
 - A dispatch records either the sample delivery staff who took it or the delivery service and tracking number.
-- Outsourcing a test straight away without a reason is refused; a test already in testing cannot be outsourced straight away.
+- Outsourcing a test straight away without a reason is refused; a test that has a result cannot be outsourced.
+- Outsourcing a test in testing without a result ends its running booking, closes its testing task and records no result.
 - Only subcontracted ways with the test's parameter and method are suggested or can be chosen for outsourcing.
 - Outsourcing, from a suggestion or straight away, through a way whose method differs from the one the customer accepted is refused.
 - A test of a customer's own test request cannot be outsourced to that customer as a subcontractor.
 - A subcontractor cannot enter results for a dispatch that is not received.
 - A sample test is in one dispatch that is not cancelled.
+- A sample's Tests tab and a test request's Tests tab show the Outsource action on a waiting, assigned or in-testing test without a result that has a subcontracted way only to people who create dispatches, and, for a test without a suggestion, only to the department testing it and the Lab Head; testers and Sales never see it.
+- A test request's Outsource action, which only people who read test requests see, opens the same dialog as the sample's, and confirming it opens the subcontractor's draft dispatch.
+- Outsourcing a test that has a result is refused, and its Outsource action is hidden on the test request, the sample, the test, the outsourcing suggestions and the planning board.
+- The Lab Head, even when belonging to no department, outsources a test of any department straight away with a reason, from the test request, the sample, the test and the planning board; a head of another department is refused.
+- While a test's sample is expected, being collected or on hold, neither the head nor the Lab Head sees the Outsource action, and outsourcing it from a suggestion, straight away or from the planning board is refused; once the laboratory has received the sample, both may outsource it, also before a department received it.
+- A test the Lab Head outsourced before any department received its sample, whose result the subcontractor entered on the portal, is approved by the head of the department of the way the customer accepted, or else of the default in-house way or of the way the Lab Head routed it to; the head of another department cannot approve it, and the result waits on the approving head's dashboard and in Medilab Mobile.
+- The result of a test no way gives a department is approved by the Lab Head.
+- A draft dispatch without sample tests, a carrier or an expected date, or whose subcontractor or default contact person is archived, does not show Send and says why.
 - Only people who can read dispatches read the subcontractor's report; a subcontractor never reads another subcontractor's report or the customer.
 
 ### 4. Laboratory files (US-HD15, US-HD16)
@@ -178,7 +193,7 @@ Follows [Laboratory files](../overview.md#laboratory-files).
 
 | Rule          | Description |
 | ------------- | ----------- |
-| Sample folders | Creating a sample's folders adds the raw-data and result folders it does not have yet, owned by the person who creates them, syncing every file upload-only; the owner adds the members. Assigning or claiming a testing task of the head's department creates the folders the sample still lacks, owned by the head, and adds the person as a member, so the head creates folders or adds testers by hand only for anything else. |
+| Sample folders | Creating a sample's folders adds the raw-data and result folders it does not have yet, owned by the person who creates them, syncing every file upload-only; the owner adds the members. Assigning or claiming a testing task of the head's department creates the folders the sample still lacks, owned by the head, and adds the person as a member; a tester of the department creates them from the sample too, so the head creates folders or adds testers by hand only for anything else. |
 | Signing       | A version of a result file is signed through the approval chain of laboratory files; the signature belongs to that version and its hash. |
 
 Acceptance criteria:
@@ -207,6 +222,7 @@ Acceptance criteria:
 | Rule | Description |
 | --- | --- |
 | Department statistics | For the chosen period show completed sample tests, the share completed on time, average receipt-to-approval time, overdue sample tests, retests and workload per person. Without a chosen period they cover the last six months, the current one included. The head sees their department; the Lab Head sees all departments. |
+| Dashboard | The [testing dashboard](../../../specs/testing-dashboard.md) shows the same measures for a period on one page, with charts, and opens the tests behind each figure. |
 | Trends | The statistics open on their [trends](../../shared.md#sh-15-report-trends), by month of the date each row counts on. More completed tests and a higher on-time share are better; more overdue tests, more retests and a longer receipt-to-approval time are worse; bookings and booked hours are neither. |
 | Measures | A sample test belongs to the department of its latest testing task. It is completed in the period it is first approved, which the lab head sending its result back or a correction does not move, and on time when first approved by its internal due date; the receipt-to-approval time runs from its sample's receipt to that approval. It is overdue at the end of each month of the period, and at the end of the period, when its due date is before that moment, it reached its department by then and it was neither approved nor cancelled by then, so a test cancelled after a month still counts in it; for the current month that moment is now. A test overdue at several month ends counts once at each, so a total over months adds them up. A sample test reaches its department when its testing task opens, once the department scans the sample's label; one whose sample the department has not scanned, is on hold or waits for payment has reached none. A retest is a result entered in the period for a sample test that already had one; a correction version is not. Workload per person is the bookings starting in the period, other than cancelled ones, and their booked hours. A share or average without completed tests stays empty. |
 
@@ -257,9 +273,9 @@ Follows [Planning board](../../../specs/scheduling.md#planning-board).
 | Department plan | The head sees the department's queue in the order the plan places it, beside its machines or testers on a timeline, and plans it there. |
 | Booking | Dragging a test to a machine or tester and time opens Book Machine on that slot; the head chooses or confirms the tester and books it. |
 | Assigning | The head previews the suggested testers with their slots and assigns those they keep at once; nothing is assigned without that confirmation. |
-| Requests | The head approves or refuses a slot a tester asked for and could not reserve, or a move of a reserved booking, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. |
+| Requests | The head approves or refuses a slot a tester asked for and could not reserve, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. A move a tester asks for a reserved booking waits for the Lab Head ([US-LH14](lab-head.md)); the head sees it on the booking but neither approves nor refuses it. |
 | Push back | For an urgent test, the head pushes back the rest of a machine's day by some minutes. |
-| Ways out | A test at risk or without a slot shows why and the ways out the head may take. |
+| Ways out | A test at risk or without a slot shows why, its [bottleneck](../../../specs/scheduling.md#bottlenecks) and the ways out the head may take, such as planning OverTime for a full schedule even before the test has a tester. A running measurement past its end without a result also offers outsourcing, which ends it. |
 
 Acceptance criteria:
 
@@ -267,6 +283,7 @@ Acceptance criteria:
 - Assigning the suggested testers assigns only the tests kept in the preview and names each skipped because its suggestion changed or it got a tester meanwhile.
 - A test without a slot before its due date shows it, with outsourcing among its ways out when it has a subcontracted way of testing.
 - A test whose sample the department has not received shows as waiting for its sample and cannot be dragged.
+- A scheduled booking or run cannot be dragged by the head; only the Lab Head [pulls it earlier](lab-head.md#9-pulling-a-run-earlier-us-lh13).
 
 ## III. Related documents
 

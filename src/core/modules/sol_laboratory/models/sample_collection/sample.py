@@ -15,15 +15,17 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CODE_MIXIN,
     MODEL_DEPARTMENT,
     MODEL_EXPECTED_SAMPLING,
+    MODEL_HANDOVER_RECORD,
     MODEL_IR_ATTACHMENT,
     MODEL_LOCATION,
     MODEL_LOCK_MIXIN,
-    MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
+    MODEL_PACKAGING_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_REGULATION,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_RECEIVE_MORE,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
     MODEL_TASK,
@@ -47,7 +49,7 @@ FINISHED_STATUSES = ("rejected", "reported", "retained", "disposed", "returned",
 RECEIPT_STATUS = {"good": "received", "unusable": "rejected", "insufficient": "on_hold"}
 CONDITIONS = [("good", "Good"), ("unusable", "Unusable"), ("insufficient", "Insufficient")]
 PHYSICAL_STATES = [("solid", "Solid"), ("liquid", "Liquid"), ("gas", "Gas"), ("semi_solid", "Semi-solid")]
-HELD_INTAKE_FIELDS = frozenset({"received_quantity", "storage_location"})
+HELD_INTAKE_FIELDS = frozenset({"received_count", "packaging_type_id", "storage_location"})
 EXPECTED_INTAKE_FIELDS = HELD_INTAKE_FIELDS | {
     "physical_state",
     "condition",
@@ -71,6 +73,11 @@ def _intake_readonly(node):
     else:
         return "1"
     return f"({node.get('readonly')}) or ({readonly})" if node.get("readonly") else readonly
+
+
+def _record_id(value):
+    """The id of a record, or the id given as it is."""
+    return value.id if isinstance(value, models.BaseModel) else value
 
 
 def _progress(statuses, sent, done):
@@ -100,7 +107,7 @@ class Sample(models.Model, SampleBase):
     _permission_actions = ("read", "create", "edit")
     # The Medilab Mobile screen that opens it.
     _mobile_screen = "sample"
-    _audit_children = ("test_ids", "handover_ids", "expected_sampling_ids", "return_ids")
+    _audit_children = ("test_ids", "handover_ids", "expected_sampling_ids", "return_ids", "portion_ids")
 
     if not TYPE_CHECKING:
         # Unique laboratory code (mã PTN) from a sequence, such as PTN.26.11.0001; the only name testers see.
@@ -130,6 +137,8 @@ class Sample(models.Model, SampleBase):
         regulation_id = fields.Many2one(MODEL_REGULATION, ondelete="restrict", index="btree_not_null")
         # True when the sample's request comes from an order, so its type, regulation and tests stay as agreed.
         agreed_on_order = fields.Boolean(related="request_id.from_order")
+        # True while the test request has no agreed details to preserve.
+        request_in_draft = fields.Boolean(compute="_compute_request_in_draft")
         # Why the sample keeps a regulation that is no longer in force; empty while it is.
         regulation_notice = fields.Char(compute="_compute_regulation_notice")
         # Free notes about the sample.
@@ -141,12 +150,12 @@ class Sample(models.Model, SampleBase):
                 ("collecting", "Collecting"),
                 ("received", "Received at Laboratory"),
                 ("in_department", "In Department"),
-                ("on_hold", "On Hold"),
-                ("rejected", "Rejected"),
                 ("testing", "Testing"),
                 ("awaiting_approval", "Awaiting Approval"),
                 ("completed", "Completed"),
                 ("reported", "Reported"),
+                ("on_hold", "On Hold"),
+                ("rejected", "Rejected"),
                 ("retained", "Retained"),
                 ("disposed", "Disposed"),
                 ("returned", "Returned"),
@@ -168,8 +177,12 @@ class Sample(models.Model, SampleBase):
         received_by_id = fields.Many2one(
             MODEL_PERSON, string="Received By", readonly=True, copy=False, ondelete="restrict"
         )
-        # Amount that arrived, such as "2 bottles of 1 L".
-        received_quantity = fields.Char(string="Amount Received")
+        # Physical samples that arrived.
+        received_count = fields.Integer(string="Received Samples")
+        # What the physical samples arrived in, such as a bottle.
+        packaging_type_id = fields.Many2one(
+            MODEL_PACKAGING_TYPE, string="Packaging", ondelete="restrict", index="btree_not_null"
+        )
         # Condition staff decide on arrival, before any receipt: good, unusable or insufficient.
         condition = fields.Selection(CONDITIONS)
         # What was wrong with the sample on arrival.
@@ -190,7 +203,8 @@ class Sample(models.Model, SampleBase):
             copy=False,
             ondelete="restrict",
         )
-        # True when the sample can be asked for again: insufficient on arrival, or its subcontract delivery failed.
+        # True when the current user may ask for the sample again: they head a department that tests it, and it is
+        # insufficient on arrival or its subcontract delivery failed.
         can_collect_again = fields.Boolean(compute="_compute_can_collect_again")
         # Last day the sample is kept: the report date plus the sample type's retention days.
         retained_until = fields.Date(readonly=True, copy=False)
@@ -208,8 +222,8 @@ class Sample(models.Model, SampleBase):
         handover_ids = fields.One2many(MODEL_SAMPLE_HANDOVER, "sample_id", string="Handovers")
         # True while a department that tests the sample has no handover of it yet.
         awaiting_handover = fields.Boolean(compute="_compute_handover_progress")
-        # Departments the sample is handed over to that have not recorded its receipt yet.
-        delivering_to = fields.Char(compute="_compute_handover_progress")
+        # Notice naming the departments that have not recorded receipt of the handover.
+        handover_notice = fields.Char(compute="_compute_handover_progress")
         # The departments that test the sample, each of which it is handed over to.
         test_department_ids = fields.Many2many(
             MODEL_DEPARTMENT, string="Testing Departments", compute="_compute_test_department_ids", compute_sudo=True
@@ -232,6 +246,12 @@ class Sample(models.Model, SampleBase):
 
     _code_unique = models.Constraint("UNIQUE(code)", "The lab code of a sample must be unique.")
 
+    @api.depends("request_id.status")
+    def _compute_request_in_draft(self):
+        for sample in self:
+            request = sample.request_id.sudo()
+            sample.request_in_draft = not request or request.status == "draft"
+
     @api.depends("regulation_id.valid_until")
     def _compute_regulation_notice(self):
         for sample in self:
@@ -248,9 +268,12 @@ class Sample(models.Model, SampleBase):
             sample.expected_sample_count = sample.expected_sampling_ids._expected_count()
 
     @api.depends("status", "recollection_requested_at", "test_ids.status", "test_ids.dispatch_ids.status")
+    @api.depends_context("uid")
     def _compute_can_collect_again(self):
         for sample in self:
-            sample.can_collect_again = sample._collectable_again()
+            sample.can_collect_again = (
+                sample._collectable_again() and sample._heads_testing_department() and sample._has_permission("edit")
+            )
 
     @api.depends("request_id.status")
     def _compute_receipt_notice(self):
@@ -291,7 +314,7 @@ class Sample(models.Model, SampleBase):
                 )
             )
         agreed = AGREED_SAMPLE_FIELDS & set(vals)
-        if agreed and not self.env.su and any(sample.request_id.from_order for sample in self):
+        if agreed and not self.env.su and any(sample.request_id.from_order for sample in self.sudo()):
             raise UserError(
                 self.env._(
                     "The customer agreed this sample's type, regulation and tests on the order; change them with a "
@@ -408,6 +431,9 @@ class Sample(models.Model, SampleBase):
             lambda sample: sample.status in ("received", "in_department", "testing", "awaiting_approval", "completed")
         ):
             tests = sample.test_ids.filtered(lambda test: test.status != "cancelled")
+            if sample.test_ids and not tests:
+                sample.status = "cancelled"
+                continue
             status = _progress(tests.mapped("status"), "result_entered", "approved")
             if status and status != sample.status:
                 sample.status = status
@@ -422,9 +448,15 @@ class Sample(models.Model, SampleBase):
 
     @api.depends("received_at", "handover_line_ids.record_id.status")
     def _compute_label_ready(self):
-        signed = self.sudo().handover_line_ids.filtered(
-            lambda line: line.record_id.status == "signed" and line.record_id.request_id == line.sample_id.request_id
-        ).sample_id
+        signed = (
+            self.sudo()
+            .handover_line_ids.filtered(
+                lambda line: (
+                    line.record_id.status == "signed" and line.record_id.request_id == line.sample_id.request_id
+                )
+            )
+            .sample_id
+        )
         for sample in self:
             sample.label_ready = bool(sample.received_at) and sample in signed
 
@@ -456,14 +488,14 @@ class Sample(models.Model, SampleBase):
             {"label_printed_at": fields.Datetime.now()}
         )
 
-    def action_receive(self, quantity, condition, condition_note=None, storage_location=None):
-        """Record the condition staff decide on arrival. Only a sample in good condition is received; the system
-        rejects an unusable one and puts an insufficient one on hold, neither of them received."""
+    def action_receive(self, count, packaging_type, condition, condition_note=None, storage_location=None):
+        """Record the physical samples that arrived, what they came in and the condition staff decide on arrival. Only
+        a sample in good condition is received; the system rejects an unusable one and puts an insufficient one on
+        hold, neither of them received."""
         self._check_receipt_allowed()
         if condition not in RECEIPT_STATUS:
             raise UserError(self.env._("Condition must be good, unusable or insufficient."))
-        if not quantity:
-            raise UserError(self.env._("Enter the amount received."))
+        self._check_arrival(count, packaging_type)
         if condition == "unusable" and not condition_note:
             raise UserError(self.env._("Enter why the sample cannot be tested."))
         if any(sample.status != "expected" for sample in self):
@@ -478,7 +510,8 @@ class Sample(models.Model, SampleBase):
             )
         self._write_receipt(
             {
-                "received_quantity": quantity,
+                "received_count": count,
+                "packaging_type_id": _record_id(packaging_type),
                 "condition": condition,
                 "condition_note": condition_note,
                 "storage_location": storage_location,
@@ -489,37 +522,70 @@ class Sample(models.Model, SampleBase):
             self._record_receipt()
         elif condition == "insufficient":
             self._tell_department_heads()
+            self.request_id._close_counter_reception_if_done()
+        elif condition == "unusable":
+            self.sudo().test_ids._cancel()
+            self.request_id._close_counter_reception_if_done()
 
     def _record_receipt(self):
         """Record who received the samples and when, the first time they arrive in good condition; their requests and
         testing work follow."""
+        receiver = self._current_person()
         unreceived = self.filtered(lambda sample: not sample.received_at)
         if unreceived:
-            unreceived._write_receipt(
-                {"received_at": fields.Datetime.now(), "received_by_id": self._current_person().id}
-            )
-        # Receiving the sample is the permission that matters; its request follows with full rights.
+            unreceived._write_receipt({"received_at": fields.Datetime.now(), "received_by_id": receiver.id})
+        # Counter-received samples without a signed handover record get a pre-filled draft record automatically.
         for request in self.request_id.sudo():
+            unsigned = self.sudo().filtered(
+                lambda sample, req=request: sample.request_id == req and not sample._signed_handover_lines()
+            )
+            if unsigned:
+                self.env[MODEL_HANDOVER_RECORD].sudo()._ensure_counter_handover(request, unsigned, receiver=receiver)
             if "sample_received" in request._next_statuses():
                 request._set_status("sample_received")
         self.request_id._commit_on_receipt()
         self.request_id._finish_collections()
+        self.request_id._close_counter_reception_if_done()
+
+    def _check_arrival(self, count, packaging_type):
+        """Refuse a receipt without the number of physical samples that arrived or what they came in."""
+        if not count or count < 1:
+            raise UserError(self.env._("Enter the number of physical samples received."))
+        if not packaging_type:
+            raise UserError(self.env._("Choose the packaging the samples arrived in."))
 
     def action_receive_entered(self):
         for sample in self:
-            if not sample.received_quantity or not sample.condition:
-                raise UserError(self.env._("Enter the amount received and the condition of %s.", sample.code))
+            if not sample.received_count or not sample.packaging_type_id or not sample.condition:
+                raise UserError(
+                    self.env._(
+                        "Enter the number of physical samples received, their packaging and the condition of %s.",
+                        sample.code,
+                    )
+                )
             sample.action_receive(
-                sample.received_quantity, sample.condition, sample.condition_note, sample.storage_location
+                sample.received_count,
+                sample.packaging_type_id,
+                sample.condition,
+                sample.condition_note,
+                sample.storage_location,
             )
 
-    def action_receive_more(self, quantity, storage_location=None):
+    def _check_receive_more_allowed(self):
         self._check_receipt_allowed()
         if any(sample.status != "on_hold" for sample in self):
             raise UserError(self.env._("Only a sample on hold can receive more sample."))
-        if not quantity:
-            raise UserError(self.env._("Enter the amount received."))
-        vals = {"status": "received", "received_quantity": quantity}
+
+    def action_receive_more(self, count, packaging_type, storage_location=None):
+        self._check_receive_more_allowed()
+        self._check_arrival(count, packaging_type)
+        vals = {
+            "status": "received",
+            "received_count": count,
+            "packaging_type_id": _record_id(packaging_type),
+            "condition": "good",
+            "condition_note": False,
+        }
         if storage_location is not None:
             vals["storage_location"] = storage_location
         self._write_receipt(vals)
@@ -530,11 +596,40 @@ class Sample(models.Model, SampleBase):
         samples = self.sudo() if self._has_intake_only_access() else self
         samples._follow_tests()
 
+    def action_open_receive_more(self):
+        self.ensure_one()
+        self.check_access("read")
+        self._check_receive_more_allowed()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Receive More"),
+            "res_model": MODEL_SAMPLE_RECEIVE_MORE,
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_sample_id": self.id,
+                "default_received_count": self.received_count,
+                "default_packaging_type_id": self.packaging_type_id.id,
+                "default_storage_location": self.storage_location,
+            },
+        }
+
     def action_receive_more_entered(self):
         for sample in self:
-            if not sample.received_quantity:
-                raise UserError(self.env._("Enter the amount received for %s.", sample.code))
-            sample.action_receive_more(sample.received_quantity, sample.storage_location)
+            if not sample.received_count or not sample.packaging_type_id:
+                raise UserError(
+                    self.env._("Enter the number of physical samples received for %s and their packaging.", sample.code)
+                )
+            sample.action_receive_more(sample.received_count, sample.packaging_type_id, sample.storage_location)
+
+    def _received_text(self):
+        """The number of physical samples that arrived times what they came in, such as two bottles; empty before any
+        arrival."""
+        self.ensure_one()
+        if not self.received_count:
+            return ""
+        packaging = self.sudo().packaging_type_id.name
+        return f"{self.received_count} × {packaging}" if packaging else str(self.received_count)
 
     def action_request_recollection(self):
         """The head of a department testing the samples asks for them to be collected again: an insufficient sample on
@@ -557,8 +652,7 @@ class Sample(models.Model, SampleBase):
                         sample.code,
                     )
                 )
-            # The head of a department is its manager.
-            if not self.env.su and self.env.user not in sample.sudo()._test_departments().manager_id.user_id:
+            if not sample._heads_testing_department():
                 raise UserError(
                     self.env._(
                         "Only the head of a department that tests %s asks for it to be collected again.", sample.code
@@ -584,6 +678,11 @@ class Sample(models.Model, SampleBase):
                     "note": sample.request_id.customer_id.partner_id._display_address(),
                 }
             )
+
+    def _heads_testing_department(self):
+        """True when the current user heads a department that tests the sample: a department's head is its manager."""
+        self.ensure_one()
+        return self.env.su or self.env.user in self.sudo()._test_departments().manager_id.user_id
 
     def _collectable_again(self):
         """True when the sample is on hold after arriving insufficient, or received with a failed subcontract delivery
@@ -721,31 +820,19 @@ class Sample(models.Model, SampleBase):
 
     def _department_by_test(self):
         self.ensure_one()
-        defaults = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].search(
-            [
-                ("parameter_id", "in", self.test_ids.parameter_id.ids),
-                ("sample_type_id", "=", self.sample_type_id.id),
-                ("is_default", "=", True),
-                ("parameter_method_id.department_id", "!=", False),
-            ]
-        )
-        department_of = {default.parameter_id.id: default.parameter_method_id.department_id for default in defaults}
-        # A test keeps to the way the customer accepted, and so to its department; the department of the default way
-        # outsources a test accepted on a subcontracted way. A test with neither goes where the Lab Head routed it.
-        return {
-            test: test.accepted_method_id.department_id
-            or department_of.get(test.parameter_id.id)
-            or test.parameter_method_id.department_id
-            for test in self.test_ids
-        }
+        return {test: way.department_id for test, way in self._way_by_test().items()}
 
     @api.depends("handover_ids.status", "test_ids.parameter_method_id")
+    @api.depends_context("lang")
     def _compute_handover_progress(self):
         for sample in self:
             handovers = sample.sudo().handover_ids
             sample.awaiting_handover = bool(sample.sudo()._test_departments() - handovers.department_id)
             delivering = handovers.filtered(lambda handover: handover.status == "delivering")
-            sample.delivering_to = format_list(self.env, delivering.department_id.mapped("name"))
+            departments = format_list(self.env, delivering.department_id.mapped("name")).strip()
+            sample.handover_notice = (
+                self.env._("Waiting for %s to receive the sample.", departments) if departments else False
+            )
 
     def _test_departments(self):
         self.ensure_one()

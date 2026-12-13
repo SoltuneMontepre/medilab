@@ -5,7 +5,7 @@
         padding: 0.625rem 0.75rem;
         border: 1px solid $border-color;
         border-left-width: 4px;
-        border-radius: $border-radius;
+        border-radius: $border-radius-lg;
     }
 
     .o_booking_preview_meta {
@@ -17,7 +17,7 @@
     .o_booking_preview_strip {
         overflow-x: auto;
         border: 1px solid $border-color;
-        border-radius: $border-radius;
+        border-radius: $border-radius-lg;
     }
 
     .o_booking_preview_row {
@@ -78,7 +78,7 @@
         font-size: 0.75rem;
         border: 1px solid $o-gray-500;
         border-left-width: 3px;
-        border-radius: $o-border-radius;
+        border-radius: $o-border-radius-lg;
         background: $o-gray-200;
         color: $o-gray-700;
         container-type: inline-size;

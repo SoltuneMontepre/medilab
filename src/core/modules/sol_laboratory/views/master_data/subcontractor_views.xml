@@ -62,6 +62,15 @@
                     </group>
                     <field name="contact_person_archived" invisible="1" />
                     <notebook>
+                        <page string="Parameters" name="parameters">
+                            <field name="parameter_method_ids" readonly="1">
+                                <list>
+                                    <field name="parameter_id" />
+                                    <field name="method_id" />
+                                    <field name="turnaround_days" />
+                                </list>
+                            </field>
+                        </page>
                         <page string="Contact People" name="contact_people">
                             <field name="contact_ids" readonly="1">
                                 <list>

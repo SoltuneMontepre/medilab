@@ -33,7 +33,7 @@ describe("ScanScreen", () => {
     await fireEvent(camera, "barcodeScanned", { data: "PTN.2026.0042", type: "qr" });
 
     expect(mediLab.sent.map((sent) => sent.url)).toEqual([`${LOOKUP}PTN.2026.0042`]);
-    expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42" } });
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42", label: "PTN.2026.0042" } });
   });
 
   it("opens the sample of a typed lab code when the label cannot be read", async () => {
@@ -46,7 +46,18 @@ describe("ScanScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Mở mẫu" }));
 
     expect(mediLab.sent[0].url).toBe(`${LOOKUP}PTN.2026.0042`);
-    expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42" } });
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42", label: "PTN.2026.0042" } });
+  });
+
+  it("opens the sample of a portion's label with the label, so the sample shows and receives by the portion", async () => {
+    const portion = { code: "PTN.2026.0042-2", department: { id: 7, name: "Vi sinh" }, tests: ["Coliforms"], own: false };
+    const mediLab = fakeMediLab({ status: 200, body: sample({ portion }) });
+    await renderSignedIn(<ScanScreen />);
+
+    await fireEvent(await screen.findByTestId("camera"), "barcodeScanned", { data: "PTN.2026.0042-2", type: "qr" });
+
+    expect(mediLab.sent[0].url).toBe(`${LOOKUP}PTN.2026.0042-2`);
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42", label: "PTN.2026.0042-2" } });
   });
 
   it("says when no sample the person may see has the code", async () => {

@@ -26,7 +26,7 @@ describe("Portal notification bell", () => {
 
       step("Choosing it opens the order, and the bell has nothing unread");
       openBell();
-      cy.get(`${MENU} a.fw-semibold`).should("have.length", 1).click();
+      cy.get(`${MENU} a.is-unread`).should("have.length", 1).click();
       cy.location("pathname").should("eq", `/orders/${order.id}`);
       cy.get(BADGE).should("not.exist");
     });
@@ -43,10 +43,14 @@ describe("Portal notification bell", () => {
     cy.location("pathname").should("eq", "/orders");
     cy.get(BADGE).should("not.exist");
 
-    step("See all lists the notice, still new as it was never opened");
+    step("See all keeps the notices and the Unread filter is empty");
     openBell();
     cy.get("#notification-bell-all").click();
     cy.location("pathname").should("eq", "/my/notifications");
-    cy.get("#portal-notifications li").first().should("contain", "New");
+    cy.get("#portal-notifications li").should("have.length.at.least", 1);
+    cy.get("#portal-notifications a.is-unread").should("not.exist");
+    cy.get("main a[href='/my/notifications?filterby=unread']").click();
+    cy.contains("main", "You have no unread notifications.").should("be.visible");
+    cy.get("#portal-notifications").should("not.exist");
   });
 });

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <delete model="ir.ui.view" search="[('name', '=', 'medilab.quotation.send.form.details')]" />
     <record id="view_medilab_quotation_send_form" model="ir.ui.view">
         <field name="name">medilab.quotation.send.form</field>
         <field name="model">medilab.quotation.send</field>
@@ -35,8 +36,8 @@
                         <field name="payment_deadline" />
                         <field name="payment_method" required="advance_mode != 'none'" />
                         <field name="advance_mode" required="1" />
-                        <field name="advance_value" string="Advance (%)" digits="[16, 0]" invisible="advance_mode != 'percentage'" />
-                        <field name="advance_value" string="Advance Amount" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="advance_mode != 'fixed'" />
+                        <field name="advance_value" string="Advance (%)" digits="[16, 0]" invisible="advance_mode != 'percentage'" required="advance_mode == 'percentage'" />
+                        <field name="advance_value" string="Advance Amount" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="advance_mode != 'fixed'" required="advance_mode == 'fixed'" />
                         <field name="balance_due" invisible="advance_mode == 'full' or on_credit" />
                     </group>
                     <group string="Total">
@@ -53,7 +54,6 @@
                 </group>
                 <footer>
                     <button name="action_send" type="object" string="Send quotation" class="btn-primary" />
-                    <button name="action_preview" type="object" string="Preview" class="btn-secondary" />
                     <button special="cancel" string="Discard" class="btn-secondary" />
                 </footer>
             </form>

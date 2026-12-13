@@ -68,11 +68,22 @@ class SaleOrderTax(models.Model, SaleOrderTaxBase):
     def write(self, vals):
         if ORDER_TAX_FIELDS & set(vals) and self._frozen_by_quotation():
             raise UserError(self.env._("The tax cannot change after the quotation is sent. Revise the quotation."))
+        redated = self if "date_order" in vals else self.browse()
+        discounted = {order: order._discounted_amount() for order in redated}
         result = super().write(vals)
-        if "date_order" in vals:
-            self.order_line._lock_catalog_price()
-            self.order_line._refresh_catalog_taxes()
+        redated.order_line._lock_catalog_price()
+        redated.order_line._refresh_catalog_taxes()
+        # A percentage discount on the whole quotation follows the prices of the new date.
+        for order, amount in discounted.items():
+            if order.currency_id.compare_amounts(order._discounted_amount(), amount):
+                order._discount_lines()._recalculate_from_percentage()
         return result
+
+    def _discounted_amount(self):
+        """What a discount on the whole quotation is a percentage of: the ordered lines after their own discounts,
+        excluding VAT."""
+        self.ensure_one()
+        return sum(self._catalog_lines().mapped("price_subtotal"))
 
     def action_send_quotation(self):
         # An order quoted for the first time is dated the day it is quoted, so its lines take that day's catalog prices

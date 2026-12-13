@@ -114,19 +114,21 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
         """Set the match and the proposed action of each record. A way of testing goes last, since it reads the
         matches of its parameter and method."""
         for record in self.sorted(lambda staged: staged.kind == KIND_PARAMETER_METHOD):
-            model, matched_id, suggested = record._find_match()
+            model, matched_id, suggested, score = record._find_match()
             action = record._proposed_action(matched_id)
             record.write(
                 {
                     "record_model": model if matched_id else False,
                     "record_id": matched_id,
                     "match_suggested": suggested,
+                    "match_score": score,
                     "action": action,
                 }
             )
 
     def _find_match(self):
-        """The model, id and whether the match is a suggestion; an id of 0 is no match. A sample type or test parameter
+        """The model, id, whether the match is a suggestion and how similar its name is, 1 for a code or the same
+        name; an id of 0 is no match. A sample type or test parameter
         matches the record with the same name apart from case and spaces, a testing field the record with the very
         same name; otherwise a name suggests the most similar record."""
         self.ensure_one()
@@ -135,7 +137,8 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
         dynamic_model(self.env, model).flush_model()
         table = dynamic_model(self.env, model)._table
         if self.kind == KIND_PARAMETER_METHOD:
-            return model, self._find_pair(values), False
+            pair = self._find_pair(values)
+            return model, pair, False, 1.0 if pair else 0.0
         code = values.get("code")
         if self.kind in CODE_KINDS or (self.kind == KIND_TESTING_FIELD and code):
             query = SQL(
@@ -145,10 +148,10 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
                 normalize_code(code or ""),
             )
             found = self.env.execute_query(query)
-            return model, found[0][0] if found else 0, False
+            return model, found[0][0] if found else 0, False, 1.0 if found else 0.0
         name = values.get("name")
         if not name:
-            return model, 0, False
+            return model, 0, False, 0.0
         name_sql = SQL("COALESCE(name->>%s, name->>'en_US')", self.lang)
         same_sql = (
             SQL(r"lower(btrim(regexp_replace(%s, '\s+', ' ', 'g'))) = %s", name_sql, normalize_name(name))
@@ -156,7 +159,8 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
             else SQL("%s = %s", name_sql, name)
         )
         query = SQL(
-            "SELECT id, %(same)s AS same FROM %(table)s WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "
+            "SELECT id, %(same)s AS same, similarity(%(name)s, %(value)s) FROM %(table)s "
+            "WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "
             "ORDER BY same DESC, similarity(%(name)s, %(value)s) DESC, id LIMIT 1",
             same=same_sql,
             table=SQL.identifier(table),
@@ -165,7 +169,10 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
             threshold=NAME_MATCH_THRESHOLD,
         )
         found = self.env.execute_query(query)
-        return model, found[0][0] if found else 0, bool(found) and not found[0][1]
+        if not found:
+            return model, 0, False, 0.0
+        matched_id, same, score = found[0]
+        return model, matched_id, not same, 1.0 if same else score
 
     def _find_pair(self, values):
         """The active pair of the matched parameter and method, else 0."""

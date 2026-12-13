@@ -1,4 +1,4 @@
-import type { HandoverRecord } from "../api";
+import type { HandoverRecord, PackagingType } from "../api";
 
 /** The demo draft handover record: one cabbage handed over short by Trần Văn Bình, which demo.sample_delivery_staff
  * have the customer sign. */
@@ -21,10 +21,11 @@ export function draftRecord(values: Partial<HandoverRecord> = {}): HandoverRecor
         customer_sample_name: "Bắp cải lô A",
         expected_count: 1,
         actual_count: 1,
+        expected_sampling: [{ container_type: "Túi PE", amount: 500, unit: "g" }],
         physical_state: "Rắn",
         physical_state_code: "solid",
-        quantity: "1 small head",
-        excess_material: "",
+        packaging_type: "Bịch",
+        packaging_type_id: 3,
         condition: "Không đủ",
         condition_code: "insufficient",
         condition_note: "Below the minimum amount for the sample type.",
@@ -32,6 +33,8 @@ export function draftRecord(values: Partial<HandoverRecord> = {}): HandoverRecor
     ],
     can_record: true,
     can_sign: true,
+    corrected_record: null,
+    can_correct: false,
     ...values,
   };
 }
@@ -46,4 +49,17 @@ export function signedRecord(values: Partial<HandoverRecord> = {}): HandoverReco
     can_sign: false,
     ...values,
   });
+}
+
+/** The packaging types MediLab ships, as the list staff choose from names them in Vietnamese. */
+export function packagingTypes(): { packaging_types: PackagingType[] } {
+  return {
+    packaging_types: [
+      { id: 1, name: "Chai" },
+      { id: 2, name: "Lọ" },
+      { id: 3, name: "Bịch" },
+      { id: 4, name: "Hộp" },
+      { id: 5, name: "Khác" },
+    ],
+  };
 }

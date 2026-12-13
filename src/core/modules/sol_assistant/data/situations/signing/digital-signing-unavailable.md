@@ -1,0 +1,24 @@
+# A signed report stays in Pending Digital Signing
+Keywords: Pending Digital Signing, digital signing failed, Viettel Sign down, Retry Digital Signing, report not issued, certificate expired, certificate revoked, chữ ký số, chứng thư số, phiếu kết quả, chu ky so, chung thu so, phieu ket qua
+
+## When this applies
+The last level signed a test report while digital signing is on, and Viettel Sign is unavailable or cannot complete the signing, or the laboratory has no valid certificate.
+
+## What MediLab does by itself
+- The approvals and the reviewed PDF stand; the report is **Pending Digital Signing** and unissued, and the user is told on the screen.
+- The signing job retries the same stamped PDF with a growing delay, up to 8 attempts; an item that fails for good alerts the administrator. Administrators are also alerted when the certificate nears its end, expires or is revoked.
+- Until it is issued, the report cannot be delivered or downloaded by the customer, sends no release notification and replaces no earlier report.
+
+## Ways out
+1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.
+2. **Refresh the certificates.** Who: administrators, from the certificates list. Consequence: signing uses the valid certificate that stays valid longest. Needs first: a valid certificate at Viettel Sign.
+3. **Turn digital signing off.** Who: the administrator, in the Laboratory settings. Consequence: the report is issued at its next retry with its stamped PDF, without a digital signature. Needs first: nothing.
+
+## Not allowed
+- Nothing is shown as digitally signed unless Viettel Sign confirmed it.
+- A retry never picks up a newer template, DOCX or business record.
+
+## Who decides
+The administrator, for the certificate and the digital signing setting.
+
+Source: docs/functional/business-flows.md §WF-06-E1; docs/specs/digital-signing.md §Certificate, §Outage and retry, §Test reports; docs/specs/test-reports.md §Changes, locks and issuance; docs/functional/shared.md §SH-04

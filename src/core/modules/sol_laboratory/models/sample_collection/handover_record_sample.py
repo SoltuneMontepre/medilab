@@ -9,9 +9,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
     MODEL_HANDOVER_RECORD_SAMPLE,
     MODEL_LOCK_MIXIN,
+    MODEL_PACKAGING_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE,
 )
+from odoo.addons.sol_laboratory.constants.xml_ids import EXPECTED_SAMPLING_READER_GROUP
 from odoo.addons.sol_laboratory.models.sample_collection.sample import CONDITIONS, PHYSICAL_STATES
 
 if TYPE_CHECKING:
@@ -53,15 +55,20 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
         extra_count = fields.Integer(string="Extra Samples", compute="_compute_differences", store=True)
         # Expected physical samples not handed over; they wait for another collection or Sales cancels them.
         missing_count = fields.Integer(string="Missing Samples", compute="_compute_differences", store=True)
+        # The containers and amounts the sample's sampling groups need, such as "500 mL (1 L glass bottle)", which staff
+        # see while they record what was handed over.
+        expected_sampling = fields.Char(
+            string="Expected Sampling", compute="_compute_expected_sampling", groups=EXPECTED_SAMPLING_READER_GROUP
+        )
         # Whether the sample handed over is solid, liquid, gas or semi-solid, as staff see it at the customer's site.
         physical_state = fields.Selection(PHYSICAL_STATES)
-        # Amount handed over, such as "2 bottles of 1 L".
-        quantity = fields.Char(string="Amount", required=True)
-        # Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and
-        # stays with the sample.
-        excess_material = fields.Char(string="Excess Material")
-        # Condition as handed over: good, unusable or insufficient.
-        condition = fields.Selection(CONDITIONS, required=True)
+        # What the physical samples are handed over in, such as a bottle; empty until staff record the sample at the
+        # site.
+        packaging_type_id = fields.Many2one(
+            MODEL_PACKAGING_TYPE, string="Packaging", ondelete="restrict", index="btree_not_null"
+        )
+        # Condition as handed over: good, unusable or insufficient; empty until staff record the sample at the site.
+        condition = fields.Selection(CONDITIONS)
         # What was wrong with the sample when handed over.
         condition_note = fields.Text(string="Condition Note")
 
@@ -80,10 +87,22 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
             expected = line.sample_id.sudo().expected_sampling_ids._expected_count()
             line.expected_count = max(expected - line._handed_over_before(), 0)
 
+    @api.depends("sample_id.expected_sampling_ids")
+    @api.depends_context("lang")
+    def _compute_expected_sampling(self):
+        for line in self:
+            line.expected_sampling = line.sample_id.sudo().expected_sampling_ids._describe()
+
     def _handed_over_before(self):
-        """Physical samples of the line's sample that records signed before the line's record handed over."""
+        """Physical samples of the line's sample that records signed before the line's record handed over. A record the
+        line's record corrects handed over nothing more: the correction replaces it."""
         self.ensure_one()
-        earlier = self.sample_id.sudo()._signed_handover_lines().filtered(lambda other: other._signed_before(self))
+        corrected = self.record_id._corrected_records()
+        earlier = (
+            self.sample_id.sudo()
+            ._signed_handover_lines()
+            .filtered(lambda other: other._signed_before(self) and other.record_id not in corrected)
+        )
         return sum(earlier.mapped("actual_count"))
 
     def _signed_before(self, line):
@@ -111,6 +130,31 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
             line.extra_count = max(line.actual_count - expected, 0)
             line.missing_count = max(expected - line.actual_count, 0)
 
+    @api.onchange("sample_id")
+    def _onchange_sample_id(self):
+        sample = self.sample_id
+        if not sample or sample._signed_handover_lines():
+            return
+        if sample.received_count:
+            self.actual_count = sample.received_count
+        if sample.physical_state and not self.physical_state:
+            self.physical_state = sample.physical_state
+        if sample.packaging_type_id and not self.packaging_type_id:
+            self.packaging_type_id = sample.packaging_type_id
+        if sample.condition and not self.condition:
+            self.condition = sample.condition
+        if sample.condition_note and not self.condition_note:
+            self.condition_note = sample.condition_note
+
+    def _fill_receipt(self, vals):
+        """Write a sample's receipt details on the line: all of them while the line records no condition yet, and once
+        it does only those it leaves empty."""
+        self.ensure_one()
+        recorded = bool(self.condition)
+        updates = {key: value for key, value in vals.items() if key != "sample_id" and not (recorded and self[key])}
+        if updates:
+            self.write(updates)
+
     @api.model_create_multi
     def create(self, vals_list):
         self._check_draft(self.env[MODEL_HANDOVER_RECORD].browse([vals["record_id"] for vals in vals_list]))
@@ -127,3 +171,15 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
     def _check_draft(self, records):
         if any(record.status == "signed" for record in records):
             raise UserError(self.env._("Samples on a signed handover record cannot be changed."))
+
+    def _not_replaced(self):
+        """The lines whose sample no signed correction of their record lists: a correction replaces the record it
+        corrects for its samples."""
+        return self.filtered(
+            lambda line: (
+                line.sample_id
+                not in line.record_id.sudo()
+                .correction_ids.filtered(lambda correction: correction.status == "signed")
+                .sample_ids.sample_id
+            )
+        )

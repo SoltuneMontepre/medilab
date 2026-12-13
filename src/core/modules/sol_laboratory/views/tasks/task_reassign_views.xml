@@ -41,7 +41,7 @@
         <field name="binding_view_types">list</field>
         <field
             name="group_ids"
-            eval="[Command.set([ref('group_permission_task_edit_all'), ref('group_permission_task_edit_own_department')])]"
+            eval="[Command.set([ref('group_permission_task_edit_all'), ref('group_permission_task_edit_any_department'), ref('group_permission_task_edit_own_department')])]"
         />
     </record>
 </odoo>

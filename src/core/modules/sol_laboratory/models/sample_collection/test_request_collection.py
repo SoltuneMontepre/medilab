@@ -4,12 +4,18 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MAIL_MESSAGE,
     MODEL_PERSON,
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TEST_REQUEST,
 )
-from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REQUEST_COUNTER_RECEPTION
+from odoo.addons.sol_laboratory.constants.tasks import (
+    SAMPLE_COLLECTION_CODE,
+    SAMPLE_RECEPTION_ACTION,
+    SAMPLE_RECEPTION_TRIGGER,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_request as TestRequestCollectionBase
@@ -46,6 +52,8 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         can_open_trip_record = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user may confirm that the request's collected samples arrived at the laboratory.
         can_confirm_collection_arrival = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user may record that their started collection of the request failed.
+        can_fail_collection = fields.Boolean(compute="_compute_collection_trip_actions")
 
     def _collection_tasks_by_request(self, tasks):
         """Return matching sample collection tasks indexed by request id."""
@@ -69,6 +77,7 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         return by_request
 
     @api.depends("status")
+    @api.depends_context("lang", "tz")
     def _compute_collection_info(self):
         tasks = self.env[MODEL_TASK].sudo()
         by_request = self._collection_tasks_by_request(tasks)
@@ -95,8 +104,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         for request in self:
             task = request._my_collection_task()
             request.can_start_collection = task.can_start
-            request.can_open_trip_record = task.is_collection and task.status == "in_progress"
+            request.can_open_trip_record = task.status == "in_progress" and task.can_open_trip_record
             request.can_confirm_collection_arrival = task.can_confirm_arrival
+            request.can_fail_collection = task.can_fail_collection
 
     def _my_collection_task(self):
         """The open collection task of the request that the current user claimed, which the request's form offers the
@@ -124,6 +134,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
             raise UserError(self.env._("You have no collection of %s to carry out.", self.code))
         return task
 
+    def action_open_start_collection(self):
+        return self._collection_trip_task().action_open_start_collection()
+
     def action_start_collection(self):
         self._collection_trip_task().action_start()
 
@@ -132,6 +145,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
 
     def action_open_collection_arrival(self):
         return self._collection_trip_task().action_open_arrival()
+
+    def action_open_collection_failure(self):
+        return self._collection_trip_task().action_open_collection_failure()
 
     @api.depends(
         "report_recipient_id.name",
@@ -162,3 +178,37 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
             ],
             "context": {"create": False},
         }
+
+    def _create_counter_reception_task(self):
+        """Create a counter reception task for a confirmed drop-off test request and notify the role holders."""
+        tasks = self.env[MODEL_TASK]
+        messages = self.env[MODEL_MAIL_MESSAGE]
+        for request in self.sudo():
+            if tasks._system_tasks_of(request, SAMPLE_RECEPTION_ACTION):
+                continue
+            task = tasks._create_for_event(SAMPLE_RECEPTION_TRIGGER, document=request)
+            task_type = task.type_id[:1]
+            people = (
+                task_type.role_id.sudo().person_ids.filtered(lambda person: bool(person.active and person.user_id))
+                if task_type.route == "role"
+                else task.assignee_id
+            )
+            messages.raise_event(
+                EVENT_TEST_REQUEST_COUNTER_RECEPTION,
+                request,
+                f"test_request:{request.id}:counter_reception",
+                lambda env, req=request: env._(
+                    "Test request %(code)s of %(customer)s awaits counter sample reception.",
+                    code=req.code,
+                    customer=req.customer_id.name,
+                ),
+                subject=request.code,
+                partners=people.user_id.partner_id,
+            )
+
+    def _close_counter_reception_if_done(self):
+        """Close the counter reception task once no sample of the request is still expected."""
+        tasks = self.env[MODEL_TASK]
+        for request in self.sudo():
+            if not request.sample_ids.filtered(lambda sample: sample.status == "expected"):
+                tasks._close_for_document(request, SAMPLE_RECEPTION_ACTION)

@@ -33,7 +33,7 @@ module "dns" {
       }
     },
     {
-      for key, record in var.mail_dns_records : "brevo_${key}" => merge(record, { proxied = false })
+      for key, record in local.mail_dns_records : "brevo_${key}" => merge(record, { proxied = false })
     },
   )
 }

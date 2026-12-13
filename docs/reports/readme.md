@@ -6,7 +6,7 @@ Documents, diagrams and supporting material that belong to no other folder.
 - [VILAS accreditation scopes](vilas/readme.md): the accredited tests of four VILAS laboratories from the BoA organisation search, as CSV, which ground the Laboratory catalog
 - [Context diagram](context-diagram/readme.md): the DFD level 0 diagram of the subsystem, with its 13 entities, 70 flows and the deviations from the capstone proposal
 - [Use case diagram](use-case-diagram/readme.md): the use cases of the Laboratory and E-commerce modules traced to their user stories, with the deviations from the proposal and the script that draws the diagram
-- [Conceptual ERD](erd-diagram/readme.md): the business concepts of the Laboratory and E-commerce modules in Chen notation, as an overview and one diagram per area, with the findings on the conceptual model, the deviations from the proposal and the script that draws the diagrams
+- [Conceptual ERD](erd-diagram/readme.md): the business concepts of the Laboratory and E-commerce modules in crow's foot notation, as an overview and one diagram per area, with the findings on the conceptual model, the deviations from the proposal and the script that draws the diagrams
 - [Database diagrams](database-diagram/readme.md): the physical ERDs of the capstone report's database design in crow's foot notation, with the keys and foreign keys of each table, drawn from the Prisma files by its script
 - [Activity diagrams](activity-diagram/readme.md): the system activity map and an activity diagram per business flow, with the script that builds their website, PDF and zip
 - [Activity diagram website](https://soltunemontepre.github.io/medilab/): the system activity map with a page per flow, built by `activity-diagram/site/build.py` and published with GitHub Pages
@@ -23,6 +23,7 @@ Documents, diagrams and supporting material that belong to no other folder.
 - [CloudBeaver security and peer review](cloudbeaver-security-review.md): manual review findings, MD5 protocol/storage assessment and recovery safety boundaries
 - [Local setup security review](local-setup-security-review.md): the local trust boundary, private-state integrity fixes and security-owner gates
 - [Sonar dispositions](sonar-dispositions.md): each SonarQube false positive the repository ignores, with its scope and the controls that make it safe
+- [Bedrock models](bedrock-models.md): the models and inference profiles of Amazon Bedrock that the assistant's key reaches from Singapore, which of them were called and how to read the lists again
 - [Cypress Tap and AI Skills](cypress-tap.md): verified capabilities, source pin, installation and validation requirements for local Cypress agent workflows
 - [Scheduler test plan](scheduler-test-plan.md): the suspected defects of the department plan scheduler, ranked for reproduction, those reproduced and fixed, and the scheduling rules no test covers yet
 - [WF-03 test plan](wf-03-test-plan.md): testing assignment and scheduling: business rules, the scenario matrix and its coverage, concurrency design, confirmed defects and open decisions

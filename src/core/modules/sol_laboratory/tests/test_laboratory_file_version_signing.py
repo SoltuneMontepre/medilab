@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command, Datetime
 from odoo.tests import tagged
@@ -18,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_FOLDER,
     MODEL_PARAMETER_METHOD,
     MODEL_SAMPLE_TEST,
+    MODEL_SIGNING_CONFIRMATION,
     MODEL_TASK,
     MODEL_TEST_REPORT,
     MODEL_TESTING_METHOD,
@@ -31,6 +34,31 @@ from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 class TestLaboratoryFileVersionSigning(AuditLookup, LaboratorySigningCase):
     def sign(self, version, person=None):
         self.as_person(version, person or self.head).action_sign()
+
+    def test_rejection_dialog_identifies_the_file_and_version(self):
+        version = self.result_version()
+        wizard = self.env["medilab.laboratory.file.version.reject"].with_user(self.head.user_id)
+        view = etree.fromstring(wizard.get_view(view_type="form")["arch"])
+        fields = view.findall(".//field[@name='version_id']")
+
+        self.assertEqual(len(fields), 1)
+        self.assertNotEqual(fields[0].get("invisible"), "1")
+        self.assertEqual(fields[0].get("readonly"), "1")
+        self.assertIn(assert_instance(version.file_id.path, str), assert_instance(version.display_name, str))
+        self.assertIn(str(version.number), assert_instance(version.display_name, str))
+
+    def test_signing_dialog_identifies_the_immutable_version_before_signing(self):
+        version = self.result_version()
+        as_head = self.as_person(version, self.head).with_context(review_signature=True)
+
+        action = as_head.action_request_sign()
+        step = as_head.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
+
+        self.assertIn(version.display_name, assert_instance(step.review_summary, str))
+        self.assertEqual(version.approval_state, STATE_NONE)
+        step.action_confirm()
+        self.assertEqual(version.approval_state, STATE_APPROVED)
+        self.assertEqual(self.signatures(version).document_hash, version.sha256)
 
     def test_signing_records_the_signer_the_version_and_its_hash(self):
         version = self.result_version()

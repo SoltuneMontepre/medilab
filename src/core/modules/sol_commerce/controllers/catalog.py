@@ -1,4 +1,5 @@
 from contextlib import suppress
+from datetime import date
 from urllib.parse import quote
 
 from odoo import http
@@ -31,10 +32,11 @@ class Catalog(http.Controller):
         groups = products.catalog_filters()["groups"]
         sample = self._record(sample_types, sample_type)
         parameter_group = self._record(groups, group)
+        partner = request_env().user.partner_id
         found = (
             products.sudo()
             .search(products._catalog_domain(sample, parameter_group, name, price_min, price_max), order="name")
-            .filtered(lambda product: product._customer_can_order())
+            .filtered(lambda product: product._customer_can_order() and product._orderable_within(sample, partner))
         )
         return request.render(
             "sol_commerce.catalog_page",
@@ -180,6 +182,7 @@ class Catalog(http.Controller):
         dated = order.sudo()
         contacts = order._contact_choices()
         stored = request.session.get(CART_DETAILS_SESSION) or {}
+        latest_pickup = dated._latest_pickup_day()
         return request.render(
             "sol_commerce.cart_details_page",
             {
@@ -190,7 +193,12 @@ class Catalog(http.Controller):
                 "visitor": stored.get("visitor", {}) if stored.get("order_id") == order.id else {},
                 "contacts": contacts,
                 "chosen_contact": (dated.partner_id & contacts) or dated.partner_id,
-                "collection_days": dated._collection_days(),
+                "collection_days": [
+                    day
+                    for day in dated._collection_days()
+                    if not isinstance(latest_pickup, date) or day <= latest_pickup
+                ],
+                "latest_pickup": latest_pickup,
             },
         )
 

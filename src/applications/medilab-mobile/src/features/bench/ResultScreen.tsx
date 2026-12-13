@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   warning: {
     gap: space.sm,
     padding: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     borderWidth: 1,
     borderColor: colors.warning,
     backgroundColor: colors.warningSoft,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     padding: space.md,
   },
   acknowledged: { borderColor: colors.primary, backgroundColor: colors.primaryLight },

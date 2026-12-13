@@ -23,28 +23,35 @@
     <t t-name="sol_laboratory.TimelineRenderer">
         <div class="o_timeline d-flex flex-column h-100">
             <div class="o_timeline_toolbar d-flex flex-wrap align-items-center gap-2">
-                <div class="btn-group" role="group" aria-label="Move">
-                    <button type="button" class="btn btn-secondary oi" data-icon="chevron_left"
+                <div class="btn-group o_timeline_nav_group" role="group" aria-label="Move">
+                    <button type="button" class="btn btn-secondary btn-sm oi" data-icon="chevron_left"
                             aria-label="Previous" data-tooltip="Previous"
                             t-on-click="() => this.model.move(-1)"/>
-                    <button type="button" class="btn btn-secondary" t-on-click="() => this.model.today()">Today</button>
-                    <button type="button" class="btn btn-secondary oi" data-icon="chevron_right"
+                    <button type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.model.today()">Today</button>
+                    <button type="button" class="btn btn-secondary btn-sm oi" data-icon="chevron_right"
                             aria-label="Next" data-tooltip="Next"
                             t-on-click="() => this.model.move(1)"/>
                 </div>
                 <h2 class="o_timeline_title mb-0" t-out="this.title"/>
-                <div t-if="this.perspectives.length" class="btn-group" role="group" aria-label="Rows">
+                <div t-if="this.perspectives.length" class="btn-group o_timeline_perspectives" role="group" aria-label="Rows">
                     <t t-foreach="this.perspectives" t-as="perspective" t-key="perspective.key">
-                        <button type="button" class="btn btn-secondary"
+                        <button type="button" class="btn btn-secondary btn-sm"
                                 t-att-class="{ active: perspective.key === this.model.groupField }"
                                 t-att-aria-pressed="perspective.key === this.model.groupField ? 'true' : 'false'"
                                 t-on-click="() => this.model.setPerspective(perspective.key)"
                                 t-out="perspective.label"/>
                     </t>
                 </div>
-                <div class="btn-group ms-auto" role="group" aria-label="Scale">
+                <button t-if="this.outsideRecordsLabel and this.model.data.nearestDate"
+                        type="button"
+                        class="btn btn-secondary btn-sm o_timeline_jump_btn"
+                        t-on-click="() => this.model.jumpToNearest()">
+                    <i class="oi" data-icon="schedule" aria-hidden="true"/>
+                    <span t-out="this.outsideRecordsLabel"/>
+                </button>
+                <div class="btn-group o_timeline_scales ms-auto" role="group" aria-label="Scale">
                     <t t-foreach="this.scales" t-as="scale" t-key="scale.key">
-                        <button type="button" class="btn btn-secondary"
+                        <button type="button" class="btn btn-secondary btn-sm"
                                 t-att-class="{ active: scale.key === this.model.meta.scale }"
                                 t-att-aria-pressed="scale.key === this.model.meta.scale ? 'true' : 'false'"
                                 t-on-click="() => this.model.setScale(scale.key)"
@@ -55,7 +62,7 @@
             <div class="o_timeline_grid flex-grow-1">
                 <t t-set="ticks" t-value="this.ticks"/>
                 <div class="o_timeline_head">
-                    <div class="o_timeline_label"/>
+                    <div class="o_timeline_label o_timeline_head_label">Group</div>
                     <div class="o_timeline_lane d-flex">
                         <t t-foreach="ticks" t-as="tick" t-key="tick.key">
                             <div class="o_timeline_tick"
@@ -68,7 +75,10 @@
                 <t t-foreach="this.model.data.rows" t-as="row" t-key="row.key">
                     <div class="o_timeline_row">
                         <div class="o_timeline_label">
-                            <div t-out="row.label"/>
+                            <div class="o_timeline_row_header">
+                                <span class="text-truncate" t-out="row.label"/>
+                                <span t-if="row.totalCount" class="o_timeline_row_count" t-out="row.totalCount"/>
+                            </div>
                             <div t-if="row.info and row.info.state_label" class="o_timeline_row_info d-flex flex-wrap align-items-center gap-1">
                                 <span class="badge" t-att-class="this.rowStateClass(row)" t-out="row.info.state_label"/>
                                 <small t-if="this.rowFreeLabel(row)" t-out="this.rowFreeLabel(row)"/>
@@ -92,8 +102,8 @@
                                         t-att-aria-label="this.itemTooltip(item)"
                                         t-att-aria-expanded="item.members ? (this.state.run === item ? 'true' : 'false') : undefined"
                                         t-on-click="() => this.openItem(item)">
-                                    <i t-if="item.members" class="oi me-1" data-icon="stacks" aria-hidden="true"/>
-                                    <span class="text-truncate" t-out="item.name"/>
+                                    <span t-if="item.code" class="o_timeline_item_code" t-out="item.code"/>
+                                    <span class="o_timeline_item_title text-truncate" t-out="item.name"/>
                                     <span t-if="item.subtitle" class="o_timeline_item_subtitle text-truncate" t-out="item.subtitle"/>
                                 </button>
                             </t>
@@ -116,7 +126,15 @@
                     </div>
                 </div>
                 <div t-if="!this.model.hasData()" class="o_timeline_empty">
-                    Nothing is planned or due in this period.
+                    <p class="mb-2">Nothing is planned or due in this period.</p>
+                    <button t-if="this.outsideRecordsLabel and this.model.data.nearestDate"
+                            type="button"
+                            class="btn btn-primary btn-sm"
+                            t-on-click="() => this.model.jumpToNearest()">
+                        <i class="oi me-1" data-icon="schedule" aria-hidden="true"/>
+                        <span>Jump to scheduled items</span>
+                        <span class="ms-1">(<t t-out="this.model.data.outsideCount"/>)</span>
+                    </button>
                 </div>
             </div>
             <div t-if="this.model.hasData()" class="o_timeline_phone_records d-md-none">
@@ -125,7 +143,7 @@
                     <button t-foreach="row.items" t-as="item" t-key="item.id" type="button"
                             class="o_timeline_record" t-on-click="() => this.openItem(item)">
                         <span>
-                            <strong t-out="item.name"/>
+                            <strong t-out="item.code ? (item.code + ' · ' + item.name) : item.name"/>
                             <small t-out="(item.startAt || item.deadline)?.toLocaleString({month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})"/>
                         </span>
                         <i class="oi" data-icon="chevron_right" aria-hidden="true"/>

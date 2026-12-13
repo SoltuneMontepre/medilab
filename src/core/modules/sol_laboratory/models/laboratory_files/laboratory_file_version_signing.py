@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_FILE_VERSION,
     MODEL_MAIL_MESSAGE,
     MODEL_SIGNATURE,
+    MODEL_SIGNING_CONFIRMATION,
     MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_LABORATORY_FILE_VERSION_REJECTED
@@ -67,6 +68,14 @@ class LaboratoryFileVersionSigning(models.Model, LaboratoryFileVersionSigningBas
         self.sudo().file_id._lock_for_signing()
         return super().action_sign()
 
+    def action_request_sign(self):
+        if not self.env.context.get("review_signature"):
+            return super().action_request_sign()
+        self.ensure_one()
+        effect = self.env._("Your signature applies to this file version and its exact content.")
+        summary = f"{self.display_name}\n\n{effect}"
+        return self.env[MODEL_SIGNING_CONFIRMATION]._open_review(self, summary)
+
     def action_reject(self, reason):
         self.ensure_one()
         self._approval_check_actor(rejecting=True)
@@ -103,7 +112,7 @@ class LaboratoryFileVersionSigning(models.Model, LaboratoryFileVersionSigningBas
 
     def _approval_department_matches(self, department, person):
         sample = self.sudo().file_id.folder_id.sample_id
-        departments = sample.test_ids.mapped(lambda test: test._tested_by())
+        departments = sample.test_ids.mapped(lambda test: test._testing_department())
         return person.department_id in departments
 
     def _approval_process_completed(self):

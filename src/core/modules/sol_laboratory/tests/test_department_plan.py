@@ -120,7 +120,7 @@ class TestDepartmentPlan(PlanProposesOnly, SchedulingCase):
         self.propose(self.test)
         with self.assertRaisesRegex(UserError, "Give a reason"):
             self.test.with_user(self.tester.user_id)._mark_urgent(" ")
-        with self.assertRaisesRegex(UserError, "Only the tester"):
+        with self.assertRaisesRegex(UserError, "Only the Lab Head, the tester"):
             self.test.with_user(self.other_tester.user_id)._mark_urgent("Customer asked")
 
         self.test.with_user(self.head.user_id)._mark_urgent("Customer asked")

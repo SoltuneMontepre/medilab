@@ -29,7 +29,7 @@ describe("Due date check", () => {
 
   it("TC-F179-1 shows the head why a due date cannot be met and the earliest feasible date, and keeps it at risk with a reason", () => {
     assignedNitrite().then(({ test }) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       cy.get(CHANGE).should("have.length", 1).click();
       cy.get(".modal:visible").last().within(() => {
@@ -53,7 +53,7 @@ describe("Due date check", () => {
   it("TC-F179-2 refuses a due date no resource can meet unless the head keeps it at risk, and refuses a tester", () => {
     assignedNitrite().then(({ test }) => {
       const values = { sample_test_id: test.id, due_date: soonStored(), reason: REASON };
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["due_date"]).then(({ due_date: before }) => {
         call("medilab.sample.test.due.date.change", "create", [values]).then((wizard) => {
           callRefused("medilab.sample.test.due.date.change", "action_change", [[wizard]]).should("contain", "cannot meet this due date");

@@ -12,10 +12,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TEST_REQUEST,
+    MODEL_TEST_REQUEST_CANCELLATION,
 )
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -43,6 +45,21 @@ class TestTestRequestPriorityAndCollection(RequestCase):
         self.assertTrue(form_arch.xpath(".//button[@name='action_open_collection_tasks']"))
         self.assertTrue(form_arch.xpath(".//field[@name='collection_appointment_display']"))
 
+    def test_cancellation_preview_lists_the_samples_before_changing_anything(self):
+        request = self.standalone_request()
+        request.action_confirm()
+        action = request.action_open_request_cancellation()
+        wizard = self.env[MODEL_TEST_REQUEST_CANCELLATION].with_context(**action["context"]).create({})
+
+        self.assertEqual(action["res_model"], MODEL_TEST_REQUEST_CANCELLATION)
+        self.assertEqual(wizard.sample_ids, request.sample_ids)
+        self.assertEqual(request.status, "confirmed")
+        self.assertEqual(set(wizard.sample_ids.mapped("status")), {"expected"})
+
+        wizard.action_confirm()
+        self.assertEqual(request.status, "cancelled")
+        self.assertEqual(set(wizard.sample_ids.mapped("status")), {"cancelled"})
+
     def test_standalone_request_auto_computes_turnaround_priority_and_sorts_first(self):
         self.parameter.method_ids.turnaround_days = 5
         requests = self.env[MODEL_TEST_REQUEST]
@@ -66,6 +83,18 @@ class TestTestRequestPriorityAndCollection(RequestCase):
         urgent.requested_date = requests._date_after_working_days(urgent.request_date, 1)
         ordered = requests.search([("id", "in", [standard.id, urgent.id])])
         self.assertEqual(list(ordered.ids), [urgent.id, standard.id])
+
+    def test_collection_appointment_end_uses_language_time_format(self):
+        self.env.user.tz = "Asia/Ho_Chi_Minh"
+        self.env.company.tz = "Asia/Ho_Chi_Minh"
+        language = self.env["res.lang"].search([("code", "=", "en_US")], limit=1)
+        language.time_format = "%I:%M:%S %p"
+        task = self.env[MODEL_TASK].with_context(lang="en_US").new(
+            {"planned_start": datetime(2026, 12, 1, 1), "planned_end": datetime(2026, 12, 1, 3)}
+        )
+
+        appointment = task._appointment_display()
+        self.assertTrue(assert_instance(appointment, str).endswith("08:00 AM – 10:00 AM"))
 
     def test_collection_section_calendar_note_sync_and_stat_button_access(self):
         collector = self.env[MODEL_PERSON].create({"name": "Tran Van Thu", "login": "thu.collector"})

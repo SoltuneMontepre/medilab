@@ -1,8 +1,13 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, models
+from odoo.tools import html2plaintext, plaintext2html
 
-from odoo.addons.sol_commerce.constants.models import MODEL_NOTIFICATION_CONTACT
+from odoo.addons.sol_commerce.constants.models import (
+    MODEL_ACCOUNT_PAYMENT,
+    MODEL_NOTIFICATION_CONTACT,
+    MODEL_SALE_ORDER,
+)
 from odoo.addons.sol_commerce.constants.notifications import PAYMENT_EVENTS
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE
 
@@ -15,6 +20,35 @@ else:
 # Thông Báo
 class MailMessage(models.Model, MailMessageBase):
     _inherit = MODEL_MAIL_MESSAGE
+
+    def _store_extra_fields(self, res, *, format_reply):
+        super()._store_extra_fields(res, format_reply=format_reply)
+        note = self.env.ref("mail.mt_note")
+        res.attr(
+            "body",
+            value=lambda message: message._commerce_creation_body(),
+            predicate=lambda message: (
+                message.model in (MODEL_SALE_ORDER, MODEL_ACCOUNT_PAYMENT)
+                and message.is_internal
+                and message.message_type == "notification"
+                and message.subtype_id == note
+            ),
+        )
+
+    def _commerce_creation_body(self):
+        """Display the system creation note in the reader's language, including notes already logged by Odoo."""
+        self.ensure_one()
+        if not self.res_id or not self.body:
+            return self.body
+        model = MODEL_SALE_ORDER if self.model == MODEL_SALE_ORDER else MODEL_ACCOUNT_PAYMENT
+        document = self.env[model].browse(self.res_id)
+        stored = html2plaintext(self.body).strip()
+        if any(
+            stored == document.with_context(lang=language)._creation_message()
+            for language, _name in self.env["res.lang"].get_installed()
+        ):
+            return plaintext2html(document._creation_message())
+        return self.body
 
     @api.model
     def _event_partners(self, event, partners):

@@ -2,9 +2,10 @@
 <odoo>
     <template id="portal_my_test_reports" name="My Test Reports">
         <t t-call="portal.portal_layout">
-            <h3 class="mt-3">Test Reports</h3>
-            <p t-if="not reports">No test report has been issued for your requests yet.</p>
-            <table t-else="" class="table">
+            <div class="o_medilab_page_heading"><h1 class="mb-0">Test Reports</h1></div>
+            <div t-if="not reports" class="card card-body py-5 text-center"><p class="text-muted mb-0">No test report has been issued for your requests yet.</p></div>
+            <div t-else="" class="card"><div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 o_medilab_card_table">
                 <thead>
                     <tr>
                         <th>Report Number</th>
@@ -19,12 +20,13 @@
                         <td t-out="report.request_id.code" />
                         <td><span t-field="report.issued_at" t-options="{'widget': 'date'}" /></td>
                         <td class="text-end">
-                            <a t-if="report.attachment_id" t-attf-href="/my/test-reports/#{report.id}/download">Download</a>
+                            <a t-if="report.attachment_id" class="btn btn-secondary btn-sm text-nowrap" t-attf-href="/my/test-reports/#{report.id}/download"><i class="oi me-1" data-icon="download" aria-hidden="true" />Download</a>
                             <span t-else="" class="text-muted">Being digitally signed</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
+            </div></div>
         </t>
     </template>
 </odoo>

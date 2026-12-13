@@ -186,12 +186,12 @@ export class ListSortMenu extends Component {
     }
 }
 
-ListController.components = {
-    ...ListController.components,
-    ListSortMenu,
-};
-
 patch(ListController.prototype, {
+    // Specialized controllers can hold an earlier copy of the static component map.
+    get listSortMenuComponent() {
+        return ListSortMenu;
+    },
+
     get modelParams() {
         const params = super.modelParams;
         params.defaultOrderBy = getRecentDefaultOrder(

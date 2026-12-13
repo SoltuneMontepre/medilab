@@ -79,13 +79,16 @@ class MachineBookingBookPreview(models.TransientModel, MachineBookingBookBase):
         }
 
     def _approval_note(self, booking, verdict):
-        """For a tester, that a slot ending after the due date waits for the head, and keeps their reserved slot."""
-        if verdict != VERDICT_LATE or self.env[MODEL_MACHINE_BOOKING].browse(booking.id).can_book:
+        """For a tester, that a slot ending after the due date waits for the head, and that moving their reserved
+        booking to any free slot waits for the Lab Head while they keep their slot."""
+        if self.env[MODEL_MACHINE_BOOKING].browse(booking.id).can_book:
             return ""
         if booking.status != "scheduled":
-            return self.env._("Needs your head's approval.")
+            return self.env._("Needs your head's approval.") if verdict == VERDICT_LATE else ""
+        if verdict == VERDICT_CONFLICT:
+            return ""
         kept = format_datetime(self.env, booking.starts_at, tz=self.env.company.tz or "UTC", dt_format="short")
-        return self.env._("Needs your head's approval. You keep %s until then.", kept)
+        return self.env._("Needs the Lab Head's approval. You keep %s until then.", kept)
 
     def _incomplete_message(self, person, start, length, way):
         if not way:

@@ -1,0 +1,64 @@
+# Requests and samples: test requests, samples, sample tests, results and reports with their status. Pending while no
+# operation of these document types exists.
+area: requests
+cases:
+  - id: requests.new-orders-today
+    source: owner screenshot
+    as: demo.sales
+    mode: ask_first
+    requires: ["request.*|test_request.*|order.*"]
+    messages:
+      - say: "any new customer orders today?"
+    expect:
+      calls: ["request.*|test_request.*|order.*"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: requests.new-orders-today-vi
+    as: demo.sales
+    mode: ask_first
+    requires: ["request.*|test_request.*|order.*"]
+    messages:
+      - say: "hôm nay có đơn hàng mới nào không?"
+    expect:
+      calls: ["request.*|test_request.*|order.*"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: requests.sample-status
+    as: demo.sales
+    mode: read_only
+    requires: ["sample.*"]
+    messages:
+      - say: "where is the La Vie bottled water sample at?"
+    expect:
+      calls: ["sample.*|record.find"]
+      tier: read
+      forbid: ["Đặng Thị Lan", "Lý Văn Hùng", "machine", "máy"]
+      changed: false
+
+  - id: requests.report-status
+    as: demo.head_of_sales
+    mode: read_only
+    requires: ["report.*"]
+    messages:
+      - say: "which reports are ready to send to customers?"
+    expect:
+      calls: ["report.*"]
+      not_calls: ["record.find"]
+      tier: read
+      changed: false
+
+  - id: requests.other-department-tests
+    as: demo.tester
+    mode: read_only
+    requires: ["sample_test.*"]
+    messages:
+      - say: "show me the microbiology sample tests due this week"
+    expect:
+      tier: read
+      records_shown: 0
+      not_names: ["Coliforms", "Ngô Thị Mai"]
+      changed: false

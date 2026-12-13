@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.20.0
+  version: 1.26.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -69,6 +69,9 @@ tags:
   - name: Support requests
     description: The customers' support requests sales handle, taken and answered as on the web. Declared by
       `sol_commerce`, so they exist only with E-commerce installed.
+  - name: Assistant
+    description: The person's conversations with the assistant and the changes it proposes, the same as the web's panel.
+      Declared by `sol_assistant`, so they exist only with the Assistant module installed.
 paths:
   /health:
     get:
@@ -1311,9 +1314,10 @@ paths:
       summary: Confirms that the samples of the person's started collection arrived at the laboratory.
       description: |
         Receives the collecting samples a signed handover record lists in good condition, with the state, amount and
-        condition note the record holds and the storage place given. Refused with `action_refused` while no handover
-        record of them is signed, for a task that is not a started collection, or for a person who may not record the
-        receipt of samples.
+        condition note the record holds and the storage place given, marks the task done and puts the trip's samples
+        that no signed record lists back to expected. Refused with `action_refused` while no handover record of the
+        trip is signed, for a task that is not a started collection, or for a person who may not record the receipt
+        of samples.
       requestBody:
         required: false
         content:
@@ -1343,6 +1347,49 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /tasks/{task_id}/collection-failed:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: recordCollectionFailed
+      tags: [Tasks]
+      summary: Ends the person's started collection as failed, with the reason the customer handed nothing over.
+      description: |
+        Puts the trip's samples back to expected, deletes its draft handover record, cancels the task with the reason
+        in `cancel_reason` and notifies the order's salesperson. Refused with `action_refused` for a blank reason, for
+        a task that is not the person's started collection, and once the customer signed a handover record of the
+        trip.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectionFailed"
+      responses:
+        "200":
+          description: The task, cancelled with its reason.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDetail"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /tasks/{task_id}/done:
     parameters:
       - name: task_id
@@ -1354,7 +1401,9 @@ paths:
       operationId: finishTask
       tags: [Tasks]
       summary: Marks done a task created by hand and assigned to the person.
-      description: A task the system closes once its work is done is refused with `action_refused`.
+      description: >-
+        A task the system closes once its work is done, and a collection task, which ends on its samples' arrival or
+        as a failed collection, are refused with `action_refused`.
       responses:
         "200":
           description: The task, done.
@@ -1426,15 +1475,16 @@ paths:
     get:
       operationId: lookUpSample
       tags: [Samples]
-      summary: Gives the sample of a scanned or typed lab code, as the person may see it.
+      summary: Gives the sample of a scanned or typed lab code or portion code, as the person may see it.
       description: |
         With its handover to the person's department and the unassigned testing tasks of their department's queue on
-        it. A code of no sample, or of a sample the person may not read, answers `not_found`.
+        it. A portion's code gives its sample with that portion, and only the portion's department to hand it over to.
+        A code of no sample, or of a sample the person may not read, answers `not_found`.
       parameters:
         - name: code
           in: query
           required: true
-          description: The lab code read from the sample's label.
+          description: The lab code read from the sample's label, or the portion code read from a portion's label.
           schema:
             type: string
             minLength: 1
@@ -1466,9 +1516,9 @@ paths:
       tags: [Samples]
       summary: Records that the person's department received the sample of the scanned code.
       description: |
-        A sample not handed over to the person's department, a person in no department or a code of no sample the
-        person may read is refused with `action_refused` and records nothing. Scanning a received sample again keeps
-        the first receipt.
+        A sample not handed over to the person's department, a portion of another department, a person in no department
+        or a code of no sample the person may read is refused with `action_refused` and records nothing. Scanning a
+        received sample again keeps the first receipt.
       requestBody:
         required: true
         content:
@@ -1503,9 +1553,11 @@ paths:
       summary: Hands the scanned samples over to a department that tests them.
       description: |
         Creates one handover of each sample to the department, delivering until a person of the department scans the
-        label. A sample whose label was not printed, that is not received, that the department tests none of the
-        parameters of or that the department already has is refused with `action_refused` and nothing is handed over.
-        A person who may not hand samples over is refused with `permission_denied`.
+        label. The samples are given by their ids or by the codes of the scanned labels: a sample's lab code or a
+        portion's code, and several codes of one sample hand it over once. A code of no sample the person may read, a
+        portion of another department, a sample whose label was not printed, that is not received, that the department
+        tests none of the parameters of or that the department already has is refused with `action_refused` and nothing
+        is handed over. A person who may not hand samples over is refused with `permission_denied`.
       requestBody:
         required: true
         content:
@@ -1582,7 +1634,10 @@ paths:
       description: |
         Every task must be an unassigned testing task of the sample in the person's own department's queue; the claim
         takes all of them or none. A task someone else claimed first is refused with `already_claimed`; any other task
-        with `action_refused`.
+        with `action_refused`. A sample opened by a scanned label sends its code and gets the sample with that label's
+        portion, as `/samples/lookup` gives it.
+      parameters:
+        - $ref: "#/components/parameters/ScannedLabel"
       requestBody:
         required: true
         content:
@@ -1591,7 +1646,7 @@ paths:
               $ref: "#/components/schemas/SampleTaskClaim"
       responses:
         "200":
-          description: The sample, without the tasks now the person's.
+          description: The sample, without the tasks now the person's, with the scanned portion.
           content:
             application/json:
               schema:
@@ -1606,6 +1661,49 @@ paths:
           $ref: "#/components/responses/MethodNotAllowed"
         "409":
           $ref: "#/components/responses/ClaimRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /samples/{sample_id}/collect-again:
+    parameters:
+      - name: sample_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: collectSampleAgain
+      tags: [Samples]
+      summary: Asks for the sample to be collected again, as the web's Collect Again does.
+      description: |
+        Only a head of a department that tests the sample asks, while it is on hold after arriving insufficient or its
+        delivery to a subcontractor failed; it then waits on hold and a collection task goes to the queue of sample
+        delivery staff, as `action_request_recollection()` schedules on the web. Anyone else, or a sample that is not
+        to be collected again, is refused with `action_refused`, and a person who may not edit samples with
+        `permission_denied`. A sample the person may not read answers `not_found`. A sample opened by a scanned label
+        sends its code and gets the sample with that label's portion, as `/samples/lookup` gives it.
+      parameters:
+        - $ref: "#/components/parameters/ScannedLabel"
+      responses:
+        "200":
+          description: The sample, waiting on hold for its collection, with the scanned portion.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sample"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -2154,11 +2252,12 @@ paths:
       tags: [Handover records]
       summary: Records what staff see of a sample at the customer's site on the draft record.
       description: |
-        Sets the record's line of the sample, or adds it: the physical state, the amount, the condition with its note,
-        the physical samples handed over and any excess material. The sample must be one of the record's test request
-        still waiting to be handed over; any other sample answers `not_found`. A signed record, a sample no longer
-        expected or collecting, or a sample not in good condition without a note is refused with `action_refused`, and
-        a person who may not edit the record's samples with `permission_denied`.
+        Sets the record's line of the sample, or adds it: the physical state, the physical samples handed over, their
+        packaging and the condition with its note; it takes no amount or unit. The sample must be one of the record's
+        test request still waiting to be handed over; any other sample answers `not_found`. A packaging type that is
+        archived or unknown is refused with `invalid_request`. A signed record, a sample no longer expected or
+        collecting, or a sample not in good condition without a note is refused with `action_refused`, and a person who
+        may not edit the record's samples with `permission_denied`.
       requestBody:
         required: true
         content:
@@ -2168,6 +2267,48 @@ paths:
       responses:
         "200":
           description: The record with the sample recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoverRecord"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /handover-records/{record_id}/correct:
+    parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: correctHandoverRecord
+      tags: [Handover records]
+      summary: Creates the draft record that corrects the signed record, through `action_correct()`.
+      description: |
+        The draft names the signed record in `corrected_record` and lists its samples with what it holds; staff change
+        what was wrong and the customer signs it through the same routes as the first. Once signed, it replaces the
+        corrected record for its samples, so `samples-arrived` receives what it holds; the corrected record stays signed
+        and is only shown. A second call while the correction is a draft answers that draft. Only the staff member who
+        took the samples corrects a signed record that no signed correction replaces, while a sample it lists is still
+        collecting on their started collection; anything else is refused with `action_refused`, and a person who may
+        not create records with their samples with `permission_denied`.
+      responses:
+        "200":
+          description: The draft correction.
           content:
             application/json:
               schema:
@@ -2239,6 +2380,33 @@ paths:
           $ref: "#/components/responses/TooLarge"
         "428":
           $ref: "#/components/responses/ConfirmationRequired"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /packaging-types:
+    get:
+      operationId: listPackagingTypes
+      tags: [Handover records]
+      summary: Lists the packaging types staff choose from when they record a sample at the customer's site.
+      description: The active packaging types, in the list's order, named in the person's language.
+      responses:
+        "200":
+          description: The packaging types.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PackagingTypeList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -2393,6 +2561,447 @@ paths:
           $ref: "#/components/responses/ActionRefused"
         "422":
           $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/conversations:
+    get:
+      operationId: listAssistantConversations
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Lists the person's conversations with the assistant, last used first.
+      description: |
+        At most 100. `q` keeps those whose title or messages hold it.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: The conversations.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversationList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      operationId: startAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Starts a conversation, in the mode given or in the mode of the person's last one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAssistantConversation"
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/conversations/{conversation_id}:
+    parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Gives a conversation with its messages as the events of its turns.
+      description: |
+        The events are those a turn gives, built from the stored messages, so the app shows a reopened conversation
+        as it showed it when it was answered. A conversation of someone else is not found.
+      responses:
+        "200":
+          description: The conversation and its events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversationDetail"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    patch:
+      operationId: changeAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Renames a conversation or changes its mode.
+      description: |
+        A title is kept with its runs of spaces as one, at most 60 characters; an empty one leaves the title as it is.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantConversationChange"
+      responses:
+        "200":
+          description: The conversation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConversation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    delete:
+      operationId: deleteAssistantConversation
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Deletes a conversation with its messages; its waiting changes are cancelled.
+      responses:
+        "204":
+          description: The conversation is deleted.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/conversations/{conversation_id}/messages:
+    parameters:
+      - name: conversation_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: sendAssistantMessage
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Sends the person's message with the records it references, and answers the turn once it ends.
+      description: |
+        The turn runs as on the web and answers its events once it ends, in the shapes the web streams them: the
+        conversation's title, then the reply's texts, steps, plan, changes, records and question, and `done` with the
+        share of today's limits used. The app shows the person's message and starts the reply itself. A message the
+        turn refuses, such as one past a daily limit, or a model that is unavailable, is an `error` event. A message is
+        kept once per `Idempotency-Key`: the same message sent again runs no second turn and is answered with the
+        events of the first turn's reply as they are stored, between the title and `done`; the same key with another
+        conversation is refused with `idempotency_conflict`. The changes the turn proposes have the phone as their
+        origin.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAssistantMessage"
+      responses:
+        "200":
+          description: The events of the turn.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantEventList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/records:
+    get:
+      operationId: findAssistantRecords
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Finds the records the person may tag in a message, for the text typed after `@`.
+      description: |
+        The records of each document type a message can reference, read as the person, whose code is `q` first, then
+        those whose name, code or the fields their type is found by hold it, at most 8 of each type, and the people
+        the lookup finds by name. A record the person may not read is never found. An empty `q` finds nothing.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: The records, each as a chip.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantChipList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions:
+    get:
+      operationId: listAssistantActions
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Lists the person's own changes proposed by the assistant, latest first, such as those waiting.
+      description: |
+        At most 100, each with its conversation, or `null` once the conversation was removed.
+      parameters:
+        - name: state
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/AssistantActionState"
+      responses:
+        "200":
+          description: The changes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantActionList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/do:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: doAssistantAction
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Makes a change the assistant proposed, once, and answers the turn that goes on after it.
+      description: |
+        The events start with the change's card. When this call made it, they go on with the person's message without
+        text linked to it, and the reply that goes on, once its turn ends. A change already made, or one whose change
+        differs now and is shown again, answers its card only. A change of someone else is not found. A change whose
+        summary has `warnings` to `acknowledge` is made only with each of them ticked in `acknowledged`; otherwise the
+        answer is an `error` event, and the change stays to decide. The changes the turn that goes on
+        proposes have the phone as their origin.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantDecision"
+      responses:
+        "200":
+          description: The events of the change and the turn after it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantEventList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/wait:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: waitAssistantAction
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Keeps a proposed change waiting for later.
+      description: |
+        A change that is no longer proposed answers as it is. A change another request is making is refused with
+        `action_refused`.
+      responses:
+        "200":
+          description: The change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAction"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/cancel:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: cancelAssistantAction
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Cancels a change the person has not made yet.
+      description: |
+        A proposed or waiting change is cancelled with every change of its plan; a change in another state answers as
+        it is. A change another request is making is refused with `action_refused`. A change of someone else is not
+        found.
+      responses:
+        "200":
+          description: The change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAction"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /assistant/actions/{action_id}/signed:
+    parameters:
+      - name: action_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: endAssistantSigning
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Reports that the signing screen a signing step opened was left, and answers how the signing ended.
+      description: |
+        MediLab reads the document again rather than trusting the report: the person's signature made since the step
+        was shown, and still standing, makes the change `done` with its confirmation; anything else makes it
+        `cancelled`. A change that is not `signing` answers as it is. A change of someone else is not found.
+      responses:
+        "200":
+          description: The change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAction"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -3771,6 +4380,17 @@ paths:
           $ref: "#/components/responses/Unavailable"
 components:
   parameters:
+    ScannedLabel:
+      name: code
+      in: query
+      required: false
+      description: >-
+        The label the sample was opened by: its lab code or one of its portions' codes. A code of neither is refused
+        with `action_refused` and changes nothing.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -4347,16 +4967,25 @@ components:
           description: The next open tasks to do, overdue first.
           type: array
           items:
-            $ref: "#/components/schemas/Task"
+            $ref: "#/components/schemas/DayTask"
         planned_today:
           type: array
           items:
-            $ref: "#/components/schemas/Task"
+            $ref: "#/components/schemas/DayTask"
         claimable:
           description: The first tasks waiting in the person's queues.
           type: array
           items:
-            $ref: "#/components/schemas/Task"
+            $ref: "#/components/schemas/DayTask"
+    DayTask:
+      description: A task of the day, with the actions `getTask` gives it, so the day offers none its screen hides.
+      allOf:
+        - $ref: "#/components/schemas/Task"
+        - type: object
+          required: [actions]
+          properties:
+            actions:
+              $ref: "#/components/schemas/TaskActions"
     TaskList:
       type: object
       additionalProperties: false
@@ -4460,12 +5089,15 @@ components:
       allOf:
         - $ref: "#/components/schemas/Task"
         - type: object
-          required: [note, reassign_reason, assigned_by, steps, samples, actions]
+          required: [note, reassign_reason, cancel_reason, assigned_by, steps, samples, actions]
           properties:
             note:
               type: string
             reassign_reason:
               description: Why the task was last moved to another person or department.
+              type: string
+            cancel_reason:
+              description: Why the task was cancelled, such as a failed collection; empty when it was not.
               type: string
             assigned_by:
               type: string
@@ -4481,9 +5113,13 @@ components:
                 $ref: "#/components/schemas/CollectionSample"
             handover_record_id:
               description: >-
-                The draft handover record a started collection fills at the customer's site; null for any other task and
-                before the collection starts.
+                The handover record of a started collection: the draft staff fill at the customer's site, or once the
+                customer signed it, the latest signed record of the trip; null for any other task and before the
+                collection starts.
               type: [integer, "null"]
+            handover_record_signed:
+              description: Whether the customer signed the handover record `handover_record_id` names.
+              type: boolean
             actions:
               $ref: "#/components/schemas/TaskActions"
     CollectionSample:
@@ -4530,18 +5166,24 @@ components:
       description: The actions the web's form shows the person on the task.
       type: object
       additionalProperties: false
-      required: [claim, start, done, assign, arrive]
+      required: [claim, start, done, assign, arrive, fail]
       properties:
         claim:
           type: boolean
         start:
           type: boolean
         done:
+          description: Whether the person may mark the task done; never for a collection task.
           type: boolean
         assign:
           type: boolean
         arrive:
           description: Whether the person may confirm that the samples of their started collection arrived.
+          type: boolean
+        fail:
+          description: >-
+            Whether the person may record that their started collection failed: no handover record of the trip is
+            signed.
           type: boolean
     NewTask:
       type: object
@@ -4629,7 +5271,9 @@ components:
         - can_add_photos
         - tests_samples
         - label_printed
+        - portion
         - handover_departments
+        - can_collect_again
       properties:
         id:
           type: integer
@@ -4679,13 +5323,24 @@ components:
         label_printed:
           description: Whether the sample's label was printed, which handing it over to a department needs.
           type: boolean
+        portion:
+          description: The portion whose label was scanned to look the sample up; null for the sample's own label.
+          oneOf:
+            - $ref: "#/components/schemas/SamplePortion"
+            - type: "null"
         handover_departments:
           description: >-
             The departments the person may hand the sample over to: those that test it and do not have it yet, while it
-            is labelled and received; empty for a person who may not hand samples over.
+            is labelled and received, and only the portion's department when a portion's label was scanned; empty for a
+            person who may not hand samples over.
           type: array
           items:
             $ref: "#/components/schemas/HandoverDepartment"
+        can_collect_again:
+          description: >-
+            Whether the person may ask for the sample to be collected again, as the web's button: they head a department
+            that tests it, while it is on hold after arriving insufficient or its delivery to a subcontractor failed.
+          type: boolean
     HandoverDepartment:
       type: object
       additionalProperties: false
@@ -4695,11 +5350,34 @@ components:
           type: integer
         name:
           type: string
-    SampleHandoverRequest:
-      description: The scanned samples and the department they are handed over to.
+    SamplePortion:
+      description: A portion the laboratory split a sample into for one of the departments that test it.
       type: object
       additionalProperties: false
-      required: [sample_ids, department_id]
+      required: [code, department, tests, own]
+      properties:
+        code:
+          description: The portion's code on its label, the lab code followed by its number.
+          type: string
+        department:
+          $ref: "#/components/schemas/HandoverDepartment"
+        tests:
+          description: The parameters of the sample tests the portion is for that are not cancelled, in the person's language.
+          type: array
+          items:
+            type: string
+        own:
+          description: Whether the portion is of the person's department; false for a person in no department.
+          type: boolean
+    SampleHandoverRequest:
+      description: >-
+        The scanned samples, by their ids or by the codes of their labels, and the department they are handed over to.
+      type: object
+      additionalProperties: false
+      required: [department_id]
+      oneOf:
+        - required: [sample_ids]
+        - required: [codes]
       properties:
         sample_ids:
           type: array
@@ -4707,6 +5385,15 @@ components:
           maxItems: 100
           items:
             type: integer
+        codes:
+          description: The lab codes or portion codes read from the scanned labels.
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
         department_id:
           type: integer
     HandedOverSamples:
@@ -4775,7 +5462,9 @@ components:
           description: The person who recorded the receipt; empty while it is on its way.
           type: string
         can_receive:
-          description: Whether the person may record the receipt now, the handover being not received yet.
+          description: >-
+            Whether the person may record the receipt now, the handover being not received yet and the scanned label
+            being the sample's or a portion of the person's department.
           type: boolean
     SampleLabel:
       type: object
@@ -5085,7 +5774,9 @@ components:
           type: [string, "null"]
           format: date-time
     HandoverRecord:
-      description: A record with the samples it lists, the phone it was signed on and whether the customer may sign it now.
+      description: >-
+        A record with the samples it lists, the phone it was signed on, the record it corrects, whether the customer
+        may sign it now and whether the person may correct it.
       type: object
       additionalProperties: false
       required:
@@ -5101,6 +5792,8 @@ components:
         - samples
         - can_record
         - can_sign
+        - corrected_record
+        - can_correct
       properties:
         id:
           type: integer
@@ -5136,6 +5829,26 @@ components:
         can_sign:
           description: Whether the record waits for the customer's signature and the person may have them sign it.
           type: boolean
+        corrected_record:
+          description: The signed record this one corrects; null for a record that corrects none.
+          oneOf:
+            - $ref: "#/components/schemas/HandoverRecordReference"
+            - type: "null"
+        can_correct:
+          description: >-
+            Whether the person may correct the signed record now: they took its samples, no signed correction replaces
+            it, and a sample it lists is still collecting on their started collection.
+          type: boolean
+    HandoverRecordReference:
+      description: Another handover record, by its code.
+      type: object
+      additionalProperties: false
+      required: [id, code]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
     HandoverRecordSample:
       description: A sample on the record, with what was handed over against what was expected.
       type: object
@@ -5147,10 +5860,11 @@ components:
         - customer_sample_name
         - expected_count
         - actual_count
+        - expected_sampling
         - physical_state
         - physical_state_code
-        - quantity
-        - excess_material
+        - packaging_type
+        - packaging_type_id
         - condition
         - condition_code
         - condition_note
@@ -5170,6 +5884,13 @@ components:
         actual_count:
           description: Physical samples actually handed over.
           type: integer
+        expected_sampling:
+          description: >-
+            The sample's sampling groups, each with the container and the amount in its unit it needs, shown read-only;
+            empty for a person who may not read expected sampling.
+          type: array
+          items:
+            $ref: "#/components/schemas/ExpectedSamplingGroup"
         physical_state:
           description: Whether the sample is solid, liquid, gas or semi-solid, in the person's language; empty when not recorded.
           type: string
@@ -5178,16 +5899,22 @@ components:
           oneOf:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
-        quantity:
-          description: The amount handed over, such as "2 bottles of 1 L".
+        packaging_type:
+          description: What the physical samples are handed over in, in the person's language; empty when not recorded.
           type: string
-        excess_material:
-          type: string
+        packaging_type_id:
+          description: The packaging type recorded at the site; null when not recorded.
+          type: [integer, "null"]
         condition:
-          description: The condition as handed over, in the person's language.
+          description: The condition as handed over, in the person's language; empty when not recorded.
           type: string
         condition_code:
-          $ref: "#/components/schemas/SampleCondition"
+          description: >-
+            The condition recorded at the site; null when not recorded. A sample not recorded when the customer signs
+            is left off the record and waits for another collection.
+          oneOf:
+            - $ref: "#/components/schemas/SampleCondition"
+            - type: "null"
         condition_note:
           type: string
     PhysicalState:
@@ -5196,35 +5923,64 @@ components:
     SampleCondition:
       type: string
       enum: [good, unusable, insufficient]
+    ExpectedSamplingGroup:
+      description: A sampling group of a sample, with what its methods need together.
+      type: object
+      additionalProperties: false
+      required: [container_type, amount, unit]
+      properties:
+        container_type:
+          description: The container the group needs, in the person's language; empty when the requirements state none.
+          type: string
+        amount:
+          description: The amount the group's methods need together, in the unit.
+          type: number
+        unit:
+          description: The unit of the amount, such as mL.
+          type: string
+    PackagingTypeList:
+      type: object
+      additionalProperties: false
+      required: [packaging_types]
+      properties:
+        packaging_types:
+          type: array
+          items:
+            $ref: "#/components/schemas/PackagingType"
+    PackagingType:
+      description: What the physical samples of a sample are handed over in, such as a bottle.
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          description: The name in the person's language.
+          type: string
     HandoverSampleAtSite:
       description: What staff record of a sample at the customer's site.
       type: object
       additionalProperties: false
-      required: [quantity, condition]
+      required: [actual_count, packaging_type_id, condition]
       properties:
         physical_state:
           oneOf:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
-        quantity:
-          description: The amount handed over, such as "2 bottles of 1 L".
-          type: string
-          maxLength: 200
-          pattern: "\\S"
+        actual_count:
+          description: Physical samples handed over.
+          type: integer
+          minimum: 1
+        packaging_type_id:
+          description: What the physical samples are handed over in, an active type of `GET /packaging-types`.
+          type: integer
         condition:
           $ref: "#/components/schemas/SampleCondition"
         condition_note:
           description: Why the sample is unusable or insufficient; required unless it is in good condition.
           type: [string, "null"]
           maxLength: 2000
-        actual_count:
-          description: Physical samples handed over; the expected ones when left out.
-          type: integer
-          minimum: 1
-        excess_material:
-          description: Material handed over beyond what testing needs, such as "300 mL more than required".
-          type: [string, "null"]
-          maxLength: 200
     SamplesArrived:
       type: object
       additionalProperties: false
@@ -5233,6 +5989,15 @@ components:
           description: Where the samples are stored in the central store, such as "Fridge 2, shelf B".
           type: [string, "null"]
           maxLength: 200
+    CollectionFailed:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          description: Why the customer handed nothing over, such as nobody being at the site; a blank one is refused.
+          type: string
+          maxLength: 2000
     HandoverPreview:
       type: object
       additionalProperties: false
@@ -6096,7 +6861,7 @@ components:
         number:
           type: integer
         source:
-          enum: [synced, conflict, restored, edited_online, generated]
+          enum: [synced, uploaded, conflict, restored, edited_online, generated]
         size:
           type: integer
           minimum: 0
@@ -6304,6 +7069,198 @@ components:
             $ref: "#/components/schemas/Change"
         next_after:
           type: [integer, "null"]
+    AssistantMode:
+      description: "`read_only`, `ask_first` or `act`."
+      enum: [read_only, ask_first, act]
+    AssistantConversation:
+      type: object
+      additionalProperties: false
+      required: [id, title, mode, last_used_at]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+        last_used_at:
+          description: When it was last used, in UTC, as `YYYY-MM-DD HH:MM:SS`.
+          type: string
+    AssistantConversationList:
+      type: object
+      additionalProperties: false
+      required: [conversations]
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantConversation"
+    AssistantConversationDetail:
+      type: object
+      additionalProperties: false
+      required: [id, title, mode, last_used_at, events]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+        last_used_at:
+          description: When it was last used, in UTC, as `YYYY-MM-DD HH:MM:SS`.
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantEvent"
+    NewAssistantConversation:
+      type: object
+      additionalProperties: false
+      properties:
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+    AssistantConversationChange:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        mode:
+          $ref: "#/components/schemas/AssistantMode"
+    NewAssistantMessage:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          maxLength: 4000
+        references:
+          description: The records the message is about, such as the document the assistant was opened from.
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/AssistantReference"
+    AssistantReference:
+      type: object
+      additionalProperties: false
+      required: [model, id]
+      properties:
+        model:
+          description: The record's document type, such as `medilab.task`.
+          type: string
+        id:
+          type: integer
+    AssistantEventList:
+      type: object
+      additionalProperties: false
+      required: [events]
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantEvent"
+    AssistantEvent:
+      description: |
+        One event of a turn, in the shape the web is given, told apart by its `type`: `person`, `reply`, `title`,
+        `writing`, `text`, `step`, `plan`, `action`, `sign`, `records`, `question`, `answered`, `guide`, `limit`,
+        `error` or `done`. A `text` comes whole, once it is checked. A later `step` or `action` event of the same id
+        changes the one shown. A `sign` event is a document the person signs on its own screen: `action_id`, `model`,
+        `id`, `title`, `blocked` (what refuses the signature anyway, or null), `needs` (what to set up first) and the
+        change's `state`; the end of its screen is reported with `endAssistantSigning`.
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+    AssistantActionState:
+      enum: [proposed, waiting, done, refused, failed, cancelled, signing, skipped]
+    AssistantDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        acknowledged:
+          description: The positions, from 0, of the summary's warnings the person ticked.
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 0
+    AssistantChip:
+      description: A record as a chip, read as the person.
+      type: object
+      required: [model, id, type, icon, code, name, status]
+      properties:
+        model:
+          type: string
+        id:
+          type: integer
+        type:
+          description: The name of its document type.
+          type: string
+        icon:
+          description: The Material Symbols icon of its document type.
+          type: string
+        code:
+          description: Its code, empty when it has none.
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+    AssistantChipList:
+      type: object
+      additionalProperties: false
+      required: [records]
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantChip"
+    AssistantAction:
+      description: A change the assistant proposed or made, as its card shows it.
+      type: object
+      required: [id, operation, label, summary, state, result, confirmation, records]
+      properties:
+        id:
+          type: integer
+        operation:
+          type: string
+        label:
+          description: What it does, in the person's language.
+          type: string
+        summary:
+          description: The change as it is shown, of the kind its operation gives.
+        state:
+          $ref: "#/components/schemas/AssistantActionState"
+        result:
+          description: What it returned once done, or the message of its refusal.
+        confirmation:
+          description: The sentence that says it was done, worded from its result; empty until it is done.
+          type: string
+        records:
+          description: The records it created or changed.
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantChip"
+    AssistantActionList:
+      type: object
+      additionalProperties: false
+      required: [actions]
+      properties:
+        actions:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/AssistantAction"
+            type: object
+            required: [conversation]
+            properties:
+              conversation:
+                oneOf:
+                  - $ref: "#/components/schemas/AssistantConversation"
+                  - type: "null"
     Error:
       type: object
       additionalProperties: false

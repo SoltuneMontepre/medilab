@@ -1,8 +1,8 @@
 import { callAs, refAs } from "../../../support/odoo";
-import { handOver } from "../../../support/reception";
+import { handOver, receiveAs } from "../../../support/reception";
 
 export const ADMIN = "demo.administrator";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 const RECEPTION = "demo.sample_delivery_staff";
 const DAY = 86400000;
@@ -112,7 +112,7 @@ export function machineFixture({ tests = 1, book = tests, machines = 1, capacity
       })
       .then(([sample]) => {
         fixture.tests.push(sample.test_ids[0]);
-        callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+        receiveAs(RECEPTION, [sample.id]);
         handOver(sample);
         callAs(TESTER, "medilab.sample.handover", "receive_by_label", [sample.code]);
         return callAs(

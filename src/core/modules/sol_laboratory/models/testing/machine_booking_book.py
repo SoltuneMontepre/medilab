@@ -43,6 +43,10 @@ class MachineBookingBook(models.TransientModel, MachineBookingBookBase):
         machine_id = fields.Many2one(MODEL_MACHINE, domain="[('id', 'in', available_machine_ids)]")
         # When the booking starts.
         starts_at = fields.Datetime(string="Start", required=True)
+        # True when the user is the tester of the reserved booking, who only asks the Lab Head to move it.
+        asks_move = fields.Boolean(compute="_compute_can_book")
+        # Why the tester asks to move their reserved booking.
+        move_reason = fields.Text(string="Reason to Move")
 
     @api.model
     def default_get(self, fields_list):
@@ -59,6 +63,7 @@ class MachineBookingBook(models.TransientModel, MachineBookingBookBase):
     def _compute_can_book(self):
         for wizard in self:
             wizard.can_book = bool(wizard.booking_id) and wizard.booking_id._booking_rights()[0][0]
+            wizard.asks_move = not wizard.can_book and wizard.booking_id.sudo().status == "scheduled"
 
     @api.depends("booking_id")
     def _compute_authorized_person_ids(self):
@@ -98,5 +103,5 @@ class MachineBookingBook(models.TransientModel, MachineBookingBookBase):
                 self.env[MODEL_TASK_REASSIGN].with_context(active_ids=task.ids).create(
                     {"assignee_id": self.person_id.id, "reason": self.reason}
                 ).action_confirm()
-        booking._book(self.starts_at, self.machine_id)
+        booking._book(self.starts_at, self.machine_id, self.move_reason)
         return {"type": "ir.actions.act_window_close"}
