@@ -110,7 +110,7 @@ class VnptSmartcaClient:
         # is checked again until the signing expires or the wait ends.
         deadline = time.monotonic() + CONFIRMATION_WAIT
         while True:
-            body = self._post(f"/v1/signatures/sign/{tran_code}/status", None, accept_refusal=True)
+            body = self._post(f"/v1/signatures/sign/{tran_code}/status", {}, accept_refusal=True)
             signature = _signature(body)
             if signature:
                 return signature
