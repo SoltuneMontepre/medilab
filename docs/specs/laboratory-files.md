@@ -538,7 +538,7 @@ A version of a result file is approved by signing it through the [approval and s
 - At a `same_department` level, a signer may belong to any department that tested the sample; someone from a department that did not test it is refused.
 - Signing, approving, rejecting and withdrawing are recorded in the [audit trail](audit-trail.md) on the version.
 - In the back office, a version's form signs it, rejects it with a reason and withdraws a signature or a rejection, each button shown only to the person who may use it now, and shows its signing state; its signatures are listed to people who read signatures. Lists of files and versions show the signing state of each, and filter versions that are signed, being signed or rejected. A version's list and form show its folder, and the rejection notice names it, since files of several samples often share a name.
-- The person who saved a version may reject it but may not sign it. File versions are not digitally signed through Viettel Sign.
+- The person who saved a version may reject it but may not sign it. File versions are not digitally signed through VNPT SmartCA.
 
 ## Demo coverage
 

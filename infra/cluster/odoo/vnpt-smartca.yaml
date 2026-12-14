@@ -1,0 +1,18 @@
+# Odoo's VNPT SmartCA integration account and subscriber, every VNPT_SMARTCA_* variable read from Doppler.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: vnpt-smartca
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler
+  target:
+    name: vnpt-smartca
+  dataFrom:
+    - find:
+        name:
+          regexp: ^VNPT_SMARTCA_

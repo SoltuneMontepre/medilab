@@ -207,18 +207,18 @@ describe("WF-06 manual test cases", () => {
     pending.reverse().forEach((undo) => undo());
   });
 
-  it("MTC-WF06-009 keeps an approved report pending digital signing, unissued, undelivered and unnotified while Viettel Sign is unreachable", () => {
+  it("MTC-WF06-009 keeps an approved report pending digital signing, unissued, undelivered and unnotified while VNPT SmartCA is unreachable", () => {
     withDigitalSigning(true);
     signableDraft().then((report) => {
       step("The lab head reviews and signs the report from the reports to sign");
       signFromReportsToSign(report);
-      cy.contains(".o_notification", `${report.code} is approved, but Viettel Sign could not sign its PDF. It is retried automatically.`).should("be.visible");
+      cy.contains(".o_notification", `${report.code} is approved, but VNPT SmartCA could not sign its PDF. It is retried automatically.`).should("be.visible");
 
       step("The report is pending digital signing, without a PDF or a digital signature, and the lab head's signature stands");
       cy.reload();
       cy.get(".o_form_view .alert-warning").should(
         "contain.text",
-        "The report is approved, but Viettel Sign has not signed its PDF yet, so it is not issued: it cannot be delivered or downloaded",
+        "The report is approved, but VNPT SmartCA has not signed its PDF yet, so it is not issued: it cannot be delivered or downloaded",
       );
       cy.get(".o_field_widget[name=attachment_id]").should("not.exist");
       cy.get(".o_field_widget[name=digital_signature_id]").should("not.exist");
@@ -233,7 +233,7 @@ describe("WF-06 manual test cases", () => {
       cy.expectRefusal({
         read: () => cy.readRecord(report, ["status", "attachment_id", "write_date"]),
         action: () => cy.get(`${ACTIONS} button[name=action_retry_digital_signing]:visible`).click(),
-        message: "Viettel Sign could not sign the PDF. It is retried automatically.",
+        message: "VNPT SmartCA could not sign the PDF. It is retried automatically.",
       });
       cy.readRecord(report, ["status"]).its("status").should("eq", "pending_signing");
       listedCodes("reports-to-sign").should("not.include", report.code);
@@ -372,7 +372,7 @@ describe("WF-06 manual test cases", () => {
       cy.get(`${ACTIONS} button[name=action_withdraw]`).should("not.exist");
       cy.reload();
       cy.readRecord(report, ["status"]).its("status").should("eq", "draft");
-      cy.get(".o_form_view").should("be.visible").and("not.contain.text", "Viettel Sign has not signed its PDF yet");
+      cy.get(".o_form_view").should("be.visible").and("not.contain.text", "VNPT SmartCA has not signed its PDF yet");
       cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
       cy.visit("/odoo/reports-to-sign");
       search(report.code);

@@ -628,7 +628,7 @@ sequenceDiagram
     actor C as :Customer
     participant M as :MediLab
     participant O as :ONLYOFFICE
-    participant V as :Viettel Sign
+    participant V as :VNPT SmartCA
     participant D as :Database
 
     M->>+D: Load approved results, template version and language
@@ -665,7 +665,7 @@ sequenceDiagram
     actor S as :Sample delivery staff
     actor C as :Customer
     participant M as :MediLab
-    participant V as :Viettel Sign
+    participant V as :VNPT SmartCA
     participant D as :Database
 
     alt Source results changed after PDF preparation
@@ -676,7 +676,7 @@ sequenceDiagram
         M->>+D: Return named results for re-check
         D-->>-M: Confirm returned
         M-->>-H: Notify Head to re-approve or reject to tester
-    else Viettel Sign unavailable or certificate expired
+    else VNPT SmartCA unavailable or certificate expired
         L->>+M: Sign report
         M->>+V: Request PDF digital sealing
         V-->>-M: Return timeout or certificate error

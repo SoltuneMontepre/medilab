@@ -16,12 +16,12 @@ USER_ERROR = "odoo.exceptions.UserError"
 ACCESS_ERROR = "odoo.exceptions.AccessError"
 REASON = "Lead reads 0.008 mg/L against 0.002 last month; check the digestion blank."
 ROLE_REFUSAL = "Only people with the role Lab head, or the role of a later level, can act at this level."
-OUTAGE_REFUSAL = "Viettel Sign could not sign the PDF. It is retried automatically."
+OUTAGE_REFUSAL = "VNPT SmartCA could not sign the PDF. It is retried automatically."
 
 
 @tagged("post_install", "-at_install")
 class TestApiWf06(JsonRpcCase, SigningCase, ChangeRequestCase):
-    """WF-06 API cases: the lab head signs or rejects the report of the lead request, whose PDF Viettel Sign signs,
+    """WF-06 API cases: the lab head signs or rejects the report of the lead request, whose PDF VNPT SmartCA signs,
     and sample delivery staff record its delivery, each called over HTTP as the back office calls them."""
 
     def press_sign(self, report, candidate):
@@ -34,8 +34,8 @@ class TestApiWf06(JsonRpcCase, SigningCase, ChangeRequestCase):
         self.call(MODEL_SIGNING_CONFIRMATION, "action_confirm", [[step["res_id"]]], {"context": context})
 
     def pending_report(self):
-        """The report the lab head signed while Viettel Sign was unreachable."""
-        self.viettel.down = True
+        """The report the lab head signed while VNPT SmartCA was unreachable."""
+        self.smartca.down = True
         report = self.issue()
         self.assertEqual(report.status, "pending_signing")
         return report
@@ -63,8 +63,8 @@ class TestApiWf06(JsonRpcCase, SigningCase, ChangeRequestCase):
         self.assertFalse(report.attachment_id)
         self.assertEqual(self.request.status, "completed")
 
-    def test_the_last_signature_leaves_the_report_pending_digital_signing_while_viettel_sign_is_unreachable(self):
-        self.viettel.down = True
+    def test_the_last_signature_leaves_the_report_pending_digital_signing_while_smartca_is_unreachable(self):
+        self.smartca.down = True
         self.complete()
         report = self.report()
         candidate = self.prepare(report)
@@ -87,9 +87,9 @@ class TestApiWf06(JsonRpcCase, SigningCase, ChangeRequestCase):
         self.assertEqual((report.status, report.code), ("issued", candidate.report_number))
         self.assertEqual((self.request.status, self.sample.status), ("reported", "reported"))
 
-    def test_retrying_the_digital_signing_issues_a_pending_report_once_viettel_sign_answers(self):
+    def test_retrying_the_digital_signing_issues_a_pending_report_once_smartca_answers(self):
         report = self.pending_report()
-        self.viettel.down = False
+        self.smartca.down = False
         self.sign_in(self.lab_head.user_id)
 
         self.call(MODEL_TEST_REPORT, "action_retry_digital_signing", [report.ids])
@@ -98,7 +98,7 @@ class TestApiWf06(JsonRpcCase, SigningCase, ChangeRequestCase):
         self.assertEqual(report.attachment_id, self.digital_signature(report).attachment_id)
         self.assertTrue(report.attachment_id)
 
-    def test_retrying_the_digital_signing_is_refused_while_viettel_sign_is_unreachable(self):
+    def test_retrying_the_digital_signing_is_refused_while_smartca_is_unreachable(self):
         report = self.pending_report()
         self.sign_in(self.lab_head.user_id)
 
