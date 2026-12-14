@@ -1,4 +1,4 @@
-import { choose, newRecord, openMenu, openRow, pick, save, search } from "../../../support/form";
+import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU, PORTAL_MENU } from "../../../support/menus";
 import { becomeVisitor, call, callAs, callRefused, refAs, resolveRecord, signIn } from "../../../support/odoo";
 import { step } from "../../../support/steps";
@@ -139,6 +139,7 @@ describe("WF-01 Order to confirmed test request", () => {
     pick("partner_id", "Phạm Thị Hoa");
     cy.get(".o_field_widget[name=expected_collection_date] input").type("31/12/2099{enter}");
     step("Sales adds Lead (Pb), whose price fills in, and saves the order");
+    openTab("order_lines");
     cy.get(".o_field_widget[name=product_line_ids] .o_field_x2many_list_row_add button").first().click();
     pick("product_template_id", "Chì (Pb)");
     cy.get(".o_field_widget[name=product_line_ids] .o_data_row").should("contain", "280.000");
@@ -232,6 +233,7 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.get("#quotation_decline_dialog").should("contain", "Sales will be notified and the order stays open.");
       cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON);
       cy.get("#quotation_decline_dialog [data-bs-dismiss=modal]").last().click();
+      cy.get("#quotation_decline_dialog").should("not.be.visible");
       latestQuotation(order.id).its("status").should("eq", "sent");
       cy.get("[data-bs-target='#quotation_decline_dialog']").click();
       cy.get("#quotation_decline_dialog button[type=submit]").click();

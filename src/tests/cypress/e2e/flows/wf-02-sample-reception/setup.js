@@ -126,7 +126,9 @@ export const collectionTask = helper("collectionTask", function collectionTask(r
   return refAs("demo.administrator", "sol_laboratory.task_type_sample_collection")
     .then((type) =>
       refAs("demo.administrator", "sol_demo.demo_person_sample_delivery_staff").then((staff) =>
-        callAs("demo.administrator", "medilab.task", "create", [{ type_id: type.id, name, assignee_id: staff.id, ...values }]),
+        callAs("demo.administrator", "medilab.task", "create", [
+          { type_id: type.id, name, assignee_id: staff.id, document_model: "medilab.test.request", document_id: request.id, ...values },
+        ]),
       ),
     )
     .then((id) => ({ model: "medilab.task", id, name }));

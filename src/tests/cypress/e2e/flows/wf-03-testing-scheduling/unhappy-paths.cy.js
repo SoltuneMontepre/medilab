@@ -1,5 +1,5 @@
 import { step } from "../../../support/steps";
-import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { callAs, callRefused, refAs, taskLabel } from "../../../support/odoo";
 import { pick, search } from "../../../support/form";
 import { scheduleState, eventsGone } from "./state";
 import {
@@ -39,7 +39,7 @@ describe("WF-03 current permission and validation boundaries", () => {
       );
       cy.visit("/odoo/my-tasks");
       search(sample.code);
-      cy.contains(".o_data_row", test.task.name).should("be.visible");
+      cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
     });
   });
 
@@ -126,7 +126,7 @@ describe("WF-03 current permission and validation boundaries", () => {
         cy.signInAs("head_of_chemistry");
         cy.visit("/odoo/all-tasks");
         search(sample.code);
-        cy.contains(".o_data_row", test.task.name).find("button[name=action_assign_sample]").click();
+        cy.contains(".o_data_row", taskLabel(test.task)).find("button[name=action_assign_sample]").click();
         pick("assignee_id", "Lý Văn Hùng");
         scheduleState(test).then((before) => {
           cy.get(".modal button[name=action_confirm]").click();

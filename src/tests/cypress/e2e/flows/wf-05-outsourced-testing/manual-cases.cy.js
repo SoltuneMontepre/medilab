@@ -1,7 +1,7 @@
 import { newRecord, openMenu, pick, save } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
-import { callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { approveAsHead } from "../wf-04-result-approval/setup";
 import {
   ACTIONS,
@@ -25,6 +25,20 @@ import {
 
 const HEAD = "demo.head_of_chemistry";
 const DISPATCH = "medilab.subcontract.dispatch";
+
+// The open draft dispatch offers no Send and says why; sending it anyway is refused with the same message.
+function sendingRefused(dispatch, message) {
+  cy.get(".o_form_view .o_statusbar_buttons button[name=action_send]").should("not.exist");
+  cy.get(".o_form_view .alert-info").should("contain.text", message);
+  callRefused(DISPATCH, "action_send", [[dispatch.id]]).should("eq", message);
+  cy.readRecord(dispatch, ["status"]).its("status").should("eq", "draft");
+}
+
+// Sends the open dispatch and waits until the form shows it sent.
+function send() {
+  cy.sendRecord();
+  cy.contains(".o_statusbar_status .o_arrow_button_current", "Sent").should("be.visible");
+}
 const SUBCONTRACT_DISPATCHES = "sol_laboratory.menu_subcontract_dispatch";
 const NORTHERN_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Kiểm nghiệm Phương Bắc)";
 const SAIGON_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Phân tích Sài Gòn)";
@@ -178,7 +192,7 @@ describe("WF-05 manual test cases", () => {
           cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
           cy.get(".o_field_widget[name=expected_date] input").should("have.value", "");
-          cy.sendRecord();
+          send();
           cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
             expect(read.status).to.equal("sent");
             expect(read.sent_date).to.equal(today);
@@ -193,7 +207,7 @@ describe("WF-05 manual test cases", () => {
       cy.openRecord(dispatch);
       setDate("expected_date", inDays(7));
       save();
-      cy.sendRecord();
+      send();
       cy.readRecord(dispatch, ["status", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
         expect(read.expected_date).to.equal(inDays(7));
@@ -206,18 +220,11 @@ describe("WF-05 manual test cases", () => {
       setDate("expected_date", inDays(-1));
       save();
       cy.readRecord(dispatch, ["code"]).then(({ code }) =>
-        cy.expectRefusal({
-          read: () => cy.readRecord(dispatch, ["status", "sent_date", "expected_date", "write_date"]),
-          action: () => cy.sendRecord(),
-          message: `Enter when the results of ${code} are expected back, not before it is sent.`,
-        }),
+        sendingRefused(dispatch, `Enter when the results of ${code} are expected back, not before it is sent.`),
       );
-      cy.readRecord(dispatch, ["status"]).its("status").should("eq", "draft");
-      cy.get(".o_error_dialog .btn-close").click();
-      cy.openRecord(dispatch);
       setDate("expected_date", today);
       save();
-      cy.sendRecord();
+      send();
       cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
         expect(read.expected_date).to.equal(read.sent_date);
@@ -239,11 +246,7 @@ describe("WF-05 manual test cases", () => {
         expect(read.status).to.equal("draft");
         cy.get(".o_field_widget[name=code]").should("contain", read.code);
         step("Sending it is refused");
-        cy.expectRefusal({
-          read: () => cy.readRecord(dispatch, ["status", "sent_date", "write_date"]),
-          action: () => cy.sendRecord(),
-          message: `Add the sample tests to ${read.code} before sending it.`,
-        });
+        sendingRefused(dispatch, `Add the sample tests to ${read.code} before sending it.`);
       });
     });
   });
@@ -267,23 +270,14 @@ describe("WF-05 manual test cases", () => {
           step("The draft dispatch warns, and sending it is refused");
           cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
-          cy.get(".o_form_view .alert-warning").should(
-            "contain.text",
-            "The subcontractor's default contact person is archived: choose another on the subcontractor before sending the dispatch.",
-          );
           cy.readRecord(dispatch, ["code"]).then(({ code }) =>
-            cy.expectRefusal({
-              read: () => cy.readRecord(dispatch, ["status", "sent_date", "write_date"]),
-              action: () => cy.sendRecord(),
-              message: `The default contact person of ${northern.name} is archived. Choose another before sending ${code}.`,
-            }),
+            sendingRefused(dispatch, `The default contact person of ${northern.name} is archived. Choose another before sending ${code}.`),
           );
-          cy.readRecord(dispatch, ["status"]).its("status").should("eq", "draft");
           step("Once another default contact person is chosen, the dispatch is sent");
           callAs(ADMINISTRATOR, "medilab.subcontractor", "write", [[northern.id], { contact_person_id: northern.contact_person_id[0] }]);
           cy.openRecord(dispatch);
-          cy.get(".o_form_view .alert-warning").should("not.exist");
-          cy.sendRecord();
+          cy.get(".o_form_view .alert-info").should("not.exist");
+          send();
           cy.readRecord(dispatch, ["status"]).its("status").should("eq", "sent");
         });
     });

@@ -193,7 +193,7 @@ describe("WF-04 Result entry and approval", () => {
   });
 
   it("TC-WF04-A4 shows a missing exact-type limit and lets the tester send it only as insufficient basis", () => {
-    assignedTest("lead", { days: 7, sample: CABBAGE_WITHOUT_LIMIT }).then((test) => {
+    assignedTest("lead", { days: 7, sample: CABBAGE_WITHOUT_LIMIT, accepted: "sol_demo.demo_parameter_method_arsenic_icpoes_food" }).then((test) => {
       step("The tester enters a result on a sample type the regulation sets no limit for");
       cy.signInAs("tester");
       cy.openRecord(test);

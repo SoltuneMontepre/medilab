@@ -247,8 +247,7 @@ describe("WF-06 manual test cases", () => {
       cy.visit("/my/test-reports");
       cy.get("main").should("not.contain", report.code);
       cy.visit("/my/notifications");
-      cy.get("#notification-preferences").should("exist");
-      cy.get("main").should("not.contain", report.code);
+      cy.get("main").should("be.visible").and("not.contain", report.code);
       reportMessages(report, "issued").should("be.empty");
       readAs(report.request, ["status"]).its("status").should("not.eq", "reported");
     });
@@ -599,7 +598,7 @@ describe("WF-06 manual test cases", () => {
     step("A customer who never saved preferences opens the notification preferences");
     cy.signInAs("registered");
     cy.visit("/my");
-    cy.get("a[href='/my/notifications']:visible").first().click();
+    cy.get("a[href='/my/settings#notification-preferences']:visible").first().click();
     cy.get("#notification-preferences tbody tr").should("have.length.greaterThan", 0);
     cy.get("#event-result\\.released").within(() => {
       cy.get("input[name='result.released:email']").should("be.checked");

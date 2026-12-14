@@ -1,4 +1,4 @@
-import { callAs } from "../../../support/odoo";
+import { callAs, taskLabel } from "../../../support/odoo";
 import { search } from "../../../support/form";
 import { step } from "../../../support/steps";
 import { TESTER, assign, openBooking, receivedSample, recommendation } from "./setup";
@@ -23,7 +23,7 @@ function reservedForTester(test) {
 // The task's row shows the whole proposed slot, each cell marked as proposed.
 function showsProposedSlot(task) {
   SLOT_COLUMNS.forEach((column) => {
-    cy.contains(".o_data_row", task.name)
+    cy.contains(".o_data_row", taskLabel(task))
       .find(`td[name=${column}]`)
       .should("have.class", "text-info")
       .invoke("text")
@@ -52,8 +52,8 @@ describe("Proposed slot for testers", () => {
       search(lead.task.name);
       showsProposedSlot(lead.task);
       step("The tester claims the task, and the slot worked out for them is reserved");
-      cy.contains(".o_data_row", lead.task.name).find("button[name=action_claim]").click();
-      cy.contains(".o_data_row", lead.task.name).should("not.exist");
+      cy.contains(".o_data_row", taskLabel(lead.task)).find("button[name=action_claim]").click();
+      cy.contains(".o_data_row", taskLabel(lead.task)).should("not.exist");
       reservedForTester(lead);
     });
   });

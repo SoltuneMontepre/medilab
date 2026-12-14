@@ -1,3 +1,4 @@
+import { taskLabel } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import { search } from "../../../support/form";
 import { reassign } from "./screens";
@@ -33,9 +34,9 @@ describe("WF-03 the receiving side of a reassignment", () => {
         cy.signInAs("chemistry_tester");
         cy.visit("/odoo/my-tasks");
         search(sample.code);
-        cy.contains(".o_data_row", test.task.name).should("be.visible");
+        cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
         step("Its row opens the sample test, which shows the new tester, who assigned it and why it moved");
-        cy.contains(".o_data_row", test.task.name).find(".o_data_cell").first().click();
+        cy.contains(".o_data_row", taskLabel(test.task)).find(".o_data_cell").first().click();
         assignmentShows("Lý Văn Hùng", REASON);
         // The log lists the move of the testing task; the reason stays on the form.
         cy.contains(".o_audit_aside .o_kanban_record", "Assignee: Đặng Thị Lan → Lý Văn Hùng")

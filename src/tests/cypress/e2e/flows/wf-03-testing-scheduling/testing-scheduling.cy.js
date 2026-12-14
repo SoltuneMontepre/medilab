@@ -1,4 +1,4 @@
-import { call, callAs, callRefused, refAs } from "../../../support/odoo";
+import { call, callAs, callRefused, refAs, taskLabel } from "../../../support/odoo";
 import { newRecord, openMenu, pick, search, save } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
@@ -124,12 +124,12 @@ describe("WF-03 baseline assignment and scheduling", () => {
       // The queue opens each department's group under its name.
       cy.contains(".o_group_header", "Chemistry").should("be.visible");
       step("The head assigns the sample to a tester");
-      cy.contains(".o_data_row", nitrite.task.name).find("button[name=action_assign_sample]").click();
+      cy.contains(".o_data_row", taskLabel(nitrite.task)).find("button[name=action_assign_sample]").click();
       cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);
       pick("assignee_id", "Đặng Thị Lan");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
-      cy.contains(".o_data_row", nitrite.task.name).should("not.exist");
+      cy.contains(".o_data_row", taskLabel(nitrite.task)).should("not.exist");
       testingTasks(sample).should((tasks) => {
         expect(tasks).to.have.length(2);
         tasks.forEach((task) => {
@@ -158,9 +158,8 @@ describe("WF-03 baseline assignment and scheduling", () => {
         cy.signInAs("tester");
         openMenu(MENU.tasks, MENU.myTasks);
         search(nitrite.task.name);
-        cy.contains(".o_data_row", nitrite.task.name).click();
-        cy.get(".o_form_view").should("be.visible");
-        cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
+        cy.contains(".o_data_row", taskLabel(nitrite.task)).click();
+        cy.get(".o_ml_tw_drawer").should("be.visible").and("not.contain", "Approve Booking");
 
         step("The booking shows in the machine schedule and in the tester's calendar");
         openMenu(MENU.laboratory, MENU.schedule, MENU.machineSchedule);
@@ -194,12 +193,12 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("tester");
       cy.visit("/odoo/awaiting-tasks");
       search(lead.task.name);
-      cy.contains(".o_data_row", lead.task.name).find("button[name=action_claim]").click();
-      cy.contains(".o_data_row", lead.task.name).should("not.exist");
+      cy.contains(".o_data_row", taskLabel(lead.task)).find("button[name=action_claim]").click();
+      cy.contains(".o_data_row", taskLabel(lead.task)).should("not.exist");
       step("The task shows in the tester's My Tasks, assigned to them");
       cy.visit("/odoo/my-tasks");
       search(lead.task.name);
-      cy.contains(".o_data_row", lead.task.name).should("be.visible");
+      cy.contains(".o_data_row", taskLabel(lead.task)).should("be.visible");
       readTask(lead.task)().should((task) => {
         expect(task.status).to.equal("assigned");
         expect(task.assignee_id[1]).to.equal("Đặng Thị Lan");
@@ -383,7 +382,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
-      cy.contains(".o_data_row", lead.task.name).find("button[name=action_assign_sample]").click();
+      cy.contains(".o_data_row", taskLabel(lead.task)).find("button[name=action_assign_sample]").click();
       // The dialog takes the sample's tasks of Chemistry, not the one Microbiology tests.
       cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);
       pick("assignee_id", "Đặng Thị Lan");
@@ -416,11 +415,11 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("chemistry_tester");
       cy.visit("/odoo/awaiting-tasks");
       search(lead.task.name);
-      cy.contains(".o_data_row", lead.task.name).should("be.visible");
+      cy.contains(".o_data_row", taskLabel(lead.task)).should("be.visible");
       callAs(TESTER, "medilab.task", "action_claim", [[lead.task.id]]);
       cy.expectRefusal({
         read: () => scheduleState(lead),
-        action: () => cy.contains(".o_data_row", lead.task.name).find("button[name=action_claim]").click(),
+        action: () => cy.contains(".o_data_row", taskLabel(lead.task)).find("button[name=action_claim]").click(),
         message: `${lead.task.name} is already claimed.`,
       });
       cy.visit("/odoo/awaiting-tasks");
@@ -433,7 +432,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("tester");
       cy.visit("/odoo/my-tasks");
       search(lead.task.name);
-      cy.contains(".o_data_row", lead.task.name).should("be.visible");
+      cy.contains(".o_data_row", taskLabel(lead.task)).should("be.visible");
     });
   });
 
@@ -644,7 +643,7 @@ describe("WF-03 feature acceptance criteria", () => {
         step("The tester's to-do list shows the testing task, planned at the booking's time");
         openMenu(MENU.tasks, MENU.myTasks);
         search(test.task.name);
-        cy.contains(".o_data_row", test.task.name).should("be.visible");
+        cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
         cy.readRecord(test.task, ["planned_start", "planned_end"]).should("include", { planned_start: booking.starts_at, planned_end: booking.ends_at });
       });
     });

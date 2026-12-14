@@ -460,10 +460,11 @@ describe("WF-06 feature acceptance criteria", () => {
       cy.openRecord(report);
       cy.contains(`${ACTIONS} button`, "Reject").click();
       cy.get(".modal .o_field_widget[name=reason] textarea").type("The blank is too high.");
-      cy.expectRefusal({
-        read: () => cy.readRecord(report, ["status", "write_date"]),
-        action: () => cy.get(".modal button[name=action_reject]").click(),
-        message: "Name the results to check again.",
+      cy.readRecord(report, ["status", "write_date"]).then((before) => {
+        cy.get(".modal button[name=action_reject]").click();
+        cy.get(".modal .o_field_widget[name=result_ids].o_field_invalid").should("be.visible");
+        callRefused(REPORT, "action_reject", [[report.id], "The blank is too high.", []]).should("eq", "Name the results to check again.");
+        cy.readRecord(report, ["status", "write_date"]).should("deep.equal", before);
       });
       cy.readRecord(report, ["result_ids"]).then(({ result_ids }) =>
         callRefused(REPORT, "action_reject", [[report.id], "", result_ids]).should("eq", "A rejection needs a reason."),

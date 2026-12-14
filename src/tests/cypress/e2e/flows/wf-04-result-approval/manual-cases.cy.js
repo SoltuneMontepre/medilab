@@ -262,7 +262,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
         step(`The tester enters ${value} mg/L`);
         assignedSample({ regulation: QCVN_6_1 }).then(({ test }) => {
           enterResult(test, value);
-          cy.get(".o_form_view .o_field_widget[name=value_display]").should("be.visible");
+          cy.get(".o_form_view .o_field_widget[name=value] input").invoke("val").should("not.be.empty");
           cy.get(LIMIT).should("contain", "0.010 mg/L");
           results(test).then(([result]) => limitWarnings(result).should("deep.equal", expected ? [expected] : []));
         });
@@ -270,7 +270,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       step("The tester enters the text Không phát hiện");
       assignedSample({ regulation: QCVN_6_1 }).then(({ test }) => {
         enterResult(test, "Không phát hiện", { text: true });
-        cy.get(".o_form_view .o_field_widget[name=value_display]").should("contain", "Không phát hiện");
+        cy.get(".o_form_view .o_field_widget[name=value_text] input").should("have.value", "Không phát hiện");
         results(test).then(([result]) => {
           phoneWarnings(phone, result).should("be.empty");
           cy.readRecord(result, ["check_preview"]).its("check_preview").should("eq", false);

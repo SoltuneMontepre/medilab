@@ -47,6 +47,7 @@ function fillHandoverRecord(request, sample, { actual, packaging = "Bottle", lis
     cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type(String(actual));
   }
   pick("packaging_type_id", packaging);
+  choose("physical_state", "Liquid");
   choose("condition", "Good");
   save();
   return cy.location("pathname").then((path) => ({ model: "medilab.handover.record", id: Number(path.split("/").pop()) }));
@@ -737,6 +738,7 @@ describe("WF-02 Sample reception and handover", () => {
       pick("received_by_id", "Võ Văn Tài");
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").click();
       pick("packaging_type_id", "Bottle");
+      choose("physical_state", "Liquid");
       choose("condition", "Good");
       save();
       cy.location("pathname").then((path) => {
@@ -846,13 +848,16 @@ describe("WF-02 feature acceptance criteria", () => {
     const time = (stored) => Date.parse(`${stored.replace(" ", "T")}Z`);
     staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then((request) => {
       const [sample] = request.samples;
-      step("Receiving the sample before its amount and condition are entered is refused");
+      step("Receiving the sample before its count, packaging and condition are entered is refused");
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
-      cy.get(".o_field_widget[name=received_quantity].o_field_invalid").should("be.visible");
+      cy.get(".o_field_widget[name=packaging_type_id].o_field_invalid").should("be.visible");
       cy.get(".o_field_widget[name=condition].o_field_invalid").should("be.visible");
-      callRefused("medilab.sample", "action_receive_entered", [[sample.id]]).should("eq", `Enter the amount received and the condition of ${sample.code}.`);
+      callRefused("medilab.sample", "action_receive_entered", [[sample.id]]).should(
+        "eq",
+        `Enter the number of physical samples received, their packaging and the condition of ${sample.code}.`,
+      );
       cy.readRecord(sample, ["status", "condition", "received_at"]).should("include", { status: "expected", condition: false, received_at: false });
 
       step("Staff find the sample in good condition, which offers receiving it, and record its receipt");
@@ -864,8 +869,9 @@ describe("WF-02 feature acceptance criteria", () => {
         cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
         cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
         refAs(STAFF, "sol_demo.demo_person_sample_delivery_staff").then((staff) =>
-          cy.readRecord(sample, ["status", "condition", "received_at", "received_by_id", "received_quantity", "storage_location", "write_date"]).should((read) => {
-            expect(read).to.include({ status: "received", condition: "good", received_quantity: "500 ml", storage_location: "Tủ lạnh 2" });
+          cy.readRecord(sample, ["status", "condition", "received_at", "received_by_id", "received_count", "packaging_type_id", "storage_location", "write_date"]).should((read) => {
+            expect(read).to.include({ status: "received", condition: "good", received_count: 1, storage_location: "Tủ lạnh 2" });
+            expect(read.packaging_type_id[1], "packaging").to.equal("Bottle");
             expect(time(read.received_at), "received at").to.be.within(time(expected.write_date), time(read.write_date) + 60000);
             expect(read.received_by_id[0], "received by").to.equal(staff.id);
           }),
