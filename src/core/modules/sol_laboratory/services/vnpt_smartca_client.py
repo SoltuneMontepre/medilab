@@ -27,8 +27,9 @@ USER_ID = "VNPT_SMARTCA_USER_ID"
 PASSWORD = "VNPT_SMARTCA_PASSWORD"
 TOTP_SECRET = "VNPT_SMARTCA_TOTP_SECRET"
 TIMEOUT = 60
-# Seconds the client waits for the certificate holder to confirm a signing in the app, and between two checks.
-CONFIRMATION_WAIT = 90
+# Seconds the client waits for the certificate holder to confirm a signing in the app, and between two checks. The
+# wait and the report's rendering stay within the 100 seconds Cloudflare keeps a request open.
+CONFIRMATION_WAIT = 60
 CONFIRMATION_INTERVAL = 3
 # The status_code of an answer SmartCA accepted.
 SUCCESS = 200
