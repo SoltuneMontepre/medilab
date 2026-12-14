@@ -94,7 +94,11 @@ class TestVnptSmartcaClient(TransactionCase):
             ],
         )
         self.assertTrue(body["transaction_id"])
-        self.assertEqual([call.args[0] for call in statuses], [f"{DEFAULT_URL}/v1/signatures/sign/tran/status"] * 2)
+        self.assertEqual(body["transaction_desc"], "Phiếu kết quả PKQ.2026.0001")
+        self.assertEqual(
+            [call.args[0] for call in statuses],
+            [f"{DEFAULT_URL}/v1/signatures/sign/{body['transaction_id']}/status"] * 2,
+        )
         self.clock.sleep.assert_called_once()
 
     def test_a_signing_nobody_confirms_in_time_raises(self):

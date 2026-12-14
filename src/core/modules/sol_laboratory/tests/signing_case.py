@@ -75,7 +75,7 @@ class FakeSmartca:
         self.down = False
         self.certificate_status: str | None = ACTIVE
         self.calls = []
-        # Signatures waiting to be read, by transaction code.
+        # Signatures waiting to be read, by the transaction id the client sent.
         self.confirmed = {}
 
     def post(self, client, path, payload, accept_refusal=False):
@@ -101,17 +101,18 @@ class FakeSmartca:
                 },
             }
         if path.endswith("/status"):
-            tran_code = path.split("/")[-2]
+            transaction = path.split("/")[-2]
+            if transaction not in self.confirmed:
+                return {"status_code": 404, "message": "sig_tran_not_exist", "data": None}
             return {
                 "status_code": 200,
                 "message": "SUCCESS",
-                "data": {"transaction_id": tran_code, "signatures": [self.confirmed.pop(tran_code)]},
+                "data": {"transaction_id": transaction, "signatures": [self.confirmed.pop(transaction)]},
             }
         sign_file = payload["sign_files"][0]
         digest = bytes.fromhex(sign_file["data_to_be_signed"])
         signature = self.signing_key.sign(digest, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))
-        tran_code = f"tran-{len(self.calls)}"
-        self.confirmed[tran_code] = {
+        self.confirmed[payload["transaction_id"]] = {
             "doc_id": sign_file["doc_id"],
             "signature_value": base64.b64encode(signature).decode(),
             "timestamp_signature": None,
@@ -119,7 +120,7 @@ class FakeSmartca:
         return {
             "status_code": 200,
             "message": "sig_wait_for_user_confirm",
-            "data": {"transaction_id": payload["transaction_id"], "tran_code": tran_code},
+            "data": {"transaction_id": payload["transaction_id"], "tran_code": f"tran-{len(self.calls)}"},
         }
 
     def signings(self):

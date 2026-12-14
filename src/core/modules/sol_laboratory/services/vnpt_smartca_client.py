@@ -76,6 +76,7 @@ class VnptSmartcaClient:
         request = {
             **self._account(),
             "transaction_id": transaction,
+            "transaction_desc": document_name,
             "serial_number": serial_number,
             "sign_files": [
                 {
@@ -100,17 +101,17 @@ class VnptSmartcaClient:
                 raise VnptSmartcaError("VNPT SmartCA returned no signature")
             return signature
         body = self._post("/v1/signatures/sign", request)
-        tran_code = (body.get("data") or {}).get("tran_code")
-        if not tran_code:
+        if not (body.get("data") or {}).get("tran_code"):
             raise VnptSmartcaError("VNPT SmartCA returned no transaction code")
-        return self._confirmed_signature(tran_code)
+        return self._confirmed_signature(transaction)
 
-    def _confirmed_signature(self, tran_code):
-        # SmartCA reports a signing that waits for the app's confirmation without a signature, so any answer without one
-        # is checked again until the signing expires or the wait ends.
+    def _confirmed_signature(self, transaction):
+        # SmartCA finds a signing by the transaction id the client sent, and reports one that waits for the app's
+        # confirmation without a signature, so any answer without one is checked again until the signing expires or
+        # the wait ends.
         deadline = time.monotonic() + CONFIRMATION_WAIT
         while True:
-            body = self._post(f"/v1/signatures/sign/{tran_code}/status", {}, accept_refusal=True)
+            body = self._post(f"/v1/signatures/sign/{transaction}/status", {}, accept_refusal=True)
             signature = _signature(body)
             if signature:
                 return signature
