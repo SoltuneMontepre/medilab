@@ -134,10 +134,10 @@ The numbers in brackets are rows of [Relationships](#relationships).
 ### Overview
 
 [conceptual.svg](conceptual.svg): all 53 entities and 88 relationships as 95 lines, with 4 copies of Signature and 4
-of ChangeRequest. Measured on the drawn geometry, 33 pairs of lines cross, none within a crow's foot symbol, 2
-pairs run side by side one track apart, no line passes through a box or takes a detour longer than 280 px, and 3 verbs
+of ChangeRequest. Measured on the drawn geometry, 35 pairs of lines cross, none within a crow's foot symbol, 2
+pairs run side by side one track apart, no line passes through a box or takes a detour longer than 280 px, and 2 verbs
 lie over another line. SaleOrder, SampleType, TestParameter and Sample are the most connected entities. Of the area
-diagrams only Catalog has a crossing, one, and 3 verbs over another line. The relationships of the overview and of
+diagrams only Catalog has crossings, two, and 3 verbs over another line. The relationships of the overview and of
 Catalog cannot be drawn on a plane without a crossing.
 
 ### Catalog
@@ -156,9 +156,9 @@ Catalog cannot be drawn on a plane without a crossing.
 - A TestingMethodStep is numbered within its method (4) and can name the Location where it is done (83). An
   AccreditationScopeLine is a line of its certificate (10).
 - QualityRegistration (79) and TestingField (80) are not in the conceptual model.
-- MeasurementUnit is linked only to SampleType, as the unit of the smallest amount of sample to collect (90). The
-  result unit of a way on a sample type is an attribute of relationship 7, and a TestResult keeps a copy of it, so
-  neither is drawn.
+- MeasurementUnit is linked only to SamplingRequirement, as the unit of the amount of sample a method needs from a
+  sample type (90). The result unit of a way on a sample type is an attribute of relationship 7, and a TestResult
+  keeps a copy of it, so neither is drawn.
 - Tax applies to the prices of TestParameter and ServicePackage (74, 75), drawn in Finance.
 
 ### Resources
@@ -387,7 +387,7 @@ supporting relationship of a weak entity is the one with the entity in `Identifi
 | 87 | OrderTemplateLine | 0..* | for | 0..1 | ServicePackage | [Glossary](../../glossaries.md); one parameter or one package |
 | 88 | TestParameter | 0..* | is reported under | 1 | ParameterGroup | [laboratory.prisma](../../infrastructure/database/laboratory/laboratory.prisma); the group revenue reports count the parameter under, one of its groups |
 | 89 | ParameterGroup | 0..1 | contains | 0..* | ParameterGroup | [laboratory.prisma](../../infrastructure/database/laboratory/laboratory.prisma); a sub-group has one parent group |
-| 90 | SampleType | 0..* | minimum amount in | 0..1 | MeasurementUnit | [laboratory.prisma](../../infrastructure/database/laboratory/laboratory.prisma); the unit of the smallest amount of sample to collect |
+| 90 | SamplingRequirement | 0..* | amount in | 1 | MeasurementUnit | [laboratory.prisma](../../infrastructure/database/laboratory/laboratory.prisma); the unit of the amount of sample to collect |
 
 ## Not drawn
 
