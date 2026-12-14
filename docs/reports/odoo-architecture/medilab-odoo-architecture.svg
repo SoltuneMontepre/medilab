@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="800" viewBox="0 0 1640 800">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+    <marker id="arr_0284C7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0284C7" />
+    </marker>
+    <marker id="arr_0369A1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0369A1" />
+    </marker>
+    <marker id="arr_047857" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#047857" />
+    </marker>
+    <marker id="arr_0F766E" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0F766E" />
+    </marker>
+    <marker id="arr_64748B" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#64748B" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1640" height="800" fill="#FFFFFF" />
+  <text x="820" y="39" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="27" font-weight="800" fill="#0F172A">MediLab in the Odoo 20 Community Ecosystem</text>
+  <text x="820" y="64" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="400" fill="#64748B">Custom MediLab submodules and the standard Odoo modules they build on</text>
+  <rect x="32" y="82" width="1576" height="662" rx="16" ry="16" fill="#F8FAFC" stroke="#334155" stroke-width="2.0" stroke-dasharray="7,5" />
+  <rect x="48" y="91" width="93" height="22" rx="5" fill="#1E293B" />
+  <text x="94.5" y="106" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Odoo 20 CE</text>
+  <text x="153" y="107" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0F172A">Odoo 20 Community Ecosystem</text>
+  <rect x="52" y="128" width="1536" height="232" rx="13" ry="13" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6" />
+  <rect x="68" y="137" width="108" height="22" rx="5" fill="#059669" />
+  <text x="122.0" y="152" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Custom Layer</text>
+  <text x="188" y="153" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#064E3B">MediLab Submodules</text>
+  <rect x="72" y="170" width="244" height="172" rx="11" ry="11" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.6" stroke-dasharray="7,5" filter="url(#cardShadow)" />
+  <path d="M 83 170 H 305 A 11 11 0 0 1 316 181 V 177 H 72 V 181 A 11 11 0 0 1 83 170 Z" fill="#14B8A6" />
+  <circle cx="102" cy="205" r="15" fill="#14B8A6" fill-opacity="0.12" />
+  <g transform="translate(93.0,196.0) scale(0.750)" fill="none" stroke="#0F766E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#0F766E"><circle cx="13.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="0.9" fill="currentColor" stroke="none"/><path d="M12 2a10 10 0 0 0 0 20c1.4 0 2.2-.9 2.2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.5 4.5 0 0 0 22 11c0-5-4.5-9-10-9z"/></g>
+  <text x="126" y="206" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#115E59">sol_theme</text>
+  <text x="126" y="223" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Optional UI Branding</text>
+  <rect x="90" y="240" width="208" height="26" rx="13" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.1" />
+  <text x="194.0" y="257" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="600" fill="#115E59">Colors &amp; Icons</text>
+  <rect x="90" y="272" width="208" height="26" rx="13" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.1" />
+  <text x="194.0" y="289" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="600" fill="#115E59">Navigation</text>
+  <rect x="90" y="304" width="208" height="26" rx="13" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.1" />
+  <text x="194.0" y="321" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="600" fill="#115E59">Login &amp; Portal UI</text>
+  <rect x="354" y="170" width="694" height="172" rx="11" ry="11" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#cardShadow)" />
+  <path d="M 365 170 H 1037 A 11 11 0 0 1 1048 181 V 177 H 354 V 181 A 11 11 0 0 1 365 170 Z" fill="#059669" />
+  <circle cx="384" cy="204" r="15" fill="#059669" fill-opacity="0.12" />
+  <g transform="translate(375.0,195.0) scale(0.750)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#047857"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.2 14.5h9.6"/></g>
+  <text x="408" y="209" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#065F46">sol_laboratory</text>
+  <rect x="912" y="193" width="120" height="22" rx="11" fill="#059669" fill-opacity="0.12" />
+  <text x="972.0" y="208" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#065F46">Core Laboratory</text>
+  <rect x="374" y="232" width="122" height="92" rx="9" ry="9" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1.3" />
+  <circle cx="435.0" cy="266" r="18" fill="#047857" fill-opacity="0.11" />
+  <g transform="translate(424.5,255.5) scale(0.875)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#047857"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></g>
+  <text x="435.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#065F46">Catalogs</text>
+  <rect x="508" y="232" width="122" height="92" rx="9" ry="9" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1.3" />
+  <circle cx="569.0" cy="266" r="18" fill="#047857" fill-opacity="0.11" />
+  <g transform="translate(558.5,255.5) scale(0.875)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#047857"><path d="M14.5 3.5l6 6-10 10a3 3 0 0 1-4.2-4.2z"/><path d="M13 5l6 6"/><path d="M9 14h4"/></g>
+  <text x="569.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#065F46">Samples</text>
+  <rect x="642" y="232" width="122" height="92" rx="9" ry="9" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1.3" />
+  <circle cx="703.0" cy="266" r="18" fill="#047857" fill-opacity="0.11" />
+  <g transform="translate(692.5,255.5) scale(0.875)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#047857"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8A1 1 0 0 1 10 2h4a1 1 0 0 1 1 1V4"/><path d="M9 11h6"/><path d="M9 15h4"/></g>
+  <text x="703.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#065F46">Testing</text>
+  <rect x="776" y="232" width="122" height="92" rx="9" ry="9" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1.3" />
+  <circle cx="837.0" cy="266" r="18" fill="#047857" fill-opacity="0.11" />
+  <g transform="translate(826.5,255.5) scale(0.875)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#047857"><path d="M3 7a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+  <text x="837.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#065F46">Lab Files</text>
+  <rect x="910" y="232" width="122" height="92" rx="9" ry="9" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1.3" />
+  <circle cx="971.0" cy="266" r="18" fill="#047857" fill-opacity="0.11" />
+  <g transform="translate(960.5,255.5) scale(0.875)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#047857"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.5-3.8"/></g>
+  <text x="971.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.8" font-weight="700" fill="#065F46">Signing</text>
+  <rect x="1140" y="170" width="428" height="172" rx="11" ry="11" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" filter="url(#cardShadow)" />
+  <path d="M 1151 170 H 1557 A 11 11 0 0 1 1568 181 V 177 H 1140 V 181 A 11 11 0 0 1 1151 170 Z" fill="#0284C7" />
+  <circle cx="1170" cy="204" r="15" fill="#0284C7" fill-opacity="0.12" />
+  <g transform="translate(1161.0,195.0) scale(0.750)" fill="none" stroke="#0284C7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#0284C7"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M3 4h2.5l2.2 11h10.8l2-8H6.2"/></g>
+  <text x="1194" y="209" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#075985">sol_commerce</text>
+  <rect x="1439" y="193" width="113" height="22" rx="11" fill="#0284C7" fill-opacity="0.12" />
+  <text x="1495.5" y="208" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#075985">Shop &amp; Finance</text>
+  <rect x="1160" y="232" width="90" height="92" rx="9" ry="9" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.3" />
+  <circle cx="1205.0" cy="266" r="18" fill="#0369A1" fill-opacity="0.11" />
+  <g transform="translate(1194.5,255.5) scale(0.875)" fill="none" stroke="#0369A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#0369A1"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M3 4h2.5l2.2 11h10.8l2-8H6.2"/></g>
+  <text x="1205.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#075985">Orders</text>
+  <rect x="1260" y="232" width="90" height="92" rx="9" ry="9" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.3" />
+  <circle cx="1305.0" cy="266" r="18" fill="#0369A1" fill-opacity="0.11" />
+  <g transform="translate(1294.5,255.5) scale(0.875)" fill="none" stroke="#0369A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#0369A1"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9z"/><circle cx="7.5" cy="7.5" r="1.2"/></g>
+  <text x="1305.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#075985">Pricing</text>
+  <rect x="1360" y="232" width="90" height="92" rx="9" ry="9" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.3" />
+  <circle cx="1405.0" cy="266" r="18" fill="#0369A1" fill-opacity="0.11" />
+  <g transform="translate(1394.5,255.5) scale(0.875)" fill="none" stroke="#0369A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#0369A1"><path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4"/></g>
+  <text x="1405.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#075985">Billing</text>
+  <rect x="1460" y="232" width="90" height="92" rx="9" ry="9" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.3" />
+  <circle cx="1505.0" cy="266" r="18" fill="#0369A1" fill-opacity="0.11" />
+  <g transform="translate(1494.5,255.5) scale(0.875)" fill="none" stroke="#0369A1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#0369A1"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a9 9 0 1 1 18 0z"/></g>
+  <text x="1505.0" y="306" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#075985">Support</text>
+  <rect x="52" y="424" width="1536" height="190" rx="13" ry="13" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.6" />
+  <rect x="68" y="583" width="130" height="22" rx="5" fill="#7C3AED" />
+  <text x="133.0" y="598" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Odoo Base Layer</text>
+  <text x="210" y="599" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#4C1D95">Odoo 20 Community Base Apps</text>
+  <rect x="72" y="444" width="584" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.4" filter="url(#cardShadow)" />
+  <text x="88" y="469" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#5B21B6">Core &amp; Collaboration</text>
+  <rect x="90" y="476" width="174" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="177.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(168.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5"/><path d="M12 12L4 7.5"/><path d="M12 12v9"/></g>
+  <text x="177.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Base &amp; Web</text>
+  <text x="177.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Users · UI · 2FA</text>
+  <rect x="277" y="476" width="174" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="364.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(355.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></g>
+  <text x="364.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Portal</text>
+  <text x="364.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Customer · Lab</text>
+  <rect x="464" y="476" width="174" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="551.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(542.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></g>
+  <text x="551.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Mail &amp; Bus</text>
+  <text x="551.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Chatter · Alerts</text>
+  <rect x="680" y="444" width="368" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.4" filter="url(#cardShadow)" />
+  <text x="696" y="469" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#5B21B6">People &amp; Scheduling</text>
+  <rect x="698" y="476" width="160" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="778.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(769.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.2"/><path d="M16.5 14.2A4.5 4.5 0 0 1 21 19"/></g>
+  <text x="778.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">HR &amp; Leave</text>
+  <text x="778.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Staff · Teams</text>
+  <rect x="870" y="476" width="160" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="950.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(941.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/></g>
+  <text x="950.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Calendar</text>
+  <text x="950.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Schedules</text>
+  <rect x="1072" y="444" width="496" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.4" filter="url(#cardShadow)" />
+  <text x="1088" y="469" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#5B21B6">Sales &amp; Finance</text>
+  <rect x="1090" y="476" width="146" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="1163.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(1154.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M3 4h2.5l2.2 11h10.8l2-8H6.2"/></g>
+  <text x="1163.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Sales</text>
+  <text x="1163.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Orders · Packs</text>
+  <rect x="1248" y="476" width="156" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="1326.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(1317.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4"/></g>
+  <text x="1326.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Accounting</text>
+  <text x="1326.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Invoices · VietQR</text>
+  <rect x="1416" y="476" width="134" height="80" rx="8" ry="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.2" />
+  <circle cx="1483.0" cy="500" r="14" fill="#6D28D9" fill-opacity="0.10" />
+  <g transform="translate(1474.5,491.5) scale(0.708)" fill="none" stroke="#6D28D9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#6D28D9"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></g>
+  <text x="1483.0" y="529" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Rating</text>
+  <text x="1483.0" y="545" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.8" fill="#64748B">Feedback</text>
+  <rect x="52" y="644" width="1536" height="80" rx="11" ry="11" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" />
+  <rect x="68" y="653" width="115" height="22" rx="5" fill="#475569" />
+  <text x="125.5" y="668" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Platform Core</text>
+  <text x="195" y="669" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Odoo Core Engine</text>
+  <rect x="72" y="678" width="480" height="34" rx="7" ry="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+  <g transform="translate(229.1,686.5) scale(0.708)" fill="none" stroke="#475569" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#475569"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></g>
+  <text x="254.60000000000002" y="699.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1E293B">ORM &amp; Module Registry</text>
+  <rect x="580" y="678" width="480" height="34" rx="7" ry="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+  <g transform="translate(709.9,686.5) scale(0.708)" fill="none" stroke="#475569" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#475569"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+  <text x="735.4" y="699.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1E293B">Users, Roles &amp; Access Control</text>
+  <rect x="1088" y="678" width="480" height="34" rx="7" ry="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" />
+  <g transform="translate(1228.1,686.5) scale(0.708)" fill="none" stroke="#475569" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#475569"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g>
+  <text x="1253.6" y="699.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1E293B">Web UI, PDF Reports &amp; Cron</text>
+  <line x1="48" y1="772" x2="88" y2="772" stroke="#047857" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr_047857)" />
+  <text x="98" y="776" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#475569">Uses / depends on</text>
+  <line x1="234" y1="772" x2="274" y2="772" stroke="#64748B" stroke-width="2.0" marker-end="url(#arr_64748B)" />
+  <text x="284" y="776" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#475569">Runs on Odoo Core</text>
+  <rect x="426" y="764" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="4,3" />
+  <text x="458" y="776" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#475569">Optional standalone module (sol_theme)</text>
+  <text x="1604" y="776" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#64748B">100% Odoo 20 Community · No Enterprise modules</text>
+  <polyline points="1140,256 1048,256" fill="none" stroke="#0369A1" stroke-width="2.4" stroke-dasharray="6,4" marker-end="url(#arr_0369A1)" />
+  <rect x="1047.0" y="226" width="94" height="23" rx="11.5" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.2" />
+  <text x="1094" y="242" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="700" fill="#0369A1">depends on</text>
+  <polyline points="194,342 194,444" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr_0F766E)" />
+  <rect x="162.0" y="380" width="64" height="23" rx="11.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2" />
+  <text x="194" y="396" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="700" fill="#0F766E">styles</text>
+  <polyline points="505,342 505,444" fill="none" stroke="#047857" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr_047857)" />
+  <rect x="477.0" y="380" width="56" height="23" rx="11.5" fill="#FFFFFF" stroke="#047857" stroke-width="1.2" />
+  <text x="505" y="396" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="700" fill="#047857">uses</text>
+  <polyline points="864,342 864,444" fill="none" stroke="#047857" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr_047857)" />
+  <rect x="836.0" y="380" width="56" height="23" rx="11.5" fill="#FFFFFF" stroke="#047857" stroke-width="1.2" />
+  <text x="864" y="396" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="700" fill="#047857">uses</text>
+  <polyline points="1354,342 1354,444" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr_0284C7)" />
+  <rect x="1326.0" y="380" width="56" height="23" rx="11.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" />
+  <text x="1354" y="396" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.8" font-weight="700" fill="#0284C7">uses</text>
+  <polyline points="312,614 312,644" fill="none" stroke="#64748B" stroke-width="2.0" marker-end="url(#arr_64748B)" />
+  <polyline points="820,614 820,644" fill="none" stroke="#64748B" stroke-width="2.0" marker-end="url(#arr_64748B)" />
+  <polyline points="1328,614 1328,644" fill="none" stroke="#64748B" stroke-width="2.0" marker-end="url(#arr_64748B)" />
+</svg>
