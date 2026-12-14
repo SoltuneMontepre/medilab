@@ -131,12 +131,10 @@ describe("SF-10 the head moves and cancels a department booking", () => {
       displayZone(HEAD).then((zone) => inWeekOf(first, taken, zone).then((booking) => {
         const test = { model: "medilab.sample.test", id: booking.sample_test_id[0] };
         const takenTest = { model: "medilab.sample.test", id: taken.sample_test_id[0] };
-        // A drop a quarter of an hour into the other booking overlaps it; the very same slot would join its run.
-        const overlapping = new Date(milliseconds(taken.starts_at) + 15 * 60000).toISOString().slice(0, 19).replace("T", " ");
         cy.signInAs("head_of_chemistry");
         cy.expectRefusal({
           read: () => scheduleState([test, takenTest]),
-          action: () => dragBookingToSlot(booking, overlapping, zone),
+          action: () => dragBookingToSlot(booking, taken.starts_at, zone),
           message: `${booking.machine_id[1]} is not free for ${booking.display_name} at that time.`,
         });
       })),

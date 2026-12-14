@@ -39,9 +39,9 @@ describe("WF-03 the receiving side of a reassignment", () => {
         cy.contains(".o_data_row", taskLabel(test.task)).find(".o_data_cell").first().click();
         cy.get(".o_ml_tw_drawer .o_ml_tw_doc_open_btn").should("be.visible").click();
         assignmentShows("Lý Văn Hùng", REASON);
-        // The log lists the move of the testing task; the reason stays on the form.
+        // The log lists the move under the testing task's name; the reason stays on the form.
         cy.contains(".o_audit_aside .o_kanban_record", "Assignee: Đặng Thị Lan → Lý Văn Hùng")
-          .should("contain", "Task")
+          .should("contain", test.task.name)
           .and("not.contain", REASON);
         cy.visit("/odoo/machine-schedule?view_type=list");
         search(booking.machine_id[1], { field: "Machine" });

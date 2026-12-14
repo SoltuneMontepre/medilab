@@ -20,17 +20,6 @@ function inDays(days) {
   return odooTime(Date.now() + days * 86400000).slice(0, 10);
 }
 
-// The sample tests the scenarios made, which cancelTests cancels.
-const fixture = { testIds: [] };
-
-// The head cancels the tests the scenario made, which ends their testing tasks and takes their proposals out of the plan.
-export function cancelTests() {
-  const ids = fixture.testIds.splice(0);
-  return cy.then(() =>
-    ids.forEach((id) => callAs(HEAD, "medilab.sample.test", "action_cancel", [[id], "The test fixture is over."])),
-  );
-}
-
 // A gas chromatograph that runs one method in 4 hours, with a tester of Chemistry who alone is authorized for its
 // parameter. The names carry the time, so a rerun on the same database starts from records of its own.
 function gasChromatograph(stamp) {
@@ -116,7 +105,6 @@ function receivedTest(made, name, { assigned = true } = {}) {
     .then(([task]) => {
       test.task = task;
       ownTests([test.id]);
-      fixture.testIds.push(test.id);
       if (!assigned) return null;
       const context = { active_ids: [task.id] };
       return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: made.testerId }], { context }).then((wizard) =>

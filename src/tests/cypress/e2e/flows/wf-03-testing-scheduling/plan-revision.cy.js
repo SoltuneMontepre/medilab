@@ -1,14 +1,11 @@
 import { releaseFixtures, resetFixtures } from "./setup";
-import { RUN, cancelTests, currentBooking, dueAt, milliseconds, movesOf, openRevision, recordOvertime, urgentNeedsScheduledSlots } from "./revision-setup";
+import { RUN, currentBooking, dueAt, milliseconds, movesOf, openRevision, recordOvertime, urgentNeedsScheduledSlots } from "./revision-setup";
 
 beforeEach(() => {
   resetFixtures();
   cy.viewport(1440, 900);
 });
-afterEach(() => {
-  releaseFixtures();
-  cancelTests();
-});
+afterEach(releaseFixtures);
 
 // The rows of the revision form that move a booking of the scenario's parameter.
 function rowsOfScenario(scenario) {

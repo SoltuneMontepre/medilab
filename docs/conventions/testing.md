@@ -191,7 +191,7 @@ A visitor's test starts with `becomeVisitor()` from the same file. It leaves the
 | `openRow(text, options)` | Search the shown list for `text`, as `search` does, and open the row that contains it. |
 | `pick(field, text)` | Type into a many2one field and click the suggestion that contains `text`. |
 | `choose(field, label)` | Choose a selection field's value by its label. |
-| `search(text, { field })` | Filter the list, grouped or not, and wait for its response. The first search field is the default; `field` selects a label. |
+| `search(text, { field })` | Filter the list, grouped or not, and wait until it shows the filtered rows. The first search field is the default; `field` selects a label. |
 | `showColumns(fields)` | Tick the list's optional columns of these fields in its column menu, leaving ticked ones as they are. |
 | `save()` | Save the form and wait until it has no unsaved changes. |
 | `openTab(name)` | Open the notebook page with that `name`. |

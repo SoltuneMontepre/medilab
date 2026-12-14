@@ -60,6 +60,8 @@ const QUARTER_HOUR = 15 * 60000;
 const MINUTE = 60000;
 let ownedTests = [];
 let ownedTasks = [];
+// The capacities a fixture changed, with the values to put back.
+let changedCapacities = [];
 const BOOKING_FIELDS = [
   "display_name",
   "sample_test_id",
@@ -287,10 +289,12 @@ export function assignedNitrite(options) {
   );
 }
 
-// The dedicated colour-development method has one machine, so this does not fill unrelated machines' queues.
+// The dedicated colour-development method has one machine, so this does not fill unrelated machines' queues. The
+// machine takes one sample at a time, so the two tests are booked one after the other.
 export function bookedOnOneMachine() {
   let taken;
-  return assignedNitrite()
+  return oneSampleAtATime()
+    .then(() => assignedNitrite())
     .then(({ test }) => book(test))
     .then((booking) => {
       taken = booking;
@@ -300,6 +304,22 @@ export function bookedOnOneMachine() {
     .then((booking) => {
       expect(booking.machine_id).to.deep.equal(taken.machine_id);
       return [taken, booking];
+    });
+}
+
+// The machines take one sample at a time for the parameter's methods until releaseFixtures puts their capacity back, so
+// each test gets its own interval rather than joining another's.
+export function oneSampleAtATime(parameter = PARAMETERS.nitrite) {
+  return refAs(ADMINISTRATOR, parameter)
+    .then(({ id }) => callAs(ADMINISTRATOR, "medilab.parameter.method", "search_read", [[["parameter_id", "=", id]]], { fields: ["method_id"] }))
+    .then((ways) =>
+      callAs(ADMINISTRATOR, "medilab.machine.method", "search_read", [[["method_id", "in", ways.map((way) => way.method_id[0])]]], {
+        fields: ["capacity"],
+      }),
+    )
+    .then((capacities) => {
+      changedCapacities.push(...capacities);
+      return callAs(ADMINISTRATOR, "medilab.machine.method", "write", [capacities.map(({ id }) => id), { capacity: 1 }]);
     });
 }
 
@@ -400,6 +420,7 @@ export function ownTests(ids) {
 export function resetFixtures() {
   ownedTests = [];
   ownedTasks = [];
+  changedCapacities = [];
 }
 
 // Only this test's work is released. Its open tests are cancelled, as a cancelled booking alone goes back to the plan,
@@ -421,5 +442,6 @@ export const releaseFixtures = helper("releaseFixtures", function releaseFixture
       ],
     ]).then((ids) => ids.length && callAs(HEAD, "medilab.task", "action_cancel", [ids]));
   }
+  changedCapacities.forEach(({ id, capacity }) => callAs(ADMINISTRATOR, "medilab.machine.method", "write", [[id], { capacity }]));
   return cy.then(resetFixtures);
 });

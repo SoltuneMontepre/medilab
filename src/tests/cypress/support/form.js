@@ -55,7 +55,11 @@ export function search(text, { field, facet = true } = {}) {
   cy.get(".o_searchview_input").type(text);
   // Enter applies the first suggestion only once the suggestions are shown.
   cy.get(".o_searchview_autocomplete").should("contain", text);
-  // Rows shown before the filtered list arrives still match the callers' row queries. A grouped list reads its groups.
+  // Rows shown before the filtered list renders still match the callers' row queries, and a click on one is lost when
+  // the list replaces it. A grouped list reads its groups.
+  cy.get(".o_content").then(($content) =>
+    $content.find(".o_data_row, .o_group_header, .o_kanban_record").attr("data-cy-unfiltered", ""),
+  );
   cy.intercept("POST", /\/web\/dataset\/call_kw\/[^/]+\/(web_search_read|web_read_group)$/).as("filtered");
   if (field) {
     cy.contains(".o_searchview_autocomplete .o-dropdown-item b", new RegExp(`^${Cypress._.escapeRegExp(field)}$`))
@@ -65,6 +69,7 @@ export function search(text, { field, facet = true } = {}) {
     cy.get(".o_searchview_input").type("{enter}");
   }
   cy.wait("@filtered");
+  cy.get("[data-cy-unfiltered]").should("not.exist");
   if (facet) cy.contains(".o_searchview_facet", text);
 }
 

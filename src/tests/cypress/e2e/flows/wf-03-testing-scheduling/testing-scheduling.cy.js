@@ -23,6 +23,7 @@ import {
   checkpointSettings,
   enableReminders,
   notices,
+  oneSampleAtATime,
   openBooking,
   partnerOf,
   plannedTask,
@@ -564,7 +565,8 @@ describe("WF-03 feature acceptance criteria", () => {
 
   it("TC-F24-02 the department plan places due-soon work before other work, then earlier arrivals first", () => {
     saveSettings({ urgency_hours: 12 * 24 });
-    // Both tests are assigned together, so one plan places them in its order.
+    // Both tests are assigned together, so one plan places them in its order, one sample at a time.
+    oneSampleAtATime();
     nitritesAssignedTogether({ days: 60 }, { days: 12 }).then(([ordinary, dueSoon]) =>
       openBooking(dueSoon).then((first) =>
         openBooking(ordinary).then((second) => {
@@ -598,13 +600,12 @@ describe("WF-03 feature acceptance criteria", () => {
 
   it("TC-F24-03 refuses moving a booking onto another booking of the same machine", () => {
     bookedOnOneMachine().then(([taken, booking]) => {
-      cy.signInAs("tester");
+      // The head moves bookings; their tester asks the Lab Head instead.
+      cy.signInAs("head_of_chemistry");
       const test = { id: booking.sample_test_id[0] };
-      // A start a quarter of an hour into the other booking overlaps it; the very same slot would join its run.
-      const overlapping = new Date(time(taken.starts_at) + 15 * 60000).toISOString().slice(0, 19).replace("T", " ");
       scheduleState(test).then((before) => {
         const refusal = `${booking.machine_id[1]} is not free for ${booking.display_name} at that time.`;
-        callRefused("medilab.machine.booking", "write", [[booking.id], { starts_at: overlapping }]).should(
+        callRefused("medilab.machine.booking", "write", [[booking.id], { starts_at: taken.starts_at }]).should(
           "match",
           new RegExp(`^${Cypress._.escapeRegExp(refusal)} The earliest free time is .+\\.$`),
         );
