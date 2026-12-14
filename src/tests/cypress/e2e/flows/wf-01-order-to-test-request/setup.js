@@ -62,15 +62,17 @@ export function latestQuotation(orderId) {
   }).then(([quotation]) => quotation);
 }
 
-// The customer adds a catalog item to the cart. The card of an item that can be ordered on several sample types asks
-// which one it is ordered on.
+// The customer adds a catalog item to the cart. Only the card of an item that can be ordered on several sample types
+// asks which one it is ordered on; an item offered on one sample type is ordered on it.
 export function addToCart(name, sampleType) {
   cy.contains("form h3, .card h3", name)
     .then(($heading) => {
       const $productForm = $heading.closest("form");
       const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
       cy.wrap($form).should("have.length", 1).within(() => {
-        if (sampleType) cy.get("select[name=sample_type_id]").select(sampleType);
+        if (sampleType && $form.find("select[name=sample_type_id]").length) {
+          cy.get("select[name=sample_type_id]").select(sampleType);
+        }
         cy.get("button[type=submit]").click();
       });
     });

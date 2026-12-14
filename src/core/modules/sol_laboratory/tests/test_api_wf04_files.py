@@ -1,10 +1,11 @@
 from odoo.tests import tagged
 
 from .json_rpc_case import JsonRpcCase
-from .laboratory_signing_case import LaboratorySigningCase
+from .laboratory_signing_case import MEMBER_PERMISSIONS, LaboratorySigningCase
 from .signing_ready import signing_code
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_APPROVED, STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT,
     MODEL_LABORATORY_FILE_VERSION,
     MODEL_LABORATORY_FOLDER,
     MODEL_SAMPLE,
@@ -66,15 +67,20 @@ class TestApiWf04Files(JsonRpcCase, LaboratorySigningCase):
         self.assertEqual(version.approval_state, STATE_NONE)
         self.assertFalse(self.signatures(version))
 
-    def test_a_tester_who_is_not_the_head_cannot_create_the_folders_of_a_sample(self):
+    def test_a_person_of_another_department_cannot_create_the_folders_of_a_sample(self):
         sample = self.create_request().sample_ids
-        self.sign_in(self.saver.user_id)
+        microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
+        outsider = self.create_person("Vo Thi Hoa", microbiology, "hoa.vo", permissions=MEMBER_PERMISSIONS)
+        self.sign_in(outsider.user_id)
 
         refusal = self.refusal(MODEL_SAMPLE, "action_create_laboratory_folders", [[sample.id]])
 
         self.assertEqual(
             refusal,
-            (LABORATORY_FILE_ERROR, f"Only the head of a department that tests {sample.code} creates its folders."),
+            (
+                LABORATORY_FILE_ERROR,
+                f"Only the Lab Head and the people of a department that tests {sample.code} create its folders.",
+            ),
         )
         self.assertFalse(self.env[MODEL_LABORATORY_FOLDER].search([("sample_id", "=", sample.id)]))
 

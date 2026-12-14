@@ -1,5 +1,6 @@
-from datetime import UTC, datetime, timedelta
 import re
+from datetime import UTC, datetime, timedelta
+
 from freezegun import freeze_time
 
 from odoo import fields
@@ -78,7 +79,7 @@ class TestApiWf05(JsonRpcCase, DispatchCase):
         self.assertEqual(error, ACCESS_ERROR)
         self.assert_not_outsourced("assigned")
 
-    def test_a_test_in_testing_is_not_outsourced_straight_away(self):
+    def test_a_test_in_testing_without_a_result_is_outsourced_straight_away(self):
         now = datetime.now(UTC).replace(tzinfo=None)
         days_to_monday = (7 - now.weekday()) % 7 + 7
         start = (now + timedelta(days=days_to_monday)).replace(hour=8, minute=0, second=0, microsecond=0)
@@ -89,17 +90,11 @@ class TestApiWf05(JsonRpcCase, DispatchCase):
         self.test.outsourcing_suggested = False
         self.sign_in(self.head.user_id)
 
-        refused = self.outsourcing_refusal(self.northern_way, REASON)
+        self.call(MODEL_SAMPLE_TEST_OUTSOURCE, "action_outsource", [[self.outsource_wizard(self.northern_way, REASON)]])
 
-        self.assertEqual(
-            refused,
-            (
-                USER_ERROR,
-                "Only a waiting or assigned sample test can be outsourced straight away: "
-                f"{self.test.display_name}",
-            ),
-        )
-        self.assert_not_outsourced("testing")
+        self.assertEqual(self.test.status, "outsourced")
+        self.assertEqual(booking.status, "done")
+        self.assertEqual(self.test.dispatch_ids.subcontractor_id, self.northern)
 
     def test_the_sample_delivery_staff_hand_over_a_draft_dispatch_and_it_is_sent(self):
         self.northern_way.turnaround_days = TURNAROUND_DAYS

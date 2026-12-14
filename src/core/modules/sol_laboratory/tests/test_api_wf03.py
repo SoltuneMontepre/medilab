@@ -122,7 +122,7 @@ class TestApiWf03(PlanProposesOnly, JsonRpcCase, ScheduleInvariantsCase):
         self.assertEqual((other.machine_id, other.starts_at), (self.fast, MONDAY + RUN))
         tests = self.test | other_test
         before = self.graph(tests)
-        self.sign_in(self.tester.user_id)
+        self.sign_in(self.head.user_id)
 
         name, message = self.refusal(
             MODEL_MACHINE_BOOKING, "write", [booking.ids, {"starts_at": fields.Datetime.to_string(other.starts_at)}]

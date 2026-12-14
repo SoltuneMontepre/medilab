@@ -320,7 +320,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def held_sample(self):
         """The sample put on hold by Vo Van Tai, who found it insufficient."""
-        sample = self.enter_receipt("50 ml", "insufficient")
+        sample = self.enter_receipt(1, "insufficient")
         sample.action_receive_entered()
         return sample
 
@@ -350,7 +350,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def test_a_sample_received_in_good_condition_is_not_collected_again(self):
         head = self.head_of(self.department)
-        sample = self.enter_receipt("500 ml", "good")
+        sample = self.enter_receipt(1, "good")
         sample.action_receive_entered()
 
         self.assertRefused(

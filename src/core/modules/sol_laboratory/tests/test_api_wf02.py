@@ -47,9 +47,13 @@ class TestApiWf02(JsonRpcCase, RequestCase):
         cls.tester = phone_person(cls.env, "Nguyen Van An", "an.api", cls.department, TESTER_PERMISSIONS)
         cls.request.action_confirm()
 
+    @property
+    def bottle(self):
+        return self.env.ref("sol_laboratory.packaging_type_bottle")
+
     def held_sample(self):
         """The sample put on hold by staff who found it insufficient."""
-        self.sample.with_user(self.staff.user_id).action_receive("50 ml", "insufficient")
+        self.sample.with_user(self.staff.user_id).action_receive(1, self.bottle, "insufficient")
         return self.sample
 
     def tasks(self, type_code, model, ids):
@@ -60,15 +64,20 @@ class TestApiWf02(JsonRpcCase, RequestCase):
     def test_staff_receive_a_sample_in_good_condition_with_its_amount_and_storage(self):
         self.sign_in(self.staff.user_id)
 
-        self.call(MODEL_SAMPLE, "action_receive", [self.sample.ids, "500 ml", "good", False, "Fridge 2"])
+        self.call(MODEL_SAMPLE, "action_receive", [self.sample.ids, 2, self.bottle.id, "good", False, "Fridge 2"])
 
         self.assertEqual(self.sample.status, "received")
-        self.assertEqual((self.sample.received_quantity, self.sample.storage_location), ("500 ml", "Fridge 2"))
+        self.assertEqual(
+            (self.sample.received_count, self.sample.packaging_type_id, self.sample.storage_location),
+            (2, self.bottle, "Fridge 2"),
+        )
         self.assertEqual(self.sample.received_by_id, self.staff)
         self.assertTrue(self.sample.received_at)
 
     def test_the_first_sample_received_moves_its_test_request_to_sample_received(self):
-        self.sample.with_user(self.staff.user_id).write({"received_quantity": "500 ml", "condition": "good"})
+        self.sample.with_user(self.staff.user_id).write(
+            {"received_count": 1, "packaging_type_id": self.bottle.id, "condition": "good"}
+        )
         self.assertEqual(self.request.status, "confirmed")
         self.sign_in(self.staff.user_id)
 
@@ -80,7 +89,9 @@ class TestApiWf02(JsonRpcCase, RequestCase):
         self.sign_in(self.staff.user_id)
 
         self.call(
-            MODEL_SAMPLE, "action_receive", [self.sample.ids, "50 ml", "insufficient", "Below the minimum amount."]
+            MODEL_SAMPLE,
+            "action_receive",
+            [self.sample.ids, 1, self.bottle.id, "insufficient", "Below the minimum amount."],
         )
 
         self.assertEqual(self.sample.status, "on_hold")
@@ -91,17 +102,21 @@ class TestApiWf02(JsonRpcCase, RequestCase):
         sample = self.held_sample()
         self.sign_in(self.staff.user_id)
 
-        self.call(MODEL_SAMPLE, "action_receive_more", [sample.ids, "500 ml", "Fridge 2"])
+        self.call(MODEL_SAMPLE, "action_receive_more", [sample.ids, 2, self.bottle.id, "Fridge 2"])
 
         self.assertEqual(sample.status, "received")
-        self.assertEqual((sample.received_quantity, sample.storage_location), ("500 ml", "Fridge 2"))
+        self.assertEqual(
+            (sample.received_count, sample.packaging_type_id, sample.storage_location), (2, self.bottle, "Fridge 2")
+        )
         self.assertEqual(sample.received_by_id, self.staff)
         self.assertEqual(self.request.status, "sample_received")
 
     def test_an_unusable_sample_is_rejected_with_its_condition_note_and_gets_no_testing_task(self):
         self.sign_in(self.staff.user_id)
 
-        self.call(MODEL_SAMPLE, "action_receive", [self.sample.ids, "1 bottle", "unusable", "The bottle cracked."])
+        self.call(
+            MODEL_SAMPLE, "action_receive", [self.sample.ids, 1, self.bottle.id, "unusable", "The bottle cracked."]
+        )
 
         self.assertEqual((self.sample.status, self.sample.condition_note), ("rejected", "The bottle cracked."))
         self.assertFalse(self.sample.received_at)
@@ -113,7 +128,7 @@ class TestApiWf02(JsonRpcCase, RequestCase):
         sample = request.sample_ids
         self.sign_in(self.staff.user_id)
 
-        refusal = self.refusal(MODEL_SAMPLE, "action_receive", [sample.ids, "500 ml", "good"])
+        refusal = self.refusal(MODEL_SAMPLE, "action_receive", [sample.ids, 1, self.bottle.id, "good"])
 
         self.assertEqual(
             refusal, (USER_ERROR, f"The samples of test request {request.code} are received once it is confirmed.")
