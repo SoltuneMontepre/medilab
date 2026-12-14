@@ -2508,7 +2508,8 @@
         "docs/functional/business-flows.md",
         "docs/functional/laboratory_module/overview.md",
         "docs/functional/laboratory_module/features/tester.md",
-        "docs/functional/laboratory_module/features/lab-head.md"
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/specs/test-reports.md"
       ]
     },
     {
@@ -3181,7 +3182,7 @@
       "ways_out": [
         {
           "id": "ask-lab-head",
-          "label": "Turn to the Lab Head",
+          "label": "Confirm the comparison basis",
           "roles": [
             "lab-head"
           ],
@@ -3199,7 +3200,8 @@
       "sources": [
         "docs/functional/business-flows.md",
         "docs/functional/laboratory_module/features/lab-head.md",
-        "docs/functional/laboratory_module/overview.md"
+        "docs/functional/laboratory_module/overview.md",
+        "docs/specs/test-reports.md"
       ]
     },
     {

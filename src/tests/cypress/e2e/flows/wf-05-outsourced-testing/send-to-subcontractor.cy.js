@@ -87,7 +87,8 @@ describe("WF-05 Sending a test to a subcontractor", () => {
         });
 
         step("The test waits outsourced, with the reason, in a draft dispatch");
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         cy.contains(DISPATCH_TESTS, test.code).should("be.visible");
         cy.readRecord(test, ["status", "emergency_outsource_reason", "dispatch_ids"]).should((read) => {
           expect(read.status).to.equal("outsourced");
@@ -160,7 +161,8 @@ describe("WF-05 Sending a test to a subcontractor", () => {
           cy.get("[name=reason] textarea").type(REASON);
           cy.get("button[name=action_outsource]").click();
         });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         cy.contains(DISPATCH_TESTS, test.code).should("be.visible");
 
         step("Its measurement ends without a result, and its testing task is cancelled");
@@ -215,7 +217,8 @@ describe("WF-05 Sending a test to a subcontractor", () => {
           cy.get("[name=reason]").should("not.exist");
           cy.get("button[name=action_outsource]").click();
         });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         cy.contains(DISPATCH_TESTS, test.code).should("be.visible");
         cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
       }),

@@ -9,6 +9,7 @@ import {
   assignedNitrite,
   awayFromQuarterHour,
   book,
+  oneSampleAtATime,
   receivedSample,
   releaseFixtures,
   resetFixtures,
@@ -25,6 +26,8 @@ describe("SF-10 cancelling a sample test", () => {
       assign(sample);
       const [nitrite, ph] = sample.tests;
       awayFromQuarterHour();
+      // The other test gets its own interval, so it holds its own room reservation rather than taking over this one's.
+      oneSampleAtATime();
       book(nitrite).then((booking) =>
         assignedNitrite().then(({ test: other }) =>
           book(other).then(() =>

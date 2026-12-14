@@ -7,10 +7,11 @@ A regulation that a sample's results are compared against expired during testing
 ## What MediLab does by itself
 - Testing continues. No regulation is switched or dropped automatically.
 - The selected regulation is checked when it is chosen for a sample. Once it expires, the sample shows that it is no longer in force and keeps it.
-- MediLab does not check the regulation again before the report is issued, and does not record the Lab Head's confirmation of the comparison basis yet.
+- While the report is not issued and a regulation of its samples was last valid before today, the report shows which one and refuses every signature, on the form and on Medilab Mobile, until the Lab Head confirms it as the comparison basis.
+- The report keeps who confirmed the basis and when. A confirmation covers the regulations expired by its day; one that expires later needs a new confirmation.
 
 ## Ways out
-1. **Turn to the Lab Head.** Who: the Lab Head, while reviewing the report. Consequence: the Lab Head decides whether the report can be signed with that basis; MediLab keeps no record of the decision. Needs first: nothing.
+1. **Confirm the comparison basis.** Who: the Lab Head, with **Confirm Comparison Basis** on the report. Consequence: the report can be signed and stays compared with that regulation; MediLab records who confirmed it and when. Needs first: nothing.
 2. **Agree a changed comparison scope.** Who: Sales, with the customer. Consequence: a revised quotation records the agreed scope; MediLab does not refresh the limits results already copied yet. Needs first: the agreed comparison scope must change.
 
 ## Not allowed
@@ -21,4 +22,4 @@ A regulation that a sample's results are compared against expired during testing
 ## Who decides
 The Lab Head decides on the comparison basis. The customer agrees to any change of the comparison scope, through Sales.
 
-Source: docs/functional/business-flows.md §WF-06-E3; docs/functional/laboratory_module/features/lab-head.md §Test reports; docs/functional/laboratory_module/overview.md §Reports and change requests
+Source: docs/functional/business-flows.md §WF-06-E3; docs/functional/laboratory_module/features/lab-head.md §Test reports; docs/functional/laboratory_module/overview.md §Reports and change requests; docs/specs/test-reports.md §Changes, locks and issuance

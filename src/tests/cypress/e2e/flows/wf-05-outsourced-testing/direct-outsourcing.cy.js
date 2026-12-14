@@ -1,8 +1,21 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
-import { ACTIONS, ADMINISTRATOR, PARAMETERS, REASON, TESTER, assignedTest, openOutsource, outsourceDialog } from "./setup";
+import {
+  ACTIONS,
+  ADMINISTRATOR,
+  PARAMETERS,
+  REASON,
+  TESTER,
+  assignedTest,
+  openOutsource,
+  outsourceDialog,
+  retireSpares,
+  unsuggestedTest,
+} from "./setup";
 
 describe("F-39 Direct outsourcing", () => {
+  afterEach(retireSpares);
+
   it("TC-F39-02 refuses to outsource a test with another method than the one the customer accepted → it keeps its accepted way", () => {
     const sample = { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" };
     assignedTest("lead", { days: 30, sample, accepted: PARAMETERS.lead.inHouse }).then((test) => {
@@ -30,7 +43,7 @@ describe("F-39 Direct outsourcing", () => {
   });
 
   it("TC-F39-03 refuses outsourcing straight away without a reason, or a test that has a result", () => {
-    assignedTest("lead", { days: 30 }).then((test) => {
+    unsuggestedTest().then((test) => {
       step("Outsourcing straight away without a reason is refused");
       cy.signInAs("head_of_chemistry");
       cy.openRecord(test);

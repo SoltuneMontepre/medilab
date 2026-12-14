@@ -66,6 +66,28 @@
       "operation": ""
     },
     {
+      "id": "test_report.confirm_basis",
+      "phrasings": {
+        "en": ["confirm the comparison basis", "the regulation expired, how do I sign the report", "sign a report whose regulation is no longer in force"],
+        "vi": ["xác nhận cơ sở so sánh", "xac nhan co so so sanh", "quy chuẩn hết hiệu lực không ký được phiếu", "quy chuan het hieu luc khong ky duoc phieu"]
+      },
+      "target": {"kind": "button", "name": "action_confirm_basis"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "sign",
+        "who": "People who sign every test report, the lab head",
+        "other": "Confirm Comparison Basis shows instead of Sign while a regulation of the report's samples was last valid before today and no confirmation covers it."
+      },
+      "roles": ["lab-head"],
+      "result": "The report keeps who confirmed the basis and when, stays compared with that regulation, and Sign shows again.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report_basis.py:action_confirm_basis"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "test_report.prepare_pdf",
       "phrasings": {
         "en": ["prepare the report PDF again", "regenerate the report", "the prepared PDF is out of date"],

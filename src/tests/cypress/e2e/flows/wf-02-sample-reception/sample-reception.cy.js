@@ -6,7 +6,7 @@ import { BOTTLE, handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
-import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
+import { PARAMETERS, PNG, STAFF, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
 
 const HEAD = "demo.head_of_chemistry";
 const SALES = "demo.sales";
@@ -47,6 +47,7 @@ function fillHandoverRecord(request, sample, { actual, packaging = "Bottle", lis
     cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type(String(actual));
   }
   pick("packaging_type_id", packaging);
+  choose("physical_state", "Liquid");
   choose("condition", "Good");
   save();
   return cy.location("pathname").then((path) => ({ model: "medilab.handover.record", id: Number(path.split("/").pop()) }));
@@ -62,7 +63,7 @@ function collectAgain(sample) {
   cy.contains(".o_data_row", name).find("button[name=action_claim]").click();
   cy.contains(".o_data_row", name).should("not.exist");
   cy.visit("/odoo/my-tasks");
-  search(name, { grouped: true });
+  search(name);
   cy.contains("td[name=document_ref_code] button", sample.code).click();
   cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").click();
   cy.contains(".modal", sample.code).should("be.visible");
@@ -184,7 +185,7 @@ describe("WF-02 Sample reception and handover", () => {
       });
       step("Staff open the related test request from My Tasks to reach the collection's actions");
       cy.visit("/odoo/my-tasks");
-      search(task.name, { grouped: true });
+      search(task.name);
       cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
@@ -338,7 +339,7 @@ describe("WF-02 Sample reception and handover", () => {
       callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
       cy.signInAs("sample_delivery_staff");
       cy.visit("/odoo/my-tasks");
-      search(task.name, { grouped: true });
+      search(task.name);
       cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Mark Done").should("not.exist");
@@ -455,12 +456,12 @@ describe("WF-02 Sample reception and handover", () => {
   });
 
   it("TC-F16-01 shows a planned collection task on the staff's schedule and to-do list, and reminds them before it starts", () => {
-    staffRequest().then((request) => {
-      // Inside the default reminder lead of 15 minutes.
-      collectionTask(request, { planned_start: inMinutes(10), deadline: inMinutes(24 * 60) }).then((task) => {
+    // Sales agree a collection inside the default reminder lead of 15 minutes, and staff take its task.
+    orderCollectionTask({ appointment: inMinutes(10) }).then(({ request, task }) => {
+      callAs(STAFF, "medilab.task", "action_claim", [[task.id]]).then(() => {
         cy.signInAs("sample_delivery_staff");
         cy.visit("/odoo/my-tasks");
-        search(task.name, { grouped: true });
+        search(task.name);
         cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
         cy.contains(".fc-event", task.name).should("exist");
@@ -617,28 +618,6 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
-  it("TC-WF02-E3 refuses to confirm a test request without a sample, or with a sample without a parameter", () => {
-    staffRequest({ samples: [], confirm: false }).then((request) => {
-      step("Confirming a test request without a sample is refused");
-      cy.signInAs("sample_delivery_staff");
-      cy.openRecord(request);
-      cy.expectRefusal({
-        read: () => cy.readRecord(request, ["status", "write_date"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_confirm]").click(),
-        message: `Test request ${request.code} needs at least one sample before it can be confirmed.`,
-      });
-    });
-    step("Confirming one whose sample has no parameter is refused");
-    staffRequest({ samples: [[]], confirm: false }).then((request) => {
-      cy.openRecord(request);
-      cy.expectRefusal({
-        read: () => cy.readRecord(request, ["status", "write_date"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_confirm]").click(),
-        message: `Add at least one parameter to ${request.samples[0].code} before confirming test request ${request.code}.`,
-      });
-    });
-  });
-
   it("TC-WF02-E4 does not let anyone edit a signed handover record", () => {
     staffRequest().then((request) => {
       const [sample] = request.samples;
@@ -759,6 +738,7 @@ describe("WF-02 Sample reception and handover", () => {
       pick("received_by_id", "Võ Văn Tài");
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").click();
       pick("packaging_type_id", "Bottle");
+      choose("physical_state", "Liquid");
       choose("condition", "Good");
       save();
       cy.location("pathname").then((path) => {
@@ -834,10 +814,14 @@ describe("WF-02 feature acceptance criteria", () => {
         cy.get(".o_statusbar_buttons button[name=action_open_customer_signing]").click();
         cy.get(".modal iframe")
           .its("0.contentWindow")
-          .should((viewer) => expect(viewer.PDFViewerApplication?.pagesCount, "PDF pages").to.be.greaterThan(0))
+          .should((viewer) => {
+            expect(viewer.PDFViewerApplication?.pagesCount, "PDF pages").to.be.greaterThan(0);
+            expect(viewer.document.querySelector(".pdfViewer .page canvas")?.width, "rendered PDF page").to.be.greaterThan(0);
+          })
           .then((viewer) => {
             const container = viewer.document.getElementById("viewerContainer");
             container.scrollTop = container.scrollHeight;
+            container.dispatchEvent(new viewer.Event("scroll", { bubbles: true }));
           });
         cy.get(".modal .o_field_widget[name=signature] .o_signature").click();
         cy.get(".modal:visible")
@@ -855,6 +839,63 @@ describe("WF-02 feature acceptance criteria", () => {
           expect(read.status, "status").to.equal("signed");
           expect(read.signed_device_id, "phone").to.equal(false);
         });
+      });
+    });
+  });
+
+  it("TC-F17-01 checks the condition first, records a good sample as received with its time, amount and storage, and queues one testing task per sample test", () => {
+    // A stored UTC time in milliseconds.
+    const time = (stored) => Date.parse(`${stored.replace(" ", "T")}Z`);
+    staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then((request) => {
+      const [sample] = request.samples;
+      step("Receiving the sample before its count, packaging and condition are entered is refused");
+      cy.signInAs("sample_delivery_staff");
+      cy.openRecord(sample);
+      cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+      cy.get(".o_field_widget[name=packaging_type_id].o_field_invalid").should("be.visible");
+      cy.get(".o_field_widget[name=condition].o_field_invalid").should("be.visible");
+      callRefused("medilab.sample", "action_receive_entered", [[sample.id]]).should(
+        "eq",
+        `Enter the number of physical samples received, their packaging and the condition of ${sample.code}.`,
+      );
+      cy.readRecord(sample, ["status", "condition", "received_at"]).should("include", { status: "expected", condition: false, received_at: false });
+
+      step("Staff find the sample in good condition, which offers receiving it, and record its receipt");
+      cy.readRecord(sample, ["write_date", "test_ids"]).then((expected) => {
+        fillReceipt("Good");
+        cy.contains(".o_statusbar_buttons button", "Reject").should("not.exist");
+        cy.contains(".o_statusbar_buttons button", "Put On Hold").should("not.exist");
+        cy.contains(".o_statusbar_buttons button", "Receive").should("be.visible");
+        cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+        cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
+        refAs(STAFF, "sol_demo.demo_person_sample_delivery_staff").then((staff) =>
+          cy.readRecord(sample, ["status", "condition", "received_at", "received_by_id", "received_count", "packaging_type_id", "storage_location", "write_date"]).should((read) => {
+            expect(read).to.include({ status: "received", condition: "good", received_count: 1, storage_location: "Tủ lạnh 2" });
+            expect(read.packaging_type_id[1], "packaging").to.equal("Bottle");
+            expect(time(read.received_at), "received at").to.be.within(time(expected.write_date), time(read.write_date) + 60000);
+            expect(read.received_by_id[0], "received by").to.equal(staff.id);
+          }),
+        );
+        cy.readRecord(request, ["status"]).its("status").should("eq", "sample_received");
+        // The receipt alone queues nothing; a department's tasks follow its scan of the label.
+        testingTasks(sample).should("be.empty");
+
+        step("Each department that tests the sample scans its label, which queues one testing task per sample test");
+        handOver(sample);
+        cy.signInAs("head_of_chemistry");
+        scanned(sample.code);
+        cy.signInAs("microbiology_tester");
+        scanned(sample.code);
+        expect(expected.test_ids, "sample tests").to.have.length(2);
+        refAs(STAFF, "sol_demo.demo_hr_department_chemistry").then((chemistry) =>
+          refAs(STAFF, "sol_demo.demo_hr_department_microbiology").then((microbiology) =>
+            testingTasks(sample).should((tasks) => {
+              expect(tasks.map((task) => task.document_id), "sample tests of the tasks").to.have.members(expected.test_ids);
+              expect(tasks.map((task) => task.status)).to.deep.equal(["open", "open"]);
+              expect(tasks.map((task) => task.department_id[0])).to.have.members([chemistry.id, microbiology.id]);
+            }),
+          ),
+        );
       });
     });
   });

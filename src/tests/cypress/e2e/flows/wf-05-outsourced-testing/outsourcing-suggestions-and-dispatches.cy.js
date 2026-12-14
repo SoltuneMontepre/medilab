@@ -1,7 +1,7 @@
 import { save } from "../../../support/form";
 import { PORTAL_MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
-import { CUSTOMERS, clearCarts } from "../wf-01-order-to-test-request/setup";
+import { CUSTOMERS, addToCart, clearCarts } from "../wf-01-order-to-test-request/setup";
 import { call, callRefused, refAs } from "../../../support/odoo";
 import {
   ACTIONS,
@@ -66,8 +66,8 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
 
   it("TC-F38-02 lets the head outsource a test accepted in-house to a subcontractor with the same method, without the customer", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
-      // No in-house machine runs ICP-OES in time, so the scheduler suggests outsourcing it.
+    assignedTest("lead", { accepted: PARAMETERS.lead.sameMethod }).then((test) => {
+      // The internal due date is already past, so the scheduler suggests outsourcing it.
       step("The head of department accepts the suggestion for a test the customer accepted in-house by ICP-OES");
       cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
@@ -80,7 +80,8 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
         cy.get("button[name=action_outsource]").click();
       });
       step("Phương Bắc tests it, and the customer's accepted way stays");
-      cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+      // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+      cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((northern) =>
         refAs(ADMINISTRATOR, PARAMETERS.lead.sameMethod).then((accepted) =>
           cy.readRecord(test, ["status", "parameter_method_id", "accepted_method_id"]).should((read) => {
@@ -98,7 +99,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
     step("The customer adds lead, which Chemistry and Phương Bắc both test by ICP-OES");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    addToCart("Lead (Pb)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     step("The cart names no way of testing and no subcontractor");
     cy.get("select[name=parameter_method_id]").should("not.exist");

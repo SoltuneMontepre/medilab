@@ -1,13 +1,14 @@
 import { callAs, refAs, task } from "../../../support/odoo";
 import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
-import { orderAt } from "../wf-01-order-to-test-request/setup";
+import { confirmedRequest, orderAt } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 export const OTHER_TESTER = "demo.chemistry_tester";
 export const ADMINISTRATOR = "demo.administrator";
+const LAB_HEAD = "demo.lab_head";
 
 // Parameters that sol_demo seeds: lead runs on the Chemistry machines, pH in Chemistry without one, coliforms in
 // Microbiology, and nitrite on the UV-Vis spectrophotometer alone, on domestic or ground water.
@@ -59,6 +60,8 @@ const QUARTER_HOUR = 15 * 60000;
 const MINUTE = 60000;
 let ownedTests = [];
 let ownedTasks = [];
+// The capacities a fixture changed, with the values to put back.
+let changedCapacities = [];
 const BOOKING_FIELDS = [
   "display_name",
   "sample_test_id",
@@ -111,41 +114,23 @@ export const testingTasks = helper("testingTasks", function testingTasks(sample)
 });
 
 // A sample of the water, bottled by default, received in good condition, whose tests, in the order of the parameters,
-// wait as testing tasks in the queues of their departments. Its results are promised `days` from today, so its tests
-// are due that many days less the safety margin.
+// wait as testing tasks in the queues of their departments. Each parameter is given by its external ID or its id. Its
+// results are promised `days` from today, so its tests are due that many days less the safety margin.
 export const receivedSample = helper("receivedSample", function receivedSample(
   parameters = [PARAMETERS.lead],
   { days = 30, water = WATERS.bottled } = {},
 ) {
   const sample = { model: "medilab.sample" };
   const parameterIds = [];
-  refAs(RECEPTION, "sol_demo.demo_customer_green_farm").then(({ id }) => (sample.customerId = id));
-  refAs(RECEPTION, water.sampleType).then(({ id }) => (sample.typeId = id));
-  parameters.forEach((parameter) => refAs(RECEPTION, parameter).then(({ id }) => parameterIds.push(id)));
-  cy.then(() =>
-    callAs(RECEPTION, "medilab.test.request", "create", [
-      {
-        customer_id: sample.customerId,
-        committed_date: inDays(days),
-        sample_ids: [
-          [
-            0,
-            0,
-            {
-              customer_sample_name: `${water.name} ${Date.now()}`,
-              sample_type_id: sample.typeId,
-              physical_state: "liquid",
-              test_ids: parameterIds.map((id) => [0, 0, { parameter_id: id }]),
-            },
-          ],
-        ],
-      },
-    ]),
-  )
-    .then((requestId) => {
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[requestId]]);
-      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", requestId]]], { fields: ["code", "test_ids"] });
-    })
+  parameters.forEach((parameter) =>
+    typeof parameter === "number" ? parameterIds.push(parameter) : refAs(RECEPTION, parameter).then(({ id }) => parameterIds.push(id)),
+  );
+  confirmedRequest({
+    customer: "sol_demo.demo_customer_green_farm",
+    samples: [{ name: `${water.name} ${Date.now()}`, sampleType: water.sampleType, tests: parameters.map((parameter) => ({ parameter })) }],
+    returnDate: inDays(days),
+  })
+    .then((request) => callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request.id]]], { fields: ["code", "test_ids"] }))
     .then(([read]) => {
       Object.assign(sample, { id: read.id, code: read.code });
       receiveAs(RECEPTION, [read.id]);
@@ -153,7 +138,7 @@ export const receivedSample = helper("receivedSample", function receivedSample(
       return callAs(ADMINISTRATOR, "medilab.sample.test", "read", [read.test_ids, ["parameter_id"]]);
     })
     .then((tests) => {
-      sample.tests = tests.map((test) => ({ model: "medilab.sample.test", id: test.id, parameterId: test.parameter_id[0] }));
+      sample.tests = parameterIds.map((parameterId) => ({ model: "medilab.sample.test", id: tests.find((test) => test.parameter_id[0] === parameterId).id, parameterId }));
       ownedTests.push(...sample.tests.map(({ id }) => id));
       return testingTasks(sample);
     })
@@ -209,8 +194,12 @@ export const openBooking = helper("openBooking", function openBooking(test, logi
 
 // The head of department approves the recommended machine and slot, and yields the booking.
 export const book = helper("book", function book(test) {
-  callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[test.id]]);
-  return openBooking(test);
+  // The plan reserves a feasible slot of a test with its tester without the head's approval.
+  return openBooking(test).then((booking) => {
+    if (booking?.status === "scheduled") return cy.wrap(booking, { log: false });
+    callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[test.id]]);
+    return openBooking(test);
+  });
 });
 
 // The head of department clicks Approve Booking on the open sample test.
@@ -233,11 +222,21 @@ export function cancelledThroughScreen(role) {
       cy.visit(`/odoo/machine-schedule/${booking.id}`);
       cy.intercept("POST", "**/medilab.machine.booking/action_cancel").as("cancelledThroughScreen");
       cy.get(".o_statusbar_buttons button[name=action_cancel]").click();
+      cy.contains(".modal:visible", "Cancel this booking?").find(".modal-footer .btn-primary").click();
       cy.wait("@cancelledThroughScreen").its("response.body.error").should("not.exist");
       cy.get(".o_statusbar_buttons button[name=action_cancel]").should("not.exist");
       return cy.then(() => ({ test, booking, eventIds }));
     });
   });
+}
+
+// The room bookings of a booking's run: its own, or those of the booking of the same run it joined, as
+// the room is booked once, by the booking that holds the run.
+export function runRoomEvents(booking) {
+  if (booking.room_event_ids.length) return cy.wrap(booking.room_event_ids);
+  return callAs(ADMINISTRATOR, "medilab.machine.booking", "search_read", [
+    [["machine_id", "=", booking.machine_id[0]], ["starts_at", "=", booking.starts_at], ["status", "=", "scheduled"], ["room_event_ids", "!=", false]],
+  ], { fields: ["room_event_ids"] }).then((runs) => [...new Set(runs.flatMap((run) => run.room_event_ids))]);
 }
 
 // The notices of an event about a record, and the partners they went to, as the administrator reads them.
@@ -290,10 +289,12 @@ export function assignedNitrite(options) {
   );
 }
 
-// The dedicated colour-development method has one machine, so this does not fill unrelated machines' queues.
+// The dedicated colour-development method has one machine, so this does not fill unrelated machines' queues. The
+// machine takes one sample at a time, so the two tests are booked one after the other.
 export function bookedOnOneMachine() {
   let taken;
-  return assignedNitrite()
+  return oneSampleAtATime()
+    .then(() => assignedNitrite())
     .then(({ test }) => book(test))
     .then((booking) => {
       taken = booking;
@@ -303,6 +304,22 @@ export function bookedOnOneMachine() {
     .then((booking) => {
       expect(booking.machine_id).to.deep.equal(taken.machine_id);
       return [taken, booking];
+    });
+}
+
+// The machines take one sample at a time for the parameter's methods until releaseFixtures puts their capacity back, so
+// each test gets its own interval rather than joining another's.
+export function oneSampleAtATime(parameter = PARAMETERS.nitrite) {
+  return refAs(ADMINISTRATOR, parameter)
+    .then(({ id }) => callAs(ADMINISTRATOR, "medilab.parameter.method", "search_read", [[["parameter_id", "=", id]]], { fields: ["method_id"] }))
+    .then((ways) =>
+      callAs(ADMINISTRATOR, "medilab.machine.method", "search_read", [[["method_id", "in", ways.map((way) => way.method_id[0])]]], {
+        fields: ["capacity"],
+      }),
+    )
+    .then((capacities) => {
+      changedCapacities.push(...capacities);
+      return callAs(ADMINISTRATOR, "medilab.machine.method", "write", [capacities.map(({ id }) => id), { capacity: 1 }]);
     });
 }
 
@@ -395,7 +412,7 @@ export const enableReminders = helper("enableReminders", function enableReminder
   );
 });
 
-// Marks tests a fixture created as the test's own, so releaseFixtures cancels their bookings.
+// Marks tests a fixture created as the test's own, so releaseFixtures cancels them and their bookings.
 export function ownTests(ids) {
   ownedTests.push(...ids);
 }
@@ -403,17 +420,19 @@ export function ownTests(ids) {
 export function resetFixtures() {
   ownedTests = [];
   ownedTasks = [];
+  changedCapacities = [];
 }
 
-// Only this test's reservations are released. Requests and cancelled history remain available for diagnosis.
+// Only this test's work is released. Its open tests are cancelled, as a cancelled booking alone goes back to the plan,
+// which books it again for a later test to join. Requests and cancelled history remain available for diagnosis.
 export const releaseFixtures = helper("releaseFixtures", function releaseFixtures() {
   if (ownedTests.length) {
-    callAs(ADMINISTRATOR, "medilab.machine.booking", "search", [
+    callAs(ADMINISTRATOR, "medilab.sample.test", "search", [
       [
-        ["sample_test_id", "in", ownedTests],
-        ["status", "=", "scheduled"],
+        ["id", "in", ownedTests],
+        ["status", "in", ["waiting", "assigned", "testing"]],
       ],
-    ]).then((ids) => ids.length && callAs(ADMINISTRATOR, "medilab.machine.booking", "action_cancel", [ids]));
+    ]).then((ids) => ids.length && callAs(LAB_HEAD, "medilab.sample.test", "action_cancel", [ids, "The test fixture is over."]));
   }
   if (ownedTasks.length) {
     callAs(HEAD, "medilab.task", "search", [
@@ -423,5 +442,6 @@ export const releaseFixtures = helper("releaseFixtures", function releaseFixture
       ],
     ]).then((ids) => ids.length && callAs(HEAD, "medilab.task", "action_cancel", [ids]));
   }
+  changedCapacities.forEach(({ id, capacity }) => callAs(ADMINISTRATOR, "medilab.machine.method", "write", [[id], { capacity }]));
   return cy.then(resetFixtures);
 });

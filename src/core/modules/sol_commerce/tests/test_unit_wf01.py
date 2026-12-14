@@ -24,6 +24,7 @@ from odoo.addons.sol_commerce.constants.notifications import (
     EVENT_ORDER_UPDATED,
     EVENT_QUOTATION_SENT,
 )
+from odoo.addons.sol_commerce.constants.settings import APPROVAL_DISCOUNT_PARAMETER
 from odoo.addons.sol_commerce.constants.xml_ids import PUBLIC_PARTNER
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
@@ -317,6 +318,16 @@ class TestUnitWf01(HttpCase, OrderCase):
             self.plain(notice.body),
             [f"Quotation {code} is ready. Accept it before {deadline}." for code in (quotation.code, order.name)],
         )
+
+    def test_sales_sends_a_quotation_discounted_below_the_approval_threshold_without_approval(self):
+        self.env["ir.config_parameter"].set_float(APPROVAL_DISCOUNT_PARAMETER, 20)
+        order = self.make_quotable_order()
+        order._catalog_lines().discount = 10
+
+        self.assertFalse(order.quotation_approval)
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual((order.state, order.approval_status), ("sent", "none"))
 
     def advance_order(self, method):
         """A portal order sent with a 30% advance of its 308,000 VND, of which 92,400 VND are still needed."""
