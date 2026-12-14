@@ -18,6 +18,8 @@ model TestParameter {
   product Product?
   /// The parameter's catalog price; at most one.
   price   ParameterPrice?
+  /// Service package lines that include the parameter.
+  package_lines ServicePackageLine[]
 
   @@map("medilab_test_parameter")
 }
@@ -34,6 +36,8 @@ model SampleType {
   order_lines   SaleOrderLine[]
   /// Sampling needs kept with quotations for the type.
   quotation_sampling QuotationSampling[]
+  /// Service packages ordered on the type.
+  service_packages ServicePackageSampleType[]
 
   @@map("medilab_sample_type")
 }
@@ -46,6 +50,8 @@ model Regulation {
   code          String        @unique @db.VarChar
   /// Order samples compared with the regulation.
   order_samples OrderSample[]
+  /// Service packages that follow the regulation.
+  service_packages ServicePackage[]
 
   @@map("medilab_regulation")
 }
@@ -57,7 +63,7 @@ model ParameterMethod {
   /// The subcontractor that tests it; empty when the laboratory tests it in-house.
   subcontractor_id Int?
   /// What the subcontractor charges for it.
-  subcontract_cost SupplierInfo?
+  subcontract_cost SubcontractCost?
   /// Order lines whose parameter is tested by it.
   order_lines      SaleOrderLine[]
 
@@ -74,6 +80,48 @@ model TestingMethod {
   quotation_sampling QuotationSamplingMethod[]
 
   @@map("medilab_testing_method")
+}
+
+/// Laboratory's department, shown with the columns this module uses.
+model Department {
+  /// Row identifier.
+  id                Int                  @id @default(autoincrement())
+  /// Priority review moves of tests the department tests.
+  priority_moves    PriorityReviewMove[]
+
+  @@map("hr_department")
+}
+
+/// Laboratory's sample test, shown with the columns this module uses.
+model SampleTest {
+  /// Row identifier.
+  id                Int                  @id @default(autoincrement())
+  /// Priority review moves of the test.
+  priority_moves    PriorityReviewMove[]
+
+  @@map("medilab_sample_test")
+}
+
+/// Laboratory's machine booking, shown with the columns this module uses.
+model MachineBooking {
+  /// Row identifier.
+  id                Int                  @id @default(autoincrement())
+  /// Priority review moves of the booking.
+  priority_moves    PriorityReviewMove[]
+
+  @@map("medilab_machine_booking")
+}
+
+/// Laboratory's machine, shown with the columns this module uses.
+model Machine {
+  /// Row identifier.
+  id                Int                  @id @default(autoincrement())
+  /// Priority review moves to a slot on the machine.
+  priority_moves    PriorityReviewMove[] @relation("PriorityMoveMachine")
+  /// Priority review moves from a slot on the machine.
+  priority_moves_from PriorityReviewMove[] @relation("PriorityMovePreviousMachine")
+
+  @@map("medilab_machine")
 }
 
 /// Laboratory's measurement unit, shown with the columns this module uses.
@@ -100,8 +148,6 @@ model Customer {
   partner          Contact             @relation("CustomerPartner", fields: [partner_id], references: [id], onDelete: Restrict)
   /// The customer's sales settings.
   sales_terms      CustomerSalesTerms?
-  /// Orders of the customer.
-  orders           SaleOrder[]
   /// Order templates of the customer.
   templates        OrderTemplate[]
   /// Support requests of the customer.
@@ -162,14 +208,14 @@ model Contact {
   customer           Customer?      @relation("CustomerPartner")
   /// Orders on which this contact is the customer's contact.
   orders             SaleOrder[]    @relation("OrderContact")
+  /// Orders this contact places as the customer.
+  customer_orders    SaleOrder[]    @relation("OrderCustomer")
   /// Invoices addressed to this contact.
   invoices           Invoice[]
   /// Payments from this contact.
   payments           Payment[]
   /// Online payments by this contact.
   transactions       PaymentTransaction[]
-  /// Subcontract costs this contact charges as a subcontractor.
-  supplier_infos     SupplierInfo[]
   /// Ratings this contact gave.
   ratings            Rating[]       @relation("RatingCustomer")
   /// Ratings of orders this contact sold as salesperson.
@@ -180,6 +226,16 @@ model Contact {
   notification_routes NotificationContact[] @relation("NotificationReceiver")
 
   @@map("res_partner")
+}
+
+/// Odoo's attachment table, shown with the columns this module uses.
+model Attachment {
+  /// Row identifier.
+  id         Int         @id @default(autoincrement())
+  /// Quotations whose PDF the file is.
+  quotations Quotation[]
+
+  @@map("ir_attachment")
 }
 
 /// Odoo's login account table, shown with the columns this module uses.
@@ -215,40 +271,49 @@ model User {
 }
 
 /// Odoo's product (product.template), shown with the columns this module uses and the columns it adds: a test parameter or a service package for sale. A trigram index on name serves catalog search.
-/// Exactly one of parameter_id and is_package is set; a package is a combo product.
+/// At most one of parameter_id and service_package_id is set (check constraint).
 model Product {
   /// Row identifier.
   id             Int             @id @default(autoincrement())
   /// Product name in each language, taken from the parameter for a parameter product.
   name           Json
-  /// service for a parameter, combo for a service package.
+  /// service.
   type           String          @db.VarChar
-  /// Short unique code of a package; a parameter product uses its parameter's code.
-  default_code   String?         @unique @db.VarChar
   /// Catalog price in force today of one test, kept from its price periods, or of a package, the sum of its parameters' prices times their quantities; excluding VAT.
   list_price     Decimal         @db.Decimal
   /// True when the product can be sold.
   sale_ok        Boolean         @default(true)
   /// The parameter the product sells; empty for a package.
   parameter_id   Int?            @unique
+  /// The service package the product sells; empty for a parameter.
+  service_package_id Int?        @unique
   /// False when the product is archived and no longer offered.
   active         Boolean         @default(true)
   /// The parameter the product sells.
   parameter      TestParameter?  @relation(fields: [parameter_id], references: [id], onDelete: Restrict)
-  /// Taxes added to the price on quotations and invoices.
-  taxes          ProductTax[]
-  /// The parts of a package, one combo per parameter.
-  combos         PackageCombo[]
-  /// Combo items that include the product.
-  combo_items    ComboItem[]
-  /// What subcontractors charge for the parameter.
-  supplier_infos SupplierInfo[]
-  /// Order lines of the product.
-  order_lines    SaleOrderLine[]
+  /// The service package the product sells.
+  service_package ServicePackage? @relation(fields: [service_package_id], references: [id], onDelete: Restrict)
+  /// The product's variants; a catalog product has one.
+  variants       ProductVariant[]
   /// Template lines of the product.
   template_lines OrderTemplateLine[]
 
   @@map("product_template")
+}
+
+/// Odoo's product variant (product.product), shown with the columns this module uses: the variant of a catalog product that order lines sell.
+model ProductVariant {
+  /// Row identifier.
+  id              Int             @id @default(autoincrement())
+  /// The product the variant belongs to.
+  product_tmpl_id Int
+  /// The product the variant belongs to.
+  product         Product         @relation(fields: [product_tmpl_id], references: [id], onDelete: Cascade)
+  /// Order lines of the variant.
+  order_lines     SaleOrderLine[]
+
+  @@index([product_tmpl_id])
+  @@map("product_product")
 }
 
 /// The catalog price of a parameter (Giá Chỉ Tiêu): its tax and its price over time. A package has no price of its own; it costs the sum of its parameters' prices.
@@ -261,12 +326,16 @@ model ParameterPrice {
   list_price   Decimal       @db.Decimal
   /// The tax added to the price on quotations and invoices.
   tax_id       Int
+  /// The currency of the price, always VND.
+  currency_id  Int
   /// False when the price is archived and the parameter is no longer sold.
   active       Boolean       @default(true)
   /// The parameter.
   parameter    TestParameter @relation(fields: [parameter_id], references: [id], onDelete: Cascade)
   /// The tax.
   tax          LabTax        @relation(fields: [tax_id], references: [id], onDelete: Restrict)
+  /// The currency of the price.
+  currency     Currency      @relation(fields: [currency_id], references: [id], onDelete: Restrict)
   /// The price over time.
   periods      PricePeriod[]
 
@@ -285,8 +354,12 @@ model PricePeriod {
   valid_from         DateTime       @db.Date
   /// Last day the price applies; empty when it applies until further notice.
   valid_until        DateTime?      @db.Date
+  /// The currency of the price, always VND.
+  currency_id        Int
   /// The parameter price.
   parameter_price    ParameterPrice @relation(fields: [parameter_price_id], references: [id], onDelete: Cascade)
+  /// The currency of the price.
+  currency           Currency       @relation(fields: [currency_id], references: [id], onDelete: Restrict)
 
   @@index([parameter_price_id, valid_from])
   @@map("medilab_price_period")
@@ -306,8 +379,6 @@ model Tax {
   type_tax_use String      @db.VarChar
   /// False when the tax is archived.
   active      Boolean      @default(true)
-  /// Products that use the tax.
-  products    ProductTax[]
   /// Order lines that use the tax.
   order_lines OrderLineTax[]
   /// Rate periods of laboratory taxes that quotation lines give this tax.
@@ -330,6 +401,12 @@ model LabTax {
   rates  LabTaxRate[]
   /// Parameter prices that add the tax.
   parameter_prices ParameterPrice[]
+  /// Service packages that add the tax.
+  service_packages ServicePackage[]
+  /// Orders on which Sales chose the tax.
+  chosen_orders    SaleOrder[] @relation("OrderChosenTax")
+  /// Orders whose tax it is.
+  taxed_orders     SaleOrder[] @relation("OrderTax")
 
   @@map("medilab_tax")
 }
@@ -357,99 +434,124 @@ model LabTaxRate {
   @@map("medilab_tax_rate")
 }
 
-/// Odoo's link between products and the taxes added to their price.
-model ProductTax {
-  /// The product.
-  prod_id Int
-  /// A tax of the product.
-  tax_id  Int
-  /// The product.
-  product Product @relation(fields: [prod_id], references: [id], onDelete: Cascade)
-  /// The tax.
-  tax     Tax     @relation(fields: [tax_id], references: [id], onDelete: Restrict)
+/// Odoo's currency (res.currency), shown with the columns this module uses: VND, the currency of every price.
+model Currency {
+  /// Row identifier.
+  id               Int               @id @default(autoincrement())
+  /// ISO code of the currency, such as VND.
+  name             String            @unique @db.VarChar
+  /// Parameter prices in the currency.
+  parameter_prices ParameterPrice[]
+  /// Price periods in the currency.
+  price_periods    PricePeriod[]
+  /// Service packages priced in the currency.
+  service_packages ServicePackage[]
+  /// Subcontract costs in the currency.
+  subcontract_costs SubcontractCost[]
 
-  @@id([prod_id, tax_id])
-  @@map("product_taxes_rel")
+  @@map("res_currency")
 }
 
-/// Odoo's link between a combo product and its combos; each combo of a package holds one parameter.
-model PackageCombo {
+/// A set of parameters sold together at the sum of their prices (Gói Dịch Vụ), following one regulation and ordered on the sample types on which the regulation limits all of them. Trigram indexes on code and name serve search.
+model ServicePackage {
+  /// Row identifier.
+  id            Int                @id @default(autoincrement())
+  /// Short unique code of the package.
+  code          String             @unique @db.VarChar
+  /// Package name in each language.
+  name          Json
+  /// The regulation the package follows: it holds only parameters the regulation limits, and its samples are compared with it.
+  regulation_id Int
+  /// The sum of the parameters' prices in force today times their quantities, excluding VAT.
+  list_price    Decimal?           @db.Decimal
+  /// The tax added to the price on quotations and invoices.
+  tax_id        Int
+  /// The currency of the price, always VND.
+  currency_id   Int
+  /// False when the package is archived and no longer offered.
+  active        Boolean            @default(true)
+  /// The regulation the package follows.
+  regulation    Regulation         @relation(fields: [regulation_id], references: [id], onDelete: Restrict)
+  /// The tax added to the price.
+  tax           LabTax             @relation(fields: [tax_id], references: [id], onDelete: Restrict)
+  /// The currency of the price.
+  currency      Currency           @relation(fields: [currency_id], references: [id], onDelete: Restrict)
+  /// The parameters in the package.
+  lines         ServicePackageLine[]
+  /// The sample types the package is ordered on.
+  sample_types  ServicePackageSampleType[]
+  /// The product that sells the package.
+  product       Product?
+
+  @@index([regulation_id])
+  @@index([tax_id])
+  @@map("medilab_service_package")
+}
+
+/// Links a service package to a parameter it includes, with how many times. quantity is at least 1 (check constraint).
+model ServicePackageLine {
+  /// Row identifier.
+  id           Int            @id @default(autoincrement())
   /// The package.
-  product_template_id Int
-  /// A combo of the package.
-  product_combo_id    Int
+  package_id   Int
+  /// A parameter the package includes.
+  parameter_id Int
+  /// How many times the package includes the parameter.
+  quantity     Int            @default(1)
   /// The package.
-  package             Product @relation(fields: [product_template_id], references: [id], onDelete: Cascade)
-  /// The combo.
-  combo               Combo   @relation(fields: [product_combo_id], references: [id], onDelete: Restrict)
+  package      ServicePackage @relation(fields: [package_id], references: [id], onDelete: Cascade)
+  /// The parameter.
+  parameter    TestParameter  @relation(fields: [parameter_id], references: [id], onDelete: Restrict)
 
-  @@id([product_template_id, product_combo_id])
-  @@map("product_combo_product_template_rel")
+  @@unique([package_id, parameter_id])
+  @@index([parameter_id])
+  @@map("medilab_service_package_line")
 }
 
-/// Odoo's combo (product.combo), shown with the columns this module uses: one part of a service package.
-model Combo {
-  /// Row identifier.
-  id       Int            @id @default(autoincrement())
-  /// Name of the part in each language.
-  name     Json
-  /// Packages the combo belongs to.
-  packages PackageCombo[]
-  /// The one item of the combo: the parameter it includes.
-  items    ComboItem[]
+/// Links a service package to the sample types on which its regulation limits every one of its parameters, kept from the package's lines.
+model ServicePackageSampleType {
+  /// The package.
+  package_id     Int
+  /// A sample type the package is ordered on.
+  sample_type_id Int
+  /// The package.
+  package        ServicePackage @relation(fields: [package_id], references: [id], onDelete: Cascade)
+  /// The sample type.
+  sample_type    SampleType     @relation(fields: [sample_type_id], references: [id], onDelete: Cascade)
 
-  @@map("product_combo")
+  @@id([package_id, sample_type_id])
+  @@index([sample_type_id])
+  @@map("medilab_service_package_sample_type_rel")
 }
 
-/// Odoo's combo item (product.combo.item), shown with the columns this module uses and the column it adds: one parameter a package includes, and how many times.
-model ComboItem {
+/// What a subcontractor charges the laboratory for one test of a subcontracted way of testing (Chi Phí Thầu Phụ), for margin reporting. cost is not negative (check constraint).
+model SubcontractCost {
   /// Row identifier.
-  id         Int     @id @default(autoincrement())
-  /// The combo the item belongs to.
-  combo_id   Int
-  /// The parameter product the item includes.
-  product_id Int
-  /// How many times the package includes the parameter; at least 1.
-  quantity   Int     @default(1)
-  /// The combo the item belongs to.
-  combo      Combo   @relation(fields: [combo_id], references: [id], onDelete: Cascade)
-  /// The parameter product the item includes.
-  product    Product @relation(fields: [product_id], references: [id], onDelete: Restrict)
-
-  @@index([combo_id])
-  @@map("product_combo_item")
-}
-
-/// Odoo's vendor price (product.supplierinfo), shown with the columns this module uses and the column it adds: what a subcontractor charges the laboratory for one test of a parameter and method pair, for margin reporting.
-model SupplierInfo {
-  /// Row identifier.
-  id                  Int              @id @default(autoincrement())
-  /// The subcontractor's contact.
-  partner_id          Int
-  /// The parameter product.
-  product_tmpl_id     Int
-  /// The subcontracted parameter and method pair.
-  parameter_method_id Int?             @unique
+  id                  Int             @id @default(autoincrement())
+  /// The subcontracted way of testing.
+  parameter_method_id Int             @unique
   /// Cost of one test, excluding VAT.
-  price               Decimal          @db.Decimal
-  /// The subcontractor's contact.
-  partner             Contact          @relation(fields: [partner_id], references: [id], onDelete: Cascade)
-  /// The parameter product.
-  product             Product          @relation(fields: [product_tmpl_id], references: [id], onDelete: Cascade)
-  /// The subcontracted parameter and method pair.
-  parameter_method    ParameterMethod? @relation(fields: [parameter_method_id], references: [id], onDelete: Restrict)
+  cost                Decimal         @db.Decimal
+  /// The currency of the cost, always VND.
+  currency_id         Int
+  /// False when the cost is archived.
+  active              Boolean         @default(true)
+  /// The subcontracted way of testing.
+  parameter_method    ParameterMethod @relation(fields: [parameter_method_id], references: [id], onDelete: Restrict)
+  /// The currency of the cost.
+  currency            Currency        @relation(fields: [currency_id], references: [id], onDelete: Restrict)
 
-  @@map("product_supplierinfo")
+  @@map("medilab_subcontract_cost")
 }
 
 /// Odoo's sale order (sale.order), shown with the columns this module uses and the columns it adds: a customer's order for tests. While it is a draft from the portal it is the customer's cart; sales prices it, sends it as a quotation and confirms it.
 model SaleOrder {
   /// Row identifier.
   id                Int                   @id @default(autoincrement())
-  /// Unique order code; filled from a sequence when the order is created.
-  name              String                @unique @db.VarChar
-  /// The customer who orders.
-  customer_id       Int
+  /// Order code; filled from a sequence when the order is created.
+  name              String                @db.VarChar
+  /// The customer who orders: the company, or the individual when they order for themselves.
+  customer_id       Int?
   /// The customer's contact for this order: the person sales and the system reach about it.
   partner_id        Int
   /// The salesperson who claimed the order; empty while it waits in the queue.
@@ -504,8 +606,12 @@ model SaleOrder {
   turnaround_days   Int?
   /// The tax Sales chose for the order; empty while the order takes the usual tax of its lines.
   chosen_tax_id     Int?
+  /// The tax Sales chose.
+  chosen_tax        LabTax?               @relation("OrderChosenTax", fields: [chosen_tax_id], references: [id], onDelete: Restrict)
   /// The tax of the whole order, which every line takes: the one Sales chose, or else the tax of the parameters and packages that make up most of the order's value before tax.
   order_tax_id      Int?
+  /// The tax of the whole order.
+  order_tax         LabTax?               @relation("OrderTax", fields: [order_tax_id], references: [id], onDelete: SetNull)
   /// The customer's priority request and Sales's decision after the feasibility check: requested, accepted or declined; empty without one.
   priority_request  String?               @db.VarChar
   /// True for an accepted priority request, which makes the test request's tests urgent.
@@ -583,7 +689,7 @@ model SaleOrder {
   /// What else the customer asks the laboratory to mind.
   customer_note     String?               @db.Text
   /// The customer.
-  customer          Customer              @relation(fields: [customer_id], references: [id], onDelete: Restrict)
+  customer          Contact?              @relation("OrderCustomer", fields: [customer_id], references: [id], onDelete: Restrict)
   /// The customer's contact for this order.
   contact           Contact               @relation("OrderContact", fields: [partner_id], references: [id], onDelete: Restrict)
   /// The salesperson who claimed the order.
@@ -667,14 +773,14 @@ model OrderSample {
 }
 
 /// Odoo's sale order line (sale.order.line), shown with the columns this module uses and the columns it adds: one parameter or package in an order, with its price, sample type and way of testing. Price, discount, taxes, sample type and way are kept on the line, so a sent quotation never changes with the catalog; they change only through a revised quotation.
-/// The parameters of a package are lines linked to the package's line, as Odoo adds them for a combo product.
+/// The parameters of a package are lines linked to the package's line.
 model SaleOrderLine {
   /// Row identifier.
   id              Int             @id @default(autoincrement())
   /// The order.
   order_id        Int
-  /// The parameter or package product.
-  product_id      Int
+  /// The parameter or package product; empty on a section or note line.
+  product_id      Int?
   /// The package line a parameter line belongs to; empty for a line ordered on its own.
   linked_line_id  Int?
   /// The sample the line is tested on; required before the quotation is sent.
@@ -704,7 +810,7 @@ model SaleOrderLine {
   /// The order.
   order           SaleOrder       @relation(fields: [order_id], references: [id], onDelete: Cascade)
   /// The parameter or package product.
-  product         Product         @relation(fields: [product_id], references: [id], onDelete: Restrict)
+  product         ProductVariant? @relation(fields: [product_id], references: [id], onDelete: Restrict)
   /// The package line a parameter line belongs to.
   linked_line     SaleOrderLine?  @relation("PackageLines", fields: [linked_line_id], references: [id], onDelete: Cascade)
   /// The parameter lines of a package line.
@@ -780,6 +886,8 @@ model Quotation {
   replaced_by    Quotation? @relation("QuotationRevisions")
   /// The expected samples, containers and amounts sent with the quotation; accepting it makes them the order's.
   sampling       QuotationSampling[]
+  /// The PDF the customer received.
+  attachment     Attachment @relation(fields: [attachment_id], references: [id], onDelete: Restrict)
 
   @@unique([order_id, revision])
   @@index([status])
@@ -925,20 +1033,21 @@ model PaymentRequest {
   @@map("medilab_payment_request")
 }
 
+/// Posted entries are unique on (name, journal_id) where name is not '/' (Odoo's partial unique index).
 /// The advance invoice is Odoo's down payment invoice. An adjustment that lowers an invoice is a credit note (out_refund); one that raises it is a new invoice linked to the original by adjusted_invoice_id.
 model Invoice {
   /// Row identifier.
   id              Int           @id @default(autoincrement())
   /// Unique invoice number; filled from the journal's sequence when the invoice is posted.
-  name            String?       @unique @db.VarChar
+  name            String?       @db.VarChar
   /// out_invoice for an invoice, out_refund for a credit note.
   move_type       String        @db.VarChar
   /// The order invoiced.
-  order_id        Int
+  order_id        Int?
   /// Request that prompted this invoice when its payment was verified.
   payment_request_id Int?
   /// The contact the invoice is addressed to.
-  partner_id      Int
+  partner_id      Int?
   /// advance, final or adjustment.
   invoice_kind    String        @db.VarChar
   /// draft, posted or cancel.
@@ -968,9 +1077,9 @@ model Invoice {
   /// The party the invoice is made out to, the order's party on the invoice; the customer when empty.
   invoice_party_id Int?
   /// The order invoiced.
-  order           SaleOrder     @relation(fields: [order_id], references: [id], onDelete: Restrict)
+  order           SaleOrder?    @relation(fields: [order_id], references: [id], onDelete: Restrict)
   /// The contact the invoice is addressed to.
-  partner         Contact       @relation(fields: [partner_id], references: [id], onDelete: Restrict)
+  partner         Contact?      @relation(fields: [partner_id], references: [id], onDelete: Restrict)
   /// The invoice a credit note reverses.
   reversed_entry  Invoice?      @relation("CreditNotes", fields: [reversed_entry_id], references: [id], onDelete: Restrict)
   /// Credit notes of this invoice.
@@ -986,9 +1095,9 @@ model Invoice {
   /// Lines of the invoice.
   lines           InvoiceLine[]
   /// Payments against the invoice.
-  payments        Payment[]
+  payments        InvoicePayment[]
   /// Online payments of the invoice.
-  transactions    PaymentTransaction[]
+  transactions    InvoiceTransaction[]
   /// The party the invoice is made out to.
   invoice_party   RequestParty? @relation(fields: [invoice_party_id], references: [id], onDelete: Restrict)
 
@@ -1024,11 +1133,11 @@ model Payment {
   /// Row identifier.
   id               Int       @id @default(autoincrement())
   /// Unique receipt number, filled from the journal's sequence when the payment is confirmed.
-  name             String?   @unique @db.VarChar
+  name             String?   @db.VarChar
   /// Request the payment was reported against or applied to after review.
   payment_request_id Int?
   /// The contact who paid.
-  partner_id       Int
+  partner_id       Int?
   /// Amount paid; never more than the invoice's remaining amount.
   amount           Decimal   @db.Decimal
   /// Posting date used by the payment journal.
@@ -1050,20 +1159,37 @@ model Payment {
   /// The accountant's reason for rejecting it.
   rejection_reason String?   @db.Text
   /// The online payment it came from.
-  payment_transaction_id Int? @unique
+  payment_transaction_id Int?
   /// Invoices reconciled with this payment.
-  invoices         Invoice[]
+  invoices         InvoicePayment[]
   /// Request the payment was reported against or applied to after review.
   payment_request  PaymentRequest? @relation(fields: [payment_request_id], references: [id], onDelete: Restrict)
   /// The contact who paid.
-  partner          Contact   @relation(fields: [partner_id], references: [id], onDelete: Restrict)
+  partner          Contact?  @relation(fields: [partner_id], references: [id], onDelete: Restrict)
   /// The accountant who confirmed or rejected it.
   reviewed_by      User?     @relation("PaymentReviewer", fields: [reviewed_by_id], references: [id], onDelete: Restrict)
   /// The online payment it came from.
-  transaction      PaymentTransaction? @relation(fields: [payment_transaction_id], references: [id], onDelete: Restrict)
+  transaction      PaymentTransaction? @relation(fields: [payment_transaction_id], references: [id], onDelete: SetNull)
 
   @@index([payment_request_id])
+  @@index([payment_transaction_id])
   @@map("account_payment")
+}
+
+/// Odoo's link between payments and the invoices they pay.
+model InvoicePayment {
+  /// The payment.
+  payment_id Int
+  /// An invoice the payment pays.
+  invoice_id Int
+  /// The payment.
+  payment    Payment @relation(fields: [payment_id], references: [id], onDelete: Cascade)
+  /// The invoice.
+  invoice    Invoice @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
+
+  @@id([payment_id, invoice_id])
+  @@index([invoice_id])
+  @@map("account_move__account_payment")
 }
 
 /// Odoo's payment transaction (payment.transaction), shown with the columns this module uses and the columns it adds: one PayOS payment link for an invoice and the state PayOS reports for it.
@@ -1103,19 +1229,35 @@ model PaymentTransaction {
   /// When the link expires.
   expires_at         DateTime?
   /// Invoices associated with the link or transfer.
-  invoices           Invoice[]
+  invoices           InvoiceTransaction[]
   /// Request that owned the link when it was created.
   payment_request    PaymentRequest? @relation(fields: [payment_request_id], references: [id], onDelete: Restrict)
   /// The contact who pays.
   partner            Contact   @relation(fields: [partner_id], references: [id], onDelete: Restrict)
-  /// The payment posted when PayOS confirmed it.
-  payment            Payment?
+  /// Payments posted for the transaction once PayOS confirmed it.
+  payments           Payment[]
   /// The accountant who accepted the difference between the transfer and its payment.
   difference_accepted_by User? @relation("TransactionDifferenceAcceptor", fields: [difference_accepted_by_id], references: [id], onDelete: SetNull)
 
   @@index([state])
   @@index([payment_request_id])
   @@map("payment_transaction")
+}
+
+/// Odoo's link between online payments and the invoices they pay.
+model InvoiceTransaction {
+  /// The online payment.
+  transaction_id Int
+  /// An invoice the online payment pays.
+  invoice_id     Int
+  /// The online payment.
+  transaction    PaymentTransaction @relation(fields: [transaction_id], references: [id], onDelete: Cascade)
+  /// The invoice.
+  invoice        Invoice            @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
+
+  @@id([transaction_id, invoice_id])
+  @@index([invoice_id])
+  @@map("account_invoice_transaction_rel")
 }
 
 /// One day of PayOS transactions reconciled by the accountant. A locked day's online payments can no longer be changed.
@@ -1136,8 +1278,7 @@ model ReconciliationDay {
   @@map("medilab_reconciliation_day")
 }
 
-/// A customer's request to cancel a confirmed order, decided by sales.
-/// At most one open request per order (partial unique index on order_id where status is requested).
+/// A customer's request to cancel a confirmed order, decided by sales. Indexed on (order_id, status) to find an order's open request.
 model CancellationRequest {
   /// Row identifier.
   id              Int       @id @default(autoincrement())
@@ -1376,6 +1517,16 @@ model PriorityReviewMove {
   due_date            DateTime?
   /// The review.
   review              PriorityReview @relation(fields: [review_id], references: [id], onDelete: Cascade)
+  /// The department testing it.
+  department       Department?     @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  /// The other test that moves.
+  sample_test      SampleTest?     @relation(fields: [sample_test_id], references: [id], onDelete: SetNull)
+  /// The booking that moves.
+  booking          MachineBooking? @relation(fields: [booking_id], references: [id], onDelete: SetNull)
+  /// The machine of the slot the test leaves.
+  previous_machine Machine?        @relation("PriorityMovePreviousMachine", fields: [previous_machine_id], references: [id], onDelete: SetNull)
+  /// The machine of the new slot.
+  machine          Machine?        @relation("PriorityMoveMachine", fields: [machine_id], references: [id], onDelete: SetNull)
 
   @@index([review_id])
   @@map("medilab_priority_review_move")

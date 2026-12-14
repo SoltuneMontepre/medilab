@@ -115,7 +115,7 @@ model SampleType {
   /// Accreditation scope lines that name the sample type, which also cover its narrower types.
   scope_lines AccreditationScopeLineSampleType[]
   /// What testing methods need to sample this type.
-  sampling_requirements SamplingRequirement[]
+  method_requirements SamplingRequirement[]
 
   @@index([parent_id])
   @@index([parent_path])
@@ -364,6 +364,8 @@ model Location {
   machines      Machine[]
   /// Intervals the location cannot be used.
   unavailabilities LocationUnavailability[]
+  /// The image file of the location.
+  image_attachment Attachment? @relation("LocationImage", fields: [image_attachment_id], references: [id], onDelete: SetNull)
 
   @@index([parent_id])
   @@index([department_id])
@@ -509,8 +511,8 @@ model Department {
   parameter_methods ParameterMethod[]
   /// Sample types of the department's ways of testing.
   applicabilities   ParameterMethodSampleType[]
-  /// Employees in the department.
-  employees         Employee[]        @relation("EmployeeDepartment")
+  /// Employee records that place employees in the department.
+  employee_versions Version[]
   /// People of the team.
   team_people       Person[]          @relation("PersonTeam")
   /// Notification events whose notifications go to the department.
@@ -590,7 +592,7 @@ model UnitCategory {
 /// How one parameter is tested with one method, by the laboratory or by a subcontractor, and the unit of its result.
 /// Active rows are unique on (parameter_id, method_id, COALESCE(subcontractor_id, 0)) WHERE active.
 /// Its default per sample type is set on its applicability rows (ParameterMethodSampleType).
-/// duration_minutes is not negative, empty or 0 meaning none, and capacity is at least 1 (check constraints).
+/// duration_minutes and turnaround_days are not negative, duration_minutes empty or 0 meaning none, and capacity is at least 1 (check constraints).
 model ParameterMethod {
   /// Row identifier.
   id               Int             @id @default(autoincrement())
@@ -610,8 +612,6 @@ model ParameterMethod {
   turnaround_days  Int?
   /// Samples one interval of a tester holds for bookings of the way when its method is linked to no machine; at least 1.
   capacity         Int             @default(1)
-  /// Days from sending a dispatch through the subcontracted way until its results are back, transport and processing included; empty when unknown or for an in-house way.
-  turnaround_days  Int?
   /// False when this way of testing is archived.
   active           Boolean         @default(true)
   /// The parameter being tested.
@@ -698,8 +698,8 @@ model Contact {
   default_contact_for        Customer[]      @relation("CustomerDefaultContact")
   /// Test requests whose report this contact receives.
   received_reports           TestRequest[]   @relation("ReportRecipient")
-  /// The employee whose details this contact holds.
-  employee                   Employee?
+  /// Employees whose details this contact holds.
+  employees                  Employee[]
   /// Odoo users whose details this contact holds.
   users                      User[]          @relation("UserPartner")
   /// True when Brevo reported a hard bounce or an invalid address for this contact.
@@ -786,6 +786,8 @@ model Machine {
   revision_moves        PlanRevisionMove[] @relation("MoveMachine")
   /// Plan revision moves that move a booking off the machine.
   revision_moves_from   PlanRevisionMove[] @relation("MovePreviousMachine")
+  /// Push-back revisions whose urgent booking takes the machine.
+  push_backs            PlanRevision[] @relation("PlanRevisionUrgentMachine")
   /// Results measured on the machine.
   results               TestResult[]
 
@@ -1554,6 +1556,8 @@ model Person {
   reserved_bookings MachineBooking[] @relation("BookingBookedBy")
   /// Machine bookings the person preempted as Lab Head.
   preempted_bookings MachineBooking[] @relation("BookingPreemptedBy")
+  /// Push-back revisions the person asked for.
+  requested_push_backs PlanRevision[] @relation("PlanRevisionRequestedBy")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -1588,6 +1592,8 @@ model Person {
   overtimes      OverTime[]
   /// Moves of plan revisions the person approved as head of department.
   approved_moves PlanRevisionMove[]
+  /// The image of the person's handwritten signature.
+  signature_attachment Attachment? @relation("PersonSignatureImage", fields: [signature_attachment_id], references: [id], onDelete: SetNull)
 
   @@index([team_id])
   @@map("medilab_person")
@@ -1636,31 +1642,57 @@ model OverTime {
   @@map("medilab_overtime")
 }
 
-/// Odoo's employee (hr.employee), shown with the columns this schema uses: the Odoo record a person delegates to. Trigram indexes on name and work email serve search.
+/// Odoo's employee (hr.employee), shown with the columns this schema uses: the Odoo record a person delegates to. Its department and other contract data are on its current employee record (hr_version). Trigram indexes on name and work email serve search.
 model Employee {
   /// Row identifier.
   id              Int          @id @default(autoincrement())
   /// The contact holding the employee's details: name, email, phone, address; kept by Odoo's hr app.
-  work_contact_id Int          @unique
-  /// The Odoo user the employee logs in as; empty for people who never sign in.
-  user_id         Int?         @unique
-  /// Department of the employee.
-  department_id   Int?
+  work_contact_id Int?
+  /// The Odoo user the employee logs in as; empty for people who never sign in. A user is the employee of at most one employee per company.
+  user_id         Int?
+  /// The company the employee works for.
+  company_id      Int?
+  /// The employee record in force, which holds the employee's department.
+  current_version_id Int?
   /// False when the employee is archived.
   active          Boolean      @default(true)
   /// The contact holding the employee's details.
-  work_contact    Contact      @relation(fields: [work_contact_id], references: [id], onDelete: Restrict)
+  work_contact    Contact?     @relation(fields: [work_contact_id], references: [id], onDelete: SetNull)
   /// The Odoo user the employee logs in as.
   user            User?        @relation(fields: [user_id], references: [id], onDelete: Restrict)
-  /// Department of the employee.
-  department      Department?  @relation("EmployeeDepartment", fields: [department_id], references: [id], onDelete: Restrict)
+  /// The employee record in force.
+  current_version Version?     @relation("EmployeeCurrentVersion", fields: [current_version_id], references: [id], onDelete: SetNull)
+  /// Every employee record of the employee, one per change of contract data.
+  versions        Version[]    @relation("EmployeeVersions")
   /// Departments the employee heads and teams the employee leads.
   managed_departments Department[] @relation("DepartmentManager")
   /// The MediLab person of the employee.
   person          Person?
 
-  @@index([department_id])
+  @@unique([user_id, company_id])
+  @@index([work_contact_id])
+  @@index([current_version_id])
   @@map("hr_employee")
+}
+
+/// Odoo's employee record (hr.version), shown with the columns this schema uses: the contract data of an employee from a date, of which the employee's current one gives its department.
+model Version {
+  /// Row identifier.
+  id            Int         @id @default(autoincrement())
+  /// The employee the record belongs to.
+  employee_id   Int?
+  /// Department of the employee while the record is in force.
+  department_id Int?
+  /// The employee the record belongs to.
+  employee      Employee?   @relation("EmployeeVersions", fields: [employee_id], references: [id], onDelete: SetNull)
+  /// Department of the employee.
+  department    Department? @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  /// Employees whose record in force this is.
+  current_of    Employee[]  @relation("EmployeeCurrentVersion")
+
+  @@index([employee_id])
+  @@index([department_id])
+  @@map("hr_version")
 }
 
 /// Odoo's login account table, shown with the columns this schema uses. Each user has its own contact for its details.
@@ -1673,8 +1705,8 @@ model User {
   partner_id Int
   /// The contact Odoo creates for the user's details.
   partner    Contact @relation("UserPartner", fields: [partner_id], references: [id], onDelete: Restrict)
-  /// The employee this account belongs to.
-  employee   Employee?
+  /// Employees this account belongs to, at most one per company.
+  employees  Employee[]
   /// Results the user entered.
   entered_results TestResult[]
   /// Audit entries of the user's actions.
@@ -1974,6 +2006,8 @@ model Signature {
   level            ApprovalLevel @relation(fields: [level_id], references: [id], onDelete: Restrict)
   /// The person who signed.
   signer           Person        @relation(fields: [signer_id], references: [id], onDelete: Restrict)
+  /// The signature image placed on the document.
+  signature_attachment Attachment? @relation("SignatureImage", fields: [signature_attachment_id], references: [id], onDelete: Restrict)
 
   @@index([signer_id])
   @@map("medilab_signature")
@@ -2033,6 +2067,8 @@ model DigitalSignature {
   file_hash        String             @unique @db.VarChar
   /// The laboratory's certificate VNPT SmartCA signed with.
   certificate      SigningCertificate @relation(fields: [certificate_id], references: [id], onDelete: Restrict)
+  /// The signed PDF.
+  attachment Attachment @relation("DigitalSignaturePdf", fields: [attachment_id], references: [id], onDelete: Restrict)
 
   @@unique([document_model, document_id, document_version])
   @@map("medilab_digital_signature")
@@ -2108,8 +2144,6 @@ model Task {
   status         String       @db.VarChar
   /// When the task was done.
   done_at        DateTime?
-  /// The calendar event showing the planned time on the assignee's schedule, with its reminder; kept in step both ways.
-  calendar_event_id Int?      @unique
   /// The phone the task was created by hand on; empty for a task created on the web or by the system.
   created_by_device_id Int?
   /// The Idempotency-Key the phone sent with the request that created the task; empty when it sent none.
@@ -2124,8 +2158,8 @@ model Task {
   assignee       Person?      @relation("TaskAssignee", fields: [assignee_id], references: [id], onDelete: Restrict)
   /// Person who assigned the task.
   assigned_by    Person?      @relation("TaskAssigner", fields: [assigned_by_id], references: [id], onDelete: Restrict)
-  /// The calendar event of the planned time.
-  calendar_event CalendarEvent? @relation("TaskEvent", fields: [calendar_event_id], references: [id], onDelete: SetNull)
+  /// Calendar events showing the planned time on the assignee's schedule, with their reminder; kept in step both ways.
+  calendar_events CalendarEvent[]
   /// The phone the task was created on.
   created_by_device LaboratoryDevice? @relation(fields: [created_by_device_id], references: [id], onDelete: SetNull)
   /// Machine bookings made for the task.
@@ -2223,6 +2257,10 @@ model CalendarEvent {
   stop      DateTime
   /// User who organises the event.
   user_id   Int?
+  /// The task whose planned time the event shows; empty for other events.
+  medilab_task_id Int?
+  /// The task whose planned time the event shows.
+  task      Task?           @relation(fields: [medilab_task_id], references: [id], onDelete: Cascade)
   /// The bookable location the event books.
   location_id Int?
   /// The bookable location the event books.
@@ -2235,12 +2273,11 @@ model CalendarEvent {
   machine_booking MachineBooking? @relation("BookingRoomEvents", fields: [machine_booking_id], references: [id], onDelete: Cascade)
   /// The method step the location booking is for.
   step      TestingMethodStep? @relation(fields: [step_id], references: [id], onDelete: Restrict)
-  /// The task whose planned time the event shows.
-  task      Task?           @relation("TaskEvent")
   /// The machine booking the event shows.
   booking   MachineBooking? @relation("BookingEvent")
 
   @@index([start])
+  @@index([medilab_task_id])
   @@index([location_id])
   @@index([machine_booking_id])
   @@map("calendar_event")
@@ -2257,7 +2294,7 @@ model MachineBooking {
   /// The sample test booked.
   sample_test_id   Int
   /// The testing method of the sample test's way, stored for the shared-interval constraints.
-  method_id        Int
+  method_id        Int?
   /// The testing task the booking belongs to.
   task_id          Int?
   /// The department of the testing task, whose plan holds the booking and whose head sees and adjusts it.
@@ -2313,7 +2350,7 @@ model MachineBooking {
   /// The sample test booked.
   sample_test      SampleTest @relation("BookingSampleTest", fields: [sample_test_id], references: [id], onDelete: Restrict)
   /// The testing method of the sample test's way.
-  method           TestingMethod @relation(fields: [method_id], references: [id], onDelete: Restrict)
+  method           TestingMethod? @relation(fields: [method_id], references: [id], onDelete: Restrict)
   /// The testing task the booking belongs to.
   task             Task?      @relation(fields: [task_id], references: [id], onDelete: Restrict)
   /// The department of the testing task.
@@ -2336,6 +2373,8 @@ model MachineBooking {
   results          TestResult[]
   /// Moves of plan revisions that move the booking.
   revision_moves   PlanRevisionMove[]
+  /// Push-back revisions that fit the booking in.
+  push_backs       PlanRevision[] @relation("PlanRevisionUrgentBooking")
 
   @@index([machine_id, starts_at])
   @@index([person_id, starts_at])
@@ -2352,7 +2391,7 @@ model PlanRevision {
   department_id Int
   /// Why the plan was recalculated, such as the urgent sample test it makes room for or the runs it combines.
   reason        String             @db.Text
-  /// urgent, for urgent work that needs the slots of scheduled bookings, or combine, for moving whole runs into other runs of their method.
+  /// urgent, for urgent work that needs the slots of scheduled bookings, combine, for moving whole runs into other runs of their method, or push_back, for urgent work a head fits in by pushing back the rest of a machine's day.
   kind          String             @db.VarChar
   /// How many runs a combination empties; 0 for urgent work.
   runs_saved    Int?
@@ -2360,8 +2399,24 @@ model PlanRevision {
   continues     Boolean?
   /// proposed, applied, rejected or cancelled; a department has one proposed revision, and a newer recalculation cancels a revision not yet applied. A head rejects a proposed revision, and the same recalculation is not proposed again.
   status        String             @db.VarChar
+  /// The urgent booking a push-back fits in; empty for other kinds.
+  urgent_booking_id Int?
+  /// The machine the urgent booking takes.
+  urgent_machine_id Int?
+  /// When the urgent booking starts.
+  urgent_starts_at  DateTime?
+  /// How many minutes the push-back moves the rest of the machine's day.
+  shift_minutes     Int?
+  /// The person who asked for the push-back.
+  requested_by_id   Int?
   /// The department whose plan was recalculated.
   department    Department         @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  /// The urgent booking a push-back fits in.
+  urgent_booking MachineBooking?   @relation("PlanRevisionUrgentBooking", fields: [urgent_booking_id], references: [id], onDelete: Cascade)
+  /// The machine the urgent booking takes.
+  urgent_machine Machine?          @relation("PlanRevisionUrgentMachine", fields: [urgent_machine_id], references: [id], onDelete: Restrict)
+  /// The person who asked for the push-back.
+  requested_by   Person?           @relation("PlanRevisionRequestedBy", fields: [requested_by_id], references: [id], onDelete: SetNull)
   /// The bookings the revision moves.
   moves         PlanRevisionMove[]
 
@@ -2593,6 +2648,30 @@ model Attachment {
   created_by_device    LaboratoryDevice? @relation(fields: [created_by_device_id], references: [id], onDelete: SetNull)
   /// The samples the attachment is a photo of.
   sample_photos        SamplePhoto[]
+  /// Locations the file is the image of.
+  location_images Location[] @relation("LocationImage")
+  /// People whose signature image the file is.
+  person_signatures Person[] @relation("PersonSignatureImage")
+  /// Signatures whose image the file is.
+  signature_images Signature[] @relation("SignatureImage")
+  /// Digital signatures whose signed PDF the file is.
+  digital_signatures DigitalSignature[] @relation("DigitalSignaturePdf")
+  /// Handover records whose customer signature the file is.
+  handover_signatures HandoverRecord[] @relation("HandoverSignature")
+  /// Handover records whose staff signature the file is.
+  handover_staff_signatures HandoverRecord[] @relation("HandoverStaffSignature")
+  /// Handover records whose PDF the file is.
+  handover_pdfs HandoverRecord[] @relation("HandoverPdf")
+  /// Test reports whose PDF the file is.
+  test_reports TestReport[] @relation("TestReportPdf")
+  /// Report template versions whose preview the file is.
+  template_previews ReportTemplateVersion[] @relation("TemplatePreview")
+  /// Test report candidates whose PDF the file is.
+  report_candidates TestReportCandidate[] @relation("CandidatePdf")
+  /// Test report candidates whose stamped PDF the file is.
+  stamped_candidates TestReportCandidate[] @relation("CandidateStampedPdf")
+  /// The archive the file belongs to.
+  archive_file ArchiveFile? @relation("ArchiveFileAttachment")
 
   @@map("ir_attachment")
 }
@@ -2641,6 +2720,12 @@ model HandoverRecord {
   corrected_record     HandoverRecord?        @relation("HandoverRecordCorrection", fields: [corrected_record_id], references: [id], onDelete: Restrict)
   /// Records that correct this one.
   corrections          HandoverRecord[]       @relation("HandoverRecordCorrection")
+  /// The customer's signature image.
+  signature_attachment Attachment? @relation("HandoverSignature", fields: [signature_attachment_id], references: [id], onDelete: Restrict)
+  /// The staff member's signature image.
+  staff_signature_attachment Attachment? @relation("HandoverStaffSignature", fields: [staff_signature_attachment_id], references: [id], onDelete: Restrict)
+  /// The PDF of the record.
+  attachment Attachment? @relation("HandoverPdf", fields: [attachment_id], references: [id], onDelete: Restrict)
 
   @@index([request_id])
   @@index([corrected_record_id])
@@ -2776,6 +2861,8 @@ model TestReport {
   drafts          TestReportDraft[]
   /// Every PDF prepared for review.
   candidates      TestReportCandidate[]
+  /// The PDF of the report.
+  attachment Attachment? @relation("TestReportPdf", fields: [attachment_id], references: [id], onDelete: Restrict)
 
   @@unique([request_id, version])
   @@index([status])
@@ -2837,6 +2924,8 @@ model ReportTemplateVersion {
   report_drafts           TestReportDraft[]
   /// PDFs prepared with the version.
   report_candidates       TestReportCandidate[]
+  /// The preview of the version.
+  preview_attachment Attachment? @relation("TemplatePreview", fields: [preview_attachment_id], references: [id], onDelete: Restrict)
 
   @@unique([template_id, number])
   @@index([template_id])
@@ -2945,6 +3034,10 @@ model TestReportCandidate {
   docx_version        LaboratoryFileVersion? @relation(fields: [docx_version_id], references: [id], onDelete: Restrict)
   /// The approved result versions the PDF prints.
   results             TestReportCandidateResult[]
+  /// The PDF of the candidate.
+  attachment Attachment? @relation("CandidatePdf", fields: [attachment_id], references: [id], onDelete: Restrict)
+  /// The stamped PDF of the candidate.
+  stamped_attachment Attachment? @relation("CandidateStampedPdf", fields: [stamped_attachment_id], references: [id], onDelete: Restrict)
 
   @@index([report_id])
   @@index([status])
@@ -3451,6 +3544,8 @@ model ArchiveFile {
   job_run_id   Int
   /// The cleanup run that wrote the file.
   job_run      JobRun    @relation(fields: [job_run_id], references: [id], onDelete: Restrict)
+  /// The file archived.
+  attachment Attachment @relation("ArchiveFileAttachment", fields: [attachment_id], references: [id], onDelete: Restrict)
 
   @@unique([kind, period_start, period_end])
   @@map("medilab_archive_file")
