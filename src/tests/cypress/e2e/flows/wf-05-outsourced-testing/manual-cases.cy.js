@@ -84,6 +84,7 @@ function offeredLabels() {
   return cy
     .get(".o-autocomplete--dropdown-menu")
     .should("be.visible")
+    .and("not.contain", "Loading")
     .find(".o-autocomplete--dropdown-item")
     .then(($items) =>
       Cypress._.map($items, (item) => item.innerText.trim()).filter((label) => label && !/^(Search more|Create|Start typing)/i.test(label)),
