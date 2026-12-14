@@ -358,6 +358,15 @@ class TestNotifications(TransactionCase):
         ):
             ready.send("token", "Title", "Body", {})
 
+    def test_a_push_is_sent_with_high_priority_so_a_sleeping_phone_gets_it_at_once(self):
+        client = FirebaseClient(_Credentials(), "project")
+        with patch(
+            "odoo.addons.sol_laboratory.services.firebase_client.requests.post",
+            return_value=_Response(200, {}),
+        ) as post:
+            client.send("token", "Title", "Body", {})
+        self.assertEqual(post.call_args.kwargs["json"]["message"]["android"], {"priority": "HIGH"})
+
     def test_a_token_refresh_waits_as_long_as_a_push_and_its_failure_can_be_retried(self):
         requests_made = []
 
