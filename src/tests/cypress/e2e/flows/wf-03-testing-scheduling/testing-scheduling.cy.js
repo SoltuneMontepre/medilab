@@ -31,6 +31,7 @@ import {
   resetFixtures,
   restoreSettings,
   runReminders,
+  runRoomEvents,
   saveSettings,
   testingTasks,
 } from "./setup";
@@ -120,7 +121,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       step("The head of department finds the sample's tasks in the department queue");
       cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
-      search(sample.code, { grouped: true });
+      search(sample.code);
       // The queue opens each department's group under its name.
       cy.contains(".o_group_header", "Chemistry").should("be.visible");
       step("The head assigns the sample to a tester");
@@ -295,15 +296,15 @@ describe("WF-03 baseline assignment and scheduling", () => {
       openBooking(test).should((replacement) => {
         expect(replacement.id).not.to.equal(booking.id);
         expect(replacement.status).to.equal("scheduled");
-        expect(replacement.room_event_ids).to.have.length(1);
         expect(time(replacement.ends_at)).to.be.at.most(time(booking.ends_at));
       });
-      openBooking(test).then((replacement) =>
+      openBooking(test).then((replacement) => {
+        runRoomEvents(replacement).should("have.length", 1);
         cy.readRecord({ model: "medilab.task", id: booking.task_id[0] }, ["planned_start", "planned_end"]).should((task) => {
           expect(task.planned_start).to.equal(replacement.starts_at);
           expect(task.planned_end).to.equal(replacement.ends_at);
-        }),
-      );
+        });
+      });
     });
   });
 
@@ -381,7 +382,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       step("The head of department assigns the sample from one of its tasks in the department queue");
       cy.signInAs("head_of_chemistry");
       openMenu(MENU.tasks, MENU.departmentQueue);
-      search(sample.code, { grouped: true });
+      search(sample.code);
       cy.contains(".o_data_row", taskLabel(lead.task)).find("button[name=action_assign_sample]").click();
       // The dialog takes the sample's tasks of Chemistry, not the one Microbiology tests.
       cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);
@@ -599,9 +600,11 @@ describe("WF-03 feature acceptance criteria", () => {
     bookedOnOneMachine().then(([taken, booking]) => {
       cy.signInAs("tester");
       const test = { id: booking.sample_test_id[0] };
+      // A start a quarter of an hour into the other booking overlaps it; the very same slot would join its run.
+      const overlapping = new Date(time(taken.starts_at) + 15 * 60000).toISOString().slice(0, 19).replace("T", " ");
       scheduleState(test).then((before) => {
         const refusal = `${booking.machine_id[1]} is not free for ${booking.display_name} at that time.`;
-        callRefused("medilab.machine.booking", "write", [[booking.id], { starts_at: taken.starts_at }]).should(
+        callRefused("medilab.machine.booking", "write", [[booking.id], { starts_at: overlapping }]).should(
           "match",
           new RegExp(`^${Cypress._.escapeRegExp(refusal)} The earliest free time is .+\\.$`),
         );

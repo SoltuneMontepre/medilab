@@ -229,13 +229,17 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("customer");
       cy.visit(`/orders/${order.id}/quotation`);
       cy.get("[data-bs-target='#quotation_decline_dialog']").click();
+      // The dialog ignores being closed while it still fades in.
+      cy.get("#quotation_decline_dialog").should("be.visible").and("have.css", "opacity", "1");
       latestQuotation(order.id).then(({ code }) => cy.get("#quotation_decline_dialog").should("contain", code));
       cy.get("#quotation_decline_dialog").should("contain", "Sales will be notified and the order stays open.");
       cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON);
       cy.get("#quotation_decline_dialog [data-bs-dismiss=modal]").last().click();
       cy.get("#quotation_decline_dialog").should("not.be.visible");
+      cy.get(".modal-backdrop").should("not.exist");
       latestQuotation(order.id).its("status").should("eq", "sent");
       cy.get("[data-bs-target='#quotation_decline_dialog']").click();
+      cy.get("#quotation_decline_dialog").should("be.visible").and("have.css", "opacity", "1");
       cy.get("#quotation_decline_dialog button[type=submit]").click();
       cy.contains("p", `Reason for declining: ${REASON}`);
       cy.get("#medilab_payment_request").should("contain", "Superseded");
@@ -245,6 +249,9 @@ describe("WF-01 Order to confirmed test request", () => {
       step("Sales revises the quotation and sends the new version");
       cy.signInAs("sales");
       cy.openRecord(order);
+      cy.get(".o_form_view .o_statusbar_buttons button[name=action_revise_quotation]:visible").click();
+      cy.get(".modal:visible .modal-footer .btn-primary").click();
+      cy.get(".o_form_view .o_statusbar_buttons button[name=action_send_quotation]").should("be.visible");
       sendQuotationAndWait(() => {
         cy.get(".modal:visible .o_field_widget[name=advance_value] input").clear().type("30");
       });

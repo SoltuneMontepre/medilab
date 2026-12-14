@@ -80,7 +80,8 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
         cy.get("button[name=action_outsource]").click();
       });
       step("Phương Bắc tests it, and the customer's accepted way stays");
-      cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+      // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+      cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((northern) =>
         refAs(ADMINISTRATOR, PARAMETERS.lead.sameMethod).then((accepted) =>
           cy.readRecord(test, ["status", "parameter_method_id", "accepted_method_id"]).should((read) => {

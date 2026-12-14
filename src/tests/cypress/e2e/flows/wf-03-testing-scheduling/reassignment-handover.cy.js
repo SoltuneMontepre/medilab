@@ -35,8 +35,9 @@ describe("WF-03 the receiving side of a reassignment", () => {
         cy.visit("/odoo/my-tasks");
         search(sample.code);
         cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
-        step("Its row opens the sample test, which shows the new tester, who assigned it and why it moved");
+        step("Its row opens the task, whose sample test shows the new tester, who assigned it and why it moved");
         cy.contains(".o_data_row", taskLabel(test.task)).find(".o_data_cell").first().click();
+        cy.get(".o_ml_tw_drawer .o_ml_tw_doc_open_btn").should("be.visible").click();
         assignmentShows("Lý Văn Hùng", REASON);
         // The log lists the move of the testing task; the reason stays on the form.
         cy.contains(".o_audit_aside .o_kanban_record", "Assignee: Đặng Thị Lan → Lý Văn Hùng")

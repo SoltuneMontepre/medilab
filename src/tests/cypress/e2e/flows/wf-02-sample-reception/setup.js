@@ -39,10 +39,11 @@ export function orderRequest(options) {
 }
 
 // The sample collection task sales start on a confirmed order, waiting in the queue of sample delivery staff, with the
-// order's confirmed test request, as `{ request, task }`; the task also carries the order's name.
-export function orderCollectionTask() {
+// order's confirmed test request, as `{ request, task }`; the task also carries the order's name. `appointment` is the
+// collection time Sales agreed with the customer, as Odoo stores it.
+export function orderCollectionTask({ appointment = false } = {}) {
   return orderAt("paid").then((order) => {
-    callAs(SALES, "sale.order", "action_start_sample_collection", [[order.id]]);
+    callAs(SALES, "sale.order", "action_start_sample_collection", [[order.id], appointment]);
     callAs(SALES, "sale.order", "read", [[order.id], ["name"]]).then(([read]) => (order.name = read.name));
     return orderRequestId(order).then((id) =>
       callAs(
@@ -119,20 +120,6 @@ export const signedRecord = helper("signedRecord", function signedRecord(request
   );
 });
 
-// A sample collection task of a test request, assigned to sample delivery staff by an administrator, as `{ model, id, name }`.
-// A task created by hand names what to collect and opens no document.
-export const collectionTask = helper("collectionTask", function collectionTask(request, values) {
-  const name = `Collect ${request.code}`;
-  return refAs("demo.administrator", "sol_laboratory.task_type_sample_collection")
-    .then((type) =>
-      refAs("demo.administrator", "sol_demo.demo_person_sample_delivery_staff").then((staff) =>
-        callAs("demo.administrator", "medilab.task", "create", [
-          { type_id: type.id, name, assignee_id: staff.id, document_model: "medilab.test.request", document_id: request.id, ...values },
-        ]),
-      ),
-    )
-    .then((id) => ({ model: "medilab.task", id, name }));
-});
 
 // A person of a department scans the sample's label to record that the department received it; `open` opens the scan.
 export function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.action_medilab_sample_scan")) {

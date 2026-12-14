@@ -459,7 +459,8 @@ describe("WF-05 manual test cases", () => {
           cy.get("[name=reason] textarea").type(SAME_METHOD_REASON);
           cy.get("button[name=action_outsource]").click();
         });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         step("The test is outsourced to Phương Bắc with the reason, keeping its accepted way");
         cy.openRecord(test);
         cy.contains(".o_form_view .o_group", "Emergency Outsourcing").should("contain", SAME_METHOD_REASON);

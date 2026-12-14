@@ -8,6 +8,7 @@ export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 export const OTHER_TESTER = "demo.chemistry_tester";
 export const ADMINISTRATOR = "demo.administrator";
+const LAB_HEAD = "demo.lab_head";
 
 // Parameters that sol_demo seeds: lead runs on the Chemistry machines, pH in Chemistry without one, coliforms in
 // Microbiology, and nitrite on the UV-Vis spectrophotometer alone, on domestic or ground water.
@@ -227,6 +228,15 @@ export function cancelledThroughScreen(role) {
   });
 }
 
+// The room bookings of a booking's run: its own, or those of the booking of the same run it joined, as
+// the room is booked once, by the booking that holds the run.
+export function runRoomEvents(booking) {
+  if (booking.room_event_ids.length) return cy.wrap(booking.room_event_ids);
+  return callAs(ADMINISTRATOR, "medilab.machine.booking", "search_read", [
+    [["machine_id", "=", booking.machine_id[0]], ["starts_at", "=", booking.starts_at], ["status", "=", "scheduled"], ["room_event_ids", "!=", false]],
+  ], { fields: ["room_event_ids"] }).then((runs) => [...new Set(runs.flatMap((run) => run.room_event_ids))]);
+}
+
 // The notices of an event about a record, and the partners they went to, as the administrator reads them.
 export function notices(event, record) {
   return refAs(ADMINISTRATOR, event)
@@ -382,7 +392,7 @@ export const enableReminders = helper("enableReminders", function enableReminder
   );
 });
 
-// Marks tests a fixture created as the test's own, so releaseFixtures cancels their bookings.
+// Marks tests a fixture created as the test's own, so releaseFixtures cancels them and their bookings.
 export function ownTests(ids) {
   ownedTests.push(...ids);
 }
@@ -392,15 +402,16 @@ export function resetFixtures() {
   ownedTasks = [];
 }
 
-// Only this test's reservations are released. Requests and cancelled history remain available for diagnosis.
+// Only this test's work is released. Its open tests are cancelled, as a cancelled booking alone goes back to the plan,
+// which books it again for a later test to join. Requests and cancelled history remain available for diagnosis.
 export const releaseFixtures = helper("releaseFixtures", function releaseFixtures() {
   if (ownedTests.length) {
-    callAs(ADMINISTRATOR, "medilab.machine.booking", "search", [
+    callAs(ADMINISTRATOR, "medilab.sample.test", "search", [
       [
-        ["sample_test_id", "in", ownedTests],
-        ["status", "=", "scheduled"],
+        ["id", "in", ownedTests],
+        ["status", "in", ["waiting", "assigned", "testing"]],
       ],
-    ]).then((ids) => ids.length && callAs(ADMINISTRATOR, "medilab.machine.booking", "action_cancel", [ids]));
+    ]).then((ids) => ids.length && callAs(LAB_HEAD, "medilab.sample.test", "action_cancel", [ids, "The test fixture is over."]));
   }
   if (ownedTasks.length) {
     callAs(HEAD, "medilab.task", "search", [

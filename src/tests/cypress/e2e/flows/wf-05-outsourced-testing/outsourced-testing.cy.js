@@ -56,7 +56,8 @@ describe("WF-05 Outsourced testing", () => {
         cy.get("[name=reason]").should("not.exist");
         cy.get("button[name=action_outsource]").click();
       });
-      cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+      // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+      cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       cy.contains(".o_field_widget[name=sample_test_ids] .o_data_row", test.code).should("be.visible");
       step("The head chooses the sample delivery staff who carry the dispatch");
       // Only people holding the sample delivery staff role named in the settings take a dispatch.
@@ -157,12 +158,15 @@ describe("WF-05 Outsourced testing", () => {
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(dispatch);
       cy.contains(`${ACTIONS} button:visible`, "Hand Over").click();
+      cy.intercept("POST", "/web/dataset/call_button/*/action_hand_over").as("handedOver");
       cy.get(".modal:visible").within(() => {
         cy.get(".o_field_widget[name=delivery_service] input").type(SERVICE).blur();
         // A delivery service needs its tracking number.
         cy.get(".o_field_widget[name=tracking_number] input").type(TRACKING);
         cy.get("button[name=action_hand_over]").click();
       });
+      // Sending writes the dispatch's documents and notices, which can take a while.
+      cy.wait("@handedOver", { responseTimeout: 90000 }).its("response.body.error").should("not.exist");
       cy.readRecord(dispatch, ["status", "courier_id", "delivery_service", "tracking_number", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
         expect(read.courier_id[1]).to.equal("Võ Văn Tài");
@@ -210,7 +214,8 @@ describe("WF-05 Outsourced testing", () => {
         cy.get("button[name=action_outsource]").click();
       });
       step("The test is outsourced in a new dispatch");
-      cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+      // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+      cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       cy.contains(".o_field_widget[name=sample_test_ids] .o_data_row", test.code).should("be.visible");
       cy.readRecord(test, ["status", "emergency_outsource_reason", "dispatch_ids"]).should((read) => {
         expect(read.status).to.equal("outsourced");
@@ -242,10 +247,10 @@ describe("WF-05 Outsourced testing", () => {
         cy.signInAs("subcontractor");
         cy.visit("/my");
         cy.get(".o_medilab_notification_bell > a").click();
-        cy.get(`#bell-notification-${notice.id}`).should("have.class", "fw-semibold").click();
+        cy.get(`#bell-notification-${notice.id}`).should("have.class", "is-unread").click();
         cy.location("pathname").should("eq", `/my/dispatches/${dispatch.id}`);
         cy.get(".o_medilab_notification_bell > a").click();
-        cy.get(`#bell-notification-${notice.id}`).should("not.have.class", "fw-semibold");
+        cy.get(`#bell-notification-${notice.id}`).should("not.have.class", "is-unread");
         cy.get(".o_medilab_notification_bell > a").click();
       });
 

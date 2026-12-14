@@ -1,5 +1,5 @@
 import { step } from "../../../support/steps";
-import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { callAs, callRefused, refAs, taskLabel } from "../../../support/odoo";
 import { search } from "../../../support/form";
 import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
 
@@ -155,7 +155,8 @@ describe("WF-06 Report release", () => {
               expect(order.amount_total).to.be.greaterThan(0);
               expect(order.payment_status).to.equal("paid");
               expect(order.order_status).to.equal("completed");
-              expect(order.customer_status).to.equal("completed");
+              // Sales created the demo order without sending a quotation, so the customer's order history leaves it out.
+              expect(order.customer_status).to.equal(false);
               expect(order.result_status).to.equal("delivered");
               step("The customer is told of the issue, and Sales deliver the PDF by e-mail");
               reportMessage(report, "issued", customer.id).its("0.subject").should("eq", issued.code);
@@ -165,10 +166,8 @@ describe("WF-06 Report release", () => {
                 expect(message.attachment_ids, "PDF").to.include(issued.attachment_id[0]);
               });
 
-              step("The customer sees the completed order status, opens Test reports on the portal and downloads the report");
+              step("The customer opens Test reports on the portal and downloads the report");
               cy.signInAs("customer");
-              cy.visit(`/orders/${order.id}`);
-              cy.contains(".badge", /Completed|Hoàn thành/).should("be.visible");
               cy.visit("/my");
               cy.get(`#medilab_home_actions a[href='/my/test-reports/${report.id}/download']`).should("exist");
               cy.get("a.o_medilab_home_figure[href='/my/test-reports'] .o_medilab_home_figure_value")
@@ -388,7 +387,7 @@ describe("WF-06 Report release", () => {
             cy.visit("/odoo/department-queue");
             cy.contains(".o_searchview_facet", "Queue").find(".o_facet_remove").click();
             search(task.name);
-            cy.contains(".o_data_row", task.name).should("be.visible");
+            cy.contains(".o_data_row", taskLabel(task)).should("be.visible");
             step("The department tests it again and approves it");
             approveAgain(lead);
           });

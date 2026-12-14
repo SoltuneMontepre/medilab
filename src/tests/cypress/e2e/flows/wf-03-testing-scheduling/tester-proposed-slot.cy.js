@@ -1,5 +1,5 @@
 import { callAs, taskLabel } from "../../../support/odoo";
-import { search } from "../../../support/form";
+import { search, showColumns } from "../../../support/form";
 import { step } from "../../../support/steps";
 import { TESTER, assign, openBooking, receivedSample, recommendation } from "./setup";
 
@@ -22,6 +22,7 @@ function reservedForTester(test) {
 
 // The task's row shows the whole proposed slot, each cell marked as proposed.
 function showsProposedSlot(task) {
+  showColumns(SLOT_COLUMNS);
   SLOT_COLUMNS.forEach((column) => {
     cy.contains(".o_data_row", taskLabel(task))
       .find(`td[name=${column}]`)

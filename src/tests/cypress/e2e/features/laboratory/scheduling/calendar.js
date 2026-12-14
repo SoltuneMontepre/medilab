@@ -1,6 +1,8 @@
 const MINUTE = 60000;
 const SLOT = 15 * MINUTE;
 const RUN = 30 * MINUTE;
+// Slots a fixture needs: its two bookings and two to move them to.
+const COUNT = 4;
 
 // Convert an attendance's local wall time using that resource's timezone, including its date's UTC offset.
 export function utcTime(date, hour, zone) {
@@ -62,8 +64,8 @@ export function calendarSlots(attendances, leaves, zone) {
       const [from, to] = rowHours(row, cursor, durationBased);
       cursor = to;
       slots.push(...freeSlots(utcTime(date, from, zone), utcTime(date, to, zone), leaves));
-      if (slots.length >= 3) return slots.slice(0, 3);
+      if (slots.length >= COUNT) return slots.slice(0, COUNT);
     }
   }
-  throw new Error(`The tester's ${zone} calendar has fewer than three free 30-minute attendance slots.`);
+  throw new Error(`The tester's ${zone} calendar has fewer than ${COUNT} free 30-minute attendance slots.`);
 }
