@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import unicodedata
 from datetime import UTC, timedelta
 from typing import TYPE_CHECKING
 
@@ -24,16 +25,15 @@ from odoo.addons.sol_laboratory.constants.signing import (
     CERTIFICATE_VALID,
 )
 from odoo.addons.sol_laboratory.services.pdf_signing import pem_chain
-from odoo.addons.sol_laboratory.services.viettel_sign_client import ViettelSignError, viettel_sign_client
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import VnptSmartcaError, vnpt_smartca_client
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_signing_certificate as SigningCertificateBase
 else:
     SigningCertificateBase = object
 
-# What Viettel Sign reports for a certificate and a key that can sign.
-PROVIDER_VALID_CERTIFICATE = "valid"
-PROVIDER_ENABLED_KEY = "enabled"
+# What VNPT SmartCA reports for a certificate that can sign.
+PROVIDER_ACTIVE_CERTIFICATE = "đang hoạt động"
 
 
 # Chứng Thư Số
@@ -42,15 +42,15 @@ class SigningCertificate(models.Model, SigningCertificateBase):
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN]
     _description = "Signing Certificate"
     _order = "valid_to desc, id desc"
-    # Certificates are read from Viettel Sign, never created or edited on the screen.
+    # Certificates are read from VNPT SmartCA, never created or edited on the screen.
     _permission_actions = ("read",)
-    # Every reading of the certificates moves when Viettel Sign last reported them, which changes nothing else.
+    # Every reading of the certificates moves when VNPT SmartCA last reported them, which changes nothing else.
     _audit_exclude = ("checked_at",)
 
     if not TYPE_CHECKING:
         # Name of the holder of the certificate, from its subject.
         name = fields.Char(required=True, readonly=True)
-        # Viettel Sign's id of the certificate, which each signing names.
+        # Serial number of the certificate as VNPT SmartCA reports it, which each signing names.
         credential_id = fields.Char(string="Credential ID", required=True, readonly=True)
         # Serial number the certificate authority gave the certificate, in hexadecimal.
         serial_number = fields.Char(readonly=True)
@@ -62,7 +62,7 @@ class SigningCertificate(models.Model, SigningCertificateBase):
         valid_from = fields.Datetime(readonly=True)
         # When the validity of the certificate ends.
         valid_to = fields.Datetime(required=True, readonly=True)
-        # Whether the certificate can sign: valid, expired, or revoked as Viettel Sign reports.
+        # Whether the certificate can sign: valid, expired, or revoked as VNPT SmartCA reports.
         status = fields.Selection(
             [(CERTIFICATE_VALID, "Valid"), (CERTIFICATE_EXPIRED, "Expired"), (CERTIFICATE_REVOKED, "Revoked")],
             required=True,
@@ -73,21 +73,21 @@ class SigningCertificate(models.Model, SigningCertificateBase):
         certificate_chain = fields.Text(required=True, readonly=True)
         # SHA-256 of the certificate itself, which finds it from the signature of a PDF.
         fingerprint = fields.Char(string="SHA-256 Fingerprint", required=True, readonly=True, index=True)
-        # When Viettel Sign last reported the certificate.
+        # When VNPT SmartCA last reported the certificate.
         checked_at = fields.Datetime(string="Last Checked", readonly=True)
 
-    _credential_unique = models.Constraint("UNIQUE(credential_id)", "Viettel Sign reports each certificate once.")
+    _credential_unique = models.Constraint("UNIQUE(credential_id)", "VNPT SmartCA reports each certificate once.")
 
     @api.model
     def _signing(self):
-        """The valid certificate that stays valid longest, read from Viettel Sign when none is stored yet; without
+        """The valid certificate that stays valid longest, read from VNPT SmartCA when none is stored yet; without
         one, digital signing stops."""
         certificate = self._usable()
         if not certificate and not self.sudo().search_count([]):
             self._refresh()
             certificate = self._usable()
         if not certificate:
-            raise ViettelSignError("No valid certificate: digital signing has stopped")
+            raise VnptSmartcaError("No valid certificate: digital signing has stopped")
         return certificate
 
     @api.model
@@ -103,18 +103,18 @@ class SigningCertificate(models.Model, SigningCertificateBase):
 
     def action_refresh(self):
         if not self.env.is_system():
-            raise AccessError(self.env._("Only administrators read the certificates from Viettel Sign."))
+            raise AccessError(self.env._("Only administrators read the certificates from VNPT SmartCA."))
         try:
             self._refresh()
-        except ViettelSignError as error:
-            raise UserError(self.env._("Viettel Sign could not be read: %s", error)) from error
+        except VnptSmartcaError as error:
+            raise UserError(self.env._("VNPT SmartCA could not be read: %s", error)) from error
         self._alert()
         return {"type": "ir.actions.client", "tag": "soft_reload"}
 
     @api.model
     def _refresh(self):
-        """Store the certificates of the account as Viettel Sign reports them now."""
-        reported = viettel_sign_client().certificates()
+        """Store the subscriber's certificates as VNPT SmartCA reports them now."""
+        reported = vnpt_smartca_client().certificates()
         now = fields.Datetime.now()
         certificates = self.sudo()
         for info in reported:
@@ -125,27 +125,31 @@ class SigningCertificate(models.Model, SigningCertificateBase):
             else:
                 certificates.create(values)
         self.env[MODEL_AUDIT_ENTRY]._log_event(
-            "integration", self.env._("Viettel Sign reported %s certificates", len(reported))
+            "integration", self.env._("VNPT SmartCA reported %s certificates", len(reported))
         )
 
     @api.model
     def _reported_values(self, info, now):
-        details = info.get("cert") or {}
-        chain = [base64.b64decode(certificate) for certificate in details.get("certificates") or []]
-        if not info.get("credential_id") or not chain:
-            raise ViettelSignError("Viettel Sign reported a certificate without its id or chain")
+        chain_data = info.get("chain_data") or {}
+        chain = [
+            base64.b64decode(certificate)
+            for certificate in (info.get("cert_data"), chain_data.get("ca_cert"), chain_data.get("root_cert"))
+            if certificate
+        ]
+        if not info.get("serial_number") or not chain:
+            raise VnptSmartcaError("VNPT SmartCA reported a certificate without its serial number or chain")
         leaf = x509.Certificate.load(chain[0])
         valid_to = leaf.not_valid_after.astimezone(UTC).replace(tzinfo=None)
-        usable = (
-            str(details.get("status") or "").lower() == PROVIDER_VALID_CERTIFICATE
-            and str((info.get("key") or {}).get("status") or "").lower() == PROVIDER_ENABLED_KEY
-        )
+        # A certificate reported without a status can sign; its validity still ends at its expiry.
+        reported_status = unicodedata.normalize("NFC", str(info.get("cert_status") or "")).strip().lower()
         if valid_to <= now:
             status = CERTIFICATE_EXPIRED
+        elif reported_status in ("", PROVIDER_ACTIVE_CERTIFICATE):
+            status = CERTIFICATE_VALID
         else:
-            status = CERTIFICATE_VALID if usable else CERTIFICATE_REVOKED
+            status = CERTIFICATE_REVOKED
         return {
-            "credential_id": info["credential_id"],
+            "credential_id": info["serial_number"],
             "name": leaf.subject.native.get("common_name") or leaf.subject.human_friendly,
             "serial_number": format(leaf.serial_number, "X"),
             "subject": leaf.subject.human_friendly,
@@ -177,7 +181,7 @@ class SigningCertificate(models.Model, SigningCertificateBase):
                 certificate._raise_alert(
                     "revoked",
                     lambda env, certificate=certificate: env._(
-                        "Viettel Sign reports the certificate %s as revoked; it no longer signs.", certificate.name
+                        "VNPT SmartCA reports the certificate %s as revoked; it no longer signs.", certificate.name
                     ),
                 )
             elif renewed:

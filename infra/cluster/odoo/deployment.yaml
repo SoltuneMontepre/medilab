@@ -53,6 +53,10 @@ spec:
             - secretRef:
                 name: bedrock
                 optional: true
+            # Optional: without the VNPT SmartCA secret Odoo still starts and digital signing cannot sign.
+            - secretRef:
+                name: vnpt-smartca
+                optional: true
           env:
             - name: HOST
               value: medilab-db-rw

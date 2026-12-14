@@ -101,7 +101,7 @@ class TestReport(models.Model, TestReportBase):
 
     def _release(self):
         """Stamp the report's signatures on its prepared PDF, then store it and issue the report: digitally signed
-        first when digital signing is on, otherwise as it is. While Viettel Sign fails the report waits pending digital
+        first when digital signing is on, otherwise as it is. While VNPT SmartCA fails the report waits pending digital
         signing, its approvals standing."""
         self.ensure_one()
         report = self.sudo()
@@ -177,7 +177,7 @@ class TestReport(models.Model, TestReportBase):
         return f"{file_stem(self.code)}.pdf"
 
     def _digital_signing_source(self):
-        # Viettel Sign signs the PDF the lab head reviewed with their signatures stamped, never a new rendering.
+        # VNPT SmartCA signs the PDF the lab head reviewed with their signatures stamped, never a new rendering.
         return self._issuable_candidate()._signed_pdf()
 
     def _digital_sign(self):

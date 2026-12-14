@@ -40,15 +40,15 @@ class DigitalSignature(models.Model, DigitalSignatureBase):
         document_name = fields.Char(string="Document", compute="_compute_document_name")
         # Version of the document whose PDF was signed.
         document_version = fields.Integer(required=True, readonly=True)
-        # The laboratory's certificate Viettel Sign signed with.
+        # The laboratory's certificate VNPT SmartCA signed with.
         certificate_id = fields.Many2one(
             MODEL_SIGNING_CERTIFICATE, string="Certificate", required=True, readonly=True, ondelete="restrict"
         )
-        # The PDF Viettel Sign signed, returned on every download.
+        # The PDF VNPT SmartCA signed, returned on every download.
         attachment_id = fields.Many2one(
             MODEL_IR_ATTACHMENT, string="Signed PDF", required=True, readonly=True, ondelete="restrict"
         )
-        # When Viettel Sign signed the PDF.
+        # When VNPT SmartCA signed the PDF.
         signed_at = fields.Datetime(required=True, readonly=True)
         # SHA-256 of the signed PDF, which finds it when someone verifies a file.
         file_hash = fields.Char(string="SHA-256", required=True, readonly=True)

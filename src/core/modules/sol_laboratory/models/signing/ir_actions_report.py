@@ -27,7 +27,7 @@ class IrActionsReport(models.Model, IrActionsReportBase):
         return documents._digital_signed_pdf(), "pdf"
 
     def _digitally_signed_documents(self, report_ref, res_ids):
-        """The documents printed with the report their type has Viettel Sign sign, when one of them is fully signed and
+        """The documents printed with the report their type has VNPT SmartCA sign, when one of them is fully signed and
         digital signing is on; nothing when the report prints as it is."""
         if not res_ids or self.env.context.get(UNSIGNED_PRINT_CONTEXT):
             return None

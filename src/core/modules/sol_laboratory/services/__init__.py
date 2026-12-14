@@ -7,5 +7,5 @@ from . import (
     record_id,
     request_env,
     type_values,
-    viettel_sign_client,
+    vnpt_smartca_client,
 )

@@ -195,7 +195,7 @@ class TestTestReportIssuance(ChangeRequestCase):
         change = self.raise_on(report, person=self.courier)
         self.sign(change)
         replacement = self.env[MODEL_TEST_REPORT].browse(change.new_document_id)
-        # Viettel Sign has no account in tests, so its signing fails.
+        # VNPT SmartCA has no subscriber in tests, so its signing fails.
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, True)
 
         self.sign(replacement)
