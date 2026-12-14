@@ -1,5 +1,7 @@
+from datetime import datetime
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import tagged
@@ -9,6 +11,7 @@ from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND
 from odoo.addons.sol_laboratory.constants.medilab_mobile import MANDATORY_EVENT
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_IR_CRON_TRIGGER,
     MODEL_LABORATORY_DEVICE,
     MODEL_MAIL_MESSAGE,
     MODEL_MAIL_MESSAGE_SUBTYPE,
@@ -29,6 +32,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
 from odoo.addons.sol_laboratory.services.document_code import document_code
 from odoo.addons.sol_laboratory.services.firebase_client import FirebaseClient
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 SAMPLE_READER_GROUP = "sol_laboratory.group_permission_sample_read_all"
 RESULT_READER_GROUP = "sol_laboratory.group_permission_test_result_read_all"
@@ -105,6 +109,16 @@ class TestMedilabMobileNotifications(LaboratoryApiCase, RequestCase):
         pushed = " ".join([title, body, *data.values()])
         self.assertNotIn(self.customer.name, pushed)
         self.assertNotIn(self.sample.customer_sample_name, pushed)
+
+    def test_a_notification_is_pushed_at_once(self):
+        cron = self.env.ref("sol_laboratory.ir_cron_notifications_push")
+        triggers = self.env[MODEL_IR_CRON_TRIGGER].search([("cron_id", "=", cron.id)])
+
+        self.notify(EVENT_SAMPLE_INSUFFICIENT, self.sample, "insufficient")
+
+        trigger = self.env[MODEL_IR_CRON_TRIGGER].search([("cron_id", "=", cron.id)]) - triggers
+        self.assertEqual(len(trigger), 1)
+        self.assertLessEqual(assert_instance(trigger.call_at, datetime), fields.Datetime.now())
 
     def test_a_push_names_a_sample_test_and_its_task_by_the_sample_lab_code(self):
         test = self.sample.test_ids
