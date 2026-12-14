@@ -28,6 +28,7 @@ One component per Odoo module, with the containers and systems each connects to.
 - [medilab-c1-context.png](medilab-c1-context.png), [medilab-c2-container.png](medilab-c2-container.png) and [medilab-c3-odoo-components.png](medilab-c3-odoo-components.png): the draw.io pages as pictures
 - [medilab-c4-compact.drawio](medilab-c4-compact.drawio) and its pictures [medilab-c1-context-compact.png](medilab-c1-context-compact.png), [medilab-c2-container-compact.png](medilab-c2-container-compact.png) and [medilab-c3-odoo-components-compact.png](medilab-c3-odoo-components-compact.png): the same views with narrower elements, each shape as tall as its longest text needs, and smaller text, closer together
 - [tools/](tools/): the scripts that draw `medilab-c4.drawio` from the model and export its pictures
+- [Relationships in the system context diagram](relationships.md): what its lines mean, how they differ from the flows of the context diagram and why none runs back to a person, with the passages of c4model.com that say so in `evidence/`
 
 ## Changing the diagrams
 
@@ -55,7 +56,7 @@ npm run export
 
 - Blue is MediLab, grey is outside it. A box drawn around elements, named in its bottom-left corner, is the boundary of the system or of the container.
 - Lines cross with a small arc, and each line meets a box at its own point.
-- An arrow points from the element that starts the interaction, and its label says what it does; the line under the label is the technology.
+- An arrow points from the element that starts the interaction, and its label says what it does; the line under the label is the technology. [Relationships in the system context diagram](relationships.md) gives the reasons.
 - People are roles, as the functional documents name them. Outside systems are named by what they do, with the provider in their description.
 
 ## People
@@ -102,6 +103,7 @@ The container diagram shows no deployment: Cloudflare, `cloudflared`, Traefik, d
 ## Related documents
 
 - [Reports](../readme.md)
+- [Relationships in the system context diagram](relationships.md)
 - [Context diagram](../context-diagram/readme.md)
 - [Package diagram](../package-diagram/readme.md)
 - [Functional documents](../../functional/index.md)
