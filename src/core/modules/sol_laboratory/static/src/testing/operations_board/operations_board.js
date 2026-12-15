@@ -241,7 +241,7 @@ export class OperationsBoard extends Component {
       (flags.risk && !test.at_risk) ||
       (flags.late && !(test.dueAt && test.dueAt < now)) ||
       ((flags.running || flags.overrun) && test.booking_status !== "in_progress") ||
-      flags.missed;
+      (flags.missed && !test.missed);
     return !failed && this.matchesText([test.code, test.parameter, test.method, test.machine, test.person, test.department, test.urgent_reason]);
   }
 

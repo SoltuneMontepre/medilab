@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from freezegun import freeze_time
 
@@ -17,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TYPE,
     MODEL_SUBCONTRACTOR,
 )
+from odoo.addons.sol_laboratory.models.testing import planning_board
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 LATER = MONDAY + timedelta(hours=2)
@@ -183,6 +185,18 @@ class TestPlanningBoard(SchedulingCase):
 
         with self.assertRaisesRegex(UserError, "not open"):
             self.board(self.head).action_way_out(test.id, "outsource")
+
+    def test_the_queue_says_its_limit_and_whether_more_tests_wait_than_it_lists(self):
+        self.testing_task(self.test)
+        self.testing_task(self.new_test())
+
+        with patch.object(planning_board, "QUEUE_LIMIT", 2):
+            whole = self.data(self.head)
+        with patch.object(planning_board, "QUEUE_LIMIT", 1):
+            cut = self.data(self.head)
+
+        self.assertEqual((len(whole["queue"]), whole["queue_limit"], whole["queue_limited"]), (2, 2, False))
+        self.assertEqual((len(cut["queue"]), cut["queue_limit"], cut["queue_limited"]), (1, 1, True))
 
     def test_a_tester_has_no_planning_board(self):
         self.assertEqual(self.data(self.tester), {"allowed": False})

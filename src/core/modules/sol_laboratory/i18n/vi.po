@@ -731,6 +731,12 @@ msgstr "%s đã đăng nhập bằng một tài khoản khác."
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s assigned."
+msgstr "Đã giao %s chỉ tiêu."
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s at risk"
 msgstr "%s có nguy cơ trễ hạn"
@@ -1519,6 +1525,12 @@ msgstr "+%s ngày"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid ", which is the one in force."
 msgstr ", là phiếu đang có hiệu lực."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "1 booking"
+msgstr "1 lượt đặt máy"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -4348,9 +4360,9 @@ msgstr "Giao việc và đặt máy"
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
-msgid "Assign suggested ("
-msgstr "Giao theo gợi ý ("
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Assign suggested (%s)"
+msgstr "Giao theo gợi ý (%s)"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -5016,6 +5028,12 @@ msgstr "Đã đặt ×%s"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Booked: %s"
+msgstr "Đã đặt: %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__booking_id
@@ -5608,6 +5626,12 @@ msgstr "Người hủy"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Cancelled Tests"
 msgstr "Chỉ tiêu đã hủy"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Cancelled: %s"
+msgstr "Đã hủy: %s"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_cancel_form
@@ -7583,12 +7607,6 @@ msgid "Customer Request"
 msgstr "Yêu cầu của khách hàng"
 
 #. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-msgid "Customer date"
-msgstr "Ngày trả kết quả cho khách"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/res_partner.py:0
 msgid "Customer email address confirmed"
@@ -8954,6 +8972,12 @@ msgid "Done Count"
 msgstr "Số Mục Xong"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Done: %s"
+msgstr "Hoàn thành: %s"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__street_number2
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__street_number2
 msgid "Door"
@@ -10297,6 +10321,12 @@ msgstr "Nhu Cầu Lấy Mẫu Dự Kiến"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Expected end"
 msgstr "Dự kiến kết thúc"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Expected return date"
+msgstr "Ngày trả kết quả dự kiến"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
@@ -13538,6 +13568,12 @@ msgstr "Lịch máy đã kín"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Machine under repair"
+msgstr "Máy đang sửa chữa"
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
@@ -14179,6 +14215,7 @@ msgstr "Người chuyển nhiệm vụ"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Moved from"
 msgstr "Dời từ"
 
@@ -14659,12 +14696,6 @@ msgid "No finished task yet"
 msgstr "Chưa có nhiệm vụ nào hoàn thành"
 
 #. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-msgid "No free slot finishes it by its due date"
-msgstr "Không có khung giờ trống nào xong trước hạn"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_interruptions.py:0
 msgid "No free slot finishes it by its due date."
@@ -14935,6 +14966,12 @@ msgid ""
 msgstr ""
 "Không cách thử nào của %(booking)s dùng %(method)s; hãy mở lại kế hoạch để "
 "xem khung giờ mới."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "No way out is open for this test now."
+msgstr "Hiện không có hướng xử lý nào cho chỉ tiêu này."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15970,9 +16007,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
-msgid "Only the first 200 tests are listed."
-msgstr "Chỉ liệt kê 200 chỉ tiêu đầu tiên."
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Only the first %s tests are listed."
+msgstr "Chỉ liệt kê %s chỉ tiêu đầu tiên."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -19148,6 +19185,7 @@ msgstr "Kế hoạch"
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 #: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Plan OverTime"
 msgstr "Lên lịch Làm Thêm Giờ"
 
@@ -19334,7 +19372,7 @@ msgstr "Nhường Lịch Đặt"
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "Preempt Lower-Priority Booking"
-msgstr "Chiếm lịch đặt máy có ưu tiên thấp hơn"
+msgstr "Nhường Lịch Đặt Có Ưu Tiên Thấp Hơn"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_preempt
@@ -19351,7 +19389,7 @@ msgstr "Nhường lịch đặt"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Preempt lower-priority booking"
-msgstr "Chiếm lịch đặt máy có ưu tiên thấp hơn"
+msgstr "Nhường lịch đặt có ưu tiên thấp hơn"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
@@ -21828,8 +21866,6 @@ msgid "Round"
 msgstr "Lượt ký"
 
 #. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__route
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_route_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_type_search
@@ -21837,8 +21873,10 @@ msgid "Route"
 msgstr "Nơi nhận"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_test_route
 msgid "Route Test"
 msgstr "Chuyển Phép Thử"
@@ -27786,12 +27824,6 @@ msgstr "Chờ duyệt"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-msgid "Waiting for its sample"
-msgstr "Đang chờ mẫu"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Waiting for the sample"
 msgstr "Chờ mẫu"
 
@@ -27800,12 +27832,6 @@ msgstr "Chờ mẫu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__warning
 msgid "Warning"
 msgstr "Cảnh báo"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-msgid "Was"
-msgstr "Trước đó"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__watcher_ids
@@ -28505,7 +28531,7 @@ msgstr "Bạn không được cho ký biên bản giao nhận mẫu %s."
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 msgid "You may not record planned OverTime."
-msgstr "Bạn không có quyền lập kế hoạch tăng ca."
+msgstr "Bạn không có quyền ghi Làm Thêm Giờ dự kiến."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -28624,12 +28650,6 @@ msgid ""
 msgstr ""
 "[(Tổng phải thu/Tổng doanh thu) * số ngày kể từ ngày lập hóa đơn đầu tiên] "
 "cho khách hàng này"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
-msgid "assigned."
-msgstr "đã giao."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -29091,6 +29111,12 @@ msgstr "Mức sử dụng máy"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Machine overrun"
 msgstr "Máy chạy quá giờ"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Machine retired"
+msgstr "Máy ngừng sử dụng"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -29811,6 +29837,12 @@ msgstr "Đang tải lên %(file)s: %(percent)s%"
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "No folders yet."
 msgstr "Chưa có thư mục."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "No free slot"
+msgstr "Không có khung giờ trống"
 
 #. module: sol_laboratory
 #. odoo-javascript

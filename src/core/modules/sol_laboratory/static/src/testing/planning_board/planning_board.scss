@@ -8,6 +8,8 @@ $plan-tones: (
     danger: ($ml-danger, $ml-danger-soft),
     muted: ($ml-text-muted, $ml-bg),
 );
+// The column of machine and tester names; the timeline's width in planning_board.js adds it through the custom property.
+$plan-name-width: 12rem;
 
 .o_plan_board {
     display: flex;
@@ -18,6 +20,7 @@ $plan-tones: (
     overflow: hidden;
     background: $ml-bg;
     color: $ml-text;
+    --o-plan-name-width: #{$plan-name-width};
 
     @each $name, $pair in $plan-tones {
         .o_plan_tone_#{$name} {
@@ -84,6 +87,16 @@ $plan-tones: (
         color: $ml-text-muted;
         background: transparent;
 
+        &:hover:not(.active) {
+            color: $ml-text;
+            background: $ml-bg;
+        }
+
+        &:focus-visible {
+            outline: 0;
+            box-shadow: $ml-focus-ring;
+        }
+
         &.active {
             color: $ml-text-on-primary;
             background: $ml-primary;
@@ -96,6 +109,22 @@ $plan-tones: (
     align-items: center;
     gap: 0.5rem;
     white-space: nowrap;
+}
+
+// The period keeps one width, so the controls around it stay still when it changes.
+.o_plan_period {
+    min-width: 14rem;
+    text-align: center;
+}
+
+// The banners above the board scroll within their share of the height, so the queue and the timeline keep theirs.
+.o_plan_banners {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 30vh;
+    overflow-y: auto;
 }
 
 .o_plan_result {
@@ -195,6 +224,16 @@ $plan-tones: (
             color: $ml-text-muted;
         }
 
+        &:hover:not(.active) {
+            color: $ml-text;
+            border-color: $ml-border-control;
+        }
+
+        &:focus-visible {
+            outline: 0;
+            box-shadow: $ml-focus-ring;
+        }
+
         &.active {
             color: $ml-text-on-primary;
             border-color: $ml-primary;
@@ -230,6 +269,16 @@ $plan-tones: (
     font-weight: 700;
     text-align: left;
     background: transparent;
+    border-radius: $ml-radius-control;
+
+    &:hover {
+        background: $ml-bg;
+    }
+
+    &:focus-visible {
+        outline: 0;
+        box-shadow: $ml-focus-ring;
+    }
 }
 
 .o_plan_group_list {
@@ -343,13 +392,6 @@ $plan-tones: (
 }
 
 // Timeline.
-.o_plan_drag_hint {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: $ml-primary;
-}
-
 .o_plan_gantt {
     flex: 1 1 auto;
     min-height: 0;
@@ -359,7 +401,7 @@ $plan-tones: (
 .o_plan_gantt_head,
 .o_plan_gantt_row {
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-columns: $plan-name-width minmax(0, 1fr);
 }
 
 .o_plan_gantt_name {
@@ -419,8 +461,13 @@ $plan-tones: (
     }
 }
 
+// Each hour is centred on its tick, but the first one starts at the track's edge, where the names' column would hide half of it.
 .o_plan_gantt_hours span {
     transform: translateX(-50%);
+
+    &:first-child {
+        transform: none;
+    }
 }
 
 .o_plan_gantt_row {
@@ -447,6 +494,11 @@ $plan-tones: (
     position: relative;
     isolation: isolate;
     min-height: 38px;
+}
+
+// The row a test is dragged over lies above the rows after it, so its block's label is not painted over.
+.o_plan_hovered {
+    z-index: 2;
 }
 
 .o_plan_blocked {
@@ -577,6 +629,12 @@ $plan-tones: (
     left: auto;
 }
 
+// On the first row the label goes under the block, since the timeline's sticky head covers the space above it.
+.o_plan_gantt_head + .o_plan_gantt_row .o_plan_ghost_label {
+    top: calc(100% + 6px);
+    bottom: auto;
+}
+
 // The chip under the pointer while a test is dragged.
 .o_plan_drag_chip {
     position: fixed;
@@ -608,9 +666,10 @@ $plan-tones: (
     background: $ml-primary;
     overflow: clip;
 
+    // The label stays readable beside the names' column, half a rem from it, when the timeline scrolls sideways.
     > span {
         position: sticky;
-        left: 12.5rem;
+        left: $plan-name-width + 0.5rem;
         min-width: 0;
     }
 
@@ -875,12 +934,6 @@ $plan-tones: (
     small {
         color: $ml-text-muted;
     }
-}
-
-.o_plan_note {
-    margin: 0;
-    font-size: 0.75rem;
-    color: $ml-text-muted;
 }
 
 .o_plan_drawer_foot {

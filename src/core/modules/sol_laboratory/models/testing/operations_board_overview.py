@@ -12,6 +12,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.models.master_data.machine_availability import (
+    STATE_CALIBRATION,
+    STATE_MAINTENANCE,
+    STATE_REPAIR,
+    STATE_RETIRED,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_operations_board as OperationsBoardOverviewBase
@@ -25,6 +31,8 @@ DONE_TEST_STATUSES = ("result_entered", "approved")
 OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
 ACTIVE_REQUEST_STATUSES = ("confirmed", "sample_received", "testing", "awaiting_approval")
 COMPLETED_REQUEST_STATUSES = ("completed", "reported")
+# The live states of a machine that cannot take a booking now, as the board's machine cards show them.
+DOWN_STATES = (STATE_MAINTENANCE, STATE_CALIBRATION, STATE_REPAIR, STATE_RETIRED)
 ORDER_LIMIT = 80
 COMPLETED_WINDOW_DAYS = 7
 
@@ -316,9 +324,9 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                     )
         return rows
 
-    def _department_overview_rows(self, scope, bookings, orders, machines, day_start):
-        """Per-department operational workload: active orders, in-progress tests, unassigned work, overdue load, and
-        today's booked capacity."""
+    def _department_overview_rows(self, scope, bookings, orders, machine_cards, day_start):
+        """Per-department operational workload: active orders, in-progress tests, unassigned work, overdue load,
+        today's booked capacity, and how many machines are down by the live state their cards show."""
         day_end = day_start + timedelta(days=1)
         rows = defaultdict(
             lambda: {
@@ -336,13 +344,12 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                 "unavailable_machines": 0,
             }
         )
-        for machine in machines:
-            dept = machine.location_id.department_id.name or ""
-            if not dept:
+        for card in machine_cards:
+            if not card["department"]:
                 continue
-            row = rows[dept]
+            row = rows[card["department"]]
             row["machine_count"] += 1
-            if machine.status in ("maintenance", "under_repair"):
+            if card["state"] in DOWN_STATES:
                 row["unavailable_machines"] += 1
         for booking in bookings:
             if not booking.starts_at or booking.starts_at >= day_end or booking.ends_at <= day_start:
