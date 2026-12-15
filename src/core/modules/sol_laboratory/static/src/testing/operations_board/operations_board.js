@@ -537,6 +537,12 @@ export class OperationsBoard extends Component {
     }
     for (const [machineId, list] of overrunByMachine.entries()) {
       const lead = list[0];
+      let why = _t("Past scheduled end · machine free again");
+      if (lead.expectedAt) {
+        why = _t("Past scheduled end · expected %s", this.dayTime(lead.expectedAt));
+      } else if (lead.holds) {
+        why = _t("Holding machine past scheduled end");
+      }
       items.push({
         key: `overrun-${machineId}`,
         severity: "critical",
@@ -544,11 +550,7 @@ export class OperationsBoard extends Component {
         category: _t("Machine overrun"),
         what: lead.machine,
         affected: list.length > 1 ? _t("%(count)s tests · %(dept)s", { count: list.length, dept: lead.department }) : `${lead.code} · ${lead.department}`,
-        why: lead.expectedAt
-          ? _t("Past scheduled end · expected %s", this.dayTime(lead.expectedAt))
-          : lead.holds
-            ? _t("Holding machine past scheduled end")
-            : _t("Past scheduled end · machine free again"),
+        why,
         actionLabel: _t("Inspect"),
         run: () => this.select("booking", lead.id),
       });

@@ -83,7 +83,7 @@ class TestOperationsBoard(ResultCase):
 
     def test_only_a_test_whose_task_waits_for_a_tester_is_unassigned_work(self):
         waiting, queued = self.new_test(), self.new_test()
-        (waiting | queued).sample_id.request_id.status = "confirmed"
+        (waiting | queued).sample_id.request_id.write({"status": "confirmed"})
         self.testing_task(queued)
 
         department = next(row for row in self.board(self.head)["departments"] if row["name"] == self.department.name)

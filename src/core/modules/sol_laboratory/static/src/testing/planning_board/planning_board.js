@@ -326,7 +326,13 @@ export class PlanningBoard extends Component {
     if (days === 1) {
       return { tone: "warning", text: _t("Due tomorrow %s", test.dueAt.toFormat("HH:mm")), title };
     }
-    return { tone: test.priority === "due_soon" ? "warning" : days <= 3 ? "primary" : "muted", text: _t("Due %s", this.dayTime(test.dueAt)), title };
+    let tone = "muted";
+    if (test.priority === "due_soon") {
+      tone = "warning";
+    } else if (days <= 3) {
+      tone = "primary";
+    }
+    return { tone, text: _t("Due %s", this.dayTime(test.dueAt)), title };
   }
 
   // At risk of missing its due date; a test already late reads as late instead.
@@ -483,11 +489,12 @@ export class PlanningBoard extends Component {
         refusal = unusable;
       }
       const hover = this.state.hover && this.state.hover.rowId === source.id ? this.state.hover : null;
+      const bookingCount = own.length === 1 ? _t("1 booking") : _t("%s bookings", own.length);
       return {
         key: source.id,
         id: source.id,
         name: source.name,
-        detail: byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : own.length === 1 ? _t("1 booking") : _t("%s bookings", own.length),
+        detail: byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : bookingCount,
         unusable: Boolean(unusable),
         height: lanes * LANE_HEIGHT + 8,
         shades,
@@ -698,27 +705,34 @@ export class PlanningBoard extends Component {
     const machine = byMachine && this.data.machines.find((item) => item.id === row.id);
     const down = machine && machine.downtimes.some(overlaps);
     const unusable = machine && this.unusableReason(machine);
-    let tone = "ok";
-    let verdict = _t("Free");
-    if (unusable) {
-      tone = "bad";
-      verdict = unusable;
-    } else if (run) {
-      verdict = _t("Joins the run: %(samples)s of %(capacity)s samples", { samples: run.samples.size + 1, capacity: run.capacity });
-    } else if (down) {
-      tone = "bad";
-      verdict = _t("Machine in maintenance");
-    } else if (this.data.bookings.some((item) => item.machine_id === row.id && byMachine && heldBy(item)) || (byMachine && this.data.others.some((item) => item.machine_id === row.id && heldBy(item)))) {
-      tone = "bad";
-      verdict = _t("Machine held by a measurement past its end");
-    } else if (busy || other) {
-      tone = "bad";
-      verdict = byMachine ? _t("Machine already booked") : _t("Tester already booked");
-    } else if (test.dueAt && end > test.dueAt) {
-      tone = "warn";
-      verdict = _t("Ends after its due date");
-    }
+    const holdsRow = (item) => item.machine_id === row.id && heldBy(item);
+    const held = byMachine && (this.data.bookings.some(holdsRow) || this.data.others.some(holdsRow));
+    const late = test.dueAt && end > test.dueAt;
+    const [tone, verdict] = this.slotVerdict({ unusable, run, down, held, taken: busy || other, byMachine, late });
     return { start, end, tone, verdict, time: `${start.toFormat("ccc HH:mm")} – ${end.toFormat("HH:mm")}` };
+  }
+
+  // The tone and the words of a slot's preview, the first reason that applies.
+  slotVerdict({ unusable, run, down, held, taken, byMachine, late }) {
+    if (unusable) {
+      return ["bad", unusable];
+    }
+    if (run) {
+      return ["ok", _t("Joins the run: %(samples)s of %(capacity)s samples", { samples: run.samples.size + 1, capacity: run.capacity })];
+    }
+    if (down) {
+      return ["bad", _t("Machine in maintenance")];
+    }
+    if (held) {
+      return ["bad", _t("Machine held by a measurement past its end")];
+    }
+    if (taken) {
+      return ["bad", byMachine ? _t("Machine already booked") : _t("Tester already booked")];
+    }
+    if (late) {
+      return ["warn", _t("Ends after its due date")];
+    }
+    return ["ok", _t("Free")];
   }
 
   // Where a dragged run would start over the moment: at the start of a run of its method it can join there, otherwise at
@@ -970,7 +984,7 @@ export class PlanningBoard extends Component {
   get selectedTestId() {
     const selected = this.state.selected;
     if (!selected || selected.kind === "test") {
-      return selected && selected.id;
+      return selected?.id;
     }
     const booking = this.data.bookings.find((item) => item.id === selected.id);
     return booking ? booking.test_id : null;
@@ -1003,8 +1017,10 @@ export class PlanningBoard extends Component {
       actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), icon: "person_add", primary: true, run: () => this.openAssigning([test]) });
     }
     if (test.can_decide_move) {
-      actions.push({ key: "approve", label: _t("Approve move"), icon: "check", tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") });
-      actions.push({ key: "refuse", label: _t("Refuse move"), icon: "close", tone: "danger", run: () => this.approve(test.booking_id, "action_refuse_move") });
+      actions.push(
+        { key: "approve", label: _t("Approve move"), icon: "check", tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") },
+        { key: "refuse", label: _t("Refuse move"), icon: "close", tone: "danger", run: () => this.approve(test.booking_id, "action_refuse_move") }
+      );
     } else if (test.stage === "to_approve") {
       actions.push({ key: "approve", label: _t("Approve request"), icon: "check", tone: "success", run: () => this.approve(test.booking_id) });
     }

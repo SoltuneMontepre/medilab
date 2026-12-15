@@ -292,7 +292,7 @@ def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:
     unknown = [name for name in arguments if name not in properties]
     if unknown:
         raise OperationRefused(env._("Unknown arguments: %s.", ", ".join(unknown)))
-    for name, value in list(arguments.items()):
+    for name, value in arguments.items():
         expected = properties[name]
         value = arguments[name] = coerced(expected, value)
         kind = JSON_TYPES.get(expected.get("type", ""), object)
