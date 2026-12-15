@@ -54,11 +54,12 @@ class OperationValuesTest(TransactionCase):
             self.skipTest("Orders come with the commerce module.")
         partner = self.env["res.partner"].create({"name": "Lake Co"})
         order = self.env[MODEL_ORDER].create({"partner_id": partner.id})
+        number = str(order.name)
 
-        answer = orders_reports_to_deliver(self.env, {"order": f" {order.name.lower()} "})
+        answer = orders_reports_to_deliver(self.env, {"order": f" {number.lower()} "})
 
-        self.assertEqual(order_of_number(self.env, order.name), order)
-        self.assertEqual((answer["count"], answer["orders"][0]["order"]), (1, order.name))
+        self.assertEqual(order_of_number(self.env, number), order)
+        self.assertEqual((answer["count"], answer["orders"][0]["order"]), (1, number))
         self.assertEqual(orders_reports_to_deliver(self.env, {"order_id": order.id})["orders"], answer["orders"])
         self.assertNotIn(order.id, [row["id"] for row in orders_reports_to_deliver(self.env, {})["orders"]])
         with self.assertRaisesRegex(OperationRefused, "No order S-none was found"):
