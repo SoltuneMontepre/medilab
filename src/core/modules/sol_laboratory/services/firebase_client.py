@@ -47,7 +47,8 @@ class FirebaseClient:
 
     def send(self, token, title, body, data):
         """Push the title and body to the token, with the data Medilab Mobile opens the document from; Firebase takes
-        only text values in the data."""
+        only text values in the data. High priority lets Firebase wake a sleeping Android phone instead of holding the
+        push until it wakes."""
         if not self.credentials.valid:
             try:
                 self.credentials.refresh(_TimedRequest())
@@ -63,6 +64,7 @@ class FirebaseClient:
                         "token": token,
                         "notification": {"title": title, "body": body},
                         "data": {name: str(value) for name, value in data.items()},
+                        "android": {"priority": "HIGH"},
                     }
                 },
                 timeout=TIMEOUT,

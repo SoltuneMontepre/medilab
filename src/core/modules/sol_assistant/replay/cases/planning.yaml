@@ -15,7 +15,7 @@ cases:
       changed: false
 
   - id: planning.due-date-check
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: read_only
     requires: ["sample_test.*|planning.*"]
     messages:
@@ -48,7 +48,7 @@ cases:
       changed: false
 
   - id: planning.approve-move-request-vi
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     requires: ["move_request.*|booking.*"]
     messages:

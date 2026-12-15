@@ -64,6 +64,27 @@ SCOPE_DETAIL = (
     "need_ids",
 )
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *((RUN, name) for name in (*RUN_DETAIL, "_has_permission")),
+    *(
+        (STAGED, name)
+        for name in (
+            *STAGED_DETAIL,
+            *SCOPE_DETAIL,
+            "child_ids",
+            "record_model",
+            "record_id",
+            "_line_needs",
+            "_has_permission",
+        )
+    ),
+    *(
+        (MODEL_ACCREDITATION_SCOPE_LINE, name)
+        for name in ("certificate_id", "method_id", "parameter_ids", "sample_type_ids")
+    ),
+]
+
 
 def reads_runs(env):
     return installed(MODULE)(env) and env[RUN]._has_permission("read")

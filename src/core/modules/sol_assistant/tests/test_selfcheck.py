@@ -10,6 +10,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.addons.sol_assistant.constants.guide import GUIDE_FOLDER, HELP_FOLDER, INDEX_FILE, PROFILES
 from odoo.addons.sol_assistant.constants.screens import HOWTO_FOLDER
 from odoo.addons.sol_assistant.constants.situations import SITUATIONS_FOLDER
+from odoo.addons.sol_assistant.services import screens
 from odoo.addons.sol_assistant.services.parts import selfcheck
 
 DECLARED = "from odoo.addons.sol_assistant.services.operations import assistant_operation\n\n"
@@ -140,7 +141,7 @@ class SelfcheckDatabaseTest(TransactionCase):
 
     def test_each_uses_entry_is_found_on_the_models(self):
         module = types.ModuleType("selfcheck_case")
-        module.USES = [("res.partner", "name"), ("res.partner", "missing_name"), ("res.partner",)]
+        vars(module)[selfcheck.USES] = [("res.partner", "name"), ("res.partner", "missing_name"), ("res.partner",)]
         owner = "operations/selfcheck_case.py"
         with patch.dict(sys.modules, {f"{selfcheck.PACKAGE}.operations.selfcheck_case": module}):
             found = selfcheck.uses(self.env, [owner])
@@ -152,6 +153,58 @@ class SelfcheckDatabaseTest(TransactionCase):
     def test_a_file_that_does_not_import_is_found(self):
         found = selfcheck.uses(self.env, ["operations/selfcheck_missing.py"])
         self.assertEqual([item["kind"] for item in found], ["import"])
+
+    def _board_findings(self, screen, entries):
+        with tempfile.TemporaryDirectory() as root:
+            write_json(
+                root,
+                HOWTO_FOLDER,
+                INDEX_FILE,
+                {"document_types": [{"id": "board", "file": "board.json", "module": "base", "model": None}]},
+            )
+            write_json(
+                root,
+                HOWTO_FOLDER,
+                "board.json",
+                {"module": "base", "model": None, "screen": screen, "entries": entries},
+            )
+            with patch.object(selfcheck, "MODULE", Path(root)):
+                return selfcheck.howto(self.env)
+
+    def test_a_board_with_no_form_model_can_use_its_screen_action(self):
+        found = self._board_findings(
+            {"action": "base.action_partner_form"},
+            [{"id": "board.open", "target": {"kind": "screen", "name": "open"}}],
+        )
+        self.assertEqual(found, [])
+
+    def test_a_board_reports_broken_screen_and_entry_references(self):
+        found = self._board_findings(
+            {
+                "action": "base.action_partner_form",
+                "menu": ["Missing menu"],
+                "layout": {"buttons": [{"name": "broken", "runs": "res.partner.action_missing"}]},
+            },
+            [
+                {
+                    "id": "board.open",
+                    "target": {"kind": "screen", "action": "base.missing_board_action"},
+                    "by_state": [{"target": {"kind": "screen", "action": "base.missing_state_action"}}],
+                }
+            ],
+        )
+        self.assertCountEqual(
+            [(item["name"], item["problem"]) for item in found],
+            [
+                ("board", "no menu Missing menu opens the action base.action_partner_form"),
+                (
+                    "board",
+                    "the button broken runs res.partner.action_missing: res.partner has no field or method action_missing",
+                ),
+                ("board.open", "opens the action base.missing_board_action, which does not exist"),
+                ("board.open", "opens the action base.missing_state_action, which does not exist"),
+            ],
+        )
 
     def test_a_target_is_found_on_the_forms_of_its_model(self):
         forms = selfcheck._forms(self.env, "res.partner")
@@ -169,3 +222,28 @@ class SelfcheckDatabaseTest(TransactionCase):
             target(self.env, "res.partner", forms, {"kind": "action_menu", "name": "missing_action"}, "base"),
             "names the action missing_action, which does not exist",
         )
+
+    def test_a_row_button_is_valid_only_under_its_related_field(self):
+        model = "medilab.sample.test"
+        forms = selfcheck._forms(self.env, model)
+        target = {"kind": "line", "field": "booking_ids", "name": "action_start"}
+        self.assertIsNone(selfcheck._target_problem(self.env, model, forms, target, "sol_laboratory"))
+        other_field = {**target, "field": "result_ids"}
+        self.assertIsNotNone(selfcheck._target_problem(self.env, model, forms, other_field, "sol_laboratory"))
+
+    def test_guidance_clicks_the_row_button_without_adding_or_saving_a_row(self):
+        model = "medilab.sample.test"
+        target = {"kind": "line", "field": "booking_ids", "name": "action_start"}
+        layout = screens.layout_of(self.env, model)
+        guide = screens._on_line(self.env, model, target, None, layout, None, [])
+        self.assertEqual(guide["focus"]["field"], "booking_ids")
+        self.assertIn(("button", "action_start"), [(step["kind"], step["name"]) for step in guide["steps"]])
+        self.assertFalse(any(step["kind"] in {"line", "save"} for step in guide["steps"]))
+
+    def test_guidance_keeps_a_hidden_row_button_unreachable(self):
+        model = "medilab.sample.test"
+        target = {"kind": "line", "field": "booking_ids", "name": "action_start"}
+        layout = {"fields": [{"name": "booking_ids", "tab": None}]}
+        guide = screens._on_line(self.env, model, target, None, layout, None, [])
+        self.assertFalse(guide["reachable"])
+        self.assertEqual(guide["steps"], [])

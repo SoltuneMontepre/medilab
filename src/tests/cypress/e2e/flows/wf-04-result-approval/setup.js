@@ -6,12 +6,12 @@ import { ADMINISTRATOR, TESTER, assignedTest } from "../wf-05-outsourced-testing
 import { helper } from "../../../support/steps";
 
 export { TESTER, assignedTest };
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const LAB_HEAD = "demo.lab_head";
 
 // The head of department opens the sent result of the test from the results list and approves it, which approves the test.
 export function approveAsHead(test, result) {
-  cy.signInAs("head_of_department");
+  cy.signInAs("head_of_chemistry");
   openMenu(MENU.laboratory, MENU.results, MENU.testResults);
   openRow(test.code);
   cy.signRecord();

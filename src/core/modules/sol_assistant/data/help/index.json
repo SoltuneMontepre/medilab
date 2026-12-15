@@ -520,7 +520,7 @@
         "yêu cầu dời lịch",
         "dời lịch",
         "lịch đặt máy",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "bảng lập kế hoạch"
       ],
       "sources": [
@@ -731,7 +731,7 @@
         "đơn ưu tiên",
         "phụ phí ưu tiên",
         "ngày khách yêu cầu",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "xét duyệt đơn ưu tiên"
       ],
       "sources": [
@@ -1081,7 +1081,7 @@
         "chỉ tiêu",
         "thử nghiệm viên",
         "phân quyền thử",
-        "trưởng phòng thí nghiệm"
+        "giám đốc"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md",
@@ -1132,7 +1132,7 @@
         "hủy lịch đặt",
         "việc khẩn",
         "lịch đặt máy",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "điểm nghẽn lịch"
       ],
       "sources": [
@@ -1203,7 +1203,7 @@
         "yêu cầu ưu tiên",
         "ảnh hưởng đến lịch",
         "đơn hàng",
-        "trưởng phòng thí nghiệm"
+        "giám đốc"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md"
@@ -1346,7 +1346,7 @@
         "yêu cầu dời lịch",
         "dời lịch",
         "lịch đặt máy",
-        "trưởng phòng thí nghiệm"
+        "giám đốc"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
@@ -1652,7 +1652,7 @@
         "phiếu kết quả",
         "bản PDF chờ duyệt",
         "bản nháp phiếu kết quả",
-        "trưởng phòng thí nghiệm",
+        "giám đốc",
         "quy trình ký",
         "chữ ký số"
       ],

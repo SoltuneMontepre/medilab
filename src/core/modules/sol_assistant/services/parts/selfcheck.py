@@ -368,12 +368,13 @@ def howto(env):
             continue
         catalogue = _json(MODULE, HOWTO_FOLDER, item["file"])
         model = item["model"]
-        if model not in env.registry:
+        screen = catalogue.get("screen")
+        if (model is not None or not screen) and model not in env.registry:
             found.append(finding(KIND_HOWTO, owner, item["id"], f"is about the model {model}, which does not exist"))
             continue
-        forms = _forms(env, model)
-        if catalogue.get("screen"):
-            for problem in _screen_problems(env, catalogue["screen"]):
+        forms = _forms(env, model) if model is not None else {}
+        if screen:
+            for problem in _screen_problems(env, screen):
                 found.append(finding(KIND_HOWTO, owner, item["id"], problem))
         for entry in catalogue["entries"]:
             module = entry.get("module", catalogue["module"])
@@ -384,6 +385,8 @@ def howto(env):
                 *(state["target"] for state in entry.get("by_state") or () if state.get("target")),
             ]
             for target in targets:
+                if model is None and screen:
+                    target = {**target, "kind": TARGET_SCREEN, "action": target.get("action") or screen.get("action")}
                 problem = _target_problem(env, model, forms, target, module)
                 if problem:
                     found.append(finding(KIND_HOWTO, owner, entry["id"], problem))
@@ -412,12 +415,17 @@ def _path_problem(env, model, path, methods=False):
 def _forms(env, model):
     """The field, button and tab names of every form of the model, with what inherits from it."""
     names = {"fields": set(), "buttons": set(), "tabs": set()}
+    line_buttons: dict[str, set[str]] = {}
     for view in env["ir.ui.view"].search([("model", "=", model), ("type", "=", "form"), ("mode", "=", "primary")]):
         arch = view._get_combined_arch()
         names["fields"].update(arch.xpath("//field/@name"))
         names["buttons"].update(arch.xpath("//button/@name"))
         names["tabs"].update(arch.xpath("//page/@name"), arch.xpath("//page/@string"))
-    return names
+        for lines in arch.xpath("//field/list"):
+            field = lines.getparent().get("name")
+            if field:
+                line_buttons.setdefault(field, set()).update(lines.xpath("button[@type='object']/@name"))
+    return {**names, "line_buttons": line_buttons}
 
 
 def _action(env, xml_id, module):
@@ -464,6 +472,8 @@ def _target_problem(env, model, forms, target, module):
         field = env[model]._fields.get(target.get("field", ""))
         if field is None or field.type not in ("one2many", "many2many"):
             return f"{model} has no lines field {target.get('field')}"
+        if name in forms["line_buttons"].get(field.name, ()):
+            return _path_problem(env, field.comodel_name, name, methods=True)
         return _path_problem(env, field.comodel_name, name)
     if kind == TARGET_ACTION_MENU:
         if name in (MENU_ARCHIVE, MENU_UNARCHIVE):

@@ -6,12 +6,16 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
-from .signing_case import ACCOUNT, CREDENTIAL, FakeViettelSign, self_signed
+from .signing_case import ACCOUNT, CREDENTIAL, FakeSmartca, self_signed
 from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB, MODEL_SIGNING_CERTIFICATE
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 from odoo.addons.sol_laboratory.constants.signing import CERTIFICATE_REVOKED, SIGNING_CERTIFICATES_JOB
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_PERSON
-from odoo.addons.sol_laboratory.services.viettel_sign_client import ViettelSignClient, ViettelSignError
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
+    CLIENT_SECRET,
+    VnptSmartcaClient,
+    VnptSmartcaError,
+)
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 ALERT_EVENT = "sol_laboratory.event_signing_certificate_alert"
@@ -19,7 +23,7 @@ ALERT_EVENT = "sol_laboratory.event_signing_certificate_alert"
 
 @tagged("post_install", "-at_install")
 class TestSigningCertificates(TransactionCase):
-    """The laboratory's certificate is read from Viettel Sign, which reports it valid for 20 days."""
+    """The laboratory's certificate is read from VNPT SmartCA, which reports it valid for 20 days."""
 
     @classmethod
     def setUpClass(cls):
@@ -32,12 +36,11 @@ class TestSigningCertificates(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.viettel = FakeViettelSign(self.key, self.der)
-        viettel = self.viettel
+        self.smartca = smartca = FakeSmartca(self.key, self.der)
         self.patch(
-            ViettelSignClient,
+            VnptSmartcaClient,
             "_post",
-            lambda client, path, payload, token=None: viettel.post(client, path, payload, token),
+            lambda client, path, payload, accept_refusal=False: smartca.post(client, path, payload, accept_refusal),
         )
         self.startPatcher(patch.dict(os.environ, ACCOUNT))
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)
@@ -53,7 +56,7 @@ class TestSigningCertificates(TransactionCase):
             ]
         )
 
-    def test_refreshing_stores_the_certificate_and_its_expiry_as_viettel_sign_reports_it(self):
+    def test_refreshing_stores_the_certificate_and_its_expiry_as_vnpt_smartca_reports_it(self):
         self.certificates._refresh()
 
         certificate = self.certificates.search([("credential_id", "=", CREDENTIAL)])
@@ -64,23 +67,23 @@ class TestSigningCertificates(TransactionCase):
         )
         self.assertTrue(certificate.checked_at)
         self.assertTrue(assert_instance(certificate.certificate_chain, str).startswith("-----BEGIN CERTIFICATE-----"))
-        self.assertNotIn(ACCOUNT["VIETTEL_SIGN_CLIENT_SECRET"], str(certificate.read()))
+        self.assertNotIn(ACCOUNT[CLIENT_SECRET], str(certificate.read()))
 
-        self.viettel.certificate_status = "revoked"
+        self.smartca.certificate_status = "Đã thu hồi"
         self.certificates._refresh()
 
         self.assertEqual(certificate.status, "revoked")
         self.assertEqual(self.certificates.search_count([("credential_id", "=", CREDENTIAL)]), 1)
 
-    def test_a_disabled_key_makes_the_certificate_revoked(self):
-        self.viettel.key_status = "DISABLED"
+    def test_a_certificate_reported_without_a_status_is_valid_until_its_expiry(self):
+        self.smartca.certificate_status = None
 
         self.certificates._refresh()
 
-        self.assertEqual(self.certificates.search([("credential_id", "=", CREDENTIAL)]).status, "revoked")
+        self.assertEqual(self.certificates.search([("credential_id", "=", CREDENTIAL)]).status, "valid")
 
     def test_an_account_not_configured_cannot_be_read(self):
-        with patch.dict(os.environ, {"VIETTEL_SIGN_CLIENT_SECRET": ""}), self.assertRaises(ViettelSignError):
+        with patch.dict(os.environ, {CLIENT_SECRET: ""}), self.assertRaises(VnptSmartcaError):
             self.certificates._refresh()
 
     def test_only_administrators_refresh_the_certificates(self):

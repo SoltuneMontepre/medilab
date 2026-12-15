@@ -32,7 +32,7 @@ def seed_results(env):
     if env.ref("sol_demo.demo_test_request_results", raise_if_not_found=False):
         return
     tester = env.ref(TESTER)
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     lead = env.ref(LEAD)
     ph = env.ref("sol_demo.demo_test_parameter_ph")
     request = _received_request(
@@ -175,7 +175,7 @@ def _receive(env, request):
     ).write(
         {
             "assignee_id": env.ref("sol_demo.demo_person_tester").id,
-            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_department").id,
+            "assigned_by_id": env.ref("sol_demo.demo_person_head_of_chemistry").id,
             "status": "assigned",
         }
     )

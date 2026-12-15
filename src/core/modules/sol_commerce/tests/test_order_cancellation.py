@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -122,3 +124,9 @@ class TestOrderCancellation(OrderCase):
         for user in (self.sales, self.portal):
             with self.assertRaisesRegex(UserError, "A test request comes from a confirmed order"):
                 self.env["medilab.test.request"].with_user(user).create({})
+
+    def test_a_test_request_form_offers_no_confirm(self):
+        arch = etree.fromstring(self.env["medilab.test.request"].get_view(view_type="form")["arch"])
+
+        # A button that is always invisible is left out of the view.
+        self.assertFalse(arch.xpath("//button[@name='action_confirm']"))

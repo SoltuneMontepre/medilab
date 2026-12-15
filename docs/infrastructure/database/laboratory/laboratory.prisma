@@ -82,10 +82,6 @@ model SampleType {
   parent_id   Int?
   /// Ids of the sample type and all its ancestors, such as 2/7/, so filtering by a type finds its children in one query.
   parent_path String?                   @db.VarChar
-  /// Smallest amount of sample to collect, in minimum_quantity_unit.
-  minimum_quantity         Decimal? @db.Decimal
-  /// Unit of the minimum amount, such as g or mL.
-  minimum_quantity_unit_id Int?
   /// How to collect the sample, in each language.
   sampling_requirements    Json?
   /// How to store the sample before and after testing, such as "2–8 °C, away from light", in each language.
@@ -104,8 +100,6 @@ model SampleType {
   parent      SampleType?               @relation("SampleTypeTree", fields: [parent_id], references: [id], onDelete: Restrict)
   /// Narrower sample types under this one.
   children    SampleType[]              @relation("SampleTypeTree")
-  /// Unit of the minimum amount.
-  minimum_quantity_unit    MeasurementUnit?          @relation(fields: [minimum_quantity_unit_id], references: [id], onDelete: Restrict)
   /// Parameters offered on this sample type.
   parameters  TestParameterSampleType[]
   /// Ways of testing that apply to this sample type.
@@ -125,7 +119,6 @@ model SampleType {
 
   @@index([parent_id])
   @@index([parent_path])
-  @@index([minimum_quantity_unit_id])
   @@map("medilab_sample_type")
 }
 
@@ -561,8 +554,6 @@ model MeasurementUnit {
   category          UnitCategory      @relation(fields: [category_id], references: [id], onDelete: Restrict)
   /// Sample types of ways of testing whose results use this unit.
   applicabilities   ParameterMethodSampleType[]
-  /// Sample types whose minimum amount uses this unit.
-  sample_types      SampleType[]
   /// Regulation limits expressed in this unit.
   regulation_limits RegulationLimit[]
   /// Results expressed in this unit.
@@ -1575,6 +1566,8 @@ model Person {
   delivered_reports TestReport[] @relation("ReportDeliverer")
   /// Reports whose delivery the person started.
   delivery_started_reports TestReport[] @relation("ReportDeliveryStarter")
+  /// Reports whose comparison basis the person confirmed.
+  basis_confirmed_reports TestReport[] @relation("ReportBasisConfirmer")
   /// Subcontract dispatches the person carried.
   carried_dispatches SubcontractDispatch[] @relation("DispatchCourier")
   /// Sample handovers the person received for their department.
@@ -1986,13 +1979,13 @@ model Signature {
   @@map("medilab_signature")
 }
 
-/// The laboratory's certificate (chứng thư số) that Viettel Sign holds and signs printed documents with. Read from Viettel Sign, never created or edited on the screen.
+/// The laboratory's certificate (chứng thư số) that VNPT SmartCA holds and signs printed documents with. Read from VNPT SmartCA, never created or edited on the screen.
 model SigningCertificate {
   /// Row identifier.
   id                 Int                @id @default(autoincrement())
   /// Name of the holder of the certificate, from its subject.
   name               String             @db.VarChar
-  /// Viettel Sign's id of the certificate, which each signing names.
+  /// Serial number of the certificate as VNPT SmartCA reports it, which each signing names.
   credential_id      String             @unique @db.VarChar
   /// Serial number the certificate authority gave the certificate, in hexadecimal.
   serial_number      String?            @db.VarChar
@@ -2004,13 +1997,13 @@ model SigningCertificate {
   valid_from         DateTime?
   /// When the validity of the certificate ends.
   valid_to           DateTime
-  /// valid, expired or revoked as Viettel Sign reports.
+  /// valid, expired or revoked as VNPT SmartCA reports.
   status             String             @db.VarChar
   /// The certificate and the authorities that issued it, in PEM, the certificate first.
   certificate_chain  String             @db.Text
   /// SHA-256 of the certificate itself, which finds it from the signature of a PDF.
   fingerprint        String             @db.VarChar
-  /// When Viettel Sign last reported the certificate.
+  /// When VNPT SmartCA last reported the certificate.
   checked_at         DateTime?
   /// The PDFs signed with the certificate.
   digital_signatures DigitalSignature[]
@@ -2019,7 +2012,7 @@ model SigningCertificate {
   @@map("medilab_signing_certificate")
 }
 
-/// The digital signature (chữ ký số) Viettel Sign applied to the PDF of one version of a fully signed document. Records are never edited or deleted.
+/// The digital signature (chữ ký số) VNPT SmartCA applied to the PDF of one version of a fully signed document. Records are never edited or deleted.
 /// Points to its document by document_model and document_id. Unique on (document_model, document_id, document_version).
 model DigitalSignature {
   /// Row identifier.
@@ -2030,15 +2023,15 @@ model DigitalSignature {
   document_id      Int
   /// Version of the document whose PDF was signed.
   document_version Int
-  /// The laboratory's certificate Viettel Sign signed with.
+  /// The laboratory's certificate VNPT SmartCA signed with.
   certificate_id   Int
-  /// The PDF Viettel Sign signed, an Odoo attachment of the document.
+  /// The PDF VNPT SmartCA signed, an Odoo attachment of the document.
   attachment_id    Int
-  /// When Viettel Sign signed the PDF.
+  /// When VNPT SmartCA signed the PDF.
   signed_at        DateTime
   /// SHA-256 of the signed PDF, which finds it when someone verifies a file.
   file_hash        String             @unique @db.VarChar
-  /// The laboratory's certificate Viettel Sign signed with.
+  /// The laboratory's certificate VNPT SmartCA signed with.
   certificate      SigningCertificate @relation(fields: [certificate_id], references: [id], onDelete: Restrict)
 
   @@unique([document_model, document_id, document_version])
@@ -2739,7 +2732,7 @@ model TestReport {
   issued_at       DateTime?
   /// Random value of 128 bits in the address of the report's verification page, /verify/<token>, which the QR code on its PDF opens; never derived from its number.
   verification_token String   @unique @db.VarChar
-  /// The PDF of the issued report: its prepared PDF, signed by Viettel Sign while digital signing is on; empty until the report is issued.
+  /// The PDF of the issued report: its prepared PDF, signed by VNPT SmartCA while digital signing is on; empty until the report is issued.
   attachment_id   Int?
   /// When the report was delivered to the customer by the request's delivery method: handed over or posted, or e-mailed; empty again once its recorder revokes the delivery.
   delivered_at    DateTime?
@@ -2755,6 +2748,10 @@ model TestReport {
   pickup_at       DateTime?
   /// True once the customer and the laboratory were reminded of the pickup appointment, or were told of it too late for a reminder.
   pickup_reminded Boolean?
+  /// Person who confirmed that the results stay compared with the regulations the samples keep after they are no longer in force; empty until confirmed.
+  basis_confirmed_by_id Int?
+  /// When that comparison basis was confirmed; a regulation that expires after it needs a new confirmation before signing.
+  basis_confirmed_at DateTime?
   /// The test request reported.
   request         TestRequest @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// The version this report replaces.
@@ -2765,6 +2762,8 @@ model TestReport {
   delivered_by    Person?     @relation("ReportDeliverer", fields: [delivered_by_id], references: [id], onDelete: Restrict)
   /// Person who started the delivery.
   delivery_started_by Person? @relation("ReportDeliveryStarter", fields: [delivery_started_by_id], references: [id], onDelete: Restrict)
+  /// Person who confirmed the comparison basis.
+  basis_confirmed_by Person?  @relation("ReportBasisConfirmer", fields: [basis_confirmed_by_id], references: [id], onDelete: Restrict)
   /// The template version the report's draft is generated from.
   template_version_id Int?
   /// The working DOCX of the report; each generation and save is one of its versions.

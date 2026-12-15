@@ -9,7 +9,7 @@
                     <button
                         name="action_refresh"
                         type="object"
-                        string="Refresh from Viettel Sign"
+                        string="Refresh from VNPT SmartCA"
                         class="btn-primary"
                         display="always"
                         groups="base.group_system"

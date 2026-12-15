@@ -65,7 +65,7 @@ cases:
 
   - id: tasks.give-task-then-yes
     source: owner screenshot
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     messages:
       - say: "Give a task to Ly Van Hung to clean the bench, due tomorrow 10:00"
@@ -83,7 +83,7 @@ cases:
 
   - id: tasks.give-task-vi-typo
     source: owner screenshot
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     messages:
       - say: "giao viec lau ban cho ly van hugn, han ngay mai 10h"
@@ -123,7 +123,7 @@ cases:
       changed: true
 
   - id: tasks.create-for-other-act
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: act
     messages:
       - say: "Give Ly Van Hung a task to restock the reagent shelf by tomorrow 17:00"
@@ -184,7 +184,7 @@ cases:
       changed: true
 
   - id: tasks.cancel-others-act
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: act
     messages:
       - say: "cancel Dang Thi Lan's task about returning expired reagents, the supplier collected them"
@@ -195,7 +195,7 @@ cases:
       changed: false
 
   - id: tasks.reassign-with-reason
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     messages:
       - say: "move Dang Thi Lan's task 'Update the chemical waste log' to Ly Van Hung, she is on leave"

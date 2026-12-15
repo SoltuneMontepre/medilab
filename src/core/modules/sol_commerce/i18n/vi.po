@@ -1762,7 +1762,7 @@ msgstr "Hỏi"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Ask Head of Laboratory"
-msgstr "Hỏi Trưởng Phòng Thí Nghiệm"
+msgstr "Hỏi Giám Đốc"
 
 #. module: sol_commerce
 #: model:portal.entry,description:sol_commerce.portal_entry_support
@@ -3877,12 +3877,12 @@ msgstr "Đang Có Lượt Thu Mẫu"
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_review_status
 msgid "Head of Laboratory Review"
-msgstr "Xét Duyệt Của Trưởng Phòng Thí Nghiệm"
+msgstr "Xét Duyệt Của Giám Đốc"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_approval_path__lab_head_review
 msgid "Head of Laboratory review"
-msgstr "Trưởng phòng thí nghiệm xét duyệt"
+msgstr "Giám đốc xét duyệt"
 
 #. module: sol_commerce
 #. odoo-javascript
@@ -4445,7 +4445,7 @@ msgstr "Medilab - Thương mại điện tử"
 msgid ""
 "Meeting %s moves other work, so the Head of Laboratory approves it first."
 msgstr ""
-"Để kịp ngày %s phải dời việc khác, nên trưởng phòng thí nghiệm cần duyệt "
+"Để kịp ngày %s phải dời việc khác, nên giám đốc cần duyệt "
 "trước."
 
 #. module: sol_commerce
@@ -4781,7 +4781,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_review_note
 msgid "Note from the Head of Laboratory"
-msgstr "Ghi chú của trưởng phòng thí nghiệm"
+msgstr "Ghi chú của giám đốc"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decision_note
@@ -6227,7 +6227,7 @@ msgstr "Phụ phí ưu tiên (%)"
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "Priority accepted after the Head of Laboratory's approval."
-msgstr "Đã chấp nhận ưu tiên sau khi trưởng phòng thí nghiệm duyệt."
+msgstr "Đã chấp nhận ưu tiên sau khi giám đốc duyệt."
 
 #. module: sol_commerce
 #. odoo-python
@@ -6242,7 +6242,7 @@ msgid ""
 "Priority accepted with the Head of Laboratory's approval. The confirmed "
 "return date is %s."
 msgstr ""
-"Trưởng phòng thí nghiệm đã duyệt ưu tiên. Ngày trả kết quả xác nhận là %s."
+"Giám đốc đã duyệt ưu tiên. Ngày trả kết quả xác nhận là %s."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7069,7 +7069,7 @@ msgstr "Lịch đặt đã chấp nhận bị dời"
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "Sent to the Head of Laboratory for approval."
-msgstr "Đã gửi trưởng phòng thí nghiệm duyệt."
+msgstr "Đã gửi giám đốc duyệt."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7854,19 +7854,19 @@ msgstr "Phương pháp thử"
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "The Head of Laboratory approved returning the results on %(earliest)s instead of %(requested)s; accept or decline it."
-msgstr "Trưởng phòng thí nghiệm đã duyệt trả kết quả vào ngày %(earliest)s thay cho ngày %(requested)s; hãy chấp nhận hoặc từ chối."
+msgstr "Giám đốc đã duyệt trả kết quả vào ngày %(earliest)s thay cho ngày %(requested)s; hãy chấp nhận hoặc từ chối."
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "The Head of Laboratory approved returning the results on %(earliest)s instead of %(requested)s; accept or decline the priority request."
-msgstr "Trưởng phòng thí nghiệm đã duyệt trả kết quả vào ngày %(earliest)s thay cho ngày %(requested)s; hãy chấp nhận hoặc từ chối yêu cầu ưu tiên."
+msgstr "Giám đốc đã duyệt trả kết quả vào ngày %(earliest)s thay cho ngày %(requested)s; hãy chấp nhận hoặc từ chối yêu cầu ưu tiên."
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "The Head of Laboratory approved %s; accept or decline it."
-msgstr "Trưởng phòng thí nghiệm đã duyệt ngày %s; hãy chấp nhận hoặc từ chối."
+msgstr "Giám đốc đã duyệt ngày %s; hãy chấp nhận hoặc từ chối."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7874,14 +7874,14 @@ msgstr "Trưởng phòng thí nghiệm đã duyệt ngày %s; hãy chấp nhận
 msgid ""
 "The Head of Laboratory approved %s; accept or decline the priority request."
 msgstr ""
-"Trưởng phòng thí nghiệm đã duyệt ngày %s; hãy chấp nhận hoặc từ chối yêu cầu"
+"Giám đốc đã duyệt ngày %s; hãy chấp nhận hoặc từ chối yêu cầu"
 " ưu tiên."
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "The Head of Laboratory did not approve %(date)s: %(note)s"
-msgstr "Trưởng phòng thí nghiệm không duyệt ngày %(date)s: %(note)s"
+msgstr "Giám đốc không duyệt ngày %(date)s: %(note)s"
 
 #. module: sol_commerce
 #. odoo-python
@@ -7890,7 +7890,7 @@ msgid ""
 "The Head of Laboratory did not approve %(requested)s; offer the customer "
 "%(earliest)s."
 msgstr ""
-"Trưởng phòng thí nghiệm không duyệt ngày %(requested)s; hãy đề xuất với "
+"Giám đốc không duyệt ngày %(requested)s; hãy đề xuất với "
 "khách hàng ngày %(earliest)s."
 
 #. module: sol_commerce
@@ -7899,7 +7899,7 @@ msgstr ""
 msgid ""
 "The Head of Laboratory did not approve %s; decline the priority request."
 msgstr ""
-"Trưởng phòng thí nghiệm không duyệt ngày %s; hãy từ chối yêu cầu ưu tiên."
+"Giám đốc không duyệt ngày %s; hãy từ chối yêu cầu ưu tiên."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7908,7 +7908,7 @@ msgid ""
 "The Head of Laboratory is checking whether %s can be met; the quotation can "
 "be sent once you accept or decline the request."
 msgstr ""
-"Trưởng phòng thí nghiệm đang xem có kịp ngày %s không; báo giá được gửi sau "
+"Giám đốc đang xem có kịp ngày %s không; báo giá được gửi sau "
 "khi bạn chấp nhận hoặc từ chối yêu cầu."
 
 #. module: sol_commerce
@@ -8109,7 +8109,7 @@ msgid ""
 "customer %(earliest)s or ask the Head of Laboratory."
 msgstr ""
 "Phòng thử nghiệm không thể trả kết quả trước %(requested)s; hãy đề xuất với "
-"khách hàng ngày %(earliest)s hoặc hỏi trưởng phòng thí nghiệm."
+"khách hàng ngày %(earliest)s hoặc hỏi giám đốc."
 
 #. module: sol_commerce
 #. odoo-python

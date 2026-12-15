@@ -712,7 +712,8 @@ export interface AssistantRecord {
   status: string;
 }
 
-export type AssistantActionState = "proposed" | "waiting" | "done" | "refused" | "failed" | "cancelled" | "signing";
+export type AssistantActionState =
+  "proposed" | "waiting" | "done" | "refused" | "failed" | "cancelled" | "signing" | "skipped";
 
 /** One changed value of a change the assistant proposes. */
 export interface AssistantFieldChange {
@@ -721,35 +722,126 @@ export interface AssistantFieldChange {
   after: string;
 }
 
-/** A booking a change to a schedule moves, with its slot before and after. */
-export interface AssistantBookingMove {
-  name: string;
-  before: string;
-  after: string;
+/** A line of a document a change adds, changes or removes, such as an order's, with its own changed values. */
+export interface AssistantSummaryLine {
+  state: "added" | "changed" | "removed";
+  label: string;
+  changes: AssistantFieldChange[];
 }
 
-/** What a change would do, as its card shows it. */
+/** A slot of a booking, in the person's time zone. */
+export interface AssistantSlot {
+  start: string;
+  end: string | null;
+}
+
+/** A booking a change to a schedule moves, with its machine, its slot before and after and whether the move is safe. */
+export interface AssistantMove {
+  record: { model: string; id: number; name: string };
+  machine: string;
+  from: AssistantSlot | null;
+  to: AssistantSlot | null;
+  state: "safe" | "at_risk" | "conflict";
+}
+
+/** A file a change attaches to a record. */
+export interface AssistantSummaryFile {
+  id: number;
+  name: string;
+  mimetype: string;
+  size: number;
+}
+
+/** What the person should know before deciding on a change; one to `acknowledge` is ticked before Do it. */
+export interface AssistantWarning {
+  text: string;
+  acknowledge: boolean;
+}
+
+/** What a change would do, as its card shows it: the values it sets, the lines it adds, changes or removes, the
+ * bookings it moves, or the files it attaches, with the warnings to read first. */
 export interface AssistantSummary {
   kind?: string;
   document?: { model: string; id: number; name: string } | null;
   changes?: AssistantFieldChange[];
-  bookings?: AssistantBookingMove[];
+  lines?: AssistantSummaryLine[];
+  moves?: AssistantMove[];
+  /** How many bookings move, when the card lists only the first ones. */
+  moves_count?: number;
+  counts?: Record<string, number>;
+  label?: string;
+  files?: AssistantSummaryFile[];
+  warnings?: AssistantWarning[];
 }
 
-/** A change the assistant proposed or made. */
+/** The state of a line of a plan's card: waiting for Do it, being made, made, not made, or not attempted. */
+export type AssistantLineState = "proposed" | "running" | "done" | "failed" | "skipped";
+
+/** One change of a plan's card, which one Do it makes in order with the others. */
+export interface AssistantPlanLine {
+  id: number;
+  operation: string;
+  label: string;
+  running_label: string;
+  done_label: string;
+  summary: AssistantSummary | null;
+  state: AssistantLineState;
+  confirmation: string;
+  records: AssistantRecord[];
+  /** Why it was not made, for a failed line. */
+  message: string;
+}
+
+/** A change the assistant proposed or made, or a plan's card of several changes with its lines in `actions`. */
 export interface AssistantAction {
   id: number;
   operation: string;
   label: string;
+  running_label?: string;
+  done_label?: string;
   summary: AssistantSummary | null;
   state: AssistantActionState;
   result: { refused?: string; message?: string } | null;
   /** The sentence that says it was done, worded from its result; empty until it is done. */
   confirmation: string;
   records: AssistantRecord[];
+  actions?: AssistantPlanLine[];
+}
+
+/** Where on MediLab's screens the person does what the assistant cannot do for them, as `guide.where` answers it. */
+export interface AssistantGuide {
+  subject: string;
+  record: AssistantRecord | null;
+  instead: string;
+  steps: { label: string }[];
+  reachable: boolean;
+  reason: string;
+}
+
+/** The daily limit a person or the laboratory is past, with the person's request for more of the day. */
+export interface AssistantLimit {
+  scope: "person" | "laboratory";
+  used: number;
+  limit: number;
+  resets_at: string;
+  request: { id: number; state: "requested" | "granted" | "declined" } | null;
+  can_request: boolean;
+  message: string;
 }
 
 export type AssistantQuestionKind = "yes_no" | "records" | "values" | "value";
+
+/** A document the person signs on its own screen, from a change the assistant keeps `signing` until they leave it: what
+ * refuses the signature anyway, what they must set up first, and how the signing stands. */
+export interface AssistantSign {
+  action_id: number;
+  model: string;
+  id: number;
+  title: string;
+  blocked: string | null;
+  needs: string[];
+  state: AssistantActionState;
+}
 
 /** One event of a turn, as the web is given it. */
 export type AssistantEvent =
@@ -766,9 +858,20 @@ export type AssistantEvent =
   | { type: "title"; title: string }
   | { type: "writing" }
   | { type: "text"; text: string }
-  | { type: "step"; id: string; label: string; done_label: string; state: "running" | "done" | "refused" }
+  | {
+      type: "step";
+      id: string;
+      label: string;
+      done_label: string;
+      state: "running" | "done" | "refused" | "failed" | "skipped";
+      /** For a line of a plan's card: the card's action and the line's place on it. */
+      kind?: string;
+      action?: number;
+      index?: number;
+    }
   | { type: "plan"; steps: { title: string; state: "pending" | "in_progress" | "completed" }[] }
-  | { type: "action"; action: AssistantAction }
+  /** `decided` marks a card shown again where it is, such as the card a Do it made or a change withdrawn. */
+  | { type: "action"; action: AssistantAction; decided?: boolean }
   | { type: "records"; records: AssistantRecord[] }
   | {
       type: "question";
@@ -779,7 +882,14 @@ export type AssistantEvent =
       options: string[];
       value: string;
       placeholder: string;
+      /** A question of several records, with those ticked at first. */
+      multiple?: boolean;
+      chosen?: { model: string; id: number }[];
     }
+  | { type: "answered"; question: string; records: AssistantRecord[] }
+  | { type: "guide"; id: string; guide: AssistantGuide }
+  | ({ type: "sign" } & AssistantSign)
+  | ({ type: "limit" } & AssistantLimit)
   | { type: "error"; message: string }
   | { type: "done"; usage: { person: number | null; laboratory: number | null } };
 

@@ -157,6 +157,15 @@ export function resolveRecord(xmlId) {
   });
 }
 
+// The Task ID the task workspace shows for a task.
+export const taskCode = (id) => `TSK-${String(id).padStart(4, "0")}`;
+
+// What a task list shows of a task: its Task ID in the task workspace lists, its name in the others.
+export function taskLabel(task) {
+  const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`${taskCode(task.id)}(?!\\d)|${escaped(task.name)}`);
+}
+
 // A record given by its external ID, or already as `{ model, id }`.
 export function recordRef(record) {
   return typeof record === "string" ? resolveRecord(record) : cy.wrap(record, { log: false });

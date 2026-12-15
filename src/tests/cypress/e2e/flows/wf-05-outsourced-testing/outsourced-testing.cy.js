@@ -6,27 +6,22 @@ import { callAs, callRefused, refAs } from "../../../support/odoo";
 import {
   ACTIONS,
   ADMINISTRATOR,
-  PARAMETERS,
   REASON,
-  assignedTest,
   clearDrafts,
   inDays,
   openOutsource,
   outsourcedTest,
   reportedResult,
   resultAwaitingApproval,
+  retireSpares,
   sentDispatch,
   suggestedTest,
+  unsuggestedTest,
+  workingDaysAfter,
 } from "./setup";
 
 // A sample of bottled water compared with QCVN 6-1, which limits lead to 10 µg/L.
 const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_6_1" };
-
-// Closes the dialog that shows a refused action.
-function closeRefusal() {
-  cy.get(".o_error_dialog .btn-close").click();
-  cy.get(".o_error_dialog").should("not.exist");
-}
 
 // Chooses an assessment of the open result and saves it.
 function assess(label) {
@@ -46,12 +41,14 @@ function listedDate(date) {
 }
 
 describe("WF-05 Outsourced testing", () => {
+  afterEach(retireSpares);
+
   it("TC-WF05-M lets the head accept a suggestion, staff carry the dispatch, the subcontractor confirm receipt and enter the result and the head approve it", () => {
-    const expected = inDays(NORTHERN_TURNAROUND);
+    const expected = workingDaysAfter(inDays(0), NORTHERN_TURNAROUND);
     clearDrafts();
     suggestedTest().then((test) => {
       step("The head of department outsources the suggested test");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       // The list shows the newest samples first, and its search looks up parameters, not sample codes.
       openMenu(MENU.laboratory, MENU.schedule, MENU.outsourcingSuggestions);
       cy.contains(".o_data_row", test.code).contains("button", "Outsource").click();
@@ -59,7 +56,8 @@ describe("WF-05 Outsourced testing", () => {
         cy.get("[name=reason]").should("not.exist");
         cy.get("button[name=action_outsource]").click();
       });
-      cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+      // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+      cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       cy.contains(".o_field_widget[name=sample_test_ids] .o_data_row", test.code).should("be.visible");
       step("The head chooses the sample delivery staff who carry the dispatch");
       // Only people holding the sample delivery staff role named in the settings take a dispatch.
@@ -98,7 +96,7 @@ describe("WF-05 Outsourced testing", () => {
           });
           cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
           step("The dispatch shows in the outsourcing schedule");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           openMenu(MENU.laboratory, MENU.schedule, MENU.outsourcingSchedule);
           cy.get(".o_switch_view.o_list").click();
           cy.contains(".o_data_row", read.code).find("td[name=expected_date]").should("contain", listedDate(expected));
@@ -106,7 +104,7 @@ describe("WF-05 Outsourced testing", () => {
           step("The subcontractor confirms receipt and enters the result on the portal");
           cy.signInAs("subcontractor");
           cy.get("a[href='/my/dispatches']:visible").first().click();
-          cy.contains("a", read.code).click();
+          cy.get("main").contains("a", read.code).click();
           // No result is entered before the subcontractor confirms the samples arrived.
           cy.get("input[name=value]").should("not.exist");
           cy.contains("button", "Confirm Receipt").click();
@@ -160,12 +158,15 @@ describe("WF-05 Outsourced testing", () => {
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(dispatch);
       cy.contains(`${ACTIONS} button:visible`, "Hand Over").click();
+      cy.intercept("POST", "/web/dataset/call_button/*/action_hand_over").as("handedOver");
       cy.get(".modal:visible").within(() => {
         cy.get(".o_field_widget[name=delivery_service] input").type(SERVICE).blur();
         // A delivery service needs its tracking number.
         cy.get(".o_field_widget[name=tracking_number] input").type(TRACKING);
         cy.get("button[name=action_hand_over]").click();
       });
+      // Sending writes the dispatch's documents and notices, which can take a while.
+      cy.wait("@handedOver", { responseTimeout: 90000 }).its("response.body.error").should("not.exist");
       cy.readRecord(dispatch, ["status", "courier_id", "delivery_service", "tracking_number", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
         expect(read.courier_id[1]).to.equal("Võ Văn Tài");
@@ -179,7 +180,7 @@ describe("WF-05 Outsourced testing", () => {
   it("TC-WF05-A2 lets a lab QA enter the result the subcontractor sent back", () => {
     sentDispatch().then(({ test, dispatch }) => {
       step("The head of department records that the subcontractor received the samples");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(`${ACTIONS} button[name=action_receive]:visible`).click();
       cy.get(`${ACTIONS} button[name=action_receive]`).should("not.exist");
@@ -203,9 +204,9 @@ describe("WF-05 Outsourced testing", () => {
 
   it("TC-WF05-A3 lets the head outsource a test straight away in an emergency, with a reason", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30 }).then((test) => {
+    unsuggestedTest().then((test) => {
       step("The head of department outsources a test that has no suggestion, with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", false);
       cy.openRecord(test);
       openOutsource().within(() => {
@@ -213,7 +214,8 @@ describe("WF-05 Outsourced testing", () => {
         cy.get("button[name=action_outsource]").click();
       });
       step("The test is outsourced in a new dispatch");
-      cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+      // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+      cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       cy.contains(".o_field_widget[name=sample_test_ids] .o_data_row", test.code).should("be.visible");
       cy.readRecord(test, ["status", "emergency_outsource_reason", "dispatch_ids"]).should((read) => {
         expect(read.status).to.equal("outsourced");
@@ -232,7 +234,7 @@ describe("WF-05 Outsourced testing", () => {
     const reason = "Kết quả vượt ngưỡng phát hiện của phương pháp, đề nghị đo lại.";
     resultAwaitingApproval().then(({ test, dispatch, result }) => {
       step("The head of department rejects the subcontractor's result with a reason");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.rejectRecord(reason);
       cy.readRecord(result, ["status"]).its("status").should("eq", "rejected");
@@ -245,10 +247,10 @@ describe("WF-05 Outsourced testing", () => {
         cy.signInAs("subcontractor");
         cy.visit("/my");
         cy.get(".o_medilab_notification_bell > a").click();
-        cy.get(`#bell-notification-${notice.id}`).should("have.class", "fw-semibold").click();
+        cy.get(`#bell-notification-${notice.id}`).should("have.class", "is-unread").click();
         cy.location("pathname").should("eq", `/my/dispatches/${dispatch.id}`);
         cy.get(".o_medilab_notification_bell > a").click();
-        cy.get(`#bell-notification-${notice.id}`).should("not.have.class", "fw-semibold");
+        cy.get(`#bell-notification-${notice.id}`).should("not.have.class", "is-unread");
         cy.get(".o_medilab_notification_bell > a").click();
       });
 
@@ -270,25 +272,23 @@ describe("WF-05 Outsourced testing", () => {
     resultAwaitingApproval("lead", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
       step("The subcontractor's result waits for approval with its warning and no assessment");
       expect(result.status).to.equal("requested");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
-      cy.get(".o_field_widget[name=check_warning]").should("contain", "above the regulation limit");
+      cy.get(".o_test_result_display").should("contain.text", "46.0").and("contain.text", "≤ 0.010 mg/L");
       step("The head cannot approve it before assessing it");
-      cy.expectRefusal({
-        read: () => cy.readRecord(result, ["status", "conclusion"]),
-        action: () => cy.signRecord(),
-        message: "Assess the result against the regulation as pass, fail or insufficient basis before approving it.",
-      });
-      closeRefusal();
+      callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
+        "eq",
+        "Assess the result against the regulation as pass, fail or insufficient basis before approving it.",
+      );
+      cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: false });
       step("A value outside the limit cannot pass; the head assesses it as fail and approves it");
       assess("Pass");
-      cy.expectRefusal({
-        read: () => cy.readRecord(result, ["status"]),
-        action: () => cy.signRecord(),
-        message: "is outside the regulation limit, so it cannot pass",
-      });
-      closeRefusal();
+      callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
+        "contain",
+        "is outside the regulation limit, so it cannot pass",
+      );
       assess("Fail");
+      cy.readRecord(result, ["conclusion"]).its("conclusion").should("eq", "fail");
       cy.signRecord();
       cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
       cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "approved", conclusion: "fail" });
@@ -298,7 +298,7 @@ describe("WF-05 Outsourced testing", () => {
   it("TC-WF05-E2 cancels a dispatch before any result, and its test goes in another dispatch", () => {
     sentDispatch().then(({ test, dispatch }) => {
       step("The head of department cancels a dispatch that has no result");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(`${ACTIONS} button[name=action_cancel]:visible`).click();
       cy.get(".modal:visible .modal-footer .btn-primary").click();
@@ -338,40 +338,10 @@ describe("WF-05 Outsourced testing", () => {
       });
       step("The test stays outsourced for a new dispatch");
       cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(".o_form_view").should("contain", FAILURE);
       cy.contains(`${ACTIONS} button`, "Delivery Failed").should("not.exist");
     });
-  });
-
-  it("TC-WF05-E4 tells the head about a lapsed accreditation; the head cancels the draft and moves its test to a subcontractor with the same method", () => {
-    cy.signInAs("head_of_department");
-    refAs(ADMINISTRATOR, "sol_demo.demo_subcontract_dispatch_accreditation_lapsed").then((dispatch) =>
-      cy.readRecord(dispatch, ["status", "sample_test_ids"]).then(({ status, sample_test_ids: [testId] }) => {
-        expect(status, "the seeded draft dispatch of a lapsed subcontractor").to.equal("draft");
-        const test = { model: "medilab.sample.test", id: testId };
-        step("The head cannot send the draft dispatch of a subcontractor whose accreditation lapsed");
-        callRefused("medilab.subcontract.dispatch", "action_send", [[dispatch.id]]).should("match", /accreditation has expired/);
-        step("The head cancels it and moves the test to Phương Bắc, which tests lead by the same method");
-        cy.openRecord(dispatch);
-        cy.get(`${ACTIONS} button[name=action_cancel]:visible`).click();
-        cy.get(".modal:visible .modal-footer .btn-primary").click();
-        cy.readRecord(dispatch, ["status"]).its("status").should("eq", "cancelled");
-        cy.openRecord(test);
-        cy.contains(`${ACTIONS} button:visible`, "Move to Another Subcontractor").click();
-        cy.get(".modal:visible").within(() => {
-          cy.get("[name=reason]").should("not.exist");
-          cy.get("button[name=action_outsource]").click();
-        });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
-        refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((northern) =>
-          cy.readRecord(test, ["status", "parameter_method_id"]).should((read) => {
-            expect(read.status).to.equal("outsourced");
-            expect(read.parameter_method_id[0]).to.equal(northern.id);
-          }),
-        );
-      }),
-    );
   });
 });

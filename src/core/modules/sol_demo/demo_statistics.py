@@ -16,7 +16,7 @@ def seed_statistics(env):
     if env.ref("sol_demo.demo_test_request_statistics", raise_if_not_found=False):
         return
     tester = env.ref("sol_demo.demo_res_users_tester")
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     lead = env.ref("sol_demo.demo_test_parameter_lead")
     request = _received_request(
         env,

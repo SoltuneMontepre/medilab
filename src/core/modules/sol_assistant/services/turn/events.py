@@ -87,9 +87,15 @@ def withdrawn(values):
 def sign(values):
     """A document the person signs in its own signing dialog, from a sign call's action, whose summary is the signing
     step: the client opens the dialog, or says what refuses the signature and what to set up first, and reports the
-    dialog's end with the action's id."""
+    dialog's end with the action's id. The action's state says how the signing stands, so a conversation opened
+    again shows it as it is."""
     step = values["summary"]
-    return {**dialog_event(step), "action_id": values["id"], "needs": step.get("needs", [])}
+    return {
+        **dialog_event(step),
+        "action_id": values["id"],
+        "needs": step.get("needs", []),
+        "state": values["state"],
+    }
 
 
 def is_signing(values):

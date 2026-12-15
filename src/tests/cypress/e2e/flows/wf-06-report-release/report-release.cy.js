@@ -1,5 +1,5 @@
 import { step } from "../../../support/steps";
-import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { callAs, callRefused, refAs, taskLabel } from "../../../support/odoo";
 import { search } from "../../../support/form";
 import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
 
@@ -155,7 +155,8 @@ describe("WF-06 Report release", () => {
               expect(order.amount_total).to.be.greaterThan(0);
               expect(order.payment_status).to.equal("paid");
               expect(order.order_status).to.equal("completed");
-              expect(order.customer_status).to.equal("completed");
+              // Sales created the demo order without sending a quotation, so the customer's order history leaves it out.
+              expect(order.customer_status).to.equal(false);
               expect(order.result_status).to.equal("delivered");
               step("The customer is told of the issue, and Sales deliver the PDF by e-mail");
               reportMessage(report, "issued", customer.id).its("0.subject").should("eq", issued.code);
@@ -165,10 +166,8 @@ describe("WF-06 Report release", () => {
                 expect(message.attachment_ids, "PDF").to.include(issued.attachment_id[0]);
               });
 
-              step("The customer sees the completed order status, opens Test reports on the portal and downloads the report");
+              step("The customer opens Test reports on the portal and downloads the report");
               cy.signInAs("customer");
-              cy.visit(`/orders/${order.id}`);
-              cy.contains(".badge", /Completed|Hoàn thành/).should("be.visible");
               cy.visit("/my");
               cy.get(`#medilab_home_actions a[href='/my/test-reports/${report.id}/download']`).should("exist");
               cy.get("a.o_medilab_home_figure[href='/my/test-reports'] .o_medilab_home_figure_value")
@@ -384,11 +383,11 @@ describe("WF-06 Report release", () => {
           ).then(([task]) => {
             expect(task.assignee_id, "unassigned").to.equal(false);
             expect(task.note).to.contain(reason);
-            cy.signInAs("head_of_department");
+            cy.signInAs("head_of_chemistry");
             cy.visit("/odoo/department-queue");
             cy.contains(".o_searchview_facet", "Queue").find(".o_facet_remove").click();
             search(task.name);
-            cy.contains(".o_data_row", task.name).should("be.visible");
+            cy.contains(".o_data_row", taskLabel(task)).should("be.visible");
             step("The department tests it again and approves it");
             approveAgain(lead);
           });
@@ -417,7 +416,7 @@ describe("WF-06 Report release", () => {
 
 describe("WF-06 feature acceptance criteria", () => {
   it("TC-F43-02 prints the approving heads and the lab head, never the testers", () => {
-    personNames("sol_demo.demo_person_head_of_department", "sol_demo.demo_person_lab_head", "sol_demo.demo_person_tester").then(
+    personNames("sol_demo.demo_person_head_of_chemistry", "sol_demo.demo_person_lab_head", "sol_demo.demo_person_tester").then(
       ([head, labHead, tester]) => {
         cy.signInAs("lab_head");
         refAs(ADMIN, BY_EMAIL).then((report) => {
@@ -460,10 +459,11 @@ describe("WF-06 feature acceptance criteria", () => {
       cy.openRecord(report);
       cy.contains(`${ACTIONS} button`, "Reject").click();
       cy.get(".modal .o_field_widget[name=reason] textarea").type("The blank is too high.");
-      cy.expectRefusal({
-        read: () => cy.readRecord(report, ["status", "write_date"]),
-        action: () => cy.get(".modal button[name=action_reject]").click(),
-        message: "Name the results to check again.",
+      cy.readRecord(report, ["status", "write_date"]).then((before) => {
+        cy.get(".modal button[name=action_reject]").click();
+        cy.get(".modal .o_field_widget[name=result_ids].o_field_invalid").should("be.visible");
+        callRefused(REPORT, "action_reject", [[report.id], "The blank is too high.", []]).should("eq", "Name the results to check again.");
+        cy.readRecord(report, ["status", "write_date"]).should("deep.equal", before);
       });
       cy.readRecord(report, ["result_ids"]).then(({ result_ids }) =>
         callRefused(REPORT, "action_reject", [[report.id], "", result_ids]).should("eq", "A rejection needs a reason."),

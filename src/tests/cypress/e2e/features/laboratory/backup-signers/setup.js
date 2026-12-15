@@ -2,7 +2,7 @@ import { callAs, refAs } from "../../../../support/odoo";
 import { receiveAs, receiveInDepartments } from "../../../../support/reception";
 
 const RECEPTION = "demo.sample_delivery_staff";
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const TESTER = "demo.tester";
 export const ADMINISTRATOR = "demo.administrator";
 export const BACKUP_PERSON = "sol_demo.demo_person_backup_signer";

@@ -59,7 +59,7 @@ describe("SF-10 urgent work", () => {
         reason: "The customer needs the result urgently.",
       }]).then((wizard) =>
         callRefused("medilab.sample.test.urgent.mark", "action_mark", [[wizard]])
-          .should("contain", "Only the tester"),
+          .should("contain", "Only the Lab Head, the tester of"),
       );
       callAs(ADMINISTRATOR, "medilab.sample.test", "read", [[test.id], ["marked_urgent", "urgent_reason"]])
         .should(([read]) => expect([read.marked_urgent, read.urgent_reason]).to.deep.equal([false, false]));

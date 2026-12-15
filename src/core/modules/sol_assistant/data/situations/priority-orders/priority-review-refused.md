@@ -1,5 +1,5 @@
 # The Lab Head refused the priority review
-Keywords: priority review refused, review refused, refusal note, Head of Laboratory refused, priority not approved, cannot accept priority, xét duyệt đơn ưu tiên, xet duyet don uu tien, yêu cầu ưu tiên, yeu cau uu tien, trưởng phòng thí nghiệm, truong phong thi nghiem
+Keywords: priority review refused, review refused, refusal note, Head of Laboratory refused, priority not approved, cannot accept priority, xét duyệt đơn ưu tiên, xet duyet don uu tien, yêu cầu ưu tiên, yeu cau uu tien, giám đốc, giam doc
 
 ## When this applies
 Sales asked for a priority review with **Ask Head of Laboratory**, and the Lab Head refused it.

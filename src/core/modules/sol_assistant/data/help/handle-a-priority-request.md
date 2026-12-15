@@ -1,5 +1,5 @@
 # How do I handle a priority request and its surcharge?
-Keywords: priority request, priority order, Check schedule, Ask Head of Laboratory, Use earliest date, priority surcharge, priority settings, requested date, yêu cầu ưu tiên, đơn ưu tiên, phụ phí ưu tiên, ngày khách yêu cầu, trưởng phòng thí nghiệm, xét duyệt đơn ưu tiên
+Keywords: priority request, priority order, Check schedule, Ask Head of Laboratory, Use earliest date, priority surcharge, priority settings, requested date, yêu cầu ưu tiên, đơn ưu tiên, phụ phí ưu tiên, ngày khách yêu cầu, giám đốc, xét duyệt đơn ưu tiên
 An order is a priority request when the customer's requested date is earlier than its standard return date (the turnaround in working days from the expected pickup day), whether the customer gave the date on the portal or you recorded it. The order tells you when a change to the lines, ways or pickup day makes it a priority request or no longer one.
 
 Decide it on the quotation; the quotation cannot be sent while the request is undecided.

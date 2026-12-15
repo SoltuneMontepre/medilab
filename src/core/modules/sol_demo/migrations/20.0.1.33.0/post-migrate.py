@@ -19,7 +19,7 @@ def migrate(cr, _version):
         handover = reference_as(env[MODEL_SAMPLE_HANDOVER], xml_id, raise_if_not_found=False)
         if handover:
             handovers |= handover
-    head = reference_as(env[MODEL_PERSON], "sol_demo.demo_person_head_of_department", raise_if_not_found=False)
+    head = reference_as(env[MODEL_PERSON], "sol_demo.demo_person_head_of_chemistry", raise_if_not_found=False)
     handovers.filtered(lambda handover: not handover.received_at).write(
         {"received_at": fields.Datetime.now(), "received_by_id": head.id if head else False}
     )

@@ -823,12 +823,6 @@ msgstr "Hiện tất cả %s"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/markdown.js:0
-msgid "Show fewer"
-msgstr "Thu gọn"
-
-#. module: sol_assistant
-#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Shows every change for you to confirm"
 msgstr "Hiển thị mọi thay đổi để bạn xác nhận"
@@ -1391,7 +1385,7 @@ msgstr "Phần hướng dẫn sử dụng một cuộc trò chuyện được nh
 #. module: sol_assistant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__lab-head
 msgid "Lab Head"
-msgstr "Trưởng Phòng Thí Nghiệm"
+msgstr "Giám Đốc"
 
 #. module: sol_assistant
 #. odoo-python
@@ -1924,7 +1918,7 @@ msgstr "Yêu cầu ưu tiên của đơn hàng %(order)s đã được kiểm tr
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "The Lab Head's review of the priority request of order %(order)s is %(status)s."
-msgstr "Xét duyệt của Trưởng phòng thí nghiệm cho yêu cầu ưu tiên của đơn hàng %(order)s ở trạng thái %(status)s."
+msgstr "Xét duyệt của Giám đốc cho yêu cầu ưu tiên của đơn hàng %(order)s ở trạng thái %(status)s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2333,7 +2327,7 @@ msgstr "Ngày phải được viết theo dạng YYYY-MM-DD hoặc YYYY-MM-DD HH
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning.py:0
 msgid "Only the head of the department testing %s, or the Lab Head, checks its due date, while it waits or is tested."
-msgstr "Chỉ trưởng bộ phận thử %s, hoặc trưởng phòng thí nghiệm, mới kiểm tra được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
+msgstr "Chỉ trưởng bộ phận thử %s, hoặc giám đốc, mới kiểm tra được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2777,7 +2771,7 @@ msgstr "Thời điểm bắt đầu"
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Your request to move %(booking)s to %(when)s waits for the Lab Head; you keep its slot until then."
-msgstr "Yêu cầu dời %(booking)s sang %(when)s đang chờ Trưởng phòng thí nghiệm; bạn vẫn giữ lịch cũ đến khi đó."
+msgstr "Yêu cầu dời %(booking)s sang %(when)s đang chờ Giám đốc; bạn vẫn giữ lịch cũ đến khi đó."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2836,32 +2830,14 @@ msgstr "%s không phải lịch đặt của bạn."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
-msgid "%(why)s No free start was found in the next %(days)s days."
-msgstr "%(why)s Không tìm thấy giờ trống nào trong %(days)s ngày tới."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."
-msgstr "Dời một lịch đã giữ cần xin Trưởng phòng thí nghiệm, kèm lý do. Hãy hỏi người dùng lý do."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Only a measurement of yours in progress past its end has an overrun to report."
-msgstr "Chỉ phép đo của bạn đang thực hiện và đã quá giờ kết thúc mới có quá giờ để báo."
+msgstr "Dời một lịch đã giữ cần xin Giám đốc, kèm lý do. Hãy hỏi người dùng lý do."
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "The estimated end"
 msgstr "Giờ kết thúc ước tính"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Only a scheduled booking whose start has passed can be rescheduled."
-msgstr "Chỉ lịch đặt đã lên lịch và đã quá giờ bắt đầu mới dời được."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2880,12 +2856,6 @@ msgstr "%(booking)s giờ bắt đầu %(when)s."
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "That machine is not linked to the testing method of %(booking)s; it can use %(machines)s."
 msgstr "Máy đó không gắn với phương pháp thử của %(booking)s; có thể dùng %(machines)s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "%(why)s The earliest free start is %(when)s."
-msgstr "%(why)s Giờ trống sớm nhất là %(when)s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2910,12 +2880,6 @@ msgstr "Khung giờ"
 #: code:addons/sol_assistant/operations/bookings.py:0
 msgid "Overrun"
 msgstr "Quá giờ"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/bookings.py:0
-msgid "Expected end"
-msgstr "Dự kiến kết thúc"
 
 #. module: sol_assistant
 #. odoo-python
@@ -3530,7 +3494,7 @@ msgstr "Đã đổi lịch làm thêm giờ"
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Only its tester, the head of its department or the Lab Head marks %s urgent."
-msgstr "Chỉ thử nghiệm viên, trưởng bộ phận của nó hoặc trưởng phòng thí nghiệm mới đánh dấu khẩn %s."
+msgstr "Chỉ thử nghiệm viên, trưởng bộ phận của nó hoặc giám đốc mới đánh dấu khẩn %s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -3560,7 +3524,7 @@ msgstr "%s không còn được đánh dấu khẩn."
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Only the head of the department testing %s, or the Lab Head, changes its due date, while it waits or is tested."
-msgstr "Chỉ trưởng bộ phận thử %s, hoặc trưởng phòng thí nghiệm, mới đổi được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
+msgstr "Chỉ trưởng bộ phận thử %s, hoặc giám đốc, mới đổi được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
 
 #. module: sol_assistant
 #. odoo-python
@@ -5197,6 +5161,8 @@ msgstr "Các chỉ tiêu của mẫu bị hủy và mẫu không có công việ
 #: code:addons/sol_assistant/static/src/assistant/history/history.js:0
 msgid "Show %s more"
 msgstr "Hiện thêm %s"
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/result_approval.py:0
 msgid "Sign the result of %s in its signing dialog to approve it."
@@ -5290,7 +5256,7 @@ msgstr "Chỉ hủy được chỉ tiêu của mẫu đang chờ, đã phân cô
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_test_cancel.py:0
 msgid "Only the Lab Head or the department testing %s can cancel it."
-msgstr "Chỉ Trưởng Phòng Thí Nghiệm hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
+msgstr "Chỉ Giám Đốc hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
 
 #. module: sol_assistant
 #. odoo-python
@@ -9019,3 +8985,56 @@ msgstr "Ký số phiếu %s"
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Orders are not available here."
 msgstr "Không dùng được đơn hàng ở đây."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_person_limit_person_unique
+msgid "A person has one daily limit of the assistant."
+msgstr "Mỗi nhân sự chỉ có một giới hạn trợ lý trong ngày."
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_role_profile_role_unique
+msgid "A role has one assistant profile."
+msgstr "Mỗi vai trò chỉ có một hồ sơ trợ lý."
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_approval_mixin
+msgid "Approval by Signatures"
+msgstr "Phê duyệt bằng chữ ký"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_person_limit
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_limit_ids
+msgid "Assistant Person Limit"
+msgstr "Giới Hạn Trợ Lý Của Nhân Sự"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_role_profile
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile_ids
+msgid "Assistant Role Profile"
+msgstr "Hồ Sơ Trợ Lý Của Vai Trò"
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_signing_confirmation
+msgid "Signing Confirmation"
+msgstr "Xác nhận ký"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__idempotency_key
+msgid "Idempotency Key"
+msgstr "Khóa chống lặp yêu cầu"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__sent_by_device_id
+msgid "Sent By Device"
+msgstr "Gửi từ điện thoại"
+
+#. module: sol_assistant
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_message_device_idempotency_key_unique
+msgid "This phone already sent a message with this Idempotency-Key."
+msgstr "Điện thoại này đã gửi một tin nhắn với Idempotency-Key này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
+msgid "This Idempotency-Key was already sent with another request."
+msgstr "Idempotency-Key này đã được gửi kèm một yêu cầu khác."

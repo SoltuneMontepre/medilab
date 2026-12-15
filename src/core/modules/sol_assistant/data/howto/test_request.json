@@ -180,7 +180,7 @@
       },
       "target": {
         "kind": "button",
-        "name": "action_cancel"
+        "name": "action_open_request_cancellation"
       },
       "conditions": {
         "states": [
@@ -191,15 +191,17 @@
         ],
         "permission": "edit",
         "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
-        "other": "It asks for confirmation and no reason; with E-commerce Sales handles the order's cancellation request."
+        "other": "Review the samples and their statuses in the dialog, then click Cancel Test Request. With E-commerce, Sales handles the order's cancellation request."
       },
       "roles": [
         "sales",
         "sample-delivery-staff"
       ],
-      "result": "The request becomes Cancelled and all its samples and sample tests are cancelled.",
+      "result": "The request and any samples and sample tests that can still be cancelled become Cancelled.",
       "source": [
         "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/views/sample_collection/test_request_cancellation_views.xml",
+        "sol_laboratory/models/sample_collection/test_request.py:action_open_request_cancellation",
         "sol_laboratory/models/sample_collection/test_request.py:action_cancel"
       ],
       "verified": false,
@@ -980,13 +982,13 @@
       },
       "target": {
         "kind": "button",
-        "name": "action_start_collection"
+        "name": "action_open_start_collection"
       },
       "conditions": {
         "states": [],
         "permission": "",
         "who": "The sample delivery staff member who claimed the request's collection task",
-        "other": "Shown only while their collection task can start."
+        "other": "Shown only while their collection task can start. Review the sample codes and statuses in the dialog, then confirm to start."
       },
       "roles": [
         "sample-delivery-staff"
@@ -994,7 +996,8 @@
       "result": "The collection task starts, the expected samples become collecting and the trip's draft handover record lists them.",
       "source": [
         "sol_laboratory/views/sample_collection/test_request_views.xml",
-        "sol_laboratory/models/sample_collection/test_request_collection.py:action_start_collection",
+        "sol_laboratory/views/tasks/collection_start_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_open_start_collection",
         "docs/functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18"
       ],
       "verified": false,
@@ -1321,11 +1324,11 @@
       "roles": ["sample-delivery-staff", "sales"],
       "result": "There is no general undo: what reverses the last change depends on the request's status.",
       "by_state": [
-        {"states": ["draft", "confirmed", "sample_received", "testing"], "instead": {"en": "A test request does not go back to draft once confirmed: a person who may edit test requests cancels it, which cancels its samples and tests, and with E-commerce Sales cancels its order instead.", "vi": "Yêu cầu thử nghiệm đã xác nhận không quay về nháp: người có quyền sửa yêu cầu thử nghiệm huỷ nó, việc này huỷ các mẫu và chỉ tiêu của nó; khi có E-commerce, Kinh doanh huỷ đơn hàng của nó."}, "target": {"kind": "button", "name": "action_cancel"}},
+        {"states": ["draft", "confirmed", "sample_received", "testing"], "instead": {"en": "A confirmed test request stays out of Draft. A person who may edit it reviews the samples in the cancellation dialog and confirms. This cancels the request and any samples and tests that can still be cancelled. With E-commerce, Sales handles cancellation on the order.", "vi": "Yêu cầu thử nghiệm đã xác nhận không quay về Nháp. Người có quyền sửa yêu cầu xem lại các mẫu trong hộp thoại huỷ rồi xác nhận. Thao tác này huỷ yêu cầu cùng các mẫu và chỉ tiêu còn có thể huỷ. Khi có E-commerce, Kinh doanh xử lý việc huỷ trên đơn hàng."}, "target": {"kind": "button", "name": "action_open_request_cancellation"}},
         {"states": ["awaiting_approval", "completed", "reported", "delivered"], "instead": {"en": "From this status the request is not reversed as a whole: a wrong result or report is corrected with a change request.", "vi": "Từ trạng thái này yêu cầu không được hoàn tác toàn bộ: kết quả hoặc phiếu kết quả sai được sửa bằng yêu cầu thay đổi."}},
         {"states": ["cancelled"], "instead": {"en": "A cancelled test request cannot be restored; the tests still wanted are asked for again on a new request or order.", "vi": "Yêu cầu thử nghiệm đã huỷ không khôi phục được; các chỉ tiêu vẫn cần được yêu cầu lại bằng yêu cầu thử nghiệm hoặc đơn hàng mới."}}
       ],
-      "source": ["sol_laboratory/views/sample_collection/test_request_views.xml", "sol_laboratory/models/sample_collection/test_request.py:action_cancel"],
+      "source": ["sol_laboratory/views/sample_collection/test_request_views.xml", "sol_laboratory/views/sample_collection/test_request_cancellation_views.xml", "sol_laboratory/models/sample_collection/test_request.py:action_cancel"],
       "verified": false,
       "operation": ""
     },
@@ -1367,13 +1370,13 @@
             "testing"
           ],
           "instead": {
-            "en": "A test request is never deleted: it is cancelled, which cancels its samples and tests; with E-commerce, Sales cancels its order instead.",
-            "vi": "Yêu cầu thử nghiệm không bao giờ bị xoá: yêu cầu được huỷ, việc này huỷ các mẫu và chỉ tiêu của nó; khi có E-commerce, Kinh doanh huỷ đơn hàng của nó."
+            "en": "MediLab keeps the test request. Review the samples in the cancellation dialog and confirm to cancel the request and any samples and tests that can still be cancelled. With E-commerce, Sales handles cancellation on the order.",
+            "vi": "MediLab lưu lại yêu cầu thử nghiệm. Xem lại các mẫu trong hộp thoại huỷ rồi xác nhận để huỷ yêu cầu cùng các mẫu và chỉ tiêu còn có thể huỷ. Khi có E-commerce, Kinh doanh xử lý việc huỷ trên đơn hàng."
           },
           "operation": "",
           "target": {
             "kind": "button",
-            "name": "action_cancel"
+            "name": "action_open_request_cancellation"
           }
         },
         {
@@ -1418,6 +1421,7 @@
         }
       ],
       "source": [
+        "sol_laboratory/views/sample_collection/test_request_cancellation_views.xml",
         "docs/functional/laboratory_module/overview.md",
         "docs/functional/ecommerce_module/features/sales.md"
       ],

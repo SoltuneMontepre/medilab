@@ -3,7 +3,7 @@ import { onPhone, signedInPhone } from "../../../../support/mobile";
 import { receive, signedRecord, staffRequest } from "../../../flows/wf-02-sample-reception/setup";
 
 const TESTER = "demo.tester";
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const RECEPTION = "demo.sample_delivery_staff";
 
 describe("Medilab Mobile scanning on the web", () => {

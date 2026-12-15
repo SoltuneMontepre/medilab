@@ -7,7 +7,7 @@ import re
 from odoo.fields import Domain
 
 from odoo.addons.sol_assistant.constants.lookup import SUGGEST_SCORE
-from odoo.addons.sol_assistant.services.document_reads import available, readable, text_domain
+from odoo.addons.sol_assistant.services.document_reads import available, readable, searchable_code, text_domain
 from odoo.addons.sol_assistant.services.lookup import code_key, scored
 from odoo.addons.sol_assistant.services.read_specs import DOCUMENT_TYPES, READ, DocumentType
 from odoo.addons.sol_assistant.services.records import chip
@@ -68,7 +68,7 @@ def _same_code(env, model, query, limit):
     """The records whose code is the query once case and separators are folded, as the person reads them."""
     code = env[model]._fields.get("code")
     parts = CODE_PARTS.findall(query)
-    if code is None or code.type != "char" or not parts or not any(char.isdigit() for char in query):
+    if not searchable_code(code) or not parts or not any(char.isdigit() for char in query):
         return env[model].browse()
     candidates = env[model].search([("code", "ilike", part) for part in parts], limit=limit * 4)
     key = code_key(query)

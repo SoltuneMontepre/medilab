@@ -21,7 +21,7 @@ from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.parts.summaries import schedule, with_warnings
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
-from odoo.addons.sol_assistant.services.times import localized
+from odoo.addons.sol_assistant.services.times import localized, required_datetime
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
@@ -182,7 +182,7 @@ def slot_preview(env, booking, machine, person, start):
 
 def slot_length(preview):
     """How long the slot of a preview runs, as Book Machine reckons the booking on that machine."""
-    return fields.Datetime.to_datetime(preview["end"]) - fields.Datetime.to_datetime(preview["start"])
+    return required_datetime(preview["end"]) - required_datetime(preview["start"])
 
 
 def run_length(env, booking, machine, person, arguments):
@@ -205,7 +205,7 @@ def free_instead(env, preview):
             why=preview["message"],
             days=EARLIEST_FREE_HORIZON.days,
         )
-    earliest = fields.Datetime.to_datetime(preview["earliest"])
+    earliest = required_datetime(preview["earliest"])
     choice = env._(
         "from %(start)s, ending %(end)s",
         start=spoken_time(env, earliest),

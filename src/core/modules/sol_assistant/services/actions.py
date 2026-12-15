@@ -179,7 +179,7 @@ def linked(env, action_ids):
 def summary_now(env, action):
     """The summary of the action's change as it would be made now; None when its operation no longer exists."""
     operation = declared_operations().get(action.operation)
-    if operation is None:
+    if operation is None or operation.summary is None:
         return None
     return as_json(operation.summary(env(context={**env.context, ACTION_CONTEXT: action.id}), action.arguments))
 
@@ -274,10 +274,10 @@ def withdraw(env, conversation_id, operation, arguments):
     return cards
 
 
-def propose(env, conversation_id, mode, operation, call, summary):
-    """Keep the action of a call before anything runs, with the cards of earlier turns it replaces withdrawn. A call
-    already kept answers its action, and so does the same change proposed earlier in this turn, which is never
-    proposed twice."""
+def propose(env, conversation_id, mode, operation, call, summary, origin=ORIGIN_WEB):
+    """Keep the action of a call before anything runs, with the cards of earlier turns it replaces withdrawn, and
+    where it was asked: the web or the phone. A call already kept answers its action, and so does the same change
+    proposed earlier in this turn, which is never proposed twice."""
     actions = stored(env)
     found = actions.search([("key", "=", call["id"])], limit=1)
     if found:
@@ -303,7 +303,7 @@ def propose(env, conversation_id, mode, operation, call, summary):
             "arguments_hash": arguments_hash(call["arguments"]),
             "summary": summary,
             "mode": mode,
-            "origin": ORIGIN_WEB,
+            "origin": origin,
             "key": call["id"],
         }
     )
@@ -382,7 +382,7 @@ def run(env, action_id, check_summary=False, acknowledged=None):
         )
         return action
     person = env(context={**env.context, ACTION_CONTEXT: action.id})
-    if check_summary:
+    if check_summary and operation.summary is not None:
         summary = as_json(operation.summary(person, action.arguments))
         if summary != action.summary:
             action.write({"summary": summary, "acknowledged": [], "state": ACTION_PROPOSED})

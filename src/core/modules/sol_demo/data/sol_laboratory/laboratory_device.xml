@@ -13,8 +13,8 @@
         <field name="name">iPhone 11</field>
         <field name="platform">ios</field>
     </record>
-    <record id="demo_laboratory_device_head_of_department_phone" model="medilab.laboratory.device">
-        <field name="user_id" ref="demo_res_users_head_of_department" />
+    <record id="demo_laboratory_device_head_of_chemistry_phone" model="medilab.laboratory.device">
+        <field name="user_id" ref="demo_res_users_head_of_chemistry" />
         <field name="client_uid">5d8a1f3c-2e94-4b6d-a071-9c3e5b8f2a17</field>
         <field name="name">Pixel 8</field>
         <field name="platform">android</field>

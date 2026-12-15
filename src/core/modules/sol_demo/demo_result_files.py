@@ -10,16 +10,20 @@ AAS_MACHINES = ("sol_demo.demo_machine_aas", "sol_demo.demo_machine_aas_2", "sol
 RAW_DATA_MACHINE = "sol_demo.demo_machine_aas_2"
 
 
+def require_raw_data(env):
+    """One AAS machine sends a result only with its raw data."""
+    env.ref(RAW_DATA_MACHINE).raw_data_required = True
+
+
 def seed_result_files(env):
-    """The AAS machines save their concentrations in the AAS format, and one of them sends a result only with its raw
-    data; the chemistry tester's AAS computer saved the lead concentration of the bottled water sample under test,
-    written with its lab code, so its draft result reads 3.02 ppb as 0.00302 mg/L."""
+    """The AAS machines save their concentrations in the AAS format; the chemistry tester's AAS computer saved the lead
+    concentration of the bottled water sample under test, written with its lab code, so its draft result reads 3.02 ppb
+    as 0.00302 mg/L."""
     file_format = env.ref("sol_demo.demo_result_file_format_aas_concentration")
     for xml_id in AAS_MACHINES:
         machine = env.ref(xml_id)
         if not machine.result_file_format_id:
             machine.result_file_format_id = file_format
-    env.ref(RAW_DATA_MACHINE).raw_data_required = True
     if env.ref("sol_demo.demo_laboratory_file_bottled_water_lead_raw_data", raise_if_not_found=False):
         return
     sample = env.ref("sol_demo.demo_sample_bottled_water_testing")

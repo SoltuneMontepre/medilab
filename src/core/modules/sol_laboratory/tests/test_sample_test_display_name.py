@@ -5,7 +5,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_RES_LANG
+from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_RES_LANG, MODEL_SAMPLE_TEST
 
 VIETNAMESE = "vi_VN"
 
@@ -30,6 +30,11 @@ class TestSampleTestDisplayName(SchedulingCase):
         self.assertEqual(english.display_name, f"{code} · {english.parameter_id.display_name}")
         self.assertEqual(vietnamese.display_name, f"{code} · Chì (Pb)")
         self.assertNotEqual(english.display_name, vietnamese.display_name)
+
+    def test_a_test_is_searchable_by_its_sample_code(self):
+        tests = self.env[MODEL_SAMPLE_TEST].search([("display_name", "ilike", self.test.sample_id.code)])
+
+        self.assertIn(self.test, tests)
 
     def test_the_at_risk_notice_names_the_test_in_each_readers_language(self):
         self.testing_task(self.test, self.tester)

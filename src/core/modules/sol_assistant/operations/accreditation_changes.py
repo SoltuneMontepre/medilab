@@ -15,6 +15,7 @@ from odoo.addons.sol_assistant.services.summaries import change, fields_summary,
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_CERTIFICATE_IMPORT,
+    MODEL_ACCREDITATION_CERTIFICATE_IMPORT_LINE,
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_QUALITY_REGISTRATION,
     MODEL_SAMPLE_TYPE,
@@ -65,6 +66,39 @@ EDITABLES = (
 for editable_kind in EDITABLES:
     declare(editable_kind)
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_ACCREDITATION_CERTIFICATE, name)
+        for name in ("code", "issuing_body", "valid_from", "valid_until", "scope_line_ids", "_has_permission")
+    ),
+    *(
+        (MODEL_ACCREDITATION_SCOPE_LINE, name)
+        for name in ("certificate_id", "method_id", "method_id.code", "parameter_ids", "sample_type_ids")
+    ),
+    *(
+        (MODEL_QUALITY_REGISTRATION, name)
+        for name in (
+            "code",
+            "name",
+            "issuing_authority",
+            "valid_from",
+            "valid_until",
+            "report_mark",
+            "parameter_method_ids",
+        )
+    ),
+    (MODEL_TESTING_METHOD, "code"),
+    *(
+        (MODEL_ACCREDITATION_CERTIFICATE_IMPORT, name)
+        for name in ("certificate_id", "field_id", "lang", "line_ids", "action_import")
+    ),
+    *(
+        (MODEL_ACCREDITATION_CERTIFICATE_IMPORT_LINE, name)
+        for name in ("code", "name", "parameter_ids", "sample_type_ids")
+    ),
+]
+
 
 def ids_of(env, row_number, value, model):
     """The records of a row's list of ids, every one among those the person may read."""
@@ -84,26 +118,26 @@ def import_rows(env, arguments):
     rows = arguments["rows"]
     if not isinstance(rows, list) or not rows or len(rows) > LIST_LIMIT:
         raise OperationRefused(env._("Give between 1 and %s rows to import.", LIST_LIMIT))
-    read = []
-    for number, given in enumerate(rows, start=1):
-        if not isinstance(given, dict):
-            raise OperationRefused(env._("Row %s is not a scope line.", number))
-        code = given.get("code")
-        if not isinstance(code, str) or not code.strip():
-            raise OperationRefused(env._("Row %s has no code. Nothing was imported.", number))
-        name = given.get("name")
-        if name is not None and not isinstance(name, str):
-            raise OperationRefused(env._("The title of row %s must be a text.", number))
-        parameters = ids_of(env, number, given.get("parameter_ids") or [], MODEL_TEST_PARAMETER)
-        sample_types = ids_of(env, number, given.get("sample_type_ids") or [], MODEL_SAMPLE_TYPE)
-        if not parameters or not sample_types:
-            raise OperationRefused(
-                env._("Row %s needs at least one parameter and one sample type. Nothing was imported.", number)
-            )
-        read.append(
-            {"code": code.strip(), "name": (name or "").strip(), "parameters": parameters, "types": sample_types}
+    return [import_row(env, number, given) for number, given in enumerate(rows, start=1)]
+
+
+def import_row(env, number, given):
+    """One row to import, read as import_rows() gives it."""
+    if not isinstance(given, dict):
+        raise OperationRefused(env._("Row %s is not a scope line.", number))
+    code = given.get("code")
+    if not isinstance(code, str) or not code.strip():
+        raise OperationRefused(env._("Row %s has no code. Nothing was imported.", number))
+    name = given.get("name")
+    if name is not None and not isinstance(name, str):
+        raise OperationRefused(env._("The title of row %s must be a text.", number))
+    parameters = ids_of(env, number, given.get("parameter_ids") or [], MODEL_TEST_PARAMETER)
+    sample_types = ids_of(env, number, given.get("sample_type_ids") or [], MODEL_SAMPLE_TYPE)
+    if not parameters or not sample_types:
+        raise OperationRefused(
+            env._("Row %s needs at least one parameter and one sample type. Nothing was imported.", number)
         )
-    return read
+    return {"code": code.strip(), "name": (name or "").strip(), "parameters": parameters, "types": sample_types}
 
 
 def import_summary(env, arguments):

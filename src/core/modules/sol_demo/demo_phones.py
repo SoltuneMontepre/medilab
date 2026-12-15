@@ -5,7 +5,7 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 PHONES = (
     "tester_phone",
     "tester_old_phone",
-    "head_of_department_phone",
+    "head_of_chemistry_phone",
     "sample_delivery_staff_phone",
     "sales_phone",
     "sales_tablet",
@@ -13,7 +13,7 @@ PHONES = (
 
 
 def seed_phones(env):
-    """The phones of the tester, the head of department, the sample delivery staff and the sales signed in, and the
+    """The phones of the tester, the head of Chemistry, the sample delivery staff and the sales signed in, and the
     tester's old iPhone revoked."""
     phones = {
         name: reference_as(env[MODEL_LABORATORY_DEVICE], f"sol_demo.demo_laboratory_device_{name}") for name in PHONES

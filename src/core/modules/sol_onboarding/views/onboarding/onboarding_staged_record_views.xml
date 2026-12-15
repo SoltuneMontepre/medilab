@@ -161,7 +161,7 @@
                     <group>
                         <group string="From the list">
                             <field name="line_certificate" />
-                            <field name="line_field" />
+                            <field name="line_field" string="Testing Field" />
                             <field name="line_material" />
                             <field name="line_material_vi" />
                             <field name="line_test_name" />

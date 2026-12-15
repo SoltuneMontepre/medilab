@@ -59,7 +59,7 @@ def spoken_reset(env, value):
     """When a count starts again, in the person's time zone, as the panel writes it: the day and month, then the
     time, such as "Dec 9, 12:00 AM"."""
     local = value.replace(tzinfo=UTC).astimezone(ZoneInfo(env.user.tz or env.company.tz or "UTC")).replace(tzinfo=None)
-    locale = babel_locale_parse(env.lang or "en_US")
+    locale = str(babel_locale_parse(env.lang or "en_US"))
     return f"{format_skeleton('MMMd', local, locale=locale)}, {format_time(local, format='short', locale=locale)}"
 
 

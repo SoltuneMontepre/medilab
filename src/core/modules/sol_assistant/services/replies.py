@@ -5,10 +5,14 @@ from odoo import fields
 
 from odoo.addons.sol_assistant.constants.assistant import ROLE_OPERATION, ROLE_PERSON
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_MESSAGE
-from odoo.addons.sol_assistant.services import actions
+from odoo.addons.sol_assistant.services import actions, limits
 from odoo.addons.sol_assistant.services.operations import declared_name, declared_operations
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
+
+# The events of a message of the person and of the start of a reply, which the app adds itself as it sends.
+EVENT_PERSON = "person"
+EVENT_REPLY = "reply"
 
 
 def conversation_values(conversation):
@@ -61,6 +65,19 @@ def replayed(env, messages):
             shown = chips(env, kept_records(env, answer.get("records")))
             replay += events.call_answered(operation, call, labels[call["operation"]], answer, shown)
     return replay
+
+
+def answered_again(env, message):
+    """The events of the turn that answered the person's message, for a send of it again: the reply's events as
+    opening the conversation gives them, without the message and the start of the reply, which the app shows itself,
+    after the conversation's title and before the end with today's usage."""
+    later = env[MODEL_ASSISTANT_MESSAGE].search(
+        [("conversation_id", "=", message.conversation_id.id), ("id", ">", message.id)]
+    )
+    following = next((found for found in later if found.role == ROLE_PERSON), None)
+    turn = message | later.filtered(lambda found: following is None or found.id < following.id)
+    reply = [event for event in replayed(env, turn) if event["type"] not in (EVENT_PERSON, EVENT_REPLY)]
+    return [events.title(message.conversation_id.title), *reply, events.done(limits.usage(env))]
 
 
 def conversation_read(env, conversation):

@@ -20,7 +20,12 @@ USES = [
     *((MODEL_TASK, name) for name in ("_is_collection_trip", "_signed_lines", "_trip_signed", "is_mine")),
     *(
         (MODEL_SAMPLE_ARRIVAL, name)
-        for name in ("action_confirm", "receiving_sample_ids", "uncollected_sample_ids", "storage_location")
+        for name in (
+            "action_confirm",
+            "receiving_line_ids.sample_id.code",
+            "uncollected_sample_ids",
+            "storage_location",
+        )
     ),
     (MODEL_COLLECTION_FAILURE, "action_confirm"),
 ]
@@ -58,7 +63,7 @@ def arrival_summary(env, arguments):
             change(
                 env._("To receive"),
                 "",
-                ", ".join(code or "" for code in dialog.receiving_sample_ids.mapped("code")) or env._("None"),
+                ", ".join(code or "" for code in dialog.receiving_line_ids.sample_id.mapped("code")) or env._("None"),
             ),
             arguments.get("storage_location") and change(env._("Storage place"), "", arguments["storage_location"]),
             change(

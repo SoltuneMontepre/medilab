@@ -1,4 +1,4 @@
-# Lab Head (trưởng phòng thí nghiệm)
+# Lab Head (giám đốc)
 
 ## Responsibilities
 

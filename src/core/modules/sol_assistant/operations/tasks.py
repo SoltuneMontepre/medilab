@@ -27,6 +27,24 @@ OWNERSHIP_NOTE = (
     "to nobody is not the person's until they claim it; you_may_claim says whether they may."
 )
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_TASK, name)
+        for name in (
+            "is_mine",
+            "assignee_id",
+            "queue_name",
+            "in_my_queue",
+            "deadline",
+            "_today_bounds",
+            "_mobile_values",
+            "_mobile_day",
+            "_mobile_detail",
+        )
+    ),
+]
+
 
 def held_by(task, name):
     """Who holds the task, said outright: the person themself, another person by name, or nobody while it waits in

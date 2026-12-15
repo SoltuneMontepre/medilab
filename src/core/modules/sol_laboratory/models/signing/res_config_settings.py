@@ -24,12 +24,12 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
     _inherit = MODEL_RES_CONFIG_SETTINGS
 
     if not TYPE_CHECKING:
-        # Whether fully signed documents print as the PDF Viettel Sign signed.
+        # Whether fully signed documents print as the PDF VNPT SmartCA signed.
         digital_signing_enabled = fields.Boolean(
             string="Digital Signing",
             config_parameter=DIGITAL_SIGNING_PARAMETER,
-            help="Fully signed documents print as the PDF Viettel Sign signed with the laboratory's certificate. "
-            "The Viettel Sign account comes from the server's environment.",
+            help="Fully signed documents print as the PDF VNPT SmartCA signed with the laboratory's certificate. "
+            "The VNPT SmartCA account comes from the server's environment.",
         )
         # Days before the laboratory's certificate expires when administrators are alerted.
         signing_certificate_alert_days = fields.Integer(

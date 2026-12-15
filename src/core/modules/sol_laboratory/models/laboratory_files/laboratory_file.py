@@ -79,7 +79,7 @@ class LaboratoryFile(models.Model, LaboratoryFileBase):
         # Number of the current version.
         current_number = fields.Integer(related="current_version_id.number", string="Current Number")
         # Size of the current version in bytes.
-        current_size = BigInteger(related="current_version_id.size", string="Size")
+        current_size = BigInteger(related="current_version_id.size", string="Size in Bytes")
         # Human-readable size of the current version.
         current_size_display = fields.Char(related="current_version_id.size_display", string="Size")
         # The user who saved the current version.

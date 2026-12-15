@@ -19,5 +19,5 @@ def spoken_time(env, value):
         return env._("today at %s", clock)
     if local.date() == today + timedelta(days=1):
         return env._("tomorrow at %s", clock)
-    day = format_date(local.date(), format="medium", locale=babel_locale_parse(env.lang or "en_US"))
+    day = format_date(local.date(), format="medium", locale=str(babel_locale_parse(env.lang or "en_US")))
     return env._("%(day)s at %(time)s", day=day, time=clock)

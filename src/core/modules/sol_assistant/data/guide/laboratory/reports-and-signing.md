@@ -6,7 +6,7 @@
 ## Flow
 
 1. When every sample test of a request is approved or cancelled, the system creates the draft report and a signing task for the Lab Head.
-2. The Lab Head reviews the prepared PDF and signs it, or rejects it naming the results to check again. With digital signing on, the PDF is signed through Viettel Sign before the report is issued. Issuing notifies the customer.
+2. The Lab Head reviews the prepared PDF and signs it, or rejects it naming the results to check again. With digital signing on, the PDF is signed through VNPT SmartCA before the report is issued. Issuing notifies the customer.
 3. The report is delivered by e-mail, in person (sample delivery staff record who collected it and when) or by post (a posting task for sample delivery staff). A recorded delivery marks the report and its request sent to the customer.
 
 ## Signing

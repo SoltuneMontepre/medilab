@@ -1,5 +1,5 @@
 # How do I authorize a person to test a parameter?
-Keywords: parameter authorization, authorize tester, authorize a person, certified, competence, who can test, claim test, quyền thử chỉ tiêu, chỉ tiêu, thử nghiệm viên, phân quyền thử, trưởng phòng thí nghiệm
+Keywords: parameter authorization, authorize tester, authorize a person, certified, competence, who can test, claim test, quyền thử chỉ tiêu, chỉ tiêu, thử nghiệm viên, phân quyền thử, giám đốc
 The Lab Head maintains the list of parameters each person may test. Scheduling and claiming check this list.
 
 Rules:

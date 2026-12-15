@@ -1,5 +1,5 @@
 # How do I review and sign a test report as Lab Head?
-Keywords: sign report, review report, reject report, test report, signing task, report PDF, final review, self-approved results, ký phiếu kết quả, phiếu kết quả, bản PDF chờ duyệt, bản nháp phiếu kết quả, trưởng phòng thí nghiệm, quy trình ký, chữ ký số
+Keywords: sign report, review report, reject report, test report, signing task, report PDF, final review, self-approved results, ký phiếu kết quả, phiếu kết quả, bản PDF chờ duyệt, bản nháp phiếu kết quả, giám đốc, quy trình ký, chữ ký số
 Samples have no sign-off of their own. When every sample test of a test request is approved or cancelled, the system creates the draft report and a signing task for the Lab Head. A request whose results are not all approved has no report waiting for you.
 
 Nobody edits the draft.

@@ -78,4 +78,4 @@ class AssistantCase(SchedulingCase):
     def answers(self, conversation):
         """The answers of the operations the turn ran, as JSON text."""
         messages = self.env[MODEL_ASSISTANT_MESSAGE].search([("conversation_id", "=", conversation.id)])
-        return json.dumps([answer for message in messages for answer in message.answers or ()], default=str)
+        return json.dumps([answer for message in messages for answer in message._answer_list()], default=str)

@@ -1,5 +1,5 @@
 # Signing a report is refused because its PDF is no longer current
-Keywords: sign refused, cannot sign report, PDF no longer current, PDF changed, stale PDF, new PDF prepared, Review PDF, data changed, snapshot changed, bản PDF chờ duyệt, phiếu kết quả, trưởng phòng thí nghiệm, ban PDF cho duyet, phieu ket qua, truong phong thi nghiem
+Keywords: sign refused, cannot sign report, PDF no longer current, PDF changed, stale PDF, new PDF prepared, Review PDF, data changed, snapshot changed, bản PDF chờ duyệt, phiếu kết quả, giám đốc, ban PDF cho duyet, phieu ket qua, giam doc
 
 ## When this applies
 The Lab Head signs a report and **Sign** is refused: another PDF was prepared since they opened the report, or the PDF reviewed is no longer current because its template version, result versions or printed business values changed.

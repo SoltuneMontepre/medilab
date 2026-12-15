@@ -102,7 +102,7 @@ describe("WF-07 laboratory files", () => {
   // Medilab Sync only shows and binds the folders to local directories, which the Sync suite covers.
   it("TC-SF11-M the head creates the folders of a sample, adds a tester, and the tester sees both", () => {
     sampleWithoutFolders().then((sample) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord({ model: "medilab.sample", id: sample.id });
       cy.get("button[name=action_open_laboratory_folders]").should("not.exist");
       cy.get("button[name=action_create_laboratory_folders]").click();

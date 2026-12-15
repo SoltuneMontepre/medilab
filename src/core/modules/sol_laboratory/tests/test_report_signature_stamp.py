@@ -171,7 +171,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
 
     def test_a_long_line_of_the_stamp_is_printed_smaller_before_it_is_cut(self):
         font = report_stamp._font()
-        level = "Trưởng Phòng Thí Nghiệm / Lab head"
+        level = "Trưởng Phòng / Head of department"
 
         text, size = report_stamp._fit(level, font, 9.0, 126.0)
         self.assertEqual(text, level)
@@ -183,7 +183,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
 
     def test_a_line_that_fits_once_printed_smaller_is_never_cut(self):
         font = report_stamp._font()
-        level = "Trưởng Phòng Thí Nghiệm / Lab head"
+        level = "Trưởng Phòng / Head of department"
         width, _height = box_size()
         # The width beside the signature image, and the sizes of the lines of one to three signers.
         text_width = width * 0.55 - 2 * report_stamp.PADDING

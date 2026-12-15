@@ -24,6 +24,28 @@ _lt = LazyTranslate(__name__)
 # What the check is asked about, each by the id of its record.
 TARGETS = ("parameter_id", "way_id", "method_id", "scope_line_id")
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_PARAMETER_METHOD, name)
+        for name in (
+            "parameter_id",
+            "method_id",
+            "subcontractor_id",
+            "applicability_ids.sample_type_id",
+            "applicability_ids.is_accredited",
+            "_unavailable_reasons",
+            "_blocked_reason",
+            "_applicability",
+        )
+    ),
+    *((MODEL_ACCREDITATION_SCOPE_LINE, name) for name in ("method_id", "parameter_ids", "sample_type_ids")),
+    *(
+        (MODEL_TEST_REQUEST, name)
+        for name in ("_feasibility_reason_text", "_feasibility_cause_text", "_unmarked_count")
+    ),
+]
+
 
 def named(record):
     return {"id": record.id, "name": record.display_name} if record else None
@@ -71,15 +93,21 @@ def targets(env, arguments):
             )
             for parameter in record.parameter_ids - ways.parameter_id
         ]
+    pairs = way_pairs(ways, sample_type, sample_types)
+    return {"model": record._name, "id": record.id, "name": record.display_name}, pairs, missing
+
+
+def way_pairs(ways, sample_type, sample_types):
+    """Each way with the sample type it is checked on: the one asked about, else each sample type it applies to, or a
+    scope line's, or none when it has none."""
     pairs = []
     for way in ways:
         if sample_type is not None:
             pairs.append((way, sample_type))
-        else:
-            # A way is checked on each sample type it applies to, or a scope line's, or with none when it has none.
-            types = sample_types if sample_types is not None else way.applicability_ids.sample_type_id
-            pairs += [(way, kind) for kind in types] or [(way, None)]
-    return {"model": record._name, "id": record.id, "name": record.display_name}, pairs, missing
+            continue
+        types = sample_types if sample_types is not None else way.applicability_ids.sample_type_id
+        pairs += [(way, kind) for kind in types] or [(way, None)]
+    return pairs
 
 
 def check(env, way, sample_type, staff):

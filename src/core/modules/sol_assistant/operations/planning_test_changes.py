@@ -305,8 +305,16 @@ def overtime_values(overtime):
 
 def overtime_interval(env, arguments, overtime=None):
     """The start and the end the change gives, in UTC; those the OverTime has for what is left out."""
-    start = local_utc(env, arguments["start"], env._("The start")) if "start" in arguments else overtime.starts_at
-    end = local_utc(env, arguments["end"], env._("The end")) if "end" in arguments else overtime.ends_at
+    start = (
+        local_utc(env, arguments["start"], env._("The start"))
+        if "start" in arguments or overtime is None
+        else overtime.starts_at
+    )
+    end = (
+        local_utc(env, arguments["end"], env._("The end"))
+        if "end" in arguments or overtime is None
+        else overtime.ends_at
+    )
     return start, end
 
 

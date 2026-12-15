@@ -128,7 +128,7 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
     def _held_without_estimate(self, ways):
         """True when a measurement past its end holds a machine of the ways' methods and no estimate of its end is
         approved, so no date can be offered for them yet."""
-        methods = self.env[MODEL_PARAMETER_METHOD].concat(*ways).sudo().method_id
+        methods = self.env[MODEL_PARAMETER_METHOD].concat(ways).sudo().method_id
         machines = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "in", methods.ids)]).machine_id
         if not machines:
             return False
@@ -224,7 +224,7 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
         """How many of the tests print without the laboratory's accreditation mark or the quality registration mark of
         their way: outside the accreditation scope, or with a registration that has expired."""
         today = fields.Date.context_today(self)
-        ways = self.env[MODEL_PARAMETER_METHOD].concat(*(way for _key, way, _sample_type in items))
+        ways = self.env[MODEL_PARAMETER_METHOD].concat(way for _key, way, _sample_type in items)
         registrations = (
             self.env[MODEL_QUALITY_REGISTRATION]
             .sudo()

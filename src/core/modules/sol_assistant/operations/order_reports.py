@@ -3,6 +3,7 @@ Deliver: Sales starts every delivery without reading reports. Days are given as 
 Sales' own and keeps its time."""
 
 from odoo import fields
+from odoo.fields import Domain
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.commerce import MODEL_ORDER
@@ -88,11 +89,11 @@ def orders_reports_to_deliver(env, arguments):
     if "order_id" in arguments:
         order = order_of(env, arguments)
         return {"count": 1, "orders": [delivery_row(order)]}
-    domain = list(TO_DELIVER)
+    domain = Domain(TO_DELIVER)
     if "stage" in arguments:
-        domain = [("report_delivery_stage", "=", arguments["stage"])]
+        domain = Domain("report_delivery_stage", "=", arguments["stage"])
     if arguments.get("late"):
-        domain.append(("report_delivery_late", "=", True))
+        domain &= Domain("report_delivery_late", "=", True)
     found = env[MODEL_ORDER].search(domain)
     found = found.sorted(lambda order: (order.report_issued_at or fields.Datetime.now(), order.id))
     return {"count": len(found), "orders": [delivery_row(order) for order in found[:LIST_LIMIT]]}

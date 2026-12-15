@@ -1,5 +1,5 @@
 import { search } from "../../../support/form";
-import { callAs, callRefused } from "../../../support/odoo";
+import { callAs, callRefused, taskLabel } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import { ADMINISTRATOR, HEAD, PARAMETERS, TESTER, receivedOrderSample, releaseFixtures, resetFixtures } from "./setup";
 import { scheduleState } from "./state";
@@ -24,12 +24,12 @@ describe("WF-03 claiming queued work", () => {
       cy.signInAs("tester");
       cy.visit("/odoo/awaiting-tasks");
       search(test.task.name);
-      cy.contains(".o_data_row", test.task.name).find("button[name=action_claim]").click();
-      cy.contains(".o_data_row", test.task.name).should("not.exist");
+      cy.contains(".o_data_row", taskLabel(test.task)).find("button[name=action_claim]").click();
+      cy.contains(".o_data_row", taskLabel(test.task)).should("not.exist");
       step("The task appears in the tester's to-do list");
       cy.visit("/odoo/my-tasks");
       search(test.task.name);
-      cy.contains(".o_data_row", test.task.name).should("be.visible");
+      cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
       callAs(ADMINISTRATOR, "medilab.task", "read", [[test.task.id], ["status", "assignee_id"]])
         .should(([task]) => {
           expect(task.status).to.equal("assigned");
@@ -44,11 +44,11 @@ describe("WF-03 claiming queued work", () => {
       cy.signInAs("chemistry_tester");
       cy.visit("/odoo/awaiting-tasks");
       search(test.task.name);
-      cy.contains(".o_data_row", test.task.name).should("be.visible");
+      cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
       callAs(TESTER, "medilab.task", "action_claim", [[test.task.id]]);
       cy.expectRefusal({
         read: () => scheduleState(test),
-        action: () => cy.contains(".o_data_row", test.task.name).find("button[name=action_claim]").click(),
+        action: () => cy.contains(".o_data_row", taskLabel(test.task)).find("button[name=action_claim]").click(),
         message: `${test.task.name} is already claimed.`,
       });
       callAs(ADMINISTRATOR, "medilab.task", "read", [[test.task.id], ["status", "assignee_id"]])

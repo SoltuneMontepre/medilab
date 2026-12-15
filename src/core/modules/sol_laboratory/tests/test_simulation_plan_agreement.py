@@ -64,7 +64,7 @@ class TestSimulationPlanAgreement(ScheduleInvariantsCase, LocationCase):
 
     def authorize_only(self, people):
         authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION]
-        parameters = self.env["medilab.test.parameter"].concat(*(way.parameter_id for way in self.ways))
+        parameters = self.env["medilab.test.parameter"].concat(way.parameter_id for way in self.ways)
         authorizations.search([("parameter_id", "in", parameters.ids)]).unlink()
         authorizations.create(
             [{"person_id": person.id, "parameter_id": parameter.id} for person in people for parameter in parameters]

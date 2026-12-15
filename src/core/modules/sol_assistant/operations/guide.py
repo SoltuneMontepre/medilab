@@ -20,6 +20,9 @@ GUIDE_READ = "guide.read"
 # Words a help topic's title shares with any question, which say nothing of what it is about.
 COMMON_WORDS = {"what", "how", "who", "when", "does", "can", "the", "and", "for", "with", "from", "that", "this", "are"}
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = []
+
 
 @assistant_operation(
     GUIDE_READ,

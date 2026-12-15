@@ -765,6 +765,8 @@ def deadline_of(env, order, arguments):
         wizard = env[MODEL_QUOTATION_SEND].with_context(default_order_id=order.id)
         return fields.Datetime.to_datetime(wizard.default_get(["order_id", "payment_deadline"]).get("payment_deadline"))
     day = date_of(env, arguments["payment_deadline"], "payment_deadline")
+    if day is None:
+        raise OperationRefused(env._("The %s must be written as YYYY-MM-DD.", "payment_deadline"))
     zone = ZoneInfo(env.user.tz or env.company.tz or "UTC")
     return datetime.combine(day, time(23, 59), tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
 
