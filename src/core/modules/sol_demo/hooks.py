@@ -66,7 +66,7 @@ def seed_demo(env):
     from .demo_report_delivery import seed_report_deliveries
     from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
-    from .demo_result_files import seed_result_files
+    from .demo_result_files import require_raw_data, seed_result_files
     from .demo_results import seed_assessments, seed_results, seed_warned_result
     from .demo_sample_portions import seed_sample_portions
     from .demo_signatures import close_signing_windows, seed_signatures
@@ -139,3 +139,6 @@ def seed_demo(env):
     seed_outsourcing_showcase(env)
     seed_draft_result_files(env)
     seed_subcontractor_upload(env)
+    # Seeded results have no raw data file, and the planner books whichever machine is free, so the requirement comes
+    # after every seed that sends a result.
+    require_raw_data(env)

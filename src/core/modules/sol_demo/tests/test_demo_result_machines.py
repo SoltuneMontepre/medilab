@@ -1,30 +1,35 @@
-from datetime import timedelta
+import ast
+import importlib
+import inspect
+import textwrap
+from contextlib import ExitStack
+from unittest.mock import patch
 
-from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.sol_demo.demo_results import _enter, _received_request, _test
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE
+from odoo.addons.sol_demo import hooks
 
 
 @tagged("post_install", "-at_install")
 class TestDemoResultMachines(TransactionCase):
-    """A demo result, seeded without a raw data file, is sent whichever machines are free when the demo is seeded."""
+    """Seeded results have no raw data file and are booked on whichever machine is free when the demo is seeded."""
 
-    def test_a_demo_result_is_not_booked_on_a_machine_that_requires_raw_data(self):
-        tester = self.env.ref("sol_demo.demo_res_users_tester")
-        lead = self.env.ref("sol_demo.demo_test_parameter_lead")
-        kept = self.env.ref("sol_demo.demo_machine_aas_3")
-        self.env[MODEL_MACHINE].search([("id", "!=", kept.id)]).raw_data_required = True
-        request = _received_request(
-            self.env,
-            self.env.ref("sol_demo.demo_customer_an_phu"),
-            [("Nước khoáng, lô thử máy", (lead,))],
-            committed_date=fields.Date.today() + timedelta(days=7),
-        )
+    def test_the_raw_data_requirement_comes_after_every_seed(self):
+        tree = ast.parse(textwrap.dedent(inspect.getsource(hooks.seed_demo)))
+        seeds = [
+            (node.module, alias.name)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        ]
+        calls = []
+        with ExitStack() as stack:
+            for module, name in seeds:
+                target = importlib.import_module(f"odoo.addons.sol_demo.{module}")
+                stack.enter_context(
+                    patch.object(target, name, side_effect=lambda *_arguments, name=name: calls.append(name))
+                )
+            hooks.seed_demo(self.env)
 
-        result = _enter(self.env, tester, _test(request.sample_ids, lead), value=0.004, conclusion="pass")
-
-        self.assertFalse(result.machine_id.raw_data_required)
-        result.with_user(tester).action_sign()
-        self.assertNotEqual(result.status, "none")
+        self.assertEqual(len(calls), len(seeds))
+        self.assertEqual(calls[-1], "require_raw_data")
