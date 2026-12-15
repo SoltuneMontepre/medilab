@@ -207,14 +207,16 @@ def _test(sample, parameter):
 
 def _enter(env, user, test, conclusion: str | None = None, **values):
     """The user's result for the test, whose testing task moves to the user first when another person holds it; the
-    conclusion is set only when the result is in the requested comparison."""
+    conclusion is set only when the result is in the requested comparison. It books the first free machine that sends
+    a result without its raw data, since a seeded result has no raw data file."""
     task = test._testing_task() if test.status != "outsourced" else None
     person = env[MODEL_PERSON].search([("user_id", "=", user.id)], limit=1)
     if task and task.assignee_id != person:
         task.write({"assignee_id": person.id, "reassign_reason": "Measured by another person."})
     result = env[MODEL_TEST_RESULT].with_user(user).create({"sample_test_id": test.id, **values})
-    if result.can_book_machine and result.available_machine_ids:
-        result._book_machine(result.available_machine_ids[:1])
+    machine = result.available_machine_ids.filtered(lambda free: not free.sudo().raw_data_required)[:1]
+    if result.can_book_machine and machine:
+        result._book_machine(machine)
     if conclusion and result.comparison_requested:
         result.conclusion = conclusion
     return result
