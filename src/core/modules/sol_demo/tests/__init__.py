@@ -29,6 +29,7 @@ from . import (
     test_demo_sample_names_migration,
     test_demo_sample_portions,
     test_demo_sampling_requirements,
+    test_demo_seed_order,
     test_demo_showcase_files,
     test_demo_showcase_migration,
     test_demo_subcontracted_ways,
