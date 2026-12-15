@@ -546,7 +546,9 @@ export class OperationsBoard extends Component {
         affected: list.length > 1 ? _t("%(count)s tests · %(dept)s", { count: list.length, dept: lead.department }) : `${lead.code} · ${lead.department}`,
         why: lead.expectedAt
           ? _t("Past scheduled end · expected %s", this.dayTime(lead.expectedAt))
-          : _t("Holding machine past scheduled end"),
+          : lead.holds
+            ? _t("Holding machine past scheduled end")
+            : _t("Past scheduled end · machine free again"),
         actionLabel: _t("Inspect"),
         run: () => this.select("booking", lead.id),
       });

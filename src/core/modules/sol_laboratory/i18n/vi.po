@@ -6034,6 +6034,15 @@ msgid "Choose an available template version in the report's language."
 msgstr "Hãy chọn phiên bản mẫu đang dùng theo ngôn ngữ của phiếu."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
+msgid ""
+"Choose another machine or start. The push-back can be asked for once nothing"
+" stands in the way."
+msgstr ""
+"Hãy chọn máy khác hoặc thời điểm bắt đầu khác. Chỉ có thể yêu cầu lùi lịch"
+" khi không còn gì vướng."
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid ""
@@ -29258,6 +29267,12 @@ msgstr "Quá ngày dự kiến"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Past scheduled end · expected %s"
 msgstr "Quá thời điểm kết thúc theo lịch · dự kiến %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Past scheduled end · machine free again"
+msgstr "Quá thời điểm kết thúc theo lịch · máy đã trống trở lại"
 
 #. module: sol_laboratory
 #. odoo-javascript

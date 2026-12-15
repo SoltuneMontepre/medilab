@@ -10,8 +10,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_OPERATIONS_BOARD,
     MODEL_PLAN_REVISION,
     MODEL_SAMPLE_TEST,
+    MODEL_TASK,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES
 from odoo.addons.sol_laboratory.models.master_data.machine_availability import (
     STATE_CALIBRATION,
     STATE_MAINTENANCE,
@@ -76,12 +78,22 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
         )
         records = requests.search(domain, order="priority desc, committed_date asc, id desc", limit=ORDER_LIMIT)
         dept_filter = self._board_department() if scope == SCOPE_DEPARTMENT else None
+        tasks = self.env[MODEL_TASK].sudo()
+        # The tests a head can assign now, as the planning board counts them: their testing task is open and nobody's.
+        unassigned = set(
+            tasks.search(
+                tasks._testing_domain()
+                & Domain("document_id", "in", records.test_ids.ids)
+                & Domain("status", "not in", FINAL_STATUSES)
+                & Domain("assignee_id", "=", False)
+            ).mapped("document_id")
+        )
         rows = []
         for request in records:
             tests = request.test_ids
             if not tests:
                 continue
-            row = self._build_order_row(request, tests, dept_filter, now, today)
+            row = self._build_order_row(request, tests, dept_filter, now, today, unassigned)
             if row:
                 rows.append(row)
         rows.sort(
@@ -97,7 +109,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
         )
         return rows
 
-    def _build_order_row(self, request, tests, dept_filter, now, today):
+    def _build_order_row(self, request, tests, dept_filter, now, today, unassigned_ids):
         test_rows = []
         departments = set()
         completed = 0
@@ -129,7 +141,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                 scheduled += 1
             elif is_scheduled:
                 scheduled += 1
-            if test.status == "waiting":
+            if test.id in unassigned_ids:
                 unassigned += 1
             if not is_done:
                 if test.due_date and test.due_date < now:
@@ -144,6 +156,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                     "code": test.sample_id.code,
                     "parameter": test.parameter_id.name,
                     "status": test.status,
+                    "unassigned": test.id in unassigned_ids,
                     "priority": test.priority or "normal",
                     "at_risk": test.at_risk,
                     "urgent_reason": test.urgent_reason or "",
@@ -378,7 +391,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                     continue
                 if test["status"] == "testing" or test["booking_status"] == "in_progress":
                     row["tests_in_progress"] += 1
-                if test["status"] == "waiting":
+                if test["unassigned"]:
                     row["unassigned_tests"] += 1
                 is_overdue = bool(test["due"] and now_str and test["due"] < now_str)
                 if is_overdue:

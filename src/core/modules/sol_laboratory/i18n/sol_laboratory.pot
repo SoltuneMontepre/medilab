@@ -5791,6 +5791,13 @@ msgid "Choose an available template version in the report's language."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
+msgid ""
+"Choose another machine or start. The push-back can be asked for once nothing"
+" stands in the way."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid ""
@@ -28490,6 +28497,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Past scheduled end · expected %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Past scheduled end · machine free again"
 msgstr ""
 
 #. module: sol_laboratory
