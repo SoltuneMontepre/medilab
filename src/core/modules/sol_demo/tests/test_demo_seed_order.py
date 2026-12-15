@@ -11,7 +11,7 @@ from odoo.addons.sol_demo import hooks
 
 
 @tagged("post_install", "-at_install")
-class TestDemoResultMachines(TransactionCase):
+class TestDemoSeedOrder(TransactionCase):
     """Seeded results have no raw data file and are booked on whichever machine is free when the demo is seeded."""
 
     def test_the_raw_data_requirement_comes_after_every_seed(self):
