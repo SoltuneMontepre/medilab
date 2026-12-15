@@ -9,7 +9,7 @@ const SIGNATURE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+
 
 // Who in each demo department scans a sample handed over to it.
 const DEPARTMENT_RECEIVERS = {
-  "sol_demo.demo_hr_department_chemistry": "demo.head_of_department",
+  "sol_demo.demo_hr_department_chemistry": "demo.head_of_chemistry",
   "sol_demo.demo_hr_department_microbiology": "demo.microbiology_tester",
 };
 

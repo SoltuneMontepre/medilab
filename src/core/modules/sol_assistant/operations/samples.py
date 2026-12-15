@@ -68,7 +68,7 @@ USES = [
             "condition_note",
             "receipt_notice",
             "awaiting_handover",
-            "delivering_to",
+            "handover_notice",
             "handover_ids",
             "photo_ids",
             "test_ids",
@@ -168,7 +168,7 @@ def sample_detail(sample):
         "condition_note": sample.condition_note or "",
         "cannot_be_received_yet": sample.receipt_notice or "",
         "waiting_to_be_handed_over": sample.awaiting_handover,
-        "delivering_to": sample.delivering_to or "",
+        "delivering_to": sample.handover_notice or "",
         "handovers": handovers(sample),
         "photos": visible(lambda: len(sample.photo_ids)) if detail["customer"] is not None else None,
         "tests": [
@@ -225,7 +225,7 @@ def sample_row(sample, customer_visible):
         "customer": (visible(lambda: sample.request_id.customer_id.display_name) or "") if customer_visible else None,
         "missing_samples": sample.missing_count,
         "storage_location": sample.storage_location or "",
-        "delivering_to": sample.delivering_to or "",
+        "delivering_to": sample.handover_notice or "",
         "retained_until": fields.Date.to_string(sample.retained_until) if sample.retained_until else False,
     }
 

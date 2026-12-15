@@ -25,7 +25,7 @@ class TestPlacementTesterHold(ScheduleInvariantsCase):
 
     def queued(self, count):
         """Lead tests received by the department, whose testing tasks wait in its queue."""
-        tests = self.env["medilab.sample.test"].concat(*(self.new_test() for _ in range(count)))
+        tests = self.env["medilab.sample.test"].concat(self.new_test() for _ in range(count))
         for test in tests:
             self.testing_task(test)
         return tests

@@ -24,7 +24,7 @@ class TestDemoHandoverCorrection(TransactionCase):
 
     def test_the_head_of_department_may_ask_for_the_short_sample_again(self):
         sample = reference_as(self.env[MODEL_SAMPLE], "sol_demo.demo_sample_reception_short")
-        head = self.env.ref("sol_demo.demo_res_users_head_of_department")
+        head = self.env.ref("sol_demo.demo_res_users_head_of_chemistry")
         staff = self.env.ref("sol_demo.demo_res_users_sample_delivery_staff")
 
         self.assertEqual(sample.status, "on_hold")

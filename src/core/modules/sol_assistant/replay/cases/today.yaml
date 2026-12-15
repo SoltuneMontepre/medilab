@@ -13,7 +13,7 @@ cases:
       changed: false
 
   - id: today.head-of-department
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     messages:
       - say: "what should I do today"

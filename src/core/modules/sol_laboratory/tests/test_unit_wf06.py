@@ -25,12 +25,12 @@ SIGNING_JOB = "sol_laboratory.scheduled_job_digital_signing_sign"
 DELIVERED_EVENT = "sol_laboratory.event_test_report_delivered"
 ROLE_REFUSAL = "Only people with the role Lab head, or the role of a later level, can act at this level."
 UNAPPROVED_REFUSAL = "A report is signed once every result of its test request is approved."
-OUTAGE_WARNING = "%s is approved, but Viettel Sign could not sign its PDF. It is retried automatically."
+OUTAGE_WARNING = "%s is approved, but VNPT SmartCA could not sign its PDF. It is retried automatically."
 
 
 @tagged("post_install", "-at_install")
 class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
-    """The lab head signs or rejects the report of the lead request, whose PDF Viettel Sign signs while digital signing
+    """The lab head signs or rejects the report of the lead request, whose PDF VNPT SmartCA signs while digital signing
     is on; sample delivery staff record its delivery, and the customer's portal user downloads it. The head of the
     department can open reports but holds no role of their chain."""
 
@@ -184,7 +184,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assert_released_once(report)
         self.assert_signed_and_approved(report)
 
-    def test_signing_with_digital_signing_on_issues_the_pdf_viettel_sign_signed(self):
+    def test_signing_with_digital_signing_on_issues_the_pdf_smartca_signed(self):
         self.complete()
         report = self.report()
         candidate = self.prepare(report)
@@ -203,8 +203,8 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assert_released_once(report)
         self.assert_signed_and_approved(report)
 
-    def test_signing_while_viettel_sign_is_unreachable_leaves_the_report_pending_digital_signing(self):
-        self.viettel.down = True
+    def test_signing_while_smartca_is_unreachable_leaves_the_report_pending_digital_signing(self):
+        self.smartca.down = True
         self.complete()
         report = self.report()
         candidate = self.prepare(report)
@@ -214,7 +214,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assert_pending_digital_signing(report, warnings)
 
     def test_a_signature_the_certificate_does_not_verify_leaves_the_report_pending_digital_signing(self):
-        self.viettel.signing_key, _der = self_signed("Someone Else", 365)
+        self.smartca.signing_key, _der = self_signed("Someone Else", 365)
         self.complete()
         report = self.report()
         candidate = self.prepare(report)
@@ -314,6 +314,15 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
 
         self.assert_rejection_refused(lead, lead, REASON, self.lab_head, UNAPPROVED_REFUSAL)
         self.assertEqual(len(self.entries(report, "reject")), 1)
+
+    def test_a_report_the_lab_head_rejected_prints_no_signer(self):
+        lead = self.complete()
+        report = self.report()
+        self.prepare(report)
+
+        self.reject(report, lead)
+
+        self.assertEqual(report._print_signers(), [])
 
     def test_delivering_by_email_records_the_delivery_and_emails_the_pdf_in_the_recipients_language(self):
         recipient = self.recipient(email="lan.mai@anphu.example", lang="vi_VN")

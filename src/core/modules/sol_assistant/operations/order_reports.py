@@ -3,6 +3,7 @@ Deliver: Sales starts every delivery without reading reports, and sees an order'
 are given as dates; the pickup appointment is Sales' own and keeps its time."""
 
 from odoo import fields
+from odoo.fields import Domain
 from odoo.tools.sql import escape_psql
 from odoo.tools.translate import LazyTranslate
 
@@ -112,11 +113,11 @@ def orders_reports_to_deliver(env, arguments):
             "laboratory_status": label(order, "test_request_status"),
         }
         return {"count": 1, "orders": [row]}
-    domain = list(TO_DELIVER)
+    domain = Domain(TO_DELIVER)
     if "stage" in arguments:
-        domain = [("report_delivery_stage", "=", arguments["stage"])]
+        domain = Domain("report_delivery_stage", "=", arguments["stage"])
     if arguments.get("late"):
-        domain.append(("report_delivery_late", "=", True))
+        domain &= Domain("report_delivery_late", "=", True)
     found = env[MODEL_ORDER].search(domain)
     found = found.sorted(lambda order: (order.report_issued_at or fields.Datetime.now(), order.id))
     return {"count": len(found), "orders": [delivery_row(order) for order in found[:LIST_LIMIT]]}

@@ -1,3 +1,4 @@
+from odoo.fields import Domain
 from odoo.http import Controller, route
 
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
@@ -18,7 +19,9 @@ class AssistantPanelController(Controller):
     def list_actions(self, state=None):
         """The person's own actions, newest first, in one state when given, each with its conversation."""
         env = request_env()
-        domain = [("user_id", "=", env.uid)] + ([("state", "=", state)] if state else [])
+        domain = Domain("user_id", "=", env.uid)
+        if state:
+            domain &= Domain("state", "=", state)
         return [
             {
                 **actions.action_values(env, action),

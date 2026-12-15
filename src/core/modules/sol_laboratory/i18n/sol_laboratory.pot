@@ -417,6 +417,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid ""
+"%(regulations)s is no longer in force; the lab head confirms it as the "
+"comparison basis before signing."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
 msgid "%(resource)s is not free for %(booking)s at that time."
 msgstr ""
@@ -855,6 +863,12 @@ msgid "%s has no email address to send the report to."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid "%s has no expired regulation waiting for confirmation."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/master_data/location_map/location_map.js:0
 msgid "%s has no map. Add its picture to place the locations inside it."
@@ -986,7 +1000,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
-"%s is approved, but Viettel Sign could not sign its PDF. It is retried "
+"%s is approved, but VNPT SmartCA could not sign its PDF. It is retried "
 "automatically."
 msgstr ""
 
@@ -4565,6 +4579,26 @@ msgid "Base Version"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_at
+msgid "Basis Confirmed At"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_by_id
+msgid "Basis Confirmed By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_notice
+msgid "Basis Notice"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_unconfirmed
+msgid "Basis Unconfirmed"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__batch_size
 msgid "Batch Size"
 msgstr ""
@@ -6176,6 +6210,11 @@ msgid "Company name"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Comparison Basis"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__comparison_requested
 msgid "Comparison Requested"
 msgstr ""
@@ -6312,6 +6351,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Confirm Cancel"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Confirm Comparison Basis"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7898,7 +7942,6 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model,name:sol_laboratory.model_hr_department
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
@@ -7926,6 +7969,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
 msgid "Department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
+msgid "Available Departments"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8223,12 +8271,6 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontract_dispatch_carry
 #: model:ir.ui.menu,name:sol_laboratory.menu_dispatch_to_carry
 msgid "Dispatches to Carry"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.actions.server,name:sol_laboratory.ir_cron_subcontract_dispatches_accreditation_lapsed_ir_actions_server
-#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_subcontract_dispatches_accreditation_lapsed
-msgid "Dispatches whose subcontractor's accreditation lapsed"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10022,6 +10064,11 @@ msgid "Expired"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__expired_regulation_ids
+msgid "Expired Regulations"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__expires_at
 msgid "Expires At"
 msgstr ""
@@ -10528,8 +10575,8 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__digital_signing_enabled
 msgid ""
-"Fully signed documents print as the PDF Viettel Sign signed with the "
-"laboratory's certificate. The Viettel Sign account comes from the server's "
+"Fully signed documents print as the PDF VNPT SmartCA signed with the "
+"laboratory's certificate. The VNPT SmartCA account comes from the server's "
 "environment."
 msgstr ""
 
@@ -12013,6 +12060,13 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "Keep at Risk"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"Keep comparing the results with the regulations the samples keep, though "
+"they are no longer in force?"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15123,6 +15177,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid "Only a person can confirm a comparison basis."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid "Only a person can do this."
 msgstr ""
@@ -15336,7 +15396,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Only administrators read the certificates from Viettel Sign."
+msgid "Only administrators read the certificates from VNPT SmartCA."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20140,7 +20200,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_certificate_list
-msgid "Refresh from Viettel Sign"
+msgid "Refresh from VNPT SmartCA"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20886,7 +20946,6 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
@@ -20895,6 +20954,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Result"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
+msgid "Measured Result"
 msgstr ""
 
 #. module: sol_laboratory
@@ -22384,7 +22448,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_image
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__signature
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
@@ -22393,6 +22456,7 @@ msgid "Signature"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signature_attachment_id
 msgid "Signature Attachment"
 msgstr ""
@@ -22624,12 +22688,16 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Size"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
+msgid "Size in Bytes"
 msgstr ""
 
 #. module: sol_laboratory
@@ -22751,9 +22819,13 @@ msgid "Spouse Legal Name"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_image
 msgid "Staff Signature"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
+msgid "Staff Signature Attachment"
 msgstr ""
 
 #. module: sol_laboratory
@@ -25116,7 +25188,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid ""
-"The report is approved, but Viettel Sign has not signed its PDF yet, so it "
+"The report is approved, but VNPT SmartCA has not signed its PDF yet, so it "
 "is not issued: it cannot be delivered or downloaded. Signing is retried "
 "automatically, and the customer is told once the signed PDF is stored and "
 "the report is issued."
@@ -26843,51 +26915,51 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Viettel Sign could not be read: %s"
+msgid "VNPT SmartCA could not be read: %s"
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
-"Viettel Sign could not sign the PDF of %s. It is retried automatically; "
+"VNPT SmartCA could not sign the PDF of %s. It is retried automatically; "
 "print it again later."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign could not sign the PDF. It is retried automatically."
+msgid "VNPT SmartCA could not sign the PDF. It is retried automatically."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign did not sign the PDF: %s"
+msgid "VNPT SmartCA did not sign the PDF: %s"
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Viettel Sign reported %s certificates"
+msgid "VNPT SmartCA reported %s certificates"
 msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_signing_certificate_credential_unique
-msgid "Viettel Sign reports each certificate once."
+msgid "VNPT SmartCA reports each certificate once."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
 msgid ""
-"Viettel Sign reports the certificate %s as revoked; it no longer signs."
+"VNPT SmartCA reports the certificate %s as revoked; it no longer signs."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign signed the PDF with the certificate %s"
+msgid "VNPT SmartCA signed the PDF with the certificate %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -27075,13 +27147,18 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_parameter_method
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__parameter_method_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Way of Testing"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
+msgid "Effective Way of Testing"
 msgstr ""
 
 #. module: sol_laboratory
@@ -29343,8 +29420,26 @@ msgid "%s already has a result, so it cannot be outsourced."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"%s is outsourced only once its sample has reached the laboratory, not while "
+"it is expected, being collected or on hold."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
 msgid "Permission: assistant.action.read.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
 msgstr ""
 
 #. module: sol_laboratory
@@ -29360,4 +29455,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__cause_model
 msgid "Cause Type"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
 msgstr ""

@@ -66,6 +66,28 @@
       "operation": ""
     },
     {
+      "id": "test_report.confirm_basis",
+      "phrasings": {
+        "en": ["confirm the comparison basis", "the regulation expired, how do I sign the report", "sign a report whose regulation is no longer in force"],
+        "vi": ["xác nhận cơ sở so sánh", "xac nhan co so so sanh", "quy chuẩn hết hiệu lực không ký được phiếu", "quy chuan het hieu luc khong ky duoc phieu"]
+      },
+      "target": {"kind": "button", "name": "action_confirm_basis"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "sign",
+        "who": "People who sign every test report, the lab head",
+        "other": "Confirm Comparison Basis shows instead of Sign while a regulation of the report's samples was last valid before today and no confirmation covers it."
+      },
+      "roles": ["lab-head"],
+      "result": "The report keeps who confirmed the basis and when, stays compared with that regulation, and Sign shows again.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report_basis.py:action_confirm_basis"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "test_report.prepare_pdf",
       "phrasings": {
         "en": ["prepare the report PDF again", "regenerate the report", "the prepared PDF is out of date"],
@@ -126,7 +148,7 @@
         "other": "Every result of the request must be approved and a current prepared PDF with its signature box must wait; Sign signs the PDF that was current when the form opened, asks to confirm, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes. It needs a signature image and a signing authenticator on My Signature (user menu)."
       },
       "roles": ["lab-head"],
-      "result": "The signature is recorded; after the last level it is stamped on the prepared PDF, which is digitally signed by Viettel Sign when digital signing is on, stored, and the report is issued and the customer told; while Viettel Sign fails the report waits as Pending Digital Signing.",
+      "result": "The signature is recorded; after the last level it is stamped on the prepared PDF, which is digitally signed by VNPT SmartCA when digital signing is on, stored, and the report is issued and the customer told; while VNPT SmartCA fails the report waits as Pending Digital Signing.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/views/system/signing_confirmation_views.xml",
@@ -190,7 +212,7 @@
     {
       "id": "test_report.retry_digital_signing",
       "phrasings": {
-        "en": ["the report is pending digital signing", "retry Viettel Sign", "the report is approved but not issued"],
+        "en": ["the report is pending digital signing", "retry VNPT SmartCA", "the report is approved but not issued"],
         "vi": ["thử ký số lại", "thu ky so lai", "phiếu chờ ký số", "phieu cho ky so", "phiếu đã duyệt nhưng chưa phát hành", "phieu da duyet nhung chua phat hanh"]
       },
       "target": {"kind": "button", "name": "action_retry_digital_signing"},
@@ -201,7 +223,7 @@
         "other": "Retry Digital Signing shows while the prepared PDF still matches its sources; signing is also retried automatically."
       },
       "roles": ["lab-head"],
-      "result": "Viettel Sign is asked again; once the signed PDF is stored the report is issued and the customer told.",
+      "result": "VNPT SmartCA is asked again; once the signed PDF is stored the report is issued and the customer told.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/models/mixins/digital_signing_mixin.py:action_retry_digital_signing"
@@ -526,7 +548,7 @@
       "roles": ["lab-head", "sample-delivery-staff"],
       "result": "The report is rejected or replaced, and keeps its file and history.",
       "by_state": [
-        {"states": ["draft", "signing"], "instead": {"en": "A test report is never deleted: the Lab Head rejects it with a reason and the results to check again.", "vi": "Phiếu kết quả không bao giờ bị xoá: Trưởng phòng thí nghiệm từ chối phiếu kèm lý do và các kết quả cần kiểm tra lại."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_test_report_reject)d"}},
+        {"states": ["draft", "signing"], "instead": {"en": "A test report is never deleted: the Lab Head rejects it with a reason and the results to check again.", "vi": "Phiếu kết quả không bao giờ bị xoá: Giám đốc từ chối phiếu kèm lý do và các kết quả cần kiểm tra lại."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_test_report_reject)d"}},
         {"states": ["pending_signing"], "instead": {"en": "A test report is never deleted: a signer withdraws their signature in the order allowed.", "vi": "Phiếu kết quả không bao giờ bị xoá: người ký rút chữ ký của mình theo thứ tự cho phép."}, "operation": "", "target": {"kind": "button", "name": "action_withdraw"}},
         {"states": ["issued"], "instead": {"en": "A test report is never deleted: a change request, once approved, issues a replacement with a new number.", "vi": "Phiếu kết quả không bao giờ bị xoá: yêu cầu thay đổi, khi được duyệt, phát hành phiếu thay thế với số mới."}, "operation": "", "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"}},
         {"states": ["delivered"], "instead": {"en": "A test report is never deleted: the person who recorded the delivery can revoke it until someone else acts on it; otherwise a change request leads to a replacement.", "vi": "Phiếu kết quả không bao giờ bị xoá: người đã ghi nhận giao phiếu có thể huỷ ghi nhận khi chưa ai xử lý tiếp; nếu không, yêu cầu thay đổi dẫn đến phiếu thay thế."}, "operation": "", "target": {"kind": "button", "name": "action_revoke_delivery"}},

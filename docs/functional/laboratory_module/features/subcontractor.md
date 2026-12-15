@@ -23,7 +23,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Receipt      | The subcontractor confirms receipt of a sent dispatch, which marks it received and notifies the head of department. |
 | Entering     | Once its dispatch is received, the results of an outsourced sample test are entered either by the subcontractor or by a lab QA of the laboratory; each result records who entered it. A number the subcontractor types with more decimals than the way of testing shows keeps them. |
 | Cancelled    | A test cancelled after its dispatch was sent shows as cancelled on the dispatch, and no result can be entered for it. |
-| Approval     | A result entered by a subcontractor goes to the head of department for approval as soon as it is entered, and the head is notified; when a regulation comparison is requested, the head assesses it against the copied limit before approving it, and approves it like the laboratory's own results. |
+| Approval     | A result entered by a subcontractor goes to the head of the department the test belongs to for approval as soon as it is entered, also when the test was sent before a department received its sample ([Result approval](../overview.md#results)), and the head is notified; when a regulation comparison is requested, the head assesses it against the copied limit before approving it, and approves it like the laboratory's own results. |
 | First say    | While a result the subcontractor entered waits for approval, a lab QA cannot enter another result for the test. |
 | Rejection    | A rejected result stays on the dispatch page with the head's reason, beside the field to enter the new result. |
 

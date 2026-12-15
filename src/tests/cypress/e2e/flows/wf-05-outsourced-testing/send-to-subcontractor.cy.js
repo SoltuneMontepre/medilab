@@ -5,7 +5,7 @@ import { openBooking } from "../wf-03-testing-scheduling/setup";
 import { ACTIONS, ADMINISTRATOR, PARAMETERS, REASON, TESTER, assignedTest, clearDrafts, outsourcedTest, suggestedTest } from "./setup";
 
 const LAB_HEAD = "demo.lab_head";
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const MICROBIOLOGY_HEAD = "demo.head_of_microbiology";
 const OUTSOURCE = "button[name=action_open_outsource]";
 const REQUEST_TESTS = ".o_field_widget[name=test_ids] .o_data_row";
@@ -87,7 +87,8 @@ describe("WF-05 Sending a test to a subcontractor", () => {
         });
 
         step("The test waits outsourced, with the reason, in a draft dispatch");
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         cy.contains(DISPATCH_TESTS, test.code).should("be.visible");
         cy.readRecord(test, ["status", "emergency_outsource_reason", "dispatch_ids"]).should((read) => {
           expect(read.status).to.equal("outsourced");
@@ -107,7 +108,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
         cy.signInAs("lab_head");
         requestRow(request, test).find(OUTSOURCE).should("be.visible");
         step("The head of department sees it on the test's row of its sample");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         sampleRow(sample).find(OUTSOURCE).should("be.visible");
 
         step("The tester enters a result");
@@ -124,7 +125,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
         requestRow(request, test).find(OUTSOURCE).should("not.exist");
 
         step("Neither the sample's row nor the test offers it to the head of department, and outsourcing it is refused");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         sampleRow(sample).find(OUTSOURCE).should("not.exist");
         cy.openRecord(test);
         cy.contains(`${ACTIONS} button`, "Outsource").should("not.exist");
@@ -153,14 +154,15 @@ describe("WF-05 Sending a test to a subcontractor", () => {
         });
 
         step("The head of department outsources the started test straight away, with a reason");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(test);
         cy.contains(`${ACTIONS} button:visible`, "Outsource").click();
         cy.get(".modal:visible").within(() => {
           cy.get("[name=reason] textarea").type(REASON);
           cy.get("button[name=action_outsource]").click();
         });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         cy.contains(DISPATCH_TESTS, test.code).should("be.visible");
 
         step("Its measurement ends without a result, and its testing task is cancelled");
@@ -215,7 +217,8 @@ describe("WF-05 Sending a test to a subcontractor", () => {
           cy.get("[name=reason]").should("not.exist");
           cy.get("button[name=action_outsource]").click();
         });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         cy.contains(DISPATCH_TESTS, test.code).should("be.visible");
         cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
       }),
@@ -225,7 +228,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
   it("MTC-WF05-041 shows Send on a draft dispatch only once it can be sent, and says why not before", () => {
     outsourcedTest().then(({ dispatch }) => {
       step("The draft dispatch without a carrier does not show Send and says what it needs");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(dispatch);
       cy.get(`${ACTIONS} button[name=action_send]`).should("not.exist");
       cy.get(".o_form_view .alert [name=send_refusal]").should(

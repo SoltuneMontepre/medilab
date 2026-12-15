@@ -37,6 +37,14 @@ DETAILS = {
 }
 NOT_GUESSED = " Ask the person for any detail they did not give; never fill in a tax code, address or contact."
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_CUSTOMER, name)
+        for name in ("code", "name", "vat", "street", "city", "phone", "email", "_has_permission")
+    ),
+]
+
 
 def may_add(env):
     return installed(MODULE_COMMERCE)(env) and env[MODEL_CUSTOMER]._has_permission("create")

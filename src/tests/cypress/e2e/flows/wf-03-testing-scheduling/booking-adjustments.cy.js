@@ -31,7 +31,7 @@ describe("WF-03 booking adjustments", () => {
       const [taken, booking] = before.bookings;
       const valid = fixture.slots[2];
       const movedBy = milliseconds(valid) - milliseconds(booking.starts_at);
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.visit(`/odoo/machine-schedule/${booking.id}`);
       cy.get('.o_field_widget[name="starts_at"]').should("not.have.class", "o_readonly_modifier");
       typeTime(taken.starts_at, fixture.displayZone);
@@ -103,7 +103,7 @@ describe("WF-03 moving a booked task within its department", () => {
       callAs(ADMIN, "medilab.parameter.authorization", "create", [{ person_id: id, parameter_id: fixture.parameter }]),
     );
     snapshot(fixture).then((before) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord({ model: "medilab.task", id: fixture.tasks[0] });
       cy.contains(".o_statusbar_buttons button", /^Assign$/).click();
       // The testing task stays in the department of its way of testing.
@@ -118,16 +118,13 @@ describe("WF-03 moving a booked task within its department", () => {
       cy.get(".o_error_dialog").should("not.exist");
       cy.get('.o_form_view .o_field_widget[name="assignee_id"]').should("contain", "Lý Văn Hùng");
       snapshot(fixture).then((after) => {
-        // The task keeps its department, and its booking goes back to the plan for the new tester.
+        // The task keeps its department, and its booking goes back to the plan, which reserves a slot for the new tester.
         expect(after.tasks[0].department_id[1]).to.equal("Chemistry");
         expect(after.tasks[0].status).to.equal("assigned");
         expect(after.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
         expect(after.tasks[0].reassign_reason).to.equal(reason);
-        expect(after.bookings[0].status).to.equal("proposed");
+        expect(after.bookings[0].status).to.equal("scheduled");
         expect(after.bookings[0].person_id[1]).to.equal("Lý Văn Hùng");
-        expect(after.bookings[0].calendar_event_id).to.equal(false);
-        expect(after.bookings[0].room_event_ids).to.be.empty;
-        expect(after.events).to.be.empty;
         expect(after.tests[0].status).not.to.equal("cancelled");
         cy.signInAs("tester");
         callRefused("medilab.task", "write", [[fixture.tasks[0]], { note: "A change by the previous tester." }]).should("match", /not allowed|access/i);

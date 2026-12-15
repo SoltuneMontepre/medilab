@@ -35,7 +35,8 @@ async def check_navigation(root: Path) -> dict:
             )
 
         for case in CASES:
-            position = utf16_position((root / case["path"]).read_text(), case["needle"], case["offset"])
+            source = (root / case["path"]).read_text(encoding="utf-8")
+            position = utf16_position(source, case["needle"], case["offset"])
             arguments = {"path": case["path"], **position}
             result = await call("definition", arguments)
             targets = result["result"] or []

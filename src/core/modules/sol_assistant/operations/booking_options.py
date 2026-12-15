@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.operations.planning_changes import planned_bookin
 from odoo.addons.sol_assistant.operations.sample_tests import local_utc, me
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
+from odoo.addons.sol_assistant.services.times import required_datetime
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
@@ -52,9 +53,9 @@ def earliest(env, booking, machine, person, start):
     elif preview["verdict"] != VERDICT_CONFLICT:
         begin, end = preview["start"], preview["end"]
     elif preview.get("earliest"):
-        length = fields.Datetime.to_datetime(preview["end"]) - fields.Datetime.to_datetime(preview["start"])
+        length = required_datetime(preview["end"]) - required_datetime(preview["start"])
         begin = preview["earliest"]
-        end = fields.Datetime.to_string(fields.Datetime.to_datetime(begin) + length)
+        end = fields.Datetime.to_string(required_datetime(begin) + length)
     else:
         begin = end = ""
     return {

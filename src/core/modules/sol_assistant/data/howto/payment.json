@@ -327,7 +327,7 @@
       },
       "target": {
         "kind": "button",
-        "name": "%(sol_commerce.action_payment_reject)d"
+        "name": "action_open_payment_rejection"
       },
       "conditions": {
         "states": [
@@ -335,7 +335,7 @@
         ],
         "permission": "",
         "who": "The accountant.",
-        "other": "Only the accountant (or an administrator) confirms or rejects a payment. A reason is required."
+        "other": "Reject is shown on a saved draft that has a payment method. The accountant or an administrator enters a reason in the dialog and clicks Reject."
       },
       "roles": [
         "accountant"
@@ -343,6 +343,7 @@
       "result": "The payment is cancelled, the salesperson gets the reason as an activity and the customer is told.",
       "source": [
         "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment_entry.py:action_open_payment_rejection",
         "sol_commerce/models/invoicing/payment_reject.py:action_reject",
         "sol_commerce/models/invoicing/account_payment.py:action_reject_payment"
       ],
@@ -365,11 +366,11 @@
       "roles": ["accountant"],
       "result": "There is no general undo: what reverses the last change depends on the payment's status.",
       "by_state": [
-        {"states": ["draft"], "instead": {"en": "A draft payment is not confirmed yet: the accountant rejects it with a reason, which cancels it and tells the salesperson.", "vi": "Khoản thanh toán nháp chưa được xác nhận: kế toán từ chối nó kèm lý do, việc này huỷ khoản thanh toán và báo cho nhân viên kinh doanh."}, "operation": "payment.reject", "target": {"kind": "button", "name": "%(sol_commerce.action_payment_reject)d"}},
+        {"states": ["draft"], "instead": {"en": "A draft payment is not confirmed yet: the accountant rejects it with a reason, which cancels it and tells the salesperson.", "vi": "Khoản thanh toán nháp chưa được xác nhận: kế toán từ chối nó kèm lý do, việc này huỷ khoản thanh toán và báo cho nhân viên kinh doanh."}, "operation": "payment.reject", "target": {"kind": "button", "name": "action_open_payment_rejection"}},
         {"states": ["paid", "reconciled"], "instead": {"en": "A confirmed payment cannot be reset or cancelled; the accountant corrects what is owed with an adjustment invoice.", "vi": "Khoản thanh toán đã xác nhận không đưa về nháp hay huỷ được; kế toán sửa số tiền phải thu bằng hóa đơn điều chỉnh."}, "operation": "invoice.adjust", "target": {"kind": "screen", "action": "sol_commerce.action_medilab_invoice", "name": "%(sol_commerce.action_medilab_invoice_adjustment)d"}},
         {"states": ["canceled", "rejected"], "instead": {"en": "A rejected payment cannot be restored; the accountant records the payment again.", "vi": "Khoản thanh toán bị từ chối không khôi phục được; kế toán ghi nhận lại khoản thanh toán."}, "operation": "payment.create", "target": {"kind": "create"}}
       ],
-      "source": ["sol_commerce/models/invoicing/payment_reject.py:action_reject", "sol_commerce/models/invoicing/account_move.py:action_adjust", "sol_commerce/models/invoicing/account_payment.py:action_post"],
+      "source": ["sol_commerce/views/invoicing/account_payment_views.xml", "sol_commerce/models/invoicing/payment_reject.py:action_reject", "sol_commerce/models/invoicing/account_move.py:action_adjust", "sol_commerce/models/invoicing/account_payment.py:action_post"],
       "verified": false,
       "operation": ""
     },
@@ -416,7 +417,7 @@
           "operation": "payment.reject",
           "target": {
             "kind": "button",
-            "name": "%(sol_commerce.action_payment_reject)d"
+            "name": "action_open_payment_rejection"
           }
         },
         {
@@ -453,6 +454,7 @@
       ],
       "source": [
         "docs/specs/payments.md",
+        "sol_commerce/views/invoicing/account_payment_views.xml",
         "sol_commerce/models/invoicing/account_payment.py:unlink",
         "sol_commerce/models/invoicing/account_payment.py:action_reject_payment"
       ],

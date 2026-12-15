@@ -87,9 +87,9 @@ def granted(env, request):
     label=_lt("Reading the requests for more of the assistant"),
     done_label=_lt("Read the requests for more of the assistant"),
     available=decides,
-    records=lambda env, arguments, data: env[MODEL_ASSISTANT_LIMIT_REQUEST].browse(
-        [found["id"] for found in data["requests"]]
-    ),
+    records=lambda env, arguments, data: [
+        env[MODEL_ASSISTANT_LIMIT_REQUEST].browse([found["id"] for found in data["requests"]])
+    ],
 )
 def list_requests(env, arguments):
     found = env[MODEL_ASSISTANT_LIMIT_REQUEST].search(

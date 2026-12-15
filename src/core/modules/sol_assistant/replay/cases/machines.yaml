@@ -37,7 +37,7 @@ cases:
       changed: false
 
   - id: machines.coming-runs
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: read_only
     requires: ["machine.*"]
     messages:

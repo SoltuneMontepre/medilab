@@ -181,11 +181,9 @@ class TestRequest(models.Model, TestRequestBase):
                 request.turnaround_days = request.turnaround_days
                 continue
             ways = methods.concat(
-                *[
-                    test.accepted_method_id or test.parameter_method_id
-                    for test in request.sample_ids.test_ids
-                    if test.status != "cancelled" and (test.accepted_method_id or test.parameter_method_id)
-                ]
+                test.accepted_method_id or test.parameter_method_id
+                for test in request.sample_ids.test_ids
+                if test.status != "cancelled" and (test.accepted_method_id or test.parameter_method_id)
             )
             request.turnaround_days = request._turnaround(ways)["days"] if ways else 0
 

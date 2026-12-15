@@ -1054,10 +1054,10 @@ msgstr "%s đã được xếp lịch; chỉ dời được qua phương án x�
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
-"%s is approved, but Viettel Sign could not sign its PDF. It is retried "
+"%s is approved, but VNPT SmartCA could not sign its PDF. It is retried "
 "automatically."
 msgstr ""
-"%s đã được phê duyệt, nhưng Viettel Sign chưa ký số được tệp PDF. Hệ thống "
+"%s đã được phê duyệt, nhưng VNPT SmartCA chưa ký số được tệp PDF. Hệ thống "
 "sẽ tự động thử lại."
 
 #. module: sol_laboratory
@@ -2478,7 +2478,7 @@ msgid ""
 "A prepared draft PDF waits for the lab head's review. It is not issued and "
 "not digitally signed."
 msgstr ""
-"Bản PDF nháp đã chuẩn bị đang chờ trưởng phòng thí nghiệm xem xét. Phiếu "
+"Bản PDF nháp đã chuẩn bị đang chờ giám đốc xem xét. Phiếu "
 "chưa được phát hành và chưa được ký số."
 
 #. module: sol_laboratory
@@ -4213,14 +4213,14 @@ msgid ""
 "Ask the Lab Head to move %s with Book Machine and a reason; it keeps its "
 "slot until then."
 msgstr ""
-"Hãy xin Trưởng phòng thí nghiệm dời %s bằng Đặt Lịch Máy kèm lý do; lịch vẫn"
+"Hãy xin Giám đốc dời %s bằng Đặt Lịch Máy kèm lý do; lịch vẫn"
 " giữ khung giờ đến khi đó."
 
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Ask the Lab Head."
-msgstr "Hãy hỏi Trưởng phòng thí nghiệm."
+msgstr "Hãy hỏi Giám đốc."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
@@ -8205,7 +8205,6 @@ msgstr "Thời điểm bắt đầu giao"
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model,name:sol_laboratory.model_hr_department
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
@@ -8234,6 +8233,11 @@ msgstr "Thời điểm bắt đầu giao"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
 msgid "Department"
 msgstr "Phòng Ban"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
+msgid "Available Departments"
+msgstr "Phòng Ban Có Thể Bàn Giao"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -10857,12 +10861,12 @@ msgstr "Theo Đơn Hàng"
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__digital_signing_enabled
 msgid ""
-"Fully signed documents print as the PDF Viettel Sign signed with the "
-"laboratory's certificate. The Viettel Sign account comes from the server's "
+"Fully signed documents print as the PDF VNPT SmartCA signed with the "
+"laboratory's certificate. The VNPT SmartCA account comes from the server's "
 "environment."
 msgstr ""
-"Chứng từ đã ký đủ được in thành tệp PDF do Viettel Sign ký số bằng chứng thư"
-" số của phòng thí nghiệm. Tài khoản Viettel Sign lấy từ biến môi trường của "
+"Chứng từ đã ký đủ được in thành tệp PDF do VNPT SmartCA ký số bằng chứng thư"
+" số của phòng thí nghiệm. Tài khoản VNPT SmartCA lấy từ biến môi trường của "
 "máy chủ."
 
 #. module: sol_laboratory
@@ -12467,7 +12471,7 @@ msgstr "Mã PTN"
 #. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_role_lab_head
 msgid "Lab head"
-msgstr "Trưởng Phòng Thí Nghiệm"
+msgstr "Giám Đốc"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__label_printed_at
@@ -14354,7 +14358,7 @@ msgstr "Cần chú ý"
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
 msgid "Needs the Lab Head's approval. You keep %s until then."
-msgstr "Cần Trưởng phòng thí nghiệm duyệt. Bạn vẫn giữ lịch %s đến khi đó."
+msgstr "Cần Giám đốc duyệt. Bạn vẫn giữ lịch %s đến khi đó."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15777,8 +15781,8 @@ msgstr "Chỉ quản trị viên được tạo thư mục cho người khác ho
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Only administrators read the certificates from Viettel Sign."
-msgstr "Chỉ quản trị viên mới được đọc chứng thư số từ Viettel Sign."
+msgid "Only administrators read the certificates from VNPT SmartCA."
+msgstr "Chỉ quản trị viên mới được đọc chứng thư số từ VNPT SmartCA."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15906,7 +15910,7 @@ msgstr "Chỉ kiểm tra lại được các kết quả in trên phiếu."
 #: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
 msgid "Only the Lab Head approves or refuses a move."
 msgstr ""
-"Chỉ Trưởng phòng thí nghiệm mới duyệt hoặc từ chối được việc dời lịch."
+"Chỉ Giám đốc mới duyệt hoặc từ chối được việc dời lịch."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15914,20 +15918,20 @@ msgstr ""
 msgid ""
 "Only the Lab Head moves a scheduled booking or run on the planning board."
 msgstr ""
-"Chỉ Trưởng phòng thí nghiệm mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch "
+"Chỉ Giám đốc mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch "
 "trên bảng lập kế hoạch."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
 msgid "Only the Lab Head preempts a booking."
-msgstr "Chỉ Trưởng Phòng Thí Nghiệm mới được nhường lịch đặt."
+msgstr "Chỉ Giám Đốc mới được nhường lịch đặt."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_route.py:0
 msgid "Only the Lab Head routes a test."
-msgstr "Chỉ Trưởng phòng thí nghiệm mới chuyển được phép thử."
+msgstr "Chỉ Giám đốc mới chuyển được phép thử."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15954,7 +15958,7 @@ msgstr "Tại đây chỉ thay đổi được người liên hệ của chính 
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "Only the Lab Head or the department testing %s can cancel it."
 msgstr ""
-"Chỉ Trưởng Phòng Thí Nghiệm hoặc phòng ban đang thử nghiệm %s mới hủy được "
+"Chỉ Giám Đốc hoặc phòng ban đang thử nghiệm %s mới hủy được "
 "chỉ tiêu này."
 
 #. module: sol_laboratory
@@ -16007,7 +16011,7 @@ msgid ""
 "Only the Lab Head or the head of the department testing %s changes its due "
 "date, until its result is entered."
 msgstr ""
-"Chỉ Trưởng Phòng Thí Nghiệm hoặc trưởng phòng của phòng ban đang thử nghiệm "
+"Chỉ Giám Đốc hoặc trưởng phòng của phòng ban đang thử nghiệm "
 "%s mới đổi được hạn hoàn thành, cho đến khi nhập kết quả."
 
 #. module: sol_laboratory
@@ -16124,7 +16128,7 @@ msgid ""
 "Only the Lab Head, the tester of %s or the head of the department testing it"
 " marks it urgent, while it is open."
 msgstr ""
-"Chỉ Trưởng Phòng Thí Nghiệm, thử nghiệm viên của %s hoặc trưởng phòng thử "
+"Chỉ Giám Đốc, thử nghiệm viên của %s hoặc trưởng phòng thử "
 "nghiệm chỉ tiêu này mới đánh dấu khẩn được, khi chỉ tiêu còn mở."
 
 #. module: sol_laboratory
@@ -20640,8 +20644,8 @@ msgstr "Làm mới"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_certificate_list
-msgid "Refresh from Viettel Sign"
-msgstr "Cập nhật từ Viettel Sign"
+msgid "Refresh from VNPT SmartCA"
+msgstr "Cập nhật từ VNPT SmartCA"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -21399,7 +21403,6 @@ msgstr "Khôi phục từ"
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
@@ -21409,6 +21412,11 @@ msgstr "Khôi phục từ"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Result"
 msgstr "Kết quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
+msgid "Measured Result"
+msgstr "Kết quả đo"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -22922,7 +22930,6 @@ msgstr "Ký phiên bản của tệp phòng thí nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_image
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__signature
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
@@ -22931,6 +22938,7 @@ msgid "Signature"
 msgstr "Chữ Ký"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signature_attachment_id
 msgid "Signature Attachment"
 msgstr "Tệp đính kèm chữ ký"
@@ -23164,13 +23172,17 @@ msgstr "Loại mã đăng ký"
 #. module: sol_laboratory
 #. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Size"
 msgstr "Kích thước"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
+msgid "Size in Bytes"
+msgstr "Kích thước tính bằng byte"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_archive_file__size_bytes
@@ -23295,10 +23307,14 @@ msgid "Spouse Legal Name"
 msgstr "Tên pháp lý của vợ/chồng"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_image
 msgid "Staff Signature"
 msgstr "Chữ ký nhân viên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
+msgid "Staff Signature Attachment"
+msgstr "Tệp đính kèm chữ ký nhân viên"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__stamped_attachment_id
@@ -24345,7 +24361,7 @@ msgstr ""
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
 msgid "The Lab Head approved or refused moving your booking"
 msgstr ""
-"Trưởng phòng thí nghiệm đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
+"Giám đốc đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
 
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_preempted
@@ -24353,7 +24369,7 @@ msgid ""
 "The Lab Head cancelled a booking of your task to make room for higher-"
 "priority work"
 msgstr ""
-"Trưởng phòng thí nghiệm đã hủy một lịch đặt của nhiệm vụ của bạn để nhường "
+"Giám đốc đã hủy một lịch đặt của nhiệm vụ của bạn để nhường "
 "chỗ cho việc ưu tiên hơn"
 
 #. module: sol_laboratory
@@ -25146,7 +25162,7 @@ msgstr "Mã PTN của mẫu không được trùng."
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "The lab head rejected the report."
-msgstr "Trưởng phòng thí nghiệm đã từ chối phiếu."
+msgstr "Giám đốc đã từ chối phiếu."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -25673,7 +25689,7 @@ msgid ""
 "new PDF is prepared shortly; the lab head reviews it before signing."
 msgstr ""
 "PDF đã chuẩn bị không còn khớp với mẫu hoặc dữ liệu nghiệp vụ. PDF mới sẽ "
-"sớm được chuẩn bị; trưởng phòng thí nghiệm xem xét trước khi ký."
+"sớm được chuẩn bị; giám đốc xem xét trước khi ký."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -25817,12 +25833,12 @@ msgstr "Phiếu đã có chữ ký; PDF được giữ nguyên như khi ký."
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid ""
-"The report is approved, but Viettel Sign has not signed its PDF yet, so it "
+"The report is approved, but VNPT SmartCA has not signed its PDF yet, so it "
 "is not issued: it cannot be delivered or downloaded. Signing is retried "
 "automatically, and the customer is told once the signed PDF is stored and "
 "the report is issued."
 msgstr ""
-"Phiếu kết quả đã được duyệt nhưng Viettel Sign chưa ký số bản PDF nên phiếu "
+"Phiếu kết quả đã được duyệt nhưng VNPT SmartCA chưa ký số bản PDF nên phiếu "
 "chưa được phát hành: chưa thể giao hoặc tải xuống. Hệ thống tự động thử ký "
 "lại, và khách hàng được thông báo khi bản PDF đã ký được lưu và phiếu được "
 "phát hành."
@@ -27632,54 +27648,54 @@ msgstr "Tiếng Việt"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Viettel Sign could not be read: %s"
-msgstr "Không đọc được dữ liệu từ Viettel Sign: %s"
+msgid "VNPT SmartCA could not be read: %s"
+msgstr "Không đọc được dữ liệu từ VNPT SmartCA: %s"
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
-"Viettel Sign could not sign the PDF of %s. It is retried automatically; "
+"VNPT SmartCA could not sign the PDF of %s. It is retried automatically; "
 "print it again later."
 msgstr ""
-"Viettel Sign chưa ký số được tệp PDF của %s. Hệ thống sẽ tự động thử lại; "
+"VNPT SmartCA chưa ký số được tệp PDF của %s. Hệ thống sẽ tự động thử lại; "
 "hãy in lại sau."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign could not sign the PDF. It is retried automatically."
-msgstr "Viettel Sign chưa ký số được tệp PDF. Hệ thống sẽ tự động thử lại."
+msgid "VNPT SmartCA could not sign the PDF. It is retried automatically."
+msgstr "VNPT SmartCA chưa ký số được tệp PDF. Hệ thống sẽ tự động thử lại."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign did not sign the PDF: %s"
-msgstr "Viettel Sign không ký số được tệp PDF: %s"
+msgid "VNPT SmartCA did not sign the PDF: %s"
+msgstr "VNPT SmartCA không ký số được tệp PDF: %s"
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
-msgid "Viettel Sign reported %s certificates"
-msgstr "Viettel Sign trả về %s chứng thư số"
+msgid "VNPT SmartCA reported %s certificates"
+msgstr "VNPT SmartCA trả về %s chứng thư số"
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_signing_certificate_credential_unique
-msgid "Viettel Sign reports each certificate once."
-msgstr "Viettel Sign chỉ trả về mỗi chứng thư số một lần."
+msgid "VNPT SmartCA reports each certificate once."
+msgstr "VNPT SmartCA chỉ trả về mỗi chứng thư số một lần."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/signing_certificate.py:0
 msgid ""
-"Viettel Sign reports the certificate %s as revoked; it no longer signs."
-msgstr "Viettel Sign báo chứng thư số %s đã bị thu hồi và không còn ký được."
+"VNPT SmartCA reports the certificate %s as revoked; it no longer signs."
+msgstr "VNPT SmartCA báo chứng thư số %s đã bị thu hồi và không còn ký được."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
-msgid "Viettel Sign signed the PDF with the certificate %s"
-msgstr "Viettel Sign đã ký số tệp PDF bằng chứng thư số %s"
+msgid "VNPT SmartCA signed the PDF with the certificate %s"
+msgstr "VNPT SmartCA đã ký số tệp PDF bằng chứng thư số %s"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -27866,14 +27882,19 @@ msgstr "Đang chờ mở khóa"
 #: model:ir.model,name:sol_laboratory.model_medilab_parameter_method
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__parameter_method_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Way of Testing"
 msgstr "Cách Thử"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
+msgid "Effective Way of Testing"
+msgstr "Cách Thử Áp Dụng"
 
 #. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
@@ -29470,7 +29491,7 @@ msgid ""
 "Only the Lab Head and the people of a department that tests %s create its "
 "folders."
 msgstr ""
-"Chỉ Trưởng phòng thí nghiệm và người của phòng ban thử nghiệm %s mới được "
+"Chỉ Giám đốc và người của phòng ban thử nghiệm %s mới được "
 "tạo thư mục của mẫu."
 
 #. module: sol_laboratory
@@ -29517,7 +29538,7 @@ msgstr "Có thể giao việc"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__is_lab_head
 msgid "Is Lab Head"
-msgstr "Là Trưởng Phòng Thí Nghiệm"
+msgstr "Là Giám Đốc"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__use_automatic
@@ -30183,9 +30204,29 @@ msgid "%s already has a result, so it cannot be outsourced."
 msgstr "%s đã có kết quả nên không thể gửi thầu phụ."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"%s is outsourced only once its sample has reached the laboratory, not while "
+"it is expected, being collected or on hold."
+msgstr ""
+"%s chỉ được gửi thầu phụ khi mẫu của nó đã về đến đơn vị, không phải khi "
+"mẫu đang chờ, đang đi lấy tại khách hàng hay đang tạm giữ."
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
 msgid "Permission: assistant.action.read.all"
 msgstr "Quyền: assistant.action.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr "Quyền: assistant.limit.request.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
+msgstr "Quyền: assistant.limit.request.read.all"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__source__assistant
@@ -30201,3 +30242,79 @@ msgstr "ID nguyên nhân"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__cause_model
 msgid "Cause Type"
 msgstr "Loại nguyên nhân"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr "Quyền: assistant.limit.request.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
+msgstr "Quyền: assistant.limit.request.read.all"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__expired_regulation_ids
+msgid "Expired Regulations"
+msgstr "Quy chuẩn hết hiệu lực"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_unconfirmed
+msgid "Basis Unconfirmed"
+msgstr "Chưa xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_notice
+msgid "Basis Notice"
+msgstr "Thông báo cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_by_id
+msgid "Basis Confirmed By"
+msgstr "Người xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_at
+msgid "Basis Confirmed At"
+msgstr "Thời điểm xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Confirm Comparison Basis"
+msgstr "Xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Comparison Basis"
+msgstr "Cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"Keep comparing the results with the regulations the samples keep, though "
+"they are no longer in force?"
+msgstr ""
+"Tiếp tục so sánh kết quả với quy chuẩn của mẫu dù quy chuẩn đó đã hết hiệu "
+"lực?"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid "Only a person can confirm a comparison basis."
+msgstr "Chỉ nhân sự mới xác nhận được cơ sở so sánh."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid "%s has no expired regulation waiting for confirmation."
+msgstr "%s không có quy chuẩn hết hiệu lực nào chờ xác nhận."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid ""
+"%(regulations)s is no longer in force; the lab head confirms it as the "
+"comparison basis before signing."
+msgstr ""
+"%(regulations)s đã hết hiệu lực; giám đốc xác nhận quy chuẩn này làm cơ sở "
+"so sánh trước khi ký."

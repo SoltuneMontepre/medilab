@@ -1,0 +1,59 @@
+// Values of the theme tokens in Odoo's own look, for the MediLab stylesheets when sol_theme is not installed.
+// sol_theme sets the tokens before these lines, so `!default` keeps its values when it is installed.
+
+$ml-primary: $o-brand-primary !default;
+$ml-primary-light: mix($o-brand-primary, $o-white, 12%) !default;
+
+$ml-secondary: $o-gray-800 !default;
+$ml-secondary-light: $o-gray-200 !default;
+
+$ml-accent: $o-action !default;
+$ml-accent-light: mix($o-action, $o-white, 60%) !default;
+$ml-accent-dark: darken($o-action, 10%) !default;
+$ml-accent-soft: mix($o-action, $o-white, 10%) !default;
+
+$ml-bg: $o-gray-100 !default;
+$ml-surface: $o-view-background-color !default;
+$ml-border: $o-border-color !default;
+$ml-border-strong: $o-gray-400 !default;
+$ml-border-control: $o-gray-500 !default;
+
+$ml-text: $o-main-text-color !default;
+$ml-text-secondary: $o-gray-700 !default;
+$ml-text-muted: $o-gray-600 !default;
+$ml-text-on-primary: $o-white !default;
+
+$ml-danger: $o-danger !default;
+$ml-danger-soft: mix($o-danger, $o-white, 12%) !default;
+$ml-success: $o-success !default;
+$ml-success-soft: mix($o-success, $o-white, 12%) !default;
+$ml-warning: $o-warning !default;
+$ml-warning-soft: mix($o-warning, $o-white, 12%) !default;
+
+$ml-radius-control: $o-border-radius !default;
+$ml-radius-surface: $o-border-radius-lg !default;
+$ml-radius-pill: 999px !default;
+
+$ml-shadow-sm: 0 1px 2px rgba($o-black, 0.05) !default;
+$ml-shadow-form: 0 1px 3px rgba($o-black, 0.06) !default;
+$ml-shadow-lift: 0 10px 24px rgba($o-black, 0.12) !default;
+
+$ml-transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out,
+    transform 0.15s ease-in-out,
+    opacity 0.15s ease-in-out !default;
+
+$ml-font-size-xs: $o-font-size-base-smaller !default;
+$ml-font-size-sm: $o-font-size-base-small !default;
+$ml-font-size-base: $o-font-size-base !default;
+$ml-font-size-md: 1rem !default;
+
+$ml-letter-spacing-heading: normal !default;
+$ml-letter-spacing-label: normal !default;
+
+$ml-focus-ring: 0 0 0 0.25rem rgba($o-action, 0.25) !default;
+
+$ml-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") !default;

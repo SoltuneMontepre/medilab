@@ -40,7 +40,7 @@ How code inside an Odoo module is laid out.
 - Abstract models that models of several concerns inherit, such as `medilab.permission.mixin`, live in `models/mixins/`, which is imported before the concerns.
 - Every window action that opens a page has a `path`: the plural of the record name in lowercase with hyphens, such as `test-parameters`, so addresses read `/odoo/test-parameters/1`. A path another module already uses takes the prefix `lab-`.
 - Menus are defined only in `views/system/menus.xml` and loaded last in `__manifest__.py`, after the actions they open.
-- The look of the system lives in its own module, `sol_theme`, under `static/src/`, split into `scss/`, `js/`, `xml/` and `img/`. No other module refers to its assets, so every module works with Odoo's own look.
+- The look of the system lives in its own module, `sol_theme`, under `static/src/`, split into `scss/`, `js/`, `xml/` and `img/`. No other module refers to its assets, so every module works with Odoo's own look; the theme tokens other stylesheets use have defaults in that look, as [Styling](styling.md#colors-carry-meaning) describes.
 - A view type the module adds lives in `static/src/views/<view>/`, such as the timeline in `static/src/views/timeline/`; a screen of a concern lives in `static/src/<concern>/<screen>/`, such as `static/src/testing/operations_board/`.
 
 ## Permissions

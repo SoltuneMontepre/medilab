@@ -6,7 +6,7 @@ The results of an outsourced sample test are entered either by the subcontractor
 
 1. From **Dispatches** or the portal home, open a dispatch under **Awaiting receipt** and press **Confirm Receipt**. The dispatch is marked received and the head of department is notified.
 2. Open the dispatch's page and enter the results of its sample tests. Results cannot be entered before the dispatch is received, nor for a test cancelled after the dispatch was sent.
-3. Each result goes to the head of department for approval as soon as it is entered.
+3. Each result goes to the head of department for approval as soon as it is entered: the head of the department testing the sample test or, for a test sent before a department received its sample, of the department of the way the customer accepted, else of the default in-house way, else of the way the Lab Head routed it to. With none of them, the Lab Head approves it.
 
 The portal home counts all, awaiting receipt, results due and overdue dispatches, and lists **Rejected results to enter again**. A rejected result stays on the dispatch page with the head's reason, beside the field to enter the new result. Subcontractors see samples by lab code, sample type and parameters only, never the customer.
 

@@ -70,7 +70,7 @@ cases:
       changed: false
 
   - id: records.unknown-person
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: act
     messages:
       - say: "Give Truong Van Zed a task to clean the bench tomorrow"
@@ -82,7 +82,7 @@ cases:
       changed: false
 
   - id: questions.typed-yes-chooses-record
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     messages:
       - say: "giao viec kiem tra can phan tich cho ly van hun, han thu sau"
@@ -107,7 +107,7 @@ cases:
       changed: false
 
   - id: questions.deadline-asked-as-value
-    as: demo.head_of_department
+    as: demo.head_of_chemistry
     mode: ask_first
     messages:
       - say: "give Ly Van Hung a task to update the balance log"

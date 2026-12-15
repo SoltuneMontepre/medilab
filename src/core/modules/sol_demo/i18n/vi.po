@@ -600,12 +600,12 @@ msgstr "Bút toán"
 #: model:medilab.approval.level,name:sol_demo.demo_approval_level_test_result_change_request_lab_head
 #: model:medilab.role,name:sol_demo.demo_role_lab_head
 msgid "Lab head"
-msgstr "Trưởng Phòng Thí Nghiệm"
+msgstr "Giám Đốc"
 
 #. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_lab_head_office
 msgid "Lab head's office"
-msgstr "Phòng Trưởng phòng thí nghiệm"
+msgstr "Phòng Giám đốc"
 
 #. module: sol_demo
 #: model:medilab.approval.chain,name:sol_demo.demo_approval_chain_laboratory_file_version_signing
@@ -1150,3 +1150,23 @@ msgstr "Bao bì gốc của sản phẩm"
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
 msgid "Room temperature, away from light"
 msgstr "Nhiệt độ phòng, tránh ánh sáng"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_4
+msgid "Fenitrothion"
+msgstr "Fenitrothion"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_6
+msgid "Phenthoate"
+msgstr "Phenthoate"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_5
+msgid "Profenofos"
+msgstr "Profenofos"
+
+#. module: sol_demo
+#: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
+msgid "Surface water heavy metals and E. coli"
+msgstr "Kim loại nặng và E. coli trong nước mặt"

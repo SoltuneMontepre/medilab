@@ -420,8 +420,8 @@
         "vi": [
           "gửi xét duyệt đơn ưu tiên",
           "gui xet duyet don uu tien",
-          "nhờ trưởng phòng thí nghiệm duyệt ưu tiên",
-          "nho truong phong thi nghiem duyet uu tien"
+          "nhờ giám đốc duyệt ưu tiên",
+          "nho giam doc duyet uu tien"
         ]
       },
       "target": {
@@ -455,8 +455,8 @@
           "see the review answer on the order"
         ],
         "vi": [
-          "trưởng phòng thí nghiệm đã duyệt ưu tiên chưa",
-          "truong phong thi nghiem da duyet uu tien chua",
+          "giám đốc đã duyệt ưu tiên chưa",
+          "giam doc da duyet uu tien chua",
           "vì sao bị từ chối ưu tiên",
           "vi sao bi tu choi uu tien"
         ]
@@ -544,7 +544,7 @@
           ],
           "instead": {
             "en": "A priority review is not deleted: the Head of Laboratory approves it or refuses it with a note to Sales, and changing the order's lines, ways or dates cancels it.",
-            "vi": "Xét duyệt đơn ưu tiên không bị xoá: Trưởng phòng thí nghiệm duyệt hoặc từ chối kèm ghi chú cho Kinh doanh, và việc đổi dòng, cách thử hoặc ngày của đơn sẽ huỷ xét duyệt."
+            "vi": "Xét duyệt đơn ưu tiên không bị xoá: Giám đốc duyệt hoặc từ chối kèm ghi chú cho Kinh doanh, và việc đổi dòng, cách thử hoặc ngày của đơn sẽ huỷ xét duyệt."
           },
           "operation": "",
           "target": {

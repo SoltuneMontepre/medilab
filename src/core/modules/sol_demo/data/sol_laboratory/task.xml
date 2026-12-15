@@ -23,7 +23,7 @@
         <field name="name">Sort retained samples in fridge 2</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="deadline" eval="DateTime.now().replace(hour=16, minute=0, second=0).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_task_balance_check" model="medilab.task">
@@ -31,7 +31,7 @@
         <field name="name">Daily check of analytical balance AB-02</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_task_waste_log" model="medilab.task">
@@ -39,7 +39,7 @@
         <field name="name">Update the chemical waste log</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">in_progress</field>
         <field name="deadline" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
@@ -48,7 +48,7 @@
         <field name="name">Review the method sheet for lead by AAS</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="reassign_reason">The previous assignee is on leave this week.</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=4)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
@@ -58,7 +58,7 @@
         <field name="note">Bring the nonconformity records of last quarter.</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="deadline" eval="(DateTime.now() + relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="planned_start" eval="(DateTime.now() + relativedelta(minutes=30)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="planned_end" eval="(DateTime.now() + relativedelta(minutes=90)).strftime('%Y-%m-%d %H:%M:%S')" />
@@ -68,7 +68,7 @@
         <field name="name">Clean fume hood 1</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">done</field>
         <field name="deadline" eval="(DateTime.now() - relativedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="done_at" eval="(DateTime.now() - relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')" />
@@ -119,7 +119,7 @@
         <field name="name">Return expired reagents to the supplier</field>
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">cancelled</field>
         <field name="deadline" eval="(DateTime.now() - relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
@@ -128,7 +128,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_done')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">in_progress</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -139,7 +139,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_running')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">in_progress</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -150,7 +150,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_today')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -161,7 +161,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_tomorrow')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -172,7 +172,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_proposed')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(minutes=30)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -183,7 +183,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_marked_urgent')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -194,7 +194,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_due_soon')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -205,7 +205,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_outsourcing')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(minutes=30)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -225,7 +225,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_room_booked')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -236,7 +236,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_room_waiting')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -247,7 +247,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -258,7 +258,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Cadmium (Cd)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -269,7 +269,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Arsenic (As)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -280,7 +280,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -291,7 +291,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Cadmium (Cd)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -302,7 +302,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Arsenic (As)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -329,7 +329,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overtime')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -340,7 +340,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overrun')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">in_progress</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -351,7 +351,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overrun_next')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -362,7 +362,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_interrupted')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">in_progress</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -373,7 +373,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_leave')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -384,7 +384,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_3')).code + ': Lead (Pb)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">cancelled</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -395,7 +395,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_nitrite_early')).code + ': Nitrite (NO₂⁻)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">in_progress</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -406,7 +406,7 @@
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_nitrite_run_1')).code + ': Nitrite (NO₂⁻)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -416,8 +416,8 @@
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
         <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_nitrite_run_2')).code + ': Nitrite (NO₂⁻)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
-        <field name="assignee_id" ref="demo_person_head_of_department" />
-        <field name="assigned_by_id" ref="demo_person_head_of_department" />
+        <field name="assignee_id" ref="demo_person_head_of_chemistry" />
+        <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
         <field name="status">assigned</field>
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>

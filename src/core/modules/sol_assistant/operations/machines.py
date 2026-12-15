@@ -3,7 +3,6 @@ coming runs and service as the operations board shows them beside its timeline."
 
 from datetime import UTC
 
-from odoo import fields
 from odoo.fields import Domain
 from odoo.tools.translate import LazyTranslate
 
@@ -11,7 +10,7 @@ from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
-from odoo.addons.sol_assistant.services.times import localized
+from odoo.addons.sol_assistant.services.times import localized, required_datetime
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE, MODEL_MACHINE_BOOKING, MODEL_OPERATIONS_BOARD
 
 # The live states each filter of the Machine Status screen shows.
@@ -50,7 +49,7 @@ USES = [
 
 def utc_time(value):
     """A date and time MediLab keeps in UTC, written so that the answer gives it in the person's time zone."""
-    return fields.Datetime.to_datetime(value).replace(tzinfo=UTC).isoformat() if value else False
+    return required_datetime(value).replace(tzinfo=UTC).isoformat() if value else False
 
 
 def page(rows):

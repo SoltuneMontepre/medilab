@@ -17,6 +17,26 @@ TASK_ARGUMENTS = {
     "additionalProperties": False,
 }
 
+# The methods and fields of the models this file calls, which the assistant's self-check finds on the models.
+USES = [
+    *(
+        (MODEL_TASK, name)
+        for name in (
+            "status",
+            "is_mine",
+            "assignee_id",
+            "in_my_queue",
+            "_mobile_values",
+            "_mobile_detail",
+            "action_claim",
+            "action_start",
+            "action_done",
+            "action_cancel",
+        )
+    ),
+    (MODEL_PERSON, "_current"),
+]
+
 
 def task_of(env, arguments):
     return find_readable(env, MODEL_TASK, arguments["task_id"])

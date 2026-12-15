@@ -91,7 +91,7 @@ class LaboratoryFileVersion(models.Model, LaboratoryFileVersionBase):
             readonly=True,
         )
         # Size of the content in bytes, as the server computed it.
-        size = BigInteger(required=True, readonly=True)
+        size = BigInteger(string="Size in Bytes", required=True, readonly=True)
         # Human-readable size of the content, such as "5.16 Kb".
         size_display = fields.Char(string="Size", compute="_compute_size_display")
         # SHA-256 of the content, in hexadecimal, as the server computed it.

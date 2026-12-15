@@ -67,7 +67,7 @@ describe("WF-02 Sample portions", () => {
           }
 
           step("Chemistry scans Microbiology's portion and is refused");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.expectRefusal({
             read: () => handoverTo(sample, chemistry.department_id),
             action: () => scanLabel(microbiology.code),

@@ -12,7 +12,7 @@ describe("Result dates and priority orders", () => {
   beforeEach(() => leadTest().as("leadTest"));
 
   it("TC-SF07-A3 lets the head change a due date with a reason and reports that a public holiday is not a working day", () => {
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     cy.get("@leadTest").then((test) => {
       cy.openRecord(test);
       cy.get(CHANGE).should("have.length", 1).click();

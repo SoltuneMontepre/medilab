@@ -2,6 +2,7 @@
 sent."""
 
 import mimetypes
+from dataclasses import dataclass
 
 from odoo import fields
 from odoo.tools.mimetypes import guess_mimetype
@@ -32,6 +33,19 @@ class LimitReached(TurnRefused):
     def __init__(self, event):
         super().__init__(event["message"])
         self.event = event
+
+
+@dataclass(frozen=True)
+class Phone:
+    """The phone a turn was asked from, and the Idempotency-Key its message was sent with."""
+
+    device_id: int
+    idempotency_key: str | None = None
+
+
+class SentAgain(Exception):
+    """A message the phone sent again with the Idempotency-Key of one already kept: no second turn runs, and the send
+    is answered with the turn of the first."""
 
 
 def checked_text(env, text):
@@ -130,15 +144,20 @@ def attached(message, files):
     )
 
 
-def keep_message(messages, conversation, text, images, references=(), documents=()):
+def keep_message(messages, conversation, text, images, references=(), documents=(), device=None, key=None):
     """Keep the person's message, its images, its documents and the records it names in the conversation, which it
-    names while it has no title of its own."""
+    names while it has no title of its own. A message sent from a phone keeps the phone and its Idempotency-Key, once
+    per key: a second request with the same key at once raises ConcurrencyError."""
     env = messages.env
     conversation._title_from(text or (env._("Image") if images else env._("File")))
     conversation.last_used_at = fields.Datetime.now()
-    message = messages.create(
-        {"conversation_id": conversation.id, "role": ROLE_PERSON, "text": text, "references": list(references) or False}
-    )
+    values = {
+        "conversation_id": conversation.id,
+        "role": ROLE_PERSON,
+        "text": text,
+        "references": list(references) or False,
+    }
+    message = messages._create_once(device, key, values) if device else messages.create(values)
     if images:
         message.image_ids = attached(message, images)
     if documents:

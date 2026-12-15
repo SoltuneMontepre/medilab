@@ -1,7 +1,7 @@
 [
   {
     "name": "core_model",
-    "path": "src/core/modules/sol_commerce/models/invoicing/payment_transaction.py",
+    "path": "src/core/modules/sol_commerce/models/orders/sale_order.py",
     "needle": "ir.sequence",
     "offset": 2,
     "target": "/odoo/addons/base/models/ir_sequence.py"

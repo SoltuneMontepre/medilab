@@ -51,12 +51,12 @@ class TestDemoRolePermissions(TransactionCase):
         self.assertIn(delivery_permission, staff_role.permission_ids)
         self.assertIn(unrelated_permission, head_role.permission_ids)
         self.assertTrue(
-            self.env.ref("sol_demo.demo_res_users_head_of_department").has_group(
+            self.env.ref("sol_demo.demo_res_users_head_of_chemistry").has_group(
                 "sol_laboratory.group_permission_plan_revision_read_own_department"
             )
         )
         self.assertTrue(
-            self.env.ref("sol_demo.demo_res_users_head_of_department").has_group(
+            self.env.ref("sol_demo.demo_res_users_head_of_chemistry").has_group(
                 "sol_laboratory.group_permission_plan_revision_move_read_own_department"
             )
         )

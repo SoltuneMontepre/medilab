@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from odoo import api, fields
+from odoo.exceptions import ConcurrencyError
 
 from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_DONE,
@@ -15,6 +16,8 @@ from odoo.addons.sol_assistant.constants.assistant import (
     AREAS_PER_TURN,
     CALL_SECONDS,
     MODE_READ_ONLY,
+    ORIGIN_PHONE,
+    ORIGIN_WEB,
     RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
@@ -64,6 +67,8 @@ from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
     LimitReached,
+    Phone,
+    SentAgain,
     TurnRefused,
     checked_documents,
     checked_images,
@@ -73,6 +78,8 @@ from odoo.addons.sol_assistant.services.turn.intake import (
     named_ids,
 )
 from odoo.addons.sol_assistant.services.turn.stream import NO_USAGE, stream_round
+from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_DEVICE
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 _logger = logging.getLogger(__name__)
 
@@ -147,6 +154,7 @@ class Turn:
         references=(),
         acknowledged=(),
         documents=(),
+        phone: Phone | None = None,
     ):
         self.registry = registry
         self.uid = uid
@@ -170,6 +178,11 @@ class Turn:
         self.action_id = action_id
         # The positions of the warnings of its summary the person ticked before Do it.
         self.acknowledged = list(acknowledged)
+        # Where the turn was asked, the web or the phone, which its actions keep as their origin.
+        self.origin = ORIGIN_PHONE if phone else ORIGIN_WEB
+        # The phone the message was sent from with its Idempotency-Key, kept on the message so that a send of it again
+        # runs no second turn.
+        self.phone = phone
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
         # How many other areas the turn was given, at most AREAS_PER_TURN.
@@ -201,7 +214,7 @@ class Turn:
         self.rounds_used = 0
         # The daily limit a round of the turn crossed, as limits.reached() gives it.
         self.limit_reached = None
-        self.raw = None
+        self.raw = {}
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -243,6 +256,7 @@ class Turn:
             if not found:
                 raise TurnRefused(env._("This change was not found."))
             first = None
+            started = []
             try:
                 lead = actions.locked(env, (found.plan_id or found).id)
                 made = lead.state in ACTION_OPEN_STATES
@@ -327,20 +341,34 @@ class Turn:
                 references = self.named = checked_references(env, self.references, self.answered) or checked_references(
                     env, typed_references(env, self.answered, text), self.answered
                 )
-                if self.answered and text and not self.references:
+                if open_answer and self.answered and text and not self.references:
                     self.answered_event = events.answered(open_answer["id"], chips(env, kept_records(env, references)))
             self.limits = limits.daily_limits(env)
             if reached := limits.reached(env, self.limits):
                 raise LimitReached(reached)
-            if self.client is None:
-                if not BedrockClient.configured():
-                    raise AssistantUnavailable(REASON_NOT_SET_UP)
-                self.models = stages.models(env)
-                self.client = self.sender = BedrockClient(self.models.act)
+            self.connect(env)
             if self.action_id is None:
-                keep_message(self.messages(env), conversation, text, images, references, documents)
+                self.keep_sent(env, conversation, text, images, references, documents)
                 reading = self.to_understand(env, text, images)
         return reading
+
+    def connect(self, env):
+        """Open the client of the model, unless the turn was given one."""
+        if self.client is None:
+            if not BedrockClient.configured():
+                raise AssistantUnavailable(REASON_NOT_SET_UP)
+            self.models = stages.models(env)
+            self.client = self.sender = BedrockClient(self.models.act)
+
+    def keep_sent(self, env, conversation, text, images, references, documents):
+        """Keep the person's message, once per Idempotency-Key of a phone."""
+        device = env[MODEL_LABORATORY_DEVICE].browse(self.phone.device_id) if self.phone else None
+        key = self.phone.idempotency_key if self.phone else None
+        try:
+            keep_message(self.messages(env), conversation, text, images, references, documents, device, key)
+        except ConcurrencyError as error:
+            # Another request with the same key kept the message meanwhile and answers it.
+            raise SentAgain from error
 
     def to_understand(self, env, text, images):
         """The message, the areas the person may use and the context, as Understand is given them; None for a click
@@ -367,9 +395,9 @@ class Turn:
             conversation = self.conversation(env)
             self.title = conversation.title
             stored = self.messages(env).search([("conversation_id", "=", conversation.id)])
-            answers = [answer for message in stored for answer in message.answers or ()]
+            answers = [answer for message in stored for answer in message._answer_list()]
             recent = [
-                answer.get("operation") for message in stored[-RECENT_MESSAGES:] for answer in message.answers or ()
+                answer.get("operation") for message in stored[-RECENT_MESSAGES:] for answer in message._answer_list()
             ]
             # The Do it that goes on, and an answer to the open question, keep the areas of the turn that led to them.
             going_on = self.action_id is not None or (
@@ -392,7 +420,7 @@ class Turn:
             context = turn_context(env, conversation.mode, self.facts.language)
             self.facts.learn(context)
             self.history = History(stored, context, now)
-            self.scope = CallScope(conversation.id, conversation.mode)
+            self.scope = CallScope(persisted_id(conversation), conversation.mode or MODE_READ_ONLY, origin=self.origin)
             for answer in answers:
                 self.scope.learn(actions.answer_now(answer, now))
             self.scope.known_ids |= named_ids(env, stored)
@@ -409,9 +437,10 @@ class Turn:
         answer that chooses a reading gives it."""
         if self.understanding is None:
             return
-        readings = (self.answered or {}).get("readings") or {}
-        if (self.text or "").strip() in readings:
-            figures = [{"text": self.answered["about"], "currency": "", "value": readings[self.text.strip()]}]
+        answered = self.answered or {}
+        readings = answered.get("readings") or {}
+        if (typed := (self.text or "").strip()) in readings:
+            figures = [{"text": answered["about"], "currency": "", "value": readings[typed]}]
         else:
             figures = amounts.figures(self.text, self.facts.language == VIETNAMESE)
         dates = resolve.dates(env, [found["text"] for found in self.understanding.dates], message=self.text)
@@ -449,10 +478,9 @@ class Turn:
             self.notes.append(notes)
             self.facts.learn(notes)
 
-    def ask_first(self):
+    def ask_first(self, found):
         """Ask the question Resolve found, as the answer of a question of its own, before the model is called: the
         turn ends with it, and the person's next message answers it."""
-        found = self.resolved_question
         offered = [{"model": chip["model"], "id": chip["id"]} for chip in found["records"]]
         question = {
             "kind": found["kind"],
@@ -558,8 +586,8 @@ class Turn:
         if self.answered_event:
             yield self.answered_event
         yield events.title(self.title)
-        if self.resolved_question:
-            yield from self.ask_first()
+        if found := self.resolved_question:
+            yield from self.ask_first(found)
             with self.environment(commit=False) as env:
                 yield events.done(limits.usage(env, self.limits))
             return
@@ -639,20 +667,24 @@ class Turn:
         The turn's working notes and `notes`, MediLab's notes for this call only, are given in the system part and
         never kept."""
         system = [*self.system, *({"text": note} for note in (*self.notes, *notes))]
-        for attempt in range(2):
-            timeout = max(1, min(CALL_SECONDS, int(self.left())))
-            started = time.monotonic()
-            try:
-                answered = yield from stream_round(
-                    self.client, system, messages, list(self.offered.values()), timeout, self.deadline
-                )
-                stages.log_call(stages.STAGE_ACT, getattr(self.client, "model", ""), answered.usage, started)
-                return answered
-            except AssistantUnavailable as error:
-                if attempt or error.reason not in RETRIED or self.left() <= RETRY_PAUSE_SECONDS + 1:
-                    raise
-                _logger.info("Bedrock did not answer (%s), asking it once more", error.reason)
-                time.sleep(RETRY_PAUSE_SECONDS)
+        try:
+            return (yield from self.answer_once(system, messages))
+        except AssistantUnavailable as error:
+            if error.reason not in RETRIED or self.left() <= RETRY_PAUSE_SECONDS + 1:
+                raise
+            _logger.info("Bedrock did not answer (%s), asking it once more", error.reason)
+            time.sleep(RETRY_PAUSE_SECONDS)
+        return (yield from self.answer_once(system, messages))
+
+    def answer_once(self, system, messages):
+        """One call of the model within the turn's time left."""
+        timeout = max(1, min(CALL_SECONDS, int(self.left())))
+        started = time.monotonic()
+        answered = yield from stream_round(
+            self.client, system, messages, list(self.offered.values()), timeout, self.deadline
+        )
+        stages.log_call(stages.STAGE_ACT, getattr(self.client, "model", ""), answered.usage, started)
+        return answered
 
     def help_answer(self, called):
         """Whether a text answers how MediLab works: the turn called only the guide and help and made no change, as

@@ -26,7 +26,7 @@ describe("Department plan", () => {
         cy.signInAs("tester");
         cy.visit(`/odoo/machine-schedule/${proposed.id}`);
         cy.get(".o_statusbar_buttons button[name=action_approve]").should("not.exist");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.visit(`/odoo/machine-schedule/${proposed.id}`);
         callAs(ADMINISTRATOR, "medilab.testing.method.step", "search_count", [
           [["method_id", "=", proposed.method_id[0]]],

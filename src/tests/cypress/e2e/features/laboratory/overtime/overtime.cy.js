@@ -26,7 +26,7 @@ describe("Planned OverTime", () => {
     const evening = odooTime(utcTime(day, 20, fixture.resourceZone));
     const night = odooTime(utcTime(day, 24, fixture.resourceZone));
 
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     callRefused("medilab.machine.booking", "write", [[booking], { starts_at: evening }]).should("contain", "is not free");
 
     newRecord("/odoo/overtimes");

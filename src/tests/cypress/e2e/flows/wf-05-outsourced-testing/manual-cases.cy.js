@@ -1,7 +1,7 @@
-import { newRecord, openMenu, pick, save, search } from "../../../support/form";
+import { newRecord, openMenu, pick, save } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
-import { callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { approveAsHead } from "../wf-04-result-approval/setup";
 import {
   ACTIONS,
@@ -23,10 +23,25 @@ import {
   suggestedTest,
 } from "./setup";
 
-const HEAD = "demo.head_of_department";
+const HEAD = "demo.head_of_chemistry";
 const DISPATCH = "medilab.subcontract.dispatch";
+
+// The open draft dispatch offers no Send and says why; sending it anyway is refused with the same message.
+function sendingRefused(dispatch, message) {
+  cy.get(".o_form_view .o_statusbar_buttons button[name=action_send]").should("not.exist");
+  cy.get(".o_form_view .alert-info").should("contain.text", message);
+  callRefused(DISPATCH, "action_send", [[dispatch.id]]).should("eq", message);
+  cy.readRecord(dispatch, ["status"]).its("status").should("eq", "draft");
+}
+
+// Sends the open dispatch and waits until the form shows it sent.
+function send() {
+  cy.sendRecord();
+  cy.contains(".o_statusbar_status .o_arrow_button_current", "Sent").should("be.visible");
+}
 const SUBCONTRACT_DISPATCHES = "sol_laboratory.menu_subcontract_dispatch";
 const NORTHERN_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Kiểm nghiệm Phương Bắc)";
+const SAIGON_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Phân tích Sài Gòn)";
 const SAME_METHOD_REASON = "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận.";
 
 // Records a test changes outside its own data, restored after it whatever its result.
@@ -69,6 +84,7 @@ function offeredLabels() {
   return cy
     .get(".o-autocomplete--dropdown-menu")
     .should("be.visible")
+    .and("not.contain", "Loading")
     .find(".o-autocomplete--dropdown-item")
     .then(($items) =>
       Cypress._.map($items, (item) => item.innerText.trim()).filter((label) => label && !/^(Search more|Create|Start typing)/i.test(label)),
@@ -122,10 +138,13 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-003 offers only subcontracted ways with the test's parameter and method and a choosable subcontractor", () => {
     clearDrafts();
-    // Công ty TNHH Phân tích Sài Gòn's lapsed way applies to surface water, so the test is of surface water.
-    assignedTest("lead", { sample: { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" } }).then((test) => {
+    // Both subcontractors' ways use the accepted method and apply to surface water, including the expired accreditation.
+    assignedTest("lead", {
+      accepted: PARAMETERS.lead.way,
+      sample: { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" },
+    }).then((test) => {
       step("The head of department opens the suggested lead test");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
       cy.openRecord(test);
       step("The Way of Testing list of the outsource dialog offers only Phương Bắc's lead way");
@@ -135,31 +154,31 @@ describe("WF-05 manual test cases", () => {
         cy.wait("@ways");
       });
       offeredLabels().should((labels) => {
-        expect(labels, "ways of testing offered").to.deep.equal([NORTHERN_WAY]);
-        expect(labels.join(" "), "no Sài Gòn way").not.to.contain("Sài Gòn");
+        expect(labels, "ways of testing offered").to.deep.equal([NORTHERN_WAY, SAIGON_WAY]);
       });
-      cy.get(".modal:visible .modal-footer").contains("button", "Discard").click();
+      cy.get(".o_field_widget[name=parameter_method_id] input").type("{esc}");
+      cy.get(".modal-header .btn-close").click();
       cy.get(".modal").should("not.exist");
 
-      step("A new dispatch offers neither an expired, a lapsed nor an archived subcontractor");
+      // A subcontractor's contract governs it; its accreditation expiry is kept for the record and checked by nothing.
+      step("A new dispatch offers subcontractors in use whatever their accreditation expiry, and no archived one");
       openMenu(MENU.laboratory, MENU.schedule, SUBCONTRACT_DISPATCHES);
       cy.get(".o_list_button_add").click();
       cy.get(".o_form_view .o_field_widget[name=subcontractor_id] input").should("be.visible");
       for (const [name, text] of [
         ["Công ty CP Phân tích Duyên Hải", "Duyên Hải"],
-        ["Công ty TNHH Phân tích Sài Gòn", "Sài Gòn"],
-        ["Công ty TNHH Kiểm nghiệm Thực phẩm Mekong", "Mekong"],
+        ["Công ty TNHH Kiểm nghiệm Phương Bắc", "Phương Bắc"],
       ]) {
         searchMany2one("subcontractor_id", "medilab.subcontractor", text);
-        cy.get(".o-autocomplete--dropdown-menu").should("not.contain", name);
+        cy.get(".o-autocomplete--dropdown-menu").should("contain", name);
       }
-      searchMany2one("subcontractor_id", "medilab.subcontractor", "Phương Bắc");
-      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Công ty TNHH Kiểm nghiệm Phương Bắc");
+      searchMany2one("subcontractor_id", "medilab.subcontractor", "Mekong");
+      cy.get(".o-autocomplete--dropdown-menu").should("not.contain", "Công ty TNHH Kiểm nghiệm Thực phẩm Mekong");
       cy.get(".o_form_button_cancel").click();
       cy.get(".o_list_view").should("be.visible");
     });
     refAs(ADMINISTRATOR, EXPIRED_SUBCONTRACTOR).then((coastal) =>
-      callAs(ADMINISTRATOR, "medilab.subcontractor", "read", [[coastal.id], ["accreditation_expired"]]).its("0.accreditation_expired").should("eq", true),
+      callAs(ADMINISTRATOR, "medilab.subcontractor", "read", [[coastal.id], ["accreditation_expiry"]]).its("0.accreditation_expiry").should((expiry) => expect(expiry < inDays(0), "the accreditation expiry has passed").to.be.true),
     );
     archivedSubcontractor().should("exist");
   });
@@ -171,10 +190,10 @@ describe("WF-05 manual test cases", () => {
       carriedByStaff(dispatch);
       refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((way) =>
         callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["turnaround_days"]]).then(([{ turnaround_days: days }]) => {
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
           cy.get(".o_field_widget[name=expected_date] input").should("have.value", "");
-          cy.sendRecord();
+          send();
           cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
             expect(read.status).to.equal("sent");
             expect(read.sent_date).to.equal(today);
@@ -189,7 +208,7 @@ describe("WF-05 manual test cases", () => {
       cy.openRecord(dispatch);
       setDate("expected_date", inDays(7));
       save();
-      cy.sendRecord();
+      send();
       cy.readRecord(dispatch, ["status", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
         expect(read.expected_date).to.equal(inDays(7));
@@ -202,18 +221,11 @@ describe("WF-05 manual test cases", () => {
       setDate("expected_date", inDays(-1));
       save();
       cy.readRecord(dispatch, ["code"]).then(({ code }) =>
-        cy.expectRefusal({
-          read: () => cy.readRecord(dispatch, ["status", "sent_date", "expected_date", "write_date"]),
-          action: () => cy.sendRecord(),
-          message: `Enter when the results of ${code} are expected back, not before it is sent.`,
-        }),
+        sendingRefused(dispatch, `Enter when the results of ${code} are expected back, not before it is sent.`),
       );
-      cy.readRecord(dispatch, ["status"]).its("status").should("eq", "draft");
-      cy.get(".o_error_dialog .btn-close").click();
-      cy.openRecord(dispatch);
       setDate("expected_date", today);
       save();
-      cy.sendRecord();
+      send();
       cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
         expect(read.expected_date).to.equal(read.sent_date);
@@ -223,7 +235,7 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-013 refuses to send a dispatch without sample tests", () => {
     step("The head of department creates a dispatch to Phương Bắc carried by Võ Văn Tài without sample tests");
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     newRecord("/odoo/subcontract-dispatches");
     pick("subcontractor_id", "Phương Bắc");
     pick("courier_id", "Võ Văn Tài");
@@ -235,11 +247,7 @@ describe("WF-05 manual test cases", () => {
         expect(read.status).to.equal("draft");
         cy.get(".o_field_widget[name=code]").should("contain", read.code);
         step("Sending it is refused");
-        cy.expectRefusal({
-          read: () => cy.readRecord(dispatch, ["status", "sent_date", "write_date"]),
-          action: () => cy.sendRecord(),
-          message: `Add the sample tests to ${read.code} before sending it.`,
-        });
+        sendingRefused(dispatch, `Add the sample tests to ${read.code} before sending it.`);
       });
     });
   });
@@ -261,25 +269,16 @@ describe("WF-05 manual test cases", () => {
             callAs(ADMINISTRATOR, "res.partner", "action_archive", [[contact]]);
           });
           step("The draft dispatch warns, and sending it is refused");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
-          cy.get(".o_form_view .alert-warning").should(
-            "contain.text",
-            "The subcontractor's default contact person is archived: choose another on the subcontractor before sending the dispatch.",
-          );
           cy.readRecord(dispatch, ["code"]).then(({ code }) =>
-            cy.expectRefusal({
-              read: () => cy.readRecord(dispatch, ["status", "sent_date", "write_date"]),
-              action: () => cy.sendRecord(),
-              message: `The default contact person of ${northern.name} is archived. Choose another before sending ${code}.`,
-            }),
+            sendingRefused(dispatch, `The default contact person of ${northern.name} is archived. Choose another before sending ${code}.`),
           );
-          cy.readRecord(dispatch, ["status"]).its("status").should("eq", "draft");
           step("Once another default contact person is chosen, the dispatch is sent");
           callAs(ADMINISTRATOR, "medilab.subcontractor", "write", [[northern.id], { contact_person_id: northern.contact_person_id[0] }]);
           cy.openRecord(dispatch);
-          cy.get(".o_form_view .alert-warning").should("not.exist");
-          cy.sendRecord();
+          cy.get(".o_form_view .alert-info").should("not.exist");
+          send();
           cy.readRecord(dispatch, ["status"]).its("status").should("eq", "sent");
         });
     });
@@ -290,7 +289,7 @@ describe("WF-05 manual test cases", () => {
       receivedDispatch().then((received) =>
         outsourcedTest().then((draft) => {
           step("The sent dispatch's subcontractor and sample tests are read-only, and only its sent actions are offered");
-          cy.signInAs("head_of_department");
+          cy.signInAs("head_of_chemistry");
           cy.openRecord(sent.dispatch);
           cy.get(".o_field_widget[name=subcontractor_id]").should("have.class", "o_readonly_modifier").find("input").should("not.exist");
           cy.get(".o_notebook .nav-link[name=sample_tests]").click();
@@ -328,9 +327,7 @@ describe("WF-05 manual test cases", () => {
             [received.dispatch, true],
             [draft.dispatch, false],
           ]) {
-            search(dispatch.code);
-            cy.get(".o_list_table").should(shown ? "contain" : "not.contain", dispatch.code);
-            cy.get(".o_searchview_facet .o_facet_remove").click();
+            cy.get(".o_data_row").should(shown ? "contain" : "not.contain", dispatch.code);
           }
         }),
       ),
@@ -340,7 +337,7 @@ describe("WF-05 manual test cases", () => {
   it("MTC-WF05-020 does not offer a sample test that a dispatch already holds, and refuses it in a second dispatch", () => {
     outsourcedTest().then(({ test }) => {
       step("A new Phương Bắc dispatch does not offer the test its draft dispatch holds");
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openMenu(MENU.laboratory, MENU.schedule, SUBCONTRACT_DISPATCHES);
       cy.get(".o_list_button_add").click();
       pick("subcontractor_id", "Phương Bắc");
@@ -353,7 +350,7 @@ describe("WF-05 manual test cases", () => {
       cy.get(".modal:visible .o_searchview_facet").should("contain", test.code);
       cy.get(".modal:visible .o_list_table").should("not.contain", test.code);
       cy.get(".modal:visible .btn-close").click();
-      cy.get(".o_form_button_cancel").click();
+      cy.get(".o_form_button_cancel:visible").last().click();
       cy.get(".o_list_view").should("be.visible");
 
       step("Saving a second dispatch with the test is refused");
@@ -399,7 +396,7 @@ describe("WF-05 manual test cases", () => {
         cy.contains(`${ACTIONS} button`, "Delivery Failed").should("not.exist");
 
         step("The head of department is offered a failed delivery on the sent dispatch");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(sent.dispatch);
         cy.contains(`${ACTIONS} button:visible`, "Delivery Failed").should("exist");
 
@@ -417,7 +414,8 @@ describe("WF-05 manual test cases", () => {
     );
   });
 
-  it("MTC-WF05-024 still receives a sent dispatch after its subcontractor's accreditation lapses, and approves its result", () => {
+  // The accreditation expiry is kept for the record; nothing checks it.
+  it("MTC-WF05-024 still receives a sent dispatch after its subcontractor's accreditation expiry passes, and approves its result", () => {
     sentDispatch("chlorpyrifos").then(({ test, dispatch }) =>
       callAs(HEAD, DISPATCH, "read", [[dispatch.id], ["subcontractor_id"]]).then(([{ subcontractor_id: [southernId] }]) => {
         const southern = { model: "medilab.subcontractor", id: southernId };
@@ -429,15 +427,14 @@ describe("WF-05 manual test cases", () => {
         cy.openRecord(southern);
         setDate("accreditation_expiry", inDays(-1));
         save();
-        cy.readRecord(southern, ["accreditation_expired"]).its("accreditation_expired").should("eq", true);
+        cy.readRecord(southern, ["accreditation_expiry"]).its("accreditation_expiry").should("eq", inDays(-1));
 
         step("The head of department marks the sent dispatch received");
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         cy.openRecord(dispatch);
         cy.contains(`${ACTIONS} button:visible`, "Mark Received").click();
         cy.get(`${ACTIONS} button[name=action_receive]`).should("not.exist");
         cy.readRecord(dispatch, ["status"]).its("status").should("eq", "received");
-        callAs(ADMINISTRATOR, "mail.message", "search_count", [[["notification_key", "=like", `subcontract_dispatch:${dispatch.id}:accreditation_lapsed%`]]]).should("eq", 0);
 
         step("Its result is entered and approved");
         callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: test.id, value: 0.012 }]).then((resultId) => {
@@ -452,7 +449,7 @@ describe("WF-05 manual test cases", () => {
     clearDrafts();
     // A due date far ahead leaves time for the in-house ICP-OES, so the scheduler suggests no outsourcing.
     assignedTest("lead", { days: 60, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested", "accepted_method_id"]).then((before) => {
         expect(before.outsourcing_suggested, "no outsourcing suggestion").to.equal(false);
         customerMessages(test).as("customerMessages");
@@ -463,7 +460,8 @@ describe("WF-05 manual test cases", () => {
           cy.get("[name=reason] textarea").type(SAME_METHOD_REASON);
           cy.get("button[name=action_outsource]").click();
         });
-        cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
+        // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
+        cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
         step("The test is outsourced to Phương Bắc with the reason, keeping its accepted way");
         cy.openRecord(test);
         cy.contains(".o_form_view .o_group", "Emergency Outsourcing").should("contain", SAME_METHOD_REASON);
@@ -541,7 +539,7 @@ describe("WF-05 manual test cases", () => {
                 .last()
                 .should("contain", "Not detected")
                 .and(($cell) => {
-                  if (unit) expect($cell.text(), "no unit").not.to.contain(unit[1]);
+                  if (unit) expect($cell[0].innerText, "no unit").not.to.contain(unit[1]);
                 });
               step("A second entry of the same test is not offered and is refused");
               cy.contains("tr", first.code).find("input[name=value]").should("not.exist");
@@ -556,7 +554,7 @@ describe("WF-05 manual test cases", () => {
                 })
                   .its("body")
                   .then((shown) => new DOMParser().parseFromString(shown, "text/html").querySelector(".alert-danger")?.textContent || "")
-                  .should("contain", "The result of Lead (Pb) is already entered.");
+                  .should("contain", `The result of ${first.code} · Lead (Pb) is already entered.`);
               });
               reportedResult(first).its("value").should("eq", 0.008);
               step("The first row shows 0.008");

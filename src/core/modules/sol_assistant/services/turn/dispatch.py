@@ -12,6 +12,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     CONVERSATION_CONTEXT,
     MODE_ACT,
     MODE_READ_ONLY,
+    ORIGIN_WEB,
     SUMMARY_SIGN,
 )
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
@@ -41,11 +42,13 @@ SIGNING_NOTE = (
 
 @dataclass
 class CallScope:
-    """What a call runs within: the conversation, its mode and the ids of the records its answers gave."""
+    """What a call runs within: the conversation, its mode, the ids of the records its answers gave, and where the
+    turn was asked, which its actions keep as their origin."""
 
     conversation_id: int
     mode: str
     known_ids: set = field(default_factory=set)
+    origin: str = ORIGIN_WEB
 
     def learn(self, answer):
         """Remember the ids of the records an answer gave."""
@@ -94,7 +97,7 @@ def kept_to_sign(environment, scope, operation, call, data, step):
     the signature anyway."""
     with environment() as env:
         action, withdrawn = actions.propose(
-            env, scope.conversation_id, scope.mode, operation, call, {"kind": SUMMARY_SIGN, **step}
+            env, scope.conversation_id, scope.mode, operation, call, {"kind": SUMMARY_SIGN, **step}, scope.origin
         )
         values = actions.action_values(env, actions.keep_signing(env, action, step, data))
         cards = [actions.action_values(env, card) for card in withdrawn]
@@ -151,7 +154,9 @@ def dispatch(environment, offered, call, scope):
         return kept_to_sign(environment, scope, operation, call, data, step)
     at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope) and not to_tick
     with environment() as env:
-        action, withdrawn = actions.propose(env, scope.conversation_id, scope.mode, operation, call, summary)
+        action, withdrawn = actions.propose(
+            env, scope.conversation_id, scope.mode, operation, call, summary, scope.origin
+        )
         if at_once:
             action = actions.run(env, action.id)
         values = actions.action_values(env, action)

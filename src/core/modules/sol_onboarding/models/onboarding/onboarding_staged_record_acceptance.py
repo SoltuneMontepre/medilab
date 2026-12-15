@@ -391,9 +391,9 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
         self.ensure_one()
         if self.kind == KIND_SCOPE_LINE and not self.scope_line_complete:
             return self.browse()
-        needs = self.browse().union(*self._needs().values())
+        needs = self.browse().union(self._needs().values())
         for method in self._scope_methods().filtered(lambda method: method.action != ACTION_UPDATE):
-            needs |= self.browse().union(*method._needs().values())
+            needs |= self.browse().union(method._needs().values())
         if self.kind == KIND_SCOPE_LINE:
             needs |= self.parent_id | self._live_parameter_records()
         for line in self._complete_scope_lines():

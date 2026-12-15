@@ -18,6 +18,7 @@
         <field name="partner_id" ref="demo_res_partner_southern_residue" />
         <field name="contact_person_id" ref="demo_res_partner_southern_residue_contact" />
         <field name="accreditation_number">VILAS 9004</field>
+        <field name="contract_reference">HD-2025/09</field>
         <field name="note">Accreditation without expiry date.</field>
     </record>
     <record id="demo_subcontractor_mekong_food_testing" model="medilab.subcontractor">

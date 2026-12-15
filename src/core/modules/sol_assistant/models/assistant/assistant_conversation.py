@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
+from odoo.fields import Domain
 
 from odoo.addons.sol_assistant.constants.assistant import (
     ACTION_CANCELLED,
@@ -90,4 +91,4 @@ class AssistantConversation(models.Model, AssistantConversationBase):
 
     def _cleanup_domain(self, cutoff):
         """The conversations the cleanup job removes with their messages: last used before the cutoff."""
-        return [("last_used_at", "<", cutoff)]
+        return Domain("last_used_at", "<", cutoff)

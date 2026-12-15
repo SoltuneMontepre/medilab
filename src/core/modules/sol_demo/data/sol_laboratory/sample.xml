@@ -227,7 +227,7 @@
         <field name="condition">insufficient</field>
         <field name="condition_note">Below the minimum amount for the sample type.</field>
         <field name="recollection_requested_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
-        <field name="recollection_requested_by_id" ref="demo_person_head_of_department" />
+        <field name="recollection_requested_by_id" ref="demo_person_head_of_chemistry" />
         <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_chlorpyrifos')})]" />
     </record>
     <!-- Insufficient on arrival; the head of Chemistry has not asked for it to be collected again yet. -->

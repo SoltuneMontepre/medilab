@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
@@ -18,6 +18,16 @@ if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingPlanBase
 else:
     MachineBookingPlanBase = object
+
+
+# What a recalculation of the plans reads again and again and does not change: working time, machines held past their
+# end and room closures.
+PLAN_CACHE_CONTEXT = "_medilab_plan_cache"
+
+
+class PlanCache:
+    def __init__(self):
+        self.values = {}
 
 
 # Lịch Đặt Máy: a department's plan is its proposed bookings, which the head approves.
@@ -43,6 +53,13 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
         """
         # ponytail: a department's whole plan is recalculated on every change; start from the changed test if plans
         # grow long.
+        planner = self
+        if not isinstance(self.env.context.get(PLAN_CACHE_CONTEXT), PlanCache):
+            planner = self.with_context(**{PLAN_CACHE_CONTEXT: PlanCache()})
+        planner._plan_departments(departments)
+
+    @api.model
+    def _plan_departments(self, departments):
         tests = self.env[MODEL_SAMPLE_TEST].sudo()
         for department in departments.sudo():
             proposals = self._plan_proposals(department)
@@ -116,6 +133,31 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
         return reserved
 
     @api.model
+    def _cached(self, key, compute):
+        cache = self.env.context.get(PLAN_CACHE_CONTEXT)
+        if not isinstance(cache, PlanCache):
+            return compute()
+        if key not in cache.values:
+            cache.values[key] = compute()
+        return cache.values[key]
+
+    @api.model
+    def _working_time(self, person, start, end):
+        return list(
+            self._cached(("working", person.id, start, end), lambda: super(MachineBookingPlan, self)._working_time(person, start, end))
+        )
+
+    @api.model
+    def _machine_held_until(self, machine, now, ignore, preload):
+        key = ("held", machine.id, now, tuple(ignore.ids) if ignore else (), preload is not None)
+        return self._cached(key, lambda: super(MachineBookingPlan, self)._machine_held_until(machine, now, ignore, preload))
+
+    @api.model
+    def _room_closures(self, rooms):
+        key = ("closures", frozenset(step.location_id.id for step, _offset, _length in rooms), fields.Datetime.now())
+        return self._cached(key, lambda: super(MachineBookingPlan, self)._room_closures(rooms))
+
+    @api.model
     def _flag_no_slot(self, test, person, department, found):
         """Suggest outsourcing a test the plan found no slot for by its due date, unless only its assignee, the person,
         is not free: when another authorized person of the department has a slot, flag that instead."""
@@ -134,7 +176,13 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
         that a normal or due-soon test joins a run, unless that leaves a test late that the earliest slots finish by its
         internal due date. Nothing is written."""
         joined = self._place_in_order(department, ordered, placed, authorized, join=True)
-        if all(self._slot_in_time(booking, joined[booking]) for booking in ordered):
+        # A test already past its due date is late in every placement, so only the others decide.
+        now = fields.Datetime.now()
+        if all(
+            self._slot_in_time(booking, joined[booking])
+            or (booking.sample_test_id.due_date and booking.sample_test_id.due_date <= now)
+            for booking in ordered
+        ):
             return joined
         earliest = self._place_in_order(department, ordered, placed, authorized, join=False)
         if any(

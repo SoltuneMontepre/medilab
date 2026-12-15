@@ -43,7 +43,7 @@ class OperationRegistryTest(TransactionCase):
 
     def test_an_operation_without_a_tier_or_a_summary_is_refused(self):
         with self.assertRaises(ValueError):
-            assistant_operation("task.check", "Check.", SCHEMA, None)
+            assistant_operation("task.check", "Check.", SCHEMA, "")
         with self.assertRaises(ValueError):
             assistant_operation("test.change", "Assign.", SCHEMA, TIER_WRITE)
         self.assertNotIn("task.check", declared_operations())
