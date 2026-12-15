@@ -314,13 +314,53 @@ export function oneSampleAtATime(parameter = PARAMETERS.nitrite) {
     .then(({ id }) => callAs(ADMINISTRATOR, "medilab.parameter.method", "search_read", [[["parameter_id", "=", id]]], { fields: ["method_id"] }))
     .then((ways) =>
       callAs(ADMINISTRATOR, "medilab.machine.method", "search_read", [[["method_id", "in", ways.map((way) => way.method_id[0])]]], {
-        fields: ["capacity"],
+        fields: ["machine_id", "method_id", "capacity"],
       }),
     )
-    .then((capacities) => {
-      changedCapacities.push(...capacities);
-      return callAs(ADMINISTRATOR, "medilab.machine.method", "write", [capacities.map(({ id }) => id), { capacity: 1 }]);
+    .then((links) => splitSharedRuns(links).then(() => links))
+    .then((links) => {
+      changedCapacities.push(...links.map(({ id, capacity }) => ({ id, capacity })));
+      return callAs(ADMINISTRATOR, "medilab.machine.method", "write", [links.map(({ id }) => id), { capacity: 1 }]);
     });
+}
+
+// A scheduled run of several samples, such as the one sol_demo seeds on the UV-Vis, refuses a capacity of 1. The head
+// splits it: each sample after the first moves to the earliest free time from the end of the run, which the booking
+// form offers.
+function splitSharedRuns(links) {
+  const linked = (booking) =>
+    links.some((link) => link.machine_id[0] === booking.machine_id[0] && link.method_id[0] === booking.method_id[0]);
+  return callAs(ADMINISTRATOR, "medilab.machine.booking", "search_read", [[
+    ["machine_id", "in", links.map((link) => link.machine_id[0])],
+    ["method_id", "in", links.map((link) => link.method_id[0])],
+    ["status", "=", "scheduled"],
+  ]], { fields: ["machine_id", "method_id", "person_id", "starts_at", "ends_at", "sample_test_id"], order: "id" })
+    .then((bookings) => bookings.filter(linked))
+    .then((bookings) => bookings.length
+      ? callAs(ADMINISTRATOR, "medilab.sample.test", "read", [bookings.map((booking) => booking.sample_test_id[0]), ["sample_id"]])
+        .then((tests) => {
+          const sampleOf = Object.fromEntries(tests.map((test) => [test.id, test.sample_id[0]]));
+          const runs = Cypress._.groupBy(bookings, (booking) =>
+            [booking.machine_id[0], booking.method_id[0], booking.starts_at, booking.ends_at].join());
+          return Object.values(runs).map((run) => {
+            const [first] = run;
+            return run.filter((booking) => sampleOf[booking.sample_test_id[0]] !== sampleOf[first.sample_test_id[0]]);
+          });
+        })
+      : [])
+    .then((runs) => runs.forEach((extra) => {
+      // Each moved sample starts looking where the one before it ends, so the moved samples do not share a run again.
+      let from = extra[0]?.ends_at;
+      extra.forEach((booking) =>
+        cy.then(() => callAs(HEAD, "medilab.machine.booking.book", "get_preview", [booking.id, booking.machine_id[0], booking.person_id[0], from]))
+          .then((preview) => {
+            const slot = preview.verdict === "conflict" ? preview.earliest : preview.start;
+            expect(slot, `a free time for ${booking.sample_test_id[1]} after its shared run`).to.be.a("string");
+            return callAs(HEAD, "medilab.machine.booking", "write", [[booking.id], { starts_at: slot }])
+              .then(() => callAs(HEAD, "medilab.machine.booking", "read", [[booking.id], ["ends_at"]]))
+              .then(([read]) => (from = read.ends_at));
+          }));
+    }));
 }
 
 // A task the head of department gives the tester by hand, planned to start in ten minutes.
