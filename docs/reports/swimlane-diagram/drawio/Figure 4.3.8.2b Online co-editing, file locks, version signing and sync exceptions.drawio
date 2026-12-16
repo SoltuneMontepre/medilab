@@ -200,13 +200,13 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="f_edge2" edge="1" parent="f" source="f_folder" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_msg54" value="RAW or signed REPORT">
+        <mxCell id="f_edge2" edge="1" parent="f" source="f_folder" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_msg54" value="RAW or REPORT">
           <mxGeometry relative="1" x="-0.4783" as="geometry">
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="f_edge3" edge="1" parent="f" source="f_folder" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_jwt" value="WORKING or RESULT">
-          <mxGeometry relative="1" x="-0.1833" as="geometry">
+        <mxCell id="f_edge3" edge="1" parent="f" source="f_folder" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_jwt" value="WORKING, RESULT or uncategorized">
+          <mxGeometry relative="1" x="0.37" as="geometry">
             <Array as="points">
               <mxPoint x="1480" y="270" />
             </Array>

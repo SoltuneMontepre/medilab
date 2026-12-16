@@ -34,8 +34,8 @@
         <mxCell id="f_f_SF10_h1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Move or cancel a department booking, which pins it" vertex="1">
           <mxGeometry height="63" width="170" x="675" y="238" as="geometry" />
         </mxCell>
-        <mxCell id="f_f_SF10_t3" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Move or cancel own not- started booking" vertex="1">
-          <mxGeometry height="48" width="170" x="915" y="356" as="geometry" />
+        <mxCell id="f_f_SF10_t3" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Cancel own not-started booking, or move a proposed one" vertex="1">
+          <mxGeometry height="63" width="170" x="915" y="348.5" as="geometry" />
         </mxCell>
         <mxCell id="f_f_SF10_t4" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Mark own test urgent with a reason" vertex="1">
           <mxGeometry height="48" width="170" x="1115" y="246" as="geometry" />
@@ -73,7 +73,7 @@
         <mxCell id="f_f_SF10_h5" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Free capacity with OverTime or another machine" vertex="1">
           <mxGeometry height="63" width="170" x="675" y="898" as="geometry" />
         </mxCell>
-        <mxCell id="f_f_SF10_schedule" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="On the head&#39;s approval: reserve tester, required locations and machine if needed" vertex="1">
+        <mxCell id="f_f_SF10_schedule" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Reserve tester, required locations and machine if needed" vertex="1">
           <mxGeometry height="78" width="170" x="235" y="1001" as="geometry" />
         </mxCell>
         <mxCell id="f_f_SF10_h4" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Assess risk, leave or unavailable room" vertex="1">
@@ -94,7 +94,7 @@
         <mxCell id="f_f_SF10_date_1_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=top;" value="→ SF-07" vertex="1">
           <mxGeometry height="42" width="200" x="660" y="1165" as="geometry" />
         </mxCell>
-        <mxCell id="f_f_SF10_t2" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Enter the result and free the machine" vertex="1">
+        <mxCell id="f_f_SF10_t2" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Enter the result, freeing the booking&#x27;s place" vertex="1">
           <mxGeometry height="48" width="170" x="915" y="1126" as="geometry" />
         </mxCell>
         <mxCell id="f_f_SF10_done" parent="f" style="shape=endState;html=0;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">

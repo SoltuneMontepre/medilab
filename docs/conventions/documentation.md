@@ -52,6 +52,6 @@ The [assistant](../specs/assistant.md#application-guide-and-help) does not read 
 - Story IDs are permanent. A new story takes the next unused number of its prefix, wherever it is placed; a removed story's ID is never reused; existing stories are never renumbered. Feature headings list the IDs they cover, such as (US-SK02, US-SK12).
 - Each feature has rules in a table, acceptance criteria as a list, and a state diagram when something has states.
 - Shared requirements use `SH-nn` IDs and are referred to by ID from module documents.
-- Diagrams are Mermaid in fenced code blocks.
+- Diagrams are Mermaid in fenced code blocks. A diagram of the capstone report in `reports/` may instead be a draw.io file with a script that writes its picture, as its folder's readme says.
 - End a document with **Related documents**.
 - Use relative links, and check them after moving or renaming a file.
