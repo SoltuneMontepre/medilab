@@ -135,6 +135,7 @@ Pop-Location
 | `Cypress executable not found` / `No version of Cypress is installed` | Retry `task test:e2e:open` or `task test:e2e`; both run `cypress install` even when `bun install` reports no dependency changes. If a direct CLI invocation needs repair, run `bunx cypress install` from `src/tests`. Check `CYPRESS_INSTALL_BINARY` if installation was disabled. |
 | `Odoo is not reachable` / `Cypress could not verify that this server is running` | Check the printed URL. Run `task up` in the checkout that owns that demo, open the URL yourself, and inspect `task logs`. Pass `MEDILAB_URL` when the running demo uses another port. |
 | `curl: (23) client returned ERROR on write` after `Starting Odoo` | This is a response-output error in the readiness probe. Open the printed Odoo URL to check the server. The Task readiness command discards the response through its portable shell redirection. |
+| `Connection to "<route>" couldn't be established or was interrupted` / `fetch failed` / `read ECONNRESET` in the middle of a run | Odoo restarted. Search its log, `task logs` or the `e2e-odoo-log-<n>` artifact of a failed CI job, for `Initiating server reload`; the lines before it name the limit a thread reached. |
 | Demo login fails | Confirm demo data was installed and `MEDILAB_DEMO_PASSWORD` matches the password set at installation. |
 | Odoo screens stay empty in Cypress Electron under Wayland | Electron draws no frames there, so Odoo never mounts. Start the run with `ELECTRON_EXTRA_LAUNCH_ARGS=--ozone-platform=x11`. |
 
