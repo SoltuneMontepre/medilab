@@ -18,7 +18,11 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.signing import DIGITAL_SIGNING_JOB, UNSIGNED_PRINT_CONTEXT
 from odoo.addons.sol_laboratory.services.pdf_signing import certificate_chain, check_pdf, sign_pdf
-from odoo.addons.sol_laboratory.services.vnpt_smartca_client import VnptSmartcaError, vnpt_smartca_client
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
+    VnptSmartcaError,
+    VnptSmartcaRejected,
+    vnpt_smartca_client,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_digital_signing_mixin as DigitalSigningMixinBase
@@ -164,13 +168,33 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
         self.ensure_one()
         return f"{self._name}:{self.id}:{self.document_version}"
 
+    def _digital_signing_description(self):
+        """What the VNPT SmartCA app shows the certificate holder about the signing: the document's name."""
+        self.ensure_one()
+        return self.display_name
+
     def _digital_signing_start(self):
         """Sign the PDF of each fully signed document now. When VNPT SmartCA fails, the approval stands: the signing is
-        queued for the signing job and the user is told."""
+        queued for the signing job and the user is told. A signing the certificate holder refused is not retried until
+        a person asks for it."""
         for document in self.sudo():
             try:
                 with self.env.cr.savepoint():
                     document._digital_sign()
+            except VnptSmartcaRejected as error:
+                document._digital_signing_refused(error)
+                self.env.user._bus_send(
+                    "simple_notification",
+                    {
+                        "type": "warning",
+                        "sticky": True,
+                        "message": self.env._(
+                            "%s is approved, but the certificate holder refused its digital signature in the VNPT "
+                            "SmartCA app. It is not retried automatically; use Retry Digital Signing to ask again.",
+                            document.display_name,
+                        ),
+                    },
+                )
             except VnptSmartcaError as error:
                 document._audit("error", self.env._("VNPT SmartCA did not sign the PDF: %s", error))
                 self.env[MODEL_SCHEDULED_JOB].queue(
@@ -196,15 +220,45 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
             raise UserError(self.env._("%s has no PDF waiting for its digital signature.", self.display_name))
         try:
             self.sudo()._digital_sign()
+        except VnptSmartcaRejected as error:
+            self.sudo()._digital_signing_refused_apart(error)
+            raise self._digital_signing_refusal_error() from error
         except VnptSmartcaError as error:
             raise UserError(self.env._("VNPT SmartCA could not sign the PDF. It is retried automatically.")) from error
         return True
+
+    def _digital_signing_refused(self, error):
+        """Stop the signing the certificate holder refused: its queued item fails for good, which alerts the
+        administrator, so the signing job does not ask the holder again."""
+        self.ensure_one()
+        self._audit("error", self.env._("VNPT SmartCA did not sign the PDF: %s", error))
+        item = self.env[MODEL_SCHEDULED_JOB].queue(DIGITAL_SIGNING_JOB, self._digital_signing_key(), document=self)
+        item._fail(str(error))
+        item.job_id._item_failed(item)
+        self.invalidate_recordset(["digital_signing_pending"])
+
+    def _digital_signing_refused_apart(self, error):
+        # The error shown next rolls the request back, so the refusal is recorded in a transaction of its own.
+        with self.env.registry.cursor() as cr:
+            self.with_env(self.env(cr=cr))._digital_signing_refused(error)
+
+    def _digital_signing_refusal_error(self):
+        return UserError(
+            self.env._(
+                "The certificate holder refused the digital signature of %s in the VNPT SmartCA app. It is not retried "
+                "automatically; use Retry Digital Signing to ask again.",
+                self.display_name,
+            )
+        )
 
     def _digital_signed_pdf(self):
         """The digitally signed PDF of the fully signed document, signed now when it has none yet."""
         self.ensure_one()
         try:
             signature = self.sudo()._digital_sign()
+        except VnptSmartcaRejected as error:
+            self.sudo()._digital_signing_refused_apart(error)
+            raise self._digital_signing_refusal_error() from error
         except VnptSmartcaError as error:
             raise UserError(
                 self.env._(
@@ -224,8 +278,11 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
         client = vnpt_smartca_client()
         certificate = self.env[MODEL_SIGNING_CERTIFICATE]._signing()
         chain = certificate_chain(certificate.certificate_chain)
+        description = self._digital_signing_description()
         signed = sign_pdf(
-            pdf, chain, lambda digest: client.sign_hash(certificate.credential_id, digest, self.display_name)
+            pdf,
+            chain,
+            lambda digest: client.sign_hash(certificate.credential_id, digest, self.display_name, description),
         )
         check = check_pdf(signed)
         if not (check and check.signature_valid and check.certificate == chain[0]):
