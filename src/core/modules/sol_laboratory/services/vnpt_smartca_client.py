@@ -35,6 +35,8 @@ CONFIRMATION_INTERVAL = 3
 SUCCESS = 200
 # The message of a signing SmartCA no longer waits for.
 EXPIRED = "EXPIRED"
+# The message of a signing the certificate holder refused in the app.
+REJECTED = "REJECTED"
 # SmartCA shows a document id of unaccented letters, digits, underscores, hyphens and spaces only.
 NAME_UNSAFE = re.compile(r"[^A-Za-z0-9_\- ]")
 NAME_LENGTH = 60
@@ -42,6 +44,10 @@ NAME_LENGTH = 60
 
 class VnptSmartcaError(Exception):
     """VNPT SmartCA is not configured, cannot be reached or did not sign; a later attempt can still succeed."""
+
+
+class VnptSmartcaRejected(VnptSmartcaError):
+    """The certificate holder refused the signing in the VNPT SmartCA app; only a person asks for it again."""
 
 
 class VnptSmartcaClient:
@@ -71,13 +77,14 @@ class VnptSmartcaClient:
             raise VnptSmartcaError("VNPT SmartCA returned no list of certificates")
         return certificates
 
-    def sign_hash(self, serial_number, digest, document_name):
-        """The RSA signature the certificate makes of a SHA-256 digest."""
+    def sign_hash(self, serial_number, digest, document_name, description=None):
+        """The RSA signature the certificate makes of a SHA-256 digest. The app shows the description, the document
+        name by default."""
         transaction = _transaction()
         request = {
             **self._account(),
             "transaction_id": transaction,
-            "transaction_desc": document_name,
+            "transaction_desc": description or document_name,
             "serial_number": serial_number,
             "sign_files": [
                 {
@@ -108,14 +115,16 @@ class VnptSmartcaClient:
 
     def _confirmed_signature(self, transaction):
         # SmartCA finds a signing by the transaction id the client sent, and reports one that waits for the app's
-        # confirmation without a signature, so any answer without one is checked again until the signing expires or
-        # the wait ends.
+        # confirmation without a signature, so any answer without one is checked again until the holder refuses it, it
+        # expires or the wait ends.
         deadline = time.monotonic() + CONFIRMATION_WAIT
         while True:
             body = self._post(f"/v1/signatures/sign/{transaction}/status", {}, accept_refusal=True)
             signature = _signature(body)
             if signature:
                 return signature
+            if body.get("message") == REJECTED:
+                raise VnptSmartcaRejected("The certificate holder refused the signing in the VNPT SmartCA app")
             if body.get("message") == EXPIRED:
                 raise VnptSmartcaError("The signing expired before the certificate holder confirmed it in the app")
             if time.monotonic() >= deadline:
