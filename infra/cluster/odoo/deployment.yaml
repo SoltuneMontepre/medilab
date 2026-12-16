@@ -78,6 +78,8 @@ spec:
               value: "1"
             - name: MEDILAB_MOBILE_RELEASES_FILE
               value: /mnt/releases/mobile-catalog.json
+            - name: MEDILAB_PUBLIC_URL
+              value: https://lims.soltunemontepre.tech
           ports:
             - name: http
               containerPort: 8069

@@ -172,7 +172,7 @@ describe("WF-05 Outsourced testing", () => {
         expect(read.courier_id[1]).to.equal("Võ Văn Tài");
         expect(read.delivery_service).to.equal(SERVICE);
         expect(read.tracking_number).to.equal(TRACKING);
-        expect(read.expected_date).to.equal(inDays(NORTHERN_TURNAROUND));
+        expect(read.expected_date).to.equal(workingDaysAfter(inDays(0), NORTHERN_TURNAROUND));
       });
     });
   });
