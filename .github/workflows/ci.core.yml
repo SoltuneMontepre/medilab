@@ -503,6 +503,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Save the Odoo log
+        if: failure()
+        run: python tools/scripts/local_compose.py logs --no-color --no-log-prefix odoo > "$RUNNER_TEMP/odoo.log" 2>&1
+
+      - name: Upload the Odoo log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-odoo-log-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/odoo.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   coverage:
     needs: [changes, test-runner]
     if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && needs.test-runner.result == 'success' }}
