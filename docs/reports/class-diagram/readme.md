@@ -818,5 +818,5 @@ classDiagram
 ## Related documents
 
 - [State diagrams](../state-diagram/readme.md)
-- [Sequence diagrams](../sequence-diagram/readme.md)
+- [Swimlane diagrams](../swimlane-diagram/readme.md)
 - [Reports](../readme.md)

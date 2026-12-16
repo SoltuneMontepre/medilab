@@ -1,0 +1,165 @@
+<mxfile host="Electron">
+  <diagram id="4.3.4.2c" name="SF-05 Machine calibration and unavailability">
+    <mxGraphModel dx="2113" dy="1653" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f" parent="1" style="swimlane;startSize=40;container=1;collapsible=0;html=0;fillColor=#FFFFFF;fontColor=#000000;strokeColor=#000000;strokeWidth=2;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=15;fontFamily=Helvetica;align=left;spacingLeft=12;" value="SF-05 Machine calibration and unavailability" vertex="1">
+          <mxGeometry height="1115" width="960" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane0" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="Administrator" vertex="1">
+          <mxGeometry height="1075" width="240" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane1" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="System" vertex="1">
+          <mxGeometry height="1075" width="240" x="240" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane2" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="Head of Department" vertex="1">
+          <mxGeometry height="1075" width="240" x="480" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane3" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="Tester" vertex="1">
+          <mxGeometry height="1075" width="240" x="720" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_trigger" parent="f" style="ellipse;html=0;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="110" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_trigger_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=bottom;" value="Calibration is absent or expired, maintenance is planned or overdue, or a machine breaks or enters repair." vertex="1">
+          <mxGeometry height="42" width="200" x="20" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_a1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Record calibration, maintenance or repair availability" vertex="1">
+          <mxGeometry height="63" width="170" x="35" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_q" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Return affected not-started bookings to the plan" vertex="1">
+          <mxGeometry height="63" width="170" x="275" y="348" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_h1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Assess the interrupted result: usable, retest or more sample" vertex="1">
+          <mxGeometry height="63" width="170" x="515" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_out_q_0" parent="f" style="shape=sumEllipse;perimeter=ellipsePerimeter;html=0;fillColor=#FFFFFF;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="22" width="22" x="349" y="699" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_out_q_0_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=top;" value="→ SF-10" vertex="1">
+          <mxGeometry height="42" width="200" x="260" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_other" parent="f" style="rhombus;whiteSpace=wrap;html=1;spacingLeft=30;spacingRight=30;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Machine linked to the same method?" vertex="1">
+          <mxGeometry height="80" width="170" x="275" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_t2" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Retest as a new result with a new booking when required" vertex="1">
+          <mxGeometry height="63" width="170" x="755" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_h2" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Review unplaced work and deadline risk" vertex="1">
+          <mxGeometry height="48" width="170" x="515" y="576" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_t1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Receive revised schedule or risk notice" vertex="1">
+          <mxGeometry height="48" width="170" x="755" y="466" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_wait" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Stay unplaced; Sales handles customer impact" vertex="1">
+          <mxGeometry height="63" width="170" x="275" y="568" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_trigger2" parent="f" style="ellipse;html=0;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="110" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_trigger2_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=bottom;" value="Repair, maintenance or calibration done" vertex="1">
+          <mxGeometry height="42" width="200" x="20" y="654" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_a2" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Record service completion and valid calibration" vertex="1">
+          <mxGeometry height="63" width="170" x="35" y="788" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_fit" parent="f" style="rhombus;whiteSpace=wrap;html=1;spacingLeft=30;spacingRight=30;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="All booking conditions satisfied?" vertex="1">
+          <mxGeometry height="80" width="170" x="275" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_blocked" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="No new booking until every condition is satisfied" vertex="1">
+          <mxGeometry height="63" width="170" x="275" y="898" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF05_available" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Machine can be booked" vertex="1">
+          <mxGeometry height="46" width="170" x="275" y="1017" as="geometry" />
+        </mxCell>
+        <mxCell id="f_edge0" edge="1" parent="f" source="f_f_SF05_a1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_q" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge1" edge="1" parent="f" source="f_f_SF05_a1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_h1" value="booking interrupted by a fault">
+          <mxGeometry relative="1" x="-0.1613" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge2" edge="1" parent="f" source="f_f_SF05_h1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_t2" value="retest">
+          <mxGeometry relative="1" x="-0.2629" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge3" edge="1" parent="f" source="f_f_SF05_q" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_other" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge4" edge="1" parent="f" source="f_f_SF05_other" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_t1" value="yes">
+          <mxGeometry relative="1" x="-0.8877" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge5" edge="1" parent="f" source="f_f_SF05_other" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_h2" value="no">
+          <mxGeometry relative="1" x="-0.758" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="550" />
+              <mxPoint x="600" y="550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge6" edge="1" parent="f" source="f_f_SF05_h2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_wait" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge7" edge="1" parent="f" source="f_f_SF05_a2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_fit" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge8" edge="1" parent="f" source="f_f_SF05_fit" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="f_f_SF05_available" value="yes">
+          <mxGeometry relative="1" x="-0.408" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="820" />
+              <mxPoint x="460" y="1000" />
+              <mxPoint x="460" y="1040" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge9" edge="1" parent="f" source="f_f_SF05_fit" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_blocked" value="no">
+          <mxGeometry relative="1" x="-0.3766" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge10" edge="1" parent="f" source="f_f_SF05_blocked" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_a2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="930" />
+              <mxPoint x="20" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge11" edge="1" parent="f" source="f_f_SF05_q" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_out_q_0" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="380" />
+              <mxPoint x="260" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge12" edge="1" parent="f" source="f_f_SF05_trigger" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_a1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge13" edge="1" parent="f" source="f_f_SF05_trigger2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF05_a2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
