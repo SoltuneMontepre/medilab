@@ -11,6 +11,7 @@ Documents, diagrams and supporting material that belong to no other folder.
 - [Activity diagrams](activity-diagram/readme.md): the system activity map and an activity diagram per business flow, with the script that builds their website, PDF and zip
 - [Activity diagram website](https://soltunemontepre.github.io/medilab/): the system activity map with a page per flow, built by `activity-diagram/site/build.py` and published with GitHub Pages
 - [Swimlane diagrams](swimlane-diagram/readme.md): the swimlane diagrams of the capstone report's detailed design, with a lane for each person and system and the steps each of them takes
+- [BPMN diagrams](bpmn-diagram/readme.md): the business processes of service testing as BPMN 2.0 diagrams in Vietnamese, an overview and eight processes, compared step by step with MediLab in Annex 02 of the requirement confirmation, which the company signs
 - [Class diagrams](class-diagram/readme.md): the class diagrams of the capstone report's detailed design, with the models, fields and actions of each design area
 - [State diagrams](state-diagram/readme.md): the state diagrams of the capstone report's detailed design, with the statuses the system stores and the events that change them
 - [Package diagram](package-diagram/readme.md): the UML package diagram of the capstone report, with the modules it covers and the Odoo packages they depend on
