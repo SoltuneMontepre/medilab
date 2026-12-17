@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 
+from odoo.addons.sol_laboratory.constants.audit import MASK_PERSONAL
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_LOCK_MIXIN,
@@ -27,15 +28,15 @@ class RequestParty(models.Model, RequestPartyBase):
         # The name of the company or person the document is made out to.
         name = fields.Char(index="trigram")
         # The address printed under the name, on one or more lines.
-        address = fields.Text()
+        address = fields.Text(audit_mask=MASK_PERSONAL)
         # The party's tax ID.
-        vat = fields.Char(string="Tax ID")
+        vat = fields.Char(string="Tax ID", audit_mask=MASK_PERSONAL)
         # The person to contact about the document.
         contact_name = fields.Char(string="Contact")
         # The phone number to reach the party on.
-        phone = fields.Char()
+        phone = fields.Char(audit_mask=MASK_PERSONAL)
         # The e-mail address to reach the party at.
-        email = fields.Char(string="E-mail")
+        email = fields.Char(string="E-mail", audit_mask=MASK_PERSONAL)
 
     @api.model
     def _values_of(self, customer, contact):

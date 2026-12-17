@@ -20,6 +20,9 @@
                     decoration-danger="not feasible"
                     class="o_plan_push_preview"
                 />
+                <p class="text-muted mb-0" invisible="feasible">
+                    Choose another machine or start. The push-back can be asked for once nothing stands in the way.
+                </p>
                 <footer>
                     <button
                         name="action_request"

@@ -199,8 +199,7 @@ $o-assistant-space-4: 16px;
                 display: block;
             }
 
-            thead,
-            .o_assistant_table_empty {
+            thead {
                 display: none;
             }
 
@@ -230,7 +229,7 @@ $o-assistant-space-4: 16px;
             &:not(.o_assistant_table_grid)
                 tr:not(.o_assistant_table_lines)
                 .o_assistant_table_value:not(.o_assistant_table_empty)
-                ~ .o_assistant_table_value::before {
+                ~ .o_assistant_table_value:not(.o_assistant_table_empty)::before {
                 content: " · ";
                 color: $ml-text-muted;
             }
@@ -242,6 +241,11 @@ $o-assistant-space-4: 16px;
                     content: attr(data-label) ": ";
                     color: $ml-text-muted;
                 }
+            }
+
+            // An empty cell shows nothing, on one line or on lines; the grid keeps it as a cell.
+            .o_assistant_table_value.o_assistant_table_empty {
+                display: none;
             }
 
             .o_assistant_table_flag {

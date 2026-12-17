@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from freezegun import freeze_time
 
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from .result_case import ResultCase
@@ -56,6 +59,36 @@ class TestOperationsBoard(ResultCase):
         row = next(row for row in data["bookings"] if row["id"] == self.booking.id)
         self.assertEqual(row["person"], self.tester.name)
         self.assertIn(self.department.name, [department["name"] for department in data["departments"]])
+
+    def test_a_test_whose_booking_missed_its_start_says_so(self):
+        def row():
+            return next(test for test in self.board(self.tester)["tests"] if test["id"] == self.test.id)
+
+        self.assertFalse(row()["missed"])
+        with freeze_time(self.booking.starts_at + timedelta(minutes=5)):
+            self.env.invalidate_all()
+            self.assertTrue(row()["missed"])
+
+    def test_a_machine_in_maintenance_counts_as_down_for_its_department(self):
+        self.slow.location_id = self.fast.location_id
+        self.slow.service_ids = [
+            Command.create(
+                {"kind": "maintenance", "downtime_start": MONDAY, "downtime_end": MONDAY + timedelta(hours=3)}
+            )
+        ]
+
+        department = next(row for row in self.board(self.head)["departments"] if row["name"] == self.department.name)
+
+        self.assertEqual((department["unavailable_machines"], department["machine_count"]), (1, 2))
+
+    def test_only_a_test_whose_task_waits_for_a_tester_is_unassigned_work(self):
+        waiting, queued = self.new_test(), self.new_test()
+        (waiting | queued).sample_id.request_id.write({"status": "confirmed"})
+        self.testing_task(queued)
+
+        department = next(row for row in self.board(self.head)["departments"] if row["name"] == self.department.name)
+
+        self.assertEqual(department["unassigned_tests"], 1)
 
     def test_a_person_outside_the_laboratory_has_no_board(self):
         outsider = self.create_person("Tran Van Giang", login="giang.tran")

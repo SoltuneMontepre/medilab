@@ -1,6 +1,6 @@
 # How do I move or cancel a booking in my department?
 Keywords: move booking, cancel booking, reschedule booking, pinned booking, absence, overrun, dời lịch, hủy lịch đặt, lịch đặt máy, lịch máy, lịch cá nhân, trưởng phòng
-A head of department moves or cancels the bookings of the department that have not started, for example to handle an absence or an incident. You see the bookings of your department's people and machines, not those of other departments.
+A head of department moves or cancels the bookings of the department that have not started, for example to handle an absence or an incident. You see the bookings of your department's people and machines. Of another department's booking on a machine you share, you see only that the machine is taken.
 
 - Moving a booking updates its tester, machine when needed and required location reservations together. A booking you move by hand is pinned: plan revisions do not move it and report a conflict instead.
 - Cancelling a booking asks for confirmation first. It returns its sample test to the plan without cancelling the test.
@@ -17,4 +17,4 @@ A measurement past its end:
 
 A booking whose start passes without being started is missed. It notifies its tester and you, keeps its reservations, and its tester reschedules it to the earliest free slot.
 
-Source: docs/functional/laboratory_module/features/head-of-department.md, docs/business/testing-schedule.md
+Source: docs/functional/laboratory_module/features/head-of-department.md, docs/business/testing-schedule.md, docs/specs/scheduling.md
