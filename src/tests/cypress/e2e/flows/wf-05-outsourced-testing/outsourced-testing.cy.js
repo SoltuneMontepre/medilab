@@ -98,7 +98,6 @@ describe("WF-05 Outsourced testing", () => {
           step("The dispatch shows in the outsourcing schedule");
           cy.signInAs("head_of_chemistry");
           openMenu(MENU.laboratory, MENU.schedule, MENU.outsourcingSchedule);
-          cy.get(".o_switch_view.o_list").click();
           cy.contains(".o_data_row", read.code).find("td[name=expected_date]").should("contain", listedDate(expected));
 
           step("The subcontractor confirms receipt and enters the result on the portal");

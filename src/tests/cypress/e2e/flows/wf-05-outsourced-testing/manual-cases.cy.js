@@ -301,9 +301,20 @@ describe("WF-05 manual test cases", () => {
           cy.contains(`${ACTIONS} button:visible`, "Delivery Failed").should("exist");
           cy.contains(`${ACTIONS} button:visible`, "Cancel Dispatch").should("exist");
 
-          step("The calendar of the outsourcing schedule shows the sent and received dispatches from sent to expected date");
-          cy.intercept("POST", `/web/dataset/call_kw/${DISPATCH}/*search_read`).as("schedule");
+          step("The outsourcing schedule opens on its list, which shows the sent and received dispatches and not the draft");
           openMenu(MENU.laboratory, MENU.schedule, MENU.outsourcingSchedule);
+          cy.get(".o_list_view").should("be.visible");
+          for (const [dispatch, shown] of [
+            [sent.dispatch, true],
+            [received.dispatch, true],
+            [draft.dispatch, false],
+          ]) {
+            cy.get(".o_data_row").should(shown ? "contain" : "not.contain", dispatch.code);
+          }
+
+          step("Its calendar shows the sent and received dispatches from sent to expected date");
+          cy.intercept("POST", `/web/dataset/call_kw/${DISPATCH}/*search_read`).as("schedule");
+          cy.get(".o_switch_view.o_calendar").click();
           cy.get(".o_calendar_view").should("be.visible");
           cy.wait("@schedule").then(({ response }) => {
             const result = response.body.result;
@@ -318,17 +329,6 @@ describe("WF-05 manual test cases", () => {
               expect(shown.expected_date, "ends on the expected date").to.equal(read.expected_date);
             });
           });
-
-          step("Its list shows the sent and received dispatches and not the draft");
-          cy.get(".o_switch_view.o_list").click();
-          cy.get(".o_list_view").should("be.visible");
-          for (const [dispatch, shown] of [
-            [sent.dispatch, true],
-            [received.dispatch, true],
-            [draft.dispatch, false],
-          ]) {
-            cy.get(".o_data_row").should(shown ? "contain" : "not.contain", dispatch.code);
-          }
         }),
       ),
     );
