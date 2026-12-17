@@ -317,6 +317,14 @@
     }
 }
 
+// The side panel of a list or kanban view looks like the settings sidebar: a white column whose values are rows
+// that tint on hover and turn primary when selected.
+.o_search_panel_wrap {
+    background: $ml-surface;
+    border-inline-end: 1px solid $ml-border;
+    padding: 0.5rem 0.35rem 3rem !important;
+}
+
 .o_search_panel {
     > .o_search_panel_section:first-of-type > .o_search_panel_section_header {
         padding-inline-end: 2.75rem;
@@ -326,11 +334,71 @@
         display: flex;
         align-items: baseline;
         line-height: 1.35;
+        padding-inline-start: 0.7rem !important;
+        color: $ml-text;
+        font-size: $ml-font-size-sm;
+
+        .o_search_panel_section_icon {
+            color: $ml-primary !important;
+        }
 
         b {
             white-space: normal;
             overflow-wrap: normal;
         }
+    }
+
+    .o_search_panel_category_value {
+        padding: 0 !important;
+        background: transparent;
+    }
+
+    .o_search_panel_category_value_header,
+    .o_search_panel_filter_value {
+        min-height: 2.25rem;
+        margin: 0.05rem 0;
+        color: $ml-text-muted !important;
+        font-size: $ml-font-size-base;
+        font-weight: 400 !important;
+        background: transparent;
+        border-radius: $ml-radius-control;
+        transition: $ml-transition;
+
+        &:hover {
+            background: $ml-bg;
+            color: $ml-text !important;
+        }
+    }
+
+    .o_search_panel_category_value_header {
+        padding: 0 0.7rem 0 0.35rem !important;
+
+        .o_search_panel_label_title {
+            font-weight: inherit !important;
+        }
+
+        &.active {
+            background: $ml-primary-light !important;
+            color: $ml-primary !important;
+            font-weight: 600 !important;
+
+            .o_search_panel_counter {
+                color: $ml-primary !important;
+            }
+        }
+    }
+
+    .o_search_panel_filter_value {
+        display: flex;
+        align-items: center;
+        padding: 0 0.7rem !important;
+    }
+
+    .o_search_panel_counter {
+        margin-inline: 0.5rem 0 !important;
+        color: $ml-text-muted !important;
+        font-size: $ml-font-size-xs;
+        font-weight: 500 !important;
     }
 }
 
