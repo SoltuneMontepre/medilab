@@ -1,16 +1,17 @@
 # A signed report stays in Pending Digital Signing
-Keywords: Pending Digital Signing, digital signing failed, VNPT SmartCA down, confirm in VNPT SmartCA app, xác nhận ký số, Retry Digital Signing, report not issued, certificate expired, certificate revoked, chữ ký số, chứng thư số, phiếu kết quả, chu ky so, chung thu so, phieu ket qua
+Keywords: Pending Digital Signing, digital signing failed, VNPT SmartCA down, confirm in VNPT SmartCA app, xác nhận ký số, refused in VNPT SmartCA app, từ chối ký số, tu choi ky so, Retry Digital Signing, report not issued, certificate expired, certificate revoked, chữ ký số, chứng thư số, phiếu kết quả, chu ky so, chung thu so, phieu ket qua
 
 ## When this applies
-The last level signed a test report while digital signing is on, and VNPT SmartCA is unavailable or cannot complete the signing, the certificate holder did not confirm the signing in the VNPT SmartCA app within 60 seconds, or the laboratory has no valid certificate.
+The last level signed a test report while digital signing is on, and VNPT SmartCA is unavailable or cannot complete the signing, the certificate holder did not confirm the signing in the VNPT SmartCA app within 60 seconds or refused it there, or the laboratory has no valid certificate. The app shows the report number and the customer's name for each signing.
 
 ## What MediLab does by itself
 - The approvals and the reviewed PDF stand; the report is **Pending Digital Signing** and unissued, and the user is told on the screen.
-- The signing job retries the same stamped PDF with a growing delay, up to 8 attempts; an item that fails for good alerts the administrator. Administrators are also alerted when the certificate nears its end, expires or is revoked.
+- The signing job retries the same stamped PDF with a growing delay, up to 8 attempts; an item that fails for good alerts the administrator.
+- A signing the certificate holder refused in the app is never retried by itself: its item fails at once, which alerts the administrator, and the person who approved, retried or printed is told the holder refused. Administrators are also alerted when the certificate nears its end, expires or is revoked.
 - Until it is issued, the report cannot be delivered or downloaded by the customer, sends no release notification and replaces no earlier report.
 
 ## Ways out
-1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. Without automatic signing, the certificate holder confirms the new request in the VNPT SmartCA app within 60 seconds. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.
+1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. Without automatic signing, the certificate holder confirms the new request in the VNPT SmartCA app within 60 seconds. After a refusal this is the only way the holder is asked again. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.
 2. **Refresh the certificates.** Who: administrators, from the certificates list. Consequence: signing uses the valid certificate that stays valid longest. Needs first: a valid certificate at VNPT SmartCA.
 3. **Turn digital signing off.** Who: the administrator, in the Laboratory settings. Consequence: the report is issued at its next retry with its stamped PDF, without a digital signature. Needs first: nothing.
 

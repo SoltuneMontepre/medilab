@@ -33,6 +33,8 @@ else:
 PENDING_SIGNING = "pending_signing"
 # The statuses of a report not issued yet.
 UNISSUED_STATUSES = ("draft", "signing", PENDING_SIGNING)
+# The most characters of the description the VNPT SmartCA app shows for a report's signing.
+SIGNING_DESCRIPTION_LENGTH = 100
 
 
 # Phiếu Kết Quả: the lab head signs its prepared PDF, which is stored, digitally signed when signing is on, before the
@@ -175,6 +177,18 @@ class TestReport(models.Model, TestReportBase):
 
     def _digital_signing_filename(self):
         return f"{file_stem(self.code)}.pdf"
+
+    def _digital_signing_description(self):
+        # The certificate holder sees the report number and its customer, whose name is cut to keep the text short.
+        report = self.sudo()
+        customer = report.customer_id.name
+        if not customer:
+            return report.display_name
+        prefix = f"{report.display_name} – "
+        room = SIGNING_DESCRIPTION_LENGTH - len(prefix)
+        if len(customer) > room:
+            customer = customer[: room - 1].rstrip() + "…"
+        return prefix + customer
 
     def _digital_signing_source(self):
         # VNPT SmartCA signs the PDF the lab head reviewed with their signatures stamped, never a new rendering.

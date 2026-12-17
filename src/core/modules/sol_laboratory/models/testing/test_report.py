@@ -31,6 +31,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
 from odoo.addons.sol_laboratory.constants.signing import VERIFY_PATH
 from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT, TEST_RESULT_READER_GROUP
+from odoo.addons.sol_laboratory.services.public_url import public_base_url
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -325,7 +326,7 @@ class TestReport(models.Model, TestReportBase):
     def _labels_in(self, langs):
         """The headings of a report, side by side in the languages."""
 
-        verify_url = f"{self.get_base_url()}{VERIFY_PATH}"
+        verify_url = f"{public_base_url(self.env)}{VERIFY_PATH}"
 
         def labels(env):
             return {

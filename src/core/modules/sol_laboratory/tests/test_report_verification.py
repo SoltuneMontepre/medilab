@@ -1,8 +1,11 @@
+from unittest.mock import patch
+
 from odoo.tests import HttpCase, tagged
 
 from .signing_case import SigningCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
+from odoo.addons.sol_laboratory.constants.signing import PUBLIC_URL_VARIABLE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.services import report_docx
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
@@ -150,3 +153,28 @@ class TestReportVerification(HttpCase, SigningCase):
             report._verification_qr(),
             printing.barcode("QR", report._verification_url(), width=300, height=300, barLevel="M"),
         )
+
+    def test_a_report_prints_the_public_address_when_web_base_url_is_still_localhost(self):
+        # Odoo keeps web.base.url at localhost until an administrator signs in, and the signing job has no request.
+        self.env["ir.config_parameter"].set_str("web.base.url", "http://localhost:8069")
+        with patch.dict("os.environ", {PUBLIC_URL_VARIABLE: "https://lims.example.com/"}):
+            report = self.issue()
+            address = f"https://lims.example.com/verify/{report.sudo().verification_token}"
+            printing = self.env["ir.actions.report"]
+            html = printing._render_qweb_html(TEST_REPORT_REPORT, report.ids)[0].decode()
+
+            self.assertEqual(report._verification_url(), address)
+            self.assertEqual(
+                report._verification_qr(), printing.barcode("QR", address, width=300, height=300, barLevel="M")
+            )
+            self.assertIn("https://lims.example.com/verify", html)
+            self.assertNotIn("localhost:8069/verify", html)
+
+    def test_without_a_public_address_a_report_gives_web_base_url(self):
+        self.complete()
+        report = self.report()
+        self.env["ir.config_parameter"].set_str("web.base.url", "https://lims.example.org")
+        with patch.dict("os.environ", {PUBLIC_URL_VARIABLE: ""}):
+            self.assertEqual(
+                report._verification_url(), f"https://lims.example.org/verify/{report.sudo().verification_token}"
+            )

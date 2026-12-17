@@ -64,8 +64,8 @@ def patch_report_pdf(case, pdf=None, renders=None):
 
 class FakeSmartca:
     """VNPT SmartCA as its API answers: it reports the laboratory's certificate and signs hashes with its key, once the
-    certificate holder confirmed in the app, which they do at once. While down, every call fails as an unreachable
-    service does."""
+    certificate holder confirmed in the app, which they do at once unless they refuse. While down, every call fails as an
+    unreachable service does."""
 
     def __init__(self, key, der):
         self.key = key
@@ -73,6 +73,8 @@ class FakeSmartca:
         # The key that signs hashes; another key than the certificate's makes signatures it does not verify.
         self.signing_key = key
         self.down = False
+        # True while the certificate holder refuses every signing in the app.
+        self.refusing = False
         self.certificate_status: str | None = ACTIVE
         self.calls = []
         # Signatures waiting to be read, by the transaction id the client sent.
@@ -104,6 +106,9 @@ class FakeSmartca:
             transaction = path.split("/")[-2]
             if transaction not in self.confirmed:
                 return {"status_code": 404, "message": "sig_tran_not_exist", "data": None}
+            if self.refusing:
+                self.confirmed.pop(transaction)
+                return {"status_code": 200, "message": "REJECTED", "data": {"signatures": None}}
             return {
                 "status_code": 200,
                 "message": "SUCCESS",

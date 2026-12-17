@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
     TOTP_SECRET,
     USER_ID,
     VnptSmartcaError,
+    VnptSmartcaRejected,
     vnpt_smartca_client,
 )
 
@@ -123,6 +124,24 @@ class TestVnptSmartcaClient(TransactionCase):
                 vnpt_smartca_client().sign_hash(CREDENTIAL, DIGEST, "PKQ.2026.0001")
 
         self.clock.sleep.assert_not_called()
+
+    def test_a_signing_the_holder_refused_in_the_app_raises_at_once(self):
+        with patch(REQUESTS_POST) as post:
+            post.side_effect = [
+                answer({"status_code": 200, "message": "sig_wait_for_user_confirm", "data": {"tran_code": "tran"}}),
+                answer({"status_code": 200, "message": "REJECTED", "data": {"signatures": None}}),
+            ]
+
+            with self.assertRaises(VnptSmartcaRejected):
+                vnpt_smartca_client().sign_hash(
+                    CREDENTIAL, DIGEST, "00006.2612/KQ-VTT", "00006.2612/KQ-VTT – Công ty TNHH Nước Uống Sạch"
+                )
+
+        self.clock.sleep.assert_not_called()
+        self.assertEqual(post.call_count, 2)
+        body = post.call_args_list[0].kwargs["json"]
+        self.assertEqual(body["transaction_desc"], "00006.2612/KQ-VTT – Công ty TNHH Nước Uống Sạch")
+        self.assertEqual(body["sign_files"][0]["doc_id"], "000062612KQ-VTT")
 
     def test_an_error_answer_carries_the_reason_smartca_gives(self):
         for body, reason in (

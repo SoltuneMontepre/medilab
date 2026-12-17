@@ -52,6 +52,8 @@ spec:
               value: us-east-1
             - name: BUCKET_FILESTORE
               value: "1"
+            - name: MEDILAB_PUBLIC_URL
+              value: https://lims.soltunemontepre.tech
           resources:
             requests:
               cpu: "3"

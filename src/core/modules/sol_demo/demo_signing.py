@@ -63,7 +63,7 @@ def _smartca_sign(env, sign):
     """Digital signing on, with VNPT SmartCA signing hashes through sign, or unreachable when sign is None."""
 
     class DemoSmartca:
-        def sign_hash(self, credential_id, digest, name):
+        def sign_hash(self, credential_id, digest, name, description=None):
             if sign is None:
                 raise VnptSmartcaError(UNREACHABLE)
             return sign(digest)
