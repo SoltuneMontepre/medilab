@@ -29481,3 +29481,21 @@ msgstr ""
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
 msgid "Permission: assistant.limit.request.read.all"
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"%s is approved, but the certificate holder refused its digital signature in "
+"the VNPT SmartCA app. It is not retried automatically; use Retry Digital "
+"Signing to ask again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"The certificate holder refused the digital signature of %s in the VNPT "
+"SmartCA app. It is not retried automatically; use Retry Digital Signing to "
+"ask again."
+msgstr ""

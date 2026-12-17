@@ -30337,3 +30337,26 @@ msgid ""
 msgstr ""
 "%(regulations)s đã hết hiệu lực; giám đốc xác nhận quy chuẩn này làm cơ sở "
 "so sánh trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"%s is approved, but the certificate holder refused its digital signature in "
+"the VNPT SmartCA app. It is not retried automatically; use Retry Digital "
+"Signing to ask again."
+msgstr ""
+"%s đã được phê duyệt, nhưng người giữ chứng thư số đã từ chối ký số trên ứng"
+" dụng VNPT SmartCA. Hệ thống không tự động thử lại; dùng Thử ký số lại để "
+"yêu cầu ký lần nữa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"The certificate holder refused the digital signature of %s in the VNPT "
+"SmartCA app. It is not retried automatically; use Retry Digital Signing to "
+"ask again."
+msgstr ""
+"Người giữ chứng thư số đã từ chối ký số %s trên ứng dụng VNPT SmartCA. Hệ "
+"thống không tự động thử lại; dùng Thử ký số lại để yêu cầu ký lần nữa."

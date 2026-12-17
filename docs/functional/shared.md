@@ -498,11 +498,11 @@ The system takes online payments through PayOS, added as a payment provider of O
 
 The system digitally signs printed documents through VNPT SmartCA's remote signing (SH-04). Approval in the system already decided the signing; the only step outside it is the certificate holder's confirmation in the VNPT SmartCA app, when the subscription asks for one.
 
-- The laboratory holds its certificate at VNPT SmartCA, on a subscriber reached through the laboratory's integration account. A SmartCA TH subscription signs automatically with the subscriber's password and authenticator key; any other subscription waits for the certificate holder to confirm each signature in the VNPT SmartCA app. The credentials come from the configuration file.
+- The laboratory holds its certificate at VNPT SmartCA, on a subscriber reached through the laboratory's integration account. A SmartCA TH subscription signs automatically with the subscriber's password and authenticator key; any other subscription waits for the certificate holder to confirm each signature in the VNPT SmartCA app, which shows the document's number and, for a test report, its customer. The credentials come from the configuration file.
 - Administrators turn digital signing on in the settings and see the laboratory's certificate with its expiry, read from the provider. An expired or revoked certificate stops digital signing. Administrators are alerted a number of days before the certificate expires, a system parameter (SH-03) of 30 days by default, and again when it expires or is revoked.
 - When a fully signed document is printed or exported, the system has the provider sign the PDF with the laboratory's certificate; the signed file is stored with the document and the signature details.
 - Verification of a signed PDF checks its digital signature against the laboratory's certificate as the provider last reported it, that the file is the one the system stored, and the approval records of the document, and shows the result to anyone who uploads the file.
-- If the provider is unavailable, the document is not issued as signed; the user is told and can retry, and the request is retried automatically (SH-09). No document is shown as digitally signed unless the provider confirmed it.
+- If the provider is unavailable, the document is not issued as signed; the user is told and can retry, and the request is retried automatically (SH-09). A signing the certificate holder refused in the app is not retried automatically: the user and the administrator are told, and it is asked for again only when a person retries it. No document is shown as digitally signed unless the provider confirmed it.
 
 ### 4. Firebase Cloud Messaging (mobile push)
 
