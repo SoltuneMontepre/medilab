@@ -886,7 +886,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
-        "docs/business/testing-schedule.md"
+        "docs/business/testing-schedule.md",
+        "docs/specs/scheduling.md"
       ],
       "module": "sol_laboratory"
     },

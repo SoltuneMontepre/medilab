@@ -9,7 +9,9 @@ const MY_SIGNATURE = "sol_laboratory.action_medilab_my_signature";
 
 // A document the person signs themselves: the assistant never signs. Sign opens the document's own signing dialog, as
 // its Sign button does, always with its Sign button, and once it closes the server says whether the signature stands,
-// which the block shows. When something refuses the signature anyway,
+// which the block shows with the conversation's chips as they are now. A signing that closed unsigned is asked about
+// again when the block is drawn, as the person may have signed since, and offers Sign again while the document waits
+// for their signature. When something refuses the signature anyway,
 // the block says what in plain words, lists what the person must set up first and opens My Signature, and no dialog
 // opens.
 export class AssistantSign extends Component {
@@ -24,7 +26,12 @@ export class AssistantSign extends Component {
     // as the action's state says.
     this.local = proxy({ waiting: false, state: this.sign.state || "signing", busy: false });
     onWillStart(async () => {
-      if (!this.sign.blocked && this.local.state === "signing") {
+      if (this.sign.blocked) {
+        return;
+      }
+      if (this.local.state === "cancelled") {
+        await this.settle();
+      } else if (this.local.state === "signing") {
         this.local.waiting = await this.canSign();
       }
     });
@@ -58,15 +65,25 @@ export class AssistantSign extends Component {
       if (dialog?.type) {
         await new Promise((resolve) => this.actionService.doAction(dialog, { onClose: resolve }));
       }
-      const action = await assistantApi.signedAction(this.sign.actionId);
-      this.local.state = action?.state || "signing";
-      if (action?.state === "done") {
-        this.assistant.showChanges([action]);
-      }
-      this.local.waiting = this.local.state === "signing" && (await this.canSign());
+      await this.settle();
     } finally {
       this.local.busy = false;
     }
+  }
+
+  // The signing as the server reads it now, kept on the block's part so it is drawn so again; once signed, the screen
+  // and the conversation's chips show the document as it is now.
+  async settle() {
+    const action = await assistantApi.signedAction(this.sign.actionId);
+    if (action?.state) {
+      this.local.state = action.state;
+      this.sign.state = action.state;
+    }
+    if (this.local.state === "done") {
+      this.assistant.showChanges([action]);
+      this.assistant.refreshChips([...(action.records || []), { model: this.sign.model, id: this.sign.id }]);
+    }
+    this.local.waiting = this.local.state !== "done" && (await this.canSign());
   }
 
   openMySignature() {

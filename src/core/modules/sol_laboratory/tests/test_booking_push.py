@@ -65,6 +65,9 @@ class TestBookingPush(SchedulingCase):
         revision = self.env[MODEL_PLAN_REVISION].search([("kind", "=", "push_back")])
         self.assertEqual(revision.status, "applied")
 
+    def test_the_dialog_offers_only_the_machines_in_use(self):
+        self.assertEqual(self.dialog().available_machine_ids, self.fast)
+
     def test_a_push_back_that_would_make_a_booking_late_asks_nothing(self):
         self.second.due_date = assert_instance(self.second_booking.ends_at, datetime) + timedelta(minutes=10)
         dialog = self.dialog()

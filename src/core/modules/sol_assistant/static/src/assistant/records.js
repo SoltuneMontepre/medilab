@@ -198,8 +198,27 @@ function withRecord(node) {
   return Boolean(node.parentElement.closest("li, p, h6, td")?.querySelector(".o_assistant_chip"));
 }
 
+// The elements a label is written in inside its line.
+const INLINE = new Set(["STRONG", "B", "EM", "I"]);
+
+// Whether a word is a label, written right before a colon, such as "Issued:" before a date, or a bold "**Issued**:".
+function isLabel(after, node) {
+  if (after.trim()) {
+    return /^\s*:/.test(after);
+  }
+  for (let current = node; current; current = current.parentElement) {
+    if (current.nextSibling) {
+      return /^\s*:/.test(current.nextSibling.textContent || "");
+    }
+    if (!INLINE.has(current.parentElement?.tagName)) {
+      return false;
+    }
+  }
+  return false;
+}
+
 // Each word the pattern finds in the free text nodes, of those the filter keeps, replaced by the HTML drawn for it from
-// the word and the texts before and after it; a word drawn as nothing stays as it is.
+// the word, the texts before and after it and its text node; a word drawn as nothing stays as it is.
 function replaceWords(root, pattern, draw, keep = () => true) {
   for (const node of freeTexts(root).filter(keep)) {
     // Split by the pattern's group, the odd pieces are the words found.
@@ -209,7 +228,7 @@ function replaceWords(root, pattern, draw, keep = () => true) {
     }
     const holder = document.createElement("template");
     holder.innerHTML = pieces
-      .map((piece, index) => (index % 2 && draw(piece, pieces[index - 1], pieces[index + 1])) || escape(piece))
+      .map((piece, index) => (index % 2 && draw(piece, pieces[index - 1], pieces[index + 1], node)) || escape(piece))
       .join("");
     node.replaceWith(holder.content);
   }
@@ -237,10 +256,18 @@ export function withChips(html, records, statusRecords = records) {
     });
   }
   if (statuses.size) {
-    // A status is found only as the records write it, so the same word in a sentence, such as "done", stays a word.
-    replaceWords(root, wordPattern(statuses.keys(), "gu"), (label) => statusHtml(label, statuses.get(label)));
+    // A status is found only as the records write it, so the same word in a sentence, such as "done", stays a word, and
+    // so does a label before a colon, such as "Issued:".
+    replaceWords(root, wordPattern(statuses.keys(), "gu"), (label, before, after, node) =>
+      isLabel(after, node) ? "" : statusHtml(label, statuses.get(label))
+    );
   }
-  replaceWords(root, OVERDUE, (word) => statusHtml(word.replace(/^\(|\)$/g, ""), "danger"), withRecord);
+  replaceWords(
+    root,
+    OVERDUE,
+    (word, before, after, node) => (isLabel(after, node) ? "" : statusHtml(word.replace(/^\(|\)$/g, ""), "danger")),
+    withRecord
+  );
   for (const chip of [...root.querySelectorAll(".o_assistant_chip")]) {
     dropRepeatedStatus(chip);
     keepWithWords(chip);

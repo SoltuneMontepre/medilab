@@ -229,11 +229,11 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("customer");
       cy.visit(`/orders/${order.id}/quotation`);
       cy.get("[data-bs-target='#quotation_decline_dialog']").click();
-      // The dialog ignores being closed while it still fades in.
-      cy.get("#quotation_decline_dialog").should("be.visible").and("have.css", "opacity", "1");
+      // The dialog takes the focus once it has opened; until then it ignores being closed, and what is typed is lost.
+      cy.get("#quotation_decline_dialog").should("be.visible").and("have.focus");
       latestQuotation(order.id).then(({ code }) => cy.get("#quotation_decline_dialog").should("contain", code));
       cy.get("#quotation_decline_dialog").should("contain", "Sales will be notified and the order stays open.");
-      cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON);
+      cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON).should("have.value", REASON);
       cy.get("#quotation_decline_dialog [data-bs-dismiss=modal]").last().click();
       cy.get("#quotation_decline_dialog").should("not.be.visible");
       cy.get(".modal-backdrop").should("not.exist");

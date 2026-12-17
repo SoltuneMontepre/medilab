@@ -22,19 +22,19 @@
       "buttons": [
         {"name": "openAssigning", "label": "Assign suggested", "section": "o_plan_head", "runs": "openAssigning", "shows": "When the plan suggests a tester for unassigned tests"},
         {"name": "confirmAssigning", "label": "Assign", "section": "o_plan_assign", "runs": "medilab.planning.board.action_assign_suggested", "shows": "In the Assign suggested testers panel"},
-        {"name": "routeTest", "label": "Route", "section": "o_plan_result", "runs": "medilab.planning.board.action_route_test", "shows": "On a test that has no department"},
+        {"name": "routeTest", "label": "Route Test", "section": "o_plan_result", "runs": "medilab.planning.board.action_route_test", "shows": "On a test that has no department"},
         {"name": "decideRequest", "label": "Allow", "section": "o_plan_result", "runs": "medilab.plan.revision.action_approve", "shows": "On a push-back request the person may approve"},
         {"name": "decideRequest", "label": "Refuse", "section": "o_plan_result", "runs": "medilab.plan.revision.action_reject", "shows": "On a push-back request the person may refuse"},
-        {"name": "onDrop", "label": "Drag to the timeline", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_book_slot", "shows": "On a queue card with a proposed, pinned, waiting or unplaced booking"},
-        {"name": "onPullStart", "label": "Pull a run earlier", "section": "o_plan_timeline", "runs": "medilab.machine.booking.action_pull_run", "shows": "On a scheduled bar, for the Lab Head"},
-        {"name": "assign", "label": "Assign", "section": "o_plan_drawer", "runs": "openAssigning", "shows": "On an unassigned test the plan suggests a tester for"},
+        {"name": "onDrop", "label": "Drag to the timeline", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_book_slot", "shows": "On a queue card or a timeline bar of a booking the plan proposes; a scheduled or running test cannot be dragged"},
+        {"name": "onPullStart", "label": "Drag a scheduled bar", "section": "o_plan_timeline", "runs": "medilab.machine.booking.action_pull_run", "shows": "On a scheduled bar, for the Lab Head"},
+        {"name": "assign", "label": "Assign <suggested tester>", "section": "o_plan_drawer", "runs": "openAssigning", "shows": "On an unassigned test the plan suggests a tester for"},
         {"name": "approve", "label": "Approve move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_approve_move", "shows": "On a booking whose tester asks to move it"},
         {"name": "refuse", "label": "Refuse move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_refuse_move", "shows": "On a booking whose tester asks to move it"},
         {"name": "approve", "label": "Approve request", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_approve", "shows": "On a booking waiting for approval"},
-        {"name": "book", "label": "Book Machine", "section": "o_plan_drawer", "runs": "medilab.planning.board.action_book_slot", "shows": "On a proposed booking; Assign and book when it has no tester"},
-        {"name": "return", "label": "Return to plan", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_return_to_plan", "shows": "On a proposed booking pinned by hand"},
+        {"name": "book", "label": "Book Machine", "section": "o_plan_drawer", "runs": "medilab.planning.board.action_book_slot", "shows": "On a proposed booking whose ways out do not offer Book another machine or tester; Assign and book when it has no tester"},
+        {"name": "return", "label": "Return to plan", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_return_to_plan", "shows": "On a proposed booking pinned by hand whose ways out do not offer Return to plan"},
         {"name": "preempt", "label": "Preempt booking", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_preempt", "shows": "On a scheduled booking that has not started, for the Lab Head"},
-        {"name": "wayOut", "label": "Ways out", "section": "o_plan_drawer", "runs": "medilab.planning.board.action_way_out", "shows": "On a test the schedule cannot finish in time"},
+        {"name": "wayOut", "label": "Book another machine or tester, Plan OverTime, Add machine, Preempt lower-priority booking, Mark urgent, Change due date, Outsource, Return to plan, Push back the day, Keep the machine until…, Reschedule", "section": "o_plan_drawer", "runs": "medilab.planning.board.action_way_out", "shows": "On a test the schedule cannot finish in time"},
         {"name": "test", "label": "Open test", "section": "o_plan_drawer", "runs": "openRecord", "shows": "On a test"},
         {"name": "booking", "label": "Open booking", "section": "o_plan_drawer", "runs": "openRecord", "shows": "On a test with a booking, or a booking"}
       ],
@@ -98,7 +98,7 @@
         "states": [],
         "permission": "edit",
         "who": "A head of department or the Lab Head",
-        "other": "Filter by All, Unassigned or Requests; groups fold open and closed."
+        "other": "Filter by All, Unassigned or Requests, which shows while there are requests; groups fold open and closed."
       },
       "roles": ["head-of-department", "lab-head"],
       "result": "The queue keeps only the tests that match, grouped by what they need.",
@@ -136,7 +136,7 @@
         "states": ["proposed"],
         "permission": "edit",
         "who": "A head of department or the Lab Head",
-        "other": "Drop a queue card on a machine or tester row at a time, or press Book Machine in the test's details."
+        "other": "Drop a queue card on a machine or tester row at a time, or press Book Machine, or Book another machine or tester among its ways out, in the test's details."
       },
       "roles": ["head-of-department", "lab-head"],
       "result": "The Book Machine dialog opens on the chosen slot and the board reloads after booking.",
@@ -155,7 +155,7 @@
         "states": ["proposed"],
         "permission": "edit",
         "who": "A head of department or the Lab Head",
-        "other": "Shown only on a booking pinned by hand."
+        "other": "Shown only on a booking pinned by hand, in its details or among its ways out."
       },
       "roles": ["head-of-department", "lab-head"],
       "result": "The booking is unpinned and the plan places it again.",
@@ -231,7 +231,7 @@
         "states": [],
         "permission": "",
         "who": "The Lab Head",
-        "other": "Shown as Route on the No department banner."
+        "other": "Shown as Route Test on the No department banner."
       },
       "roles": ["lab-head"],
       "result": "A dialog opens to choose the department that tests it.",

@@ -89,8 +89,8 @@ def queue_row(row, names):
     "planning.queue",
     "A department's planning queue as the Planning Board shows it: its open sample tests in the order the plan "
     "places them, each with its priority, internal due date, tester or the tester the plan holds for it, where it "
-    "stands (stage) and its slot. Only for a person who plans a department. Returns at most 50 tests with the count "
-    "of all, and the departments the person plans.",
+    "stands (stage) and its slot. Only for a person who plans a department. Returns at most 50 tests, the count "
+    "of the tests the board lists, whether more wait than it lists, and the departments the person plans.",
     {
         "type": "object",
         "properties": {
@@ -116,7 +116,7 @@ def planning_queue(env, arguments):
             "departments": plan["departments"],
             "queue": {
                 "count": len(queue),
-                "more_than_shown": plan["queue_limited"],
+                "more_than_listed": plan["queue_limited"],
                 "rows": [queue_row(row, QUEUE_FIELDS) for row in queue[offset : offset + LIST_LIMIT]],
             },
         },

@@ -15,13 +15,13 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST_ROUTE,
     MODEL_TASK_REASSIGN,
 )
+from odoo.addons.sol_laboratory.models.testing.machine_booking import OPEN_STATUSES as OPEN_BOOKING_STATUSES
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_planning_board as PlanningBoardActionsBase
 else:
     PlanningBoardActionsBase = object
 
-OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
 WAY_OUT_ACTIONS = {
     "urgent": "sol_laboratory.action_medilab_sample_test_urgent_mark",
     "due_date": "sol_laboratory.action_medilab_sample_test_due_date_change",
@@ -145,15 +145,6 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
         if way == "return":
             mine.action_return_to_plan()
             return False
-        if way == "overtime":
-            return {
-                "type": "ir.actions.act_window",
-                "name": self.env._("Plan OverTime"),
-                "res_model": MODEL_OVERTIME,
-                "views": [(False, "form")],
-                "target": "new",
-                "context": {"default_person_id": test.sudo().tester_id.id},
-            }
         action = self.env["ir.actions.act_window"]._for_xml_id(WAY_OUT_ACTIONS[way])
         action["context"] = {"default_sample_test_id": test.id}
         if way == "due_date":

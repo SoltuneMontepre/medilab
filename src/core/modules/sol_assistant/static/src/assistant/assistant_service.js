@@ -167,6 +167,15 @@ export const assistantService = {
       return chips.map((chip) => byKey.get(recordKey(chip)) || chip);
     }
 
+    // Gives the chips of the open conversation and the page's tags the status their records have now, as read again.
+    async function refreshChips(chips) {
+      const fresh = eventChips({ records: await freshChips(chips) });
+      if (state.current) {
+        freshenChips([state.current.records, state.current.messages.filter((message) => message.role !== "person")], fresh);
+      }
+      freshenChips(state.pageTags, fresh);
+    }
+
     // After changes were made or refused, show their records as they are now, once for all of them. Once one was made,
     // the open form reloads whatever record it shows, since a change to one record changes others, such as a payment
     // an order's balance; when it has changes the person has not saved, the cards of its record or document type say
@@ -509,6 +518,7 @@ export const assistantService = {
       addView,
       removeView,
       freshChips,
+      refreshChips,
       showChanges,
       reloadPage,
       loadUsage,
