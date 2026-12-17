@@ -363,5 +363,5 @@ flowchart TD
 
 ## Related documents
 
-- [Sequence diagrams](../sequence-diagram/readme.md)
+- [Swimlane diagrams](../swimlane-diagram/readme.md)
 - [Reports](../readme.md)

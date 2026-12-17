@@ -19,5 +19,5 @@ chrome --headless=new --hide-scrollbars --window-size=2000,1340 --screenshot=med
 
 ## Related documents
 
-- [Sequence diagrams](../sequence-diagram/readme.md)
+- [Swimlane diagrams](../swimlane-diagram/readme.md)
 - [Reports](../readme.md)
