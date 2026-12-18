@@ -40,6 +40,7 @@
                     <td style="vertical-align: middle">
                         <div t-out="labels['number'] + ': ' + header['number']" />
                         <div t-out="labels['request'] + ': ' + header['request']" />
+                        <div t-if="report.replaces_id" t-out="report._replacement_note()" />
                     </td>
                     <td style="width: 27mm; text-align: right; vertical-align: middle">
                         <img

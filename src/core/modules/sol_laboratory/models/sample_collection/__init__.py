@@ -58,5 +58,6 @@ from . import (
     test_request_mobile,
     test_request_plan,
     test_request_preemption,
+    test_request_report_language,
     test_request_simulation,
 )

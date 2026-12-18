@@ -8,7 +8,8 @@ Something an issued or sent report prints must change. Its signatures can no lon
 - A change request on a result the report prints joins the report's change request, or creates one in the result requester's name.
 - The issued report keeps its signed file and stays current meanwhile.
 - An approved report change request creates the replacement draft and its signing task once no result correction is still requested and every printed result is approved.
-- Issuing the replacement, under a new number, marks the earlier report replaced and tells the customer the new PDF is ready.
+- The replacement prints, under its new number, the number of the report it replaces, when that was issued and the change request's reason.
+- Issuing the replacement marks the earlier report replaced and tells the customer the report is revised and the earlier one is no longer valid.
 
 ## Ways out
 1. **Raise a change request on the report.** State what to change and why. Who: sample delivery staff; anyone else asks them to raise it. Consequence: the Lab Head approves or rejects it; approval leads to a replacement report. Needs first: no other requested or approved change request on the report.

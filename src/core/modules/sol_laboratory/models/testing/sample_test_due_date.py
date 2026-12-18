@@ -139,12 +139,21 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
         if not check.feasible and not keep_at_risk:
             raise UserError(self.sudo()._unmet_message(check))
         self.sudo().write({"due_date": due_date, "due_date_reason": reason})
+        self._sync_testing_task_deadline()
 
     def action_clear_due_date(self):
         """The head goes back to the due date worked out from the safety margin."""
         self._check_can_change_due_date()
         # Only a changed due date is worked out again; one set by the system stays.
         self.sudo().filtered("due_date_reason").due_date_reason = False
+        self._sync_testing_task_deadline()
+
+    def _sync_testing_task_deadline(self):
+        """The open testing task of each test is due when the test is."""
+        for test in self.sudo():
+            task = test._testing_task()
+            if task and task.deadline != test.due_date:
+                task.deadline = test.due_date
 
     def _check_can_change_due_date(self):
         for test in self:
