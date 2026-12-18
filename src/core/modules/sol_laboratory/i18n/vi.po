@@ -5710,6 +5710,7 @@ msgstr "Nhóm Đơn Vị"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__certificate_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_digital_signature_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__certificate_id
 msgid "Certificate"
 msgstr "Chứng thư số"
 
@@ -7336,6 +7337,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -7464,6 +7466,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -8768,6 +8771,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -8853,6 +8857,7 @@ msgstr "Mã băm chứng từ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__document_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__document_id
 msgid "Document ID"
 msgstr "ID Chứng Từ"
 
@@ -8916,6 +8921,7 @@ msgstr "Mẫu Biểu Mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_entry_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_permission_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__document_model
 msgid "Document Type"
 msgstr "Loại Chứng Từ"
 
@@ -8929,6 +8935,7 @@ msgstr "Loại Chứng Từ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__document_version
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__document_version
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__document_version
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__document_version
 msgid "Document Version"
 msgstr "Phiên Bản Chứng Từ"
 
@@ -10387,6 +10394,7 @@ msgstr "Đã hết hạn"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__expires_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__expires_at
 msgid "Expires At"
 msgstr "Hết hạn lúc"
 
@@ -11662,6 +11670,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__id
 msgid "ID"
 msgstr "ID"
 
@@ -12860,6 +12869,7 @@ msgstr "Lần thấy gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -12988,6 +12998,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -30991,3 +31002,117 @@ msgstr "Phiếu bị thay thế"
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
 msgstr "Phiếu kết quả %(report)s của yêu cầu thử nghiệm %(request)s là bản sửa đổi và thay thế phiếu %(replaced)s, phiếu này không còn hiệu lực. Hãy tải phiếu sửa đổi trên cổng khách hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid "%s is issued."
+msgstr "%s đã được phát hành."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid "%s is not waiting for its digital signature."
+msgstr "%s không chờ chữ ký số."
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_signing_transaction_version_unique
+msgid "A document version waits for one signing in the VNPT SmartCA app."
+msgstr ""
+"Mỗi phiên bản chứng từ chỉ chờ một lượt ký trong ứng dụng VNPT SmartCA."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__contents_end
+msgid "Contents End"
+msgstr "Vị Trí Kết Thúc Chữ Ký"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__contents_start
+msgid "Contents Start"
+msgstr "Vị Trí Bắt Đầu Chữ Ký"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_signing_transaction_read_all
+msgid "Permission: signing.transaction.read.all"
+msgstr "Quyền: signing.transaction.read.all"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__prepared_pdf
+msgid "Prepared PDF"
+msgstr "PDF Đã Chuẩn Bị"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_signing_transaction_read_all
+msgid "Read signing transactions"
+msgstr "Xem giao dịch ký số"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__signed_attributes
+msgid "Signed Attributes"
+msgstr "Thuộc Tính Được Ký"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_signing_transaction
+msgid "Signing Transaction"
+msgstr "Giao Dịch Ký Số"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__source_hash
+msgid "Source SHA-256"
+msgstr "SHA-256 Của PDF Gốc"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"The certificate holder has not confirmed the digital signature of %s in the "
+"VNPT SmartCA app yet. It is finished once they confirm it."
+msgstr ""
+"Người giữ chứng thư chưa xác nhận chữ ký số của %s trong ứng dụng VNPT "
+"SmartCA. Việc ký số hoàn tất khi họ xác nhận."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__tran_code
+msgid "Transaction Code"
+msgstr "Mã Giao Dịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__transaction_id
+msgid "Transaction ID"
+msgstr "ID Giao Dịch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"VNPT SmartCA asked the certificate holder to confirm the signing in the VNPT"
+" SmartCA app"
+msgstr ""
+"VNPT SmartCA đã yêu cầu người giữ chứng thư xác nhận việc ký trong ứng dụng "
+"VNPT SmartCA"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid ""
+"VNPT SmartCA did not sign %s and it is not retried automatically; use Retry "
+"Digital Signing to ask again."
+msgstr ""
+"VNPT SmartCA chưa ký %s và hệ thống không tự động thử lại; dùng Thử ký số "
+"lại để yêu cầu lại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid "VNPT SmartCA did not sign %s in time. It is retried automatically."
+msgstr "VNPT SmartCA chưa ký %s kịp thời hạn. Hệ thống sẽ tự động thử lại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid ""
+"Waiting for the certificate holder to confirm the digital signature of %s in"
+" the VNPT SmartCA app."
+msgstr ""
+"Đang chờ người giữ chứng thư xác nhận chữ ký số của %s trong ứng dụng VNPT "
+"SmartCA."

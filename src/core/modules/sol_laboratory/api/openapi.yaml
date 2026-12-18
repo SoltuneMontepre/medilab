@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.26.0
+  version: 1.27.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -3144,7 +3144,11 @@ paths:
         `candidate_id` as `medilab_reviewed_candidate_id` when given, refusing with `action_refused` if another PDF was
         prepared since the signer opened the report, and runs `action_sign()`, including digital signing when enabled;
         while this phone's signing window is closed, signing is refused with `confirmation_required`, after which the
-        app sends a code to `/signing-confirmation` and signs again.
+        app sends a code to `/signing-confirmation` and signs again. When the signature completes the chain and the
+        certificate holder confirms digital signatures in the VNPT SmartCA app, the signing is sent to the app without
+        waiting and the answer carries `smartca`, which opens it there; the app then checks it with
+        `/test-reports/{report_id}/digital-signing`. SmartCA TH signing, digital signing turned off and a chain not
+        complete yet answer without `smartca`.
       requestBody:
         required: true
         content:
@@ -3172,6 +3176,48 @@ paths:
           $ref: "#/components/responses/ActionRefused"
         "428":
           $ref: "#/components/responses/ConfirmationRequired"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/digital-signing:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: checkTestReportDigitalSigning
+      tags: [Test reports]
+      summary: Checks the report's signing in the VNPT SmartCA app once and answers how its digital signing stands.
+      description: |
+        Read with the person's rights. Checks the signing waiting for the certificate holder in the VNPT SmartCA app
+        once with VNPT SmartCA and finishes it: `waiting` while the holder has not confirmed it; `signed` once the
+        signature is verified and stored and the report issued; `refused` once the holder refused it, which stops it
+        until someone retries it on the web and alerts the administrator; `expired` once it was not confirmed in time,
+        which queues it for the signing job as an outage. Checking again changes nothing. For a report with no signing
+        waiting in the app, answers how it stands: `signed` once issued, `refused` when its signing stopped until
+        someone retries it, `expired` otherwise.
+      responses:
+        "200":
+          description: The test report with how its digital signing stands.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestReport"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -6413,6 +6459,39 @@ components:
             $ref: "#/components/schemas/TestReportResult"
         actions:
           $ref: "#/components/schemas/TestReportActions"
+        smartca:
+          $ref: "#/components/schemas/SmartcaSigning"
+        digital_signing:
+          $ref: "#/components/schemas/TestReportDigitalSigning"
+    SmartcaSigning:
+      description: |
+        Given by signing only while the certificate holder must confirm the report's digital signature in the VNPT
+        SmartCA app: the app opens `vnptsmartca://smartca.vnpt.vn/?action=getTransactionDetail&tranId=<tran_code>&clientId=<client_id>`.
+      type: object
+      additionalProperties: false
+      required: [tran_code, client_id, expires_at]
+      properties:
+        tran_code:
+          description: The code VNPT SmartCA gave the signing.
+          type: string
+        client_id:
+          description: The client id of the laboratory's VNPT SmartCA integration account.
+          type: string
+        expires_at:
+          description: When VNPT SmartCA stops waiting for the confirmation, in UTC.
+          type: string
+          format: date-time
+    TestReportDigitalSigning:
+      description: Given by checking the digital signing only.
+      type: object
+      additionalProperties: false
+      required: [state, message]
+      properties:
+        state:
+          enum: [waiting, signed, refused, expired]
+        message:
+          description: What the state means for the report, in the person's language.
+          type: string
     TestReportSignature:
       type: object
       additionalProperties: false

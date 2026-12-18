@@ -1258,6 +1258,11 @@
         <field name="document_model">medilab.digital.signature</field>
         <field name="action">read</field>
     </record>
+    <record id="permission_signing_transaction_read_all" model="medilab.permission">
+        <field name="name">Read signing transactions</field>
+        <field name="document_model">medilab.signing.transaction</field>
+        <field name="action">read</field>
+    </record>
     <record id="permission_scheduled_job_read_all" model="medilab.permission">
         <field name="name">Read scheduled jobs</field>
         <field name="document_model">medilab.scheduled.job</field>

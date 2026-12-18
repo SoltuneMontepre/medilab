@@ -10,7 +10,13 @@ from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509 import load_der_x509_certificate, load_pem_x509_certificates
 
 from odoo.tools.pdf import PdfFileReader, PdfReadError
-from odoo.tools.pdf.signature import PdfSigner, build_cms_signature, build_signed_attributes, verify_signed_attributes
+from odoo.tools.pdf.signature import (
+    PdfSigner,
+    PreparedSignature,
+    build_cms_signature,
+    build_signed_attributes,
+    verify_signed_attributes,
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -35,18 +41,57 @@ def pem_chain(chain):
     return "".join(load_der_x509_certificate(der).public_bytes(Encoding.PEM).decode() for der in chain)
 
 
+@dataclasses.dataclass(frozen=True)
+class PreparedPdf:
+    """A PDF with an empty signature field, waiting for the signature of its signed attributes."""
+
+    # The PDF with the field, whose signature contents are still empty.
+    pdf: bytes
+    # Where the hexadecimal signature contents start and end in the PDF.
+    hex_start: int
+    hex_end: int
+    # DER of the CMS signed attributes, which cover the PDF and name the certificate.
+    attributes: bytes
+
+    @property
+    def digest(self):
+        """The SHA-256 of the signed attributes, which the certificate signs."""
+        return hashlib.sha256(self.attributes).digest()
+
+
+def prepare_pdf(pdf, chain):
+    """The PDF with an invisible signature field of the chain's first certificate, waiting for its signature."""
+    prepared = PdfSigner(pdf).write_signature_placeholder()
+    if prepared is None:
+        raise ValueError("The PDF cannot hold a signature.")
+    attributes = build_signed_attributes(prepared.digest, x509.Certificate.load(chain[0]))
+    return PreparedPdf(
+        pdf=bytes(prepared.pdf_data),
+        hex_start=prepared.hex_start,
+        hex_end=prepared.hex_end,
+        attributes=attributes.dump(),
+    )
+
+
+def finish_pdf(prepared, chain, signature):
+    """The prepared PDF signed with the RSA signature of its signed attributes."""
+    certificates = [x509.Certificate.load(der) for der in chain]
+    attributes = cms.CMSAttributes.load(prepared.attributes)
+    content = build_cms_signature(attributes, signature, certificates[0], certificates[1:])
+    placeholder = PreparedSignature(
+        pdf_data=bytearray(prepared.pdf),
+        digest=b"",
+        hex_start=prepared.hex_start,
+        hex_end=prepared.hex_end,
+    )
+    return PdfSigner.fill_signature_placeholder(placeholder, content.dump())
+
+
 def sign_pdf(pdf, chain, sign_digest):
     """The PDF with an invisible signature of the chain's first certificate; sign_digest returns the RSA signature of
     the SHA-256 digest it is given."""
-    signer = PdfSigner(pdf)
-    prepared = signer.write_signature_placeholder()
-    if prepared is None:
-        raise ValueError("The PDF cannot hold a signature.")
-    certificates = [x509.Certificate.load(der) for der in chain]
-    attributes = build_signed_attributes(prepared.digest, certificates[0])
-    signature = sign_digest(hashlib.sha256(attributes.dump()).digest())
-    content = build_cms_signature(attributes, signature, certificates[0], certificates[1:])
-    return signer.fill_signature_placeholder(prepared, content.dump())
+    prepared = prepare_pdf(pdf, chain)
+    return finish_pdf(prepared, chain, sign_digest(prepared.digest))
 
 
 def check_pdf(data):

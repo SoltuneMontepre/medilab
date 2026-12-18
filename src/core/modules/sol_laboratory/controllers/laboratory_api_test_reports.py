@@ -10,7 +10,8 @@ from odoo.addons.sol_laboratory.services.mobile_documents import readable
 
 class LaboratoryApiTestReports(http.Controller):
     """Test reports on Medilab Mobile: the reports waiting for the person's signature, reading a report and its PDF,
-    signing it with confirmation, and rejecting it with a reason and the results to check again."""
+    signing it with confirmation, checking its signing in the VNPT SmartCA app, and rejecting it with a reason and the
+    results to check again."""
 
     @laboratory_api_route("/test-reports", ["GET"], "listTestReports", permission=False)
     def list_test_reports(self, device, _body, after=None, limit=None, **_awaiting):
@@ -40,7 +41,18 @@ class LaboratoryApiTestReports(http.Controller):
     def sign_test_report(self, device, body, report_id):
         report = readable(device.env[MODEL_TEST_REPORT].browse(report_id))
         report._sign_from_phone(body.get("candidate_id"))
-        return report._mobile_detail()
+        detail = report._mobile_detail()
+        smartca = report._mobile_smartca()
+        if smartca:
+            detail["smartca"] = smartca
+        return detail
+
+    @laboratory_api_route(
+        "/test-reports/<int:report_id>/digital-signing", ["POST"], "checkTestReportDigitalSigning", permission=False
+    )
+    def check_digital_signing(self, device, _body, report_id):
+        report = readable(device.env[MODEL_TEST_REPORT].browse(report_id))
+        return report._check_digital_signing_from_phone()
 
     @laboratory_api_route("/test-reports/<int:report_id>/reject", ["POST"], "rejectTestReport", permission=False)
     def reject_test_report(self, device, body, report_id):

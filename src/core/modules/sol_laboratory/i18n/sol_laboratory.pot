@@ -5484,6 +5484,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__certificate_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_digital_signature_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__certificate_id
 msgid "Certificate"
 msgstr ""
 
@@ -7100,6 +7101,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -7230,6 +7232,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__create_date
 msgid "Created on"
 msgstr ""
 
@@ -8509,6 +8512,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -8594,6 +8598,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__document_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__document_id
 msgid "Document ID"
 msgstr ""
 
@@ -8657,6 +8662,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_entry_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_permission_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__document_model
 msgid "Document Type"
 msgstr ""
 
@@ -8670,6 +8676,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__document_version
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__document_version
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__document_version
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__document_version
 msgid "Document Version"
 msgstr ""
 
@@ -10124,6 +10131,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__expires_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__expires_at
 msgid "Expires At"
 msgstr ""
 
@@ -11371,6 +11379,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__id
 msgid "ID"
 msgstr ""
 
@@ -12563,6 +12572,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -12693,6 +12703,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -30099,4 +30110,109 @@ msgid ""
 
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid "%s is issued."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid "%s is not waiting for its digital signature."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_signing_transaction_version_unique
+msgid "A document version waits for one signing in the VNPT SmartCA app."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__contents_end
+msgid "Contents End"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__contents_start
+msgid "Contents Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_signing_transaction_read_all
+msgid "Permission: signing.transaction.read.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__prepared_pdf
+msgid "Prepared PDF"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_signing_transaction_read_all
+msgid "Read signing transactions"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__signed_attributes
+msgid "Signed Attributes"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_signing_transaction
+msgid "Signing Transaction"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__source_hash
+msgid "Source SHA-256"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"The certificate holder has not confirmed the digital signature of %s in the "
+"VNPT SmartCA app yet. It is finished once they confirm it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__tran_code
+msgid "Transaction Code"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_transaction__transaction_id
+msgid "Transaction ID"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
+msgid ""
+"VNPT SmartCA asked the certificate holder to confirm the signing in the VNPT"
+" SmartCA app"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid ""
+"VNPT SmartCA did not sign %s and it is not retried automatically; use Retry "
+"Digital Signing to ask again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid "VNPT SmartCA did not sign %s in time. It is retried automatically."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
+msgid ""
+"Waiting for the certificate holder to confirm the digital signature of %s in"
+" the VNPT SmartCA app."
 msgstr ""

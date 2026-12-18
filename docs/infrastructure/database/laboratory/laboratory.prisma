@@ -2070,7 +2070,9 @@ model SigningCertificate {
   /// When VNPT SmartCA last reported the certificate.
   checked_at         DateTime?
   /// The PDFs signed with the certificate.
-  digital_signatures DigitalSignature[]
+  digital_signatures   DigitalSignature[]
+  /// The signings with the certificate waiting for the certificate holder in the VNPT SmartCA app.
+  signing_transactions SigningTransaction[]
 
   @@index([fingerprint])
   @@map("medilab_signing_certificate")
@@ -2100,6 +2102,40 @@ model DigitalSignature {
 
   @@unique([document_model, document_id, document_version])
   @@map("medilab_digital_signature")
+}
+
+/// A signing transaction (giao dịch ký số) started on Medilab Mobile: sent to the certificate holder's VNPT SmartCA app, kept with what finishing it needs until the phone or the signing job checks it, then deleted. The prepared PDF is an Odoo attachment of the prepared_pdf field.
+/// Points to its document by document_model and document_id. Unique on (document_model, document_id, document_version).
+model SigningTransaction {
+  /// Row identifier.
+  id                Int                @id @default(autoincrement())
+  /// Technical name of the model of the document being signed, such as medilab.test.report.
+  document_model    String             @db.VarChar
+  /// Id of the document being signed.
+  document_id       Int
+  /// Version of the document whose PDF is being signed.
+  document_version  Int
+  /// SHA-256 of the unsigned PDF, which tells whether the document still signs the same PDF.
+  source_hash       String             @db.VarChar
+  /// The laboratory's certificate the signing names.
+  certificate_id    Int
+  /// Offset in the prepared PDF where the hexadecimal contents of the signature start.
+  contents_start    Int
+  /// Offset in the prepared PDF where the hexadecimal contents of the signature end.
+  contents_end      Int
+  /// DER of the CMS signed attributes whose SHA-256 VNPT SmartCA signs.
+  signed_attributes Bytes
+  /// The id MediLab gave the signing, which its status is checked by.
+  transaction_id    String             @db.VarChar
+  /// The code VNPT SmartCA gave the signing, which opens it in the VNPT SmartCA app.
+  tran_code         String             @db.VarChar
+  /// When VNPT SmartCA stops waiting for the certificate holder's confirmation.
+  expires_at        DateTime
+  /// The laboratory's certificate the signing names.
+  certificate       SigningCertificate @relation(fields: [certificate_id], references: [id], onDelete: Restrict)
+
+  @@unique([document_model, document_id, document_version])
+  @@map("medilab_signing_transaction")
 }
 
 /// A kind of task, such as sample collection or testing a parameter, and how its tasks are created and routed. Task types come with the modules; on the screen only their route, role and default deadline change. Trigram indexes on code and name serve search.

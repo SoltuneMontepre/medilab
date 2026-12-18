@@ -2,16 +2,17 @@
 Keywords: Pending Digital Signing, digital signing failed, VNPT SmartCA down, confirm in VNPT SmartCA app, xác nhận ký số, refused in VNPT SmartCA app, từ chối ký số, tu choi ky so, Retry Digital Signing, report not issued, certificate expired, certificate revoked, chữ ký số, chứng thư số, phiếu kết quả, chu ky so, chung thu so, phieu ket qua
 
 ## When this applies
-The last level signed a test report while digital signing is on, and VNPT SmartCA is unavailable or cannot complete the signing, the certificate holder did not confirm the signing in the VNPT SmartCA app within 60 seconds or refused it there, or the laboratory has no valid certificate. The app shows the report number and the customer's name for each signing.
+The last level signed a test report while digital signing is on, and VNPT SmartCA is unavailable or cannot complete the signing, the certificate holder did not confirm the signing in the VNPT SmartCA app in time (60 seconds on the web, until the request expires when the report was signed on Medilab Mobile) or refused it there, or the laboratory has no valid certificate. The app shows the report number and the customer's name for each signing.
 
 ## What MediLab does by itself
 - The approvals and the reviewed PDF stand; the report is **Pending Digital Signing** and unissued, and the user is told on the screen.
+- Signed on Medilab Mobile, the signing is sent to the VNPT SmartCA app without waiting: the phone opens the app on it and checks it when the holder comes back, and each run of the signing job checks it too, so the report is issued once the holder confirmed it even when the phone never checks. A request that expires is retried like an outage.
 - The signing job retries the same stamped PDF with a growing delay, up to 8 attempts; an item that fails for good alerts the administrator.
 - A signing the certificate holder refused in the app is never retried by itself: its item fails at once, which alerts the administrator, and the person who approved, retried or printed is told the holder refused. Administrators are also alerted when the certificate nears its end, expires or is revoked.
 - Until it is issued, the report cannot be delivered or downloaded by the customer, sends no release notification and replaces no earlier report.
 
 ## Ways out
-1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. Without automatic signing, the certificate holder confirms the new request in the VNPT SmartCA app within 60 seconds. After a refusal this is the only way the holder is asked again. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.
+1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. A request sent from Medilab Mobile that still waits for the holder is checked instead, and the person is told when it is not confirmed yet. Without automatic signing, the certificate holder confirms the new request in the VNPT SmartCA app within 60 seconds. After a refusal this is the only way the holder is asked again. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.
 2. **Refresh the certificates.** Who: administrators, from the certificates list. Consequence: signing uses the valid certificate that stays valid longest. Needs first: a valid certificate at VNPT SmartCA.
 3. **Turn digital signing off.** Who: the administrator, in the Laboratory settings. Consequence: the report is issued at its next retry with its stamped PDF, without a digital signature. Needs first: nothing.
 
@@ -22,4 +23,4 @@ The last level signed a test report while digital signing is on, and VNPT SmartC
 ## Who decides
 The administrator, for the certificate and the digital signing setting.
 
-Source: docs/functional/business-flows.md §WF-06-E1; docs/specs/digital-signing.md §Certificate, §Outage and retry, §Test reports; docs/specs/test-reports.md §Changes, locks and issuance; docs/functional/shared.md §SH-04
+Source: docs/functional/business-flows.md §WF-06-E1; docs/specs/digital-signing.md §Certificate, §Signing on Medilab Mobile, §Outage and retry, §Test reports; docs/specs/test-reports.md §Changes, locks and issuance; docs/functional/shared.md §SH-04

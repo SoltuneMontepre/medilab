@@ -36,6 +36,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_USERS,
     MODEL_SIGNATURE,
     MODEL_SIGNING_PROCESS,
+    MODEL_SIGNING_TRANSACTION,
 )
 
 HISTORY_BUTTON = 'name="action_open_audit_history"'
@@ -85,7 +86,7 @@ class TestAuditAccess(AuditCase):
 
     def test_every_document_model_of_the_laboratory_is_audited(self):
         # The trail itself, and the records the trail already describes: signatures and the signing processes their
-        # first signature starts, digital signatures, the work of
+        # first signature starts, digital signatures and the signings waiting in the VNPT SmartCA app, the work of
         # jobs, such as the pushes of a notification, the emails and notifications of messages, which integration
         # entries describe, document locks, whose release by an administrator is an entry on the document, and the
         # changes of laboratory files, each the new current version a version's own entry describes, and their stored
@@ -104,6 +105,7 @@ class TestAuditAccess(AuditCase):
             MODEL_SIGNATURE,
             MODEL_SIGNING_PROCESS,
             MODEL_DIGITAL_SIGNATURE,
+            MODEL_SIGNING_TRANSACTION,
             MODEL_DOCUMENT_LOCK,
             MODEL_LABORATORY_FILE_CHANGE,
             MODEL_LABORATORY_CONTENT,
