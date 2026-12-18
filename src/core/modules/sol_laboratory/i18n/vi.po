@@ -31061,3 +31061,53 @@ msgstr "Trong giới hạn"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
 msgid "https://"
 msgstr "https://"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Basis"
+msgstr "Căn cứ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Decision Rule"
+msgstr "Quy tắc quyết định"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "%(regulation)s, issued by %(document)s"
+msgstr "%(regulation)s, ban hành kèm theo %(document)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "%(regulation)s; limits set by %(clauses)s"
+msgstr "%(regulation)s; giới hạn theo %(clauses)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Each result passes when its measured value is within the limit; measurement uncertainty is not taken into account."
+msgstr "Mỗi kết quả đạt khi giá trị đo nằm trong giới hạn; không tính đến độ không đảm bảo đo."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Test Type"
+msgstr "Loại thử nghiệm"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Heavy metals"
+msgstr "Kim loại nặng"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Physicochemical"
+msgstr "Hóa lý"
