@@ -144,11 +144,13 @@ Follows [Operations board](../../../specs/scheduling.md#operations-board).
 
 | Rule | Description |
 | --- | --- |
-| Laboratory board | The Tasks app opens on the laboratory's board: every machine in use with its bookings and state, the pressing tests of every department, and each department's runs, hours booked, busy testers and pressing tests today. |
-| Filters | The Lab Head filters the board by department and by tester. |
+| Laboratory board | The Tasks app opens on the laboratory's board: its figures and one list of what needs handling, most pressing first, and in tabs each department's load, every machine with its bookings and state, and the orders with their tests. |
+| Filters | The Lab Head filters the board by department and by tester, and the list by its figures. |
 
 Acceptance criteria:
 
+- The Lab Head's board shows the machines past their end without scrolling.
+- Selecting the overdue orders figure shows only the overdue orders; selecting it again shows the whole list.
 - The Lab Head's board shows the machines of every department, a machine under repair hatched as not usable.
 - Filtering by a department shows only its machines' bookings and its tests.
 

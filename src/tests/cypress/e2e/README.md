@@ -57,6 +57,7 @@ src/tests/
         laboratory/scheduled-jobs/
         laboratory/task-deadlines/
         laboratory/notice-popup/
+        laboratory/operations-board/
         mobile/support/
       *.cy.js
     support/
@@ -170,6 +171,7 @@ Not covered because the feature is not built: a notice to the tester and head wh
 | Record planned OverTime for a tester as their head of department; the tester is booked in it only once it is recorded, and moving the booking leaves it. | [#426](https://github.com/SoltuneMontepre/medilab/issues/426) | `features/laboratory/overtime/` | `overtime.cy.js` |
 | See the tester on notifications in the application by default, and a task someone else assigns arrive in the open inbox and raise the messaging menu's counter without a reload. | [#864](https://github.com/SoltuneMontepre/medilab/issues/864), [#865](https://github.com/SoltuneMontepre/medilab/issues/865) | `features/laboratory/notice-popup/` | `notice-popup.cy.js` |
 | Keep a sample or sample test form readable beside its audit log, resize and collapse the panel and keep its width and state, and put it below the form on a narrow window. | [#679](https://github.com/SoltuneMontepre/medilab/issues/679) | `features/theme/audit-log-panel/` | `audit-log-panel.cy.js` |
+| See the Lab Head's figures, the tabs and one list of what needs handling with the machines past their end in view; keep only the overdue orders while their figure is selected; review a scheduling decision's moves in the details; group a head of department's board the same way and keep a tester's day. | [#1106](https://github.com/SoltuneMontepre/medilab/issues/1106) | `features/laboratory/operations-board/` | `operations-board.cy.js` |
 
 Solution-preparation scenarios follow their approved feature document and demo starting data. Reserving a directory does not settle the open requirements in that issue.
 
