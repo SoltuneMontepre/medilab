@@ -146,12 +146,12 @@ function attachTaskDrawer(controller, getIds, reloadView) {
             args: [[id]],
             kwargs: { context: user.context },
         });
+        if (actionKey === "claim") {
+            notification.add(_t("Task claimed."), { type: "success" });
+            await refresh();
+            return;
+        }
         if (res && typeof res === "object") {
-            if (actionKey === "claim" && res.res_model === TASK_MODEL) {
-                notification.add(_t("Task claimed."), { type: "success" });
-                await refresh();
-                return;
-            }
             await action.doAction(res, { onClose: refresh });
         } else {
             await refresh();
