@@ -608,6 +608,25 @@ export interface TestReport extends TestReportSummary {
   actions: { sign: boolean; reject: boolean };
 }
 
+/** The VNPT SmartCA transaction the holder confirms in the VNPT SmartCA app before it expires. */
+export interface SmartcaTransaction {
+  tran_code: string;
+  client_id: string;
+  expires_at: string;
+}
+
+/** A test report just signed: with the SmartCA transaction to confirm, while the holder must confirm it. */
+export interface SignedTestReport extends TestReport {
+  smartca?: SmartcaTransaction;
+}
+
+export type DigitalSigningState = "waiting" | "signed" | "refused" | "expired";
+
+/** A test report after MediLab checked its VNPT SmartCA transaction, with what the check found. */
+export interface CheckedTestReport extends TestReport {
+  digital_signing: { state: DigitalSigningState; message: string };
+}
+
 export interface TestReportPage {
   reports: TestReportSummary[];
   next_after: number | null;

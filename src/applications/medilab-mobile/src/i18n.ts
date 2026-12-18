@@ -571,6 +571,17 @@ const messages = {
     vi: "Phiếu kết quả đã phát hành hoặc đang chờ người khác ký, nên bạn chỉ xem được.",
     en: "This test report is issued or waits for someone else's signature, so you can only read it.",
   },
+  "report.smartcaWaitingTitle": { vi: "Xác nhận trong VNPT SmartCA", en: "Confirm in VNPT SmartCA" },
+  "report.smartcaWaiting": {
+    vi: "Xác nhận chữ ký số bằng mã PIN hoặc Face ID trong ứng dụng VNPT SmartCA trước {time}, rồi quay lại đây.",
+    en: "Confirm the digital signature with your PIN or Face ID in the VNPT SmartCA app before {time}, then come back here.",
+  },
+  "report.smartcaMissing": {
+    vi: "Điện thoại này chưa cài VNPT SmartCA. Hãy cài ứng dụng từ cửa hàng, rồi bấm Mở VNPT SmartCA.",
+    en: "VNPT SmartCA is not installed on this phone. Install it from the store, then press Open VNPT SmartCA.",
+  },
+  "report.openSmartca": { vi: "Mở VNPT SmartCA", en: "Open VNPT SmartCA" },
+  "report.checkSigning": { vi: "Kiểm tra lại", en: "Check again" },
   "changeRequests.title": { vi: "Yêu cầu thay đổi chờ duyệt", en: "Change requests to approve" },
   "changeRequests.empty": {
     vi: "Không có yêu cầu thay đổi nào chờ bạn duyệt.",

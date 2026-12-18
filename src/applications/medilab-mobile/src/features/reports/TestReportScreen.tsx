@@ -1,8 +1,15 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AppState, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import type { Call, TestReport, TestReportResult } from "../../api";
+import type {
+  Call,
+  CheckedTestReport,
+  SignedTestReport,
+  SmartcaTransaction,
+  TestReport,
+  TestReportResult,
+} from "../../api";
 import type { Translate } from "../../i18n";
 import { useT } from "../../locale";
 import { useAction, useRecord } from "../../record";
@@ -29,11 +36,14 @@ import { Fact } from "../tasks/TaskRow";
 import { formatMoment } from "../tasks/taskText";
 import { openReportPdf } from "./openPdf";
 import { reportTone } from "./reportText";
+import { openSmartca } from "./smartca";
+import { SmartcaOutcome, SmartcaWaiting } from "./SmartcaSigning";
 
 type Step = "reading" | "signing" | "rejecting";
 
 /** A test report on Medilab Mobile: viewing its PDF and printed results, signing it with a deliberate confirmation, or
- * rejecting it with a reason and the printed results to check again. */
+ * rejecting it with a reason and the printed results to check again. A signing the holder confirms in the VNPT SmartCA
+ * app opens that app on its transaction, and MediLab checks it when the person comes back. */
 export function TestReportScreen() {
   const t = useT();
   const { call, source, language } = useSession();
@@ -43,14 +53,59 @@ export function TestReportScreen() {
   const { problem, busy, run } = useAction();
   const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
+  const [smartca, setSmartca] = useState<SmartcaTransaction | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const [checked, setChecked] = useState<CheckedTestReport["digital_signing"] | null>(null);
+
+  async function handOver(transaction: SmartcaTransaction) {
+    setMissing(!(await openSmartca(transaction)));
+  }
+
+  const check = useCallback(() => {
+    void run(async () => {
+      const updated = await call<CheckedTestReport>(`${path}/digital-signing`, { method: "POST" });
+      if (updated) {
+        setLoad({ state: "ready", value: updated });
+        setChecked(updated.digital_signing);
+        if (updated.digital_signing.state !== "waiting") {
+          setSmartca(null);
+        }
+      }
+    });
+  }, [call, path, run, setLoad]);
+
+  useEffect(() => {
+    if (!smartca) {
+      return;
+    }
+    const foreground = AppState.addEventListener("change", (state) => state === "active" && check());
+    const expiry = setTimeout(
+      () => {
+        setExpired(true);
+        check();
+      },
+      Math.max(Date.parse(smartca.expires_at) - Date.now(), 0),
+    );
+    return () => {
+      foreground.remove();
+      clearTimeout(expiry);
+    };
+  }, [smartca, check]);
 
   function act(suffix: string, request: Omit<Call, "key">) {
     void run(async () => {
       try {
-        const updated = await call<TestReport>(path + suffix, request);
+        const updated = await call<SignedTestReport>(path + suffix, request);
         if (updated) {
           setLoad({ state: "ready", value: updated });
           setStep("reading");
+          if (updated.smartca) {
+            setChecked(null);
+            setExpired(false);
+            setSmartca(updated.smartca);
+            await handOver(updated.smartca);
+          }
         }
       } catch (error) {
         if (needsSigningCode(error)) {
@@ -83,8 +138,20 @@ export function TestReportScreen() {
       <LoadNotice load={load} gone={t("report.gone")} onRetry={reload} />
       {report && (
         <>
-          <Details report={report} busy={busy} onViewPdf={() => viewPdf(report)} />
-          {step === "reading" && !report.actions.sign && !report.actions.reject && (
+          <Details report={report} waiting={!!smartca} busy={busy} onViewPdf={() => viewPdf(report)} />
+          {checked && checked.state !== "waiting" && <SmartcaOutcome outcome={checked} />}
+          {smartca && (
+            <SmartcaWaiting
+              transaction={smartca}
+              expired={expired}
+              message={checked?.message ?? ""}
+              missing={missing}
+              busy={busy}
+              onOpen={() => void handOver(smartca)}
+              onCheck={check}
+            />
+          )}
+          {step === "reading" && !smartca && !report.actions.sign && !report.actions.reject && (
             <>
               {failure}
               <View style={styles.readOnly}>
@@ -147,9 +214,10 @@ function actions(report: TestReport, onStep: (step: Step) => void, t: Translate)
 
 function Details({
   report,
+  waiting,
   busy,
   onViewPdf,
-}: Readonly<{ report: TestReport; busy: boolean; onViewPdf: () => void }>) {
+}: Readonly<{ report: TestReport; waiting: boolean; busy: boolean; onViewPdf: () => void }>) {
   const t = useT();
   const { language } = useSession();
   const facts: FactRow[] = [
@@ -165,7 +233,7 @@ function Details({
       <RecordHead title={report.title} status={{ label: report.status_label, tone: reportTone(report.status) }}>
         {!!report.customer && <Fact icon="domain" text={report.customer} />}
       </RecordHead>
-      {report.digital_signing_pending && (
+      {report.digital_signing_pending && !waiting && (
         <View style={styles.warning} accessibilityRole="alert">
           <Icon name="clock-outline" color={colors.warning} />
           <Text style={[shared.label, styles.warningText]}>{t("report.pendingSigning")}</Text>

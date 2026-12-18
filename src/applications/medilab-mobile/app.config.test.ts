@@ -1,5 +1,8 @@
 import appConfig, { DEFAULT_SERVER_URL, DEFAULT_VERSION, versionCode, WINDOWS_CMAKE_VERSION } from "./app.config";
 
+// Android may look for the VNPT SmartCA app, which the app opens on a signing transaction.
+const SMARTCA_QUERIES = { manifestQueries: { package: ["com.vnptit.vnpt_kyso_v2"] } };
+
 // Builds the config as on the given operating system.
 function buildOn(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
@@ -59,10 +62,16 @@ describe("app config", () => {
     process.env.MEDILAB_URL = "http://localhost:8069";
     const config = appConfig({ config: {} } as never);
     expect(config.extra?.allowsHttp).toBe(true);
-    expect(config.ios?.infoPlist).toEqual({ NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } });
+    expect(config.ios?.infoPlist).toEqual({
+      LSApplicationQueriesSchemes: ["vnptsmartca"],
+      NSAppTransportSecurity: { NSAllowsArbitraryLoads: true },
+    });
     expect(config.plugins).toContainEqual([
       "expo-build-properties",
-      { ios: { useFrameworks: "dynamic" }, android: { usesCleartextTraffic: true } },
+      {
+        ios: { useFrameworks: "dynamic" },
+        android: { ...SMARTCA_QUERIES, usesCleartextTraffic: true },
+      },
     ]);
   });
 
@@ -70,8 +79,11 @@ describe("app config", () => {
     process.env.MEDILAB_URL = "https://lab.example";
     const config = appConfig({ config: {} } as never);
     expect(config.extra?.allowsHttp).toBe(false);
-    expect(config.ios?.infoPlist).toBeUndefined();
-    expect(config.plugins).toContainEqual(["expo-build-properties", { ios: { useFrameworks: "dynamic" }, android: {} }]);
+    expect(config.ios?.infoPlist).toEqual({ LSApplicationQueriesSchemes: ["vnptsmartca"] });
+    expect(config.plugins).toContainEqual([
+      "expo-build-properties",
+      { ios: { useFrameworks: "dynamic" }, android: SMARTCA_QUERIES },
+    ]);
   });
 
   it("takes updates signed with the update key from the MediLab it was built for", () => {
@@ -95,11 +107,11 @@ describe("app config", () => {
     process.env.MEDILAB_URL = "https://lab.example";
     expect(buildOn("win32").plugins).toContainEqual([
       "expo-build-properties",
-      { ios: { useFrameworks: "dynamic" }, android: { cmakeVersion: WINDOWS_CMAKE_VERSION } },
+      { ios: { useFrameworks: "dynamic" }, android: { ...SMARTCA_QUERIES, cmakeVersion: WINDOWS_CMAKE_VERSION } },
     ]);
     expect(buildOn("linux").plugins).toContainEqual([
       "expo-build-properties",
-      { ios: { useFrameworks: "dynamic" }, android: {} },
+      { ios: { useFrameworks: "dynamic" }, android: SMARTCA_QUERIES },
     ]);
   });
 });
