@@ -175,6 +175,12 @@ class Task(models.Model, TaskBase):
             task.method_step_ids = steps.browse(steps_by_test.get(test_id, []))
             task.sampling_location_id = locations.browse(location_by_test.get(test_id) or [])
 
+    def _get_read_group_order(self, dict_order, groupby, aggregates):
+        """Groups by completion day come newest first, whichever column the list is sorted by."""
+        if groupby and groupby[0].startswith("done_at") and "done_at" not in dict_order:
+            dict_order = {"done_at": "DESC", **dict_order}
+        return super()._get_read_group_order(dict_order, groupby, aggregates)
+
     @api.depends("place", "sampling_location_id")
     def _compute_location_display(self):
         for task in self:
