@@ -24,6 +24,17 @@
             eval="[Command.set([ref('demo_sample_type_food'), ref('demo_sample_type_bottled_water')])]"
         />
     </record>
+    <!-- In force from 1 July 2025. No copy of the Official Gazette is kept yet, so it shows the missing-file warning. -->
+    <record id="demo_regulation_qcvn_01_1_2024" model="medilab.regulation">
+        <field name="code">QCVN 01-1:2024/BYT</field>
+        <field name="name">National technical regulation on domestic water quality</field>
+        <field name="issuing_authority">Ministry of Health</field>
+        <field name="issuing_document">Circular 52/2024/TT-BYT</field>
+        <field name="official_url">https://caselaw.vn/van-ban-phap-luat/413192-thong-tu-so-52-2024-tt-byt-ngay-31-12-2024-cua-bo-truong-bo-y-te-ve-quy-chuan-ky-thuat-quoc-gia-va-quy-dinh-kiem-tra-giam-sat-chat-luong-nuoc-sach-su-dung-cho-muc-dich-sinh-hoat</field>
+        <field name="valid_from">2025-07-01</field>
+        <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_domestic_water')])]" />
+    </record>
+    <!-- Replaced by QCVN 01-1:2024/BYT from 1 July 2025. -->
     <record id="demo_regulation_qcvn_01_1" model="medilab.regulation">
         <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_regulation_qcvn_01_1.pdf" />
         <field name="document_filename">regulation_qcvn_01_1.pdf</field>
@@ -32,7 +43,9 @@
         <field name="issuing_authority">Ministry of Health</field>
         <field name="issuing_document">Circular 41/2018/TT-BYT</field>
         <field name="official_url">https://congbao.chinhphu.vn/noi-dung-van-ban-so-41-2018-tt-byt-27933?cbid=24939</field>
+        <field name="superseded_by_id" ref="demo_regulation_qcvn_01_1_2024" />
         <field name="valid_from">2019-06-15</field>
+        <field name="valid_until">2025-06-30</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_domestic_water')])]" />
     </record>
     <record id="demo_regulation_qcvn_08" model="medilab.regulation">

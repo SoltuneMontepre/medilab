@@ -166,7 +166,7 @@ Acceptance criteria:
 - A numeric result far from the approved results of the same parameter, way of testing and sample type shows a warning before it is sent; sending it anyway keeps the warning on the result.
 - A numeric result within the margin of the regulation limit shows a warning, also one exactly on the margin, such as 0.009 against a maximum of 0.01 with a 10% margin.
 - A numeric result outside the regulation limit shows that it is above or below the limit and cannot be sent as a pass.
-- A result whose limit has a clause shows the regulation code and clause beside the limit, such as "Set by QCVN 01-1:2018/BYT, Table 1, item 12".
+- A result whose limit has a clause shows the regulation code and clause beside the limit, such as "Set by QCVN 01-1:2024/BYT, Article 4, item 17".
 - A text result such as "Not detected", or a value in a unit the limit cannot convert to, is not shown in green before it is assessed as a pass.
 - The tester who entered a draft result without a machine books one of the free, fit machines linked to its method; a machine another booking holds at the result's start is not offered, and nobody else books one for the result.
 - A result saved with its start keeps its booking and machine; a retest takes a new booking, never the one an earlier result was measured in.
