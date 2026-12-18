@@ -8,6 +8,7 @@ from odoo.tools import format_date, format_datetime
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_APPROVED
 from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
     MODEL_CUSTOMER,
     MODEL_DIGITAL_SIGNING_MIXIN,
     MODEL_LOCK_MIXIN,
@@ -173,6 +174,20 @@ class TestReport(models.Model, TestReportBase):
             report._open_signing_task()
         return reports
 
+    @api.model
+    def _follow_request_language(self, requests):
+        """A draft report takes its request's new language, and its PDF is prepared again from a template of that
+        language. A report already in signing keeps the language its signers read."""
+        reports = (
+            self.sudo()
+            .search([("request_id", "in", requests.ids), ("status", "=", "draft")])
+            .filtered(lambda report: report.language != report.request_id.report_language)
+        )
+        for report in reports:
+            report.write({"language": report.request_id.report_language, "template_version_id": False})
+        if reports:
+            self.env[MODEL_SCHEDULED_JOB].sudo()._by_key(TEST_REPORT_PREPARE_JOB).cron_id.sudo()._trigger()
+
     def action_reject(self, reason, results=None):
         """The lab head rejects the report, naming the results to check again; they go back to their department."""
         self.ensure_one()
@@ -278,11 +293,21 @@ class TestReport(models.Model, TestReportBase):
         language. E-commerce releases the results of an order on the order, to its contact."""
         request = self.request_id
         partner = request.customer_id.partner_id
-        body = self.with_context(lang=partner.lang).env._(
-            "The results of test request %(request)s are ready. Download report %(report)s from your portal.",
-            request=request.code,
-            report=self.code,
-        )
+        env = self.with_context(lang=partner.lang).env
+        if self.replaces_id:
+            body = env._(
+                "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is "
+                "no longer valid. Download the revised report from your portal.",
+                request=request.code,
+                report=self.code,
+                replaced=self.replaces_id.code,
+            )
+        else:
+            body = env._(
+                "The results of test request %(request)s are ready. Download report %(report)s from your portal.",
+                request=request.code,
+                report=self.code,
+            )
         return EVENT_TEST_REPORT_ISSUED, self, partner, body
 
     @api.model
@@ -310,6 +335,26 @@ class TestReport(models.Model, TestReportBase):
     def _in_langs(self, read):
         """What read(env) gives in each language of the report, side by side."""
         return _side_by_side(read(self.sudo().with_context(lang=lang).env) for lang in self._print_langs())
+
+    def _replacement_note(self):
+        """What a report that replaces an issued one prints under its number: the report it replaces, when that was
+        issued and why it changed, in the report's languages; empty for a first version."""
+        self.ensure_one()
+        report = self.sudo()
+        replaced = report.replaces_id
+        if not replaced:
+            return ""
+        change = report.env[MODEL_CHANGE_REQUEST].search(
+            [("document_model", "=", report._name), ("new_document_id", "=", report.id)], limit=1
+        )
+        return report._in_langs(
+            lambda env: env._(
+                "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s",
+                report=replaced.code,
+                date=format_date(env, replaced._report_day()),
+                reason=change.reason or "",
+            )
+        )
 
     def _report_day(self):
         """The day the report was issued, or today for a draft, in the laboratory's time zone."""
@@ -348,6 +393,7 @@ class TestReport(models.Model, TestReportBase):
                 "signatures": env._("Approved By"),
                 "signed": env._("Signed By"),
                 "verification": env._("Verification QR"),
+                "replaces": env._("Replaced Report"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
                 "received_samples": env._("Received Samples"),

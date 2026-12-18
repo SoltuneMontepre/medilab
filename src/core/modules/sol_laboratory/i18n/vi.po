@@ -30388,3 +30388,21 @@ msgid ""
 msgstr ""
 "Người giữ chứng thư số đã từ chối ký số %s trên ứng dụng VNPT SmartCA. Hệ "
 "thống không tự động thử lại; dùng Thử ký số lại để yêu cầu ký lần nữa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s"
+msgstr "Phiếu này thay thế phiếu kết quả %(report)s phát hành ngày %(date)s. Lý do: %(reason)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Replaced Report"
+msgstr "Phiếu bị thay thế"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
+msgstr "Phiếu kết quả %(report)s của yêu cầu thử nghiệm %(request)s là bản sửa đổi và thay thế phiếu %(replaced)s, phiếu này không còn hiệu lực. Hãy tải phiếu sửa đổi trên cổng khách hàng."

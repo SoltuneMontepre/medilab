@@ -171,7 +171,7 @@ class OrderTemplate(models.Model, OrderTemplateBase):
         # The savepoint protects direct ORM callers that catch an unexpected construction error too.
         context = {key: value for key, value in self.env.context.items() if not key.startswith("default_")}
         with self.env.cr.savepoint():
-            return (
+            order = (
                 self.env[MODEL_SALE_ORDER]
                 .with_context(context, medilab_sales_order=True)
                 .create(
@@ -183,6 +183,10 @@ class OrderTemplate(models.Model, OrderTemplateBase):
                     }
                 )
             )
+            # A line that can be ordered on only one sample type gets it, as in the cart.
+            for line in order._catalog_lines():
+                line._preselect_sample_type()
+            return order
 
     def action_create_order(self):
         order = self._create_order()
