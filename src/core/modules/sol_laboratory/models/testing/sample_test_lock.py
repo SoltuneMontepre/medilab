@@ -180,7 +180,7 @@ class SampleTestLock(models.Model, SampleTestLockBase):
             raise UserError(
                 self.env._(
                     "Only locked tests are unlocked; these are not: %s",
-                    ", ".join(test.display_name for test in not_locked),
+                    ", ".join(str(test.display_name) for test in not_locked),
                 )
             )
         tests.write(

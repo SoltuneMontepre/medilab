@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -33,18 +34,21 @@ class TestReportSendingLapse(models.Model, TestReportSendingLapseBase):
         for report in self:
             certificates = report.sudo()._holding_certificates()
             report.withheld_for_accreditation = bool(certificates)
-            report.withheld_certificate_names = ", ".join(certificates.mapped("code")) or False
+            report.withheld_certificate_names = ", ".join(str(code) for code in certificates.mapped("code")) or False
 
     def _holding_certificates(self):
         """The lapsed certificates of the report's results that no risk assessment approved after the result closes."""
         self.ensure_one()
         results = self.sudo().result_ids.filtered("lapsed_certificate_id")
         closed = {certificate: certificate._lapse_closed_at() for certificate in results.lapsed_certificate_id}
-        return results.filtered(
-            lambda result: (
-                not closed[result.lapsed_certificate_id] or result.create_date > closed[result.lapsed_certificate_id]
-            )
-        ).lapsed_certificate_id
+
+        def holds(result):
+            closed_at = closed[result.lapsed_certificate_id]
+            if not isinstance(closed_at, datetime):
+                return True
+            return isinstance(result.create_date, datetime) and result.create_date > closed_at
+
+        return results.filtered(holds).lapsed_certificate_id
 
     def _search_withheld_for_accreditation(self, operator, value):
         if operator not in ("=", "!=") or not isinstance(value, bool):

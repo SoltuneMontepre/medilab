@@ -351,7 +351,7 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
         if standards["lod"] or standards["loq"]:
             row(self.env._("LOD / LOQ"), escape(f"{standards['lod'] or '–'} / {standards['loq'] or '–'}"))
         if not rows:
-            return False
+            return Markup()
         markup = Markup("<table class='table table-sm table-borderless mb-1'><tbody>%s</tbody></table>") % Markup(
             ""
         ).join(rows)

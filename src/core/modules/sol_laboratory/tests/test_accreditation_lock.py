@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from freezegun import freeze_time
 
@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TYPE,
     MODEL_SUBCONTRACTOR,
 )
+from odoo.addons.sol_laboratory.services.type_values import value_as
 
 
 @freeze_time(MONDAY)
@@ -130,7 +131,7 @@ class TestAccreditationLock(SchedulingCase):
 
     def test_unlocked_test_stays_unlocked_when_a_certificate_changes(self):
         self.test.with_user(self.lab_head.user_id).action_unlock_accreditation("Customer asked for it.")
-        self.certificate.valid_until = self.certificate.valid_until + timedelta(days=30)
+        self.certificate.valid_until = value_as(self.certificate.valid_until, date) + timedelta(days=30)
         self.assertFalse(self.test.accreditation_locked)
 
     def test_subcontracted_test_is_never_locked(self):
