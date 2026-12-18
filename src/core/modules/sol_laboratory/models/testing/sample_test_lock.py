@@ -129,6 +129,23 @@ class SampleTestLock(models.Model, SampleTestLockBase):
             )
         (tests.filtered("accreditation_locked") - locked_before)._leave_plan_when_locked()
 
+    def _ways_in_scope(self, ways):
+        """The ways of testing among ``ways`` that keep the test inside the accreditation scope, for the plan to choose
+        from: all of them when the laboratory has no certificate, the Lab Head unlocked the test, or none keeps it."""
+        self.ensure_one()
+        test = self.sudo()
+        if not ways or test.accreditation_unlocked_at:
+            return ways
+        if not self.env[MODEL_ACCREDITATION_CERTIFICATE]._laboratory_has_certificate():
+            return ways
+        sample_type = test.sample_id.sample_type_id
+        keys = {way: (way.method_id.id, test.parameter_id.id, sample_type.id) for way in ways}
+        scope_lines = self.env[MODEL_ACCREDITATION_SCOPE_LINE]
+        covered = scope_lines._covered(set(keys.values()))
+        lapsed = scope_lines._covering_certificates({key for key in keys.values() if key not in covered}, lapsed=True)
+        kept = ways.filtered(lambda way: bool(way.subcontractor_id) or keys[way] in covered or keys[way] in lapsed)
+        return kept or ways
+
     def _leave_plan_when_locked(self):
         """Return the scheduled bookings of the tests that became locked to their plans, and recalculate the plans
         that propose them a slot; a measurement already started keeps its place."""

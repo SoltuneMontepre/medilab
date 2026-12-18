@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST_UNLOCK,
     MODEL_SAMPLE_TYPE,
     MODEL_SUBCONTRACTOR,
+    MODEL_TESTING_METHOD,
 )
 from odoo.addons.sol_laboratory.services.type_values import value_as
 
@@ -62,6 +63,25 @@ class TestAccreditationLock(SchedulingCase):
         self.testing_task(self.test, self.tester)
         self.assertFalse(self.test.accreditation_locked)
         self.assertEqual(self.test._booking_refusal(), "")
+
+    def test_the_plan_chooses_only_ways_inside_the_scope(self):
+        icp = self.env[MODEL_PARAMETER_METHOD].create(
+            {
+                "parameter_id": self.parameter.id,
+                "method_id": self.env[MODEL_TESTING_METHOD]
+                .create({"code": "SMEWW 3120:2023", "name": "Metals by ICP-OES", "field_id": self.testing_field.id})
+                .id,
+                "department_id": self.department.id,
+            }
+        )
+        self.offer(self.parameter, self.sample_type, icp)
+        self.certificate.scope_line_ids = [self.scope_line(icp.method_id, self.parameter, self.sample_type)]
+        Booking = self.env[MODEL_MACHINE_BOOKING]
+
+        self.assertEqual(Booking._slot_ways(self.test, self.department), icp)
+
+        self.test.with_user(self.lab_head.user_id).action_unlock_accreditation("Customer asked for AAS.")
+        self.assertEqual(Booking._slot_ways(self.test, self.department), self.pair | icp)
 
     def test_locked_test_is_not_planned(self):
         self.testing_task(self.test, self.tester)
