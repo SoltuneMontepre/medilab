@@ -37,7 +37,7 @@ import { formatMoment } from "../tasks/taskText";
 import { openReportPdf } from "./openPdf";
 import { reportTone } from "./reportText";
 import { openSmartca } from "./smartca";
-import { SmartcaOutcome, SmartcaWaiting } from "./SmartcaSigning";
+import { smartcaActions, SmartcaOutcome, SmartcaWaiting } from "./SmartcaSigning";
 
 type Step = "reading" | "signing" | "rejecting";
 
@@ -133,7 +133,20 @@ export function TestReportScreen() {
         report && <AskAssistant document={{ model: "medilab.test.report", id: report.id, name: report.code || report.title }} />
       }
       onRefresh={refresh}
-      footer={report && step === "reading" && <ActionBar actions={actions(report, setStep, t)}>{failure}</ActionBar>}
+      footer={
+        report &&
+        step === "reading" && (
+          <ActionBar
+            actions={
+              smartca
+                ? smartcaActions({ expired, busy, onOpen: () => void handOver(smartca), onCheck: check }, t)
+                : actions(report, setStep, t)
+            }
+          >
+            {failure}
+          </ActionBar>
+        )
+      }
     >
       <LoadNotice load={load} gone={t("report.gone")} onRetry={reload} />
       {report && (
@@ -141,15 +154,7 @@ export function TestReportScreen() {
           <Details report={report} waiting={!!smartca} busy={busy} onViewPdf={() => viewPdf(report)} />
           {checked && checked.state !== "waiting" && <SmartcaOutcome outcome={checked} />}
           {smartca && (
-            <SmartcaWaiting
-              transaction={smartca}
-              expired={expired}
-              message={checked?.message ?? ""}
-              missing={missing}
-              busy={busy}
-              onOpen={() => void handOver(smartca)}
-              onCheck={check}
-            />
+            <SmartcaWaiting transaction={smartca} message={checked?.message ?? ""} missing={missing} />
           )}
           {step === "reading" && !smartca && !report.actions.sign && !report.actions.reject && (
             <>
