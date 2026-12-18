@@ -23,6 +23,7 @@ LOCK_FIELDS = frozenset(
         "accreditation_unlocked_by_id",
         "accreditation_unlocked_at",
         "accreditation_unlock_reason",
+        "lapsed_certificate_id",
     }
 )
 
@@ -48,6 +49,15 @@ class SampleTestLock(models.Model, SampleTestLockBase):
         # booked and takes no result.
         accreditation_locked = fields.Boolean(
             string="Locked", compute="_compute_accreditation_locked", store=True, index=True
+        )
+        # The certificate whose renewal is pending that alone covers the open test, which therefore is not locked; a
+        # result entered meanwhile records it and its report is held. Empty once a valid certificate covers the test.
+        lapsed_certificate_id = fields.Many2one(
+            MODEL_ACCREDITATION_CERTIFICATE,
+            string="Lapsed Certificate",
+            readonly=True,
+            copy=False,
+            index="btree_not_null",
         )
         # True when the current person may unlock the test: it is locked and they are the Lab Head.
         can_unlock_accreditation = fields.Boolean(compute="_compute_can_unlock_accreditation")
@@ -102,16 +112,21 @@ class SampleTestLock(models.Model, SampleTestLockBase):
             way = test.way_id
             if way and not way.subcontractor_id:
                 keys[test] = (way.method_id.id, test.parameter_id.id, test.sample_id.sample_type_id.id)
-        covered = self.env[MODEL_ACCREDITATION_SCOPE_LINE]._covered(set(keys.values()))
+        scope_lines = self.env[MODEL_ACCREDITATION_SCOPE_LINE]
+        covered = scope_lines._covered(set(keys.values()))
+        lapsed = scope_lines._covering_certificates({key for key in keys.values() if key not in covered}, lapsed=True)
         locked_before = tests.filtered("accreditation_locked")
-        for outside in (True, False):
-            changed = tests.filtered(
-                lambda test, outside=outside: (
-                    (test in keys and keys[test] not in covered) == outside and test.outside_accreditation != outside
-                )
+        changes = {}
+        for test in tests:
+            key = keys.get(test)
+            lapsed_certificate = lapsed[key][:1] if key in lapsed else test.lapsed_certificate_id.browse()
+            outside = key is not None and key not in covered and not lapsed_certificate
+            if test.outside_accreditation != outside or test.lapsed_certificate_id != lapsed_certificate:
+                changes.setdefault((outside, lapsed_certificate.id), []).append(test.id)
+        for (outside, lapsed_certificate_id), test_ids in changes.items():
+            tests.browse(test_ids).write(
+                {"outside_accreditation": outside, "lapsed_certificate_id": lapsed_certificate_id}
             )
-            if changed:
-                changed.write({"outside_accreditation": outside})
         (tests.filtered("accreditation_locked") - locked_before)._leave_plan_when_locked()
 
     def _leave_plan_when_locked(self):

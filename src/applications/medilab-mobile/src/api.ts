@@ -390,7 +390,7 @@ export interface TestStandards {
   method_code: string;
   method_name: string;
   has_steps: boolean;
-  accreditation: "" | "accredited" | "subcontracted" | "unlocked" | "locked" | "not_accredited";
+  accreditation: "" | "accredited" | "subcontracted" | "unlocked" | "locked" | "lapsed" | "not_accredited";
   accreditation_label: string;
   certificates: { id: number; code: string; valid_until: string }[];
   unlocked_by: string;

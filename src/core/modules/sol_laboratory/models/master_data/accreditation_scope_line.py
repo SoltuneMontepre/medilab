@@ -111,23 +111,30 @@ class AccreditationScopeLine(models.Model, AccreditationScopeLineBase):
         return set(self._covering_certificates(keys, today))
 
     @api.model
-    def _covering_certificates(self, keys, today=None):
+    def _covering_certificates(self, keys, today=None, lapsed=False):
         """Map each of the (method id, parameter id, sample type id) keys that a line of an active certificate valid on
-        today covers to those certificates; keys no line covers are left out."""
+        today covers to those certificates; keys no line covers are left out. With ``lapsed``, the certificates are
+        instead those marked Renewal Pending whose last valid day has passed."""
         keys = {key for key in keys if all(key)}
         if not keys:
             return {}
         today = today or self.env[MODEL_ACCREDITATION_CERTIFICATE]._laboratory_today()
-        lines = self.sudo().search(
-            [
-                ("method_id", "in", list({method_id for method_id, _, _ in keys})),
-                ("certificate_id.active", "=", True),
+        if lapsed:
+            validity = [("certificate_id.renewal_pending", "=", True), ("certificate_id.valid_until", "<", today)]
+        else:
+            validity = [
                 "|",
                 ("certificate_id.valid_from", "=", False),
                 ("certificate_id.valid_from", "<=", today),
                 "|",
                 ("certificate_id.valid_until", "=", False),
                 ("certificate_id.valid_until", ">=", today),
+            ]
+        lines = self.sudo().search(
+            [
+                ("method_id", "in", list({method_id for method_id, _, _ in keys})),
+                ("certificate_id.active", "=", True),
+                *validity,
             ]
         )
         scope = {}

@@ -1,6 +1,32 @@
 {
   "topics": [
     {
+      "file": "accreditation-lapse-renewal-pending.md",
+      "title": "What happens while an expired accreditation certificate is being renewed?",
+      "keywords": [
+        "renewal pending",
+        "certificate expired",
+        "accreditation lapse",
+        "renewal",
+        "risk assessment",
+        "quality assurance",
+        "held for accreditation",
+        "report held",
+        "gia hạn",
+        "chứng nhận hết hạn",
+        "gián đoạn công nhận",
+        "đánh giá rủi ro",
+        "đảm bảo chất lượng",
+        "phiếu kết quả bị giữ",
+        "VILAS"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/admin.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "advance-and-balance.md",
       "title": "What are the advance and the balance of an order?",
       "keywords": [

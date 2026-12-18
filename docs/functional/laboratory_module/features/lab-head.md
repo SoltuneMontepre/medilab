@@ -23,6 +23,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH16** As a lab head, I want to see what keeps an urgent or at-risk test from finishing in time, whether no usable machine, a full machine schedule, an unavailable room or the testers' hours, so that I know which resource to free.
 - **US-LH17** As a lab head, I want to plan OverTime, add a machine or preempt a lower-priority booking from a test whose schedule is full, so that urgent work finishes in time.
 - **US-LH18** As a lab head, I want an in-house test outside the accreditation scope locked until I unlock it with a reason, so that the laboratory works outside its scope only when someone answerable has decided to.
+- **US-LH19** As a lab head, I want testing to go on while an expired certificate's renewal is pending, and its reports held from customers until the renewed certificate is valid and quality assurance approves a risk assessment, so that the laboratory keeps working without releasing results its accreditation did not cover.
 
 ## II. Feature details
 
@@ -262,7 +263,7 @@ Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28
 | Rule | Description |
 | --- | --- |
 | Locked | Once the laboratory has recorded an accreditation certificate, archived ones included, an in-house sample test that is not accredited and not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board card show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The test is judged by its chosen way of testing, or by its sample type's default way before one is chosen. The sample test list has Outside Accreditation and Locked filters, and the Lab Head unlocks the selected tests from the list's actions. A subcontracted test is never locked. Until the laboratory records its first certificate, no test is locked. |
-| Becoming locked | A test that loses its accreditation while open, because a certificate expired, was archived or lost the scope line, or because its way changed to one no line covers, is locked from then. Its bookings that have not started go back to the plan. A result already sent for approval is approved as usual. |
+| Becoming locked | A test that loses its accreditation while open, because a certificate expired, was archived or lost the scope line, or because its way changed to one no line covers, is locked from then. Its bookings that have not started go back to the plan. A result already sent for approval is approved as usual. A test that only an expired certificate whose renewal is pending covers is not locked ([Accreditation lapse](#14-accreditation-lapse-us-lh19)). |
 | Unlock | Only the Lab Head unlocks, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |
 | Still not accredited | Unlocking lets the work go ahead; it does not accredit the test. Its report prints no accreditation mark for it, and the customer never sees the lock or the reason. |
 | Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44); a way with another method after the quotation was accepted needs a revised quotation. |
@@ -277,6 +278,28 @@ Acceptance criteria:
 - An unlocked test prints on its report without the accreditation mark.
 - A certificate that expires while its test is booked for tomorrow locks the test and returns the booking to the plan; a test unlocked before stays unlocked.
 - A locked test changed to a subcontracted way is no longer locked, without an unlock.
+
+### 14. Accreditation lapse (US-LH19)
+
+Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44).
+
+| Rule | Description |
+| --- | --- |
+| Renewal pending | The administrator marks Renewal Pending on an active certificate whose last valid day has passed while its renewal is under way. Until then the certificate's lapse locks its open tests as any expiry does. |
+| Testing goes on | An open in-house test that no valid certificate covers but an active certificate with Renewal Pending covers is not locked: it is planned, booked and tested as usual. It is not accredited. Its sample test, testing task, booking and result show Accreditation lapsed: renewal pending, naming the certificate. |
+| During the lapse | A result entered while its test relies on a certificate with Renewal Pending records that certificate. |
+| Held report | A report with such a result is held for accreditation: once issued, its delivery cannot start, it cannot be recorded as delivered, the customer's portal does not offer it and the customer is not told it is ready. The report list shows its delivery as Held for Accreditation. Internal work on the report, its signing and issuing included, goes on as usual. |
+| Risk assessment | Quality assurance records a risk assessment for the lapsed certificate: the renewed certificate and how the lapse affects the results entered during it. It lists the reports it holds. Only a person whose role may approve risk assessments approves it, once the renewed certificate is active and valid that day. One approved assessment closes a lapse; an approved one cannot be changed. |
+| Release | Approving the assessment releases its reports that nothing else holds: the customer is told each issued one is ready, as on its issue. It also clears Renewal Pending on the lapsed certificate, so its open tests that the renewed certificate does not cover are locked from then. |
+| Accreditation mark | Releasing a report does not change whether its tests print as accredited; each test keeps the determination it had when it was approved. |
+
+Acceptance criteria:
+
+- An expired certificate marked Renewal Pending leaves its open tests unlocked and not accredited; without the mark they are locked.
+- A report with a result entered during the lapse is issued but cannot be delivered and is not in the customer's portal.
+- Approving a risk assessment is refused while its renewed certificate is not valid that day, and to a person whose role may not approve.
+- Approving it releases the held report, tells the customer, and clears Renewal Pending on the lapsed certificate.
+- A report whose results were all entered before the lapse is not held.
 
 ## III. Related documents
 

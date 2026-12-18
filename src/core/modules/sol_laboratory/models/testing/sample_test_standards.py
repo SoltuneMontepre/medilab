@@ -24,6 +24,7 @@ ACCREDITED = "accredited"
 SUBCONTRACTED = "subcontracted"
 UNLOCKED = "unlocked"
 LOCKED = "locked"
+LAPSED = "lapsed"
 NOT_ACCREDITED = "not_accredited"
 # Decimals two values are compared to, so a value on the limit is not above it by a rounding error.
 COMPARE_DIGITS = 12
@@ -91,7 +92,7 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             "method_code": method.code or "",
             "method_name": method.name or "",
             "has_steps": bool(method.step_ids) if method else True,
-            **test._accreditation_state(way),
+            **test._accreditation_state(way, result),
             "regulation_id": regulation.id or False,
             "regulation_code": regulation.code or "",
             "regulation_name": regulation.name or "",
@@ -99,10 +100,11 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             "limit": test._limit_text(limit) if comparison else "",
             "lod": test._number(lod, unit),
             "loq": test._number(loq, unit),
-            "warnings": test._standard_warnings(regulation, comparison, limit, loq, unit),
+            "warnings": test._lapse_warnings(result)
+            + test._standard_warnings(regulation, comparison, limit, loq, unit),
         }
 
-    def _accreditation_state(self, way):
+    def _accreditation_state(self, way, result=None):
         """How the test is accredited, with the certificates that cover it or who unlocked it and why."""
         self.ensure_one()
         values = {"certificates": [], "unlocked_by": "", "unlocked_at": "", "unlock_reason": ""}
@@ -110,6 +112,14 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             return {**values, "accreditation": "", "accreditation_label": ""}
         if way.subcontractor_id:
             return {**values, "accreditation": SUBCONTRACTED, "accreditation_label": self.env._("Subcontracted")}
+        lapsed = self._lapsed_certificate(result)
+        if lapsed:
+            return {
+                **values,
+                "accreditation": LAPSED,
+                "accreditation_label": self.env._("Accreditation lapsed: renewal pending"),
+                "certificates": self._certificate_values(lapsed),
+            }
         if self.outside_accreditation and self.accreditation_unlocked_at:
             return {
                 **values,
@@ -137,15 +147,43 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             **values,
             "accreditation": ACCREDITED,
             "accreditation_label": self.env._("Accredited"),
-            "certificates": [
-                {
-                    "id": certificate.id,
-                    "code": certificate.code,
-                    "valid_until": format_date(self.env, certificate.valid_until) if certificate.valid_until else "",
-                }
-                for certificate in certificates.sorted("code")
-            ],
+            "certificates": self._certificate_values(certificates),
         }
+
+    def _certificate_values(self, certificates):
+        return [
+            {
+                "id": certificate.id,
+                "code": certificate.code,
+                "valid_until": format_date(self.env, certificate.valid_until) if certificate.valid_until else "",
+            }
+            for certificate in certificates.sorted("code")
+        ]
+
+    def _lapsed_certificate(self, result=None):
+        """The certificate whose lapse the test relies on: the one its result was entered under, or before a result,
+        the one that alone covers the open test."""
+        self.ensure_one()
+        if result:
+            return result.lapsed_certificate_id
+        return self.lapsed_certificate_id
+
+    def _lapse_warnings(self, result=None):
+        """The warning that the report of a result entered during a lapse is held, or will be."""
+        self.ensure_one()
+        lapsed = self._lapsed_certificate(result)
+        if not lapsed:
+            return []
+        closed_at = lapsed._lapse_closed_at()
+        if result and closed_at and result.create_date <= closed_at:
+            return []
+        return [
+            self.env._(
+                "%s's renewal is pending: the report is held from the customer until the renewed certificate is valid "
+                "and quality assurance approves the risk assessment of the lapse.",
+                lapsed.code,
+            )
+        ]
 
     def _detection_limits(self, result, way):
         """The LOD, LOQ and their unit: the result's copy, or the way's on the sample's type."""

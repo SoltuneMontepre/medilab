@@ -52,6 +52,8 @@
                 Command.link(ref('group_permission_quality_registration_edit_all')),
                 Command.link(ref('group_permission_accreditation_certificate_create_all')),
                 Command.link(ref('group_permission_accreditation_certificate_edit_all')),
+                Command.link(ref('group_permission_accreditation_risk_assessment_create_all')),
+                Command.link(ref('group_permission_accreditation_risk_assessment_sign_all')),
                 Command.link(ref('group_permission_machine_create_all')),
                 Command.link(ref('group_permission_machine_edit_all')),
                 Command.link(ref('group_permission_chemical_create_all')),

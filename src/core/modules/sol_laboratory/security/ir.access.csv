@@ -16,6 +16,7 @@ access_medilab_accreditation_certificate_user,medilab.accreditation.certificate 
 access_medilab_accreditation_scope_line_user,medilab.accreditation.scope.line user,medilab.accreditation.scope.line,base.group_user,r,
 access_medilab_accreditation_certificate_import_user,medilab.accreditation.certificate.import user,medilab.accreditation.certificate.import,base.group_user,crud,
 access_medilab_accreditation_certificate_import_line_user,medilab.accreditation.certificate.import.line user,medilab.accreditation.certificate.import.line,base.group_user,crud,
+access_medilab_accreditation_risk_assessment_user,medilab.accreditation.risk.assessment user,medilab.accreditation.risk.assessment,base.group_user,r,
 access_medilab_regulation_user,medilab.regulation user,medilab.regulation,base.group_user,r,
 access_medilab_regulation_limit_user,medilab.regulation.limit user,medilab.regulation.limit,base.group_user,r,
 access_medilab_result_file_format_user,medilab.result.file.format user,medilab.result.file.format,base.group_user,r,

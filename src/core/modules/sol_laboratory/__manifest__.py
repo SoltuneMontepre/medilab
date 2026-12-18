@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.111.0",
+    "version": "20.0.1.112.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -33,6 +33,7 @@
         "security/laboratory_files_access.xml",
         "data/portal_entry_data.xml",
         "views/master_data/accreditation_certificate_views.xml",
+        "views/master_data/accreditation_risk_assessment_views.xml",
         "views/master_data/accreditation_certificate_import_views.xml",
         "views/master_data/chemical_views.xml",
         "views/master_data/customer_views.xml",

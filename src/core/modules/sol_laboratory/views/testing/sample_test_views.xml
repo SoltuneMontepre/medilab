@@ -99,6 +99,10 @@
                         <strong>Locked: outside accreditation.</strong>
                         No valid accreditation certificate covers this test's method, parameter and sample type. It is not planned, booked or tested until the Lab Head unlocks it with a reason, or a way of testing the laboratory is accredited for, or a subcontracted one, is chosen.
                     </div>
+                    <div class="alert alert-warning py-2" role="alert" invisible="not lapsed_certificate_id">
+                        <strong>Accreditation lapsed: renewal pending.</strong>
+                        Only <field name="lapsed_certificate_id" class="fw-bold" options="{'no_open': True}" />, whose renewal is pending, covers this test, so it is tested as usual but not accredited. A report with a result entered now is held from the customer until quality assurance approves the risk assessment of the lapse.
+                    </div>
                     <div
                         class="alert alert-warning py-2"
                         role="alert"
@@ -399,6 +403,7 @@
                     domain="[('outside_accreditation', '=', True), ('status', 'not in', ('approved', 'cancelled'))]"
                 />
                 <filter name="locked" string="Locked" domain="[('accreditation_locked', '=', True)]" />
+                <filter name="lapsed" string="Accreditation Lapsed" domain="[('lapsed_certificate_id', '!=', False)]" />
                 <group>
                     <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />
                     <filter name="group_by_parameter" string="Parameter" context="{'group_by': 'parameter_id'}" />
