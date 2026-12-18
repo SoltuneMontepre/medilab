@@ -11,7 +11,7 @@ A queue holds the unassigned tasks of a department or a role, which its people c
 **Claiming a task:**
 
 1. Open the queue you can claim from.
-2. Claim the task. Claiming from a list opens its document; claiming from the sidebar only assigns it and shows a notice.
+2. Claim the task. Claiming only assigns the task and shows a notice; open the linked record or the line to reach its document.
 3. The task is now assigned to you and appears in your to-do list.
 
 If two people claim the same task at once, the second is told it is already claimed. A task already claimed cannot be claimed again. Claiming a task notifies nobody.

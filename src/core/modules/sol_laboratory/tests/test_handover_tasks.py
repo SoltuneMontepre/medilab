@@ -153,8 +153,8 @@ class TestHandoverTasks(RequestCase):
         handover = self.hand_over_as_staff()
         task = self.tasks_of(DEPARTMENT_RECEIPT_CODE, handover)
 
-        action = task.with_user(self.head.user_id).action_claim()
-        assert isinstance(action, dict)
+        task.with_user(self.head.user_id).action_claim()
+        action = task.with_user(self.head.user_id).action_open_document()
         self.assertEqual((action["res_model"], action["res_id"]), (MODEL_SAMPLE_HANDOVER, handover.id))
         own = handover.with_user(self.head.user_id)
         self.assertTrue(own.can_receive)

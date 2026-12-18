@@ -443,8 +443,12 @@ class Task(models.Model, TaskBase):
         return self._claimed_action()
 
     def _claimed_action(self):
-        """Claiming one task goes on to its document, as opening it from the to-do list does."""
-        return self.action_open_document() if len(self) == 1 else True
+        """Claiming stays where it was done and says so; the document opens from its link or the line."""
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"message": self.env._("Task claimed."), "type": "success"},
+        }
 
     def action_start(self):
         tasks = self._own_tasks()
