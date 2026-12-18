@@ -9441,6 +9441,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__lock_message
 msgid "Editing Lock"
 msgstr ""
 
@@ -27210,6 +27211,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__lock_watched
 msgid "Watching Lock"
 msgstr ""
 
