@@ -32,7 +32,8 @@ class SupportRequestReport(models.Model, SupportRequestBase):
         for request in self:
             labels = dict(request.change_request_ids._fields["status"]._description_selection(self.env))
             request.correction_summary = (
-                ", ".join(f"{change.code} {labels[change.status]}" for change in request.change_request_ids) or False
+                ", ".join(f"{change.code} {labels[change.status or '']}" for change in request.change_request_ids)
+                or False
             )
 
     def _correctable_report(self):

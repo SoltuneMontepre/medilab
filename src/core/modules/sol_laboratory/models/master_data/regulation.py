@@ -144,7 +144,7 @@ class Regulation(models.Model, RegulationBase):
     @api.constrains("official_url")
     def _check_official_url(self):
         for regulation in self.filtered("official_url"):
-            if not regulation.official_url.startswith(("https://", "http://")):
+            if not (regulation.official_url or "").startswith(("https://", "http://")):
                 raise ValidationError(
                     self.env._("The official text of %s must be a web address starting with https://.", regulation.code)
                 )
