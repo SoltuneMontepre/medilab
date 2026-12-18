@@ -753,7 +753,6 @@
                         <group>
                             <field name="testing_fields" readonly="1" />
                             <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
@@ -766,6 +765,9 @@
                         </group>
                         <group>
                             <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group colspan="2">
+                            <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
                     <group class="mt-4">
