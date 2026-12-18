@@ -1,0 +1,104 @@
+name: ci-typecheck
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medilab-ci-typecheck-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  MEDILAB_ODOO_IMAGE: medilab-odoo:ci
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Detect changed files
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            typing:
+              - "src/core/**/*.py"
+              - "src/core/**/*.xml"
+              - "src/core/**/*.csv"
+              - "src/core/**/*.json"
+              - "src/core/modules.txt"
+              - "src/core/pyproject.toml"
+              - "src/core/uv.lock"
+              - "src/core/config/odoo.conf"
+              - "pyrightconfig.json"
+              - "tools/dockerfiles/prod.dockerfile"
+              - "tools/taskfiles/dev.taskfile.yml"
+              - "tools/typecheck/**"
+              - "tools/scripts/demo_bootstrap*.py"
+              - ".github/workflows/ci.typecheck.yml"
+
+      - name: Set up uv
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        uses: astral-sh/setup-uv@v10.3.0
+
+      - name: Set up Task
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        uses: arduino/setup-task@v3
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Python environment and Odoo source
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        run: task dev:setup
+
+      - name: Set up Docker Build
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image from cache
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: tools/dockerfiles/prod.dockerfile
+          tags: ${{ env.MEDILAB_ODOO_IMAGE }}
+          load: true
+          cache-from: type=gha
+          provenance: false
+          sbom: false
+
+      - name: Restore typing registry
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/cache@v5
+        with:
+          path: .local/typecheck/current
+          key: typecheck-registry-${{ hashFiles('src/core/modules/**/*.py', 'src/core/modules/**/*.xml', 'src/core/modules/**/*.csv', 'src/core/modules/**/*.json', 'src/core/modules.txt', 'src/core/pyproject.toml', 'src/core/uv.lock', 'src/core/config/odoo.conf', 'pyrightconfig.json', 'tools/dockerfiles/prod.dockerfile', 'tools/taskfiles/dev.taskfile.yml', 'tools/typecheck/*.py', 'tools/scripts/demo_bootstrap*.py') }}
+
+      - name: Typecheck
+        if: steps.filter.outputs.typing == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: task typecheck
+
+      - name: Upload typecheck diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: typecheck-diagnostics
+          path: .local/typecheck/report/
+          retention-days: 1
+          if-no-files-found: ignore
