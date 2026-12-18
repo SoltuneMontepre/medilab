@@ -1262,7 +1262,6 @@ $ops-tones: (
     flex: none;
     width: 0.625rem;
     height: 0.625rem;
-    border-radius: 3px;
 }
 
 @each $name, $pair in $ops-tones {
@@ -1273,8 +1272,6 @@ $ops-tones: (
 
 .o_ops_group_toggle {
     margin-left: auto;
-    padding: 0;
-    font-weight: 600;
 }
 
 .o_ops_handling_row {
@@ -1300,8 +1297,6 @@ $ops-tones: (
 }
 
 .o_ops_handling_action {
-    padding: 0;
-    font-weight: 600;
     white-space: nowrap;
 }
 

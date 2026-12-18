@@ -352,7 +352,7 @@
                             <span t-attf-class="o_ops_group_mark o_ops_tone_{{group.tone}}" aria-hidden="true"/>
                             <h2 t-out="group.name"/>
                             <span class="o_ops_count" t-out="group.items.length"/>
-                            <button t-if="group.toggle" type="button" class="btn btn-link btn-sm o_ops_group_toggle" t-on-click="() => this.toggleGroup(group.key)" t-out="group.toggle"/>
+                            <button t-if="group.toggle" type="button" class="btn btn-sm btn-secondary o_ops_group_toggle" t-on-click="() => this.toggleGroup(group.key)" t-out="group.toggle"/>
                         </div>
                         <ul class="o_ops_group_rows list-unstyled">
                             <li t-foreach="group.shown" t-as="item" t-key="item.key" t-att-class="{ o_ops_handling_row: true, o_ops_row_active: item.selected }">
@@ -361,7 +361,7 @@
                                     <span class="text-truncate" t-att-title="item.detail" t-out="item.detail"/>
                                     <span t-if="item.flag" t-attf-class="o_ops_pill o_ops_tone_{{item.flag.tone}}" t-out="item.flag.label"/>
                                 </span>
-                                <button type="button" class="btn btn-link btn-sm o_ops_handling_action" t-on-click="item.run" t-out="item.actionLabel"/>
+                                <button type="button" class="btn btn-sm btn-secondary o_ops_handling_action" t-on-click="item.run" t-out="item.actionLabel"/>
                             </li>
                         </ul>
                     </div>
