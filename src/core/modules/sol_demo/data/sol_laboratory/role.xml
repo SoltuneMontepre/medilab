@@ -170,6 +170,7 @@
                 Command.link(ref('sol_laboratory.permission_test_report_draft_read_all')),
                 Command.link(ref('sol_laboratory.permission_test_report_candidate_read_all')),
                 Command.link(ref('sol_laboratory.permission_report_template_version_read_all')),
+                Command.link(ref('sol_laboratory.permission_subcontract_dispatch_read_all')),
             ]}]"
     />
     <function
