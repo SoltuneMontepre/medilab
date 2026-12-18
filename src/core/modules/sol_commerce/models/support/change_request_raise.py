@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST_RAISE,
     MODEL_TEST_REPORT,
 )
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_change_request_raise as ChangeRequestRaiseBase
@@ -41,7 +42,7 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
             .sudo()
             ._raise(MODEL_TEST_REPORT, report.id, self.requested_change, self.reason)
         )
-        support.sudo().change_request_ids = [Command.link(request.id)]
+        support.sudo().change_request_ids = [Command.link(persisted_id(request))]
         support.sudo().message_post(
             body=self.env._(
                 "Change request %(code)s asks the laboratory to correct report %(report)s: %(change)s",
