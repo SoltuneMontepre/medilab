@@ -83,7 +83,7 @@ class ResultEntryTest(ResultCase):
         card = self.card(value="0.001", below_limit_text=True, conclusion="pass")
         self.assertIn("0.005", str(card))
         result = self.enter(value="0.001", below_limit_text=True, conclusion="pass")
-        self.assertIn("0.005", result.value_text)
+        self.assertIn("0.005", result.value_text or "")
         self.assertAlmostEqual(result.value, 0.001)
 
     def test_below_limit_text_is_refused_when_the_value_is_above_the_limits(self):
