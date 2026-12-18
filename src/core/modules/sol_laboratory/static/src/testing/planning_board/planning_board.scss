@@ -595,6 +595,11 @@ $plan-late-width: 6.5rem;
     strong {
         color: $ml-text-secondary;
     }
+
+    .btn {
+        flex: none;
+        white-space: nowrap;
+    }
 }
 
 .o_plan_gantt_track {
@@ -869,9 +874,11 @@ $plan-late-width: 6.5rem;
     }
 
     .btn {
+        flex: none;
         padding: 0;
         font-size: 0.75rem;
         font-weight: 600;
+        white-space: nowrap;
     }
 
     li {
