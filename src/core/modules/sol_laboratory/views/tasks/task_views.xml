@@ -391,6 +391,9 @@
                         <field name="document_model" invisible="1" />
                         <field name="document_id" invisible="1" />
                     </group>
+                    <group string="Standards" invisible="not standards_html">
+                        <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
+                    </group>
                     <notebook>
                         <page string="Samples" name="collection_samples" invisible="not is_collection" groups="sol_laboratory.group_permission_sample_read_all">
                             <field name="collection_sample_ids" readonly="1">
@@ -402,6 +405,7 @@
                             </field>
                         </page>
                         <page string="Method Steps" name="method_steps" invisible="document_model != 'medilab.sample.test'">
+                            <p class="text-warning" invisible="method_step_ids">This method has no steps.</p>
                             <field name="method_step_ids" readonly="1">
                                 <list create="0" delete="0" edit="0">
                                     <field name="sequence" />

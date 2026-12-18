@@ -5,7 +5,7 @@ from odoo.fields import Command
 from odoo.tools import SQL
 
 from .demo_orders import _xml_id
-from .demo_results import hand_over
+from .demo_results import hand_over, unlock_outside_accreditation
 from .demo_signatures import seed_signatures
 from odoo.addons.sol_commerce.constants.models import MODEL_PARAMETER_PRICE
 from odoo.addons.sol_laboratory.constants.models import (
@@ -207,6 +207,7 @@ def _seed_scenario(
     z_test = _received_test(env, parameter, names_z, tester, today + timedelta(days=10))
     y_test = _received_test(env, parameter, names_y, tester, today + timedelta(days=10))
     # The plan reserves a free slot by the due date by itself; the head approves only what it left proposed.
+    unlock_outside_accreditation(env, z_test | y_test)
     for test in (z_test, y_test):
         if not test.booking_ids.filtered(lambda booking: booking.status == "scheduled"):
             test.with_user(head).action_approve_booking()

@@ -261,7 +261,7 @@ Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28
 
 | Rule | Description |
 | --- | --- |
-| Locked | An in-house sample test that is not accredited and not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board card show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The sample test list has an Outside accreditation filter. A subcontracted test is never locked. |
+| Locked | Once the laboratory has recorded an accreditation certificate, archived ones included, an in-house sample test that is not accredited and not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board card show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The test is judged by its chosen way of testing, or by its sample type's default way before one is chosen. The sample test list has Outside Accreditation and Locked filters, and the Lab Head unlocks the selected tests from the list's actions. A subcontracted test is never locked. Until the laboratory records its first certificate, no test is locked. |
 | Becoming locked | A test that loses its accreditation while open, because a certificate expired, was archived or lost the scope line, or because its way changed to one no line covers, is locked from then. Its bookings that have not started go back to the plan. A result already sent for approval is approved as usual. |
 | Unlock | Only the Lab Head unlocks, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |
 | Still not accredited | Unlocking lets the work go ahead; it does not accredit the test. Its report prints no accreditation mark for it, and the customer never sees the lock or the reason. |
@@ -273,6 +273,7 @@ Acceptance criteria:
 - An in-house sample test whose method a valid certificate lists, but not for its parameter or sample type, is locked: the plan proposes no booking for it, booking it by hand is refused and its tester sees no Enter Result.
 - Unlocking without a reason is refused; with one, the test can be planned and booked, and shows who unlocked it, when and why.
 - A head of department cannot unlock a test.
+- Before the laboratory records any certificate, no test is locked; recording the first one locks the open in-house tests it does not cover.
 - An unlocked test prints on its report without the accreditation mark.
 - A certificate that expires while its test is booked for tomorrow locks the test and returns the booking to the plan; a test unlocked before stays unlocked.
 - A locked test changed to a subcontracted way is no longer locked, without an unlock.

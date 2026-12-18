@@ -86,4 +86,71 @@ describe("SampleTestScreen", () => {
     expect(screen.queryByRole("button", { name: "Lưu kết quả" })).toBeNull();
     expect(router.push).toHaveBeenCalledWith({ pathname: "/results/[id]", params: { id: "31" } });
   });
+
+  it("shows the standards the test is done and compared under, with their warnings", async () => {
+    fakeMediLab({
+      status: 200,
+      body: sampleTest({
+        standards: {
+          method_code: "SMEWW 3120:2023",
+          method_name: "ICP-OES",
+          has_steps: false,
+          accreditation: "unlocked",
+          accreditation_label: "Ngoài phạm vi công nhận, đã mở khóa",
+          certificates: [],
+          unlocked_by: "Nguyễn Thị Giang",
+          unlock_reason: "Khách hàng đồng ý bằng văn bản.",
+          regulation_code: "QCVN 6-1:2010/BYT",
+          comparison: true,
+          limit: "≤ 0.010 mg/L",
+          lod: "0.005 mg/L",
+          loq: "0.015 mg/L",
+          warnings: ["LOQ (0.015 mg/L) cao hơn giới hạn (≤ 0.010 mg/L)."],
+        },
+      }),
+    });
+    await renderSignedIn(<SampleTestScreen />);
+
+    expect(await screen.findByText("SMEWW 3120:2023 · ICP-OES")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Ngoài phạm vi công nhận, đã mở khóa · Nguyễn Thị Giang: Khách hàng đồng ý bằng văn bản."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("≤ 0.010 mg/L")).toBeOnTheScreen();
+    expect(screen.getByText("0.005 mg/L / 0.015 mg/L")).toBeOnTheScreen();
+    expect(screen.getByText("Phương pháp này chưa có các bước.")).toBeOnTheScreen();
+    expect(screen.getByTestId("test-standards-warnings")).toHaveTextContent(
+      "LOQ (0.015 mg/L) cao hơn giới hạn (≤ 0.010 mg/L).",
+    );
+  });
+
+  it("says the regulation sets no limit when the test is compared without one", async () => {
+    fakeMediLab({
+      status: 200,
+      body: sampleTest({
+        standards: {
+          method_code: "SMEWW 3113B:2023",
+          method_name: "SMEWW 3113B:2023",
+          has_steps: true,
+          accreditation: "accredited",
+          accreditation_label: "Được công nhận",
+          certificates: [{ id: 1, code: "VILAS 9001", valid_until: "2027-06-30" }],
+          unlocked_by: "",
+          unlock_reason: "",
+          regulation_code: "QCVN 6-1:2010/BYT",
+          comparison: true,
+          limit: "",
+          lod: "",
+          loq: "",
+          warnings: [],
+        },
+      }),
+    });
+    await renderSignedIn(<SampleTestScreen />);
+
+    expect(await screen.findByText("SMEWW 3113B:2023")).toBeOnTheScreen();
+    expect(screen.getByText("Được công nhận: VILAS 9001")).toBeOnTheScreen();
+    expect(screen.getByText("Không có giới hạn cho loại mẫu này")).toBeOnTheScreen();
+    expect(screen.queryByText("Phương pháp này chưa có các bước.")).toBeNull();
+    expect(screen.queryByTestId("test-standards-warnings")).toBeNull();
+  });
 });

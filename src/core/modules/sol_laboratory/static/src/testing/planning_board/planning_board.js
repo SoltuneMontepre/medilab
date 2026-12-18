@@ -24,6 +24,8 @@ const RANGE_DAYS = { day: 1, three: 3, week: 7 };
 const PRIORITY_TONES = { urgent: "danger", due_soon: "warning", normal: "muted" };
 // The statuses of a booking that holds its machine; a test with such a booking is booked and cannot be dragged.
 const HOLDING_STATUSES = ["scheduled", "in_progress"];
+// Stages of a test that cannot be booked yet: locked outside the accreditation scope, or waiting for its sample.
+const WAITING_STAGES = ["locked", "waiting_sample"];
 // The status a run's bar shows: the first of these that one of its bookings has.
 const RUN_STATUSES = ["in_progress", "scheduled", "done"];
 
@@ -215,13 +217,15 @@ export class PlanningBoard extends Component {
   }
 
   // The queue in groups, each test in the first that fits: what needs the head, what to book, what is booked, what
-  // runs and what waits for its sample. A booked test waiting for a move the Lab Head decides stays booked.
+  // runs, what waits for the Lab Head to unlock it and what waits for its sample. A booked test waiting for a move the
+  // Lab Head decides stays booked.
   get queueGroups() {
     const groups = [
       { key: "attention", label: _t("Needs attention"), tone: "warning", fits: (test) => test.attention },
-      { key: "to_book", label: _t("To book"), tone: "primary", fits: (test) => !HOLDING_STATUSES.includes(test.booking_status) && test.stage !== "waiting_sample" },
+      { key: "to_book", label: _t("To book"), tone: "primary", fits: (test) => !HOLDING_STATUSES.includes(test.booking_status) && !WAITING_STAGES.includes(test.stage) },
       { key: "booked", label: _t("Booked"), tone: "success", fits: (test) => test.booking_status === "scheduled" },
       { key: "running", label: _t("Running"), tone: "info", fits: (test) => test.booking_status === "in_progress" },
+      { key: "locked", label: _t("Locked: outside accreditation"), tone: "danger", fits: (test) => test.stage === "locked" },
       { key: "waiting_sample", label: _t("Waiting for the sample"), tone: "muted", fits: (test) => test.stage === "waiting_sample" },
     ];
     const placed = new Set();
@@ -242,6 +246,8 @@ export class PlanningBoard extends Component {
     const slot = test.startAt ? this.span(test.startAt, test.endAt) : "";
     const where = test.machine ? ` · ${test.machine}` : "";
     switch (test.stage) {
+      case "locked":
+        return { tone: "danger", icon: "lock", text: _t("Locked: outside accreditation") };
       case "waiting_sample":
         return { tone: "muted", icon: "inventory_2", text: _t("Waiting for the sample") };
       case "unplanned":
@@ -917,7 +923,7 @@ export class PlanningBoard extends Component {
 
   // The unassigned tests the plan suggests a tester for, with the slot that tester would get.
   get suggestions() {
-    return this.data.queue.filter((test) => !test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample");
+    return this.data.queue.filter((test) => !test.tester_id && test.suggested_tester_id && !WAITING_STAGES.includes(test.stage));
   }
 
   get assignSuggestedLabel() {
@@ -1013,7 +1019,7 @@ export class PlanningBoard extends Component {
     const tester = test.tester || (test.suggested_tester ? _t("%s, suggested by the plan", test.suggested_tester) : _t("Unassigned"));
     const actions = [];
     const notStarted = test.booking_status === "scheduled" && test.startAt && test.startAt > this.now;
-    if (!test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample") {
+    if (!test.tester_id && test.suggested_tester_id && !WAITING_STAGES.includes(test.stage)) {
       actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), icon: "person_add", primary: true, run: () => this.openAssigning([test]) });
     }
     if (test.can_decide_move) {

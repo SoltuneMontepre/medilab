@@ -127,6 +127,20 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         applicabilities._recompute_is_accredited()
         self.env[MODEL_SAMPLE_TEST]._refresh_accreditation_of_methods(methods)
 
+    @api.model
+    def _laboratory_has_certificate(self):
+        """Whether the laboratory recorded an accreditation certificate, archived ones included. Until it does, nothing
+        is locked as outside its accreditation scope."""
+        return bool(self.sudo().with_context(active_test=False).search_count([], limit=1))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        first = not self._laboratory_has_certificate()
+        certificates = super().create(vals_list)
+        if first:
+            self.env[MODEL_SAMPLE_TEST]._refresh_open_tests()
+        return certificates
+
     def write(self, vals):
         result = super().write(vals)
         if VALIDITY_FIELDS & set(vals):
@@ -137,6 +151,8 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         methods = self.scope_line_ids.method_id
         result = super().unlink()
         self._recompute_accreditation(methods)
+        if not self._laboratory_has_certificate():
+            self.env[MODEL_SAMPLE_TEST]._refresh_open_tests()
         return result
 
     def action_import_scope(self):

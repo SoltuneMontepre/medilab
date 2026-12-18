@@ -34,6 +34,10 @@
             <form duplicate="0" delete="False">
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="method_has_steps" invisible="1" />
+                    <div class="alert alert-warning py-2" role="alert" invisible="method_has_steps or not method_id">
+                        The testing method of this way has no steps. Testers see no procedure for it until steps are added.
+                    </div>
                     <div class="oe_title">
                         <label for="parameter_id" />
                         <h1><field name="parameter_id" readonly="id" /></h1>

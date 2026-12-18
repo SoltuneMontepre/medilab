@@ -344,6 +344,12 @@ const messages = {
   "test.status": { vi: "Trạng thái", en: "Status" },
   "test.unit": { vi: "Đơn vị", en: "Unit" },
   "test.regulation": { vi: "Quy chuẩn", en: "Regulation" },
+  "test.method": { vi: "Phương pháp thử", en: "Testing method" },
+  "test.accreditation": { vi: "Công nhận", en: "Accreditation" },
+  "test.limit": { vi: "Giới hạn quy chuẩn", en: "Regulation limit" },
+  "test.noLimit": { vi: "Không có giới hạn cho loại mẫu này", en: "No limit for this sample type" },
+  "test.lodLoq": { vi: "LOD / LOQ", en: "LOD / LOQ" },
+  "test.noSteps": { vi: "Phương pháp này chưa có các bước.", en: "This method has no steps." },
   "test.enterResult": { vi: "Nhập kết quả", en: "Enter the result" },
   "test.openResult": { vi: "Mở kết quả", en: "Open the result" },
   "test.cannotEnter": {

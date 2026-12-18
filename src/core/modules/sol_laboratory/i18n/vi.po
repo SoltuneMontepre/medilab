@@ -30388,3 +30388,285 @@ msgid ""
 msgstr ""
 "Người giữ chứng thư số đã từ chối ký số %s trên ứng dụng VNPT SmartCA. Hệ "
 "thống không tự động thử lại; dùng Thử ký số lại để yêu cầu ký lần nữa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%(regulation)s has no limit for %(parameter)s on %(sample_type)s: the "
+"result can only be assessed as insufficient basis."
+msgstr ""
+"%(regulation)s không có giới hạn cho %(parameter)s trên %(sample_type)s: "
+"kết quả chỉ có thể đánh giá là không đủ căn cứ."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%(regulation)s is no longer in force since %(day)s: the Lab Head confirms "
+"the basis before the report is issued."
+msgstr ""
+"%(regulation)s đã hết hiệu lực từ %(day)s: Giám đốc xác nhận căn cứ trước "
+"khi phát hành phiếu kết quả."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"%(test)s is outside the accreditation scope: no valid certificate covers "
+"%(method)s for %(parameter)s on %(sample_type)s. It waits for the Lab Head "
+"to unlock it."
+msgstr ""
+"%(test)s nằm ngoài phạm vi công nhận: không có giấy chứng nhận còn hiệu lực "
+"nào bao gồm %(method)s cho %(parameter)s trên %(sample_type)s. Chỉ tiêu chờ "
+"Giám đốc mở khóa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%s is archived: the Lab Head confirms the basis before the report is issued."
+msgstr ""
+"%s đã được lưu trữ: Giám đốc xác nhận căn cứ trước khi phát hành phiếu kết "
+"quả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"<strong>Locked: outside accreditation.</strong>\n"
+"                        No valid accreditation certificate covers this "
+"test's method, parameter and sample type. It is not planned, booked or "
+"tested until the Lab Head unlocks it with a reason, or a way of testing the "
+"laboratory is accredited for, or a subcontracted one, is chosen."
+msgstr ""
+"<strong>Bị khóa: ngoài phạm vi công nhận.</strong>\n"
+"                        Không có giấy chứng nhận công nhận còn hiệu lực nào "
+"bao gồm phương pháp, chỉ tiêu và loại mẫu của chỉ tiêu này. Chỉ tiêu không "
+"được lập kế hoạch, đặt lịch hay thử nghiệm cho đến khi Giám đốc mở khóa kèm "
+"lý do, hoặc chọn một cách thử phòng thí nghiệm được công nhận hay một cách "
+"thử do thầu phụ thực hiện."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"A test is unlocked outside the accreditation scope only by the Lab Head."
+msgstr "Chỉ Giám đốc mới mở khóa chỉ tiêu ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Accreditation"
+msgstr "Công nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_unlock_accreditation
+msgid "Can Unlock Accreditation"
+msgstr "Có Thể Mở Khóa Ngoài Công Nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Give the reason for testing outside the accreditation scope."
+msgstr "Nêu lý do thử nghiệm ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__method_has_steps
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__has_steps
+msgid "Has Steps"
+msgstr "Có Các Bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"Its test is outside the accreditation scope and waits for the Lab Head to "
+"unlock it."
+msgstr "Chỉ tiêu của lịch nằm ngoài phạm vi công nhận và chờ Giám đốc mở khóa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "LOD / LOQ"
+msgstr "LOD / LOQ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_locked
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Locked"
+msgstr "Bị khóa"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Locked: outside accreditation"
+msgstr "Bị khóa: ngoài phạm vi công nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__method_has_steps
+msgid "Method Has Steps"
+msgstr "Phương Pháp Có Các Bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Not accredited"
+msgstr "Chưa được công nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Only locked tests are unlocked; these are not: %s"
+msgstr ""
+"Chỉ mở khóa các chỉ tiêu đang bị khóa; các chỉ tiêu sau không bị khóa: %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Only the Lab Head unlocks a test outside the accreditation scope."
+msgstr "Chỉ Giám đốc mới mở khóa chỉ tiêu ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__outside_accreditation
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Outside Accreditation"
+msgstr "Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__standards_html
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Standards"
+msgstr "Căn Cứ Thử Nghiệm"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Subcontracted"
+msgstr "Thầu phụ thực hiện"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"The LOQ (%(loq)s) is above the limit (%(limit)s): this method cannot show a "
+"result below the limit."
+msgstr ""
+"LOQ (%(loq)s) cao hơn giới hạn (%(limit)s): phương pháp này không thể cho "
+"kết quả thấp hơn giới hạn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"The LOQ and the limit are in units that cannot be compared, so whether this "
+"method can measure down to the limit is not checked."
+msgstr ""
+"LOQ và giới hạn dùng các đơn vị không so sánh được, nên không kiểm tra được "
+"phương pháp này có đo tới giới hạn hay không."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_method_form
+msgid ""
+"The testing method of this way has no steps. Testers see no procedure for "
+"it until steps are added."
+msgstr ""
+"Phương pháp thử của cách thử này chưa có các bước. Thử nghiệm viên không "
+"thấy quy trình cho đến khi các bước được thêm vào."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_unlock_form
+msgid ""
+"These tests are outside the laboratory's accreditation scope. Unlocking "
+"lets them be planned, booked and tested; they stay not accredited and print "
+"without the accreditation mark."
+msgstr ""
+"Các chỉ tiêu này nằm ngoài phạm vi công nhận của phòng thí nghiệm. Mở khóa "
+"cho phép lập kế hoạch, đặt lịch và thử nghiệm; các chỉ tiêu vẫn chưa được "
+"công nhận và được in không có dấu công nhận."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "This method has no steps."
+msgstr "Phương pháp này chưa có các bước."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
+msgid ""
+"This method has no steps. Testers see no procedure for it until steps are "
+"added."
+msgstr ""
+"Phương pháp này chưa có các bước. Thử nghiệm viên không thấy quy trình cho "
+"đến khi các bước được thêm vào."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "This parameter is not compared with the regulation"
+msgstr "Chỉ tiêu này không được đối chiếu với quy chuẩn"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample_test_unlock
+msgid "Unlock Outside Accreditation"
+msgstr "Mở Khóa Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlock_reason
+msgid "Unlock Reason"
+msgstr "Lý Do Mở Khóa"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_test_unlock
+msgid "Unlock Sample Tests Outside Accreditation"
+msgstr "Mở Khóa Chỉ Tiêu Của Mẫu Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlocked_at
+msgid "Unlocked At"
+msgstr "Mở Khóa Lúc"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlocked_by_id
+msgid "Unlocked By"
+msgstr "Người Mở Khóa"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Unlocked Outside Accreditation"
+msgstr "Đã Mở Khóa Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
+msgid "Without Steps"
+msgstr "Chưa Có Các Bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "no steps"
+msgstr "chưa có các bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "unlocked by %(person)s on %(day)s: %(reason)s"
+msgstr "được %(person)s mở khóa ngày %(day)s: %(reason)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "valid until %s"
+msgstr "hiệu lực đến %s"

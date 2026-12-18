@@ -108,9 +108,15 @@ class AccreditationScopeLine(models.Model, AccreditationScopeLineBase):
     def _covered(self, keys, today=None):
         """Return the (method id, parameter id, sample type id) keys that a line of an active certificate valid on
         today covers: its method, one of its parameters and the sample type or one of its ancestors."""
+        return set(self._covering_certificates(keys, today))
+
+    @api.model
+    def _covering_certificates(self, keys, today=None):
+        """Map each of the (method id, parameter id, sample type id) keys that a line of an active certificate valid on
+        today covers to those certificates; keys no line covers are left out."""
         keys = {key for key in keys if all(key)}
         if not keys:
-            return set()
+            return {}
         today = today or self.env[MODEL_ACCREDITATION_CERTIFICATE]._laboratory_today()
         lines = self.sudo().search(
             [
@@ -126,7 +132,9 @@ class AccreditationScopeLine(models.Model, AccreditationScopeLineBase):
         )
         scope = {}
         for line in lines:
-            scope.setdefault(line.method_id.id, []).append((set(line.parameter_ids.ids), set(line.sample_type_ids.ids)))
+            scope.setdefault(line.method_id.id, []).append(
+                (set(line.parameter_ids.ids), set(line.sample_type_ids.ids), line.certificate_id)
+            )
         sample_types = (
             self.env[MODEL_SAMPLE_TYPE]
             .sudo()
@@ -138,11 +146,12 @@ class AccreditationScopeLine(models.Model, AccreditationScopeLineBase):
             | {sample_type.id}
             for sample_type in sample_types
         }
-        return {
-            key
-            for key in keys
-            if any(
-                key[1] in parameter_ids and ancestors.get(key[2], set()) & sample_type_ids
-                for parameter_ids, sample_type_ids in scope.get(key[0], ())
-            )
-        }
+        covering = {}
+        for key in keys:
+            certificates = self.env[MODEL_ACCREDITATION_CERTIFICATE].sudo()
+            for parameter_ids, sample_type_ids, certificate in scope.get(key[0], ()):
+                if key[1] in parameter_ids and ancestors.get(key[2], set()) & sample_type_ids:
+                    certificates |= certificate
+            if certificates:
+                covering[key] = certificates
+        return covering

@@ -65,6 +65,8 @@ class TestingMethod(models.Model, TestingMethodBase):
         )
         # Steps of the procedure, in step number order.
         step_ids = fields.One2many(MODEL_TESTING_METHOD_STEP, "method_id", string="Steps")
+        # True once the method has at least one step; a method without steps is warned about wherever it is used.
+        has_steps = fields.Boolean(compute="_compute_has_steps", store=True, index=True)
         # Amount, container and preservation the method needs on each sample type.
         sampling_requirement_ids = fields.One2many(
             MODEL_SAMPLING_REQUIREMENT, "method_id", string="Sampling Requirements"
@@ -73,6 +75,11 @@ class TestingMethod(models.Model, TestingMethodBase):
         active = fields.Boolean(default=True)
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a testing method must be unique.")
+
+    @api.depends("step_ids")
+    def _compute_has_steps(self):
+        for method in self:
+            method.has_steps = bool(method.sudo().step_ids)
 
     @api.depends("scope_line_ids.certificate_id")
     def _compute_certificate_ids(self):
