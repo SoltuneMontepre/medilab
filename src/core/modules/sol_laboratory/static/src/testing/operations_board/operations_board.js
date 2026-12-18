@@ -685,24 +685,27 @@ export class OperationsBoard extends Component {
     };
   }
 
+  // Why an overdue order is late, or how an at-risk one may miss its date.
+  overdueWhy(openCount, date) {
+    if (date) {
+      return openCount === 1 ? _t("1 open test · expected %s", date) : _t("%(count)s open tests · expected %(date)s", { count: openCount, date });
+    }
+    return openCount === 1 ? _t("1 open test past due") : _t("%s open tests past due", openCount);
+  }
+
+  atRiskWhy(openCount, date) {
+    if (date) {
+      return openCount === 1
+        ? _t("1 open test · likely to miss %s", date)
+        : _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date });
+    }
+    return openCount === 1 ? _t("1 open test at risk of missing deadline") : _t("%s open tests at risk of missing deadline", openCount);
+  }
+
   orderItem(order) {
     const openCount = order.test_count - order.completed_count;
     const date = order.committed_date && this.shortDate(order.committed_date);
-    let why;
-    if (order.deadline_status === "overdue") {
-      if (date) {
-        why = openCount === 1 ? _t("1 open test · expected %s", date) : _t("%(count)s open tests · expected %(date)s", { count: openCount, date });
-      } else {
-        why = openCount === 1 ? _t("1 open test past due") : _t("%s open tests past due", openCount);
-      }
-    } else if (date) {
-      why =
-        openCount === 1
-          ? _t("1 open test · likely to miss %s", date)
-          : _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date });
-    } else {
-      why = openCount === 1 ? _t("1 open test at risk of missing deadline") : _t("%s open tests at risk of missing deadline", openCount);
-    }
+    const why = order.deadline_status === "overdue" ? this.overdueWhy(openCount, date) : this.atRiskWhy(openCount, date);
     return {
       key: `order-${order.id}`,
       title: order.code,
