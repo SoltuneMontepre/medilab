@@ -75,7 +75,9 @@
                 />
                 <field name="proposed_previous_start" string="Moved From" optional="hide" width="130" decoration-warning="proposed_previous_start" options="{'hide_when_empty': True}" />
                 <field name="location_display" optional="hide" options="{'hide_when_empty': True}" />
+                <field name="claimed_at" optional="hide" />
                 <field name="done_at" optional="hide" />
+                <field name="duration_minutes" optional="hide" />
                 <field
                     name="status"
                     widget="medilab_task_status"
@@ -372,7 +374,9 @@
                             <field name="deadline" required="not id" readonly="not can_edit" />
                             <field name="planned_start" readonly="not can_edit" invisible="id and planned_start == deadline and not can_edit" />
                             <field name="planned_end" readonly="not can_edit" invisible="id and not planned_end and not can_edit" />
+                            <field name="claimed_at" invisible="not claimed_at" />
                             <field name="done_at" invisible="not done_at" />
+                            <field name="duration_minutes" invisible="not done_at or not claimed_at" />
                         </group>
                         <group string="Proposed Slot" invisible="not proposed_start">
                             <field name="proposed_machine_id" string="Machine" invisible="not proposed_machine_id" />

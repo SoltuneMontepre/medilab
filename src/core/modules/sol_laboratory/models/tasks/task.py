@@ -117,8 +117,14 @@ class Task(models.Model, TaskBase):
             default="open",
             readonly=True,
         )
+        # When the task was first assigned to a person, by claiming or by an assignment.
+        claimed_at = fields.Datetime(readonly=True, copy=False)
         # When the task was done.
         done_at = fields.Datetime(readonly=True)
+        # Minutes from the first claim to the task being done; empty until both are known.
+        duration_minutes = fields.Integer(
+            string="Duration (min)", compute="_compute_duration_minutes", store=True, aggregator="avg"
+        )
         # Machine bookings made for the task.
         booking_ids = fields.One2many(MODEL_MACHINE_BOOKING, "task_id", string="Bookings")
         # Steps of the testing method of a testing task's sample test; empty for any other task.
@@ -227,6 +233,13 @@ class Task(models.Model, TaskBase):
         for task in self:
             task.closed_by_system = task.type_id.trigger != MANUAL_TRIGGER
 
+    @api.depends("claimed_at", "done_at")
+    def _compute_duration_minutes(self):
+        for task in self:
+            task.duration_minutes = (
+                round((task.done_at - task.claimed_at).total_seconds() / 60) if task.claimed_at and task.done_at else 0
+            )
+
     def _compute_is_mine(self):
         person = self.env[MODEL_PERSON]._current()
         for task in self:
@@ -329,6 +342,7 @@ class Task(models.Model, TaskBase):
             if not vals.get("deadline") and task_type.deadline_hours:
                 vals["deadline"] = fields.Datetime.now() + timedelta(hours=task_type.deadline_hours)
             if vals.get("assignee_id"):
+                vals.setdefault("claimed_at", fields.Datetime.now())
                 vals.setdefault("status", "assigned")
                 if not self.env.su:
                     vals.setdefault("assigned_by_id", person.id)
@@ -360,6 +374,8 @@ class Task(models.Model, TaskBase):
         )
         left = moved_out.sudo().department_id
         result = super().write(vals)
+        if vals.get("assignee_id"):
+            self.filtered(lambda task: not task.claimed_at).sudo().claimed_at = fields.Datetime.now()
         person = self.env[MODEL_PERSON]._current()
         if moved_out and person and not self.env.su:
             # Full rights: the person no longer changes a task that waits in another department's queue.

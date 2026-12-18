@@ -6176,6 +6176,7 @@ msgstr "Hãy nhận nhiệm vụ kiểm nghiệm của %s trước khi nhập k�
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__claimed_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__claimed_at
 msgid "Claimed At"
 msgstr "Nhận Lúc"
 
@@ -9195,6 +9196,11 @@ msgstr "Sao chép đối tác ngân hàng"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__duration
 msgid "Duration"
 msgstr "Thời Lượng"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__duration_minutes
+msgid "Duration (min)"
+msgstr "Thời lượng (phút)"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__duration_minutes

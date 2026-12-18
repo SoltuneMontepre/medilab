@@ -1,4 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+
+from freezegun import freeze_time
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
@@ -22,6 +24,33 @@ class TestTaskLifecycle(TaskCase):
             "deadline": self.tomorrow,
             **vals,
         }
+
+    def test_a_task_records_its_first_claim_and_how_long_it_took(self):
+        task = self.receive_sample(self.chemistry)
+        self.assertFalse(task.claimed_at)
+
+        with freeze_time("2026-03-02 08:00:00"):
+            self.as_person(task, self.chemist).action_claim()
+        with freeze_time("2026-03-02 09:30:00"):
+            self.tasks._close_for_document(self.chemistry, "enter_result")
+
+        self.assertEqual(task.claimed_at, datetime(2026, 3, 2, 8, 0))
+        self.assertEqual(task.duration_minutes, 90)
+
+    def test_a_task_that_is_not_done_has_no_duration(self):
+        task = self.receive_sample(self.chemistry)
+        self.as_person(task, self.chemist).action_claim()
+
+        self.assertEqual(task.duration_minutes, 0)
+
+    def test_assigning_a_task_again_keeps_its_first_claim(self):
+        task = self.create_by_hand(self.chemist)
+        first = task.claimed_at
+
+        with freeze_time(first + timedelta(hours=1)):
+            task.sudo().write({"assignee_id": self.creator.id, "reassign_reason": "Covering leave"})
+
+        self.assertEqual(task.claimed_at, first)
 
     def test_system_task_is_done_when_its_work_is_done(self):
         task = self.receive_sample(self.chemistry)

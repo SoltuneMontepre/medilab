@@ -5929,6 +5929,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__claimed_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__claimed_at
 msgid "Claimed At"
 msgstr ""
 
@@ -8919,6 +8920,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__duration
 msgid "Duration"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__duration_minutes
+msgid "Duration (min)"
 msgstr ""
 
 #. module: sol_laboratory
