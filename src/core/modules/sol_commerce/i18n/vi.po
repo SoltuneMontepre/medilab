@@ -10744,3 +10744,8 @@ msgstr "Đơn hàng của yêu cầu này chưa có phiếu kết quả đã ph�
 #: model:ir.model,name:sol_commerce.model_medilab_change_request
 msgid "Change Request"
 msgstr "Yêu Cầu Thay Đổi"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_change_request_raise
+msgid "Raise a Change Request"
+msgstr "Tạo Yêu Cầu Thay Đổi"

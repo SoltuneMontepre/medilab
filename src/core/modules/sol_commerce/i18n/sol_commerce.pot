@@ -10284,3 +10284,8 @@ msgstr ""
 #: model:ir.model,name:sol_commerce.model_medilab_change_request
 msgid "Change Request"
 msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_change_request_raise
+msgid "Raise a Change Request"
+msgstr ""
