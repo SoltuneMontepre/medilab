@@ -56,7 +56,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         # True when the numeric value was compared with a numeric limit in a convertible unit and meets it, or the result
         # is assessed as pass; a text limit or a limit in a unit that does not convert is never shown as met.
         within_limit = fields.Boolean(compute="_compute_outside_limit")
-        # The regulation and the place in it that set the copied limit, such as "QCVN 01-1:2018/BYT, Table 1, item 12".
+        # The regulation and the place in it that set the copied limit, such as "QCVN 01-1:2024/BYT, Article 4, item 17".
         limit_basis = fields.Char(string="Set By", compute="_compute_limit_basis")
 
     @api.depends("value", "value_text", "value_decimals", "status", "parameter_method_id", "sample_type_id")

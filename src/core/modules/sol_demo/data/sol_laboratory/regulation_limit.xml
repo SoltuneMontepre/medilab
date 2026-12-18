@@ -233,6 +233,113 @@
         <field name="max_value">0.07</field>
         <field name="decimals">2</field>
     </record>
+    <!-- QCVN 01-1:2024/BYT, Article 4: the item of each parameter in its table. -->
+    <record id="demo_regulation_limit_qcvn_01_1_2024_coliforms" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="limit_text">&lt; 1 CFU/100 mL</field>
+        <field name="clause">Article 4, item 1</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_e_coli" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="limit_text">&lt; 1 CFU/100 mL</field>
+        <field name="clause">Article 4, item 2</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_ph" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_ph" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_ph" />
+        <field name="min_set" eval="True" />
+        <field name="min_value">6.0</field>
+        <field name="max_set" eval="True" />
+        <field name="max_value">8.5</field>
+        <field name="decimals">1</field>
+        <field name="clause">Article 4, item 5</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_arsenic" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_arsenic" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.01</field>
+        <field name="decimals">2</field>
+        <field name="clause">Article 4, item 7</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_cadmium" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_cadmium" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.003</field>
+        <field name="decimals">3</field>
+        <field name="clause">Article 4, item 16</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_lead" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_lead" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.01</field>
+        <field name="decimals">2</field>
+        <field name="clause">Article 4, item 17</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_chromium" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_chromium" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.05</field>
+        <field name="decimals">2</field>
+        <field name="clause">Article 4, item 19</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_copper" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_copper" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">1</field>
+        <field name="decimals">1</field>
+        <field name="clause">Article 4, item 20</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_manganese" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_manganese" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.1</field>
+        <field name="decimals">1</field>
+        <field name="clause">Article 4, item 24</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_nickel" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_nickel" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.07</field>
+        <field name="decimals">2</field>
+        <field name="clause">Article 4, item 27</field>
+    </record>
+    <record id="demo_regulation_limit_qcvn_01_1_2024_mercury" model="medilab.regulation.limit">
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
+        <field name="parameter_id" ref="demo_test_parameter_mercury" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
+        <field name="max_set" eval="True" />
+        <field name="max_value">0.001</field>
+        <field name="decimals">3</field>
+        <field name="clause">Article 4, item 34</field>
+    </record>
     <record id="demo_regulation_limit_qcvn_08_lead" model="medilab.regulation.limit">
         <field name="regulation_id" ref="demo_regulation_qcvn_08" />
         <field name="parameter_id" ref="demo_test_parameter_lead" />
