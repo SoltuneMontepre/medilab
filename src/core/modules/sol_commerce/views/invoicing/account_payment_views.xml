@@ -73,6 +73,10 @@
             </field>
             <field name="journal_id" position="before">
                 <field name="method" string="Payment Method" readonly="state != 'draft'" required="1" />
+                <field name="memo" position="move" />
+            </field>
+            <field name="memo" position="attributes">
+                <attribute name="string">Reference</attribute>
             </field>
             <field name="journal_id" position="attributes">
                 <attribute name="string">Receiving Account</attribute>
@@ -114,6 +118,9 @@
         <field name="arch" type="xml">
             <field name="state" position="attributes">
                 <attribute name="string">Status</attribute>
+            </field>
+            <field name="state" position="before">
+                <field name="memo" string="Reference" optional="show" />
             </field>
         </field>
     </record>
