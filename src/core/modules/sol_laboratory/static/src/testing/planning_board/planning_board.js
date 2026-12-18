@@ -478,7 +478,7 @@ export class PlanningBoard extends Component {
       const test = this.testOf(booking.test_id);
       const since = booking.overrun ? _t("Past its end since %s", this.dayTime(booking.endAt)) : _t("Missed its start at %s", this.dayTime(booking.startAt));
       // The Lab Head drags a missed booking onto its machine to reschedule it, as its details offer.
-      const draggable = Boolean(this.data.is_lab_head && test && test.ways_out.includes("reschedule"));
+      const draggable = Boolean(this.data.is_lab_head && test?.ways_out.includes("reschedule"));
       if (!chips.has(booking.machine_id)) {
         chips.set(booking.machine_id, []);
       }
@@ -555,7 +555,7 @@ export class PlanningBoard extends Component {
         if (!drag.late) {
           refusal = byMachine ? _t("Not linked to this method") : _t("Not authorized for this parameter");
         }
-      } else if (drag && drag.late) {
+      } else if (drag?.late) {
         dropState = "o_plan_drop_ok";
         hint = _t("Drop to reschedule at the earliest free slot");
       } else if (drag) {
@@ -675,7 +675,7 @@ export class PlanningBoard extends Component {
 
   // Whether the row takes the dragged test: a machine linked to its method, or a tester authorized for its parameter.
   accepts(rowId) {
-    const late = this.state.drag && this.state.drag.late;
+    const late = this.state.drag?.late;
     if (late) {
       return this.state.mode === "machines" && rowId === late.machineId;
     }
@@ -895,7 +895,7 @@ export class PlanningBoard extends Component {
       this.onPullOver(event, row);
       return;
     }
-    if (this.state.drag && this.state.drag.late) {
+    if (this.state.drag?.late) {
       if (this.accepts(row.id)) {
         event.preventDefault();
       }
