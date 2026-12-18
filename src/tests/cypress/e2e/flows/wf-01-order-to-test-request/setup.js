@@ -4,6 +4,7 @@ import { helper } from "../../../support/steps";
 const SALES = "demo.sales";
 const HEAD_OF_SALES = "demo.head_of_sales";
 const ACCOUNTANT = "demo.accountant";
+const LAB_HEAD = "demo.lab_head";
 
 // Customers that sol_demo seeds, with the portal login of the contact who orders.
 export const CUSTOMERS = {
@@ -51,6 +52,21 @@ export const parameterProduct = helper("parameterProduct", function parameterPro
   return recordId(SALES, parameter)
     .then((id) => callAs(SALES, "product.product", "search", [[["parameter_id", "=", id]]], { limit: 1 }))
     .then(([id]) => id);
+});
+
+// The Lab Head unlocks the request's tests outside the accreditation scope, as their customer agreed in writing, so the
+// flows that book and measure them can, as the demo data does with the tests it starts.
+export const unlockOutsideAccreditation = helper("unlockOutsideAccreditation", function unlockOutsideAccreditation(requestId) {
+  return callAs(LAB_HEAD, "medilab.sample.test", "search", [
+    [
+      ["sample_id.request_id", "=", requestId],
+      ["accreditation_locked", "=", true],
+    ],
+  ]).then(
+    (ids) =>
+      ids.length &&
+      callAs(LAB_HEAD, "medilab.sample.test", "action_unlock_accreditation", [ids, "The customer agreed in writing to testing outside the accreditation scope."]),
+  );
 });
 
 // The latest quotation of an order, as sales reads it.
@@ -250,7 +266,8 @@ function requestLines(samples) {
 
 // A confirmed test request, made the way the product makes one: Sales takes the order at the counter, the customer pays
 // the whole quotation in cash, the accountant confirms the payment and Sales confirms the order, which leaves no payment
-// hold on its samples or its report. `customer` is the laboratory's customer. Each sample is
+// hold on its samples or its report, and the Lab Head unlocks its tests outside the accreditation scope. `customer` is
+// the laboratory's customer. Each sample is
 // `{ name, sampleType, state, regulation, tests }` and each of its tests `{ parameter, way }`, each record by external ID
 // or id; the regulation may also be a `{ model, id }`, and `way` is the way of testing the customer accepts. `returnDate` is the
 // expected return date Sales then records with the customer's agreement. Yields the request as `{ model, id, order }`.
@@ -325,6 +342,7 @@ export const confirmedRequest = helper("confirmedRequest", function confirmedReq
   onOrder(SALES, "action_confirm_order");
   return onOrder(SALES, "read", [["test_request_id"]]).then(([read]) => {
     const request = { model: "medilab.test.request", id: read.test_request_id[0], order };
+    unlockOutsideAccreditation(request.id);
     if (returnDate) {
       callAs(SALES, "medilab.committed.date.change", "create", [
         { request_id: request.id, new_date: returnDate, confirmation: "The customer agreed the date with Sales at the counter." },
