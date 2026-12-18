@@ -1,5 +1,4 @@
 from . import (
-    change_request,
     change_request_raise,
     person,
     rating_rating,

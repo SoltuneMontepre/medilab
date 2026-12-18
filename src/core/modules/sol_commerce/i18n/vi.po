@@ -7693,7 +7693,6 @@ msgstr "Hỗ trợ"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_support_request
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request__support_request_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__support_request_id
 msgid "Support Request"
 msgstr "Yêu cầu hỗ trợ"

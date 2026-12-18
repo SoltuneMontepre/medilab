@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import Command, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SUPPORT_REQUEST
@@ -40,7 +40,7 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
             .sudo()
             ._raise(MODEL_TEST_REPORT, report.id, self.requested_change, self.reason)
         )
-        request.support_request_id = support
+        support.sudo().change_request_ids = [Command.link(request.id)]
         support.sudo().message_post(
             body=self.env._(
                 "Change request %(code)s asks the laboratory to correct report %(report)s: %(change)s",

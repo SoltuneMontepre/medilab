@@ -23,7 +23,15 @@ class SupportRequestReport(models.Model, SupportRequestBase):
         # Number of the current issued report of the request's order.
         report_code = fields.Char(related="order_id.report_code", string="Report")
         # The change requests raised from this request on its order's report.
-        change_request_ids = fields.One2many(MODEL_CHANGE_REQUEST, "support_request_id", string="Change Requests")
+        change_request_ids = fields.Many2many(
+            MODEL_CHANGE_REQUEST,
+            "medilab_support_request_change_request_rel",
+            "support_request_id",
+            "change_request_id",
+            string="Change Requests",
+            readonly=True,
+            copy=False,
+        )
         # Each change request raised from this request, with its status, for Sales, who do not read change requests.
         correction_summary = fields.Char(string="Corrections", compute="_compute_correction_summary", compute_sudo=True)
 
