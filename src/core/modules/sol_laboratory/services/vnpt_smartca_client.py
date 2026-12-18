@@ -1,11 +1,12 @@
 """Signing a hash with the laboratory's certificate through VNPT SmartCA's remote signing.
 
 With the subscriber's password and TOTP key, SmartCA signs at once (SmartCA TH); without them, the certificate holder
-confirms each signing in the VNPT SmartCA app while the client waits. The secrets come from the environment and are
-never logged.
+confirms each signing in the VNPT SmartCA app, while the client waits or until someone checks the signing. The secrets
+come from the environment and are never logged.
 """
 
 import base64
+import dataclasses
 import logging
 import os
 import re
@@ -35,6 +36,8 @@ CONFIRMATION_INTERVAL = 3
 SUCCESS = 200
 # The message of a signing SmartCA no longer waits for.
 EXPIRED = "EXPIRED"
+# Seconds SmartCA waits for the confirmation in the app when its answer does not say.
+DEFAULT_EXPIRY = 300
 # The message of a signing the certificate holder refused in the app.
 REJECTED = "REJECTED"
 # SmartCA shows a document id of unaccented letters, digits, underscores, hyphens and spaces only.
@@ -48,6 +51,26 @@ class VnptSmartcaError(Exception):
 
 class VnptSmartcaRejected(VnptSmartcaError):
     """The certificate holder refused the signing in the VNPT SmartCA app; only a person asks for it again."""
+
+
+class VnptSmartcaExpired(VnptSmartcaError):
+    """SmartCA no longer waits for the certificate holder to confirm the signing in the app."""
+
+
+class VnptSmartcaWaiting(VnptSmartcaError):
+    """The signing waits for the certificate holder to confirm it in the VNPT SmartCA app."""
+
+
+@dataclasses.dataclass(frozen=True)
+class SmartcaTransaction:
+    """A signing sent to the certificate holder's VNPT SmartCA app."""
+
+    # The id the client sent, which the signing's status is checked by.
+    transaction_id: str
+    # The code SmartCA gave the signing, which opens it in the app.
+    tran_code: str
+    # Seconds SmartCA waits for the holder's confirmation.
+    expired_in: int
 
 
 class VnptSmartcaClient:
@@ -80,8 +103,59 @@ class VnptSmartcaClient:
     def sign_hash(self, serial_number, digest, document_name, description=None):
         """The RSA signature the certificate makes of a SHA-256 digest. The app shows the description, the document
         name by default."""
+        if not self.automatic:
+            sent = self.send_hash(serial_number, digest, document_name, description)
+            return self._confirmed_signature(sent.transaction_id)
         transaction = _transaction()
-        request = {
+        request = self._signing_request(transaction, serial_number, digest, document_name, description)
+        body = self._post("/v2/signatures/sign", {**request, "password": self.password, "otp": self._otp()})
+        sad = (body.get("data") or {}).get("sad")
+        if not sad:
+            raise VnptSmartcaError("VNPT SmartCA returned no signing activation data")
+        body = self._post(
+            "/v2/signatures/confirm",
+            {**self._account(), "password": self.password, "sad": sad, "transaction_id": transaction},
+        )
+        signature = _signature(body)
+        if not signature:
+            raise VnptSmartcaError("VNPT SmartCA returned no signature")
+        return signature
+
+    def send_hash(self, serial_number, digest, document_name, description=None):
+        """Send the signing of a SHA-256 digest to the certificate holder's VNPT SmartCA app, without waiting for their
+        confirmation, and return the transaction to check."""
+        transaction = _transaction()
+        body = self._post(
+            "/v1/signatures/sign",
+            self._signing_request(transaction, serial_number, digest, document_name, description),
+        )
+        data = body.get("data") or {}
+        if not data.get("tran_code"):
+            raise VnptSmartcaError("VNPT SmartCA returned no transaction code")
+        expired_in = data.get("expired_in")
+        return SmartcaTransaction(
+            transaction_id=transaction,
+            tran_code=data["tran_code"],
+            expired_in=expired_in if isinstance(expired_in, int) and expired_in > 0 else DEFAULT_EXPIRY,
+        )
+
+    def check_signing(self, transaction):
+        """The signature of a signing sent to the app once the holder confirmed it, None while it waits. Raises
+        VnptSmartcaRejected once the holder refused it and VnptSmartcaExpired once SmartCA no longer waits."""
+        # SmartCA finds a signing by the transaction id the client sent, and reports one that waits for the app's
+        # confirmation without a signature.
+        body = self._post(f"/v1/signatures/sign/{transaction}/status", {}, accept_refusal=True)
+        signature = _signature(body)
+        if signature:
+            return signature
+        if body.get("message") == REJECTED:
+            raise VnptSmartcaRejected("The certificate holder refused the signing in the VNPT SmartCA app")
+        if body.get("message") == EXPIRED:
+            raise VnptSmartcaExpired("The signing expired before the certificate holder confirmed it in the app")
+        return None
+
+    def _signing_request(self, transaction, serial_number, digest, document_name, description):
+        return {
             **self._account(),
             "transaction_id": transaction,
             "transaction_desc": description or document_name,
@@ -95,43 +169,17 @@ class VnptSmartcaClient:
                 }
             ],
         }
-        if self.automatic:
-            body = self._post("/v2/signatures/sign", {**request, "password": self.password, "otp": self._otp()})
-            sad = (body.get("data") or {}).get("sad")
-            if not sad:
-                raise VnptSmartcaError("VNPT SmartCA returned no signing activation data")
-            body = self._post(
-                "/v2/signatures/confirm",
-                {**self._account(), "password": self.password, "sad": sad, "transaction_id": transaction},
-            )
-            signature = _signature(body)
-            if not signature:
-                raise VnptSmartcaError("VNPT SmartCA returned no signature")
-            return signature
-        body = self._post("/v1/signatures/sign", request)
-        if not (body.get("data") or {}).get("tran_code"):
-            raise VnptSmartcaError("VNPT SmartCA returned no transaction code")
-        return self._confirmed_signature(transaction)
 
     def _confirmed_signature(self, transaction):
-        # SmartCA finds a signing by the transaction id the client sent, and reports one that waits for the app's
-        # confirmation without a signature, so any answer without one is checked again until the holder refuses it, it
-        # expires or the wait ends.
+        # Any answer without a signature is checked again until the holder refuses the signing, it expires or the wait
+        # ends.
         deadline = time.monotonic() + CONFIRMATION_WAIT
         while True:
-            body = self._post(f"/v1/signatures/sign/{transaction}/status", {}, accept_refusal=True)
-            signature = _signature(body)
+            signature = self.check_signing(transaction)
             if signature:
                 return signature
-            if body.get("message") == REJECTED:
-                raise VnptSmartcaRejected("The certificate holder refused the signing in the VNPT SmartCA app")
-            if body.get("message") == EXPIRED:
-                raise VnptSmartcaError("The signing expired before the certificate holder confirmed it in the app")
             if time.monotonic() >= deadline:
-                raise VnptSmartcaError(
-                    f"The certificate holder did not confirm the signing in the VNPT SmartCA app "
-                    f"({body.get('status_code')}: {_details(body)})"
-                )
+                raise VnptSmartcaError("The certificate holder did not confirm the signing in the VNPT SmartCA app")
             time.sleep(CONFIRMATION_INTERVAL)
 
     def _otp(self):

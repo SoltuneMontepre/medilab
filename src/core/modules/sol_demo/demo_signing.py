@@ -1,4 +1,5 @@
 import base64
+import uuid
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
@@ -12,7 +13,11 @@ from odoo import fields
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_JOB_ITEM, MODEL_SIGNING_CERTIFICATE
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
-from odoo.addons.sol_laboratory.services.vnpt_smartca_client import VnptSmartcaError
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
+    DEFAULT_EXPIRY,
+    SmartcaTransaction,
+    VnptSmartcaError,
+)
 
 LABORATORY = "Phòng Thử Nghiệm MediLab"
 CERTIFICATE_AUTHORITY = "VNPT-CA (demo)"
@@ -60,13 +65,27 @@ def seed_signing(env):
 
 @contextmanager
 def _smartca_sign(env, sign):
-    """Digital signing on, with VNPT SmartCA signing hashes through sign, or unreachable when sign is None."""
+    """Digital signing on, with VNPT SmartCA signing hashes through sign, or unreachable when sign is None. A signing
+    sent to the app is confirmed at once."""
+
+    # The signatures of the signings sent to the app, by transaction, kept across the clients the signing makes.
+    signatures = {}
 
     class DemoSmartca:
+        automatic = False
+
         def sign_hash(self, credential_id, digest, name, description=None):
             if sign is None:
                 raise VnptSmartcaError(UNREACHABLE)
             return sign(digest)
+
+        def send_hash(self, credential_id, digest, name, description=None):
+            transaction = SmartcaTransaction(str(uuid.uuid4()), f"demo-{len(signatures) + 1}", DEFAULT_EXPIRY)
+            signatures[transaction.transaction_id] = self.sign_hash(credential_id, digest, name, description)
+            return transaction
+
+        def check_signing(self, transaction):
+            return signatures.get(transaction)
 
     parameters = env["ir.config_parameter"].sudo()
     enabled = parameters.get_bool(DIGITAL_SIGNING_PARAMETER)
