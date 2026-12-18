@@ -47,6 +47,8 @@ msgid "DDT"
 msgstr "DDT"
 
 #. module: sol_demo
+#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_01_1_2024_coliforms
+#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_01_1_2024_e_coli
 #: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_01_1_e_coli
 msgid "< 1 CFU/100 mL"
 msgstr "< 1 CFU/100 mL"
@@ -705,6 +707,7 @@ msgstr "Độ ẩm"
 
 #. module: sol_demo
 #: model:medilab.regulation,name:sol_demo.demo_regulation_qcvn_01_1
+#: model:medilab.regulation,name:sol_demo.demo_regulation_qcvn_01_1_2024
 msgid "National technical regulation on domestic water quality"
 msgstr ""
 "Quy chuẩn kỹ thuật quốc gia về chất lượng nước sạch sử dụng cho mục đích "
@@ -1170,3 +1173,58 @@ msgstr "Profenofos"
 #: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
 msgid "Surface water heavy metals and E. coli"
 msgstr "Kim loại nặng và E. coli trong nước mặt"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_coliforms
+msgid "Article 4, item 1"
+msgstr "Điều 4, STT 1"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_e_coli
+msgid "Article 4, item 2"
+msgstr "Điều 4, STT 2"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_ph
+msgid "Article 4, item 5"
+msgstr "Điều 4, STT 5"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_arsenic
+msgid "Article 4, item 7"
+msgstr "Điều 4, STT 7"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_cadmium
+msgid "Article 4, item 16"
+msgstr "Điều 4, STT 16"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_lead
+msgid "Article 4, item 17"
+msgstr "Điều 4, STT 17"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_chromium
+msgid "Article 4, item 19"
+msgstr "Điều 4, STT 19"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_copper
+msgid "Article 4, item 20"
+msgstr "Điều 4, STT 20"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_manganese
+msgid "Article 4, item 24"
+msgstr "Điều 4, STT 24"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_nickel
+msgid "Article 4, item 27"
+msgstr "Điều 4, STT 27"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_mercury
+msgid "Article 4, item 34"
+msgstr "Điều 4, STT 34"

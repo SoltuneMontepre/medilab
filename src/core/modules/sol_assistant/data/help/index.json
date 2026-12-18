@@ -1688,7 +1688,11 @@
         "bản nháp phiếu kết quả",
         "giám đốc",
         "quy trình ký",
-        "chữ ký số"
+        "chữ ký số",
+        "căn cứ",
+        "quy tắc quyết định",
+        "decision rule",
+        "basis"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md"

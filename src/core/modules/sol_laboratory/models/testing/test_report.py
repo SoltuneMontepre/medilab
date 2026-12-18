@@ -385,6 +385,8 @@ class TestReport(models.Model, TestReportBase):
                 "sample": env._("Sample"),
                 "lab_code": env._("Lab Code"),
                 "conclusion": env._("Conclusion"),
+                "basis": env._("Basis"),
+                "decision_rule": env._("Decision Rule"),
                 "parameter": env._("Parameter"),
                 "result": env._("Result"),
                 "unit": env._("Unit"),
@@ -396,6 +398,7 @@ class TestReport(models.Model, TestReportBase):
                 "replaces": env._("Replaced Report"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
+                "test_type": env._("Test Type"),
                 "received_samples": env._("Received Samples"),
                 "condition": env._("Condition"),
                 "analysis_started": env._("Analysis Started"),
@@ -456,7 +459,10 @@ class TestReport(models.Model, TestReportBase):
                 {
                     "name": sample.customer_sample_name,
                     "code": sample.code,
+                    "test_type": self._print_test_type(own),
                     "conclusion": self._print_conclusion(own),
+                    "basis": self._print_basis(own),
+                    "decision_rule": self._print_decision_rule(own),
                     "rows": rows,
                 }
             )
@@ -499,6 +505,48 @@ class TestReport(models.Model, TestReportBase):
         if conclusions == {"pass"}:
             return self._in_langs(lambda env: env._("Meets %s for the compared parameters", codes))
         return self._in_langs(lambda env: env._("Insufficient basis to conclude against %s", codes))
+
+    def _print_test_type(self, results):
+        """The groups of the sample's reported parameters, such as Heavy metals, in the order of its results."""
+        return self._in_langs(
+            lambda env: ", ".join(dict.fromkeys(results.with_env(env).parameter_id.main_group_id.mapped("name")))
+        )
+
+    def _print_basis(self, results):
+        """What the sample's conclusion rests on: each compared regulation, the document that issued it and the clauses
+        that set its limits. Without a requested comparison it has none."""
+        compared = results.filtered("comparison_requested")
+        if not compared:
+            return ""
+
+        def basis(env):
+            parts = []
+            for regulation, own in compared.grouped("regulation_id").items():
+                if not regulation:
+                    continue
+                text = regulation.code or ""
+                if regulation.issuing_document:
+                    text = env._(
+                        "%(regulation)s, issued by %(document)s", regulation=text, document=regulation.issuing_document
+                    )
+                clauses = ", ".join(dict.fromkeys(filter(None, own.with_env(env).mapped("limit_clause"))))
+                if clauses:
+                    text = env._("%(regulation)s; limits set by %(clauses)s", regulation=text, clauses=clauses)
+                parts.append(text)
+            return ". ".join(parts)
+
+        return self._in_langs(basis)
+
+    def _print_decision_rule(self, results):
+        """How a compared result passes or fails, printed beside the sample's conclusion."""
+        if not results.filtered("comparison_requested"):
+            return ""
+        return self._in_langs(
+            lambda env: env._(
+                "Each result passes when its measured value is within the limit; measurement uncertainty is not "
+                "taken into account."
+            )
+        )
 
     def _print_row(self, result, marks, env, compared):
         """The result's row. A sample with a requested comparison also prints the limit and the assessment, empty for
