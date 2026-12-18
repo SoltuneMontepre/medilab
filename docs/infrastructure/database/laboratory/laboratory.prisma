@@ -133,6 +133,12 @@ model Regulation {
   name              Json
   /// The ministry or body that issued the regulation.
   issuing_authority String?                @db.VarChar
+  /// The document that issued the regulation, such as Circular 41/2018/TT-BYT.
+  issuing_document  String?                @db.VarChar
+  /// Web address of the official text, starting with http:// or https://.
+  official_url      String?                @db.VarChar
+  /// The regulation that replaces this one; never the regulation itself.
+  superseded_by_id  Int?
   /// First day the regulation is in force; empty means in force from any date.
   valid_from        DateTime?              @db.Date
   /// Last day the regulation is in force; empty means in force until any date.
@@ -151,7 +157,12 @@ model Regulation {
   samples           Sample[]
   /// Results compared with the regulation.
   results           TestResult[]
+  /// The regulation that replaces this one.
+  superseded_by     Regulation?            @relation("RegulationReplacement", fields: [superseded_by_id], references: [id], onDelete: Restrict)
+  /// Regulations this one replaces.
+  replaces          Regulation[]           @relation("RegulationReplacement")
 
+  @@index([superseded_by_id])
   @@map("medilab_regulation")
 }
 
@@ -182,6 +193,8 @@ model RegulationLimit {
   decimals      Int?
   /// The limit as printed on the report when it is not a number, such as "Not detected", in each language.
   limit_text    Json?
+  /// Where the regulation sets the limit, such as "Table 1, item 12", in each language.
+  clause        Json?
   /// The regulation that sets the limit.
   regulation    Regulation      @relation(fields: [regulation_id], references: [id], onDelete: Cascade)
   /// The parameter the limit applies to.
@@ -1483,6 +1496,8 @@ model TestResult {
   limit_decimals Int?
   /// Limit as text, copied from the sample's regulation, in each language.
   limit_text     Json?
+  /// Clause that sets the limit, copied from the sample's regulation, in each language.
+  limit_clause   Json?
   /// The Odoo user who entered the result: a lab QA, or a subcontractor's user for an outsourced test.
   entered_by_id  Int
   /// When the result was entered, which is when the measurement counts as done.

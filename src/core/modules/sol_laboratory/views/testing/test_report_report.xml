@@ -65,9 +65,17 @@
                         <td class="medilab_label" t-out="labels['lab_code']" />
                         <td t-out="sample['code']" />
                     </tr>
+                    <tr t-if="sample['test_type']">
+                        <td class="medilab_label" t-out="labels['test_type']" />
+                        <td t-out="sample['test_type']" />
+                    </tr>
                     <tr t-if="sample['conclusion']">
                         <td class="medilab_label" t-out="labels['conclusion']" />
                         <td t-out="sample['conclusion']" />
+                    </tr>
+                    <tr t-foreach="[key for key in ('basis', 'decision_rule') if sample[key]]" t-as="key">
+                        <td class="medilab_label" t-out="labels[key]" />
+                        <td t-out="sample[key]" />
                     </tr>
                 </table>
                 <table class="medilab_ruled" style="margin-top: 2mm">

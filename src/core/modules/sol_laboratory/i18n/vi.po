@@ -31004,6 +31004,126 @@ msgid "Report %(report)s of test request %(request)s is revised and replaces rep
 msgstr "Phiếu kết quả %(report)s của yêu cầu thử nghiệm %(request)s là bản sửa đổi và thay thế phiếu %(replaced)s, phiếu này không còn hiệu lực. Hãy tải phiếu sửa đổi trên cổng khách hàng."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Set by</span>"
+msgstr "<span>Theo</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid "Circular 41/2018/TT-BYT"
+msgstr "Thông tư 41/2018/TT-BYT"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__clause
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_clause
+msgid "Clause"
+msgstr "Điều khoản"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__issuing_document
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_document
+msgid "Issuing Document"
+msgstr "Văn bản ban hành"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__official_url
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_url
+msgid "Official Text"
+msgstr "Văn bản gốc"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/regulation.py:0
+msgid "Regulation %s cannot replace itself."
+msgstr "Quy chuẩn %s không thể thay thế chính nó."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_name
+msgid "Regulation Title"
+msgstr "Tên quy chuẩn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__superseded_by_id
+msgid "Replaced By"
+msgstr "Được thay thế bởi"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_basis
+msgid "Set By"
+msgstr "Quy định bởi"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid "Table 1, item 12"
+msgstr "Bảng 1, mục 12"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/regulation.py:0
+msgid "The official text of %s must be a web address starting with https://."
+msgstr "Văn bản gốc của %s phải là địa chỉ web bắt đầu bằng https://."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__within_limit
+msgid "Within Limit"
+msgstr "Trong giới hạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid "https://"
+msgstr "https://"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Basis"
+msgstr "Căn cứ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Decision Rule"
+msgstr "Quy tắc quyết định"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "%(regulation)s, issued by %(document)s"
+msgstr "%(regulation)s, ban hành kèm theo %(document)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "%(regulation)s; limits set by %(clauses)s"
+msgstr "%(regulation)s; giới hạn theo %(clauses)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Each result passes when its measured value is within the limit; measurement uncertainty is not taken into account."
+msgstr "Mỗi kết quả đạt khi giá trị đo nằm trong giới hạn; không tính đến độ không đảm bảo đo."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Test Type"
+msgstr "Loại thử nghiệm"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Heavy metals"
+msgstr "Kim loại nặng"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Physicochemical"
+msgstr "Hóa lý"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
 msgid "%s is issued."

@@ -30,7 +30,7 @@
     <record id="demo_service_package_heavy_metals_water" model="medilab.service.package">
         <field name="code">NDC-03</field>
         <field name="name">Heavy metals in water</field>
-        <field name="regulation_id" ref="demo_regulation_qcvn_01_1" />
+        <field name="regulation_id" ref="demo_regulation_qcvn_01_1_2024" />
         <field name="tax_id" ref="demo_tax_vat10" />
         <field
             name="line_ids"

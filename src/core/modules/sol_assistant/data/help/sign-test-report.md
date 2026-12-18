@@ -1,12 +1,12 @@
 # How do I review and sign a test report as Lab Head?
-Keywords: sign report, review report, reject report, test report, signing task, report PDF, final review, self-approved results, ký phiếu kết quả, phiếu kết quả, bản PDF chờ duyệt, bản nháp phiếu kết quả, giám đốc, quy trình ký, chữ ký số
+Keywords: sign report, review report, reject report, test report, signing task, report PDF, final review, self-approved results, ký phiếu kết quả, phiếu kết quả, bản PDF chờ duyệt, bản nháp phiếu kết quả, giám đốc, quy trình ký, chữ ký số, căn cứ, quy tắc quyết định, decision rule, basis
 Samples have no sign-off of their own. When every sample test of a test request is approved or cancelled, the system creates the draft report and a signing task for the Lab Head. A request whose results are not all approved has no report waiting for you.
 
 Nobody edits the draft.
 
 To review and sign:
 
-1. Open the signing task and review the prepared PDF, its approved results and any requested regulation basis.
+1. Open the signing task and review the prepared PDF, its approved results and any requested regulation basis. Each sample prints its test type, the groups of its reported parameters. Beside each compared sample's conclusion, the PDF prints its basis, the regulation with the document that issued it and the clauses that set its limits, and the decision rule: a result passes when its measured value is within the limit, without taking measurement uncertainty into account.
 2. Review results a Head of Department approved themselves; there is no separate Lab Head result-approval step.
 3. With ONLYOFFICE, you may choose another available template version, which prepares a new PDF to review. This is not possible once any level has signed.
 4. Sign the report, or reject it with a reason and the results to check again.
