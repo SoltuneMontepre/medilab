@@ -22,6 +22,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH15** As a lab head, I want to preempt a lower-priority booking that has not started, with a reason, so that urgent work takes its slot at once and Sales follows up the customer whose date it puts at risk.
 - **US-LH16** As a lab head, I want to see what keeps an urgent or at-risk test from finishing in time, whether no usable machine, a full machine schedule, an unavailable room or the testers' hours, so that I know which resource to free.
 - **US-LH17** As a lab head, I want to plan OverTime, add a machine or preempt a lower-priority booking from a test whose schedule is full, so that urgent work finishes in time.
+- **US-LH18** As a lab head, I want an in-house test outside the accreditation scope locked until I unlock it with a reason, so that the laboratory works outside its scope only when someone answerable has decided to.
 
 ## II. Feature details
 
@@ -253,6 +254,28 @@ Acceptance criteria:
 - An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's card and details.
 - From a full-schedule urgent test the Lab Head sees and opens Plan OverTime, Add machine and Preempt lower-priority booking; a head of department does not see Preempt, nor Add machine without the right to create machines.
 - Saving OverTime from the board recalculates the department's plan and places the urgent test when its machine has room in the OverTime.
+
+### 13. Tests outside accreditation (US-LH18)
+
+Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44).
+
+| Rule | Description |
+| --- | --- |
+| Locked | An in-house sample test that is not accredited and not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board card show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The sample test list has an Outside accreditation filter. A subcontracted test is never locked. |
+| Becoming locked | A test that loses its accreditation while open, because a certificate expired, was archived or lost the scope line, or because its way changed to one no line covers, is locked from then. Its bookings that have not started go back to the plan. A result already sent for approval is approved as usual. |
+| Unlock | Only the Lab Head unlocks, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |
+| Still not accredited | Unlocking lets the work go ahead; it does not accredit the test. Its report prints no accreditation mark for it, and the customer never sees the lock or the reason. |
+| Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44); a way with another method after the quotation was accepted needs a revised quotation. |
+| Order | Confirming an order is not held by its Not accredited lines; their sample tests are locked when created. |
+
+Acceptance criteria:
+
+- An in-house sample test whose method a valid certificate lists, but not for its parameter or sample type, is locked: the plan proposes no booking for it, booking it by hand is refused and its tester sees no Enter Result.
+- Unlocking without a reason is refused; with one, the test can be planned and booked, and shows who unlocked it, when and why.
+- A head of department cannot unlock a test.
+- An unlocked test prints on its report without the accreditation mark.
+- A certificate that expires while its test is booked for tomorrow locks the test and returns the booking to the plan; a test unlocked before stays unlocked.
+- A locked test changed to a subcontracted way is no longer locked, without an unlock.
 
 ## III. Related documents
 
