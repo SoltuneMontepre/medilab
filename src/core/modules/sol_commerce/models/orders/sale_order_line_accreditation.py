@@ -27,7 +27,7 @@ class SaleOrderLineAccreditation(models.Model, SaleOrderLineAccreditationBase):
             [
                 (ACCREDITED, "Accredited"),
                 (SUBCONTRACTED, "Subcontracted"),
-                (NOT_ACCREDITED, "Not accredited"),
+                (NOT_ACCREDITED, "Not accredited: waits for the Lab Head's unlock"),
             ],
             compute="_compute_accreditation",
             compute_sudo=True,

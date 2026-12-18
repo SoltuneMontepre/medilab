@@ -4729,8 +4729,8 @@ msgstr "Chưa ai nhận việc thu mẫu của đơn %(order)s, hẹn lúc %(app
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
-msgid "Not accredited"
-msgstr "Chưa được công nhận"
+msgid "Not accredited: waits for the Lab Head's unlock"
+msgstr "Chưa được công nhận: chờ Giám đốc mở khóa"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_receivable_report__age__not_due

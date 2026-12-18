@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.110.0",
+    "version": "20.0.1.112.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -33,6 +33,7 @@
         "security/laboratory_files_access.xml",
         "data/portal_entry_data.xml",
         "views/master_data/accreditation_certificate_views.xml",
+        "views/master_data/accreditation_risk_assessment_views.xml",
         "views/master_data/accreditation_certificate_import_views.xml",
         "views/master_data/chemical_views.xml",
         "views/master_data/customer_views.xml",
@@ -155,6 +156,7 @@
         "views/testing/sample_test_cancel_views.xml",
         "views/testing/sample_test_due_date_change_views.xml",
         "views/testing/sample_test_urgent_mark_views.xml",
+        "views/testing/sample_test_unlock_views.xml",
         "views/testing/sample_test_outsource_views.xml",
         "views/testing/sample_test_views.xml",
         "views/testing/report_template_views.xml",

@@ -74,6 +74,16 @@
                         invisible="not can_cancel"
                         groups="sol_laboratory.group_permission_sample_test_edit_all"
                     />
+                    <field name="can_unlock_accreditation" invisible="1" />
+                    <button
+                        name="%(action_medilab_sample_test_unlock)d"
+                        type="action"
+                        string="Unlock"
+                        class="btn-primary"
+                        context="{'default_sample_test_ids': [id]}"
+                        invisible="not can_unlock_accreditation"
+                        groups="sol_laboratory.group_permission_machine_booking_edit_all"
+                    />
                     <button
                         name="action_unmark_urgent"
                         type="object"
@@ -84,6 +94,15 @@
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
+                    <field name="accreditation_locked" invisible="1" />
+                    <div class="alert alert-danger py-2" role="alert" invisible="not accreditation_locked">
+                        <strong>Locked: outside accreditation.</strong>
+                        No valid accreditation certificate covers this test's method, parameter and sample type. It is not planned, booked or tested until the Lab Head unlocks it with a reason, or a way of testing the laboratory is accredited for, or a subcontracted one, is chosen.
+                    </div>
+                    <div class="alert alert-warning py-2" role="alert" invisible="not lapsed_certificate_id">
+                        <strong>Accreditation lapsed: renewal pending.</strong>
+                        Only <field name="lapsed_certificate_id" class="fw-bold" options="{'no_open': True}" />, whose renewal is pending, covers this test, so it is tested as usual but not accredited. A report with a result entered now is held from the customer until quality assurance approves the risk assessment of the lapse.
+                    </div>
                     <div
                         class="alert alert-warning py-2"
                         role="alert"
@@ -182,11 +201,19 @@
                         <group string="Emergency Outsourcing" invisible="not emergency_outsource_reason">
                             <field name="emergency_outsource_reason" string="Reason" />
                         </group>
+                        <group string="Unlocked Outside Accreditation" invisible="not accreditation_unlocked_at">
+                            <field name="accreditation_unlock_reason" string="Reason" />
+                            <field name="accreditation_unlocked_by_id" />
+                            <field name="accreditation_unlocked_at" />
+                        </group>
                         <group string="Cancellation" invisible="not cancel_reason">
                             <field name="cancel_reason" />
                             <field name="cancelled_by_id" />
                             <field name="cancelled_at" />
                         </group>
+                    </group>
+                    <group string="Standards" invisible="not standards_html">
+                        <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
                     </group>
                     <notebook>
                         <page
@@ -238,6 +265,8 @@
                             </field>
                         </page>
                         <page string="Method Steps" name="method_steps">
+                            <field name="method_has_steps" invisible="1" />
+                            <p class="text-warning" invisible="method_has_steps">This method has no steps.</p>
                             <field name="method_step_ids" readonly="1">
                                 <list create="0" delete="0" edit="0">
                                     <field name="sequence" />
@@ -329,6 +358,7 @@
                 <field name="due_date" decoration-danger="priority == 'urgent'" />
                 <field name="priority" column_invisible="1" />
                 <field name="is_accredited" optional="hide" />
+                <field name="accreditation_locked" widget="boolean" optional="show" />
                 <field
                     name="status"
                     widget="badge"
@@ -366,6 +396,14 @@
                 <filter name="result_entered" string="Result Entered" domain="[('status', '=', 'result_entered')]" />
                 <filter name="approved" string="Approved" domain="[('status', '=', 'approved')]" />
                 <filter name="cancelled" string="Cancelled" domain="[('status', '=', 'cancelled')]" />
+                <separator />
+                <filter
+                    name="outside_accreditation"
+                    string="Outside Accreditation"
+                    domain="[('outside_accreditation', '=', True), ('status', 'not in', ('approved', 'cancelled'))]"
+                />
+                <filter name="locked" string="Locked" domain="[('accreditation_locked', '=', True)]" />
+                <filter name="lapsed" string="Accreditation Lapsed" domain="[('lapsed_certificate_id', '!=', False)]" />
                 <group>
                     <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />
                     <filter name="group_by_parameter" string="Parameter" context="{'group_by': 'parameter_id'}" />

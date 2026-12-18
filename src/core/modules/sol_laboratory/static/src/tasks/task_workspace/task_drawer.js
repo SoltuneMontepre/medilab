@@ -1,4 +1,4 @@
-import { Component, onWillUpdateProps, proxy, useProps } from "@odoo/owl";
+import { Component, markup, onWillUpdateProps, proxy, useProps } from "@odoo/owl";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -236,6 +236,8 @@ export class TaskDrawer extends Component {
             bookings,
             results,
             activities,
+            // Built and escaped by the server from master data.
+            standardsHtml: raw.standards_html ? markup(raw.standards_html) : "",
         };
     }
 

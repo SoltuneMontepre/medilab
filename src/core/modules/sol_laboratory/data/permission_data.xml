@@ -938,6 +938,26 @@
         <field name="document_model">medilab.accreditation.certificate</field>
         <field name="action">delete</field>
     </record>
+    <record id="permission_accreditation_risk_assessment_create_all" model="medilab.permission">
+        <field name="name">Create accreditation risk assessments</field>
+        <field name="document_model">medilab.accreditation.risk.assessment</field>
+        <field name="action">create</field>
+    </record>
+    <record id="permission_accreditation_risk_assessment_edit_all" model="medilab.permission">
+        <field name="name">Edit accreditation risk assessments</field>
+        <field name="document_model">medilab.accreditation.risk.assessment</field>
+        <field name="action">edit</field>
+    </record>
+    <record id="permission_accreditation_risk_assessment_sign_all" model="medilab.permission">
+        <field name="name">Approve accreditation risk assessments</field>
+        <field name="document_model">medilab.accreditation.risk.assessment</field>
+        <field name="action">sign</field>
+    </record>
+    <record id="permission_accreditation_risk_assessment_delete_all" model="medilab.permission">
+        <field name="name">Delete accreditation risk assessments</field>
+        <field name="document_model">medilab.accreditation.risk.assessment</field>
+        <field name="action">delete</field>
+    </record>
     <record id="permission_accreditation_scope_line_create_all" model="medilab.permission">
         <field name="name">Create accreditation scope lines</field>
         <field name="document_model">medilab.accreditation.scope.line</field>

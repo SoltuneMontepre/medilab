@@ -340,6 +340,15 @@
                         <p t-else="" class="o_ml_tw_note_empty">No additional description.</p>
                     </section>
 
+                    <!-- Optional Contextual Section: Standards -->
+                    <section t-if="d.standardsHtml" class="o_ml_tw_section">
+                        <div class="o_ml_tw_section_head">
+                            <h3>Standards</h3>
+                        </div>
+                        <div t-out="d.standardsHtml"/>
+                        <p t-if="d.is_testing and !d.steps.length" class="text-warning mb-0">This method has no steps.</p>
+                    </section>
+
                     <!-- Optional Contextual Section: Method Steps -->
                     <section t-if="d.steps.length" class="o_ml_tw_section">
                         <div class="o_ml_tw_section_head">

@@ -421,10 +421,47 @@ model AccreditationCertificate {
   document_missing  Boolean?
   /// False when the certificate is archived; an archived certificate accredits nothing.
   active       Boolean                         @default(true)
+  /// True while the certificate's last valid day has passed and its renewal is under way: its open tests are not locked and the reports of results entered meanwhile are held until a risk assessment of the lapse is approved.
+  renewal_pending Boolean?
   /// Lines of the scope.
   scope_lines  AccreditationScopeLine[]
+  /// Risk assessments of the certificate's lapses.
+  risk_assessments AccreditationRiskAssessment[] @relation("RiskAssessmentLapsedCertificate")
+  /// Risk assessments that name the certificate as the renewal.
+  renewal_assessments AccreditationRiskAssessment[] @relation("RiskAssessmentRenewedCertificate")
+  /// Open tests that only this certificate, whose renewal is pending, covers.
+  lapsed_tests SampleTest[]
+  /// Results entered while the certificate's renewal was pending.
+  lapsed_results TestResult[]
 
   @@map("medilab_accreditation_certificate")
+}
+
+/// Quality assurance's assessment of an accreditation lapse (Đánh giá rủi ro gián đoạn công nhận); approving it releases the reports the lapse held.
+model AccreditationRiskAssessment {
+  /// Row identifier.
+  id                      Int                      @id @default(autoincrement())
+  /// The certificate whose renewal was pending while the results were entered.
+  lapsed_certificate_id   Int
+  /// The certificate that renews it; it must be active and valid on the day of approval.
+  renewed_certificate_id  Int?
+  /// How the lapse affects the results entered during it, and what was done about it.
+  assessment              String                   @db.Text
+  /// draft or approved; an approved assessment cannot change.
+  status                  String                   @default("draft") @db.VarChar
+  /// The person who approved the assessment.
+  approved_by_id          Int?
+  /// When the assessment was approved.
+  approved_at             DateTime?                @db.Timestamp(6)
+  /// The lapsed certificate.
+  lapsed_certificate      AccreditationCertificate  @relation("RiskAssessmentLapsedCertificate", fields: [lapsed_certificate_id], references: [id], onDelete: Restrict)
+  /// The renewed certificate.
+  renewed_certificate     AccreditationCertificate? @relation("RiskAssessmentRenewedCertificate", fields: [renewed_certificate_id], references: [id], onDelete: Restrict)
+  /// The approver.
+  approved_by             Person?                  @relation("RiskAssessmentApprover", fields: [approved_by_id], references: [id], onDelete: Restrict)
+
+  @@index([lapsed_certificate_id])
+  @@map("medilab_accreditation_risk_assessment")
 }
 
 /// A line of an accreditation certificate's scope (Dòng phạm vi công nhận): one testing method with the parameters and sample types it is accredited for. A sample type covers its narrower types.
@@ -1361,6 +1398,18 @@ model SampleTest {
   emergency_outsource_reason String?   @db.Text
   /// True while the test's way is in-house and a line of an active certificate valid that day, in the company time zone, covers its method, its parameter and its sample's type or one of that type's ancestors. Worked out again while the test is open; an approved or cancelled test keeps the mark it had then.
   is_accredited       Boolean          @default(false)
+  /// True while the laboratory has a certificate and no valid certificate, nor one whose renewal is pending, covers the test's in-house way; kept as it was once the test is approved or cancelled.
+  outside_accreditation Boolean?
+  /// True while the test is outside the accreditation scope, open and not unlocked: it is not planned, booked or measured.
+  accreditation_locked Boolean?
+  /// The Lab Head who unlocked the test outside the accreditation scope.
+  accreditation_unlocked_by_id Int?
+  /// When the Lab Head unlocked the test.
+  accreditation_unlocked_at DateTime? @db.Timestamp(6)
+  /// Why the Lab Head unlocked the test.
+  accreditation_unlock_reason String? @db.Text
+  /// The certificate whose renewal is pending that alone covers the open test; empty once a valid certificate covers it.
+  lapsed_certificate_id Int?
   /// Tester or head of department who marked the test urgent.
   marked_urgent_by_id Int?
   /// The sample tested.
@@ -1375,6 +1424,10 @@ model SampleTest {
   cancelled_by        Person?          @relation("SampleTestCanceller", fields: [cancelled_by_id], references: [id], onDelete: Restrict)
   /// Tester or head of department who marked the test urgent.
   marked_urgent_by    Person?          @relation("SampleTestUrgencyMarker", fields: [marked_urgent_by_id], references: [id], onDelete: Restrict)
+  /// The Lab Head who unlocked the test.
+  accreditation_unlocked_by Person?    @relation("SampleTestAccreditationUnlocker", fields: [accreditation_unlocked_by_id], references: [id], onDelete: Restrict)
+  /// The certificate whose lapse the test relies on.
+  lapsed_certificate  AccreditationCertificate? @relation(fields: [lapsed_certificate_id], references: [id], onDelete: SetNull)
   /// Results of the test, the latest entered first.
   results             TestResult[]
   /// Machine bookings for the test.
@@ -1392,6 +1445,9 @@ model SampleTest {
   @@index([status])
   @@index([outsourcing_suggested])
   @@index([tester_not_free])
+  @@index([outside_accreditation])
+  @@index([accreditation_locked])
+  @@index([lapsed_certificate_id])
   @@map("medilab_sample_test")
 }
 
@@ -1482,6 +1538,10 @@ model TestResult {
   is_replaced    Boolean          @default(false)
   /// The sample test measured. A result cannot be deleted through its sample test, sample or request.
   sample_test    SampleTest       @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
+  /// The certificate whose renewal was pending when the result was entered; empty when a valid certificate covered the test.
+  lapsed_certificate_id Int?
+  /// The lapsed certificate.
+  lapsed_certificate AccreditationCertificate? @relation(fields: [lapsed_certificate_id], references: [id], onDelete: Restrict)
   /// The Odoo user who entered the result.
   entered_by     User             @relation(fields: [entered_by_id], references: [id], onDelete: Restrict)
   /// The booking the measurement ran in.
@@ -1561,6 +1621,10 @@ model Person {
   cancelled_sample_tests SampleTest[] @relation("SampleTestCanceller")
   /// Sample tests the person marked urgent.
   urgent_marked_sample_tests SampleTest[] @relation("SampleTestUrgencyMarker")
+  /// Tests outside the accreditation scope the person unlocked.
+  accreditation_unlocked_sample_tests SampleTest[] @relation("SampleTestAccreditationUnlocker")
+  /// Accreditation risk assessments the person approved.
+  approved_accreditation_risk_assessments AccreditationRiskAssessment[] @relation("RiskAssessmentApprover")
   /// Machine bookings the person runs.
   bookings      MachineBooking[] @relation("BookingTester")
   /// Proposed bookings of unassigned tasks whose plan holds the person's time.

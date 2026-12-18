@@ -29,6 +29,8 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T18** As a tester, I want to see where my sample was taken from and where each step of my test is done, so that I know where to go to get what I need.
 - **US-T22** As a tester, I want to be warned before sending a result that is unusual for its parameter and sample type or close to the regulation limit, so that I check it before it goes for approval.
 - **US-T36** As a tester, I want to read my result's value from a raw data file of its sample's Files, so that the result links its evidence and I do not copy the number by hand.
+- **US-T37** As a tester, I want every screen of my test to show its method's standard, the certificate that accredits it or that it is not accredited, and the regulation and limit its result is compared with, so that I work to the right standards without looking them up.
+- **US-T38** As a tester, I want to be warned before I test when the method cannot measure down to the limit, when no limit applies to the sample's type or when the regulation is no longer in force, so that I raise it before the work is done.
 
 ### Samples
 
@@ -153,7 +155,7 @@ Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
 | Raw data | A machine marked as requiring raw data ([Administrator](admin.md#2-machines-and-chemicals-us-ad09-to-us-ad11-us-ad42-us-ad43)) refuses to send its result from the web until a file version is linked to it in the result's Files ([Laboratory files](#5-laboratory-files-us-t23-to-us-t29-us-t35)). A draft saves without one, so the value can be typed before the file is synced. Medilab Mobile links no file, so a result typed and sent on the phone needs none. An outsourced result has none. |
 | Reading a value | When the draft result's machine has a result file format with a column for the result's parameter, each CSV or text file of the result's Files has Read Value. It links the file's current version to the result and puts on it the value of that column on the one row whose lab code column holds the sample's lab code, converted from the column's unit to the result's. The result shows the version and the line the value was read from, and warns when the file is saved again afterwards. Column names are compared without diacritics, letter case or punctuation, so `nong_do_ppb` matches "Nồng độ (ppb)", and lab codes by their letters and digits, so `PTN-26-11-0006` matches `PTN.26.11.0006`. Only files up to 5 MiB, in UTF-8 or the Vietnamese Windows encoding, are read. A file without the column, without a row for the sample, with several rows for it or whose cell is not a number, such as `<0.05`, is refused with the reason and is not linked, and the tester enters the result by hand. Typing the value afterwards, or unlinking the file, forgets where the value was read; the link stays until it is removed. Reading never sends the result: the sanity check, the conclusion and the signature follow as for a typed value. |
-| Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
+| Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. A method without steps shows that it has none. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44)). |
 
 Acceptance criteria:
 
@@ -173,7 +175,7 @@ Acceptance criteria:
 - A new result shows no value and suggests no text until the tester enters a value; an entered 0 is a measured value and shows with the decimals of the way of testing.
 - With fewer approved results than the minimum to compare, only the limit check runs; a text result is not checked.
 - The warning never names a customer or shows another customer's sample.
-- A tester opening a testing task, or the sample test it opens, sees the steps of its method with their number, duration, what to do and note, in step number order; a method without steps shows none.
+- A tester opening a testing task, or the sample test it opens, sees the steps of its method with their number, duration, what to do and note, in step number order; a method without steps says it has none.
 - A step with a location shows that location's code and name to the tester.
 - A testing task whose sample names a location shows that location on the task, the schedule, the to-do list and the timeline, and opening it shows it marked on its parent location's map.
 - A tester cannot change a step.
@@ -181,6 +183,7 @@ Acceptance criteria:
 - Submitting the result closes the tester's testing task and tells the head of the department that tested it.
 - Submitting a result again after withdrawing it tells the head again; approving it tells the head nothing more.
 - No result is entered for a sample test whose testing task is unassigned or assigned to someone else, and Enter Result is not shown.
+- A sample test locked outside accreditation shows the lock and no Enter Result until the Lab Head unlocks it ([Lab head](lab-head.md#13-tests-outside-accreditation-us-lh18)).
 - A result measured on a machine requiring raw data is refused when it is sent with no linked file, and sent once a file of its sample's folders is linked; a machine not requiring it sends the result without one.
 - A result of a machine requiring raw data is sent from Medilab Mobile with no linked file.
 - Read Value on a file whose sample row holds 3.02 in a ppb column puts 0.00302 on a result in mg/L, links the file's version and records the row's line; typing another value forgets the line and keeps the link.
@@ -290,6 +293,29 @@ Acceptance criteria:
 - A booking of another tester on the same machine shows as taken, without its sample, parameter or tester.
 - Searching a sample code without accents finds it, and the past-due filter shows only the tests past due.
 - Selecting a booking shows its times, machine, method steps and warnings, and opens the booking.
+
+### 8. Standards of a test (US-T37, US-T38)
+
+Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44), [Regulations](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44) and [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36).
+
+| Rule | Description |
+| --- | --- |
+| Standards panel | The testing task, the booking, the sample test, the result and [Medilab Mobile](../applications/medilab-mobile.md#testing-at-the-bench-us-t30-us-hd17) show one panel with the test's standards: its method's code and title; the certificate number and last valid day of the scope line that accredits it, Subcontracted, Not accredited with who unlocked it and why, or Locked: outside accreditation; the sample's regulation, its code, title and validity, with the limit for the parameter on the sample's own type and its unit, or that the sample asks for no comparison; and the LOD and LOQ of the way on the sample's type, with their unit. The PDFs of the certificate and the regulation open from the panel, and a missing file says so. The head of department and the Lab Head see the same panel when they review the result. |
+| Where it comes from | Before a result exists, the panel reads the way of testing chosen for the test, or the method its booking books, and the limit the sample copied. Once a result exists, it reads the result's copy, so catalog changes do not change what a result was compared with. |
+| LOQ above the limit | When the limit has a maximum and the LOQ, converted to the limit's unit, is above it, the panel warns that a result below the limit cannot be shown with this method. An LOQ in a unit of another category is not compared, and the panel says so. A limit with only a minimum, a text limit or a way without an LOQ gives no warning. |
+| No limit | When the sample asks for a comparison of the parameter but its regulation has no limit for the sample's own type, the panel warns that the result can only be assessed as insufficient basis. |
+| Regulation not in force | When the sample's regulation has passed its last valid day or is archived, the panel warns from when, and that the Lab Head confirms the basis before the report is issued ([Test reports](lab-head.md#1-test-reports-us-lh01-to-us-lh03)). |
+| Warnings only | The warnings stop nothing: the tester tests, enters and sends as usual, and the warnings stay on the result for the head of department and the Lab Head. |
+
+Acceptance criteria:
+
+- A testing task of Pb in drinking water under QCVN 6-1:2010/BYT shows the method's code, the certificate that covers it, the regulation with its maximum for Pb on drinking water and its unit, and the LOD and LOQ.
+- A way with an LOQ of 0.02 mg/L against a maximum of 0.01 mg/L warns on the task, the booking, the result and the phone; an LOQ of 5 µg/L against the same maximum does not.
+- A sample whose regulation limits the parameter only on another type shows the no-limit warning before a result is entered.
+- A sample whose regulation passed its last valid day yesterday shows the warning, with the date, on the task and the result.
+- A test whose sample asks for no comparison shows no regulation limit and none of these warnings.
+- Changing the regulation limit in the catalog after a result was created leaves the panel of that result unchanged.
+- A tester sends a result that carries a warning; the head of department sees the warning when reviewing it.
 
 ## III. Related documents
 

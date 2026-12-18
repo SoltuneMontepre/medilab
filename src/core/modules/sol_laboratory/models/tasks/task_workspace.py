@@ -456,6 +456,8 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
             "related_links": related_links,
             "lab_files": lab_files,
             "steps": steps,
+            "standards_html": task.standards_html or "",
+            "is_testing": bool(task.filtered_domain(task._testing_domain())),
             "bookings": bookings,
             "results": results,
             "activities": self._drawer_activities(task),
