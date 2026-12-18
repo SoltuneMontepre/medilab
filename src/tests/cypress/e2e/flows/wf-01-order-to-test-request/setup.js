@@ -5,6 +5,7 @@ const SALES = "demo.sales";
 const HEAD_OF_SALES = "demo.head_of_sales";
 const ACCOUNTANT = "demo.accountant";
 const LAB_HEAD = "demo.lab_head";
+const UNLOCK_REASON = "The customer agreed in writing to testing outside the accreditation scope.";
 
 // Customers that sol_demo seeds, with the portal login of the contact who orders.
 export const CUSTOMERS = {
@@ -62,11 +63,7 @@ export const unlockOutsideAccreditation = helper("unlockOutsideAccreditation", f
       ["sample_id.request_id", "=", requestId],
       ["accreditation_locked", "=", true],
     ],
-  ]).then(
-    (ids) =>
-      ids.length &&
-      callAs(LAB_HEAD, "medilab.sample.test", "action_unlock_accreditation", [ids, "The customer agreed in writing to testing outside the accreditation scope."]),
-  );
+  ]).then((ids) => ids.length && callAs(LAB_HEAD, "medilab.sample.test", "action_unlock_accreditation", [ids, UNLOCK_REASON]));
 });
 
 // The latest quotation of an order, as sales reads it.
@@ -267,10 +264,10 @@ function requestLines(samples) {
 // A confirmed test request, made the way the product makes one: Sales takes the order at the counter, the customer pays
 // the whole quotation in cash, the accountant confirms the payment and Sales confirms the order, which leaves no payment
 // hold on its samples or its report, and the Lab Head unlocks its tests outside the accreditation scope. `customer` is
-// the laboratory's customer. Each sample is
-// `{ name, sampleType, state, regulation, tests }` and each of its tests `{ parameter, way }`, each record by external ID
-// or id; the regulation may also be a `{ model, id }`, and `way` is the way of testing the customer accepts. `returnDate` is the
-// expected return date Sales then records with the customer's agreement. Yields the request as `{ model, id, order }`.
+// the laboratory's customer. Each sample is `{ name, sampleType, state, regulation, tests }` and each of its tests
+// `{ parameter, way }`, each record by external ID or id; the regulation may also be a `{ model, id }`, and `way` is the
+// way of testing the customer accepts. `returnDate` is the expected return date Sales then records with the customer's
+// agreement. Yields the request as `{ model, id, order }`.
 export const confirmedRequest = helper("confirmedRequest", function confirmedRequest({ customer, samples, returnDate = false }) {
   const ids = new Map();
   const products = new Map();
