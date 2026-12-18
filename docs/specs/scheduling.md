@@ -208,7 +208,7 @@ The first run whose date is no later than the requested date decides the impact:
 | Affects other customers (`commitment_or_deadline_risk`) | The Ahead run meets the date and leaves another test without a slot or finishing after its internal due date when it finished in time before, or only the Lifted run meets the date and moves a scheduled booking. |
 | Cannot be met (`infeasible`) | No run meets the date. The earliest feasible date is the earliest date a run reaches: the Ahead run's, the Lifted run's when it is earlier, or the Behind run's when neither places every test; the check carries that run's changes. The reason group is that the laboratory cannot finish before the date, or that a measurement past its end holds a machine without an approved end. |
 
-Each check lists the changes: the order's own slots, each test placed later with its slot before and after, and whether it stays in time, finishes after its due date or is a scheduled booking that moves. Nothing moves when Sales accepts: an accepted priority order's tests are urgent when its request is confirmed, and the plan and its [revisions](#plan-revisions) move the work.
+Each check lists the changes: the order's own slots, each test placed later than it would go without the order with its slot before and after, and whether it stays in time, finishes after its due date or is a scheduled booking that moves. Nothing moves when Sales accepts: an accepted priority order's tests are urgent when its request is confirmed, and the plan and its [revisions](#plan-revisions) move the work.
 
 | Rule | Description |
 | --- | --- |

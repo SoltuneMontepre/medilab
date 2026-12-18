@@ -224,12 +224,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
             moves = revision.move_ids
             departments = sorted({move.department_id.name for move in moves if move.department_id.name})
             machines = sorted(
-                {
-                    name
-                    for move in moves
-                    for name in (move.machine_id.name, move.previous_machine_id.name)
-                    if name
-                }
+                {name for move in moves for name in (move.machine_id.name, move.previous_machine_id.name) if name}
             )
             orders = sorted(
                 {
