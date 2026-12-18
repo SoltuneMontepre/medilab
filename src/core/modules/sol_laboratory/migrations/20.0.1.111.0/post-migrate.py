@@ -1,15 +1,11 @@
 from odoo import api
 from odoo.api import SUPERUSER_ID
 
-from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
-
-MINUTES_PARAMETER = "sol_laboratory.signing_confirmation_minutes"
-# Records whose Vietnamese changed: My Signature says how often signing asks for a code.
-CHANGED = [("ir.ui.view", "view_medilab_my_signature_form")]
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
+from odoo.addons.sol_laboratory.models.testing.sample_test import FINISHED_STATUSES
 
 
 def migrate(cr, _version):
-    # The signing confirmation is set in hours; minutes kept in the parameter are not carried over.
+    # Open in-house tests outside the accreditation scope are locked until the Lab Head unlocks them.
     env = api.Environment(cr, SUPERUSER_ID, {})
-    env["ir.config_parameter"].search([("key", "=", MINUTES_PARAMETER)]).unlink()
-    reload_vietnamese(cr, "sol_laboratory", CHANGED)
+    env[MODEL_SAMPLE_TEST].search([("status", "not in", FINISHED_STATUSES)])._refresh_accreditation()

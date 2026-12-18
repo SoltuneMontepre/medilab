@@ -2930,8 +2930,10 @@ msgid "Accreditation refresh"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__is_accredited
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__is_accredited
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
 msgid "Accredited"
 msgstr ""
 
@@ -3654,6 +3656,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
 msgid "Approve"
 msgstr ""
 
@@ -3708,6 +3711,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__status__approved
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_risk_assessment__status__approved
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_search
 msgid "Approved"
 msgstr ""
 
@@ -3715,6 +3720,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__approved_by_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__approved_by_id
 msgid "Approved By"
 msgstr ""
 
@@ -4049,6 +4055,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__interruption_assessment
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__assessment
 msgid "Assessment"
 msgstr ""
 
@@ -4760,7 +4767,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__booked_by_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
 msgid "Booked By"
 msgstr ""
 
@@ -5046,6 +5052,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__can_approve
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__can_approve
 msgid "Can Approve"
 msgstr ""
 
@@ -5224,6 +5231,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__returnable
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_return
 msgid "Can Return"
 msgstr ""
 
@@ -7092,6 +7100,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -7220,6 +7230,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__create_date
 msgid "Created on"
 msgstr ""
 
@@ -8223,6 +8235,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_workflow_confirmation_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_unlock_form
 msgid "Discard"
 msgstr ""
 
@@ -8496,6 +8509,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -8768,6 +8783,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__status__none
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_risk_assessment__status__draft
 msgid "Draft"
 msgstr ""
 
@@ -9427,6 +9443,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__lock_message
 msgid "Editing Lock"
 msgstr ""
 
@@ -11361,6 +11378,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__id
 msgid "ID"
 msgstr ""
 
@@ -12551,6 +12570,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -12679,6 +12700,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -12795,6 +12818,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_text
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_list
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
 msgid "Limit"
 msgstr ""
 
@@ -13095,6 +13119,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_form
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__log_ids
 msgid "Log"
 msgstr ""
 
@@ -13682,6 +13707,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__delivery_method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
 msgid "Method"
 msgstr ""
 
@@ -14258,6 +14284,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__can_return__no
 msgid "No"
 msgstr ""
 
@@ -14390,6 +14417,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
 msgid "No limit for this sample type"
 msgstr ""
 
@@ -19926,6 +19954,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__reason
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__reason
 msgid "Reason"
 msgstr ""
 
@@ -20295,11 +20324,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
 #: model:ir.model,name:sol_laboratory.model_medilab_regulation
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__regulation_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__regulation_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
 msgid "Regulation"
 msgstr ""
 
@@ -21754,6 +21785,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_calendar
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__sample_test_ids
 msgid "Sample Tests"
 msgstr ""
 
@@ -23062,6 +23094,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__status
 msgid "Status"
 msgstr ""
 
@@ -23085,6 +23118,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__step_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_list
 msgid "Steps"
 msgstr ""
 
@@ -23689,6 +23723,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
@@ -26249,6 +26284,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_search
 msgid "To Approve"
 msgstr ""
 
@@ -26588,6 +26624,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__unlock
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_unlock_form
 msgid "Unlock"
 msgstr ""
 
@@ -27188,6 +27226,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__lock_watched
 msgid "Watching Lock"
 msgstr ""
 
@@ -27598,6 +27637,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__can_return__yes
 msgid "Yes"
 msgstr ""
 
@@ -29543,4 +29583,535 @@ msgid ""
 "The certificate holder refused the digital signature of %s in the VNPT "
 "SmartCA app. It is not retried automatically; use Retry Digital Signing to "
 "ask again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%(regulation)s has no limit for %(parameter)s on %(sample_type)s: the result"
+" can only be assessed as insufficient basis."
+
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%(regulation)s is no longer in force since %(day)s: the Lab Head confirms "
+"the basis before the report is issued."
+
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Replaced Report"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"%(test)s is outside the accreditation scope: no valid certificate covers "
+"%(method)s for %(parameter)s on %(sample_type)s. It waits for the Lab Head "
+"to unlock it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%s is archived: the Lab Head confirms the basis before the report is issued."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"<strong>Locked: outside accreditation.</strong>\n"
+"                        No valid accreditation certificate covers this test's method, parameter and sample type. It is not planned, booked or tested until the Lab Head unlocks it with a reason, or a way of testing the laboratory is accredited for, or a subcontracted one, is chosen."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"A test is unlocked outside the accreditation scope only by the Lab Head."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_unlock_accreditation
+msgid "Can Unlock Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Give the reason for testing outside the accreditation scope."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__method_has_steps
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__has_steps
+msgid "Has Steps"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"Its test is outside the accreditation scope and waits for the Lab Head to "
+"unlock it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "LOD / LOQ"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_locked
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Locked"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Locked: outside accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__method_has_steps
+msgid "Method Has Steps"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Not accredited"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Only locked tests are unlocked; these are not: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Only the Lab Head unlocks a test outside the accreditation scope."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__outside_accreditation
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Outside Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__standards_html
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Standards"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Subcontracted"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"The LOQ (%(loq)s) is above the limit (%(limit)s): this method cannot show a "
+"result below the limit."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"The LOQ and the limit are in units that cannot be compared, so whether this "
+"method can measure down to the limit is not checked."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_method_form
+msgid ""
+"The testing method of this way has no steps. Testers see no procedure for it"
+" until steps are added."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_unlock_form
+msgid ""
+"These tests are outside the laboratory's accreditation scope. Unlocking lets"
+" them be planned, booked and tested; they stay not accredited and print "
+"without the accreditation mark."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "This method has no steps."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
+msgid ""
+"This method has no steps. Testers see no procedure for it until steps are "
+"added."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "This parameter is not compared with the regulation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample_test_unlock
+msgid "Unlock Outside Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlock_reason
+msgid "Unlock Reason"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_test_unlock
+msgid "Unlock Sample Tests Outside Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlocked_at
+msgid "Unlocked At"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlocked_by_id
+msgid "Unlocked By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Unlocked Outside Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
+msgid "Without Steps"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "no steps"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "unlocked by %(person)s on %(day)s: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "valid until %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid ""
+"%(renewed)s is not valid today, so the lapse of %(lapsed)s cannot be closed "
+"yet."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending_lapse.py:0
+msgid ""
+"%(report)s is held: a result was entered while the renewal of "
+"%(certificates)s was pending. It is released once quality assurance approves"
+" the risk assessment of the lapse."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%s's renewal is pending: the report is held from the customer until the "
+"renewed certificate is valid and quality assurance approves the risk "
+"assessment of the lapse."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+", whose renewal is pending, covers this test, so it is tested as usual but "
+"not accredited. A report with a result entered now is held from the customer"
+" until quality assurance approves the risk assessment of the lapse."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"<strong>Accreditation lapsed: renewal pending.</strong>\n"
+"                        Only"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"<strong>Held for accreditation.</strong>\n"
+"                    A result was entered while the renewal of"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "A certificate cannot renew itself."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Accreditation Lapsed"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_accreditation_risk_assessment
+msgid "Accreditation Risk Assessment"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_accreditation_risk_assessment
+#: model:ir.ui.menu,name:sol_laboratory.menu_accreditation_risk_assessment
+msgid "Accreditation Risk Assessments"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Accreditation lapsed: renewal pending"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "An approved risk assessment cannot be changed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "An approved risk assessment cannot be deleted."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_sign_all
+msgid "Approve accreditation risk assessments"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
+msgid ""
+"Approve this risk assessment? The reports it holds are released to their "
+"customers, and the lapsed certificate's renewal is no longer pending."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__approved_at
+msgid "Approved At"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "Choose the certificate that renews %s before approving."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_create_all
+msgid "Create accreditation risk assessments"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_delete_all
+msgid "Delete accreditation risk assessments"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_edit_all
+msgid "Edit accreditation risk assessments"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__held_report_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_list
+msgid "Held Reports"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__held_report_count
+msgid "Held Reports Count"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__withheld_for_accreditation
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__held_accreditation
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+msgid "Held for Accreditation"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending_lapse.py:0
+msgid "Held for Accreditation is searched with True or False only."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
+msgid ""
+"How the lapse affects the results entered during it, and what was checked or"
+" done about it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__lapsed
+msgid "Lapsed"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__lapsed_certificate_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__lapsed_certificate_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__lapsed_certificate_id
+msgid "Lapsed Certificate"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_accreditation_risk_assessment
+msgid "No risk assessment waits for approval"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_create_all
+msgid "Permission: accreditation.risk.assessment.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_delete_all
+msgid "Permission: accreditation.risk.assessment.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_edit_all
+msgid "Permission: accreditation.risk.assessment.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_sign_all
+msgid "Permission: accreditation.risk.assessment.sign.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__renewal_pending
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+msgid "Renewal Pending"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__renewed_certificate_id
+msgid "Renewed Certificate"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__returnable
+msgid "Return Kind"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__risk_assessment_ids
+msgid "Risk Assessment"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "Risk assessment of %s is already approved."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "The renewal of %s is not pending, so there is no lapse to close."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_lapse.py:0
+msgid "The system records the lapsed certificate of a result."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid ""
+"This certificate's renewal is pending. Its tests go on unlocked but not "
+"accredited, and the reports of results entered now are held from customers "
+"until quality assurance approves an accreditation risk assessment naming the"
+" renewed certificate."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_accreditation_risk_assessment
+msgid ""
+"When a certificate's renewal is pending, write here how the lapse affects the results entered during it.\n"
+"                Approving it once the renewed certificate is valid releases the reports the lapse held."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__withheld_certificate_names
+msgid "Withheld Certificate Names"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "Your role may not approve accreditation risk assessments."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"was pending. The customer receives this report once quality assurance "
+"approves the risk assessment of the lapse."
+
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
 msgstr ""

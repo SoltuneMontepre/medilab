@@ -5506,6 +5506,7 @@ components:
         - comparison_requested
         - can_enter_result
         - result
+        - standards
       properties:
         id:
           type: integer
@@ -5543,6 +5544,89 @@ components:
           oneOf:
             - $ref: "#/components/schemas/Result"
             - type: "null"
+        standards:
+          $ref: "#/components/schemas/TestStandards"
+    TestStandards:
+      description: >-
+        The standards the test is done and compared under: its method, its accreditation, its sample's regulation with
+        the limit for its parameter, its LOD and LOQ, and the warnings they give.
+      type: object
+      additionalProperties: false
+      required:
+        - method_code
+        - method_name
+        - has_steps
+        - accreditation
+        - accreditation_label
+        - certificates
+        - unlocked_by
+        - unlocked_at
+        - unlock_reason
+        - regulation_id
+        - regulation_code
+        - regulation_name
+        - comparison
+        - limit
+        - lod
+        - loq
+        - warnings
+      properties:
+        method_code:
+          type: string
+        method_name:
+          type: string
+        has_steps:
+          description: False when the method has no steps to follow.
+          type: boolean
+        accreditation:
+          description: How the test is accredited; empty until a way of testing is chosen.
+          enum: ["", accredited, subcontracted, unlocked, locked, lapsed, not_accredited]
+        accreditation_label:
+          description: The accreditation as the web shows it, in the person's language.
+          type: string
+        certificates:
+          description: The certificates that cover the test, or the one whose renewal is pending.
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, code, valid_until]
+            properties:
+              id:
+                type: integer
+              code:
+                type: string
+              valid_until:
+                description: The certificate's last valid day, formatted; empty when it has none.
+                type: string
+        unlocked_by:
+          description: The Lab Head who unlocked the test outside the accreditation scope; empty otherwise.
+          type: string
+        unlocked_at:
+          type: string
+        unlock_reason:
+          type: string
+        regulation_id:
+          description: The sample's regulation; false when it has none.
+          type: [integer, boolean]
+        regulation_code:
+          type: string
+        regulation_name:
+          type: string
+        comparison:
+          description: Whether a result is assessed against the regulation.
+          type: boolean
+        limit:
+          description: The regulation's limit for the parameter on the sample's type; empty when not compared.
+          type: string
+        lod:
+          type: string
+        loq:
+          type: string
+        warnings:
+          type: array
+          items:
+            type: string
     ResultChange:
       description: The values of a result to set; a value left out stays as it is.
       type: object

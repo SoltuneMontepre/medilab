@@ -22,6 +22,7 @@ class TestOperationsBoard(ResultCase):
             {"code": "LAB-1", "name": "Chemistry room", "department_id": cls.department.id}
         )
         cls.fast.location_id = room
+        cls.room = room
 
     def setUp(self):
         super().setUp()

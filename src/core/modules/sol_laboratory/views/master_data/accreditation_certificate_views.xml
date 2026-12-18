@@ -4,12 +4,13 @@
         <field name="name">medilab.accreditation.certificate.list</field>
         <field name="model">medilab.accreditation.certificate</field>
         <field name="arch" type="xml">
-            <list decoration-muted="valid_until and valid_until &lt; current_date" decoration-warning="document_missing">
+            <list decoration-muted="valid_until and valid_until &lt; current_date and not renewal_pending" decoration-warning="document_missing or renewal_pending">
                 <field name="document_missing" column_invisible="1" />
                 <field name="code" />
                 <field name="issuing_body" />
                 <field name="valid_from" />
                 <field name="valid_until" />
+                <field name="renewal_pending" optional="show" />
             </list>
         </field>
     </record>
@@ -32,6 +33,10 @@
                     <div class="alert alert-warning" role="alert" invisible="not document_missing">
                         The document's PDF is missing. The laboratory may not work under a document it cannot show: upload the file.
                     </div>
+                    <field name="lapsed" invisible="1" />
+                    <div class="alert alert-warning" role="alert" invisible="not lapsed">
+                        This certificate's renewal is pending. Its tests go on unlocked but not accredited, and the reports of results entered now are held from customers until quality assurance approves an accreditation risk assessment naming the renewed certificate.
+                    </div>
                     <div class="oe_title">
                         <label for="code" />
                         <h1><field name="code" /></h1>
@@ -45,6 +50,7 @@
                                 <group>
                                     <field name="valid_from" />
                                     <field name="valid_until" />
+                                    <field name="renewal_pending" />
                                 </group>
                             </group>
                         </div>
@@ -101,6 +107,7 @@
                     string="Expired"
                     domain="[('valid_until', '&lt;', context_today().strftime('%Y-%m-%d'))]"
                 />
+                <filter name="renewal_pending" string="Renewal Pending" domain="[('renewal_pending', '=', True)]" />
                 <filter name="document_missing" string="Missing File" domain="[('document_missing', '=', True)]" />
                 <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
             </search>

@@ -4701,7 +4701,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
-msgid "Not accredited"
+msgid "Not accredited: waits for the Lab Head's unlock"
 msgstr ""
 
 #. module: sol_commerce
@@ -10225,4 +10225,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
 msgid "Post the missing payments before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_report.py:0
+msgid "Report %(report)s of order %(order)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
 msgstr ""

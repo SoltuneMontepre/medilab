@@ -46,7 +46,7 @@ erDiagram
 
 ## Staged master data
 
-A staged record is one of these kinds. Accepting it follows the rules of the Laboratory master data it becomes ([Catalog](../laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)).
+A staged record is one of these kinds. Accepting it follows the rules of the Laboratory master data it becomes ([Catalog](../laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44)).
 
 | Kind                      | Becomes                                                                                       |
 | ------------------------- | --------------------------------------------------------------------------------------------- |

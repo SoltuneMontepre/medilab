@@ -243,6 +243,11 @@
             <menuitem id="menu_regulation" action="action_medilab_regulation" sequence="10" />
             <menuitem id="menu_quality_registration" action="action_medilab_quality_registration" sequence="20" />
             <menuitem id="menu_accreditation_certificate" action="action_medilab_accreditation_certificate" sequence="30" />
+            <menuitem
+                id="menu_accreditation_risk_assessment"
+                action="action_medilab_accreditation_risk_assessment"
+                sequence="40"
+            />
         </menuitem>
         <menuitem id="menu_master_data_machines" name="Machines and Chemicals" sequence="20">
             <menuitem id="menu_machine" action="action_medilab_machine" sequence="10" />

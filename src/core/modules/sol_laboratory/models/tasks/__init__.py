@@ -23,6 +23,7 @@ from . import (
     task_queue_notice,
     task_reassign,
     task_role,
+    task_standards,
     task_testing_department,
     task_testing_links,
     task_testing_log,

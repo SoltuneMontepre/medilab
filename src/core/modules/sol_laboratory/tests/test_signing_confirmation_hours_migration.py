@@ -5,7 +5,7 @@ from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sol_laboratory.constants.settings import SIGNING_CONFIRMATION_PARAMETER
 
-POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.111.0" / "post-migrate.py"
+POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.113.0" / "post-migrate.py"
 
 
 @tagged("post_install", "-at_install")

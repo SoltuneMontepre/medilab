@@ -42,7 +42,9 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
         invoice_party_contact = fields.Char(
             related="invoice_party_id.contact_name", readonly=False, string="Invoice Party Contact"
         )
-        invoice_party_phone = fields.Char(related="invoice_party_id.phone", readonly=False, string="Invoice Party Phone")
+        invoice_party_phone = fields.Char(
+            related="invoice_party_id.phone", readonly=False, string="Invoice Party Phone"
+        )
         invoice_party_email = fields.Char(
             related="invoice_party_id.email", readonly=False, string="Invoice Party E-mail"
         )
@@ -98,10 +100,29 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
         return orders
 
     def write(self, vals):
+        changing_customer = "customer_id" in vals or "partner_id" in vals
+        before = {order: order._party_values() for order in self} if changing_customer else {}
         res = super().write(vals)
-        if "customer_id" in vals or "partner_id" in vals:
+        if changing_customer:
+            self._follow_customer(before)
             self._ensure_request_parties()
         return res
+
+    def _party_values(self):
+        """The details the order's parties take from its customer and contact."""
+        self.ensure_one()
+        return self.env[MODEL_REQUEST_PARTY]._values_of(self.customer_id or self.partner_id, self.partner_id)
+
+    def _follow_customer(self, before):
+        """A party still holding the details of the order's former customer takes those of the new one; a party Sales
+        changed by hand is kept."""
+        for order in self:
+            old, new = before[order], order._party_values()
+            if old == new:
+                continue
+            for party in (order.report_party_id | order.invoice_party_id).sudo():
+                if all(party[name] == value for name, value in old.items()):
+                    party.write(new)
 
     def action_send_quotation(self):
         # Ensure the parties and samples exist before validating or sending the quotation.
@@ -120,7 +141,7 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
         Whoever may edit the order creates them."""
         parties = self.env[MODEL_REQUEST_PARTY].sudo()
         for order in self:
-            values = parties._values_of(order.customer_id or order.partner_id, order.partner_id)
+            values = order._party_values()
             missing = {
                 name: parties.create(values).id for name in ("report_party_id", "invoice_party_id") if not order[name]
             }

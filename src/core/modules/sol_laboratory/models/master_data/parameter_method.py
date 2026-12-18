@@ -50,6 +50,8 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         method_id = fields.Many2one(
             MODEL_TESTING_METHOD, required=True, ondelete="restrict", index=True, string="Testing Method"
         )
+        # True when the method has at least one step.
+        method_has_steps = fields.Boolean(related="method_id.has_steps")
         # The subcontractor that tests it under its contract; empty when the laboratory tests it in-house. Only an active
         # subcontractor is offered, also where the list disables the active test to show archived ways of testing.
         subcontractor_id = fields.Many2one(

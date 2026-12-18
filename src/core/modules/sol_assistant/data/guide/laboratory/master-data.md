@@ -8,7 +8,7 @@ The administrator keeps master data in the Master Data app; quotations, the port
 - **Measurement unit** (đơn vị đo): a unit with its category; values convert only within a category.
 - **Regulation** (quy chuẩn, such as QCVN) and its **limits** (giới hạn quy chuẩn): the limit per parameter and sample type that results may be compared with.
 - **Quality registration** (hồ sơ đăng ký chất lượng, `HS.0001`): a dossier registered with an authority for parameter and method pairs; its mark prints on the report until it expires.
-- **Accreditation certificate** (giấy chứng nhận công nhận): the ISO 17025 certificate and its scope lines. Regulations, dossiers and certificates keep their PDF.
+- **Accreditation certificate** (giấy chứng nhận công nhận): the ISO 17025 certificate and its scope lines. An in-house test no valid scope line covers is locked until the Lab Head unlocks it (mở khóa) with a reason. Regulations, dossiers and certificates keep their PDF. While an expired certificate is marked Renewal Pending (đang gia hạn), its tests go on and their reports are held until quality assurance approves an accreditation risk assessment (đánh giá rủi ro gián đoạn công nhận) naming the renewed certificate.
 - **Location** (vị trí): any place in the premises, in a tree, optionally a department's and bookable.
 - **Machine** (máy) and its **service records** (lịch sử bảo trì máy): the machine with its status, the methods it runs, and each calibration, maintenance or repair.
 - **Chemical** (hóa chất): its identity, storage conditions and the methods that use it.
