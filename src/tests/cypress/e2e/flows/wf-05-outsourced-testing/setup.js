@@ -1,7 +1,7 @@
 import { callAs, portalPostAs, refAs } from "../../../support/odoo";
 import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
-import { orderAt, payAdvance } from "../wf-01-order-to-test-request/setup";
+import { orderAt, payAdvance, unlockOutsideAccreditation } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const SALES = "demo.sales";
@@ -110,7 +110,8 @@ function hoursFromNow(hours) {
 }
 
 // Sales confirms a paid order for one sample with the parameter: the sample's type, physical state and regulation, and
-// the way of testing the customer accepted, as `assignedTest` takes them. Yields the order's test request.
+// the way of testing the customer accepted, as `assignedTest` takes them, and the Lab Head unlocks its test when it is
+// outside the accreditation scope. Yields the order's test request.
 function confirmedOrderRequest(parameter, { sampleType, state, regulation, accepted }) {
   const ids = {};
   refAs(SALES, sampleType).then(({ id }) => (ids.sampleType = id));
@@ -145,7 +146,7 @@ function confirmedOrderRequest(parameter, { sampleType, state, regulation, accep
       callAs(SALES, "sale.order", "action_confirm_order", [[ids.order]]);
       return callAs(SALES, "sale.order", "read", [[ids.order], ["test_request_id"]]);
     })
-    .then(([order]) => order.test_request_id[0]);
+    .then(([order]) => unlockOutsideAccreditation(order.test_request_id[0]).then(() => order.test_request_id[0]));
 }
 
 // A sample test of a received sample, from a confirmed order, whose testing task the head of department assigned to the
