@@ -120,6 +120,42 @@
       "operation": ""
     },
     {
+      "id": "payment.see_reference",
+      "phrasings": {
+        "en": [
+          "where is the payment reference",
+          "what reference did sales enter for this payment",
+          "cash payment reference"
+        ],
+        "vi": [
+          "tham chiếu của khoản thanh toán",
+          "tham chieu cua khoan thanh toan",
+          "mã tham chiếu thanh toán tiền mặt",
+          "ma tham chieu thanh toan tien mat"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "memo"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Shown as Reference beside the payment method, and as a column of the Payments list. A bank transfer recorded by sales shows the reference sales entered; cash shows the quotation code."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The accountant checks the reference against the bank statement before confirming.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/payment_collection.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "payment.set_invoice",
       "phrasings": {
         "en": [

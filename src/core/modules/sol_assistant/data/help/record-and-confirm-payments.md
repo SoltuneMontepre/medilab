@@ -8,6 +8,8 @@ Keywords: record payment, pending payment, confirm payment, reject payment, Paym
 - Confirming counts the payment. The order's salesperson is told who confirmed it and the amount, and the system posts the invoice for the money received.
 - Rejecting asks for a reason in a dialog. The payment shows the reason, the payment request or invoice stays as it was, and the salesperson is notified with the reason.
 
+**The accountant sees the reference** of a pending payment as Reference, beside the payment method and in the Payments list: for a bank transfer, the reference sales entered; for cash, the quotation code.
+
 **The accountant records a payment directly** by selecting the payment request, or the final invoice of a customer on credit, the amount, date and method. Choosing the request or invoice fills in the customer and the amount still owed; the method picks the cash or bank journal. Such a payment is confirmed at once.
 
 **Rules.** A payment is money received against one payment request or the final invoice of a customer on credit. It can be less than the amount due (partially paid) but never more than the remaining amount. A receipt is issued for each confirmed payment. Every order shows not paid, partially paid or paid from its confirmed payments.
