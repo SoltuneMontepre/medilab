@@ -607,7 +607,7 @@ export class OperationsBoard extends Component {
       if (!alone && count > GROUP_SHOWN) {
         toggle = open ? _t("Show fewer") : _t("See all %s", count);
       }
-      return { ...group, shown: open ? group.items : group.items.slice(0, GROUP_SHOWN), toggle };
+      return { ...group, open, shown: open ? group.items : group.items.slice(0, GROUP_SHOWN), toggle };
     });
   }
 

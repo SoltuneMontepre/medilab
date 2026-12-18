@@ -352,7 +352,7 @@
                             <span t-attf-class="o_ops_group_mark o_ops_tone_{{group.tone}}" aria-hidden="true"/>
                             <h2 t-out="group.name"/>
                             <span class="o_ops_count" t-out="group.items.length"/>
-                            <button t-if="group.toggle" type="button" class="btn btn-sm btn-secondary o_ops_group_toggle" t-on-click="() => this.toggleGroup(group.key)" t-out="group.toggle"/>
+                            <button t-if="group.toggle" type="button" class="btn btn-sm btn-secondary o_ops_group_toggle" t-att-aria-expanded="group.open ? 'true' : 'false'" t-on-click="() => this.toggleGroup(group.key)" t-out="group.toggle"/>
                         </div>
                         <ul class="o_ops_group_rows list-unstyled">
                             <li t-foreach="group.shown" t-as="item" t-key="item.key" t-att-class="{ o_ops_handling_row: true, o_ops_row_active: item.selected }">
