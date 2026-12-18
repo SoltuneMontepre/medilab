@@ -28,6 +28,8 @@ const HOLDING_STATUSES = ["scheduled", "in_progress"];
 const WAITING_STAGES = ["locked", "waiting_sample"];
 // Stages of a test the plan found no slot for, or has not planned yet.
 const UNBOOKED_STAGES = ["no_slot", "unplanned"];
+// Groups of the queue folded at first, since nothing in them can be booked; a search opens them.
+const FOLDED_GROUPS = ["waiting_sample", "locked"];
 // The status a run's bar shows: the first of these that one of its bookings has.
 const RUN_STATUSES = ["in_progress", "scheduled", "done"];
 
@@ -69,7 +71,8 @@ export class PlanningBoard extends Component {
       drag: null,
       hover: null,
       assigning: null,
-      collapsed: { waiting_sample: true, locked: true },
+      // Whether the person folded a group of the queue, by its key; a group they did not fold or open keeps its default.
+      folded: {},
       assigned: null,
     });
     // Escape closes the panel on top, the Assign panel before the details, but not while a dialog is open over the
@@ -237,13 +240,14 @@ export class PlanningBoard extends Component {
       .map((group) => {
         const tests = this.queue.filter((test) => !placed.has(test.id) && group.fits(test));
         tests.forEach((test) => placed.add(test.id));
-        return { ...group, tests, open: !this.state.collapsed[group.key] };
+        const folded = this.state.folded[group.key] ?? (FOLDED_GROUPS.includes(group.key) && !this.state.query.trim());
+        return { ...group, tests, open: !folded };
       })
       .filter((group) => group.tests.length);
   }
 
-  toggleGroup(key) {
-    this.state.collapsed[key] = !this.state.collapsed[key];
+  toggleGroup(group) {
+    this.state.folded[group.key] = group.open;
   }
 
   stageLabel(test) {

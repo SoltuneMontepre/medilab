@@ -54,7 +54,8 @@ function openChemistryBoard(role) {
   });
 }
 
-function checkGroups(queue) {
+// Checks the groups the queue shows for these tests; a search opens the groups folded at first.
+function checkGroups(queue, { searching = false } = {}) {
   const groups = expectedGroups(queue);
   cy.get(".o_plan_group").should("have.length", groups.length);
   groups.forEach(({ key, count }, index) => {
@@ -63,8 +64,9 @@ function checkGroups(queue) {
       .should("have.attr", "data-group", key)
       .within(() => {
         cy.get(".o_plan_group_head .o_plan_count").should("have.text", String(count));
-        cy.get(".o_plan_group_head").should("have.attr", "aria-expanded", FOLDED.includes(key) ? "false" : "true");
-        cy.get(".o_plan_item").should("have.length", FOLDED.includes(key) ? 0 : count);
+        const folded = FOLDED.includes(key) && !searching;
+        cy.get(".o_plan_group_head").should("have.attr", "aria-expanded", folded ? "false" : "true");
+        cy.get(".o_plan_item").should("have.length", folded ? 0 : count);
       });
   });
 }
@@ -115,14 +117,19 @@ describe("F-62 planning board queue", () => {
         expect($groups[0].scrollWidth, "no line wider than the queue beside the details").to.be.at.most($groups[0].clientWidth);
       });
 
-      step("Searching and the Unassigned filter keep the groups and their counts");
+      step("The Unassigned filter and a search keep the groups and their counts, and a search opens a folded group");
       const unassigned = queue.filter((test) => !test.tester_id);
       cy.contains(".o_plan_filters button", /^(Unassigned|Chưa giao)/).click();
       checkGroups(unassigned);
       cy.contains(".o_plan_filters button", /^(All|Tất cả)/).click();
-      const [searched] = queue;
+      const inFolded = queue.find((test) => FOLDED.includes(GROUPS.find(([, fits]) => fits(test))[0]));
+      const searched = inFolded || queue[0];
       cy.get(".o_plan_search input").type(searched.code);
-      checkGroups(queue.filter((test) => test.code === searched.code));
+      checkGroups(
+        queue.filter((test) => test.code === searched.code),
+        { searching: true },
+      );
+      cy.contains(".o_plan_item", searched.code).should("be.visible");
     });
   });
 

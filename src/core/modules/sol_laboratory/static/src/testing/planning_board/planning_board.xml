@@ -20,7 +20,7 @@
             </div>
             <div class="o_plan_groups">
                 <section t-foreach="this.queueGroups" t-as="group" t-key="group.key" class="o_plan_group" t-att-data-group="group.key">
-                    <button type="button" class="o_plan_group_head" t-att-aria-expanded="group.open ? 'true' : 'false'" t-on-click="() => this.toggleGroup(group.key)">
+                    <button type="button" class="o_plan_group_head" t-att-aria-expanded="group.open ? 'true' : 'false'" t-on-click="() => this.toggleGroup(group)">
                         <span t-attf-class="o_plan_dot o_plan_tone_{{group.tone}}" aria-hidden="true"/>
                         <span class="o_plan_group_label" t-out="group.label"/>
                         <span class="o_plan_count" t-out="group.tests.length"/>
