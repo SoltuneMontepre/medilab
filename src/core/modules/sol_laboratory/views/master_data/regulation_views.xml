@@ -9,8 +9,11 @@
                 <field name="code" />
                 <field name="name" />
                 <field name="issuing_authority" />
+                <field name="issuing_document" optional="show" />
+                <field name="official_url" widget="url" optional="show" />
                 <field name="valid_from" optional="show" />
                 <field name="valid_until" optional="show" />
+                <field name="superseded_by_id" optional="show" />
                 <field name="sample_type_ids" widget="many2many_tags" />
             </list>
         </field>
@@ -40,8 +43,11 @@
                                 <group>
                                     <field name="name" />
                                     <field name="issuing_authority" />
+                                    <field name="issuing_document" placeholder="Circular 41/2018/TT-BYT" />
+                                    <field name="official_url" widget="url" placeholder="https://" />
                                     <field name="valid_from" />
                                     <field name="valid_until" />
+                                    <field name="superseded_by_id" domain="[('id', '!=', id)]" />
                                 </group>
                                 <group>
                                     <field name="sample_type_ids" widget="many2many_tags" />
@@ -74,6 +80,7 @@
                                     <field name="unit_id" />
                                     <field name="decimals" />
                                     <field name="limit_text" />
+                                    <field name="clause" placeholder="Table 1, item 12" />
                                 </list>
                             </field>
                         </page>

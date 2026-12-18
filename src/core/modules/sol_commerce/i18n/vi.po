@@ -148,6 +148,7 @@ msgstr "%s đã có người nhận."
 #. odoo-python
 #: code:addons/sol_commerce/models/support/support_request.py:0
 #: code:addons/sol_commerce/models/support/support_request_mobile.py:0
+#: code:addons/sol_commerce/models/support/support_request_report.py:0
 msgid "%s is closed."
 msgstr "%s đã đóng."
 
@@ -3970,6 +3971,8 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__id
 msgid "ID"
 msgstr "ID"
 
@@ -7690,6 +7693,8 @@ msgstr "Hỗ trợ"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_support_request
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request__support_request_id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__support_request_id
 msgid "Support Request"
 msgstr "Yêu cầu hỗ trợ"
 
@@ -9921,6 +9926,7 @@ msgstr "Số Chỉ Tiêu Bị Nhường Lịch"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_code
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__report_code
 msgid "Report"
 msgstr "Phiếu kết quả"
 
@@ -10692,3 +10698,49 @@ msgstr "Phát hành các khoản thanh toán còn thiếu trước khi khóa ng�
 #: code:addons/sol_commerce/models/orders/test_report.py:0
 msgid "Report %(report)s of order %(order)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
 msgstr "Phiếu kết quả %(report)s của đơn hàng %(order)s là bản sửa đổi và thay thế phiếu %(replaced)s, phiếu này không còn hiệu lực. Hãy tải phiếu sửa đổi trên cổng khách hàng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/change_request_raise.py:0
+msgid "A support request asks for a correction of its order's report only."
+msgstr "Yêu cầu hỗ trợ chỉ đề nghị sửa phiếu kết quả của đơn hàng của nó."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__change_request_ids
+msgid "Change Requests"
+msgstr "Yêu Cầu Thay Đổi"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/change_request_raise.py:0
+msgid ""
+"Change request %(code)s asks the laboratory to correct report %(report)s: "
+"%(change)s"
+msgstr "Yêu cầu thay đổi %(code)s đề nghị phòng thí nghiệm sửa phiếu kết quả %(report)s: %(change)s"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__correction_summary
+msgid "Corrections"
+msgstr "Yêu cầu sửa"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+msgid "Request Correction"
+msgstr "Yêu cầu sửa phiếu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/support_request_report.py:0
+msgid "Support request %(request)s: %(subject)s"
+msgstr "Yêu cầu hỗ trợ %(request)s: %(subject)s"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/support_request_report.py:0
+msgid "The order of this request has no issued report to correct."
+msgstr "Đơn hàng của yêu cầu này chưa có phiếu kết quả đã phát hành để sửa."
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_change_request
+msgid "Change Request"
+msgstr "Yêu Cầu Thay Đổi"

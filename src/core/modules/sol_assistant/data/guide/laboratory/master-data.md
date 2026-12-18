@@ -6,7 +6,7 @@ The administrator keeps master data in the Master Data app; quotations, the port
 - **Sample type** (loại mẫu, also nền mẫu, `LM.0001`): the material of a sample, in a tree, with how to store, keep and dispose of it.
 - **Testing method** (phương pháp thử) and **testing field** (lĩnh vực thử nghiệm: Sinh, Hóa, Dược): the procedure with its steps and sampling requirements, and the field that classifies it.
 - **Measurement unit** (đơn vị đo): a unit with its category; values convert only within a category.
-- **Regulation** (quy chuẩn, such as QCVN) and its **limits** (giới hạn quy chuẩn): the limit per parameter and sample type that results may be compared with.
+- **Regulation** (quy chuẩn, such as QCVN) and its **limits** (giới hạn quy chuẩn): the limit per parameter and sample type that results may be compared with. A regulation names its issuing document (văn bản ban hành), links its official text and names the regulation that replaces it; a limit may name its clause (điều khoản), such as Table 1, item 12.
 - **Quality registration** (hồ sơ đăng ký chất lượng, `HS.0001`): a dossier registered with an authority for parameter and method pairs; its mark prints on the report until it expires.
 - **Accreditation certificate** (giấy chứng nhận công nhận): the ISO 17025 certificate and its scope lines. Regulations, dossiers and certificates keep their PDF.
 - **Location** (vị trí): any place in the premises, in a tree, optionally a department's and bookable.

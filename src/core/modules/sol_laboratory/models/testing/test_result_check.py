@@ -53,6 +53,11 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         outside_usual_range = fields.Boolean(compute="_compute_usual_range")
         # True when the value is beyond the copied limit, or the result is assessed as fail.
         outside_limit = fields.Boolean(compute="_compute_outside_limit")
+        # True when the numeric value was compared with a numeric limit in a convertible unit and meets it, or the result
+        # is assessed as pass; a text limit or a limit in a unit that does not convert is never shown as met.
+        within_limit = fields.Boolean(compute="_compute_outside_limit")
+        # The regulation and the place in it that set the copied limit, such as "QCVN 01-1:2018/BYT, Table 1, item 12".
+        limit_basis = fields.Char(string="Set By", compute="_compute_limit_basis")
 
     @api.depends("value", "value_text", "value_decimals", "status", "parameter_method_id", "sample_type_id")
     @api.depends_context("lang")
@@ -71,10 +76,33 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             unit = result.sudo().limit_unit_id.name if limit and not result.limit_text else ""
             result.limit_display = " ".join(part for part in (limit, unit) if part) or False
 
-    @api.depends("value", "value_text", "conclusion", "limit_min", "limit_max", "limit_unit_id", "unit_id")
+    @api.depends(
+        "value",
+        "value_text",
+        "conclusion",
+        "comparison_requested",
+        "limit_min",
+        "limit_max",
+        "limit_unit_id",
+        "unit_id",
+    )
     def _compute_outside_limit(self):
         for result in self:
             result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
+            compared = (
+                result.comparison_requested
+                and not result.value_text
+                and result.value is not False
+                and bool(result._converted_limits())
+            )
+            result.within_limit = not result.outside_limit and (result.conclusion == "pass" or compared)
+
+    @api.depends("regulation_id", "limit_clause", "limit_display")
+    @api.depends_context("lang")
+    def _compute_limit_basis(self):
+        for result in self:
+            parts = (result.sudo().regulation_id.code, result.limit_clause) if result.limit_display else ()
+            result.limit_basis = ", ".join(part for part in parts if part) or False
 
     @api.depends("value", "value_text", "value_decimals", "unit_id")
     @api.depends_context("lang")
