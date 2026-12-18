@@ -1,0 +1,21 @@
+# The Amazon Bedrock API key and region of the assistant, read from Doppler. Without them the assistant is off.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: bedrock
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler
+  target:
+    name: bedrock
+  data:
+    - secretKey: BEDROCK_API_KEY
+      remoteRef:
+        key: BEDROCK_API_KEY
+    - secretKey: BEDROCK_REGION
+      remoteRef:
+        key: BEDROCK_REGION

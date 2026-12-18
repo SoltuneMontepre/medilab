@@ -23,7 +23,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK_TYPE,
     MODEL_TESTING_METHOD_STEP,
 )
-from odoo.addons.sol_laboratory.constants.scheduling import CALENDAR_SYNC_CONTEXT, CALENDAR_SYNC_TOKEN
+from odoo.addons.sol_laboratory.constants.scheduling import (
+    CALENDAR_SYNC_CONTEXT,
+    CALENDAR_SYNC_TOKEN,
+    PLAN_DEFERRED_CONTEXT,
+    PLAN_DEFERRED_TOKEN,
+)
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES, MANUAL_TRIGGER, TESTING_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_ROLE, TASK_EDITOR_GROUPS
 from odoo.addons.sol_laboratory.fields.written_text import WrittenChar, WrittenText
@@ -326,8 +331,9 @@ class Task(models.Model, TaskBase):
         assigned = tasks.filtered("assignee_id")
         if assigned:
             self.env[MODEL_SAMPLE]._follow_assignment(assigned)
-        # A new testing task brings work to its department's plan.
-        self.env[MODEL_MACHINE_BOOKING]._plan(tasks.sudo().filtered_domain(self._testing_domain()).department_id)
+        # A new testing task brings work to its department's plan, unless its creator plans the department after.
+        if self.env.context.get(PLAN_DEFERRED_CONTEXT) is not PLAN_DEFERRED_TOKEN:
+            self.env[MODEL_MACHINE_BOOKING]._plan(tasks.sudo().filtered_domain(self._testing_domain()).department_id)
         return tasks
 
     def write(self, vals):

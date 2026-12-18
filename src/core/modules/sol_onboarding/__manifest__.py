@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Onboarding",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.3.0",
     "summary": "Stage Laboratory master data collected from trusted public sources",
     "category": "Services/Laboratory",
     "icon": "/sol_onboarding/static/description/icon.svg",
@@ -28,7 +28,6 @@
         "views/onboarding/sample_type_views.xml",
         "views/onboarding/subcontractor_views.xml",
         "views/onboarding/test_parameter_views.xml",
-        "views/system/res_config_settings_views.xml",
         "views/system/menus.xml",
     ],
     "pre_init_hook": "pre_init_hook",

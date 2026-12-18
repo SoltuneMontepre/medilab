@@ -14,9 +14,9 @@
                     aria-label="Search the queue" t-att-value="this.state.query" t-on-input="(event) => this.state.query = event.target.value"/>
             </label>
             <div class="o_plan_filters" role="group" aria-label="Show">
-                <button type="button" t-att-class="{ active: this.state.filter === 'all' }" t-on-click="() => this.state.filter = 'all'">All <span t-out="counts.all"/></button>
-                <button type="button" t-att-class="{ active: this.state.filter === 'unassigned' }" t-on-click="() => this.state.filter = 'unassigned'">Unassigned <span t-out="counts.unassigned"/></button>
-                <button t-if="counts.requests" type="button" t-att-class="{ active: this.state.filter === 'requests' }" t-on-click="() => this.state.filter = 'requests'">Requests <span t-out="counts.requests"/></button>
+                <button type="button" t-att-class="{ active: this.filter === 'all' }" t-on-click="() => this.state.filter = 'all'">All <span t-out="counts.all"/></button>
+                <button type="button" t-att-class="{ active: this.filter === 'unassigned' }" t-on-click="() => this.state.filter = 'unassigned'">Unassigned <span t-out="counts.unassigned"/></button>
+                <button t-if="counts.requests" type="button" t-att-class="{ active: this.filter === 'requests' }" t-on-click="() => this.state.filter = 'requests'">Requests <span t-out="counts.requests"/></button>
             </div>
             <div class="o_plan_cards">
                 <section t-foreach="this.queueGroups" t-as="group" t-key="group.key" class="o_plan_group">
@@ -32,10 +32,10 @@
                     </ol>
                 </section>
                 <p t-if="!queue.length" class="o_plan_empty">
-                    <t t-if="this.state.query or this.state.filter !== 'all'">No test matches.</t>
+                    <t t-if="this.state.query or this.filter !== 'all'">No test matches.</t>
                     <t t-else="">The department's queue is empty.</t>
                 </p>
-                <p t-if="this.data.queue_limited" class="o_plan_empty">Only the first 200 tests are listed.</p>
+                <p t-if="this.data.queue_limited" class="o_plan_empty" t-out="this.queueLimitLabel"/>
             </div>
         </section>
     </t>
@@ -44,7 +44,7 @@
         <t t-set="stage" t-value="this.stageLabel(test)"/>
         <t t-set="due" t-value="this.dueLabel(test)"/>
         <t t-set="priority" t-value="this.priorityLabel(test.priority)"/>
-        <div t-att-class="{ o_plan_card: true, o_plan_selected: this.isSelected('test', test.id), o_plan_card_attention: test.attention, o_plan_card_draggable: this.canDrag(test), o_plan_card_dragging: this.state.drag and this.state.drag.testId === test.id }"
+        <div t-att-class="{ o_plan_card: true, o_plan_selected: test.id === this.selectedTestId, o_plan_card_attention: test.attention, o_plan_card_draggable: this.canDrag(test), o_plan_card_dragging: this.state.drag and this.state.drag.testId === test.id }"
             t-att-draggable="this.canDrag(test) ? 'true' : 'false'" role="button" tabindex="0"
             t-on-dragstart="(event) => this.onDragStart(event, test.id)" t-on-dragend="() => this.onDragEnd()"
             t-on-click="() => this.select('test', test.id)" t-on-keydown="(event) => event.key === 'Enter' and this.select('test', test.id)">
@@ -58,7 +58,7 @@
                 <div class="o_plan_card_tags">
                     <span t-if="test.priority === 'urgent'" class="o_plan_tag o_plan_tone_danger" t-att-title="test.urgent_reason">Urgent</span>
                     <span t-attf-class="o_plan_tag o_plan_tone_{{due.tone}}" t-att-title="due.title" t-out="due.text"/>
-                    <span t-if="test.at_risk" class="o_plan_tag o_plan_tone_warning">At risk</span>
+                    <span t-if="this.atRisk(test)" class="o_plan_tag o_plan_tone_warning">At risk</span>
                     <span t-if="test.bottleneck" class="o_plan_tag o_plan_tone_danger" t-att-data-bottleneck="test.bottleneck" t-out="this.bottleneckLabel(test)"/>
                 </div>
                 <div t-attf-class="o_plan_card_stage o_plan_text_{{stage.tone}}">
@@ -71,7 +71,7 @@
                     <t t-elif="test.suggested_tester"><span class="o_plan_suggested" t-out="this.suggestedLabel(test)"/></t>
                     <t t-else=""><span class="text-muted">Unassigned</span></t>
                 </div>
-                <div t-if="test.attention" class="o_plan_card_attention_text">
+                <div t-if="this.attentionLabel(test)" class="o_plan_card_attention_text">
                     <i class="oi" data-icon="warning" aria-hidden="true"/> <t t-out="this.attentionLabel(test)"/>
                 </div>
             </div>
@@ -123,7 +123,7 @@
                         <small t-if="row.refusal" class="o_plan_refusal" t-out="row.refusal"/>
                         <small t-else="" class="text-truncate" t-out="row.detail"/>
                     </div>
-                    <div t-att-class="{ o_plan_gantt_track: true, o_plan_blocked: row.unusable }" t-att-style="'height: ' + row.height + 'px'"
+                    <div t-att-class="{ o_plan_gantt_track: true, o_plan_blocked: row.unusable, o_plan_hovered: row.hover }" t-att-style="'height: ' + row.height + 'px'"
                         t-on-dragover="(event) => this.onDragOver(event, row)" t-on-dragleave="(event) => this.onDragLeave(event, row)" t-on-drop="(event) => this.onDrop(event, row)">
                         <i t-foreach="scale.ticks" t-as="tick" t-key="tick.key" t-att-class="{ o_plan_line: true, o_plan_line_day: tick.major }" t-att-style="'left: ' + tick.left + '%'"/>
                         <span t-foreach="row.shades" t-as="shade" t-key="shade.key" t-att-class="row.shadeClass" t-att-style="shade.style" t-att-title="shade.title"/>
@@ -195,9 +195,12 @@
                         <dd t-out="fact.value"/>
                     </t>
                 </dl>
-                <section t-if="detail.attention" class="o_plan_ways">
-                    <h3><i class="oi" data-icon="warning" aria-hidden="true"/> <t t-out="detail.attention"/></h3>
-                    <p t-if="!detail.ways.length" class="text-muted">Ask the Lab Head.</p>
+                <section t-if="detail.needsAttention" class="o_plan_ways">
+                    <h3 t-if="detail.attention"><i class="oi" data-icon="warning" aria-hidden="true"/> <t t-out="detail.attention"/></h3>
+                    <t t-if="!detail.ways.length">
+                        <p t-if="this.data.is_lab_head" class="text-muted">No way out is open for this test now.</p>
+                        <p t-else="" class="text-muted">Ask the Lab Head.</p>
+                    </t>
                     <button t-foreach="detail.ways" t-as="way" t-key="way.key" type="button" class="o_plan_way" t-on-click="way.run" t-out="way.label"/>
                 </section>
             </div>
@@ -242,7 +245,7 @@
             </div>
             <footer class="o_plan_drawer_foot">
                 <div class="o_plan_drawer_actions">
-                    <button type="button" class="btn btn-primary" t-att-disabled="!this.state.assigning.rows.some((row) => row.chosen)" t-on-click="() => this.confirmAssigning()">Assign</button>
+                    <button type="button" class="btn btn-success" t-att-disabled="!this.state.assigning.rows.some((row) => row.chosen)" t-on-click="() => this.confirmAssigning()">Assign</button>
                     <button type="button" class="btn btn-secondary" t-on-click="() => this.state.assigning = null">Discard</button>
                 </div>
             </footer>
@@ -271,52 +274,54 @@
                         <button type="button" class="btn btn-sm btn-light" t-att-disabled="!this.canMove.back" t-on-click="() => this.move(-1)" title="Earlier" aria-label="Earlier">
                             <i class="oi" data-icon="chevron_left" aria-hidden="true"/>
                         </button>
-                        <strong t-out="this.rangeLabel"/>
+                        <strong class="o_plan_period" t-out="this.rangeLabel"/>
                         <button type="button" class="btn btn-sm btn-light" t-att-disabled="!this.canMove.forward" t-on-click="() => this.move(1)" title="Later" aria-label="Later">
                             <i class="oi" data-icon="chevron_right" aria-hidden="true"/>
                         </button>
-                        <button t-if="this.state.offset" type="button" class="btn btn-sm btn-link" t-on-click="() => this.move(0)">Today</button>
+                        <button type="button" t-att-class="{ 'btn btn-sm btn-link': true, invisible: !this.state.offset }" t-on-click="() => this.move(0)">Today</button>
                     </div>
                     <button t-if="this.suggestions.length" type="button" class="btn btn-primary" t-on-click="() => this.openAssigning(this.suggestions)">
-                        <i class="oi" data-icon="group_add" aria-hidden="true"/> Assign suggested (<t t-out="this.suggestions.length"/>)
+                        <i class="oi" data-icon="group_add" aria-hidden="true"/> <t t-out="this.assignSuggestedLabel"/>
                     </button>
                 </header>
-                <div t-if="this.data.unrouted.length" class="o_plan_result o_plan_tone_warning" role="status">
-                    <div>
-                        <strong>No department</strong>
-                        <ul class="mb-0">
-                            <li t-foreach="this.data.unrouted" t-as="test" t-key="test.id">
-                                <t t-out="test.code"/> · <t t-out="test.parameter"/><t t-if="test.dueAt"> · <t t-out="this.dueLabel(test).text"/></t>
-                                <button type="button" class="btn btn-sm btn-link py-0" t-on-click="() => this.routeTest(test)">Route</button>
-                            </li>
-                        </ul>
+                <div t-if="this.data.unrouted.length or this.data.requests.length or this.state.assigned" class="o_plan_banners">
+                    <div t-if="this.data.unrouted.length" class="o_plan_result o_plan_tone_warning" role="status">
+                        <div>
+                            <strong>No department</strong>
+                            <ul class="mb-0">
+                                <li t-foreach="this.data.unrouted" t-as="test" t-key="test.id">
+                                    <t t-out="test.code"/> · <t t-out="test.parameter"/><t t-if="test.dueAt"> · <t t-out="this.dueLabel(test).text"/></t>
+                                    <button type="button" class="btn btn-sm btn-link py-0" t-on-click="() => this.routeTest(test)">Route Test</button>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div t-foreach="this.data.requests" t-as="request" t-key="request.id" class="o_plan_result o_plan_tone_warning" role="status">
-                    <div>
-                        <strong>Push-back requested</strong><t t-if="request.by"> · <t t-out="request.by"/></t>
-                        <div t-out="request.reason"/>
+                    <div t-foreach="this.data.requests" t-as="request" t-key="request.id" class="o_plan_result o_plan_tone_warning" role="status">
+                        <div>
+                            <strong>Push-back requested</strong><t t-if="request.by"> · <t t-out="request.by"/></t>
+                            <div t-out="request.reason"/>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button t-if="request.can_approve" type="button" class="btn btn-sm btn-success" t-on-click="() => this.decideRequest(request, true)">Allow</button>
+                            <button t-if="request.can_reject" type="button" class="btn btn-sm btn-danger" t-on-click="() => this.decideRequest(request, false)">Refuse</button>
+                        </div>
                     </div>
-                    <div class="d-flex gap-2">
-                        <button t-if="request.can_approve" type="button" class="btn btn-sm btn-primary" t-on-click="() => this.decideRequest(request, true)">Allow</button>
-                        <button t-if="request.can_reject" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.decideRequest(request, false)">Refuse</button>
+                    <div t-if="this.state.assigned" class="o_plan_result o_plan_tone_success" role="status">
+                        <div>
+                            <strong t-out="this.assignedLabel"/>
+                            <ul class="mb-0">
+                                <li t-foreach="this.state.assigned.assigned" t-as="item" t-key="item.code + item.parameter">
+                                    <t t-out="item.code"/> · <t t-out="item.parameter"/> → <t t-out="item.tester"/><t t-if="item.start"> · <t t-out="this.stamp(item.start)"/></t>
+                                </li>
+                                <li t-foreach="this.state.assigned.skipped" t-as="item" t-key="item_index" class="text-warning">
+                                    <t t-out="item.code"/>: <t t-out="item.reason"/>
+                                </li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link" aria-label="Dismiss" t-on-click="() => this.state.assigned = null">
+                            <i class="oi" data-icon="close" aria-hidden="true"/>
+                        </button>
                     </div>
-                </div>
-                <div t-if="this.state.assigned" class="o_plan_result o_plan_tone_success" role="status">
-                    <div>
-                        <strong><t t-out="this.state.assigned.assigned.length"/> assigned.</strong>
-                        <ul class="mb-0">
-                            <li t-foreach="this.state.assigned.assigned" t-as="item" t-key="item.code + item.parameter">
-                                <t t-out="item.code"/> · <t t-out="item.parameter"/> → <t t-out="item.tester"/><t t-if="item.start"> · <t t-out="this.stamp(item.start)"/></t>
-                            </li>
-                            <li t-foreach="this.state.assigned.skipped" t-as="item" t-key="item_index" class="text-warning">
-                                <t t-out="item.code"/>: <t t-out="item.reason"/>
-                            </li>
-                        </ul>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-link" aria-label="Dismiss" t-on-click="() => this.state.assigned = null">
-                        <i class="oi" data-icon="close" aria-hidden="true"/>
-                    </button>
                 </div>
                 <div t-att-class="{ o_plan_body: true, o_plan_body_drawer: this.detail or this.state.assigning }">
                     <t t-call="sol_laboratory.PlanningBoardQueue"/>

@@ -23,7 +23,7 @@ spec:
           args:
             - odoo
             - --database=medilab
-            - --init=sol_laboratory,sol_commerce,sol_inventory,sol_theme,sol_demo
+            - --init=sol_laboratory,sol_commerce,sol_inventory,sol_theme,sol_assistant,sol_demo
             - --update=all
             - --max-cron-threads=0
             # With workers, Odoo opens its HTTP port but starts no worker before it stops, so a report rendered during
@@ -52,6 +52,8 @@ spec:
               value: us-east-1
             - name: BUCKET_FILESTORE
               value: "1"
+            - name: MEDILAB_PUBLIC_URL
+              value: https://lims.soltunemontepre.tech
           resources:
             requests:
               cpu: "3"

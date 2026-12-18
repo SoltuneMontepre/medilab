@@ -1,0 +1,13 @@
+# How do I carry outsourced samples to a subcontractor?
+Keywords: subcontractor, dispatch, outsourced samples, carry dispatch, delivery service, tracking number, failed delivery, thầu phụ, phiếu gửi thầu phụ, gửi thầu phụ, dịch vụ giao hàng, giao thất bại
+Sample tests the laboratory outsources go to the subcontractor on a dispatch (phiếu gửi thầu phụ). The head of department chooses the sample delivery staff on the draft dispatch; only people holding the sample delivery staff role named in the Laboratory settings can be chosen.
+
+1. Open your list of dispatches to carry. Each shows the subcontractor and the date sent.
+2. Hand the dispatch over from that list. The action shows only to the dispatch's sample delivery staff, once nothing but its carrier stops it being sent. The dispatch is sent once you take it.
+3. If you hand it to a delivery service, record the service and its tracking number; without a tracking number it is refused.
+
+The head can also send the dispatch.
+
+**Failed delivery.** If the delivery fails, you or the head record it with a reason; a reason is required. The sent dispatch is cancelled, its sample tests stay outsourced, the heads of the departments testing it are notified, and the same sample is requested again through sample reception and handover. A sample received again after a failed delivery keeps its sample tests and testing tasks and gets no new ones.
+
+Source: docs/functional/laboratory_module/features/sample-delivery-staff.md

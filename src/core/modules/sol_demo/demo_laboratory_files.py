@@ -165,7 +165,7 @@ def seed_sample_folders(env):
     newer and not signed."""
     if env.ref("sol_demo.demo_laboratory_folder_bottled_water_testing_result", raise_if_not_found=False):
         return
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     tester = env.ref("sol_demo.demo_res_users_chemistry_tester")
     sample = env.ref("sol_demo.demo_sample_bottled_water_testing")
     test = sample.test_ids.filtered(lambda sample_test: sample_test.status == "testing")[:1]
@@ -210,7 +210,7 @@ def seed_closed_sample_folder(env):
     if env.ref("sol_demo.demo_laboratory_file_cabbage_results", raise_if_not_found=False):
         return
     sample = env.ref("sol_demo.demo_sample_cabbage_completed")
-    head = env.ref("sol_demo.demo_res_users_head_of_department")
+    head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     sample.sudo().write({"status": "testing"})
     sample._create_laboratory_folders(head)
     result_folder = (

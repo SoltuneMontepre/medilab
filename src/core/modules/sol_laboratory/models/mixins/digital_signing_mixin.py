@@ -18,7 +18,11 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.signing import DIGITAL_SIGNING_JOB, UNSIGNED_PRINT_CONTEXT
 from odoo.addons.sol_laboratory.services.pdf_signing import certificate_chain, check_pdf, sign_pdf
-from odoo.addons.sol_laboratory.services.viettel_sign_client import ViettelSignError, viettel_sign_client
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
+    VnptSmartcaError,
+    VnptSmartcaRejected,
+    vnpt_smartca_client,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_digital_signing_mixin as DigitalSigningMixinBase
@@ -30,24 +34,24 @@ QUEUED_STATUSES = ("pending", "running", "failed")
 NOT_IN_OPERATOR = "not in"
 
 
-# Ký số: a fully signed document prints as the PDF Viettel Sign signed.
+# Ký số: a fully signed document prints as the PDF VNPT SmartCA signed.
 class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
     _name = MODEL_DIGITAL_SIGNING_MIXIN
     # Only a document signed through an approval chain is digitally signed.
     _inherit = [MODEL_APPROVAL_MIXIN]
     _description = "Digital Signing"
-    # External id of the report whose PDF Viettel Sign signs once the document is fully signed.
+    # External id of the report whose PDF VNPT SmartCA signs once the document is fully signed.
     _digital_signing_report = None
 
     if not TYPE_CHECKING:
-        # The digital signature of the document's current version; empty until Viettel Sign signed its PDF.
+        # The digital signature of the document's current version; empty until VNPT SmartCA signed its PDF.
         digital_signature_id = fields.Many2one(
             MODEL_DIGITAL_SIGNATURE,
             compute="_compute_digital_signature",
             compute_sudo=True,
             search="_search_digital_signature_id",
         )
-        # When Viettel Sign signed the PDF of the current version.
+        # When VNPT SmartCA signed the PDF of the current version.
         digital_signed_at = fields.Datetime(
             related="digital_signature_id.signed_at",
             depends=["digital_signature_id.signed_at"],
@@ -164,15 +168,35 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
         self.ensure_one()
         return f"{self._name}:{self.id}:{self.document_version}"
 
+    def _digital_signing_description(self):
+        """What the VNPT SmartCA app shows the certificate holder about the signing: the document's name."""
+        self.ensure_one()
+        return self.display_name
+
     def _digital_signing_start(self):
-        """Sign the PDF of each fully signed document now. When Viettel Sign fails, the approval stands: the signing is
-        queued for the signing job and the user is told."""
+        """Sign the PDF of each fully signed document now. When VNPT SmartCA fails, the approval stands: the signing is
+        queued for the signing job and the user is told. A signing the certificate holder refused is not retried until
+        a person asks for it."""
         for document in self.sudo():
             try:
                 with self.env.cr.savepoint():
                     document._digital_sign()
-            except ViettelSignError as error:
-                document._audit("error", self.env._("Viettel Sign did not sign the PDF: %s", error))
+            except VnptSmartcaRejected as error:
+                document._digital_signing_refused(error)
+                self.env.user._bus_send(
+                    "simple_notification",
+                    {
+                        "type": "warning",
+                        "sticky": True,
+                        "message": self.env._(
+                            "%s is approved, but the certificate holder refused its digital signature in the VNPT "
+                            "SmartCA app. It is not retried automatically; use Retry Digital Signing to ask again.",
+                            document.display_name,
+                        ),
+                    },
+                )
+            except VnptSmartcaError as error:
+                document._audit("error", self.env._("VNPT SmartCA did not sign the PDF: %s", error))
                 self.env[MODEL_SCHEDULED_JOB].queue(
                     DIGITAL_SIGNING_JOB, document._digital_signing_key(), document=document
                 )
@@ -183,7 +207,7 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
                         "type": "warning",
                         "sticky": True,
                         "message": self.env._(
-                            "%s is approved, but Viettel Sign could not sign its PDF. It is retried automatically.",
+                            "%s is approved, but VNPT SmartCA could not sign its PDF. It is retried automatically.",
                             document.display_name,
                         ),
                     },
@@ -196,46 +220,79 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
             raise UserError(self.env._("%s has no PDF waiting for its digital signature.", self.display_name))
         try:
             self.sudo()._digital_sign()
-        except ViettelSignError as error:
-            raise UserError(self.env._("Viettel Sign could not sign the PDF. It is retried automatically.")) from error
+        except VnptSmartcaRejected as error:
+            self.sudo()._digital_signing_refused_apart(error)
+            raise self._digital_signing_refusal_error() from error
+        except VnptSmartcaError as error:
+            raise UserError(self.env._("VNPT SmartCA could not sign the PDF. It is retried automatically.")) from error
         return True
+
+    def _digital_signing_refused(self, error):
+        """Stop the signing the certificate holder refused: its queued item fails for good, which alerts the
+        administrator, so the signing job does not ask the holder again."""
+        self.ensure_one()
+        self._audit("error", self.env._("VNPT SmartCA did not sign the PDF: %s", error))
+        item = self.env[MODEL_SCHEDULED_JOB].queue(DIGITAL_SIGNING_JOB, self._digital_signing_key(), document=self)
+        item._fail(str(error))
+        item.job_id._item_failed(item)
+        self.invalidate_recordset(["digital_signing_pending"])
+
+    def _digital_signing_refused_apart(self, error):
+        # The error shown next rolls the request back, so the refusal is recorded in a transaction of its own.
+        with self.env.registry.cursor() as cr:
+            self.with_env(self.env(cr=cr))._digital_signing_refused(error)
+
+    def _digital_signing_refusal_error(self):
+        return UserError(
+            self.env._(
+                "The certificate holder refused the digital signature of %s in the VNPT SmartCA app. It is not retried "
+                "automatically; use Retry Digital Signing to ask again.",
+                self.display_name,
+            )
+        )
 
     def _digital_signed_pdf(self):
         """The digitally signed PDF of the fully signed document, signed now when it has none yet."""
         self.ensure_one()
         try:
             signature = self.sudo()._digital_sign()
-        except ViettelSignError as error:
+        except VnptSmartcaRejected as error:
+            self.sudo()._digital_signing_refused_apart(error)
+            raise self._digital_signing_refusal_error() from error
+        except VnptSmartcaError as error:
             raise UserError(
                 self.env._(
-                    "Viettel Sign could not sign the PDF of %s. It is retried automatically; print it again later.",
+                    "VNPT SmartCA could not sign the PDF of %s. It is retried automatically; print it again later.",
                     self.display_name,
                 )
             ) from error
         return bytes(signature.attachment_id.raw)
 
     def _digital_sign(self):
-        """Have Viettel Sign sign the PDF of the document's current version, store it and return its digital signature;
+        """Have VNPT SmartCA sign the PDF of the document's current version, store it and return its digital signature;
         a version already signed returns the one it has."""
         self.ensure_one()
         if self.digital_signature_id:
             return self.digital_signature_id
         pdf = self._digital_signing_source()
-        client = viettel_sign_client()
+        client = vnpt_smartca_client()
         certificate = self.env[MODEL_SIGNING_CERTIFICATE]._signing()
         chain = certificate_chain(certificate.certificate_chain)
+        description = self._digital_signing_description()
         signed = sign_pdf(
-            pdf, chain, lambda digest: client.sign_hash(certificate.credential_id, digest, self.display_name)
+            pdf,
+            chain,
+            lambda digest: client.sign_hash(certificate.credential_id, digest, self.display_name, description),
         )
         check = check_pdf(signed)
         if not (check and check.signature_valid and check.certificate == chain[0]):
-            raise ViettelSignError(
-                f"Viettel Sign returned a signature the certificate {certificate.name} does not verify"
+            raise VnptSmartcaError(
+                f"VNPT SmartCA returned a signature the certificate {certificate.name} does not verify"
             )
         return self._digital_signing_store(signed, certificate)
 
     def _digital_signing_source(self):
-        """The unsigned PDF Viettel Sign signs: the document's report, rendered now. A host that keeps a reviewed PDF
+        """The unsigned PDF VNPT SmartCA signs: the document's report, rendered now. A host that keeps a reviewed PDF
         returns that one."""
         self.ensure_one()
         pdf, _report_type = (
@@ -246,7 +303,7 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
         return pdf
 
     def _digital_signing_store(self, pdf, certificate):
-        """Store the PDF Viettel Sign signed with the certificate as the document's digital signature."""
+        """Store the PDF VNPT SmartCA signed with the certificate as the document's digital signature."""
         self.ensure_one()
         attachment = (
             self.env[MODEL_IR_ATTACHMENT]
@@ -276,11 +333,11 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
                 }
             )
         )
-        self._audit("integration", self.env._("Viettel Sign signed the PDF with the certificate %s", certificate.name))
+        self._audit("integration", self.env._("VNPT SmartCA signed the PDF with the certificate %s", certificate.name))
         self.invalidate_recordset(["digital_signature_id", "digital_signing_pending"])
         self._digital_signing_done(signature)
         return signature
 
     def _digital_signing_done(self, signature):
-        # Called once Viettel Sign signed the PDF; hosts use the signed file here, such as to deliver it.
+        # Called once VNPT SmartCA signed the PDF; hosts use the signed file here, such as to deliver it.
         pass

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantGuide">
+    <t t-set="guide" t-value="this.guide"/>
+    <div class="o_assistant_guide">
+        <div class="o_assistant_guide_head">
+            <i class="oi text-primary" data-icon="signpost" aria-hidden="true"/>
+            <span class="o_assistant_guide_subject" t-out="guide.subject"/>
+        </div>
+        <div t-if="guide.record?.type" class="o_assistant_chips">
+            <RecordChip record="guide.record"/>
+        </div>
+        <p t-if="guide.instead" class="o_assistant_guide_instead" t-out="guide.instead"/>
+        <ol t-if="guide.steps.length" class="o_assistant_guide_steps">
+            <li t-foreach="guide.steps" t-as="step" t-key="step_index" t-out="step.label"/>
+        </ol>
+        <div t-if="this.blocked" class="o_assistant_guide_blocked">
+            <i class="oi" data-icon="block" aria-hidden="true"/>
+            <span t-out="this.blocked"/>
+        </div>
+        <div t-if="guide.url">
+            <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.show()" t-out="this.showLabel"/>
+        </div>
+    </div>
+</t>
+
+</templates>

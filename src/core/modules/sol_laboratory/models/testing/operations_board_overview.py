@@ -10,9 +10,16 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_OPERATIONS_BOARD,
     MODEL_PLAN_REVISION,
     MODEL_SAMPLE_TEST,
+    MODEL_TASK,
     MODEL_TEST_REQUEST,
 )
-from odoo.addons.sol_laboratory.models.master_data.machine_availability import OUT_OF_USE_STATES, STATE_RETIRED
+from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES
+from odoo.addons.sol_laboratory.models.master_data.machine_availability import (
+    STATE_CALIBRATION,
+    STATE_MAINTENANCE,
+    STATE_REPAIR,
+    STATE_RETIRED,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_operations_board as OperationsBoardOverviewBase
@@ -26,6 +33,8 @@ DONE_TEST_STATUSES = ("result_entered", "approved")
 OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
 ACTIVE_REQUEST_STATUSES = ("confirmed", "sample_received", "testing", "awaiting_approval")
 COMPLETED_REQUEST_STATUSES = ("completed", "reported")
+# The live states of a machine that cannot take a booking now, as the board's machine cards show them.
+DOWN_STATES = (STATE_MAINTENANCE, STATE_CALIBRATION, STATE_REPAIR, STATE_RETIRED)
 ORDER_LIMIT = 80
 COMPLETED_WINDOW_DAYS = 7
 
@@ -69,12 +78,22 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
         )
         records = requests.search(domain, order="priority desc, committed_date asc, id desc", limit=ORDER_LIMIT)
         dept_filter = self._board_department() if scope == SCOPE_DEPARTMENT else None
+        tasks = self.env[MODEL_TASK].sudo()
+        # The tests a head can assign now, as the planning board counts them: their testing task is open and nobody's.
+        unassigned = set(
+            tasks.search(
+                tasks._testing_domain()
+                & Domain("document_id", "in", records.test_ids.ids)
+                & Domain("status", "not in", FINAL_STATUSES)
+                & Domain("assignee_id", "=", False)
+            ).mapped("document_id")
+        )
         rows = []
         for request in records:
             tests = request.test_ids
             if not tests:
                 continue
-            row = self._build_order_row(request, tests, dept_filter, now, today)
+            row = self._build_order_row(request, tests, dept_filter, now, today, unassigned)
             if row:
                 rows.append(row)
         rows.sort(
@@ -90,7 +109,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
         )
         return rows
 
-    def _build_order_row(self, request, tests, dept_filter, now, today):
+    def _build_order_row(self, request, tests, dept_filter, now, today, unassigned_ids):
         test_rows = []
         departments = set()
         completed = 0
@@ -122,7 +141,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                 scheduled += 1
             elif is_scheduled:
                 scheduled += 1
-            if test.status == "waiting":
+            if test.id in unassigned_ids:
                 unassigned += 1
             if not is_done:
                 if test.due_date and test.due_date < now:
@@ -137,6 +156,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                     "code": test.sample_id.code,
                     "parameter": test.parameter_id.name,
                     "status": test.status,
+                    "unassigned": test.id in unassigned_ids,
                     "priority": test.priority or "normal",
                     "at_risk": test.at_risk,
                     "urgent_reason": test.urgent_reason or "",
@@ -313,8 +333,8 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
         return rows
 
     def _department_overview_rows(self, scope, bookings, orders, machine_cards, day_start):
-        """Per-department operational workload: active orders, in-progress tests, unassigned work, overdue load, and
-        today's booked capacity."""
+        """Per-department operational workload: active orders, in-progress tests, unassigned work, overdue load,
+        today's booked capacity, and how many machines are down by the live state their cards show."""
         day_end = day_start + timedelta(days=1)
         rows = defaultdict(
             lambda: {
@@ -333,12 +353,11 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
             }
         )
         for card in machine_cards:
-            dept = card["department"]
-            if not dept or card["state"] == STATE_RETIRED:
+            if not card["department"]:
                 continue
-            row = rows[dept]
+            row = rows[card["department"]]
             row["machine_count"] += 1
-            if card["state"] in OUT_OF_USE_STATES:
+            if card["state"] in DOWN_STATES:
                 row["unavailable_machines"] += 1
         for booking in bookings:
             if not booking.starts_at or booking.starts_at >= day_end or booking.ends_at <= day_start:
@@ -367,7 +386,7 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
                     continue
                 if test["status"] == "testing" or test["booking_status"] == "in_progress":
                     row["tests_in_progress"] += 1
-                if test["status"] == "waiting":
+                if test["unassigned"]:
                     row["unassigned_tests"] += 1
                 is_overdue = bool(test["due"] and now_str and test["due"] < now_str)
                 if is_overdue:

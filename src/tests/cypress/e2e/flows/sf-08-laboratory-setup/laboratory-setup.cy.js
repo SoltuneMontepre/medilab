@@ -303,7 +303,7 @@ describe("SF-08 Laboratory setup", () => {
     cy.contains(".o_field_widget[name=level_ids] .o_data_row", FINAL_LEVEL);
 
     sentResult().then((result) => {
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       signResult();
       // The head of department's level is signed, and the result still waits for the new level.

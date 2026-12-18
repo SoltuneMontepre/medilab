@@ -3,7 +3,7 @@ import { MENU, PORTAL_MENU } from "../../../support/menus";
 import { callAs, callRefused, portalPostAs, refAs, signIn } from "../../../support/odoo";
 import { receiveInDepartments } from "../../../support/reception";
 import { step } from "../../../support/steps";
-import { CUSTOMERS, clearCarts, continueToDetails, currentRequest, latestQuotation, pickupDay } from "../wf-01-order-to-test-request/setup";
+import { CUSTOMERS, addToCart, clearCarts, continueToDetails, currentRequest, latestQuotation, pickupDay } from "../wf-01-order-to-test-request/setup";
 import { orderRequest as expectingRequest, receive, testingTasks } from "../wf-02-sample-reception/setup";
 import { REASON, clearDrafts, outsourceDialog, subcontractorResult } from "../wf-05-outsourced-testing/setup";
 import { reportHtml, startDelivery } from "../wf-06-report-release/setup";
@@ -76,7 +76,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
     step("The customer fills a cart with Lead (Pb) and submits the order");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    addToCart("Lead (Pb)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
     cy.get("form[action='/cart/submit'] button[type=submit]").click();
@@ -98,15 +98,6 @@ describe("Cross-workflow end-to-end scenarios", () => {
 
         step("Sales sends the quotation with an online advance of the full amount");
         callAs(SALES, "sale.order", "write", [[order.id], { expected_collection_date: pickupDay() }]);
-        refAs(SALES, "sol_demo.demo_sample_type_bottled_water").then((bottled) =>
-          callAs(SALES, "sale.order.line", "search", [
-            [
-              ["order_id", "=", order.id],
-              ["linked_line_id", "=", false],
-              ["display_type", "=", false],
-            ],
-          ]).then((ids) => callAs(SALES, "sale.order.line", "write", [ids, { sample_type_id: bottled.id }])),
-        );
         callAs(SALES, "sale.order", "write", [[order.id], { payment_method: "online", advance_mode: "full" }]);
         callAs(SALES, "sale.order", "action_send_quotation", [[order.id]]);
         latestQuotation(order.id).its("status").should("eq", "sent");
@@ -139,7 +130,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
         // The customer ordered without saying the sample's physical state; staff record it on arrival.
         callAs(STAFF, "medilab.sample", "write", [[sample.id], { physical_state: "liquid" }]);
         receiveAndHandOver(request, sample);
-        statuses("medilab.sample", [sample.id]).should("deep.equal", ["received"]);
+        statuses("medilab.sample", [sample.id]).should("deep.equal", ["in_department"]);
         testingTasks(sample).should((tasks) => {
           expect(tasks, "one testing task per sample test").to.have.length(sample.tests.length);
           tasks.forEach((task) => {
@@ -206,7 +197,8 @@ describe("Cross-workflow end-to-end scenarios", () => {
     step("Sales creates the order for the customer at the counter and sends the quotation with a cash advance");
     counterOrder().then((order) => {
       readAs(order, ["source", "order_status", "balance_due"]).should("include", { source: "sales", order_status: "claimed", balance_due: "before_report" });
-      callAs(SALES, "sale.order", "write", [[order.id], { payment_method: "cash", advance_mode: "percentage", advance_value: 30 }]);
+      // The customer brings the samples to the laboratory.
+      callAs(SALES, "sale.order", "write", [[order.id], { collection_method: "drop_off", payment_method: "cash", advance_mode: "percentage", advance_value: 30 }]);
       callAs(SALES, "sale.order", "action_send_quotation", [[order.id]]);
 
       step("Sales records the advance the customer paid in cash");
@@ -228,7 +220,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
         const [sample] = request.samples;
         step("Sample delivery staff receive the sample that waited at reception, have the record signed and hand it to the department");
         receiveAndHandOver(request, sample);
-        statuses("medilab.sample", [sample.id]).should("deep.equal", ["received"]);
+        statuses("medilab.sample", [sample.id]).should("deep.equal", ["in_department"]);
 
         step("The head of department assigns and books the test; the tester and the head enter, send and approve the result");
         testAndApprove(sample);
@@ -382,8 +374,8 @@ describe("Cross-workflow end-to-end scenarios", () => {
             statuses("medilab.sample.test", [test.id]).should("deep.equal", ["approved"]);
           });
 
-          step("The sample collected again had returned to received with its lab code");
-          cy.then(() => expect(sample.collectedAgain).to.deep.equal({ id: sample.id, status: "received", code: sample.code }));
+          step("The sample collected again was back in testing, through its outsourced test, with its lab code");
+          cy.then(() => expect(sample.collectedAgain).to.deep.equal({ id: sample.id, status: "testing", code: sample.code }));
         });
     });
   });
@@ -400,8 +392,9 @@ describe("Cross-workflow end-to-end scenarios", () => {
       step("The head of department asks for more sample; staff collect it through the collection task and record its receipt");
       callAs(HEAD, "medilab.sample", "action_request_recollection", [[sample.id]]);
       collectAgain(sample);
-      receiveInDepartments(sample);
       statuses("medilab.sample", [sample.id]).should("deep.equal", ["received"]);
+      receiveInDepartments(sample);
+      statuses("medilab.sample", [sample.id]).should("deep.equal", ["in_department"]);
       testingTasks(sample).should((tasks) => {
         expect(tasks).to.have.length(1);
         expect(tasks[0].status).to.equal("open");
@@ -491,7 +484,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
         const [sample] = request.samples;
         step("Reception is not held back by payment");
         receiveAndHandOver(request, sample);
-        statuses("medilab.sample", [sample.id]).should("deep.equal", ["received"]);
+        statuses("medilab.sample", [sample.id]).should("deep.equal", ["in_department"]);
 
         step("The sample is assigned, tested and its result approved");
         testAndApprove(sample);

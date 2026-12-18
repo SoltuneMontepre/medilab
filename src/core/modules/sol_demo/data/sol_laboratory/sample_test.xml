@@ -185,7 +185,7 @@
         <field name="status">cancelled</field>
         <field name="parameter_method_id" ref="demo_parameter_method_lead_icpoes" />
         <field name="cancel_reason">Khách hàng rút chỉ tiêu chì khỏi yêu cầu.</field>
-        <field name="cancelled_by_id" ref="demo_person_head_of_department" />
+        <field name="cancelled_by_id" ref="demo_person_head_of_chemistry" />
         <field name="cancelled_at" eval="(DateTime.now() - relativedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_sample_test_coliforms_incubating" model="medilab.sample.test">

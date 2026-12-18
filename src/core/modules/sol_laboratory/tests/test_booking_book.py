@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
     MODEL_TASK,
 )
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 LATER = MONDAY + timedelta(hours=2)
 APPROVED_EVENT = "sol_laboratory.event_machine_booking_approved"
@@ -67,7 +68,7 @@ class TestBookingBook(PlanProposesOnly, SchedulingCase):
         booking = self.test.booking_ids
         self.book(booking, self.head.user_id, person_id=self.tester.id, machine_id=self.slow.id, starts_at=LATER)
 
-        data = self.env[MODEL_TASK].with_user(self.tester.user_id).get_task_drawer_data(task.id)
+        data = self.env[MODEL_TASK].with_user(self.tester.user_id).get_task_drawer_data(persisted_id(task))
 
         self.assertEqual(
             [(row["person"], row["booked_by"]) for row in data["bookings"]], [(self.tester.name, self.head.name)]

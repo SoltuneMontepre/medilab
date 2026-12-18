@@ -174,7 +174,10 @@ class MailMessage(models.Model, MailMessageBase):
         )
 
     def _deliver(self, event, partners, notice=None):
+        """Deliver the notification to each partner on the channels they keep on, and run the push job at once for the
+        pushes it queued."""
         self.ensure_one()
+        deliveries = self.env[MODEL_PUSH_DELIVERY].sudo()
         for partner in partners:
             channels = self._channels_for(partner, event)
             visible = self._portal_visible_for(partner, event, CHANNEL_POPUP in channels)
@@ -189,9 +192,11 @@ class MailMessage(models.Model, MailMessageBase):
             elif CHANNEL_EMAIL not in channels and not partner.email:
                 _logger.warning("Notification %s has no email address for partner %s", event.code, partner.id)
             if CHANNEL_PUSH in channels:
-                self._queue_pushes(notification, partner)
+                deliveries |= self._queue_pushes(notification, partner)
             if CHANNEL_POPUP in channels:
                 self._popup(partner)
+        if deliveries:
+            deliveries._run_now()
 
     @api.model
     def _event_partners(self, event, partners):
@@ -349,12 +354,14 @@ class MailMessage(models.Model, MailMessageBase):
         self.env[MODEL_SCHEDULED_JOB].queue("notifications.email", f"mail:{mail.id}", document=mail)
 
     def _queue_pushes(self, notification, partner):
+        """The pushes of the notification queued for the phones of the partner's user."""
+        deliveries = self.env[MODEL_PUSH_DELIVERY].sudo()
         user = partner.user_ids[:1]
         if not user:
-            return
-        deliveries = self.env[MODEL_PUSH_DELIVERY].sudo()
+            return deliveries
         for device in self.env[MODEL_MOBILE_DEVICE]._push_tokens(user):
-            deliveries._queue({"notification_id": notification.id, "mobile_device_id": device.id})
+            deliveries |= deliveries._queue({"notification_id": notification.id, "mobile_device_id": device.id})
+        return deliveries
 
     def _audit_document(self):
         """The document the message is posted on, which the entries of its emails and pushes are written on."""

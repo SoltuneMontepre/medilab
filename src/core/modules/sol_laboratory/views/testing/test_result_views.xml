@@ -212,7 +212,7 @@
                         </div>
                         <div class="o_test_result_inputs o_test_result_display">
                             <div invisible="status == 'none'">
-                                <label for="measurement_display" />
+                                <label for="measurement_display" string="Result" />
                                 <field
                                     name="measurement_display"
                                     decoration-danger="outside_limit"

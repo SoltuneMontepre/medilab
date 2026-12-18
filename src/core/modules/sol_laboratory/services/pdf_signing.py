@@ -1,4 +1,4 @@
-"""Signing a PDF with a signature made elsewhere, such as by Viettel Sign, and checking a signed PDF, with Odoo's
+"""Signing a PDF with a signature made elsewhere, such as by VNPT SmartCA, and checking a signed PDF, with Odoo's
 PAdES tools."""
 
 import dataclasses

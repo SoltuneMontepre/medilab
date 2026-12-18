@@ -98,7 +98,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
       });
 
       bookingsOf(fixture).then(([replanned]) => {
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         openBooking(replanned.id);
         cy.get(".o_statusbar_status .o_arrow_button_current").should("contain", "Proposed");
         cy.get(".o_field_widget[name=machine_id]").should("contain", "-B");
@@ -135,7 +135,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
   it("TC-SF05-A1 gives a machine without valid calibration no booking until valid calibration is recorded, and returns a booking that would end after the calibration to the plan", () => {
     machineFixture({ tests: 1, book: 0, calibrated: false }, (created) => (fixture = created)).then(() => {
       const [test] = fixture.tests;
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openTest(test);
       cy.get(".o_form_view .alert.alert-warning").should("contain", NO_MACHINE);
       cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
@@ -161,7 +161,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
           expect(read.recommended_start).to.be.a("string");
         },
       );
-      cy.signInAs("head_of_department");
+      cy.signInAs("head_of_chemistry");
       openTest(test);
       cy.contains(".o_form_view .alert.alert-warning", NO_MACHINE).should("not.exist");
       cy.intercept("POST", "**/medilab.sample.test/action_approve_booking").as("approved");
@@ -300,9 +300,9 @@ describe("SF-05 Machine calibration and unavailability", () => {
           expect(test.at_risk).to.equal(true);
         }),
       );
-      notified("medilab.sample.test", fixture.tests, "sample_test.at_risk").should("deep.equal", ["demo.head_of_department", "demo.tester"]);
+      notified("medilab.sample.test", fixture.tests, "sample_test.at_risk").should("deep.equal", ["demo.head_of_chemistry", "demo.tester"]);
 
-      ["tester", "head_of_department"].forEach((role) => {
+      ["tester", "head_of_chemistry"].forEach((role) => {
         cy.signInAs(role);
         openTest(fixture.tests[0]);
         cy.get(".o_form_view .alert.alert-warning").should("contain", NO_MACHINE);
@@ -349,7 +349,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
           "medilab.test.result",
           results.map((result) => result.id),
           "test_result.interrupted",
-        ).should("deep.equal", ["demo.head_of_department", "demo.tester"]);
+        ).should("deep.equal", ["demo.head_of_chemistry", "demo.tester"]);
 
         // The tester keeps the data measured so far, and cannot assess it.
         results.forEach((result) => callAs(TESTER, "medilab.test.result", "write", [[result.id], { value: 0.004 }]));
@@ -360,7 +360,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
         callRefused("medilab.test.result", "action_assess_usable", [[results[0].id]]).should("contain", "Only the head of the department");
 
         // The head of department assesses the attempts one by one.
-        cy.signInAs("head_of_department");
+        cy.signInAs("head_of_chemistry");
         [
           ["action_assess_usable", "usable", "Usable"],
           ["action_assess_retest", "retest", "Retest Needed"],

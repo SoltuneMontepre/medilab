@@ -116,6 +116,17 @@ A collection at the customer's site is done on the phone from start to arrival; 
 | Change requests | A person on a change request's approval chain sees the change requests waiting for their approval from the apps of the Tasks tab, reads what is to change and why, and approves one with a confirmation or rejects it with a reason ([Reports and change requests](../overview.md#reports-and-change-requests)). |
 | Read only       | Anyone who may read a test request sees its code, status, expected report date, samples, tests and reports, and only people who read every test request see the customer and the customer's name for a sample. Anyone who may read a test report views its PDF; an issued report or a decided change request is only shown. |
 
+## Assistant (SH-16)
+
+Shown only while the Assistant module is installed.
+
+| Rule          | Description |
+| ------------- | ----------- |
+| Conversations | A person opens the assistant from the app's menu, starts a conversation or continues one from their history, and chooses its mode. The conversations are the same as on the web ([SH-16](../../shared.md#sh-16-assistant)). |
+| Changes       | A change to confirm is shown with what it changes and **Do it** or **Wait**. A change to a schedule lists each booking's slot before and after. |
+| Signing       | For a step that is a signature, the assistant opens the app's signing screen of the document, where the person signs with their confirmation. A document the app has no signing screen for is signed on the web, and the assistant says so. |
+| Documents     | A record the assistant names opens in the app when the app shows it, and is otherwise named by its code. The assistant opened from a document's screen attaches that document to the next message, and typing `@` tags a record the person may read. |
+
 ## Calendar (SH-11)
 
 | Rule    | Description |

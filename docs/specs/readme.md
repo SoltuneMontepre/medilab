@@ -22,9 +22,10 @@ Stories: US-AD13, US-AD15
 
 ## Specs
 
+- [Assistant](assistant.md): how the assistant reaches MediLab only through declared operations as the signed-in person, how its modes, confirmations and signing dialog are enforced, how actions are recorded and audited, and how it calls Claude on Amazon Bedrock
 - [Audit trail](audit-trail.md): how actions on documents are recorded, protected, gathered into a document's history and reported
 - [Brevo](brevo.md): which server sends Odoo's e-mail, from which address and to which recipients, how Brevo's events find their notification, and how Brevo is set up, checked and switched off
-- [Digital signing](digital-signing.md): how Viettel Sign signs the PDF of a fully signed document, how the laboratory's certificate is read and watched, how outages are retried and how a signed PDF is verified
+- [Digital signing](digital-signing.md): how VNPT SmartCA signs the PDF of a fully signed document, how the laboratory's certificate is read and watched, how outages are retried and how a signed PDF is verified
 - [Document templates](document-templates.md): how one template mechanism prints more than one kind of document, which documents have templates, and how a quotation picks and fills its template
 - [Document locking](document-locking.md): how a document is locked while one user edits it or a long operation runs, how others see it, are told when it is free, and how locks are released
 - [Invoices](invoices.md): how advance, final and adjustment invoices use Odoo customer invoices, posted when money is collected, what is still owed, and who can post or correct them

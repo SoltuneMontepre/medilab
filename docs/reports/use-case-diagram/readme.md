@@ -123,7 +123,7 @@ Each use case is a scheduled job (SH-09). A story that describes a job is drawn 
 | Warn of Deadline Risk |  | US-T20 | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31) |
 | Remind of Retention End |  |  | [Tester §3](../../functional/laboratory_module/features/tester.md#3-samples-us-t10) |
 | Warn of Expiring Registrations |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) |
-| Warn of Expiring Certificate |  |  | [3. Viettel Sign (digital signature)](../../functional/shared.md#3-viettel-sign-digital-signature) |
+| Warn of Expiring Certificate |  |  | [3. VNPT SmartCA (digital signature)](../../functional/shared.md#3-vnpt-smartca-digital-signature) |
 | Send Start Reminders |  | US-T04, US-SD02 | [SH-11](../../functional/shared.md#sh-11-schedules-and-reminders) |
 | Expire Unpaid Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
 | Remind of Overdue Invoices |  | US-A12 | [Accountant §2](../../functional/ecommerce_module/features/accountant.md#2-payments-us-a06-to-us-a13) |
@@ -336,7 +336,7 @@ The Lab Head inherits the use cases of the Head of Department, so its stories of
 | --- | --- | --- |
 | Payment Gateway | Accept by Paying Advance, Pay Invoice Online, Auto-Match Online Payments, Reconcile Daily Payments, Check Pending Payments | [2. PayOS (payments)](../../functional/shared.md#2-payos-payments): PayOS |
 | Email Service | Every email the system sends, such as Send Quotation with Advance, Send and Download Invoices, Send Start Reminders and Remind of Overdue Invoices; Fix Bounced Email reacts to its delivery status | [1. Brevo (email)](../../functional/shared.md#1-brevo-email): Brevo |
-| Digital Signature Provider | Sign or Reject Test Report and every other fully signed document printed or exported; Warn of Expiring Certificate | [3. Viettel Sign (digital signature)](../../functional/shared.md#3-viettel-sign-digital-signature): Viettel Sign |
+| Digital Signature Provider | Sign or Reject Test Report and every other fully signed document printed or exported; Warn of Expiring Certificate | [3. VNPT SmartCA (digital signature)](../../functional/shared.md#3-vnpt-smartca-digital-signature): VNPT SmartCA |
 
 ## Deviations from the proposal
 

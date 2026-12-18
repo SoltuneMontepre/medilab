@@ -37,13 +37,30 @@ export function choose(field, label) {
   cy.get(`.o_field_widget[name=${field}] .o_select_menu_toggler`).should("have.value", label);
 }
 
+// Shows the list's optional columns of these fields, as a user ticks them in its column menu; the list keeps the choice.
+export function showColumns(fields) {
+  cy.get(".o_optional_columns_dropdown_toggle").click();
+  fields.forEach((field) =>
+    cy.get(`.o_optional_columns_dropdown input[name=${field}]`).then(($box) => {
+      if (!$box.prop("checked")) cy.wrap($box).click();
+    }),
+  );
+  fields.forEach((field) => cy.get(`.o_optional_columns_dropdown input[name=${field}]`).should("be.checked"));
+  cy.get(".o_optional_columns_dropdown_toggle").click();
+  cy.get(".o_optional_columns_dropdown").should("not.exist");
+}
+
 // Filters the shown list by a search field, so a record past the first page is found too.
-export function search(text, { grouped = false, field, facet = true } = {}) {
+export function search(text, { field, facet = true } = {}) {
   cy.get(".o_searchview_input").type(text);
   // Enter applies the first suggestion only once the suggestions are shown.
   cy.get(".o_searchview_autocomplete").should("contain", text);
-  // Rows shown before the filtered list arrives still match the callers' row queries.
-  cy.intercept("POST", `/web/dataset/call_kw/*/${grouped ? "web_read_group" : "web_search_read"}`).as("filtered");
+  // Rows shown before the filtered list renders still match the callers' row queries, and a click on one is lost when
+  // the list replaces it. A grouped list reads its groups.
+  cy.get(".o_content").then(($content) =>
+    $content.find(".o_data_row, .o_group_header, .o_kanban_record").attr("data-cy-unfiltered", ""),
+  );
+  cy.intercept("POST", /\/web\/dataset\/call_kw\/[^/]+\/(web_search_read|web_read_group)$/).as("filtered");
   if (field) {
     cy.contains(".o_searchview_autocomplete .o-dropdown-item b", new RegExp(`^${Cypress._.escapeRegExp(field)}$`))
       .closest(".o-dropdown-item")
@@ -52,6 +69,7 @@ export function search(text, { grouped = false, field, facet = true } = {}) {
     cy.get(".o_searchview_input").type("{enter}");
   }
   cy.wait("@filtered");
+  cy.get("[data-cy-unfiltered]").should("not.exist");
   if (facet) cy.contains(".o_searchview_facet", text);
 }
 

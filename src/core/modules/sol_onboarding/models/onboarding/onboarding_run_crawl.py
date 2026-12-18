@@ -86,9 +86,9 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         if self.state != RUN_RUNNING:
             return
         staged = self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, parsed.records)
-        if staged._ai_lines() and staged._ai_key():
-            # Claude refines the scope lines in an item of its own, so the page's records are committed first and no
-            # lock is held while it answers.
+        if staged._ai_lines() and staged._ai_assistant() is not None:
+            # The assistant's model refines the scope lines in an item of its own, so the page's records are committed
+            # first and no lock is held while it answers.
             self.env[MODEL_SCHEDULED_JOB].queue(
                 CRAWL_JOB, f"{self.id}:ai:{snapshot.id}", document=self, payload={"ai": snapshot.id}
             )
@@ -97,7 +97,7 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
             item.payload = {**payload, "dropped": dropped}
 
     def _refine_page(self, item):
-        """Have Claude refine the scope lines still to review that a page of the run staged. The calls hold no lock;
+        """Have the assistant's model refine the scope lines still to review that a page of the run staged. The calls hold no lock;
         the run's row is locked only to apply the answers, so a cancel meanwhile is seen and nothing is applied."""
         self.invalidate_recordset(["state"])
         if not self or self.state != RUN_RUNNING:
@@ -115,7 +115,7 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
             )
             ._ai_lines()
         )
-        if not lines or not lines._ai_key():
+        if not lines or lines._ai_assistant() is None:
             return
         answers, reason = lines._ask_ai()
         # As for a page: a cancel committed during the calls makes the lock raise, and the retry sees it.

@@ -1,7 +1,9 @@
 import { Component, onMounted, onWillStart, onWillUnmount, proxy, useProps } from "@odoo/owl";
+import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime, serializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
+import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { assignLanes } from "../../views/timeline/timeline_utils";
@@ -20,16 +22,16 @@ const NARROW_BAR_PIXELS = 160;
 const SNAP_MINUTES = 15;
 const RANGE_DAYS = { day: 1, three: 3, week: 7 };
 const PRIORITY_TONES = { urgent: "danger", due_soon: "warning", normal: "muted" };
-// The stages a test can be dragged from: the plan holds a proposed booking for it.
-// The statuses of a booking that holds its machine.
+// The statuses of a booking that holds its machine; a test with such a booking is booked and cannot be dragged.
 const HOLDING_STATUSES = ["scheduled", "in_progress"];
-// The stages of a test whose machine is reserved.
-const BOOKED_STAGES = ["scheduled", "running"];
-const DRAGGABLE_STAGES = ["planned", "pinned", "to_approve", "no_slot"];
+// The status a run's bar shows: the first of these that one of its bookings has.
+const RUN_STATUSES = ["in_progress", "scheduled", "done"];
 
 const OPEN_END = DateTime.fromISO("9999-12-31T00:00:00");
 
 const parse = (value) => (value ? deserializeDateTime(value) : null);
+// A duration rounded up to whole quarter hours, as the server books it.
+const slotMinutes = (minutes) => Math.ceil((minutes || SNAP_MINUTES) / SNAP_MINUTES) * SNAP_MINUTES;
 
 // Lower case without accents, so a search for "chi" finds "Chì".
 function fold(text) {
@@ -48,6 +50,8 @@ export class PlanningBoard extends Component {
     this.orm = useService("orm");
     this.action = useService("action");
     this.alive = true;
+    // Only the answer to the latest read is shown, so a slower earlier one never replaces it.
+    this.loading = new KeepLast();
     this.reloadOnClose = (closeParams) => (!closeParams?.noReload && this.alive ? this.load() : undefined);
     this.state = proxy({
       data: null,
@@ -64,34 +68,37 @@ export class PlanningBoard extends Component {
       collapsed: { waiting_sample: true },
       assigned: null,
     });
-    this.onKeydown = (event) => {
-      if (event.key === "Escape") {
-        this.state.selected = null;
-        this.state.drag = null;
-      }
-    };
+    // Escape closes the panel on top, the Assign panel before the details, but not while a dialog is open over the
+    // board, which takes the key itself, nor in a field, where it clears what was typed.
+    useHotkey("escape", () => this.closeTopmost(), {
+      isAvailable: (target) => Boolean(this.state.assigning || this.state.selected) && !target.closest?.("input, textarea, select"),
+    });
     onWillStart(() => this.load());
     onMounted(() => {
-      this.refresh = setInterval(() => !this.state.drag && this.load(), REFRESH_MILLISECONDS);
-      document.addEventListener("keydown", this.onKeydown);
+      // A refresh that fails leaves the board as it was until the next one.
+      this.refresh = setInterval(() => !this.state.drag && this.load().catch(() => {}), REFRESH_MILLISECONDS);
     });
     onWillUnmount(() => {
       this.alive = false;
       clearInterval(this.refresh);
-      document.removeEventListener("keydown", this.onKeydown);
     });
   }
 
+  // Reads the board for the department, period and range chosen last. The day is counted from the company's today the
+  // server gave, so the board's Today is the laboratory's, not the computer's.
   async load() {
     if (!this.alive) {
       return;
     }
-    const today = DateTime.local().startOf("day");
-    const data = await this.orm.call(PLANNING_MODEL, "get_planning_data", [], {
-      department_id: this.state.departmentId,
-      start: today.plus({ days: this.state.offset }).toISODate(),
-      days: RANGE_DAYS[this.state.range],
-    });
+    const { departmentId, offset, range } = this.state;
+    const today = this.data && deserializeDate(this.data.today);
+    const data = await this.loading.add(
+      this.orm.call(PLANNING_MODEL, "get_planning_data", [], {
+        department_id: departmentId,
+        start: offset && today ? today.plus({ days: offset }).toISODate() : false,
+        days: RANGE_DAYS[range],
+      })
+    );
     if (!this.alive) {
       return;
     }
@@ -142,12 +149,13 @@ export class PlanningBoard extends Component {
     return deserializeDate(this.data.start);
   }
 
+  // The period as loaded, which a step or a range chosen meanwhile replaces only once its answer arrives.
   get rangeLabel() {
     const start = this.rangeStart;
-    const days = RANGE_DAYS[this.state.range];
+    const days = this.data.days;
     if (days === 1) {
       const date = start.toLocaleString({ weekday: "long", day: "numeric", month: "short" });
-      return this.state.offset === 0 ? _t("Today, %s", date) : date;
+      return this.data.start === this.data.today ? _t("Today, %s", date) : date;
     }
     const end = start.plus({ days: days - 1 });
     return `${start.toLocaleString({ day: "numeric", month: "short" })} – ${end.toLocaleString({ day: "numeric", month: "short" })}`;
@@ -171,8 +179,7 @@ export class PlanningBoard extends Component {
   }
 
   async setDepartment(id) {
-    this.state.departmentId = Number(id);
-    this.state.selected = null;
+    Object.assign(this.state, { departmentId: Number(id), selected: null, assigning: null, assigned: null });
     await this.load();
   }
 
@@ -187,10 +194,15 @@ export class PlanningBoard extends Component {
     };
   }
 
+  // The filter in use: Requests shows only while there are requests, so deciding the last one shows them all again.
+  get filter() {
+    return this.state.filter === "requests" && !this.counts.requests ? "all" : this.state.filter;
+  }
+
   get queue() {
     const words = fold(this.state.query).split(/\s+/).filter(Boolean);
+    const filter = this.filter;
     return this.data.queue.filter((test) => {
-      const filter = this.state.filter;
       if (filter === "unassigned" && test.tester_id) {
         return false;
       }
@@ -203,13 +215,13 @@ export class PlanningBoard extends Component {
   }
 
   // The queue in groups, each test in the first that fits: what needs the head, what to book, what is booked, what
-  // runs and what waits for its sample.
+  // runs and what waits for its sample. A booked test waiting for a move the Lab Head decides stays booked.
   get queueGroups() {
     const groups = [
       { key: "attention", label: _t("Needs attention"), tone: "warning", fits: (test) => test.attention },
-      { key: "to_book", label: _t("To book"), tone: "primary", fits: (test) => !BOOKED_STAGES.includes(test.stage) && test.stage !== "waiting_sample" },
-      { key: "booked", label: _t("Booked"), tone: "success", fits: (test) => test.stage === "scheduled" },
-      { key: "running", label: _t("Running"), tone: "info", fits: (test) => test.stage === "running" },
+      { key: "to_book", label: _t("To book"), tone: "primary", fits: (test) => !HOLDING_STATUSES.includes(test.booking_status) && test.stage !== "waiting_sample" },
+      { key: "booked", label: _t("Booked"), tone: "success", fits: (test) => test.booking_status === "scheduled" },
+      { key: "running", label: _t("Running"), tone: "info", fits: (test) => test.booking_status === "in_progress" },
       { key: "waiting_sample", label: _t("Waiting for the sample"), tone: "muted", fits: (test) => test.stage === "waiting_sample" },
     ];
     const placed = new Set();
@@ -231,11 +243,12 @@ export class PlanningBoard extends Component {
     const where = test.machine ? ` · ${test.machine}` : "";
     switch (test.stage) {
       case "waiting_sample":
-        return { tone: "muted", icon: "inventory_2", text: _t("Waiting for its sample") };
+        return { tone: "muted", icon: "inventory_2", text: _t("Waiting for the sample") };
       case "unplanned":
         return { tone: "muted", icon: "hourglass_empty", text: _t("Not planned yet") };
       case "no_slot":
-        return { tone: "danger", icon: "event_busy", text: _t("No slot before its due date") };
+        // A test without a due date is fitted within the plan's horizon, so it can be without a slot too.
+        return { tone: "danger", icon: "event_busy", text: test.dueAt ? _t("No slot before its due date") : _t("No free slot") };
       case "planned":
         return { tone: "primary", icon: "auto_awesome", text: _t("Plan: %s", slot + where) };
       case "pinned":
@@ -246,7 +259,7 @@ export class PlanningBoard extends Component {
         }
         return { tone: "warning", icon: "approval", text: _t("To approve: %s", slot + where) };
       case "scheduled":
-        return { tone: "success", icon: "event_available", text: _t("Scheduled: %s", slot + where) };
+        return { tone: "primary", icon: "event_available", text: _t("Scheduled: %s", slot + where) };
       default:
         if (test.endAt && test.endAt <= this.now) {
           return { tone: "danger", icon: "timer_off", text: _t("Past its end since %s", this.dayTime(test.endAt)) };
@@ -255,10 +268,10 @@ export class PlanningBoard extends Component {
     }
   }
 
+  // Why the test needs attention, when its stage does not say it already: a test without a slot reads so as its stage.
   attentionLabel(test) {
     const labels = {
       overrun: _t("Running past its end"),
-      no_slot: _t("No free slot finishes it by its due date"),
       tester_not_free: _t("Its tester is not free in time; another tester is"),
       missed: _t("Its start was missed"),
       past_due: _t("Past its due date"),
@@ -313,8 +326,18 @@ export class PlanningBoard extends Component {
     if (days === 1) {
       return { tone: "warning", text: _t("Due tomorrow %s", test.dueAt.toFormat("HH:mm")), title };
     }
-    const date = test.dueAt.toLocaleString({ weekday: "short", day: "numeric", month: "short" });
-    return { tone: test.priority === "due_soon" ? "warning" : days <= 3 ? "primary" : "muted", text: _t("Due %s", date), title };
+    let tone = "muted";
+    if (test.priority === "due_soon") {
+      tone = "warning";
+    } else if (days <= 3) {
+      tone = "primary";
+    }
+    return { tone, text: _t("Due %s", this.dayTime(test.dueAt)), title };
+  }
+
+  // At risk of missing its due date; a test already late reads as late instead.
+  atRisk(test) {
+    return test.at_risk && !(test.dueAt && test.dueAt < this.now);
   }
 
   priorityLabel(priority) {
@@ -346,7 +369,7 @@ export class PlanningBoard extends Component {
   // Timeline
 
   get scale() {
-    const days = RANGE_DAYS[this.state.range];
+    const days = this.data.days;
     const start = this.rangeStart;
     const end = start.plus({ days });
     const first = DAY_FIRST_HOUR;
@@ -389,7 +412,7 @@ export class PlanningBoard extends Component {
     // An hour keeps enough room to read a booking, and the timeline scrolls sideways instead of squeezing it.
     const hourPixels = { 1: 64, 3: 40, 7: 22 }[days];
     const trackPixels = days * width * hourPixels;
-    const minWidth = `min-width: ${12 * 16 + trackPixels}px`;
+    const minWidth = `min-width: calc(var(--o-plan-name-width) + ${trackPixels}px)`;
     // The share of the track a bar's minimum width of 3.25rem takes at least.
     const minBarShare = ((3.25 * 16 + 4) / trackPixels) * 100;
     const nowShown = now > start && now < end && hoursOf(now) >= first && hoursOf(now) <= DAY_LAST_HOUR;
@@ -410,6 +433,7 @@ export class PlanningBoard extends Component {
   get rows() {
     const scale = this.scale;
     const drag = this.state.drag;
+    const selectedTestId = this.selectedTestId;
     const inWindow = (item) => item.startAt && (item.holdAt || item.endAt) && (item.holdAt || item.endAt) > scale.start && item.startAt < scale.end;
     const bookings = this.data.bookings.filter(inWindow);
     const byMachine = this.state.mode === "machines";
@@ -425,11 +449,16 @@ export class PlanningBoard extends Component {
       for (const booking of own) {
         const key = byMachine && booking.status !== "proposed" ? `${booking.method_id}|${booking.start}|${booking.end}|${booking.status === "cancelled"}` : `b${booking.id}`;
         if (!groups.has(key)) {
-          groups.set(key, { items: [], start: scale.position(booking.startAt), end: scale.position(booking.holdAt) });
+          groups.set(key, []);
         }
-        groups.get(key).items.push(booking);
+        groups.get(key).push(booking);
       }
-      const bars = [...groups.values()];
+      // A run holds its machine until the last of its bookings lets it go.
+      const bars = [...groups.values()].map((items) => ({
+        items,
+        start: scale.position(items[0].startAt),
+        end: scale.position(DateTime.max(...items.map((item) => item.holdAt))),
+      }));
       if (byMachine) {
         for (const other of this.data.others.filter((item) => item.machine_id === source.id && inWindow(item))) {
           bars.push({ other, start: scale.position(other.startAt), end: scale.position(other.holdAt) });
@@ -447,30 +476,40 @@ export class PlanningBoard extends Component {
             style: `left: ${left}%; width: ${Math.max(scale.position(item.endAt) - left, 0.4)}%`,
           };
         });
+      const unusable = byMachine ? this.unusableReason(source) : "";
       let dropState = "";
       let refusal = "";
-      if (drag) {
-        dropState = this.accepts(source.id) ? "o_plan_drop_ok" : "o_plan_drop_no";
-        if (dropState === "o_plan_drop_no") {
-          refusal = byMachine ? _t("Not linked to this method") : _t("Not authorized for this parameter");
-        }
+      // While dragging, a row that cannot take the test says why. A machine out of use keeps its hatching and still
+      // takes the drop, so Book Machine or the server gives its own answer.
+      if (drag && !this.accepts(source.id)) {
+        dropState = "o_plan_drop_no";
+        refusal = byMachine ? _t("Not linked to this method") : _t("Not authorized for this parameter");
+      } else if (drag) {
+        dropState = unusable ? "" : "o_plan_drop_ok";
+        refusal = unusable;
       }
       const hover = this.state.hover && this.state.hover.rowId === source.id ? this.state.hover : null;
+      const bookingCount = own.length === 1 ? _t("1 booking") : _t("%s bookings", own.length);
       return {
         key: source.id,
         id: source.id,
         name: source.name,
-        detail: byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : _t("%s bookings", own.length),
-        unusable: byMachine && ["under_repair", "retired"].includes(source.status),
+        detail: byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : bookingCount,
+        unusable: Boolean(unusable),
         height: lanes * LANE_HEIGHT + 8,
         shades,
         shadeClass: byMachine ? "o_plan_down" : "o_plan_overtime",
         dropState,
         refusal,
         hover,
-        bars: bars.map((bar) => this.bar(bar, scale)),
+        bars: bars.map((bar) => this.bar(bar, scale, selectedTestId)),
       };
     });
+  }
+
+  // Why the machine takes no booking now, from its status; empty when it is in use.
+  unusableReason(machine) {
+    return { under_repair: _t("Machine under repair"), retired: _t("Machine retired") }[machine.status] || "";
   }
 
   otherLabel(status) {
@@ -478,7 +517,8 @@ export class PlanningBoard extends Component {
   }
 
   // A bar too short for the whole sample code starts with its last part, so the truncated label still tells it apart.
-  barLabel(items, narrow) {
+  // keptUntil is when the last of the bar's measurements past their end lets the machine go, or null.
+  barLabel(items, narrow, keptUntil) {
     const booking = items[0];
     const code = narrow ? booking.code.split(".").pop() : booking.code;
     let label = this.state.mode === "machines" ? `${code} · ${booking.parameter}` : `${code} · ${booking.machine || booking.method}`;
@@ -486,29 +526,33 @@ export class PlanningBoard extends Component {
       const samples = new Set(items.map((item) => item.sample_id)).size;
       label = _t("%(method)s · %(samples)s/%(capacity)s", { method: booking.method, samples, capacity: booking.capacity });
     }
-    if (!booking.holds) {
+    if (!keptUntil) {
       return label;
     }
-    return booking.holdAt === OPEN_END ? _t("Kept until it ends · %s", label) : _t("Kept until %(end)s · %(label)s", { end: this.dayTime(booking.holdAt), label });
+    return +keptUntil === +OPEN_END ? _t("Kept until it ends · %s", label) : _t("Kept until %(end)s · %(label)s", { end: this.dayTime(keptUntil), label });
   }
 
-  bar(bar, scale) {
+  bar(bar, scale, selectedTestId) {
     const style = `left: ${bar.start}%; width: ${Math.max(bar.end - bar.start, 0.6)}%; top: ${bar.lane * LANE_HEIGHT + 4}px`;
     if (bar.other) {
       return { key: `o${bar.other.id}`, own: false, label: bar.other.holds ? _t("Other department, kept past its end") : this.otherLabel(bar.other.status), title: [this.span(bar.other.startAt, bar.other.endAt), bar.other.department].join("\n"), style };
     }
+    // A run's bar says what the whole run does: running while one of its measurements runs, pinned when one is.
     const items = bar.items;
     const booking = items[0];
-    let tone = `o_plan_bar_${booking.status}`;
+    const status = RUN_STATUSES.find((value) => items.some((item) => item.status === value)) || booking.status;
+    const holding = items.filter((item) => item.holds);
+    const keptUntil = holding.length ? DateTime.max(...holding.map((item) => item.holdAt)) : null;
+    let tone = `o_plan_bar_${status}`;
     if (items.some((item) => item.overrun || item.at_risk)) {
       tone += " o_plan_bar_danger";
     } else if (items.some((item) => item.priority === "urgent")) {
       tone += " o_plan_bar_urgent";
     }
-    if (booking.pinned) {
+    if (items.some((item) => item.pinned)) {
       tone += " o_plan_bar_pinned";
     }
-    if (booking.holds) {
+    if (keptUntil) {
       tone += " o_plan_bar_overrun";
     }
     const who = (item) => (item.held ? _t("%s (held by the plan)", item.person) : item.person);
@@ -523,19 +567,19 @@ export class PlanningBoard extends Component {
       testId: booking.test_id,
       bookingIds: items.map((item) => item.id),
       pullable,
-      draggable: booking.status === "proposed" || pullable,
-      label: this.barLabel(items, narrow),
+      draggable: status === "proposed" || pullable,
+      label: this.barLabel(items, narrow, keptUntil),
       title: [
         this.span(booking.startAt, booking.endAt),
         booking.method,
         booking.machine,
-        booking.status !== "proposed" ? _t("Booked by %s", booking.booked_by || _t("the plan")) : "",
+        status !== "proposed" ? _t("Booked by %s", booking.booked_by || _t("the plan")) : "",
         booking.finishedAt ? _t("Finished at %s", this.dayTime(booking.finishedAt)) : "",
         ...items.map((item) => [`${item.code} · ${item.parameter}`, who(item)].filter(Boolean).join(" · ")),
       ]
         .filter(Boolean)
         .join("\n"),
-      tone: tone + (items.some((item) => this.isSelected("booking", item.id)) ? " o_plan_selected" : ""),
+      tone: tone + (items.some((item) => item.test_id === selectedTestId) ? " o_plan_selected" : ""),
       style,
     };
   }
@@ -546,8 +590,9 @@ export class PlanningBoard extends Component {
     return this.data.queue.find((test) => test.id === testId);
   }
 
+  // Only a test whose booking the plan proposes is dragged; a scheduled one moves through a plan revision.
   canDrag(test) {
-    return Boolean(test.booking_id) && DRAGGABLE_STAGES.includes(test.stage);
+    return test.booking_status === "proposed";
   }
 
   // Whether the row takes the dragged test: a machine linked to its method, or a tester authorized for its parameter.
@@ -612,8 +657,7 @@ export class PlanningBoard extends Component {
 
   // How long the test takes on the row: on a machine, by the machine's link to its method; on a tester, as planned.
   minutesOn(test, rowId) {
-    const minutes = this.state.mode === "machines" ? test.minutes_by_machine[String(rowId)] || test.minutes : test.minutes;
-    return Math.ceil((minutes || SNAP_MINUTES) / SNAP_MINUTES) * SNAP_MINUTES;
+    return slotMinutes(this.state.mode === "machines" ? test.minutes_by_machine[String(rowId)] || test.minutes : test.minutes);
   }
 
   // The run of the test's method on the machine that is not started, has a place for its sample and covers the moment.
@@ -655,30 +699,40 @@ export class PlanningBoard extends Component {
     const overlaps = (item) => item.startAt && (item.holdAt || item.endAt) && item.startAt < end && (item.holdAt || item.endAt) > start;
     const heldBy = (item) => item.holds && overlaps(item);
     const byMachine = this.state.mode === "machines";
-    const busy = this.data.bookings.some(
-      (booking) => booking.test_id !== test.id && HOLDING_STATUSES.includes(booking.status) && (byMachine ? booking.machine_id : booking.person_id) === row.id && overlaps(booking)
-    );
-    const other = byMachine && this.data.others.some((item) => item.machine_id === row.id && overlaps(item));
+    const reserves = (item) => HOLDING_STATUSES.includes(item.status) && overlaps(item);
+    const busy = this.data.bookings.some((booking) => booking.test_id !== test.id && (byMachine ? booking.machine_id : booking.person_id) === row.id && reserves(booking));
+    const other = byMachine && this.data.others.some((item) => item.machine_id === row.id && reserves(item));
     const machine = byMachine && this.data.machines.find((item) => item.id === row.id);
     const down = machine && machine.downtimes.some(overlaps);
-    let tone = "ok";
-    let verdict = _t("Free");
-    if (run) {
-      verdict = _t("Joins the run: %(samples)s of %(capacity)s samples", { samples: run.samples.size + 1, capacity: run.capacity });
-    } else if (down) {
-      tone = "bad";
-      verdict = _t("Machine in maintenance");
-    } else if (this.data.bookings.some((item) => item.machine_id === row.id && byMachine && heldBy(item)) || (byMachine && this.data.others.some((item) => item.machine_id === row.id && heldBy(item)))) {
-      tone = "bad";
-      verdict = _t("Machine held by a measurement past its end");
-    } else if (busy || other) {
-      tone = "bad";
-      verdict = byMachine ? _t("Machine already booked") : _t("Tester already booked");
-    } else if (test.dueAt && end > test.dueAt) {
-      tone = "warn";
-      verdict = _t("Ends after its due date");
-    }
+    const unusable = machine && this.unusableReason(machine);
+    const holdsRow = (item) => item.machine_id === row.id && heldBy(item);
+    const held = byMachine && (this.data.bookings.some(holdsRow) || this.data.others.some(holdsRow));
+    const late = test.dueAt && end > test.dueAt;
+    const [tone, verdict] = this.slotVerdict({ unusable, run, down, held, taken: busy || other, byMachine, late });
     return { start, end, tone, verdict, time: `${start.toFormat("ccc HH:mm")} – ${end.toFormat("HH:mm")}` };
+  }
+
+  // The tone and the words of a slot's preview, the first reason that applies.
+  slotVerdict({ unusable, run, down, held, taken, byMachine, late }) {
+    if (unusable) {
+      return ["bad", unusable];
+    }
+    if (run) {
+      return ["ok", _t("Joins the run: %(samples)s of %(capacity)s samples", { samples: run.samples.size + 1, capacity: run.capacity })];
+    }
+    if (down) {
+      return ["bad", _t("Machine in maintenance")];
+    }
+    if (held) {
+      return ["bad", _t("Machine held by a measurement past its end")];
+    }
+    if (taken) {
+      return ["bad", byMachine ? _t("Machine already booked") : _t("Tester already booked")];
+    }
+    if (late) {
+      return ["warn", _t("Ends after its due date")];
+    }
+    return ["ok", _t("Free")];
   }
 
   // Where a dragged run would start over the moment: at the start of a run of its method it can join there, otherwise at
@@ -714,7 +768,7 @@ export class PlanningBoard extends Component {
       return;
     }
     const start = this.pullStart(run, row, moment);
-    const end = start.plus({ minutes: run.minutesByMachine[String(row.id)] });
+    const end = start.plus({ minutes: slotMinutes(run.minutesByMachine[String(row.id)]) });
     const left = this.scale.position(start);
     const key = `${row.id}|${+start}`;
     const known = this.verdicts.get(key);
@@ -804,53 +858,53 @@ export class PlanningBoard extends Component {
 
   // Actions
 
-  async book(bookingId, slot = {}) {
-    const action = await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
-    await this.action.doAction(action, { onClose: this.reloadOnClose });
+  // Runs a change and reads the board again: when the dialog it opens closes, otherwise at once, also when the server
+  // refused it, so the board never shows what was there before.
+  async run(call) {
+    let reload = true;
+    try {
+      const action = await call();
+      if (action && action.type) {
+        // A notice that asks to restore the screen would open the board anew, on its first department and day; the
+        // board reads itself again instead.
+        const shown = action.tag === "display_notification" ? { ...action, params: { ...action.params, next: undefined } } : action;
+        await this.action.doAction(shown, { onClose: this.reloadOnClose });
+        reload = action.target !== "new";
+      }
+    } finally {
+      if (reload) {
+        await this.load();
+      }
+    }
+  }
+
+  book(bookingId, slot = {}) {
+    return this.run(() => this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot));
   }
 
   // The server checks the slot again and moves every booking of the run, or none.
-  async pull(bookingIds, machineId, start) {
-    try {
-      await this.orm.call(BOOKING_MODEL, "action_pull_run", [bookingIds, machineId, serializeDateTime(start)]);
-    } finally {
-      await this.load();
-    }
+  pull(bookingIds, machineId, start) {
+    return this.run(() => this.orm.call(BOOKING_MODEL, "action_pull_run", [bookingIds, machineId, serializeDateTime(start)]));
   }
 
-  async wayOut(test, way) {
-    const action = await this.orm.call(PLANNING_MODEL, "action_way_out", [test.id, way]);
-    if (action) {
-      await this.action.doAction(action, { onClose: this.reloadOnClose });
-    } else {
-      await this.load();
-    }
+  wayOut(test, way) {
+    return this.run(() => this.orm.call(PLANNING_MODEL, "action_way_out", [test.id, way]));
   }
 
-  async planOvertime(personId = null) {
-    const action = await this.orm.call(PLANNING_MODEL, "action_plan_overtime", personId ? [personId] : []);
-    if (action) {
-      await this.action.doAction(action, { onClose: () => this.load() });
-    }
+  planOvertime(personId = null) {
+    return this.run(() => this.orm.call(PLANNING_MODEL, "action_plan_overtime", personId ? [personId] : []));
   }
 
-  async approve(bookingId, method = "action_approve") {
-    const action = await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
-    if (action && action.type) {
-      await this.action.doAction(action, { onClose: this.reloadOnClose });
-    } else {
-      await this.load();
-    }
+  approve(bookingId, method = "action_approve") {
+    return this.run(() => this.orm.call(BOOKING_MODEL, method, [[bookingId]]));
   }
 
-  async returnToPlan(bookingId) {
-    await this.orm.call(BOOKING_MODEL, "action_return_to_plan", [[bookingId]]);
-    await this.load();
+  returnToPlan(bookingId) {
+    return this.run(() => this.orm.call(BOOKING_MODEL, "action_return_to_plan", [[bookingId]]));
   }
 
-  async preempt(bookingId) {
-    const action = await this.orm.call(BOOKING_MODEL, "action_preempt", [[bookingId]]);
-    await this.action.doAction(action, { onClose: this.reloadOnClose });
+  preempt(bookingId) {
+    return this.run(() => this.orm.call(BOOKING_MODEL, "action_preempt", [[bookingId]]));
   }
 
   stamp(value) {
@@ -866,30 +920,49 @@ export class PlanningBoard extends Component {
     return this.data.queue.filter((test) => !test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample");
   }
 
-  openAssigning(tests) {
-    this.state.assigned = null;
-    this.state.assigning = { rows: tests.map((test) => ({ test, chosen: true })) };
+  get assignSuggestedLabel() {
+    return _t("Assign suggested (%s)", this.suggestions.length);
   }
 
-  async confirmAssigning() {
+  get assignedLabel() {
+    return _t("%s assigned.", this.state.assigned.assigned.length);
+  }
+
+  get queueLimitLabel() {
+    return _t("Only the first %s tests are listed.", this.data.queue_limit);
+  }
+
+  // The Assign panel and the details share the drawer's place, so opening one closes the other.
+  openAssigning(tests) {
+    Object.assign(this.state, { assigned: null, selected: null, assigning: { rows: tests.map((test) => ({ test, chosen: true })) } });
+  }
+
+  confirmAssigning() {
     const suggestions = {};
     for (const row of this.state.assigning.rows.filter((item) => item.chosen)) {
       suggestions[row.test.id] = row.test.suggested_tester_id;
     }
-    const result = await this.orm.call(PLANNING_MODEL, "action_assign_suggested", [this.data.department.id, suggestions]);
-    this.state.assigning = null;
-    this.state.assigned = result;
-    await this.load();
+    return this.run(async () => {
+      const result = await this.orm.call(PLANNING_MODEL, "action_assign_suggested", [this.data.department.id, suggestions]);
+      Object.assign(this.state, { assigning: null, assigned: result });
+    });
   }
 
-  async routeTest(test) {
-    const action = await this.orm.call(PLANNING_MODEL, "action_route_test", [test.id]);
-    await this.action.doAction(action, { onClose: this.reloadOnClose });
+  routeTest(test) {
+    return this.run(() => this.orm.call(PLANNING_MODEL, "action_route_test", [test.id]));
   }
 
-  async decideRequest(request, approve) {
-    await this.orm.call("medilab.plan.revision", approve ? "action_approve" : "action_reject", [[request.id]]);
-    await this.load();
+  // Approving tells when the plan changed meanwhile and the revision was worked out again for approval.
+  decideRequest(request, approve) {
+    return this.run(() => this.orm.call("medilab.plan.revision", approve ? "action_approve" : "action_reject", [[request.id]]));
+  }
+
+  closeTopmost() {
+    if (this.state.assigning) {
+      this.state.assigning = null;
+    } else {
+      this.state.selected = null;
+    }
   }
 
   async openRecord(model, id) {
@@ -899,12 +972,22 @@ export class PlanningBoard extends Component {
   // Details
 
   select(kind, id) {
-    this.state.selected = this.isSelected(kind, id) ? null : { kind, id };
+    Object.assign(this.state, { assigning: null, selected: this.isSelected(kind, id) ? null : { kind, id } });
   }
 
   isSelected(kind, id) {
     const selected = this.state.selected;
     return Boolean(selected && selected.kind === kind && selected.id === id);
+  }
+
+  // The test whose card and bars are highlighted, whether its card or one of its bars was selected.
+  get selectedTestId() {
+    const selected = this.state.selected;
+    if (!selected || selected.kind === "test") {
+      return selected?.id;
+    }
+    const booking = this.data.bookings.find((item) => item.id === selected.id);
+    return booking ? booking.test_id : null;
   }
 
   get detail() {
@@ -934,20 +1017,23 @@ export class PlanningBoard extends Component {
       actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), icon: "person_add", primary: true, run: () => this.openAssigning([test]) });
     }
     if (test.can_decide_move) {
-      actions.push({ key: "approve", label: _t("Approve move"), icon: "check", tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") });
-      actions.push({ key: "refuse", label: _t("Refuse move"), icon: "close", tone: "outline-danger", run: () => this.approve(test.booking_id, "action_refuse_move") });
+      actions.push(
+        { key: "approve", label: _t("Approve move"), icon: "check", tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") },
+        { key: "refuse", label: _t("Refuse move"), icon: "close", tone: "danger", run: () => this.approve(test.booking_id, "action_refuse_move") }
+      );
     } else if (test.stage === "to_approve") {
-      actions.push({ key: "approve", label: _t("Approve request"), icon: "check", primary: true, run: () => this.approve(test.booking_id) });
+      actions.push({ key: "approve", label: _t("Approve request"), icon: "check", tone: "success", run: () => this.approve(test.booking_id) });
     }
-    // A scheduled booking moves through a plan revision, so only a proposed one is booked or returned from here.
-    if (test.booking_status === "proposed") {
+    // A scheduled booking moves through a plan revision, so only a proposed one is booked or returned from here. A way
+    // out that does the same is offered once, among the ways out.
+    if (test.booking_status === "proposed" && !test.ways_out.includes("book")) {
       actions.push({ key: "book", label: test.tester_id ? _t("Book Machine") : _t("Assign and book"), icon: "event_available", primary: test.stage !== "to_approve", run: () => this.book(test.booking_id) });
-      if (test.pinned) {
-        actions.push({ key: "return", label: _t("Return to plan"), icon: "undo", run: () => this.returnToPlan(test.booking_id) });
-      }
+    }
+    if (test.booking_status === "proposed" && test.pinned && !test.ways_out.includes("return")) {
+      actions.push({ key: "return", label: _t("Return to plan"), icon: "undo", run: () => this.returnToPlan(test.booking_id) });
     }
     if (notStarted && this.data.can_preempt) {
-      actions.push({ key: "preempt", label: _t("Preempt booking"), icon: "event_busy", tone: "outline-danger", run: () => this.preempt(test.booking_id) });
+      actions.push({ key: "preempt", label: _t("Preempt booking"), icon: "event_busy", tone: "danger", run: () => this.preempt(test.booking_id) });
     }
     // The records behind the test open from quiet links under the actions.
     const links = [{ key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, test.id) }];
@@ -959,23 +1045,24 @@ export class PlanningBoard extends Component {
       subtitle: test.parameter,
       stage,
       priority: this.priorityLabel(test.priority),
-      atRisk: test.at_risk,
+      atRisk: this.atRisk(test),
       facts: [
         { key: "due", label: _t("Due"), value: test.dueAt ? this.dayTime(test.dueAt) : _t("No due date") },
-        { key: "return", label: _t("Customer date"), value: test.expected_return ? deserializeDate(test.expected_return).toLocaleString({ day: "numeric", month: "short" }) : "" },
+        { key: "return", label: _t("Expected return date"), value: test.expected_return ? deserializeDate(test.expected_return).toLocaleString({ day: "numeric", month: "short" }) : "" },
         { key: "reason", label: _t("Why urgent"), value: test.urgent_reason },
         { key: "tester", label: _t("Tester"), value: tester },
         { key: "method", label: _t("Method"), value: test.method },
         { key: "machine", label: _t("Machine"), value: test.machine },
         { key: "slot", label: _t("Slot"), value: test.startAt ? this.span(test.startAt, test.endAt) : "" },
         { key: "booked_by", label: _t("Booked by"), value: test.booking_status === "scheduled" ? test.booked_by || _t("The plan") : "" },
-        { key: "moved", label: _t("Was"), value: test.previousAt ? this.dayTime(test.previousAt) : "" },
+        { key: "moved", label: _t("Moved from"), value: test.previousAt ? this.dayTime(test.previousAt) : "" },
         { key: "move_request", label: _t("Asks to move to"), value: test.move_request },
         { key: "move_reason", label: _t("Reason to move"), value: test.move_reason },
         { key: "move_late", label: _t("Risk"), value: test.move_ends_late ? _t("The requested slot ends after the due date") : "" },
         { key: "move_refused", label: _t("Move refused"), value: test.move_refusal_reason },
         { key: "refusal", label: _t("Waiting"), value: test.refusal },
       ].filter((fact) => fact.value),
+      needsAttention: Boolean(test.attention),
       attention: this.attentionLabel(test),
       bottleneck: this.bottleneckLabel(test),
       ways: test.ways_out.map((way) => ({ key: way, label: this.wayOutLabel(way), run: () => this.wayOut(test, way) })),
@@ -989,9 +1076,9 @@ export class PlanningBoard extends Component {
       title: booking.code,
       subtitle: booking.parameter,
       stage: {
-        tone: { done: "muted", cancelled: "danger" }[booking.status] || "success",
+        tone: { done: "muted", cancelled: "danger" }[booking.status] || "primary",
         icon: { done: "task_alt", cancelled: "event_busy" }[booking.status] || "event_available",
-        text: `${{ done: _t("Done"), cancelled: _t("Cancelled") }[booking.status] || _t("Booked")} · ${this.span(booking.startAt, booking.endAt)}`,
+        text: this.bookingStageText(booking),
       },
       priority: this.priorityLabel(booking.priority),
       atRisk: booking.at_risk,
@@ -1000,11 +1087,20 @@ export class PlanningBoard extends Component {
         { key: "tester", label: _t("Tester"), value: booking.person },
         { key: "booked_by", label: _t("Booked by"), value: booking.booked_by || _t("The plan") },
       ].filter((fact) => fact.value),
+      needsAttention: false,
       attention: "",
       ways: [],
       actions: [],
       links: [{ key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, booking.id) }],
     };
+  }
+
+  bookingStageText(booking) {
+    const slot = this.span(booking.startAt, booking.endAt);
+    if (booking.status === "done") {
+      return _t("Done: %s", slot);
+    }
+    return booking.status === "cancelled" ? _t("Cancelled: %s", slot) : _t("Booked: %s", slot);
   }
 }
 

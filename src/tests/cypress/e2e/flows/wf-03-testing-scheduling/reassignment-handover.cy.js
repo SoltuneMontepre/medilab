@@ -1,9 +1,9 @@
+import { taskLabel } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import { search } from "../../../support/form";
-import { callAs } from "../../../support/odoo";
 import { reassign } from "./screens";
 import { scheduleState } from "./state";
-import { HEAD, PEOPLE, assignedNitrite, awayFromQuarterHour, book, releaseFixtures, resetFixtures } from "./setup";
+import { PEOPLE, assignedNitrite, awayFromQuarterHour, book, releaseFixtures, resetFixtures } from "./setup";
 
 const REASON = "Lý Văn Hùng is available for this analysis.";
 
@@ -23,16 +23,10 @@ describe("WF-03 the receiving side of a reassignment", () => {
       step("The test is booked, and the head moves its task to another tester");
       book(test).then((booking) => {
         reassign(test.task, PEOPLE.chemistryTester, REASON);
-        // The booking returns to the plan for the new assignee, and the head approves its new slot.
+        // The booking returns to the plan, which reserves a slot for the new assignee.
         scheduleState([test]).should((state) => {
           expect(state.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
           expect(state.tasks[0].reassign_reason).to.equal(REASON);
-          expect(state.bookings).to.have.length(1);
-          expect(state.bookings[0].status).to.equal("proposed");
-          expect(state.bookings[0].person_id[1]).to.equal("Lý Văn Hùng");
-        });
-        callAs(HEAD, "medilab.machine.booking", "action_approve", [[booking.id]]);
-        scheduleState([test]).should((state) => {
           expect(state.bookings.map((row) => [row.status, row.person_id[1]])).to.deep.equal([["scheduled", "Lý Văn Hùng"]]);
         });
 
@@ -40,13 +34,14 @@ describe("WF-03 the receiving side of a reassignment", () => {
         cy.signInAs("chemistry_tester");
         cy.visit("/odoo/my-tasks");
         search(sample.code);
-        cy.contains(".o_data_row", test.task.name).should("be.visible");
-        step("Its row opens the sample test, which shows the new tester, who assigned it and why it moved");
-        cy.contains(".o_data_row", test.task.name).find(".o_data_cell").first().click();
+        cy.contains(".o_data_row", taskLabel(test.task)).should("be.visible");
+        step("Its row opens the task, whose sample test shows the new tester, who assigned it and why it moved");
+        cy.contains(".o_data_row", taskLabel(test.task)).find(".o_data_cell").first().click();
+        cy.get(".o_ml_tw_drawer .o_ml_tw_doc_open_btn").should("be.visible").click();
         assignmentShows("Lý Văn Hùng", REASON);
-        // The log lists the move of the testing task; the reason stays on the form.
+        // The log lists the move under the testing task's name; the reason stays on the form.
         cy.contains(".o_audit_aside .o_kanban_record", "Assignee: Đặng Thị Lan → Lý Văn Hùng")
-          .should("contain", "Task")
+          .should("contain", test.task.name)
           .and("not.contain", REASON);
         cy.visit("/odoo/machine-schedule?view_type=list");
         search(booking.machine_id[1], { field: "Machine" });

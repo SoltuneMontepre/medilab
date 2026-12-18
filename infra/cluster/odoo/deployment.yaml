@@ -49,6 +49,14 @@ spec:
             - secretRef:
                 name: brevo
                 optional: true
+            # Optional: without the Bedrock secret Odoo still starts and the assistant is off.
+            - secretRef:
+                name: bedrock
+                optional: true
+            # Optional: without the VNPT SmartCA secret Odoo still starts and digital signing cannot sign.
+            - secretRef:
+                name: vnpt-smartca
+                optional: true
           env:
             - name: HOST
               value: medilab-db-rw
@@ -70,6 +78,8 @@ spec:
               value: "1"
             - name: MEDILAB_MOBILE_RELEASES_FILE
               value: /mnt/releases/mobile-catalog.json
+            - name: MEDILAB_PUBLIC_URL
+              value: https://lims.soltunemontepre.tech
           ports:
             - name: http
               containerPort: 8069

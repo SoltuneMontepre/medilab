@@ -7,7 +7,7 @@ from odoo.tests import tagged
 
 from .result_case import ResultCase
 from .scheduling_case import MONDAY
-from odoo.addons.sol_laboratory.constants.models import MODEL_LOCATION, MODEL_MACHINE, MODEL_OPERATIONS_BOARD
+from odoo.addons.sol_laboratory.constants.models import MODEL_LOCATION, MODEL_OPERATIONS_BOARD
 
 
 @freeze_time(MONDAY)
@@ -61,30 +61,35 @@ class TestOperationsBoard(ResultCase):
         self.assertEqual(row["person"], self.tester.name)
         self.assertIn(self.department.name, [department["name"] for department in data["departments"]])
 
-    def test_the_department_counts_its_machines_out_of_use_by_their_live_state(self):
-        self.slow.write(
-            {
-                "location_id": self.room.id,
-                "service_ids": [
-                    Command.create(
-                        {
-                            "kind": "maintenance",
-                            "downtime_start": MONDAY - timedelta(hours=1),
-                            "downtime_end": MONDAY + timedelta(hours=3),
-                        }
-                    )
-                ],
-            }
-        )
-        self.env[MODEL_MACHINE].create(
-            {"code": "AAS-OLD", "name": "AAS old", "location_id": self.room.id, "status": "retired"}
-        )
+    def test_a_test_whose_booking_missed_its_start_says_so(self):
+        def row():
+            return next(test for test in self.board(self.tester)["tests"] if test["id"] == self.test.id)
 
-        data = self.board(self.head)
+        self.assertFalse(row()["missed"])
+        with freeze_time(self.booking.starts_at + timedelta(minutes=5)):
+            self.env.invalidate_all()
+            self.assertTrue(row()["missed"])
 
-        row = next(row for row in data["departments"] if row["name"] == self.department.name)
-        self.assertEqual(row["machine_count"], 2)
-        self.assertEqual(row["unavailable_machines"], 1)
+    def test_a_machine_in_maintenance_counts_as_down_for_its_department(self):
+        self.slow.location_id = self.fast.location_id
+        self.slow.service_ids = [
+            Command.create(
+                {"kind": "maintenance", "downtime_start": MONDAY, "downtime_end": MONDAY + timedelta(hours=3)}
+            )
+        ]
+
+        department = next(row for row in self.board(self.head)["departments"] if row["name"] == self.department.name)
+
+        self.assertEqual((department["unavailable_machines"], department["machine_count"]), (1, 2))
+
+    def test_only_a_test_whose_task_waits_for_a_tester_is_unassigned_work(self):
+        waiting, queued = self.new_test(), self.new_test()
+        (waiting | queued).sample_id.request_id.write({"status": "confirmed"})
+        self.testing_task(queued)
+
+        department = next(row for row in self.board(self.head)["departments"] if row["name"] == self.department.name)
+
+        self.assertEqual(department["unassigned_tests"], 1)
 
     def test_a_person_outside_the_laboratory_has_no_board(self):
         outsider = self.create_person("Tran Van Giang", login="giang.tran")

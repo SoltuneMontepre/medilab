@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES
+from odoo.addons.sol_laboratory.models.testing.machine_booking import OPEN_STATUSES as OPEN_BOOKING_STATUSES
 from odoo.addons.sol_laboratory.services.type_values import value_as
 
 if TYPE_CHECKING:
@@ -29,7 +30,6 @@ if TYPE_CHECKING:
 else:
     PlanningBoardBase = object
 
-OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
 # How many days ahead the board plans, and back it shows what was booked.
 HORIZON_DAYS = 14
 HISTORY_DAYS = 60
@@ -64,7 +64,8 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
         window_start = self.env[MODEL_SAMPLE]._company_datetime(first, 0)
         window_end = self.env[MODEL_SAMPLE]._company_datetime(first + timedelta(days=days), 0)
         now = fields.Datetime.now()
-        tests = self._queue_tests(department)
+        queued = self._queue_tests(department)
+        tests = queued[:QUEUE_LIMIT]
         bookings = self._window_bookings(department, window_start, window_end)
         machines = self._planning_machines(department, tests, bookings)
         people = self._planning_people(department, tests, bookings)
@@ -83,7 +84,8 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "department": {"id": department.id, "name": department.name},
             "departments": [{"id": item.id, "name": item.name} for item in departments],
             "queue": self._queue_rows(department, tests, now),
-            "queue_limited": len(tests) >= QUEUE_LIMIT,
+            "queue_limit": QUEUE_LIMIT,
+            "queue_limited": len(queued) > QUEUE_LIMIT,
             "bookings": [self._booking_row(booking, now, capacities) for booking in bookings],
             "others": self._other_rows(department, machines, window_start, window_end, now),
             "machines": self._machine_rows(machines, window_start, window_end),
@@ -176,7 +178,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
 
     def _queue_tests(self, department):
         """The open sample tests of the department's testing tasks, in the order the plan places them; pinned
-        proposals first, where the head or tester put them."""
+        proposals first, where the head or tester put them. The board lists the first QUEUE_LIMIT."""
         tasks = (
             self.env[MODEL_TASK]
             .sudo()
@@ -195,7 +197,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             proposal = test.booking_ids.filtered(lambda booking: booking.status == "proposed")[:1]
             return (not (proposal.is_pinned and proposal.starts_at), keys[test.id])
 
-        return tests.sorted(order)[:QUEUE_LIMIT]
+        return tests.sorted(order)
 
     def _queue_rows(self, department, tests, now):
         people = self.env[MODEL_MACHINE_BOOKING]._authorized_people(department, tests)
@@ -231,7 +233,6 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "status": test.status,
             "priority": test.priority or "normal",
             "urgent_reason": test.urgent_reason or "",
-            "marked_urgent": test.marked_urgent,
             "due": _stamp(test.due_date),
             "expected_return": fields.Date.to_string(test.sample_id.request_id.committed_date)
             if test.sample_id.request_id.committed_date
@@ -239,7 +240,6 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "at_risk": test.at_risk,
             "tester_not_free": test.tester_not_free,
             "outsourcing_suggested": test.outsourcing_suggested,
-            "task_id": task.id if task else False,
             "tester": task.assignee_id.name if task and task.assignee_id else "",
             "tester_id": task.assignee_id.id if task and task.assignee_id else False,
             "suggested_tester": booking.held_person_id.name or "" if booking.status == "proposed" else "",
@@ -260,7 +260,6 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "end": _stamp(booking.ends_at),
             "previous_start": _stamp(booking.previous_start),
             "machine": booking.machine_id.name or "",
-            "machine_id": booking.machine_id.id or False,
             "method": booking.method_id.name or "",
             "method_id": booking.method_id.id or False,
             "sample_id": test.sample_id.id,
@@ -352,12 +351,10 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "held": not booking.person_id and bool(booking.held_person_id),
             "start": _stamp(booking.starts_at),
             "end": _stamp(booking.ends_at),
-            "due": _stamp(booking.due_date),
             "status": booking.status,
             "priority": booking.priority or "normal",
             "at_risk": booking.at_risk,
             "pinned": booking.is_pinned,
-            "missed": booking.is_missed,
             "booked_by": booking.booked_by_id.name or "",
             "overrun": booking.status == "in_progress" and bool(booking.ends_at) and booking.ends_at <= now,
             "holds": bool(booking._holds_until(now)),
@@ -383,7 +380,6 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
                 "status": booking.status,
                 "start": _stamp(booking.starts_at),
                 "end": _stamp(booking.ends_at),
-                "overrun": booking.status == "in_progress" and bool(booking.ends_at) and booking.ends_at <= now,
                 "holds": bool(booking._holds_until(now)),
                 "estimated_end": _stamp(booking.estimated_end),
             }

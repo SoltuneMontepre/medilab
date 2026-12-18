@@ -1,0 +1,306 @@
+{
+ "account_move": [
+  9,
+  1
+ ],
+ "account_move__account_payment": [
+  9,
+  0
+ ],
+ "account_payment": [
+  10,
+  0
+ ],
+ "accreditation_certificate": [
+  9,
+  4
+ ],
+ "accreditation_scope_line": [
+  10,
+  4
+ ],
+ "accreditation_scope_line_parameter_rel": [
+  7,
+  3
+ ],
+ "accreditation_scope_line_sample_type_rel": [
+  8,
+  5
+ ],
+ "approval_chain": [
+  0,
+  8
+ ],
+ "approval_level": [
+  0,
+  7
+ ],
+ "calendar_event": [
+  7,
+  8
+ ],
+ "cancellation_request": [
+  10,
+  3
+ ],
+ "change_request": [
+  1,
+  8
+ ],
+ "customer": [
+  6,
+  0
+ ],
+ "handover_record": [
+  0,
+  3
+ ],
+ "handover_record_sample": [
+  1,
+  3
+ ],
+ "hr_department": [
+  3,
+  6
+ ],
+ "hr_employee": [
+  3,
+  8
+ ],
+ "hr_version": [
+  2,
+  8
+ ],
+ "location": [
+  6,
+  7
+ ],
+ "machine": [
+  5,
+  8
+ ],
+ "machine_booking": [
+  4,
+  7
+ ],
+ "machine_method": [
+  5,
+  7
+ ],
+ "machine_service": [
+  6,
+  8
+ ],
+ "measurement_unit": [
+  6,
+  6
+ ],
+ "order_sample": [
+  7,
+  4
+ ],
+ "order_template": [
+  6,
+  1
+ ],
+ "order_template_line": [
+  5,
+  1
+ ],
+ "overtime": [
+  2,
+  7
+ ],
+ "parameter_authorization": [
+  1,
+  2
+ ],
+ "parameter_group": [
+  4,
+  2
+ ],
+ "parameter_method": [
+  4,
+  5
+ ],
+ "parameter_method_sample_type": [
+  5,
+  5
+ ],
+ "parameter_price": [
+  5,
+  2
+ ],
+ "payment_request": [
+  10,
+  1
+ ],
+ "person": [
+  2,
+  6
+ ],
+ "plan_revision": [
+  3,
+  7
+ ],
+ "plan_revision_move": [
+  4,
+  8
+ ],
+ "product_product": [
+  9,
+  3
+ ],
+ "product_template": [
+  7,
+  2
+ ],
+ "quality_registration": [
+  4,
+  1
+ ],
+ "quality_registration_parameter_method_rel": [
+  4,
+  3
+ ],
+ "quotation": [
+  9,
+  2
+ ],
+ "rating_rating": [
+  8,
+  1
+ ],
+ "regulation": [
+  6,
+  5
+ ],
+ "regulation_limit": [
+  5,
+  3
+ ],
+ "regulation_sample_type_rel": [
+  9,
+  6
+ ],
+ "report_template": [
+  1,
+  0
+ ],
+ "report_template_version": [
+  0,
+  1
+ ],
+ "request_party": [
+  7,
+  0
+ ],
+ "res_partner": [
+  1,
+  1
+ ],
+ "sale_order": [
+  8,
+  2
+ ],
+ "sale_order_line": [
+  8,
+  4
+ ],
+ "sample": [
+  3,
+  4
+ ],
+ "sample_handover": [
+  1,
+  5
+ ],
+ "sample_return": [
+  2,
+  5
+ ],
+ "sample_test": [
+  3,
+  5
+ ],
+ "sample_type": [
+  7,
+  5
+ ],
+ "sampling_requirement": [
+  7,
+  6
+ ],
+ "service_package": [
+  6,
+  4
+ ],
+ "service_package_line": [
+  5,
+  4
+ ],
+ "service_package_sample_type_rel": [
+  6,
+  3
+ ],
+ "signature": [
+  1,
+  7
+ ],
+ "subcontract_dispatch": [
+  1,
+  6
+ ],
+ "subcontract_dispatch_test_rel": [
+  0,
+  6
+ ],
+ "subcontractor": [
+  0,
+  4
+ ],
+ "support_request": [
+  7,
+  1
+ ],
+ "tax": [
+  6,
+  2
+ ],
+ "test_parameter": [
+  3,
+  3
+ ],
+ "test_parameter_group_rel": [
+  3,
+  2
+ ],
+ "test_parameter_sample_type_rel": [
+  4,
+  4
+ ],
+ "test_report": [
+  0,
+  2
+ ],
+ "test_request": [
+  3,
+  1
+ ],
+ "test_result": [
+  4,
+  6
+ ],
+ "testing_field": [
+  8,
+  7
+ ],
+ "testing_method": [
+  8,
+  6
+ ],
+ "testing_method_step": [
+  7,
+  7
+ ]
+}

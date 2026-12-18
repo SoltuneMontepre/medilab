@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_assistant_action"
+        action="action_medilab_assistant_action"
+        parent="sol_laboratory.menu_audit_root"
+        sequence="25"
+        groups="sol_laboratory.group_permission_assistant_action_read_all"
+    />
+    <menuitem
+        id="menu_assistant_limit_request"
+        action="action_medilab_assistant_limit_request"
+        parent="sol_laboratory.menu_laboratory_configuration"
+        sequence="15"
+        groups="sol_laboratory.group_permission_assistant_limit_request_read_all"
+    />
+</odoo>

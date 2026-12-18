@@ -6,6 +6,8 @@ How screens look, so the same meaning always has the same look.
 
 Buttons, status badges and list rows take their color from what they mean. The colors are the theme tokens in `sol_theme/static/src/scss/tokens.scss`, which `odoo_variables.scss` maps onto Odoo's theme colors, so views use the Odoo classes and stylesheets use the tokens; neither repeats a color code.
 
+`sol_theme` is optional, so the stylesheets of the other modules get the tokens from `sol_laboratory/static/src/system/token_defaults.scss` when it is not installed. That file gives each token they use a value in Odoo's own look with `!default`, and `sol_theme` sets its own values first. A token a stylesheet starts to use gets its default in the same change; `test_theme_token_defaults.py` fails when one is missing.
+
 | Meaning                                   | Color  | Token                     | Buttons                                              | Statuses and rows                                                  |
 | ----------------------------------------- | ------ | ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
 | Destroys, stops or refuses                | Red    | `$ml-danger`              | `btn-danger`: cancel, delete, reject, release a lock | `decoration-danger`: cancelled, rejected, failed, overdue          |

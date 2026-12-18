@@ -26,6 +26,9 @@ packages = ["odoo_intelligence"]
 [tool.hatch.metadata]
 allow-direct-references = true
 
+[tool.uv]
+link-mode = "copy"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

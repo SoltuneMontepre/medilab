@@ -1,6 +1,7 @@
 import base64
 import io
 import os
+import secrets
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
@@ -14,19 +15,19 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_DIGITAL_SIGNATURE,
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 from odoo.addons.sol_laboratory.constants.signing import CERTIFICATE_REVOKED
 from odoo.addons.sol_laboratory.services.report_stamp import marker
-from odoo.addons.sol_laboratory.services.viettel_sign_client import (
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
     CLIENT_ID,
     CLIENT_SECRET,
-    PROFILE_ID,
     USER_ID,
-    ViettelSignClient,
-    ViettelSignError,
+    VnptSmartcaClient,
+    VnptSmartcaError,
 )
 from odoo.addons.sol_laboratory.tests.report_pdfs import report_pdf
 
-CREDENTIAL = "0312345678-998_2475106_20260101"
-ACCOUNT = {CLIENT_ID: "medilab", CLIENT_SECRET: "client-secret", PROFILE_ID: "profile", USER_ID: "MST_0312345678-998"}
-SIGN_HASH = "/vtss/service/signHash"
+CREDENTIAL = secrets.token_hex(16)
+ACCOUNT = {CLIENT_ID: "4330-medilab.apps.smartcaapi.com", CLIENT_SECRET: "client-secret", USER_ID: "0312345678"}
+SIGN_PATHS = ("/v1/signatures/sign", "/v2/signatures/sign")
+ACTIVE = "Đang hoạt động"
 
 
 def self_signed(name, days):
@@ -61,9 +62,10 @@ def patch_report_pdf(case, pdf=None, renders=None):
     case.patch(type(case.env["ir.actions.report"]), "_pre_render_qweb_pdf", pre_render)
 
 
-class FakeViettelSign:
-    """Viettel Sign as its API answers: it logs in, reports the laboratory's certificate and signs hashes with its key.
-    While down, every call fails as an unreachable service does."""
+class FakeSmartca:
+    """VNPT SmartCA as its API answers: it reports the laboratory's certificate and signs hashes with its key, once the
+    certificate holder confirmed in the app, which they do at once unless they refuse. While down, every call fails as an
+    unreachable service does."""
 
     def __init__(self, key, der):
         self.key = key
@@ -71,35 +73,67 @@ class FakeViettelSign:
         # The key that signs hashes; another key than the certificate's makes signatures it does not verify.
         self.signing_key = key
         self.down = False
-        self.certificate_status = "valid"
-        self.key_status = "ENABLED"
+        # True while the certificate holder refuses every signing in the app.
+        self.refusing = False
+        self.certificate_status: str | None = ACTIVE
         self.calls = []
+        # Signatures waiting to be read, by the transaction id the client sent.
+        self.confirmed = {}
 
-    def post(self, client, path, payload, token=None):
-        self.calls.append((path, payload, token))
+    def post(self, client, path, payload, accept_refusal=False):
         if self.down:
-            raise ViettelSignError("Viettel Sign could not be reached: ConnectionError")
-        if path.endswith("/login"):
-            return {"access_token": "session", "token_type": "Bearer", "expires_in": "3600"}
-        if path.endswith("/certificates/info"):
-            return [
-                {
-                    "credential_id": CREDENTIAL,
-                    "key": {"status": self.key_status, "algo": ["1.2.840.113549.1.1.1"], "len": 2048},
-                    "cert": {"status": self.certificate_status, "certificates": [base64.b64encode(self.der).decode()]},
-                    "authMode": "implicit",
-                }
-            ]
-        digest = base64.b64decode(payload["hash"][0])
+            raise VnptSmartcaError("VNPT SmartCA could not be reached: ConnectionError")
+        self.calls.append((path, payload))
+        if path.endswith("/get_certificate"):
+            return {
+                "status_code": 200,
+                "message": "Success",
+                "data": {
+                    "user_certificates": [
+                        {
+                            "service_type": "SMARTCA",
+                            "cert_id": "047db43a-4038-471f-9843-cc52e0b5a194",
+                            "cert_status": self.certificate_status,
+                            "serial_number": CREDENTIAL,
+                            "cert_data": base64.b64encode(self.der).decode(),
+                            "chain_data": {"ca_cert": None, "root_cert": None},
+                            "transaction_id": payload["transaction_id"],
+                        }
+                    ]
+                },
+            }
+        if path.endswith("/status"):
+            transaction = path.split("/")[-2]
+            if transaction not in self.confirmed:
+                return {"status_code": 404, "message": "sig_tran_not_exist", "data": None}
+            if self.refusing:
+                self.confirmed.pop(transaction)
+                return {"status_code": 200, "message": "REJECTED", "data": {"signatures": None}}
+            return {
+                "status_code": 200,
+                "message": "SUCCESS",
+                "data": {"transaction_id": transaction, "signatures": [self.confirmed.pop(transaction)]},
+            }
+        sign_file = payload["sign_files"][0]
+        digest = bytes.fromhex(sign_file["data_to_be_signed"])
         signature = self.signing_key.sign(digest, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))
-        return {"signatures": [base64.b64encode(signature).decode()]}
+        self.confirmed[payload["transaction_id"]] = {
+            "doc_id": sign_file["doc_id"],
+            "signature_value": base64.b64encode(signature).decode(),
+            "timestamp_signature": None,
+        }
+        return {
+            "status_code": 200,
+            "message": "sig_wait_for_user_confirm",
+            "data": {"transaction_id": payload["transaction_id"], "tran_code": f"tran-{len(self.calls)}"},
+        }
 
     def signings(self):
-        return [call for call in self.calls if call[0] == SIGN_HASH]
+        return [call for call in self.calls if call[0] in SIGN_PATHS]
 
 
 class SigningCase(ReportCase):
-    """Digital signing is on, with a Viettel Sign account whose laboratory certificate is valid for a year. Reports
+    """Digital signing is on, with a VNPT SmartCA subscriber whose laboratory certificate is valid for a year. Reports
     render, and ONLYOFFICE converts prepared reports, as a page with the report's signature box, since tests have no
     PDF engine."""
 
@@ -112,12 +146,11 @@ class SigningCase(ReportCase):
 
     def setUp(self):
         super().setUp()
-        self.viettel = FakeViettelSign(self.key, self.der)
-        viettel = self.viettel
+        self.smartca = smartca = FakeSmartca(self.key, self.der)
         self.patch(
-            ViettelSignClient,
+            VnptSmartcaClient,
             "_post",
-            lambda client, path, payload, token=None: viettel.post(client, path, payload, token),
+            lambda client, path, payload, accept_refusal=False: smartca.post(client, path, payload, accept_refusal),
         )
         self.startPatcher(patch.dict(os.environ, ACCOUNT))
         # The reports rendered, by their ids.

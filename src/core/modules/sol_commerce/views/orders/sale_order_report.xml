@@ -31,6 +31,15 @@
             <span>Quantity</span>
         </xpath>
         <xpath expr="//td[@name='td_product_quantity']/span[@t-field='line.product_uom_id']" position="replace" />
+        <!-- Each way of testing shows by its method, never by the party that performs it. -->
+        <xpath expr="//td[@name='td_product_name']//span[@t-field='line.label']" position="after">
+            <div
+                t-if="line.parameter_method_id"
+                class="text-muted"
+                name="medilab_line_method"
+                t-out="line.parameter_method_id.sudo().method_id.display_name"
+            />
+        </xpath>
         <!-- Every line is numbered and the lines print in a ruled table. -->
         <xpath expr="//t[@t-set='line_counter']" position="attributes">
             <attribute name="t-if">True</attribute>

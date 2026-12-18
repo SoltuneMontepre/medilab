@@ -44,7 +44,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         # Why the sanity check finds the value unusual now, shown to the tester before sending; empty once it is sent.
         check_preview = fields.Text(string="Warning", compute="_compute_check_preview")
         # The recorded measurement at its original precision, with its unit when numeric.
-        measurement_display = fields.Char(string="Result", compute="_compute_measurement_display")
+        measurement_display = fields.Char(string="Measured Result", compute="_compute_measurement_display")
         # The copied regulation limit and its unit on one line; empty without a limit.
         limit_display = fields.Char(string="Regulation Limit", compute="_compute_limit_display")
         # The mean of approved results for the way and sample type plus or minus the allowed standard deviations.

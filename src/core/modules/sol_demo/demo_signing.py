@@ -12,28 +12,29 @@ from odoo import fields
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_JOB_ITEM, MODEL_SIGNING_CERTIFICATE
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
-from odoo.addons.sol_laboratory.services.viettel_sign_client import ViettelSignError
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import VnptSmartcaError
 
 LABORATORY = "Phòng Thử Nghiệm MediLab"
-CERTIFICATE_AUTHORITY = "Viettel-CA (demo)"
+CERTIFICATE_AUTHORITY = "VNPT-CA (demo)"
 DAYS_LEFT = 15
-# Why the demo's Viettel Sign fails.
-UNREACHABLE = "Viettel Sign could not be reached: ConnectionError"
+# Why the demo's VNPT SmartCA fails.
+UNREACHABLE = "VNPT SmartCA could not be reached: ConnectionError"
 
 
 def seed_signing(env):
-    """The laboratory's certificate at Viettel Sign, 15 days from its expiry, the report sent by post issued with its
-    PDF digitally signed with it, and a report pending digital signing because Viettel Sign failed when the lab head
-    signed it. A key made for the demo stands in for Viettel Sign, which the demo cannot call."""
+    """The laboratory's certificate at VNPT SmartCA, 15 days from its expiry, the report sent by post issued with its
+    PDF digitally signed with it, and a report pending digital signing because VNPT SmartCA failed when the lab head
+    signed it. A key made for the demo stands in for VNPT SmartCA, which the demo cannot call."""
     if env.ref("sol_demo.demo_signing_certificate_laboratory", raise_if_not_found=False):
         return
     key, chain = _chain()
     certificates = env[MODEL_SIGNING_CERTIFICATE]
-    # Stored the way Viettel Sign reports a certificate.
+    # Stored the way VNPT SmartCA reports a certificate.
     reported = {
-        "credential_id": "0312345678-998_2475106_demo",
-        "key": {"status": "ENABLED"},
-        "cert": {"status": "valid", "certificates": [base64.b64encode(der).decode() for der in chain]},
+        "serial_number": format(x509.load_der_x509_certificate(chain[0]).serial_number, "x"),
+        "cert_status": "Đang hoạt động",
+        "cert_data": base64.b64encode(chain[0]).decode(),
+        "chain_data": {"ca_cert": base64.b64encode(chain[1]).decode(), "root_cert": None},
     }
     certificate = certificates.create(certificates._reported_values(reported, fields.Datetime.now()))
     records = [("demo_signing_certificate_laboratory", certificate)]
@@ -41,10 +42,10 @@ def seed_signing(env):
     by_post = env.ref("sol_demo.demo_test_report_by_post")
     # The reports wait for a prepared PDF when the demo templates could not be seeded.
     if by_post.candidate_ids:
-        with _viettel_sign(env, lambda digest: key.sign(digest, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))):
+        with _smartca_sign(env, lambda digest: key.sign(digest, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))):
             by_post.with_user(lab_head).action_sign()
         pending = env.ref("sol_demo.demo_test_report_pending")
-        with _viettel_sign(env, None):
+        with _smartca_sign(env, None):
             pending.with_user(lab_head).action_sign()
         # The signing job gave up after its attempts, so it waits for someone to retry it rather than for the job, which
         # would issue the report unsigned while digital signing is off.
@@ -58,22 +59,20 @@ def seed_signing(env):
 
 
 @contextmanager
-def _viettel_sign(env, sign):
-    """Digital signing on, with Viettel Sign signing hashes through sign, or unreachable when sign is None."""
+def _smartca_sign(env, sign):
+    """Digital signing on, with VNPT SmartCA signing hashes through sign, or unreachable when sign is None."""
 
-    class DemoViettelSign:
-        def sign_hash(self, credential_id, digest, name):
+    class DemoSmartca:
+        def sign_hash(self, credential_id, digest, name, description=None):
             if sign is None:
-                raise ViettelSignError(UNREACHABLE)
+                raise VnptSmartcaError(UNREACHABLE)
             return sign(digest)
 
     parameters = env["ir.config_parameter"].sudo()
     enabled = parameters.get_bool(DIGITAL_SIGNING_PARAMETER)
     parameters.set_bool(DIGITAL_SIGNING_PARAMETER, True)
     try:
-        with patch(
-            "odoo.addons.sol_laboratory.models.mixins.digital_signing_mixin.viettel_sign_client", DemoViettelSign
-        ):
+        with patch("odoo.addons.sol_laboratory.models.mixins.digital_signing_mixin.vnpt_smartca_client", DemoSmartca):
             yield
     finally:
         parameters.set_bool(DIGITAL_SIGNING_PARAMETER, enabled or None)

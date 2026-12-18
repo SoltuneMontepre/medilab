@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_person_form_assistant" model="ir.ui.view">
+        <field name="name">medilab.person.form.inherit.sol_assistant</field>
+        <field name="model">medilab.person</field>
+        <field name="inherit_id" ref="sol_laboratory.view_medilab_person_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']/.." position="inside">
+                <field name="assistant_own_limit" />
+                <field name="assistant_daily_tokens" invisible="not assistant_own_limit" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

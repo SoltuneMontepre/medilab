@@ -8,7 +8,7 @@ const ROLES = [
   "tester",
   "chemistry_tester",
   "microbiology_tester",
-  "head_of_department",
+  "head_of_chemistry",
   "head_of_microbiology",
   "lab_head",
   "subcontractor",
@@ -32,7 +32,7 @@ describe("Demo role sessions", () => {
   }
 
   it("opens and reads a demo record by its external ID", () => {
-    cy.signInAs("head_of_department");
+    cy.signInAs("head_of_chemistry");
     cy.openRecord("sol_demo.demo_test_result_retest").then(({ model, id }) => {
       expect(model).to.equal("medilab.test.result");
       cy.location("pathname").should("include", `/medilab.test.result/${id}`);

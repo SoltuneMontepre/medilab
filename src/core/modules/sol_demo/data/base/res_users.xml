@@ -67,10 +67,10 @@
         <field name="partner_id" ref="demo_res_partner_microbiology_tester" />
         <field name="group_ids" eval="[Command.set([ref('base.group_user')])]" />
     </record>
-    <record id="demo_res_users_head_of_department" model="res.users">
-        <field name="login">demo.head_of_department</field>
+    <record id="demo_res_users_head_of_chemistry" model="res.users">
+        <field name="login">demo.head_of_chemistry</field>
         <field name="tz">Asia/Ho_Chi_Minh</field>
-        <field name="partner_id" ref="demo_res_partner_head_of_department" />
+        <field name="partner_id" ref="demo_res_partner_head_of_chemistry" />
         <field name="group_ids" eval="[Command.set([ref('base.group_user')])]" />
     </record>
     <record id="demo_res_users_head_of_microbiology" model="res.users">

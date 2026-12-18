@@ -1,0 +1,18 @@
+# What is my to-do list?
+Keywords: to-do list, todo, my tasks, open tasks, deadline, overdue, late, due today, red, yellow, Tasks app, activities menu, completed tasks, việc cần làm, nhiệm vụ, quá hạn, đến hạn
+Your to-do list shows your open tasks, soonest deadline first, each with how soon it is due:
+
+- A deadline before today is shown in red: the task is overdue.
+- A deadline today is shown in yellow.
+
+Clicking a task opens its document at the action to take, such as entering a result or signing.
+
+**Where to find it.** The Tasks app opens on the operations board for the people of the laboratory. The board links to your open and overdue tasks, the tasks you can claim and what waits for your approval or signature: results to approve, laboratory file versions to sign and bookings to approve. Anyone else opens on their tasks. Your tasks, your finished tasks and all the tasks you can see open as a list, a calendar or a timeline.
+
+**Activities menu.** The activities menu in the top bar lists your open tasks as one group beside Odoo's own activities, counting the tasks late before today and due today, with those due later. Choosing the group opens your tasks. Waiting work is always a task, never an Odoo activity; the menu only shows it.
+
+**What you see without permissions.** Every person sees the tasks assigned to them and the queues they can claim from without any permission. Seeing other people's tasks needs the task permissions, such as those of the person's department for a head of department.
+
+**Finished tasks.** Done tasks move to your completed list.
+
+Source: docs/functional/shared.md

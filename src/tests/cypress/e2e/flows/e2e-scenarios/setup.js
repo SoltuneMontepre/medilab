@@ -1,4 +1,4 @@
-import { newRecord, pick, save } from "../../../support/form";
+import { newRecord, openTab, pick, save } from "../../../support/form";
 import { callAs, refAs } from "../../../support/odoo";
 import { BOTTLE, receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
@@ -12,7 +12,7 @@ export const SALES = "demo.sales";
 export const HEAD_OF_SALES = "demo.head_of_sales";
 export const ACCOUNTANT = "demo.accountant";
 export const STAFF = "demo.sample_delivery_staff";
-export const HEAD = "demo.head_of_department";
+export const HEAD = "demo.head_of_chemistry";
 export const TESTER = "demo.tester";
 export const LAB_HEAD = "demo.lab_head";
 export const SUBCONTRACTOR = "demo.subcontractor";
@@ -201,9 +201,8 @@ export function labHeadIssues(report) {
   cy.signInAs("lab_head");
   cy.openRecord(report);
   reviewPdfDownload(report);
-  cy.signRecord();
-  cy.get(".modal:visible .modal-footer .btn-primary").click();
-  cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+  cy.signRecord("action_request_sign", { confirm: true });
+  cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
   return cy.then(() => cy.wrap(prepared, { log: false }));
 }
 
@@ -251,6 +250,7 @@ export function counterOrder() {
   pick("customer_id", "Công ty TNHH Nước Uống Sạch");
   pick("partner_id", "Phạm Thị Hoa");
   cy.get(".o_field_widget[name=expected_collection_date] input").type(`${pickupDay("en-GB")}{enter}`);
+  openTab("order_lines");
   cy.get(".o_field_widget[name=product_line_ids] .o_field_x2many_list_row_add button").first().click();
   pick("product_template_id", "Chì (Pb)");
   save();

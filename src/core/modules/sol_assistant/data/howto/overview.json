@@ -1,0 +1,211 @@
+{
+  "document_type": "overview",
+  "model": null,
+  "module": "sol_laboratory",
+  "screen": {
+    "action": "sol_laboratory.action_medilab_overview",
+    "path": "overview",
+    "menu": ["Reports", "Overview"],
+    "layout": {
+      "tabs": [],
+      "sections": [
+        {"name": "o_overview_deadlines", "label": "Deadlines", "tab": ""},
+        {"name": "test_requests", "label": "Test Requests", "tab": ""},
+        {"name": "samples", "label": "Samples", "tab": ""},
+        {"name": "sample_tests", "label": "Sample Tests", "tab": ""},
+        {"name": "handovers", "label": "Department Handovers", "tab": ""},
+        {"name": "orders", "label": "Orders", "tab": ""},
+        {"name": "invoices", "label": "Invoices", "tab": ""}
+      ],
+      "buttons": [
+        {"name": "refresh", "label": "Refresh", "section": "", "runs": "refresh", "shows": "Always"},
+        {"name": "overdue", "label": "Overdue", "section": "o_overview_deadlines", "runs": "medilab.overview.get_tile_action", "shows": "When test requests or sample tests are past their date"},
+        {"name": "due_today", "label": "Due today", "section": "o_overview_deadlines", "runs": "medilab.overview.get_tile_action", "shows": "When test requests or sample tests are due today"},
+        {"name": "due_soon", "label": "Due in the next 3 days", "section": "o_overview_deadlines", "runs": "medilab.overview.get_tile_action", "shows": "When test requests or sample tests are due in the next three days"},
+        {"name": "total", "label": "Total", "section": "", "runs": "medilab.overview.get_tile_action", "shows": "On each section with a total"},
+        {"name": "rejected_results", "label": "Rejected results", "section": "sample_tests", "runs": "medilab.overview.get_tile_action", "shows": "In the Sample Tests section"},
+        {"name": "expected", "label": "Samples expected", "section": "handovers", "runs": "medilab.overview.get_tile_action", "shows": "In the Department Handovers section"},
+        {"name": "central_store", "label": "In the central store", "section": "handovers", "runs": "medilab.overview.get_tile_action", "shows": "In the Department Handovers section"},
+        {"name": "on_the_way", "label": "On the way to a department", "section": "handovers", "runs": "medilab.overview.get_tile_action", "shows": "In the Department Handovers section"},
+        {"name": "received", "label": "Received by a department", "section": "handovers", "runs": "medilab.overview.get_tile_action", "shows": "In the Department Handovers section"},
+        {"name": "left_to_pay", "label": "Left to pay", "section": "invoices", "runs": "medilab.overview.get_tile_action", "shows": "In the Invoices section"}
+      ],
+      "filters": []
+    }
+  },
+  "entries": [
+    {
+      "id": "overview.open_overview",
+      "phrasings": {
+        "en": ["open the overview", "show the lab at a glance", "how is the lab doing", "open the reports overview"],
+        "vi": ["bảng thông tin", "mở bảng thông tin", "bang thong tin", "mo bang thong tin"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": ""},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who works in the laboratory",
+        "other": "Only the figures of documents the person may read show."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sales", "accountant", "sample-delivery-staff"],
+      "result": "The Overview opens with the deadline cards and a section per document with its counts by status.",
+      "source": ["sol_laboratory/views/system/menus.xml", "sol_laboratory/models/system/overview.py:get_overview_data"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "overview.see_overdue",
+      "phrasings": {
+        "en": ["what is overdue in the lab", "show the overdue test requests", "which tests are past due", "what is due today"],
+        "vi": ["phiếu yêu cầu quá hạn", "chỉ tiêu quá hạn", "phieu yeu cau qua han", "chi tieu qua han"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "o_overview_deadlines"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read test requests or sample tests",
+        "other": "Due today and Due in the next 3 days sit next to Overdue."
+      },
+      "roles": ["head-of-department", "lab-head", "sales"],
+      "result": "Clicking a count opens the list of the late test requests or sample tests.",
+      "source": ["sol_laboratory/static/src/system/overview/overview.js:open", "sol_laboratory/models/system/overview.py:get_tile_action"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "overview.see_test_requests",
+      "phrasings": {
+        "en": ["how many test requests are open", "test requests by status", "show the test requests in progress"],
+        "vi": ["số phiếu yêu cầu thử nghiệm", "phiếu yêu cầu theo trạng thái", "so phieu yeu cau thu nghiem", "phieu yeu cau theo trang thai"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "test_requests"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read test requests",
+        "other": "Clicking a status or the total opens the filtered list."
+      },
+      "roles": ["head-of-department", "lab-head", "sales"],
+      "result": "The Test Requests section shows the counts by status and opens the matching list.",
+      "source": ["sol_laboratory/models/system/overview.py:_test_request_section", "sol_laboratory/static/src/system/overview/overview.js:open"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "overview.see_samples",
+      "phrasings": {
+        "en": ["how many samples do we have", "samples by status", "show the samples waiting"],
+        "vi": ["số mẫu theo trạng thái", "mẫu đang chờ", "so mau theo trang thai", "mau dang cho"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "samples"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read samples",
+        "other": "Clicking a status or the total opens the filtered list."
+      },
+      "roles": ["head-of-department", "lab-head", "sample-delivery-staff"],
+      "result": "The Samples section shows the counts by status and opens the matching list.",
+      "source": ["sol_laboratory/models/system/overview.py:_sample_section"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "overview.see_sample_tests",
+      "phrasings": {
+        "en": ["how many tests are in progress", "show the rejected results", "sample tests by status"],
+        "vi": ["chỉ tiêu của mẫu theo trạng thái", "kết quả bị từ chối", "chi tieu cua mau theo trang thai", "ket qua bi tu choi"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "sample_tests"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read sample tests",
+        "other": "Rejected results opens the rejected test results."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The Sample Tests section shows the counts by status and opens the matching list.",
+      "source": ["sol_laboratory/models/system/overview.py:_sample_test_section"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "overview.see_handovers",
+      "phrasings": {
+        "en": ["which samples are on the way to a department", "samples in the central store", "samples expected today", "handovers to departments"],
+        "vi": ["mẫu đang chuyển đến phòng", "mẫu trong kho trung tâm", "mau dang chuyen den phong", "mau trong kho trung tam"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "handovers"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read samples and department handovers",
+        "other": ""
+      },
+      "roles": ["sample-delivery-staff", "head-of-department", "lab-head"],
+      "result": "The Department Handovers section counts samples expected, in the central store, on the way and received, and opens their list.",
+      "source": ["sol_laboratory/models/system/overview.py:_handover_section"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "overview.see_orders",
+      "phrasings": {
+        "en": ["how many orders are confirmed", "orders by status", "show the open orders"],
+        "vi": ["số đơn hàng", "đơn hàng theo trạng thái", "so don hang", "don hang theo trang thai"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "orders"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read orders",
+        "other": ""
+      },
+      "roles": ["sales", "accountant", "lab-head"],
+      "result": "The Orders section shows the confirmed and completed orders and opens their list.",
+      "source": ["sol_commerce/models/system/overview.py:_order_section"],
+      "verified": false,
+      "operation": "",
+      "module": "sol_commerce"
+    },
+    {
+      "id": "overview.see_invoices",
+      "phrasings": {
+        "en": ["which invoices are left to pay", "invoices by status", "show unpaid invoices"],
+        "vi": ["hóa đơn chưa thanh toán", "hóa đơn còn phải thu", "hoa don chua thanh toan", "hoa don con phai thu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "invoices"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read invoices",
+        "other": "Left to pay opens the invoices not fully paid."
+      },
+      "roles": ["accountant", "sales"],
+      "result": "The Invoices section shows the customer invoices by status and opens their list.",
+      "source": ["sol_commerce/models/system/overview.py:_invoice_section"],
+      "verified": false,
+      "operation": "",
+      "module": "sol_commerce"
+    },
+    {
+      "id": "overview.refresh",
+      "phrasings": {
+        "en": ["refresh the overview", "update the figures", "reload the overview"],
+        "vi": ["làm mới bảng thông tin", "cập nhật số liệu", "lam moi bang thong tin", "cap nhat so lieu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_overview", "name": "refresh"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who sees the Overview",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head", "sales", "accountant"],
+      "result": "The counts are read again.",
+      "source": ["sol_laboratory/static/src/system/overview/overview.js:refresh"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

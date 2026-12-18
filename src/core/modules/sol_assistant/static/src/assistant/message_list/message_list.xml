@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantMessageList">
+    <div class="o_assistant_messages flex-grow-1 overflow-auto px-3 py-2" t-ref="this.list" t-on-scroll="() => this.onScroll()">
+        <div t-if="this.props.loading" class="placeholder-glow o_assistant_skeleton">
+            <div class="d-flex justify-content-end mb-3"><span class="placeholder col-7 rounded-3 o_assistant_skeleton_bubble"/></div>
+            <span class="placeholder col-11 rounded mb-2"/>
+            <span class="placeholder col-9 rounded mb-2"/>
+            <span class="placeholder col-6 rounded mb-4"/>
+            <div class="d-flex justify-content-end mb-3"><span class="placeholder col-5 rounded-3 o_assistant_skeleton_bubble"/></div>
+            <span class="placeholder col-10 rounded mb-2"/>
+            <span class="placeholder col-8 rounded"/>
+        </div>
+        <div t-elif="!this.props.conversation?.messages?.length" class="text-muted o_assistant_empty">
+            Ask about your tasks and your day, such as “What should I do first today?”
+        </div>
+        <div t-foreach="this.entries" t-as="entry" t-key="entry.message.id"
+             t-attf-class="o_assistant_message o_assistant_message_#{entry.message.role} #{entry.continued ? 'o_assistant_continued' : ''}">
+            <t t-set="message" t-value="entry.message"/>
+            <t t-if="message.role === 'person'">
+                <div t-if="message.images?.length" class="o_assistant_images d-flex flex-wrap justify-content-end gap-1">
+                    <a t-foreach="message.images" t-as="image" t-key="image.id or image.url" t-att-href="image.url or ('/web/image/' + image.id)" target="_blank" t-att-title="image.name">
+                        <img class="o_assistant_image rounded border" t-att-src="image.url or ('/web/image/' + image.id)" t-att-alt="image.name"/>
+                    </a>
+                </div>
+                <div t-if="message.files?.length" class="o_assistant_files o_assistant_sent_files">
+                    <FileChip t-foreach="message.files" t-as="file" t-key="file.id or file_index" file="file"/>
+                </div>
+                <div t-if="message.records?.length" t-attf-class="#{this.textOf(message) ? 'o_assistant_sent_tags' : 'o_assistant_text o_assistant_named'}" t-on-click="(event) => this.onChip(event)">
+                    <t t-foreach="message.records" t-as="record" t-key="record.model + record.id" t-out="this.chip(record)"/>
+                </div>
+                <div t-if="this.textOf(message)" class="o_assistant_text" t-out="message.text"/>
+                <div class="o_assistant_time" t-out="this.timeOf(message.at)"/>
+            </t>
+            <div t-else="" class="d-flex gap-2">
+                <span t-if="entry.continued" class="o_assistant_avatar o_assistant_avatar_space"/>
+                <span t-else="" class="o_assistant_avatar"><t t-call="sol_assistant.Sparkle"/></span>
+                <div class="flex-grow-1 min-w-0">
+                    <AssistantReply reply="message" records="this.records" shown="entry.shown"/>
+                    <div t-if="!message.phase and entry.timed" class="o_assistant_time" t-out="this.timeOf(message.at)"/>
+                </div>
+            </div>
+        </div>
+        <div t-ref="this.end"/>
+    </div>
+</t>
+
+</templates>
