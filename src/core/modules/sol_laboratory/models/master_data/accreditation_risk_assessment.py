@@ -7,6 +7,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_RISK_ASSESSMENT,
     MODEL_AUDIT_MIXIN,
+    MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_TEST_REPORT,
@@ -23,7 +24,7 @@ STATUSES = [("draft", "Draft"), ("approved", "Approved")]
 # Đánh Giá Rủi Ro Gián Đoạn Công Nhận
 class AccreditationRiskAssessment(models.Model, AccreditationRiskAssessmentBase):
     _name = MODEL_ACCREDITATION_RISK_ASSESSMENT
-    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN]
+    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
     _description = "Accreditation Risk Assessment"
     _order = "id desc"
     _rec_name = "lapsed_certificate_id"
