@@ -1,7 +1,8 @@
 from typing import TYPE_CHECKING
 
-from odoo import Command, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SUPPORT_REQUEST
 from odoo.addons.sol_laboratory.constants.models import (
