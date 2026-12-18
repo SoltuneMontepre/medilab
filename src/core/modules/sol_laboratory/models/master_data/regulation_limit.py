@@ -50,6 +50,8 @@ class RegulationLimit(models.Model, RegulationLimitBase):
         decimals = fields.Integer()
         # The limit as printed on the report when it is not a number, such as "Not detected", in each language.
         limit_text = fields.Char(translate=True)
+        # Where the regulation sets the limit, such as Table 1, item 12, in each language.
+        clause = fields.Char(translate=True)
 
     _regulation_parameter_sample_type_unique = models.Constraint(
         "UNIQUE(regulation_id, parameter_id, sample_type_id)",

@@ -4,13 +4,13 @@ Only the person a testing task is assigned to, by claiming it or by the head's a
 
 The task, booking, test, result and Medilab Mobile show the test's standards in one panel: the method's code and title, the certificate that accredits it or that it is not accredited, the sample's regulation (QCVN) with the limit for the parameter on the sample's type, and the LOD and LOQ. The certificate's and regulation's PDFs open from it. Before you test, the panel warns when the LOQ is above the limit's maximum, when the regulation has no limit for the sample's type, or when the regulation is no longer in force. The warnings stop nothing and stay on the result for the head.
 
-1. Open the test and press Enter Result. The result copies its way of testing, sample type, unit, LOD and LOQ, and the regulation limit when comparison is requested.
+1. Open the test and press Enter Result. The result copies its way of testing, sample type, unit, LOD and LOQ, and the regulation limit with its clause when comparison is requested. Under the limit, "Set by" names the regulation and clause; the Regulation card names its issuing document and links its official text.
 2. Enter the value as a number in the unit of the way of testing, or as a text. A value below the LOD or LOQ suggests a text such as "<0.05 mg/L (below LOQ)", which you may use; the measured value is kept.
 3. If a regulation comparison is requested, assess it as pass, fail or insufficient basis. A result without an exact-type limit can only be insufficient basis, and a value outside the limit cannot be sent as a pass.
 4. If no booking supplied a machine, choose one of the free, fit machines linked to the method.
 5. Send the result for approval and sign it.
 
-Before a numeric result is sent, it is compared with past approved results and the regulation limit: red outside the limit, yellow outside the usual range, green within the limit. You may still send it; the warning stays on the result.
+Before a numeric result is sent, it is compared with past approved results and the regulation limit: red outside the limit, yellow outside the usual range, green only when the value is known to meet the limit. A text result, or a value in a unit the limit cannot convert to, stays neutral until assessed as a pass. You may still send it; the warning stays on the result.
 
 Submitting closes your testing task, frees the machine and tells the head of department. You can do the same on Medilab Mobile.
 

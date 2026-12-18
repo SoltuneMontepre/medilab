@@ -9,6 +9,7 @@
                 <field name="subject" />
                 <field name="customer_id" />
                 <field name="order_id" />
+                <field name="report_code" optional="hide" />
                 <field name="status" />
                 <field name="handled_by_id" />
                 <field name="create_date" string="Opened" />
@@ -31,6 +32,12 @@
                         invisible="handled_by_id or status == 'closed'"
                     />
                     <button
+                        name="action_request_correction"
+                        type="object"
+                        string="Request Correction"
+                        invisible="not report_code or status == 'closed'"
+                    />
+                    <button
                         name="action_close"
                         type="object"
                         string="Close"
@@ -49,6 +56,8 @@
                             <field name="customer_id" />
                             <field name="customer_partner_id" invisible="1" />
                             <field name="order_id" domain="[('customer_id', 'child_of', customer_partner_id)]" />
+                            <field name="report_code" invisible="not report_code" />
+                            <field name="correction_summary" invisible="not correction_summary" />
                         </group>
                         <group>
                             <field name="opened_by_id" readonly="1" />

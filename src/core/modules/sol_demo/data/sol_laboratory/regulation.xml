@@ -6,6 +6,8 @@
         <field name="code">QCVN 6-1:2010/BYT</field>
         <field name="name">National technical regulation on natural mineral waters and bottled drinking waters</field>
         <field name="issuing_authority">Ministry of Health</field>
+        <field name="issuing_document">Circular 34/2010/TT-BYT</field>
+        <field name="official_url">https://congbao.chinhphu.vn/noi-dung-van-ban-so-34-2010-tt-byt-2350</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_bottled_water')])]" />
     </record>
     <!-- Limits lead on bottled water and on vegetables in different units, and sets no arsenic limit on fresh vegetables. -->
@@ -15,6 +17,8 @@
         <field name="code">QCVN 8-2:2011/BYT</field>
         <field name="name">National technical regulation on the limits of heavy metals contamination in food</field>
         <field name="issuing_authority">Ministry of Health</field>
+        <field name="issuing_document">Circular 02/2011/TT-BYT</field>
+        <field name="official_url">https://congbao.chinhphu.vn/noi-dung-van-ban-so-02-2011-tt-byt-12366</field>
         <field
             name="sample_type_ids"
             eval="[Command.set([ref('demo_sample_type_food'), ref('demo_sample_type_bottled_water')])]"
@@ -26,6 +30,8 @@
         <field name="code">QCVN 01-1:2018/BYT</field>
         <field name="name">National technical regulation on domestic water quality</field>
         <field name="issuing_authority">Ministry of Health</field>
+        <field name="issuing_document">Circular 41/2018/TT-BYT</field>
+        <field name="official_url">https://congbao.chinhphu.vn/noi-dung-van-ban-so-41-2018-tt-byt-27933?cbid=24939</field>
         <field name="valid_from">2019-06-15</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_domestic_water')])]" />
     </record>
@@ -35,6 +41,8 @@
         <field name="code">QCVN 08:2023/BTNMT</field>
         <field name="name">National technical regulation on surface water quality</field>
         <field name="issuing_authority">Ministry of Natural Resources and Environment</field>
+        <field name="issuing_document">Circular 01/2023/TT-BTNMT</field>
+        <field name="official_url">https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/3/01-btnmt-qc08.pdf</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_surface_water')])]" />
     </record>
     <!-- Replaced by QCVN 01-1:2018/BYT, so it is no longer in force. It keeps no file, to show the missing-file warning. -->
@@ -42,6 +50,8 @@
         <field name="code">QCVN 01:2009/BYT</field>
         <field name="name">National technical regulation on drinking water quality</field>
         <field name="issuing_authority">Ministry of Health</field>
+        <field name="issuing_document">Circular 04/2009/TT-BYT</field>
+        <field name="superseded_by_id" ref="demo_regulation_qcvn_01_1" />
         <field name="valid_from">2009-12-01</field>
         <field name="valid_until">2019-06-14</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_domestic_water')])]" />

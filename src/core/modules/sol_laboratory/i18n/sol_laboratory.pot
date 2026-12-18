@@ -29576,7 +29576,10 @@ msgstr ""
 msgid ""
 "%(regulation)s has no limit for %(parameter)s on %(sample_type)s: the result"
 " can only be assessed as insufficient basis."
+msgstr ""
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s"
 msgstr ""
@@ -29587,7 +29590,10 @@ msgstr ""
 msgid ""
 "%(regulation)s is no longer in force since %(day)s: the Lab Head confirms "
 "the basis before the report is issued."
+msgstr ""
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Replaced Report"
 msgstr ""
@@ -30096,7 +30102,80 @@ msgstr ""
 msgid ""
 "was pending. The customer receives this report once quality assurance "
 "approves the risk assessment of the lapse."
+msgstr ""
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Set by</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid "Circular 41/2018/TT-BYT"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__clause
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_clause
+msgid "Clause"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__issuing_document
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_document
+msgid "Issuing Document"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__official_url
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_url
+msgid "Official Text"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/regulation.py:0
+msgid "Regulation %s cannot replace itself."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__regulation_name
+msgid "Regulation Title"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__superseded_by_id
+msgid "Replaced By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_basis
+msgid "Set By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid "Table 1, item 12"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/regulation.py:0
+msgid "The official text of %s must be a web address starting with https://."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__within_limit
+msgid "Within Limit"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid "https://"
 msgstr ""
