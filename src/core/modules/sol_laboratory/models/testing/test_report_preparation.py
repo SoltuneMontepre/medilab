@@ -26,6 +26,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     CANDIDATE_REVIEW,
     DOCUMENT_TEST_REPORT,
     ISSUE_BINDINGS,
+    REPLACEMENT_BINDING,
     REPORT_GENERATION_CONTEXT,
     REQUIRED_BINDINGS,
 )
@@ -239,6 +240,11 @@ class TestReport(models.Model, TestReportBase):
             template = report_docx.with_block_after(
                 template, "verification_qr", labels["verification"], "report_number"
             )
+            if report.replaces_id:
+                # Every template version gets the note of a replacement under the report number.
+                template = report_docx.with_block_after(
+                    template, REPLACEMENT_BINDING, labels["replaces"], "report_number"
+                )
             filled = report_docx.fill(template, values, report._binding_images())
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(filled)
         except laboratory_bucket.BucketUnavailable:
@@ -388,6 +394,8 @@ class TestReport(models.Model, TestReportBase):
             # The report's own signatures come after its PDF is prepared, so they are stamped in its box later.
             "approvers": report._approver_blocks(report._print_signers(report_signers=False)),
             "report_signatures": [signature_box(report._signature_box_marker())],
+            # Only a replacement prints it, so the first versions keep the business values their PDFs were made from.
+            **({REPLACEMENT_BINDING: [paragraph(report._replacement_note())]} if report.replaces_id else {}),
         }
 
     def _signature_box_marker(self):

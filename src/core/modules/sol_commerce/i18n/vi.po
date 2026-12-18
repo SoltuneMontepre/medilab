@@ -10686,3 +10686,9 @@ msgstr "Ghi sổ các khoản thanh toán còn thiếu"
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
 msgid "Post the missing payments before locking this day."
 msgstr "Phát hành các khoản thanh toán còn thiếu trước khi khóa ngày này."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_report.py:0
+msgid "Report %(report)s of order %(order)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
+msgstr "Phiếu kết quả %(report)s của đơn hàng %(order)s là bản sửa đổi và thay thế phiếu %(replaced)s, phiếu này không còn hiệu lực. Hãy tải phiếu sửa đổi trên cổng khách hàng."

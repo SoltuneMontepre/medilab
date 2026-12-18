@@ -10,7 +10,7 @@ When a report is issued, the order's salesperson is notified and gets a Report d
 
 **In person.** The customer collects the report at the laboratory; there is no task. You may set a pickup appointment, which cannot be in the past. The recipient is told the report is ready to collect. With an appointment, the laboratory is told too, and both are reminded 24 hours before it. Sample delivery staff record who collected the report.
 
-**By post.** Give the postal address, starting from the request's delivery note or the recipient's address. A posting task goes to sample delivery staff, who post the report and record when it was sent.
+**By post.** Give the postal address, starting from the request's delivery note, then its report delivery address, then the recipient's address. A posting task goes to sample delivery staff, who post the report and record when it was sent.
 
 **Waiting list.** **Reports to deliver** shows each report not yet sent, how many days it has waited and where its delivery stands: waiting for Sales, waiting for pickup, posting, or held for payment. Reports waiting longer than the setting (3 days by default) are flagged red and shown by the **Late** filter. The order's **Report Delivery Status** tab shows the delivery details.
 

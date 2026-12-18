@@ -67,16 +67,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
     @api.depends_context("lang")
     def _compute_limit_display(self):
         for result in self:
-            digits = result.limit_decimals
-            low, high = (formatLang(self.env, value, digits=digits) for value in (result.limit_min, result.limit_max))
-            if result.limit_min_set and result.limit_max_set:
-                limit = f"{low} – {high}"
-            elif result.limit_max_set:
-                limit = f"≤ {high}"
-            elif result.limit_min_set:
-                limit = f"≥ {low}"
-            else:
-                limit = result.limit_text or ""
+            limit = result._limit_range(self.env) or result.limit_text or ""
             unit = result.sudo().limit_unit_id.name if limit and not result.limit_text else ""
             result.limit_display = " ".join(part for part in (limit, unit) if part) or False
 

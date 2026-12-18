@@ -163,6 +163,6 @@ class TestResultSanityCheck(SanityCheckCase):
         form.conclusion = "pass"
 
         self.assertFalse(form.outside_limit)
-        self.assertTrue(form.limit_display)
+        self.assertEqual(form.limit_display, f"≤ 0.01 {self.unit.name}")
         result = form.save()
         self.assertFalse(result.check_warning)

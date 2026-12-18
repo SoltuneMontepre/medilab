@@ -470,7 +470,7 @@
         "sales",
         "sample-delivery-staff"
       ],
-      "result": "The report is drafted in Vietnamese, English or both, as chosen.",
+      "result": "The report is drafted in Vietnamese, English or both, as chosen; a draft report takes the new language and its PDF is prepared again, while a report in signing keeps its language.",
       "source": [
         "sol_laboratory/views/sample_collection/test_request_views.xml",
         "sol_laboratory/models/sample_collection/test_request.py"

@@ -5,7 +5,7 @@ Keywords: internal due date, change due date, due date override, keep at risk, h
 A sample test cannot finish by its internal due date: its expected return date minus the safety margin, 2 working days by default, at the end of the company-local day.
 
 ## What MediLab does by itself
-The test is flagged at risk. A changed expected return date recalculates only automatic due dates and reports a conflict with an override later than the automatic date. A due date on a non-working day is kept and reported. Checking a date only reads: it moves and reserves nothing.
+The test is flagged at risk. A changed expected return date recalculates only automatic due dates and reports a conflict with an override later than the automatic date. The open testing task's deadline follows the test's due date. A due date on a non-working day is kept and reported. Checking a date only reads: it moves and reserves nothing.
 
 ## Ways out
 1. **Change the internal due date.** Who: head of the department testing it. Consequence: the date check finds a free slot or moves that keep other tests in time, or gives reasons and the earliest feasible date; the override stays until cleared. Needs first: a reason, before the result is entered.

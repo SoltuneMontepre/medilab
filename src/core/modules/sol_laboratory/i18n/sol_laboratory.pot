@@ -29576,6 +29576,9 @@ msgstr ""
 msgid ""
 "%(regulation)s has no limit for %(parameter)s on %(sample_type)s: the result"
 " can only be assessed as insufficient basis."
+
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -29584,6 +29587,9 @@ msgstr ""
 msgid ""
 "%(regulation)s is no longer in force since %(day)s: the Lab Head confirms "
 "the basis before the report is issued."
+
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Replaced Report"
 msgstr ""
 
 #. module: sol_laboratory
@@ -30090,4 +30096,7 @@ msgstr ""
 msgid ""
 "was pending. The customer receives this report once quality assurance "
 "approves the risk assessment of the lapse."
+
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
 msgstr ""
