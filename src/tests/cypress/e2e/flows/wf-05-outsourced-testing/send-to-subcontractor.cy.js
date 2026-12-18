@@ -242,7 +242,10 @@ describe("WF-05 Sending a test to a subcontractor", () => {
       cy.wait("@lockTaken");
       saveAndWait(DISPATCH);
       cy.get(".o_form_view .alert [name=send_refusal]").should("not.exist");
+      // The status is read once, so it is read only after the server has answered Send.
+      cy.intercept("POST", `/web/dataset/call_button/${DISPATCH}/action_send`).as("sent");
       cy.sendRecord();
+      cy.wait("@sent");
       cy.readRecord(dispatch, ["status"]).its("status").should("eq", "sent");
     });
   });
