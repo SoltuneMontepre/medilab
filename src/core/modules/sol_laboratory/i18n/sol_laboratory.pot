@@ -12727,6 +12727,8 @@ msgid "Last year"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_late
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 msgid "Late"
@@ -30228,4 +30230,58 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Physicochemical"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s idle machines"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s idle testers"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "1 idle machine"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "1 idle tester"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Drop to reschedule at the earliest free slot"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Legend"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Missed its start at %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Only machines with work"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Only testers with work"
 msgstr ""

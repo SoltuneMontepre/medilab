@@ -27,6 +27,8 @@
         {"name": "decideRequest", "label": "Refuse", "section": "o_plan_result", "runs": "medilab.plan.revision.action_reject", "shows": "On a push-back request the person may refuse"},
         {"name": "onDrop", "label": "Drag to the timeline", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_book_slot", "shows": "On a queue card or a timeline bar of a booking the plan proposes; a scheduled or running test cannot be dragged"},
         {"name": "onPullStart", "label": "Drag a scheduled bar", "section": "o_plan_timeline", "runs": "medilab.machine.booking.action_pull_run", "shows": "On a scheduled bar, for the Lab Head"},
+        {"name": "onLateDragStart", "label": "Drag a late booking", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_way_out", "shows": "On a missed booking in the Late column, for the Lab Head; dropped on its machine it is rescheduled to the earliest free slot"},
+        {"name": "setBusyOnly", "label": "Only machines with work, Only testers with work, Show", "section": "o_plan_timeline", "runs": "setBusyOnly", "shows": "Always; on by default, folding the idle rows into one line"},
         {"name": "assign", "label": "Assign <suggested tester>", "section": "o_plan_drawer", "runs": "openAssigning", "shows": "On an unassigned test the plan suggests a tester for"},
         {"name": "approve", "label": "Approve move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_approve_move", "shows": "On a booking whose tester asks to move it"},
         {"name": "refuse", "label": "Refuse move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_refuse_move", "shows": "On a booking whose tester asks to move it"},
@@ -307,10 +309,10 @@
         "states": [],
         "permission": "edit",
         "who": "A head of department or the Lab Head",
-        "other": "The range switches between Day, 3 days and Week, with Earlier, Later and Today."
+        "other": "The range switches between Day, 3 days and Week, with Earlier, Later and Today. Only machines with work, on by default, folds the idle machines or testers into one line; Show lists them all."
       },
       "roles": ["head-of-department", "lab-head"],
-      "result": "The timeline shows the bookings by machine or by tester for the chosen days.",
+      "result": "The timeline shows the bookings by machine or by tester for the chosen days, with each machine's late bookings at the start of its row.",
       "source": ["sol_laboratory/static/src/testing/planning_board/planning_board.xml", "sol_laboratory/static/src/testing/planning_board/planning_board.js:setRange"],
       "verified": false,
       "operation": ""

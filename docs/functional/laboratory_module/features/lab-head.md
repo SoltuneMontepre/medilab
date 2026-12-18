@@ -176,6 +176,7 @@ Follows [Planning board](../../../specs/scheduling.md#planning-board) and the he
 | --- | --- |
 | Any department | The Lab Head chooses the department to plan and has every action of its head there. |
 | No department | Tests whose parameter has no way of testing in any department for the sample's type are listed on the board; the Lab Head routes each by choosing an in-house way. |
+| Late bookings | The Lab Head drags a missed booking from the timeline's Late column onto its machine to reschedule it to the earliest free slot. |
 
 Acceptance criteria:
 

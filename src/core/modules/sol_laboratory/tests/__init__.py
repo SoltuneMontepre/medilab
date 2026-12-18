@@ -279,6 +279,7 @@ from . import (
     test_plan_revision_races,
     test_plan_revision_renew_races,
     test_planning_board,
+    test_planning_board_late,
     test_portal_bell,
     test_portal_bell_dispatch,
     test_portal_notice_migration,

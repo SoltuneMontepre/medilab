@@ -13022,6 +13022,8 @@ msgid "Last year"
 msgstr "Năm trước"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_late
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 msgid "Late"
@@ -31111,3 +31113,57 @@ msgstr "Kim loại nặng"
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Physicochemical"
 msgstr "Hóa lý"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s idle machines"
+msgstr "%s máy trống"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s idle testers"
+msgstr "%s thử nghiệm viên trống lịch"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "1 idle machine"
+msgstr "1 máy trống"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "1 idle tester"
+msgstr "1 thử nghiệm viên trống lịch"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Drop to reschedule at the earliest free slot"
+msgstr "Thả vào để đặt lại lịch ở giờ trống sớm nhất"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Legend"
+msgstr "Chú giải"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Missed its start at %s"
+msgstr "Lỡ giờ bắt đầu lúc %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Only machines with work"
+msgstr "Chỉ máy có việc"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Only testers with work"
+msgstr "Chỉ thử nghiệm viên có việc"

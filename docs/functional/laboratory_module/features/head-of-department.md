@@ -270,7 +270,7 @@ Follows [Planning board](../../../specs/scheduling.md#planning-board).
 
 | Rule | Description |
 | --- | --- |
-| Department plan | The head sees the department's queue in the order the plan places it, beside its machines or testers on a timeline, and plans it there. |
+| Department plan | The head sees the department's queue in the order the plan places it, beside its machines or testers on a timeline, and plans it there. The timeline lists the machines or testers with work and folds the idle ones into one line; each machine's late bookings head its row. |
 | Booking | Dragging a test to a machine or tester and time opens Book Machine on that slot; the head chooses or confirms the tester and books it. |
 | Assigning | The head previews the suggested testers with their slots and assigns those they keep at once; nothing is assigned without that confirmation. |
 | Requests | The head approves or refuses a slot a tester asked for and could not reserve, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. A move a tester asks for a reserved booking waits for the Lab Head ([US-LH14](lab-head.md)); the head sees it on the booking but neither approves nor refuses it. |

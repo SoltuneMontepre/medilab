@@ -10,6 +10,8 @@ $plan-tones: (
 );
 // The column of machine and tester names; the timeline's width in planning_board.js adds it through the custom property.
 $plan-name-width: 12rem;
+// The column of late bookings beside the machine names, while a machine shown has one.
+$plan-late-width: 6.5rem;
 
 .o_plan_board {
     display: flex;
@@ -21,6 +23,7 @@ $plan-name-width: 12rem;
     background: $ml-bg;
     color: $ml-text;
     --o-plan-name-width: #{$plan-name-width};
+    --o-plan-late-width: 0px;
 
     @each $name, $pair in $plan-tones {
         .o_plan_tone_#{$name} {
@@ -396,12 +399,37 @@ $plan-name-width: 12rem;
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
+    container-type: inline-size;
 }
 
 .o_plan_gantt_head,
 .o_plan_gantt_row {
     display: grid;
     grid-template-columns: $plan-name-width minmax(0, 1fr);
+}
+
+.o_plan_gantt_with_late {
+    --o-plan-late-width: #{$plan-late-width};
+
+    .o_plan_gantt_head,
+    .o_plan_gantt_row {
+        grid-template-columns: $plan-name-width $plan-late-width minmax(0, 1fr);
+    }
+}
+
+.o_plan_timeline_tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.o_plan_busy_toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    white-space: nowrap;
 }
 
 .o_plan_gantt_name {
@@ -490,6 +518,85 @@ $plan-name-width: 12rem;
     }
 }
 
+.o_plan_late_head {
+    left: $plan-name-width;
+    color: $ml-danger;
+}
+
+.o_plan_gantt_late {
+    position: sticky;
+    left: $plan-name-width;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    background: inherit;
+    box-shadow: 1px 0 0 $ml-border;
+}
+
+.o_plan_late_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    height: 1.25rem;
+    padding: 0 0.375rem;
+    border: 1px dashed $ml-danger;
+    border-radius: $ml-radius-control;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: $ml-danger;
+    background: $ml-danger-soft;
+
+    .oi {
+        font-size: 0.75rem;
+    }
+
+    &:hover,
+    &:focus-visible {
+        box-shadow: $ml-shadow-lift;
+    }
+
+    &[draggable="true"] {
+        cursor: grab;
+    }
+
+    &.o_plan_selected {
+        outline: 2px solid $ml-secondary;
+        outline-offset: 1px;
+    }
+}
+
+.o_plan_late_overrun {
+    border-style: solid;
+}
+
+// The machines or testers with no work in the period, in one line under the rows, as wide as the visible timeline.
+.o_plan_idle {
+    position: sticky;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100cqw;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: $ml-radius-control;
+    font-size: 0.8125rem;
+    color: $ml-text-muted;
+    background: $ml-bg;
+
+    > span {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    strong {
+        color: $ml-text-secondary;
+    }
+}
+
 .o_plan_gantt_track {
     position: relative;
     isolation: isolate;
@@ -518,9 +625,14 @@ $plan-name-width: 12rem;
     background: repeating-linear-gradient(135deg, $ml-bg, $ml-bg 6px, $ml-surface 6px, $ml-surface 12px);
 }
 
-.o_plan_refusal {
+.o_plan_gantt_name .o_plan_refusal {
     font-weight: 600;
     color: $ml-danger;
+}
+
+.o_plan_gantt_name .o_plan_hint {
+    font-weight: 600;
+    color: $ml-primary;
 }
 
 .o_plan_clamp {
@@ -669,7 +781,7 @@ $plan-name-width: 12rem;
     // The label stays readable beside the names' column, half a rem from it, when the timeline scrolls sideways.
     > span {
         position: sticky;
-        left: $plan-name-width + 0.5rem;
+        left: calc(#{$plan-name-width} + var(--o-plan-late-width) + 0.5rem);
         min-width: 0;
     }
 
@@ -743,11 +855,24 @@ $plan-name-width: 12rem;
 
 .o_plan_legend {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin: 0;
+    align-items: center;
+    gap: 1rem;
     font-size: 0.75rem;
     color: $ml-text-muted;
+
+    ul {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        margin: 0;
+    }
+
+    .btn {
+        padding: 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
 
     li {
         display: inline-flex;
@@ -801,6 +926,13 @@ $plan-name-width: 12rem;
         &.o_plan_overtime {
             background: $ml-accent-soft;
             border: 1px dotted $ml-accent;
+        }
+
+        &.o_plan_late_chip {
+            height: 0.625rem;
+            padding: 0;
+            background: $ml-danger-soft;
+            border: 1px dashed $ml-danger;
         }
     }
 }

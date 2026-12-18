@@ -80,6 +80,7 @@
 
     <t t-name="sol_laboratory.PlanningBoardTimeline">
         <t t-set="scale" t-value="this.scale"/>
+        <t t-set="timeline" t-value="this.timeline"/>
         <section class="o_plan_timeline" aria-labelledby="o_plan_timeline_title">
             <div class="o_plan_panel_head">
                 <div class="o_plan_segment" role="tablist" aria-label="Rows">
@@ -92,15 +93,26 @@
                         <i class="oi" data-icon="group" aria-hidden="true"/> Testers
                     </button>
                 </div>
-                <button t-if="this.state.mode === 'testers' and this.data.can_plan_overtime" type="button"
-                    class="btn btn-secondary btn-sm o_plan_overtime_btn" t-on-click="() => this.planOvertime()">
-                    <i class="oi" data-icon="more_time" aria-hidden="true"/> Plan OverTime
-                </button>
+                <div class="o_plan_timeline_tools">
+                    <label class="form-check form-switch o_plan_busy_toggle">
+                        <input type="checkbox" class="form-check-input" role="switch" t-att-checked="this.state.busyOnly"
+                            t-on-change="(event) => this.setBusyOnly(event.target.checked)"/>
+                        <span class="form-check-label">
+                            <t t-if="this.state.mode === 'machines'">Only machines with work</t>
+                            <t t-else="">Only testers with work</t>
+                        </span>
+                    </label>
+                    <button t-if="this.state.mode === 'testers' and this.data.can_plan_overtime" type="button"
+                        class="btn btn-secondary btn-sm o_plan_overtime_btn" t-on-click="() => this.planOvertime()">
+                        <i class="oi" data-icon="more_time" aria-hidden="true"/> Plan OverTime
+                    </button>
+                </div>
             </div>
             <div class="o_plan_gantt">
-              <div class="o_plan_gantt_inner" t-att-style="scale.minWidth">
+              <div t-att-class="{ o_plan_gantt_inner: true, o_plan_gantt_with_late: timeline.late }" t-att-style="scale.minWidth">
                 <div class="o_plan_gantt_head">
                     <div class="o_plan_gantt_corner"><t t-if="this.state.mode === 'machines'">Machine</t><t t-else="">Tester</t></div>
+                    <div t-if="timeline.late" class="o_plan_gantt_corner o_plan_late_head">Late</div>
                     <div class="o_plan_gantt_scale">
                         <div t-if="scale.dayHeads.length" class="o_plan_gantt_days">
                             <span t-foreach="scale.dayHeads" t-as="day" t-key="day.key" t-att-style="day.style" t-att-class="{ o_plan_off: day.weekend }" t-out="day.label"/>
@@ -110,10 +122,10 @@
                         </div>
                     </div>
                 </div>
-                <div t-foreach="this.rows" t-as="row" t-key="row.key" t-attf-class="o_plan_gantt_row {{row.dropState}}">
+                <div t-foreach="timeline.rows" t-as="row" t-key="row.key" t-attf-class="o_plan_gantt_row {{row.dropState}}">
                     <div class="o_plan_gantt_name">
                         <div class="d-flex align-items-center justify-content-between gap-1">
-                            <strong class="o_plan_clamp" t-att-title="row.name" t-out="row.name"/>
+                            <strong class="o_plan_clamp" t-att-title="row.title" t-out="row.name"/>
                             <button t-if="this.state.mode === 'testers' and this.data.can_plan_overtime" type="button"
                                 class="btn btn-link btn-sm p-0 o_plan_row_overtime_btn" title="Plan OverTime" aria-label="Plan OverTime"
                                 t-on-click="() => this.planOvertime(row.id)">
@@ -121,9 +133,18 @@
                             </button>
                         </div>
                         <small t-if="row.refusal" class="o_plan_refusal" t-out="row.refusal"/>
-                        <small t-else="" class="text-truncate" t-out="row.detail"/>
+                        <small t-elif="row.hint" class="o_plan_hint" t-out="row.hint"/>
                     </div>
-                    <div t-att-class="{ o_plan_gantt_track: true, o_plan_blocked: row.unusable, o_plan_hovered: row.hover }" t-att-style="'height: ' + row.height + 'px'"
+                    <div t-if="timeline.late" class="o_plan_gantt_late">
+                        <button t-foreach="row.late" t-as="chip" t-key="chip.key" type="button" t-att-title="chip.title"
+                            t-att-class="{ o_plan_late_chip: true, o_plan_late_overrun: chip.overrun, o_plan_selected: chip.selected }"
+                            t-att-draggable="chip.draggable ? 'true' : 'false'" t-on-dragstart="(event) => this.onLateDragStart(event, chip)" t-on-dragend="() => this.onDragEnd()"
+                            t-on-click="() => this.select('booking', chip.id)">
+                            <i t-if="chip.overrun" class="oi" data-icon="timer_off" aria-hidden="true"/>
+                            <span t-out="chip.label"/>
+                        </button>
+                    </div>
+                    <div t-att-class="{ o_plan_gantt_track: true, o_plan_blocked: row.unusable, o_plan_hovered: row.hover }" t-att-style="'min-height: ' + row.height + 'px'"
                         t-on-dragover="(event) => this.onDragOver(event, row)" t-on-dragleave="(event) => this.onDragLeave(event, row)" t-on-drop="(event) => this.onDrop(event, row)">
                         <i t-foreach="scale.ticks" t-as="tick" t-key="tick.key" t-att-class="{ o_plan_line: true, o_plan_line_day: tick.major }" t-att-style="'left: ' + tick.left + '%'"/>
                         <span t-foreach="row.shades" t-as="shade" t-key="shade.key" t-att-class="row.shadeClass" t-att-style="shade.style" t-att-title="shade.title"/>
@@ -147,24 +168,42 @@
                         <div t-if="scale.now !== null" class="o_plan_now" t-att-style="'left: ' + scale.now + '%'"/>
                     </div>
                 </div>
-                <p t-if="!this.rows.length" class="o_plan_empty">
+                <div t-if="timeline.idle" class="o_plan_idle">
+                    <span class="text-truncate" t-att-title="timeline.idle.names">
+                        <strong t-out="timeline.idle.label"/> · <t t-out="timeline.idle.names"/>
+                    </span>
+                    <button type="button" class="btn btn-link btn-sm" t-on-click="() => this.setBusyOnly(false)">Show</button>
+                </div>
+                <p t-if="timeline.empty" class="o_plan_empty">
                     <t t-if="this.state.mode === 'machines'">The department keeps no machine.</t>
                     <t t-else="">Nobody in the department is authorized for a parameter.</t>
                 </p>
               </div>
             </div>
-            <ul class="o_plan_legend list-unstyled">
-                <li><i class="o_plan_bar_scheduled"/>Scheduled</li>
-                <li><i class="o_plan_bar_in_progress"/>Running</li>
-                <li><i class="o_plan_bar_proposed"/>Proposed by the plan</li>
-                <li><i class="o_plan_bar_urgent"/>Urgent</li>
-                <li><i class="o_plan_bar_danger"/>At risk or past its end</li>
-                <li><i class="o_plan_bar_other"/>Other department</li>
-                <li><i class="o_plan_bar_done"/>Done</li>
-                <li><i class="o_plan_bar_cancelled"/>Cancelled</li>
-                <li t-if="this.state.mode === 'machines'"><i class="o_plan_down"/>Maintenance</li>
-                <li t-else=""><i class="o_plan_overtime"/>OverTime</li>
-            </ul>
+            <div class="o_plan_legend">
+                <ul class="list-unstyled">
+                    <li><i class="o_plan_bar_scheduled"/>Scheduled</li>
+                    <li><i class="o_plan_bar_in_progress"/>Running</li>
+                    <t t-if="this.state.mode === 'machines'">
+                        <li><i class="o_plan_late_chip"/>Late</li>
+                        <li><i class="o_plan_down"/>Maintenance</li>
+                    </t>
+                    <t t-else="">
+                        <li><i class="o_plan_bar_danger"/>At risk or past its end</li>
+                        <li><i class="o_plan_overtime"/>OverTime</li>
+                    </t>
+                    <t t-if="this.state.legendOpen">
+                        <li><i class="o_plan_bar_proposed"/>Proposed by the plan</li>
+                        <li><i class="o_plan_bar_urgent"/>Urgent</li>
+                        <li t-if="this.state.mode === 'machines'"><i class="o_plan_bar_danger"/>At risk or past its end</li>
+                        <li t-if="this.state.mode === 'machines'"><i class="o_plan_bar_other"/>Other department</li>
+                        <li><i class="o_plan_bar_done"/>Done</li>
+                        <li><i class="o_plan_bar_cancelled"/>Cancelled</li>
+                    </t>
+                </ul>
+                <button type="button" class="btn btn-link btn-sm" t-att-aria-expanded="this.state.legendOpen ? 'true' : 'false'"
+                    t-on-click="() => this.state.legendOpen = !this.state.legendOpen">Legend</button>
+            </div>
         </section>
     </t>
 

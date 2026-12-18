@@ -1,4 +1,5 @@
 import { Component, onMounted, onWillStart, onWillUnmount, proxy, useProps } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime, serializeDateTime } from "@web/core/l10n/dates";
@@ -28,6 +29,8 @@ const HOLDING_STATUSES = ["scheduled", "in_progress"];
 const WAITING_STAGES = ["locked", "waiting_sample"];
 // The status a run's bar shows: the first of these that one of its bookings has.
 const RUN_STATUSES = ["in_progress", "scheduled", "done"];
+// Where the board keeps, for the browser tab's session, whether the timeline shows only the rows with work.
+const BUSY_ONLY_KEY = "sol_laboratory.planning_board.busy_only";
 
 const OPEN_END = DateTime.fromISO("9999-12-31T00:00:00");
 
@@ -69,6 +72,8 @@ export class PlanningBoard extends Component {
       assigning: null,
       collapsed: { waiting_sample: true },
       assigned: null,
+      busyOnly: browser.sessionStorage.getItem(BUSY_ONLY_KEY) !== "0",
+      legendOpen: false,
     });
     // Escape closes the panel on top, the Assign panel before the details, but not while a dialog is open over the
     // board, which takes the key itself, nor in a field, where it clears what was typed.
@@ -108,7 +113,7 @@ export class PlanningBoard extends Component {
       await this.action.doAction(FALLBACK_ACTION, { stackPosition: "replaceCurrentAction" });
       return;
     }
-    for (const item of [...data.bookings, ...data.others, ...data.queue, ...data.unrouted]) {
+    for (const item of [...data.bookings, ...data.others, ...data.late, ...data.queue, ...data.unrouted]) {
       this._hydrateItem(item);
     }
     for (const item of data.queue) {
@@ -418,7 +423,7 @@ export class PlanningBoard extends Component {
     // An hour keeps enough room to read a booking, and the timeline scrolls sideways instead of squeezing it.
     const hourPixels = { 1: 64, 3: 40, 7: 22 }[days];
     const trackPixels = days * width * hourPixels;
-    const minWidth = `min-width: calc(var(--o-plan-name-width) + ${trackPixels}px)`;
+    const minWidth = `min-width: calc(var(--o-plan-name-width) + var(--o-plan-late-width) + ${trackPixels}px)`;
     // The share of the track a bar's minimum width of 3.25rem takes at least.
     const minBarShare = ((3.25 * 16 + 4) / trackPixels) * 100;
     const nowShown = now > start && now < end && hoursOf(now) >= first && hoursOf(now) <= DAY_LAST_HOUR;
@@ -436,7 +441,63 @@ export class PlanningBoard extends Component {
     };
   }
 
-  get rows() {
+  // The rows of the timeline, and the rows with no work in the period folded into one line while only the rows with
+  // work are shown. A row that takes the test being dragged is shown, so a drop never needs a hidden row.
+  get timeline() {
+    const byMachine = this.state.mode === "machines";
+    const late = byMachine ? this.lateChips : new Map();
+    const all = this.allRows(late);
+    const busyOnly = this.state.busyOnly;
+    const rows = all.filter((row) => !busyOnly || row.busy || (this.state.drag && this.accepts(row.id)));
+    const idle = all.filter((row) => !rows.includes(row));
+    return {
+      rows,
+      empty: !all.length,
+      late: rows.some((row) => row.late.length),
+      idle: idle.length ? { label: this.idleLabel(idle.length), names: idle.map((row) => row.name).join(", ") } : null,
+    };
+  }
+
+  idleLabel(count) {
+    if (this.state.mode === "machines") {
+      return count === 1 ? _t("1 idle machine") : _t("%s idle machines", count);
+    }
+    return count === 1 ? _t("1 idle tester") : _t("%s idle testers", count);
+  }
+
+  setBusyOnly(busyOnly) {
+    this.state.busyOnly = busyOnly;
+    browser.sessionStorage.setItem(BUSY_ONLY_KEY, busyOnly ? "1" : "0");
+  }
+
+  // Each machine's bookings that missed their start or run past their end, on any day, as chips at the start of its row.
+  get lateChips() {
+    const chips = new Map();
+    const selectedTestId = this.selectedTestId;
+    for (const booking of this.data.late) {
+      const test = this.testOf(booking.test_id);
+      const since = booking.overrun ? _t("Past its end since %s", this.dayTime(booking.endAt)) : _t("Missed its start at %s", this.dayTime(booking.startAt));
+      // The Lab Head drags a missed booking onto its machine to reschedule it, as its details offer.
+      const draggable = Boolean(this.data.is_lab_head && test && test.ways_out.includes("reschedule"));
+      if (!chips.has(booking.machine_id)) {
+        chips.set(booking.machine_id, []);
+      }
+      chips.get(booking.machine_id).push({
+        key: booking.id,
+        id: booking.id,
+        testId: booking.test_id,
+        machineId: booking.machine_id,
+        overrun: booking.overrun,
+        draggable,
+        label: booking.code.split(".").pop(),
+        title: [`${booking.code} · ${booking.parameter}`, since, booking.person].filter(Boolean).join("\n"),
+        selected: booking.test_id === selectedTestId,
+      });
+    }
+    return chips;
+  }
+
+  allRows(late) {
     const scale = this.scale;
     const drag = this.state.drag;
     const selectedTestId = this.selectedTestId;
@@ -485,28 +546,39 @@ export class PlanningBoard extends Component {
       const unusable = byMachine ? this.unusableReason(source) : "";
       let dropState = "";
       let refusal = "";
+      let hint = "";
       // While dragging, a row that cannot take the test says why. A machine out of use keeps its hatching and still
-      // takes the drop, so Book Machine or the server gives its own answer.
+      // takes the drop, so Book Machine or the server gives its own answer. A missed booking is rescheduled on its own
+      // machine, at the earliest slot free for it, which its row says.
       if (drag && !this.accepts(source.id)) {
         dropState = "o_plan_drop_no";
-        refusal = byMachine ? _t("Not linked to this method") : _t("Not authorized for this parameter");
+        if (!drag.late) {
+          refusal = byMachine ? _t("Not linked to this method") : _t("Not authorized for this parameter");
+        }
+      } else if (drag && drag.late) {
+        dropState = "o_plan_drop_ok";
+        hint = _t("Drop to reschedule at the earliest free slot");
       } else if (drag) {
         dropState = unusable ? "" : "o_plan_drop_ok";
         refusal = unusable;
       }
       const hover = this.state.hover && this.state.hover.rowId === source.id ? this.state.hover : null;
       const bookingCount = own.length === 1 ? _t("1 booking") : _t("%s bookings", own.length);
+      const lateChips = (byMachine && late.get(source.id)) || [];
       return {
         key: source.id,
         id: source.id,
         name: source.name,
-        detail: byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : bookingCount,
+        title: [source.name, byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : bookingCount].filter(Boolean).join("\n"),
+        busy: Boolean(own.length || bars.length || shades.length || lateChips.length),
+        late: lateChips,
         unusable: Boolean(unusable),
         height: lanes * LANE_HEIGHT + 8,
         shades,
         shadeClass: byMachine ? "o_plan_down" : "o_plan_overtime",
         dropState,
         refusal,
+        hint,
         hover,
         bars: bars.map((bar) => this.bar(bar, scale, selectedTestId)),
       };
@@ -603,6 +675,10 @@ export class PlanningBoard extends Component {
 
   // Whether the row takes the dragged test: a machine linked to its method, or a tester authorized for its parameter.
   accepts(rowId) {
+    const late = this.state.drag && this.state.drag.late;
+    if (late) {
+      return this.state.mode === "machines" && rowId === late.machineId;
+    }
     const run = this.state.drag && this.state.drag.run;
     if (run) {
       return this.state.mode === "machines" && String(rowId) in run.minutesByMachine;
@@ -649,6 +725,15 @@ export class PlanningBoard extends Component {
     this.state.drag = {
       run: { bookingIds: bar.bookingIds, methodId: first.method_id, minutesByMachine: first.minutes_by_machine },
     };
+  }
+
+  onLateDragStart(event, chip) {
+    if (!chip.draggable) {
+      event.preventDefault();
+      return;
+    }
+    this.startDragging(event, String(chip.id), chip.title.split("\n")[0]);
+    this.state.drag = { late: { testId: chip.testId, machineId: chip.machineId } };
   }
 
   onDragEnd() {
@@ -810,6 +895,12 @@ export class PlanningBoard extends Component {
       this.onPullOver(event, row);
       return;
     }
+    if (this.state.drag && this.state.drag.late) {
+      if (this.accepts(row.id)) {
+        event.preventDefault();
+      }
+      return;
+    }
     const test = this.state.drag && this.testOf(this.state.drag.testId);
     if (!test || !this.accepts(row.id)) {
       return;
@@ -847,6 +938,10 @@ export class PlanningBoard extends Component {
       return;
     }
     event.preventDefault();
+    if (drag.late) {
+      await this.wayOut({ id: drag.late.testId }, "reschedule");
+      return;
+    }
     if (drag.run) {
       const start = hover && hover.rowId === row.id ? hover.start : this.pullStart(drag.run, row, this.scale.momentAt(this.shareOf(event)));
       await this.pull(drag.run.bookingIds, row.id, start);
@@ -981,6 +1076,11 @@ export class PlanningBoard extends Component {
     Object.assign(this.state, { assigning: null, selected: this.isSelected(kind, id) ? null : { kind, id } });
   }
 
+  // A booking of the period, or a late one listed on its machine's row.
+  bookingOf(id) {
+    return this.data.bookings.find((item) => item.id === id) || this.data.late.find((item) => item.id === id);
+  }
+
   isSelected(kind, id) {
     const selected = this.state.selected;
     return Boolean(selected && selected.kind === kind && selected.id === id);
@@ -992,7 +1092,7 @@ export class PlanningBoard extends Component {
     if (!selected || selected.kind === "test") {
       return selected?.id;
     }
-    const booking = this.data.bookings.find((item) => item.id === selected.id);
+    const booking = this.bookingOf(selected.id);
     return booking ? booking.test_id : null;
   }
 
@@ -1003,7 +1103,7 @@ export class PlanningBoard extends Component {
     }
     let test;
     if (selected.kind === "booking") {
-      const booking = this.data.bookings.find((item) => item.id === selected.id);
+      const booking = this.bookingOf(selected.id);
       test = booking && this.testOf(booking.test_id);
       if (!test && booking) {
         return this.bookingOnlyDetail(booking);
