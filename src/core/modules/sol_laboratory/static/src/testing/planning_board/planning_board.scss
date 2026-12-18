@@ -8,6 +8,9 @@ $plan-tones: (
     danger: ($ml-danger, $ml-danger-soft),
     muted: ($ml-text-muted, $ml-bg),
 );
+// The queue's column, wide enough for a test's line without taking most of a narrow window, narrower beside the details.
+$plan-queue-width: minmax(24rem, unquote("min(34rem, 45%)"));
+$plan-queue-width-drawer: minmax(22rem, unquote("min(34rem, 35%)"));
 // The column of machine and tester names; the timeline's width in planning_board.js adds it through the custom property.
 $plan-name-width: 12rem;
 
@@ -32,7 +35,7 @@ $plan-name-width: 12rem;
             color: nth($pair, 1);
         }
 
-        .o_plan_rail.o_plan_tone_#{$name} {
+        .o_plan_dot.o_plan_tone_#{$name} {
             background: nth($pair, 1);
         }
     }
@@ -140,7 +143,7 @@ $plan-name-width: 12rem;
 .o_plan_body {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr);
+    grid-template-columns: $plan-queue-width minmax(0, 1fr);
     gap: 0.75rem;
     flex: 1 1 auto;
     min-height: 0;
@@ -246,30 +249,81 @@ $plan-name-width: 12rem;
     }
 }
 
-.o_plan_cards {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    margin: 0;
-    overflow-y: auto;
+.o_plan_queue {
+    overflow: hidden;
 }
 
-.o_plan_group + .o_plan_group {
-    margin-top: 0.5rem;
+// The groups reach the queue's edges, each line a row of the list.
+.o_plan_groups {
+    display: flex;
+    flex-direction: column;
+    margin: 0 -0.75rem -0.75rem;
+    overflow-y: auto;
+    border-top: 1px solid $ml-border;
+}
+
+.o_plan_group {
+    border-bottom: 1px solid $ml-border;
 }
 
 .o_plan_group_head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.5rem;
     width: 100%;
-    padding: 0.25rem 0.125rem;
+    padding: 0.5rem 0.75rem;
     border: 0;
     font-size: 0.8125rem;
     font-weight: 700;
+    color: $ml-text;
     text-align: left;
-    background: transparent;
-    border-radius: $ml-radius-control;
+    background: $ml-bg;
+
+    .o_plan_count {
+        margin-left: 0;
+    }
+
+    .oi {
+        color: $ml-text-muted;
+    }
+
+    &:hover {
+        background: $ml-border;
+    }
+
+    &:focus-visible {
+        outline: 0;
+        box-shadow: inset $ml-focus-ring;
+    }
+}
+
+.o_plan_dot {
+    flex: 0 0 auto;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: $ml-radius-pill;
+}
+
+.o_plan_group_list {
+    margin: 0;
+}
+
+// A test's line: its code, parameter, tester, then its status and how late it is, in columns that line up from group to
+// group.
+.o_plan_item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem minmax(3rem, 1fr) minmax(3rem, 0.9fr) minmax(8rem, 2.2fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem 0.375rem 1rem;
+    border-top: 1px solid $ml-border;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    cursor: pointer;
 
     &:hover {
         background: $ml-bg;
@@ -277,75 +331,81 @@ $plan-name-width: 12rem;
 
     &:focus-visible {
         outline: 0;
-        box-shadow: $ml-focus-ring;
-    }
-}
-
-.o_plan_group_list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    margin: 0.25rem 0 0;
-}
-
-.o_plan_card {
-    position: relative;
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.5rem 0.625rem 0.5rem 0;
-    border: 1px solid $ml-border;
-    border-radius: $ml-radius-surface;
-    background: $ml-surface;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-        border-color: $ml-border-strong;
-        box-shadow: $ml-shadow-lift;
+        box-shadow: inset $ml-focus-ring;
     }
 
     &.o_plan_selected {
-        border-color: $ml-primary;
-        box-shadow: inset 0 0 0 1px $ml-primary;
+        background: $ml-primary-light;
+        box-shadow: inset 3px 0 0 $ml-primary;
+    }
+
+    .o_plan_grip {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        color: $ml-text-muted;
+        visibility: hidden;
+    }
+
+    &:hover .o_plan_grip,
+    &:focus-visible .o_plan_grip {
+        visibility: visible;
     }
 }
 
-.o_plan_card_draggable {
+.o_plan_item_draggable {
     cursor: grab;
 }
 
-.o_plan_card_dragging {
+.o_plan_item_dragging {
     opacity: 0.5;
 }
 
-.o_plan_card_attention {
-    border-color: $ml-warning;
-}
-
-.o_plan_rail {
-    flex: 0 0 4px;
-    border-radius: $ml-radius-surface 0 0 $ml-radius-surface;
-}
-
-.o_plan_card_body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-    flex: 1 1 auto;
-    font-size: 0.8125rem;
-}
-
-.o_plan_card_title {
+.o_plan_item_code {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.125rem;
     min-width: 0;
+}
 
-    .o_plan_grip {
-        margin-left: auto;
-        color: $ml-text-muted;
-    }
+.o_plan_urgent {
+    color: $ml-danger;
+}
+
+.o_plan_item_who {
+    color: $ml-text-secondary;
+}
+
+.o_plan_suggested {
+    font-style: italic;
+    color: $ml-primary;
+}
+
+.o_plan_item_end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.o_plan_status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0 0.375rem;
+    border-radius: $ml-radius-control;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.o_plan_item_due {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 
 .o_plan_card_tags {
@@ -361,28 +421,12 @@ $plan-name-width: 12rem;
     font-weight: 700;
 }
 
-.o_plan_card_stage,
-.o_plan_card_who,
-.o_plan_card_attention_text {
+.o_plan_card_stage {
     display: flex;
     align-items: center;
     gap: 0.25rem;
     min-width: 0;
     margin: 0;
-}
-
-.o_plan_card_who {
-    color: $ml-text-secondary;
-}
-
-.o_plan_suggested {
-    font-style: italic;
-    color: $ml-primary;
-}
-
-.o_plan_card_attention_text {
-    font-weight: 600;
-    color: $ml-warning;
 }
 
 .o_plan_empty {
@@ -911,7 +955,7 @@ $plan-name-width: 12rem;
 // On a wide window an open drawer takes a column of its own, so the timeline narrows beside it instead of hiding under it.
 @include media-breakpoint-up(xl) {
     .o_plan_body_drawer {
-        grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr) 24rem;
+        grid-template-columns: $plan-queue-width-drawer minmax(0, 1fr) 24rem;
 
         .o_plan_drawer {
             position: relative;
@@ -983,7 +1027,7 @@ $plan-name-width: 12rem;
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .o_plan_cards {
+    .o_plan_groups {
         max-height: 22rem;
     }
 }

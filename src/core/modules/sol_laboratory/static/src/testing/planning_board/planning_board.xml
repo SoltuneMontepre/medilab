@@ -18,16 +18,17 @@
                 <button type="button" t-att-class="{ active: this.filter === 'unassigned' }" t-on-click="() => this.state.filter = 'unassigned'">Unassigned <span t-out="counts.unassigned"/></button>
                 <button t-if="counts.requests" type="button" t-att-class="{ active: this.filter === 'requests' }" t-on-click="() => this.state.filter = 'requests'">Requests <span t-out="counts.requests"/></button>
             </div>
-            <div class="o_plan_cards">
-                <section t-foreach="this.queueGroups" t-as="group" t-key="group.key" class="o_plan_group">
+            <div class="o_plan_groups">
+                <section t-foreach="this.queueGroups" t-as="group" t-key="group.key" class="o_plan_group" t-att-data-group="group.key">
                     <button type="button" class="o_plan_group_head" t-att-aria-expanded="group.open ? 'true' : 'false'" t-on-click="() => this.toggleGroup(group.key)">
-                        <i class="oi" t-att-data-icon="group.open ? 'expand_more' : 'chevron_right'" aria-hidden="true"/>
-                        <span t-attf-class="o_plan_text_{{group.tone}}" t-out="group.label"/>
+                        <span t-attf-class="o_plan_dot o_plan_tone_{{group.tone}}" aria-hidden="true"/>
+                        <span class="o_plan_group_label" t-out="group.label"/>
                         <span class="o_plan_count" t-out="group.tests.length"/>
+                        <i class="oi ms-auto" t-att-data-icon="group.open ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
                     </button>
                     <ol t-if="group.open" class="list-unstyled o_plan_group_list">
                         <li t-foreach="group.tests" t-as="test" t-key="test.id">
-                            <t t-call="sol_laboratory.PlanningBoardCard"/>
+                            <t t-call="sol_laboratory.PlanningBoardLine"/>
                         </li>
                     </ol>
                 </section>
@@ -40,41 +41,29 @@
         </section>
     </t>
 
-    <t t-name="sol_laboratory.PlanningBoardCard">
-        <t t-set="stage" t-value="this.stageLabel(test)"/>
-        <t t-set="due" t-value="this.dueLabel(test)"/>
-        <t t-set="priority" t-value="this.priorityLabel(test.priority)"/>
-        <div t-att-class="{ o_plan_card: true, o_plan_selected: test.id === this.selectedTestId, o_plan_card_attention: test.attention, o_plan_card_draggable: this.canDrag(test), o_plan_card_dragging: this.state.drag and this.state.drag.testId === test.id }"
-            t-att-draggable="this.canDrag(test) ? 'true' : 'false'" role="button" tabindex="0"
+    <t t-name="sol_laboratory.PlanningBoardLine">
+        <t t-set="status" t-value="this.statusLabel(test)"/>
+        <t t-set="late" t-value="this.lateLabel(test)"/>
+        <div t-att-class="{ o_plan_item: true, o_plan_selected: test.id === this.selectedTestId, o_plan_item_draggable: this.canDrag(test), o_plan_item_dragging: this.state.drag and this.state.drag.testId === test.id }"
+            t-att-draggable="this.canDrag(test) ? 'true' : 'false'" role="button" tabindex="0" t-att-data-test-id="test.id"
             t-on-dragstart="(event) => this.onDragStart(event, test.id)" t-on-dragend="() => this.onDragEnd()"
             t-on-click="() => this.select('test', test.id)" t-on-keydown="(event) => event.key === 'Enter' and this.select('test', test.id)">
-            <span t-attf-class="o_plan_rail o_plan_tone_{{priority.tone}}" aria-hidden="true"/>
-            <div class="o_plan_card_body">
-                <div class="o_plan_card_title">
-                    <strong t-out="test.code"/>
-                    <span class="text-truncate" t-att-title="test.parameter" t-out="test.parameter"/>
-                    <i t-if="this.canDrag(test)" class="oi o_plan_grip" data-icon="drag_indicator" title="Drag onto the timeline" aria-hidden="true"/>
-                </div>
-                <div class="o_plan_card_tags">
-                    <span t-if="test.priority === 'urgent'" class="o_plan_tag o_plan_tone_danger" t-att-title="test.urgent_reason">Urgent</span>
-                    <span t-attf-class="o_plan_tag o_plan_tone_{{due.tone}}" t-att-title="due.title" t-out="due.text"/>
-                    <span t-if="this.atRisk(test)" class="o_plan_tag o_plan_tone_warning">At risk</span>
-                    <span t-if="test.bottleneck" class="o_plan_tag o_plan_tone_danger" t-att-data-bottleneck="test.bottleneck" t-out="this.bottleneckLabel(test)"/>
-                </div>
-                <div t-attf-class="o_plan_card_stage o_plan_text_{{stage.tone}}">
-                    <i class="oi" t-att-data-icon="stage.icon" aria-hidden="true"/>
-                    <span class="text-truncate" t-out="stage.text"/>
-                </div>
-                <div class="o_plan_card_who">
-                    <i class="oi" data-icon="person" aria-hidden="true"/>
-                    <t t-if="test.tester" t-out="test.tester"/>
-                    <t t-elif="test.suggested_tester"><span class="o_plan_suggested" t-out="this.suggestedLabel(test)"/></t>
-                    <t t-else=""><span class="text-muted">Unassigned</span></t>
-                </div>
-                <div t-if="this.attentionLabel(test)" class="o_plan_card_attention_text">
-                    <i class="oi" data-icon="warning" aria-hidden="true"/> <t t-out="this.attentionLabel(test)"/>
-                </div>
-            </div>
+            <i t-if="this.canDrag(test)" class="oi o_plan_grip" data-icon="drag_indicator" title="Drag onto the timeline" aria-hidden="true"/>
+            <span class="o_plan_item_code">
+                <strong t-out="test.code"/>
+                <i t-if="test.priority === 'urgent'" class="oi o_plan_urgent" data-icon="priority_high" role="img" title="Urgent" aria-label="Urgent"/>
+            </span>
+            <span class="text-truncate" t-att-title="test.parameter" t-out="test.parameter"/>
+            <span t-if="test.tester" class="text-truncate o_plan_item_who" t-att-title="test.tester" t-out="test.tester"/>
+            <span t-elif="test.suggested_tester" class="text-truncate o_plan_item_who o_plan_suggested" t-att-title="this.suggestedLabel(test)" t-out="test.suggested_tester"/>
+            <span t-else="" class="text-truncate o_plan_item_who text-muted">Unassigned</span>
+            <span class="o_plan_item_end">
+                <span t-attf-class="o_plan_status o_plan_tone_{{status.tone}}" t-att-title="status.title">
+                    <i class="oi" t-att-data-icon="status.icon" aria-hidden="true"/>
+                    <span class="text-truncate" t-out="status.text"/>
+                </span>
+                <span t-if="late" t-attf-class="o_plan_item_due o_plan_text_{{late.tone}}" t-att-title="late.title" t-out="late.text"/>
+            </span>
         </div>
     </t>
 

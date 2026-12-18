@@ -252,7 +252,7 @@ Follows [Bottlenecks](../../../specs/scheduling.md#bottlenecks) and [Machine cha
 
 Acceptance criteria:
 
-- An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's card and details.
+- An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's details.
 - From a full-schedule urgent test the Lab Head sees and opens Plan OverTime, Add machine and Preempt lower-priority booking; a head of department does not see Preempt, nor Add machine without the right to create machines.
 - Saving OverTime from the board recalculates the department's plan and places the urgent test when its machine has room in the OverTime.
 
@@ -262,7 +262,7 @@ Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28
 
 | Rule | Description |
 | --- | --- |
-| Locked | Once the laboratory has recorded an accreditation certificate, archived ones included, an in-house sample test that is not accredited and not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board card show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The test is judged by its chosen way of testing, or by its sample type's default way before one is chosen. The sample test list has Outside Accreditation and Locked filters, and the Lab Head unlocks the selected tests from the list's actions. A subcontracted test is never locked. Until the laboratory records its first certificate, no test is locked. |
+| Locked | Once the laboratory has recorded an accreditation certificate, archived ones included, an in-house sample test that is not accredited and not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board line show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The test is judged by its chosen way of testing, or by its sample type's default way before one is chosen. The sample test list has Outside Accreditation and Locked filters, and the Lab Head unlocks the selected tests from the list's actions. A subcontracted test is never locked. Until the laboratory records its first certificate, no test is locked. |
 | Becoming locked | A test that loses its accreditation while open, because a certificate expired, was archived or lost the scope line, or because its way changed to one no line covers, is locked from then. Its bookings that have not started go back to the plan. A result already sent for approval is approved as usual. A test that only an expired certificate whose renewal is pending covers is not locked ([Accreditation lapse](#14-accreditation-lapse-us-lh19)). |
 | Planning inside the scope | When the plan chooses a test's way of testing, it chooses only among ways that keep the test accredited, while one exists. A test the Lab Head unlocked may be planned on any way. |
 | Unlock | Only the Lab Head unlocks, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |

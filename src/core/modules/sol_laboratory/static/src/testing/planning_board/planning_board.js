@@ -26,6 +26,8 @@ const PRIORITY_TONES = { urgent: "danger", due_soon: "warning", normal: "muted" 
 const HOLDING_STATUSES = ["scheduled", "in_progress"];
 // Stages of a test that cannot be booked yet: locked outside the accreditation scope, or waiting for its sample.
 const WAITING_STAGES = ["locked", "waiting_sample"];
+// Stages of a test the plan found no slot for, or has not planned yet.
+const UNBOOKED_STAGES = ["no_slot", "unplanned"];
 // The status a run's bar shows: the first of these that one of its bookings has.
 const RUN_STATUSES = ["in_progress", "scheduled", "done"];
 
@@ -67,7 +69,7 @@ export class PlanningBoard extends Component {
       drag: null,
       hover: null,
       assigning: null,
-      collapsed: { waiting_sample: true },
+      collapsed: { waiting_sample: true, locked: true },
       assigned: null,
     });
     // Escape closes the panel on top, the Assign panel before the details, but not while a dialog is open over the
@@ -216,17 +218,19 @@ export class PlanningBoard extends Component {
     });
   }
 
-  // The queue in groups, each test in the first that fits: what needs the head, what to book, what is booked, what
-  // runs, what waits for the Lab Head to unlock it and what waits for its sample. A booked test waiting for a move the
-  // Lab Head decides stays booked.
+  // The queue in groups by what the head does, each test in the first that fits: book what has no slot, act on a missed
+  // start or a measurement past its end, then what to book, what is booked and what runs, and last what waits for its
+  // sample or for the Lab Head to unlock it. A booked test waiting for a move the Lab Head decides stays booked.
   get queueGroups() {
     const groups = [
-      { key: "attention", label: _t("Needs attention"), tone: "warning", fits: (test) => test.attention },
+      { key: "unbooked", label: _t("Not booked yet"), tone: "warning", fits: (test) => UNBOOKED_STAGES.includes(test.stage) },
+      { key: "missed", label: _t("Missed its start"), tone: "danger", fits: (test) => test.attention === "missed" },
+      { key: "overrun", label: _t("Running past its end"), tone: "danger", fits: (test) => test.attention === "overrun" },
       { key: "to_book", label: _t("To book"), tone: "primary", fits: (test) => !HOLDING_STATUSES.includes(test.booking_status) && !WAITING_STAGES.includes(test.stage) },
       { key: "booked", label: _t("Booked"), tone: "success", fits: (test) => test.booking_status === "scheduled" },
       { key: "running", label: _t("Running"), tone: "info", fits: (test) => test.booking_status === "in_progress" },
-      { key: "locked", label: _t("Locked: outside accreditation"), tone: "danger", fits: (test) => test.stage === "locked" },
       { key: "waiting_sample", label: _t("Waiting for the sample"), tone: "muted", fits: (test) => test.stage === "waiting_sample" },
+      { key: "locked", label: _t("Locked: outside accreditation"), tone: "muted", fits: (test) => test.stage === "locked" },
     ];
     const placed = new Set();
     return groups
@@ -272,6 +276,21 @@ export class PlanningBoard extends Component {
         }
         return { tone: "info", icon: "play_circle", text: _t("Running until %s", test.endAt ? test.endAt.toFormat("HH:mm") : "") };
     }
+  }
+
+  // The one label of a test's line: its slot as machine and start, why it has none, the move it asks for or since when
+  // it runs past its end. Its whole stage shows on hover and in its details.
+  statusLabel(test) {
+    const stage = this.stageLabel(test);
+    const status = { ...stage, title: stage.text };
+    if (test.attention === "overrun") {
+      return { ...status, text: _t("Past its end since %s", this.shortTime(test.endAt)) };
+    }
+    if (!test.startAt || test.move_request) {
+      return status;
+    }
+    const text = [test.machine_code || test.machine, this.shortTime(test.startAt)].filter(Boolean).join(" · ");
+    return { ...status, text, tone: test.attention === "missed" ? "danger" : stage.tone };
   }
 
   // Why the test needs attention, when its stage does not say it already: a test without a slot reads so as its stage.
@@ -341,6 +360,15 @@ export class PlanningBoard extends Component {
     return { tone, text: _t("Due %s", this.dayTime(test.dueAt)), title };
   }
 
+  // How late a queued test is, or that it is due today or tomorrow; a later due date shows only in its details.
+  lateLabel(test) {
+    if (!test.dueAt) {
+      return null;
+    }
+    const days = Math.round(test.dueAt.startOf("day").diff(this.now.startOf("day"), "days").days);
+    return days <= 1 ? this.dueLabel(test) : null;
+  }
+
   // At risk of missing its due date; a test already late reads as late instead.
   atRisk(test) {
     return test.at_risk && !(test.dueAt && test.dueAt < this.now);
@@ -360,6 +388,17 @@ export class PlanningBoard extends Component {
       return _t("tomorrow %s", moment.toFormat("HH:mm"));
     }
     return moment.toLocaleString({ weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  }
+
+  // A moment as short as a queue line allows: the time today, else the time and its weekday within a week, else the
+  // time and date.
+  shortTime(moment) {
+    const days = Math.abs(Math.round(moment.startOf("day").diff(this.now.startOf("day"), "days").days));
+    const time = moment.toFormat("HH:mm");
+    if (!days) {
+      return time;
+    }
+    return `${time} ${days < 7 ? moment.toFormat("ccc") : moment.toLocaleString({ day: "numeric", month: "numeric" })}`;
   }
 
   span(start, end) {
