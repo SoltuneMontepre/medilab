@@ -9,6 +9,7 @@ from odoo.fields import Domain
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_CERTIFICATE_IMPORT,
+    MODEL_ACCREDITATION_RISK_ASSESSMENT,
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_ARCHIVE_MIXIN,
     MODEL_AUDIT_MIXIN,
@@ -17,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE_TEST,
+    MODEL_TEST_REPORT,
     MODEL_TESTING_METHOD,
 )
 
@@ -26,7 +28,7 @@ else:
     AccreditationCertificateBase = object
 
 # Fields that change what a certificate accredits, besides its scope lines.
-VALIDITY_FIELDS = {"valid_from", "valid_until", "active"}
+VALIDITY_FIELDS = {"valid_from", "valid_until", "active", "renewal_pending"}
 
 
 # Giấy Chứng Nhận Công Nhận
@@ -68,6 +70,13 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         )
         # False when the certificate is archived.
         active = fields.Boolean(default=True)
+        # True while the certificate's last valid day has passed and its renewal is under way: its open tests are not
+        # locked and the reports of results entered meanwhile are held until a risk assessment of the lapse is approved.
+        renewal_pending = fields.Boolean(copy=False)
+        # Risk assessments of the certificate's lapses.
+        risk_assessment_ids = fields.One2many(MODEL_ACCREDITATION_RISK_ASSESSMENT, "lapsed_certificate_id")
+        # True while the certificate is marked Renewal Pending and its last valid day has passed.
+        lapsed = fields.Boolean(compute="_compute_lapsed")
         # Number of scope lines of the certificate.
         scope_line_count = fields.Integer(compute="_compute_scope_summary", string="Scope Lines")
         # Number of distinct testing methods the scope lines name.
@@ -87,6 +96,30 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
             certificate.scope_method_count = len(lines.method_id)
             certificate.scope_parameter_count = len(lines.parameter_ids)
             certificate.scope_sample_type_count = len(lines.sample_type_ids)
+
+    @api.depends("renewal_pending", "valid_until", "active")
+    def _compute_lapsed(self):
+        today = self._laboratory_today()
+        for certificate in self:
+            certificate.lapsed = certificate._lapsed_on(today)
+
+    def _lapsed_on(self, today):
+        """Whether the certificate's renewal is pending on that day: active, marked, and past its last valid day."""
+        self.ensure_one()
+        return bool(self.active and self.renewal_pending and self.valid_until and self.valid_until < today)
+
+    def _lapse_closed_at(self):
+        """When quality assurance last approved a risk assessment of the certificate's lapse; False if never."""
+        self.ensure_one()
+        approved = self.sudo().risk_assessment_ids.filtered(lambda assessment: assessment.status == "approved")
+        return max(approved.mapped("approved_at"), default=False)
+
+    def _held_reports(self):
+        """The reports the certificate's lapse holds from their customers: those with a result entered during the lapse
+        that no risk assessment approved since closes."""
+        self.ensure_one()
+        reports = self.env[MODEL_TEST_REPORT].sudo().search([("withheld_for_accreditation", "=", True)])
+        return reports.filtered(lambda report: self in report._holding_certificates())
 
     @api.depends("scope_line_ids.method_id")
     def _compute_method_ids(self):
@@ -127,6 +160,20 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         applicabilities._recompute_is_accredited()
         self.env[MODEL_SAMPLE_TEST]._refresh_accreditation_of_methods(methods)
 
+    @api.model
+    def _laboratory_has_certificate(self):
+        """Whether the laboratory recorded an accreditation certificate, archived ones included. Until it does, nothing
+        is locked as outside its accreditation scope."""
+        return bool(self.sudo().with_context(active_test=False).search_count([], limit=1))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        first = not self._laboratory_has_certificate()
+        certificates = super().create(vals_list)
+        if first:
+            self.env[MODEL_SAMPLE_TEST]._refresh_open_tests()
+        return certificates
+
     def write(self, vals):
         result = super().write(vals)
         if VALIDITY_FIELDS & set(vals):
@@ -137,6 +184,8 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         methods = self.scope_line_ids.method_id
         result = super().unlink()
         self._recompute_accreditation(methods)
+        if not self._laboratory_has_certificate():
+            self.env[MODEL_SAMPLE_TEST]._refresh_open_tests()
         return result
 
     def action_import_scope(self):

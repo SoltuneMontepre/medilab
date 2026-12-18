@@ -30391,6 +30391,591 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%(regulation)s has no limit for %(parameter)s on %(sample_type)s: the "
+"result can only be assessed as insufficient basis."
+msgstr ""
+"%(regulation)s không có giới hạn cho %(parameter)s trên %(sample_type)s: "
+"kết quả chỉ có thể đánh giá là không đủ căn cứ."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%(regulation)s is no longer in force since %(day)s: the Lab Head confirms "
+"the basis before the report is issued."
+msgstr ""
+"%(regulation)s đã hết hiệu lực từ %(day)s: Giám đốc xác nhận căn cứ trước "
+"khi phát hành phiếu kết quả."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"%(test)s is outside the accreditation scope: no valid certificate covers "
+"%(method)s for %(parameter)s on %(sample_type)s. It waits for the Lab Head "
+"to unlock it."
+msgstr ""
+"%(test)s nằm ngoài phạm vi công nhận: không có giấy chứng nhận còn hiệu lực "
+"nào bao gồm %(method)s cho %(parameter)s trên %(sample_type)s. Chỉ tiêu chờ "
+"Giám đốc mở khóa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%s is archived: the Lab Head confirms the basis before the report is issued."
+msgstr ""
+"%s đã được lưu trữ: Giám đốc xác nhận căn cứ trước khi phát hành phiếu kết "
+"quả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"<strong>Locked: outside accreditation.</strong>\n"
+"                        No valid accreditation certificate covers this "
+"test's method, parameter and sample type. It is not planned, booked or "
+"tested until the Lab Head unlocks it with a reason, or a way of testing the "
+"laboratory is accredited for, or a subcontracted one, is chosen."
+msgstr ""
+"<strong>Bị khóa: ngoài phạm vi công nhận.</strong>\n"
+"                        Không có giấy chứng nhận công nhận còn hiệu lực nào "
+"bao gồm phương pháp, chỉ tiêu và loại mẫu của chỉ tiêu này. Chỉ tiêu không "
+"được lập kế hoạch, đặt lịch hay thử nghiệm cho đến khi Giám đốc mở khóa kèm "
+"lý do, hoặc chọn một cách thử phòng thí nghiệm được công nhận hay một cách "
+"thử do thầu phụ thực hiện."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"A test is unlocked outside the accreditation scope only by the Lab Head."
+msgstr "Chỉ Giám đốc mới mở khóa chỉ tiêu ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Accreditation"
+msgstr "Công nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_unlock_accreditation
+msgid "Can Unlock Accreditation"
+msgstr "Có Thể Mở Khóa Ngoài Công Nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Give the reason for testing outside the accreditation scope."
+msgstr "Nêu lý do thử nghiệm ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__method_has_steps
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__has_steps
+msgid "Has Steps"
+msgstr "Có Các Bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid ""
+"Its test is outside the accreditation scope and waits for the Lab Head to "
+"unlock it."
+msgstr "Chỉ tiêu của lịch nằm ngoài phạm vi công nhận và chờ Giám đốc mở khóa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "LOD / LOQ"
+msgstr "LOD / LOQ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_locked
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Locked"
+msgstr "Bị khóa"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Locked: outside accreditation"
+msgstr "Bị khóa: ngoài phạm vi công nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__method_has_steps
+msgid "Method Has Steps"
+msgstr "Phương Pháp Có Các Bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Not accredited"
+msgstr "Chưa được công nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Only locked tests are unlocked; these are not: %s"
+msgstr ""
+"Chỉ mở khóa các chỉ tiêu đang bị khóa; các chỉ tiêu sau không bị khóa: %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lock.py:0
+msgid "Only the Lab Head unlocks a test outside the accreditation scope."
+msgstr "Chỉ Giám đốc mới mở khóa chỉ tiêu ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__outside_accreditation
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Outside Accreditation"
+msgstr "Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__standards_html
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__standards_html
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Standards"
+msgstr "Căn Cứ Thử Nghiệm"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Subcontracted"
+msgstr "Thầu phụ thực hiện"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"The LOQ (%(loq)s) is above the limit (%(limit)s): this method cannot show a "
+"result below the limit."
+msgstr ""
+"LOQ (%(loq)s) cao hơn giới hạn (%(limit)s): phương pháp này không thể cho "
+"kết quả thấp hơn giới hạn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"The LOQ and the limit are in units that cannot be compared, so whether this "
+"method can measure down to the limit is not checked."
+msgstr ""
+"LOQ và giới hạn dùng các đơn vị không so sánh được, nên không kiểm tra được "
+"phương pháp này có đo tới giới hạn hay không."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_method_form
+msgid ""
+"The testing method of this way has no steps. Testers see no procedure for "
+"it until steps are added."
+msgstr ""
+"Phương pháp thử của cách thử này chưa có các bước. Thử nghiệm viên không "
+"thấy quy trình cho đến khi các bước được thêm vào."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_unlock_form
+msgid ""
+"These tests are outside the laboratory's accreditation scope. Unlocking "
+"lets them be planned, booked and tested; they stay not accredited and print "
+"without the accreditation mark."
+msgstr ""
+"Các chỉ tiêu này nằm ngoài phạm vi công nhận của phòng thí nghiệm. Mở khóa "
+"cho phép lập kế hoạch, đặt lịch và thử nghiệm; các chỉ tiêu vẫn chưa được "
+"công nhận và được in không có dấu công nhận."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "This method has no steps."
+msgstr "Phương pháp này chưa có các bước."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
+msgid ""
+"This method has no steps. Testers see no procedure for it until steps are "
+"added."
+msgstr ""
+"Phương pháp này chưa có các bước. Thử nghiệm viên không thấy quy trình cho "
+"đến khi các bước được thêm vào."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "This parameter is not compared with the regulation"
+msgstr "Chỉ tiêu này không được đối chiếu với quy chuẩn"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample_test_unlock
+msgid "Unlock Outside Accreditation"
+msgstr "Mở Khóa Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlock_reason
+msgid "Unlock Reason"
+msgstr "Lý Do Mở Khóa"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_test_unlock
+msgid "Unlock Sample Tests Outside Accreditation"
+msgstr "Mở Khóa Chỉ Tiêu Của Mẫu Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlocked_at
+msgid "Unlocked At"
+msgstr "Mở Khóa Lúc"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__accreditation_unlocked_by_id
+msgid "Unlocked By"
+msgstr "Người Mở Khóa"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Unlocked Outside Accreditation"
+msgstr "Đã Mở Khóa Ngoài Phạm Vi Công Nhận"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
+msgid "Without Steps"
+msgstr "Chưa Có Các Bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "no steps"
+msgstr "chưa có các bước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "unlocked by %(person)s on %(day)s: %(reason)s"
+msgstr "được %(person)s mở khóa ngày %(day)s: %(reason)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "valid until %s"
+msgstr "hiệu lực đến %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid ""
+"%(renewed)s is not valid today, so the lapse of %(lapsed)s cannot be closed "
+"yet."
+msgstr ""
+"%(renewed)s chưa có hiệu lực hôm nay, nên chưa thể đóng gián đoạn công nhận "
+"của %(lapsed)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending_lapse.py:0
+msgid ""
+"%(report)s is held: a result was entered while the renewal of "
+"%(certificates)s was pending. It is released once quality assurance "
+"approves the risk assessment of the lapse."
+msgstr ""
+"%(report)s đang bị giữ lại: có kết quả được nhập khi %(certificates)s đang "
+"gia hạn. Phiếu được phát hành khi bộ phận đảm bảo chất lượng duyệt đánh giá "
+"rủi ro gián đoạn công nhận."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid ""
+"%s's renewal is pending: the report is held from the customer until the "
+"renewed certificate is valid and quality assurance approves the risk "
+"assessment of the lapse."
+msgstr ""
+"%s đang gia hạn: phiếu kết quả được giữ lại, chưa gửi khách hàng cho đến "
+"khi giấy chứng nhận gia hạn có hiệu lực và bộ phận đảm bảo chất lượng duyệt "
+"đánh giá rủi ro gián đoạn công nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+", whose renewal is pending, covers this test, so it is tested as usual but "
+"not accredited. A report with a result entered now is held from the "
+"customer until quality assurance approves the risk assessment of the lapse."
+msgstr ""
+", đang gia hạn, bao phủ phép thử này, nên phép thử vẫn làm bình thường "
+"nhưng không được công nhận. Phiếu kết quả có kết quả nhập lúc này được giữ "
+"lại, chưa gửi khách hàng cho đến khi bộ phận đảm bảo chất lượng duyệt đánh "
+"giá rủi ro gián đoạn công nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"<strong>Accreditation lapsed: renewal pending.</strong>\n"
+"                        Only"
+msgstr ""
+"<strong>Gián đoạn công nhận: đang gia hạn.</strong>\n"
+"                        Chỉ có"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"<strong>Held for accreditation.</strong>\n"
+"                    A result was entered while the renewal of"
+msgstr ""
+"<strong>Giữ lại chờ công nhận.</strong>\n"
+"                    Có kết quả được nhập khi"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "A certificate cannot renew itself."
+msgstr "Giấy chứng nhận không thể tự gia hạn chính nó."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+msgid "Accreditation Lapsed"
+msgstr "Gián Đoạn Công Nhận"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_accreditation_risk_assessment
+msgid "Accreditation Risk Assessment"
+msgstr "Đánh Giá Rủi Ro Gián Đoạn Công Nhận"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_accreditation_risk_assessment
+#: model:ir.ui.menu,name:sol_laboratory.menu_accreditation_risk_assessment
+msgid "Accreditation Risk Assessments"
+msgstr "Đánh Giá Rủi Ro Gián Đoạn Công Nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Accreditation lapsed: renewal pending"
+msgstr "Gián đoạn công nhận: đang gia hạn"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "An approved risk assessment cannot be changed."
+msgstr "Không thể sửa đánh giá rủi ro đã duyệt."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "An approved risk assessment cannot be deleted."
+msgstr "Không thể xóa đánh giá rủi ro đã duyệt."
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_sign_all
+msgid "Approve accreditation risk assessments"
+msgstr "Duyệt đánh giá rủi ro gián đoạn công nhận"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
+msgid ""
+"Approve this risk assessment? The reports it holds are released to their "
+"customers, and the lapsed certificate's renewal is no longer pending."
+msgstr ""
+"Duyệt đánh giá rủi ro này? Các phiếu kết quả đang bị giữ sẽ được gửi cho "
+"khách hàng, và giấy chứng nhận gián đoạn không còn ở trạng thái đang gia "
+"hạn."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__approved_at
+msgid "Approved At"
+msgstr "Duyệt lúc"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "Choose the certificate that renews %s before approving."
+msgstr "Chọn giấy chứng nhận gia hạn %s trước khi duyệt."
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_create_all
+msgid "Create accreditation risk assessments"
+msgstr "Tạo đánh giá rủi ro gián đoạn công nhận"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_delete_all
+msgid "Delete accreditation risk assessments"
+msgstr "Xóa đánh giá rủi ro gián đoạn công nhận"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_risk_assessment_edit_all
+msgid "Edit accreditation risk assessments"
+msgstr "Sửa đánh giá rủi ro gián đoạn công nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__held_report_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_list
+msgid "Held Reports"
+msgstr "Phiếu kết quả bị giữ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__held_report_count
+msgid "Held Reports Count"
+msgstr "Số phiếu kết quả bị giữ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__withheld_for_accreditation
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__held_accreditation
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+msgid "Held for Accreditation"
+msgstr "Giữ Lại Chờ Công Nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending_lapse.py:0
+msgid "Held for Accreditation is searched with True or False only."
+msgstr "Giữ Lại Chờ Công Nhận chỉ tìm được với Đúng hoặc Sai."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_risk_assessment_form
+msgid ""
+"How the lapse affects the results entered during it, and what was checked "
+"or done about it."
+msgstr ""
+"Gián đoạn ảnh hưởng thế nào đến các kết quả nhập trong thời gian đó, và đã "
+"kiểm tra hay xử lý những gì."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__lapsed
+msgid "Lapsed"
+msgstr "Gián đoạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__lapsed_certificate_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__lapsed_certificate_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__lapsed_certificate_id
+msgid "Lapsed Certificate"
+msgstr "Giấy chứng nhận gián đoạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_accreditation_risk_assessment
+msgid "No risk assessment waits for approval"
+msgstr "Không có đánh giá rủi ro nào chờ duyệt"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_create_all
+msgid "Permission: accreditation.risk.assessment.create.all"
+msgstr "Quyền: accreditation.risk.assessment.create.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_delete_all
+msgid "Permission: accreditation.risk.assessment.delete.all"
+msgstr "Quyền: accreditation.risk.assessment.delete.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_edit_all
+msgid "Permission: accreditation.risk.assessment.edit.all"
+msgstr "Quyền: accreditation.risk.assessment.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_accreditation_risk_assessment_sign_all
+msgid "Permission: accreditation.risk.assessment.sign.all"
+msgstr "Quyền: accreditation.risk.assessment.sign.all"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__renewal_pending
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+msgid "Renewal Pending"
+msgstr "Đang Gia Hạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__renewed_certificate_id
+msgid "Renewed Certificate"
+msgstr "Giấy chứng nhận gia hạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__returnable
+msgid "Return Kind"
+msgstr "Loại trả mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__risk_assessment_ids
+msgid "Risk Assessment"
+msgstr "Đánh giá rủi ro"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "Risk assessment of %s is already approved."
+msgstr "Đánh giá rủi ro của %s đã được duyệt."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "The renewal of %s is not pending, so there is no lapse to close."
+msgstr ""
+"%s không ở trạng thái đang gia hạn, nên không có gián đoạn nào cần đóng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_lapse.py:0
+msgid "The system records the lapsed certificate of a result."
+msgstr "Hệ thống tự ghi giấy chứng nhận gián đoạn của kết quả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid ""
+"This certificate's renewal is pending. Its tests go on unlocked but not "
+"accredited, and the reports of results entered now are held from customers "
+"until quality assurance approves an accreditation risk assessment naming "
+"the renewed certificate."
+msgstr ""
+"Giấy chứng nhận này đang gia hạn. Các phép thử của nó vẫn làm, không bị "
+"khóa nhưng không được công nhận, và phiếu kết quả của các kết quả nhập lúc "
+"này được giữ lại, chưa gửi khách hàng cho đến khi bộ phận đảm bảo chất "
+"lượng duyệt đánh giá rủi ro gián đoạn công nhận có ghi giấy chứng nhận gia "
+"hạn."
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_accreditation_risk_assessment
+msgid ""
+"When a certificate's renewal is pending, write here how the lapse affects "
+"the results entered during it.\n"
+"                Approving it once the renewed certificate is valid releases "
+"the reports the lapse held."
+msgstr ""
+"Khi giấy chứng nhận đang gia hạn, ghi tại đây gián đoạn ảnh hưởng thế nào "
+"đến các kết quả nhập trong thời gian đó.\n"
+"                Duyệt đánh giá khi giấy chứng nhận gia hạn đã có hiệu lực "
+"sẽ phát hành các phiếu kết quả bị giữ."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__withheld_certificate_names
+msgid "Withheld Certificate Names"
+msgstr "Tên giấy chứng nhận gây giữ phiếu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "Your role may not approve accreditation risk assessments."
+msgstr "Vai trò của bạn không được duyệt đánh giá rủi ro gián đoạn công nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"was pending. The customer receives this report once quality assurance "
+"approves the risk assessment of the lapse."
+msgstr ""
+"đang gia hạn. Khách hàng nhận phiếu này khi bộ phận đảm bảo chất lượng "
+"duyệt đánh giá rủi ro gián đoạn công nhận."
+
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s"
 msgstr "Phiếu này thay thế phiếu kết quả %(report)s phát hành ngày %(date)s. Lý do: %(reason)s"

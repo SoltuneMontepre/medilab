@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 
 TESTER = "sol_demo.demo_res_users_tester"
+LAB_HEAD = "sol_demo.demo_res_users_lab_head"
 LEAD = "sol_demo.demo_test_parameter_lead"
 
 SAMPLE_NAMES = (
@@ -205,9 +206,28 @@ def _test(sample, parameter):
     return sample.test_ids.filtered(lambda test: test.parameter_id == parameter)
 
 
+def unlock_outside_accreditation(env, tests):
+    """The Lab Head unlocks the tests the demo certificate does not cover, as their customers agreed in writing."""
+    locked = tests.filtered("accreditation_locked")
+    if locked:
+        locked.with_user(env.ref(LAB_HEAD)).action_unlock_accreditation(
+            "The customer agreed in writing to testing outside the accreditation scope."
+        )
+
+
+def seed_started_outside_accreditation(env):
+    """The Lab Head unlocks the tests outside the accreditation scope whose testing the demo data already started."""
+    started = env[MODEL_SAMPLE_TEST].search(
+        [("accreditation_locked", "=", True), ("status", "in", ("testing", "result_entered"))]
+    )
+    unlock_outside_accreditation(env, started)
+
+
 def _enter(env, user, test, conclusion: str | None = None, **values):
-    """The user's result for the test, whose testing task moves to the user first when another person holds it; the
-    conclusion is set only when the result is in the requested comparison."""
+    """The user's result for the test, whose testing task moves to the user first when another person holds it, and
+    which the Lab Head unlocks first when it is outside the accreditation scope; the conclusion is set only when the
+    result is in the requested comparison."""
+    unlock_outside_accreditation(env, test)
     task = test._testing_task() if test.status != "outsourced" else None
     person = env[MODEL_PERSON].search([("user_id", "=", user.id)], limit=1)
     if task and task.assignee_id != person:

@@ -274,7 +274,10 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
         }
 
     def _queue_stage(self, test, booking, refusal):
-        """Where the test stands in the plan, from waiting for its sample to running."""
+        """Where the test stands in the plan, from locked outside the accreditation scope or waiting for its sample to
+        running."""
+        if refusal and test.sudo().accreditation_locked:
+            return "locked"
         if refusal:
             return "waiting_sample"
         if not booking:

@@ -28,7 +28,7 @@ class SampleTestMobile(models.Model, SampleTestMobileBase):
 
     def _mobile_detail(self):
         """The test with its lab code, parameter, way of testing and due date, the unit and decimals of the way on the
-        sample's type, whether the sample's regulation is compared, and its reported result."""
+        sample's type, whether the sample's regulation is compared, its reported result and its standards."""
         self.ensure_one()
         test = self
         # The way and the regulation are read with full rights, as the web's result form shows them to a tester. Until
@@ -53,6 +53,7 @@ class SampleTestMobile(models.Model, SampleTestMobileBase):
             "comparison_requested": test._comparison_requested(),
             "can_enter_result": test._may_enter_from_phone(reported),
             "result": reported._mobile_detail() if reported else None,
+            "standards": test._standards(),
         }
 
     def _reported_result(self):

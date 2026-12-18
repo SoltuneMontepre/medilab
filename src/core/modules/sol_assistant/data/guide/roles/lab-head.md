@@ -10,7 +10,7 @@
 
 ## In MediLab (background, not for reciting)
 
-- Has every feature of a head of department, in every department. Adds, changes and removes parameter authorizations; nobody else does.
+- Has every feature of a head of department, in every department. Adds, changes and removes parameter authorizations; nobody else does. Unlocks, with a reason, in-house tests outside the accreditation scope; nobody else does.
 - Signs test reports, or rejects one with a reason and the results to check again; approves change requests on issued reports.
 - Decides testers' reschedule requests alone; plans any department's queue and routes a test no department tests; books, approves, moves and cancels any booking; pulls later bookings into freed time, preempts a lower-priority booking with a reason, plans overtime or adds a machine.
 - Waits on them: report signing, change requests, reschedule requests, plan revisions and priority reviews. Their day: one live board of the whole laboratory.

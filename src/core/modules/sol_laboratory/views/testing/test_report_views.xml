@@ -166,6 +166,11 @@
                 <div class="alert alert-warning mb-0" role="alert" invisible="not has_candidate or candidate_current">The prepared PDF no longer matches its template or the business records. A new PDF is prepared shortly; the lab head reviews it before signing.</div>
                 <div class="alert alert-warning mb-0" role="alert" invisible="not basis_unconfirmed"><field name="basis_notice" /></div>
                 <div class="alert alert-warning mb-0" role="alert" invisible="status != 'pending_signing'">The report is approved, but VNPT SmartCA has not signed its PDF yet, so it is not issued: it cannot be delivered or downloaded. Signing is retried automatically, and the customer is told once the signed PDF is stored and the report is issued.</div>
+                <field name="withheld_for_accreditation" invisible="1" />
+                <div class="alert alert-warning mb-0" role="alert" invisible="status not in ('draft', 'signing', 'pending_signing', 'issued') or not withheld_for_accreditation">
+                    <strong>Held for accreditation.</strong>
+                    A result was entered while the renewal of <field name="withheld_certificate_names" class="fw-bold" /> was pending. The customer receives this report once quality assurance approves the risk assessment of the lapse.
+                </div>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="display_name" /></h1>
@@ -223,7 +228,13 @@
                                         decoration-success="status in ('reported', 'retained')"
                                         decoration-danger="status in ('rejected', 'cancelled')"
                                     />
-                                    <field name="returnable" />
+                                    <field name="returnable" column_invisible="True" />
+                                    <field
+                                        name="can_return"
+                                        widget="badge"
+                                        decoration-success="can_return == 'yes'"
+                                        decoration-muted="can_return == 'no'"
+                                    />
                                     <button
                                         name="action_open_return"
                                         type="object"
@@ -317,6 +328,7 @@
                 <separator />
                 <filter name="delivery_not_started" string="Delivery Not Started" domain="[('status', '=', 'issued'), ('delivery_started_at', '=', False)]" />
                 <filter name="late" string="Late" domain="[('delivery_late', '=', True)]" />
+                <filter name="held_accreditation" string="Held for Accreditation" domain="[('withheld_for_accreditation', '=', True)]" />
                 <group>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}" />
                     <filter name="group_delivery_method" string="Delivery Method" context="{'group_by': 'delivery_method'}" />

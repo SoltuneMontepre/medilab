@@ -1,6 +1,32 @@
 {
   "topics": [
     {
+      "file": "accreditation-lapse-renewal-pending.md",
+      "title": "What happens while an expired accreditation certificate is being renewed?",
+      "keywords": [
+        "renewal pending",
+        "certificate expired",
+        "accreditation lapse",
+        "renewal",
+        "risk assessment",
+        "quality assurance",
+        "held for accreditation",
+        "report held",
+        "gia hạn",
+        "chứng nhận hết hạn",
+        "gián đoạn công nhận",
+        "đánh giá rủi ro",
+        "đảm bảo chất lượng",
+        "phiếu kết quả bị giữ",
+        "VILAS"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/admin.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "advance-and-balance.md",
       "title": "What are the advance and the balance of an order?",
       "keywords": [
@@ -665,7 +691,14 @@
         "ký kết quả",
         "đạt",
         "không đạt",
-        "giới hạn quy chuẩn"
+        "giới hạn quy chuẩn",
+        "standards panel",
+        "LOQ above limit",
+        "no limit",
+        "regulation not in force",
+        "QCVN",
+        "quy chuẩn",
+        "phương pháp thử"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
@@ -1887,6 +1920,30 @@
       "module": "shared"
     },
     {
+      "file": "unlock-test-outside-accreditation.md",
+      "title": "How do I unlock a test outside the accreditation scope?",
+      "keywords": [
+        "unlock",
+        "locked",
+        "outside accreditation",
+        "not accredited",
+        "accreditation scope",
+        "scope line",
+        "certificate expired",
+        "Lab Head",
+        "mở khóa",
+        "ngoài phạm vi công nhận",
+        "không được công nhận",
+        "chứng nhận công nhận",
+        "VILAS"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/admin.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "what-a-test-needs.md",
       "title": "What do I need before we can test a parameter?",
       "keywords": [
@@ -1909,11 +1966,15 @@
         "phạm vi công nhận",
         "cách thử",
         "quyền thử chỉ tiêu",
-        "hiệu chuẩn"
+        "hiệu chuẩn",
+        "locked",
+        "without steps",
+        "mở khóa"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/admin.md",
         "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/functional/laboratory_module/features/tester.md",
         "docs/specs/scheduling.md"
       ],
       "module": "sol_laboratory"

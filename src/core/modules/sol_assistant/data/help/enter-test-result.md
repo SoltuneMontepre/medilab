@@ -1,6 +1,8 @@
 # How do I enter and send a test result?
 Keywords: enter result, Enter Result, send result, sign result, conclusion, pass, fail, insufficient basis, LOD, LOQ, warning, Retract, nhập kết quả, kết quả thử nghiệm, ký kết quả, đạt, không đạt, giới hạn quy chuẩn
-Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test. Enter Result is not shown otherwise.
+Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test. Enter Result is not shown otherwise, nor while the test is locked outside accreditation until the Lab Head unlocks it.
+
+The task, booking, test, result and Medilab Mobile show the test's standards in one panel: the method's code and title, the certificate that accredits it or that it is not accredited, the sample's regulation (QCVN) with the limit for the parameter on the sample's type, and the LOD and LOQ. The certificate's and regulation's PDFs open from it. Before you test, the panel warns when the LOQ is above the limit's maximum, when the regulation has no limit for the sample's type, or when the regulation is no longer in force. The warnings stop nothing and stay on the result for the head.
 
 1. Open the test and press Enter Result. The result copies its way of testing, sample type, unit, LOD and LOQ, and the regulation limit when comparison is requested.
 2. Enter the value as a number in the unit of the way of testing, or as a text. A value below the LOD or LOQ suggests a text such as "<0.05 mg/L (below LOQ)", which you may use; the measured value is kept.
