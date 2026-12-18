@@ -201,8 +201,8 @@ class TestResult(models.Model, TestResultBase):
             ondelete="restrict",
             index=True,
         )
-        # Who ran the booking.
-        booking_person_id = fields.Many2one(related="booking_id.person_id", string="Booked By")
+        # The tester who runs the booking.
+        booking_person_id = fields.Many2one(related="booking_id.person_id", string="Tester")
         # When the booking started.
         booking_starts_at = fields.Datetime(related="booking_id.starts_at", string="Start")
         # When the booking ended.
