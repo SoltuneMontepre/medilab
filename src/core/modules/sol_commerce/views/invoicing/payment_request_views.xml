@@ -18,7 +18,7 @@
                             <field name="amount" />
                             <field name="method" />
                             <field name="received_at" />
-                            <field name="reference" />
+                            <field name="reference" invisible="method == 'cash'" />
                         </group>
                         <button
                             name="action_generate_payos_qr"
@@ -34,6 +34,76 @@
                     <button name="action_record" type="object" string="Record payment" class="btn-success" />
                     <button special="cancel" string="Cancel" class="btn-secondary" />
                 </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_payment_request_form" model="ir.ui.view">
+        <field name="name">medilab.payment.request.form</field>
+        <field name="model">medilab.payment.request</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="open,funded" />
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1" />
+                    <div class="oe_title">
+                        <h1><field name="quotation_id" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="order_id" />
+                            <field name="partner_id" />
+                            <field name="company_id" />
+                            <field name="kind" />
+                            <field name="advance_method" string="Payment Method" />
+                            <field name="deadline" invisible="kind == 'balance'" />
+                        </group>
+                        <group string="Amounts">
+                            <field name="amount" />
+                            <field name="carried_amount" />
+                            <field name="verified_amount" />
+                            <field name="pending_amount" />
+                            <field name="remaining_amount" class="fw-bold" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payments" name="payments">
+                            <field name="payment_ids" readonly="1">
+                                <list>
+                                    <field name="date" />
+                                    <field name="received_at" optional="show" />
+                                    <field name="method" />
+                                    <field name="memo" optional="show" />
+                                    <field name="amount" />
+                                    <field name="state" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Online Transactions" name="transactions" invisible="not transaction_ids">
+                            <field name="transaction_ids" readonly="1">
+                                <list>
+                                    <field name="reference" />
+                                    <field name="payos_requested_amount" />
+                                    <field name="payos_transferred_at" />
+                                    <field name="payos_bank_reference" />
+                                    <field name="state" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Log" name="log">
+                            <field name="log_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="create_date" string="Date" />
+                                    <field name="user_id" />
+                                    <field name="action" />
+                                    <field name="change_ids" widget="many2many_tags" />
+                                    <field name="note" optional="show" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
             </form>
         </field>
     </record>

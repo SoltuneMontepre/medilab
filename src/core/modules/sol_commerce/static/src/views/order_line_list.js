@@ -51,7 +51,23 @@ patch(SaleOrderLineListRenderer.prototype, {
         } else if (this.getPackagePartRecords(record).length > 0) {
             classNames = `${classNames} o_medilab_package_line`;
         }
+        if (this.isMissingInformation(record)) {
+            classNames = `${classNames} o_medilab_line_missing`;
+        }
+        if (record.data.accreditation === "not_accredited" && !record.data.display_type) {
+            classNames = `${classNames} o_medilab_line_unmarked`;
+        }
         return classNames;
+    },
+
+    // A line the order still lacks a sample type or a way of testing for.
+    isMissingInformation(record) {
+        const { display_type, product_template_id, sample_type_id, parameter_method_id, offered_method_ids } =
+            record.data;
+        if (display_type || !product_template_id || this.isPackagePart(record)) {
+            return false;
+        }
+        return !sample_type_id || (offered_method_ids?.currentIds?.length > 0 && !parameter_method_id);
     },
 
     isFieldReadonly(column, record) {

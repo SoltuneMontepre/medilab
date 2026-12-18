@@ -36,7 +36,7 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
         method = fields.Selection([("cash", "Cash"), ("bank_transfer", "Bank transfer")], required=True)
         # When Sales received the funds.
         received_at = fields.Datetime(required=True, default=fields.Datetime.now)
-        # The original bank or cash reference.
+        # The original bank reference; a cash payment takes the quotation code.
         reference = fields.Char()
         # Whether PayOS is enabled for generating a live checkout QR on the active payment request.
         payos_available = fields.Boolean(compute="_compute_qr_info")
@@ -250,7 +250,8 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
 
     def action_record(self):
         self.ensure_one()
-        self.order_id.action_record_collection(self.amount, self.method, self.received_at, self.reference)
+        reference = self.reference if self.method == "bank_transfer" else False
+        self.order_id.action_record_collection(self.amount, self.method, self.received_at, reference)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

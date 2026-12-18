@@ -10686,3 +10686,19 @@ msgstr "Ghi sổ các khoản thanh toán còn thiếu"
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
 msgid "Post the missing payments before locking this day."
 msgstr "Phát hành các khoản thanh toán còn thiếu trước khi khóa ngày này."
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/jump_to_lines.xml:0
+msgid "Show the lines"
+msgstr "Xem các dòng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_request_form
+msgid "Online Transactions"
+msgstr "Giao dịch trực tuyến"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_request_form
+msgid "Amounts"
+msgstr "Số tiền"

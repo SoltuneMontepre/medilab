@@ -277,6 +277,7 @@
                         <field name="can_perform_causes" class="o_medilab_feasibility_causes fw-semibold" invisible="not can_perform_causes" />
                         <field name="confirmation_warning_causes" class="o_medilab_feasibility_causes" invisible="not confirmation_warning_causes" />
                         <field name="in_time_reason" class="o_medilab_priority_card_sentence" invisible="not in_time_reason or priority_outcome" />
+                        <widget name="medilab_jump_to_lines" target="missing" invisible="not can_perform_reason or can_perform_causes or state not in ('draft', 'sent')" />
                         <field name="way_setup_waiting" class="o_medilab_feasibility_waiting" invisible="not way_setup_waiting" />
                         <field name="way_setup_needed" invisible="1" />
                     </div>
@@ -511,10 +512,11 @@
                         </div>
                     </div>
                 </div>
-                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
+                <field name="expected_collection_date" readonly="collection_locked" required="state == 'draft' and not collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
                 <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation or quality registration mark.
+                    <widget name="medilab_jump_to_lines" target="unmarked" />
                 </div>
                 <div class="text-warning" colspan="2" groups="base.group_user" invisible="not waiting_agreement_count">
                     <field name="waiting_agreement_count" class="d-inline" /> tests wait for the customer's agreement to a later date; they would finish on <field name="waiting_agreement_day" class="d-inline" />.
@@ -751,15 +753,19 @@
                         <group>
                             <field name="testing_fields" readonly="1" />
                             <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="delivery_method" widget="radio" options="{'horizontal': true}" class="o_medilab_segmented" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group>
+                            <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group>
                             <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
                     <group class="mt-4">
