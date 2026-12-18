@@ -53,8 +53,8 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         code = fields.Char(required=True, copy=False, readonly=True)
         # The subcontractor the tests are sent to.
         subcontractor_id = fields.Many2one(MODEL_SUBCONTRACTOR, required=True, ondelete="restrict", index=True)
-        # Date the samples were sent.
-        sent_date = fields.Date(copy=False)
+        # Date the samples were sent; a draft shows the day it was made, which its carrier may change.
+        sent_date = fields.Date(copy=False, default=fields.Date.context_today)
         # Sample delivery staff who take the samples, also when they hand them to a delivery service.
         courier_id = fields.Many2one(MODEL_PERSON, string="Sample Delivery Staff", ondelete="restrict")
         # Delivery service that carries the samples to the subcontractor; empty when sample delivery staff do.
@@ -63,7 +63,9 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         tracking_number = fields.Char()
         # Date the results are expected back: the date sent plus the longest turnaround of its ways of testing, unless
         # entered.
-        expected_date = fields.Date(index=True)
+        expected_date = fields.Date(
+            index=True, compute="_compute_expected_date", store=True, readonly=False, precompute=True
+        )
         # Why the delivery to the subcontractor failed, recorded when it cancelled the sent dispatch.
         failure_reason = fields.Text(readonly=True, copy=False)
         # Date the results came back.
@@ -175,6 +177,12 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
                 limit=1,
             ):
                 raise ValidationError(self.env._("A sample test of %s is already in another dispatch.", dispatch.code))
+
+    @api.depends("sent_date", "sample_test_ids.parameter_method_id.turnaround_days")
+    def _compute_expected_date(self):
+        for dispatch in self:
+            if dispatch.status in (False, "draft", "sent") and dispatch.sent_date:
+                dispatch.expected_date = dispatch._turnaround_date(dispatch.sent_date)
 
     @api.model_create_multi
     def create(self, vals_list):
