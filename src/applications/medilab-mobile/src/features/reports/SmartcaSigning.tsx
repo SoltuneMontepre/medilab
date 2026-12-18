@@ -19,7 +19,11 @@ export function SmartcaWaiting({
   const t = useT();
   const { language } = useSession();
   return (
-    <View style={[styles.notice, styles.warning]} accessibilityRole="alert" testID="report-smartca-waiting">
+    <View
+      style={[styles.notice, styles.block, styles.warning]}
+      accessibilityRole="alert"
+      testID="report-smartca-waiting"
+    >
       <Icon name="cellphone-key" color={colors.warning} />
       <View style={styles.noticeText}>
         <Text style={shared.label}>{t("report.smartcaWaitingTitle")}</Text>
@@ -92,6 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.surface,
     borderWidth: 1,
   },
+  block: { alignItems: "flex-start" },
   noticeText: { flex: 1, gap: space.xs },
   warning: { borderColor: colors.warning, backgroundColor: colors.warningSoft },
   success: { borderColor: colors.success, backgroundColor: colors.successSoft },

@@ -241,7 +241,7 @@ describe("TestReportScreen", () => {
     expect(screen.getByText("Đang chờ ký số tự động.")).toBeOnTheScreen();
   });
 
-  it("hides Open VNPT SmartCA and checks the signing once its transaction expired", async () => {
+  it("hides Open SmartCA and checks the signing once its transaction expired", async () => {
     const expired = { ...SMARTCA, expires_at: "2020-01-01T00:00:00Z" };
     const mediLab = fakeMediLab(
       { status: 200, body: draftReport() },

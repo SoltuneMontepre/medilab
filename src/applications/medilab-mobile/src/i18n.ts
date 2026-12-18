@@ -577,10 +577,10 @@ const messages = {
     en: "Confirm the digital signature with your PIN or Face ID in the VNPT SmartCA app before {time}, then come back here.",
   },
   "report.smartcaMissing": {
-    vi: "Điện thoại này chưa cài VNPT SmartCA. Hãy cài ứng dụng từ cửa hàng, rồi bấm Mở VNPT SmartCA.",
-    en: "VNPT SmartCA is not installed on this phone. Install it from the store, then press Open VNPT SmartCA.",
+    vi: "Điện thoại này chưa cài VNPT SmartCA. Hãy cài ứng dụng từ cửa hàng, rồi bấm Mở SmartCA.",
+    en: "VNPT SmartCA is not installed on this phone. Install it from the store, then press Open SmartCA.",
   },
-  "report.openSmartca": { vi: "Mở VNPT SmartCA", en: "Open VNPT SmartCA" },
+  "report.openSmartca": { vi: "Mở SmartCA", en: "Open SmartCA" },
   "report.checkSigning": { vi: "Kiểm tra lại", en: "Check again" },
   "changeRequests.title": { vi: "Yêu cầu thay đổi chờ duyệt", en: "Change requests to approve" },
   "changeRequests.empty": {
