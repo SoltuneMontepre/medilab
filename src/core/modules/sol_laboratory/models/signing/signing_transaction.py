@@ -48,8 +48,9 @@ class SigningTransaction(models.Model, SigningTransactionBase):
         )
         # The PDF with its empty signature field, which the signature VNPT SmartCA returns fills.
         prepared_pdf = fields.Binary(string="Prepared PDF", required=True, readonly=True, attachment=True)
-        # Offsets in the prepared PDF where the hexadecimal contents of the signature start and end.
+        # Offset in the prepared PDF where the hexadecimal contents of the signature start.
         contents_start = fields.Integer(required=True, readonly=True)
+        # Offset in the prepared PDF where the hexadecimal contents of the signature end.
         contents_end = fields.Integer(required=True, readonly=True)
         # DER of the CMS signed attributes whose SHA-256 VNPT SmartCA signs.
         signed_attributes = fields.Binary(required=True, readonly=True, attachment=False)
