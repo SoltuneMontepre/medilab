@@ -179,14 +179,21 @@ export const freeAppointment = helper("freeAppointment", function freeAppointmen
 
 let storedReminderLead;
 
+// The administrator saves the reminder lead, as the settings screen does.
+function saveReminderLead(minutes) {
+  return callAs(ADMINISTRATOR, "res.config.settings", "create", [{ reminder_lead_minutes: minutes }]).then((id) =>
+    callAs(ADMINISTRATOR, "res.config.settings", "execute", [[id]]),
+  );
+}
+
 // Makes the reminder lead reach `appointment`, so the reminder job reminds of it, until `restoreReminderLead`.
 export const reminderLeadTo = helper("reminderLeadTo", function reminderLeadTo(appointment) {
   const minutes = Math.ceil((fromOdooTime(appointment) - Date.now()) / 60000) + 15;
   return callAs(ADMINISTRATOR, "res.config.settings", "default_get", [["reminder_lead_minutes"]]).then(({ reminder_lead_minutes: lead }) => {
     if (lead >= minutes) return null;
     return callAs(ADMINISTRATOR, "ir.config_parameter", "search_read", [[["key", "=", REMINDER_LEAD_PARAMETER]]], { fields: ["value"] }).then((stored) => {
-      storedReminderLead = { value: stored.length ? stored[0].value : false };
-      return callAs(ADMINISTRATOR, "ir.config_parameter", "set_param", [REMINDER_LEAD_PARAMETER, String(minutes)]);
+      storedReminderLead = { value: stored.length ? Number(stored[0].value) : null };
+      return saveReminderLead(minutes);
     });
   });
 });
@@ -196,7 +203,10 @@ export const restoreReminderLead = helper("restoreReminderLead", function restor
   if (!storedReminderLead) return cy.wrap(null, { log: false });
   const { value } = storedReminderLead;
   storedReminderLead = null;
-  return callAs(ADMINISTRATOR, "ir.config_parameter", "set_param", [REMINDER_LEAD_PARAMETER, value]);
+  if (value !== null) return saveReminderLead(value);
+  return callAs(ADMINISTRATOR, "ir.config_parameter", "search", [[["key", "=", REMINDER_LEAD_PARAMETER]]]).then(
+    (ids) => ids.length && callAs(ADMINISTRATOR, "ir.config_parameter", "unlink", [ids]),
+  );
 });
 
 // The testing tasks of a sample's tests, whoever may see them.
