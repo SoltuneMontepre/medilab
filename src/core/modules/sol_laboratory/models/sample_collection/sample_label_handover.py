@@ -72,6 +72,7 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
         """Print the labels of the samples that have none yet, or reprint those they have."""
         labels = self._samples_for_labels()
         labels._mark_labels_printed()
+        labels.request_id._start_department_handover()
         return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels)
 
     def action_attach_label(self):
@@ -84,6 +85,7 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
         self.sudo().filtered(lambda sample: not sample.label_attached_at).write(
             {"label_attached_at": fields.Datetime.now()}
         )
+        self.request_id._start_department_handover()
 
     def action_hand_over_step(self):
         """Hand each sample over to every department it still goes to, once its label is attached."""
@@ -92,6 +94,7 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
             raise UserError(
                 self.env._("Attach the label of %s before handing it over.", format_list(self.env, loose.mapped("code")))
             )
+        self.request_id._start_department_handover()
         handovers = self.env[MODEL_SAMPLE_HANDOVER]
         for sample in self:
             for department in sample._departments_to_hand_over():
