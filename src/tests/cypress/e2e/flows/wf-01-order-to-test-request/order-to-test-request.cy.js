@@ -71,9 +71,8 @@ describe("WF-01 Order to confirmed test request", () => {
         );
         openMenu(MENU.sales, MENU.orders);
         openRow(submitted.name);
-        step("Sales asks for an online advance and sends the quotation");
+        step("Sales asks for an advance and sends the quotation");
         sendQuotationAndWait(() => {
-          choose("payment_method", "Trực tuyến");
           choose("advance_mode", "Phần trăm");
           cy.get(".modal:visible .o_field_widget[name=advance_value] input").clear().type("30");
         });
@@ -302,7 +301,6 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("head_of_sales");
       cy.openRecord(order);
       sendQuotationAndWait(() => {
-        choose("payment_method", "Cash");
         choose("advance_mode", "No advance");
       });
       cy.get(".modal", { timeout: 20000 }).should("not.exist");

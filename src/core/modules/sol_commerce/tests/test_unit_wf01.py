@@ -285,7 +285,6 @@ class TestUnitWf01(EnglishVisitor, OrderCase):
     def test_sales_sends_a_full_percentage_advance_with_its_pdf_and_one_open_request(self):
         order = self.make_quotable_order()
         form = self.send_dialog(order, self.sales)
-        form.payment_method = "online"
         form.advance_mode = "percentage"
         form.advance_value = 100
 

@@ -177,7 +177,7 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
         read: readOrder(order, ["order_status", "quotation_follow_up"]),
         // The Send Quotation button checks the order before its dialog opens.
         action: () => cy.get(".o_statusbar_buttons button[name=action_send_quotation]:visible").click(),
-        message: "Chọn loại mẫu cho các mục sau trước khi gửi báo giá:",
+        message: "Chọn loại mẫu trong thẻ Mẫu Dự Kiến cho các mục sau trước khi gửi báo giá:",
       });
     });
   });

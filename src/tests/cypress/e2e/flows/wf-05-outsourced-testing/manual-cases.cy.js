@@ -192,7 +192,8 @@ describe("WF-05 manual test cases", () => {
         callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["turnaround_days"]]).then(([{ turnaround_days: days }]) => {
           cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
-          cy.get(".o_field_widget[name=expected_date] input").should("have.value", "");
+          // A draft dispatch shows no dates until it is sent.
+          cy.get(".o_field_widget[name=expected_date]").should("not.exist");
           send();
           cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
             expect(read.status).to.equal("sent");
@@ -205,9 +206,8 @@ describe("WF-05 manual test cases", () => {
     step("Entered: the dispatch keeps the expected date entered");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: inDays(7) }]);
       cy.openRecord(dispatch);
-      setDate("expected_date", inDays(7));
-      save();
       send();
       cy.readRecord(dispatch, ["status", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
@@ -217,14 +217,13 @@ describe("WF-05 manual test cases", () => {
     step("Yesterday: sending is refused and the dispatch stays a draft; today: it is sent");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: inDays(-1) }]);
       cy.openRecord(dispatch);
-      setDate("expected_date", inDays(-1));
-      save();
       cy.readRecord(dispatch, ["code"]).then(({ code }) =>
         sendingRefused(dispatch, `Enter when the results of ${code} are expected back, not before it is sent.`),
       );
-      setDate("expected_date", today);
-      save();
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: today }]);
+      cy.openRecord(dispatch);
       send();
       cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");

@@ -154,7 +154,7 @@ class TestDepartmentHandover(RequestCase):
         self.assertEqual(sample.status, "in_department")
         self.assertEqual(len(sample.handover_ids), 2)
 
-    def test_the_web_wizard_offers_the_departments_that_test_every_selected_sample(self):
+    def test_the_web_wizard_hands_each_selected_sample_to_every_department_that_still_tests_it(self):
         sample = self.receive()
         other = self.create_request().sample_ids
         other.request_id.action_confirm()
@@ -162,19 +162,14 @@ class TestDepartmentHandover(RequestCase):
         (sample | other)._mark_labels_printed()
         wizards = self.env[MODEL_DEPARTMENT_HANDOVER].with_user(self.staff.user_id)
 
-        both = wizards.create({"sample_ids": [Command.set((sample | other).ids)], "department_id": self.department.id})
-        alone = wizards.with_context(active_model=sample._name, active_ids=sample.ids).create(
-            {"department_id": self.microbiology.id}
-        )
+        both = wizards.create({"sample_ids": [Command.set((sample | other).ids)]})
 
-        self.assertEqual(both.department_ids, self.department)
-        self.assertEqual(alone.department_ids, self.department | self.microbiology)
+        self.assertEqual(both.department_ids, self.department | self.microbiology)
         both.action_confirm()
-        alone.action_confirm()
         self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
         self.assertEqual(other.handover_ids.department_id, self.department)
 
-    def test_the_web_wizard_leaves_out_departments_that_have_the_sample_and_fills_in_the_one_left(self):
+    def test_the_web_wizard_leaves_out_departments_that_have_the_sample(self):
         sample = self.receive()
         sample._mark_labels_printed()
         self.hand_over_as_staff(sample, self.department)
@@ -182,13 +177,13 @@ class TestDepartmentHandover(RequestCase):
 
         opened = Form(wizards.with_context(active_model=sample._name, active_ids=sample.ids))
         chosen = Form(wizards)
-        self.assertFalse(chosen.department_id)
+        self.assertFalse(chosen.department_ids)
         assert_instance(chosen.sample_ids, M2MProxy).add(sample)
 
-        self.assertEqual(opened.department_id, self.microbiology)
-        self.assertEqual(chosen.department_id, self.microbiology)
         self.assertEqual(opened.save().department_ids, self.microbiology)
-        chosen.save().action_confirm()
+        wizard = chosen.save()
+        self.assertEqual(wizard.department_ids, self.microbiology)
+        wizard.action_confirm()
         self.assertEqual(sample.handover_ids.department_id, self.department | self.microbiology)
 
     def test_hand_over_is_refused_up_front_for_samples_with_no_department_left(self):
@@ -200,11 +195,9 @@ class TestDepartmentHandover(RequestCase):
         self.hand_over_as_staff(sample, self.department)
         samples = self.env[MODEL_SAMPLE].with_user(self.staff.user_id)
 
-        opened = samples.browse(sample.ids).action_open_department_handover()
+        opened = samples.browse((sample | other).ids).action_open_department_handover()
         self.assertEqual(opened["res_model"], MODEL_DEPARTMENT_HANDOVER)
-        self.assertEqual(opened["context"], {"active_model": MODEL_SAMPLE, "active_ids": sample.ids})
-        with self.assertRaisesRegex(UserError, f"{sample.code} and {other.code} have no department left in common"):
-            samples.browse((sample | other).ids).action_open_department_handover()
+        self.assertEqual(opened["context"], {"active_model": MODEL_SAMPLE, "active_ids": (sample | other).ids})
 
         self.hand_over_as_staff(sample, self.microbiology)
         self.assertFalse(sample.awaiting_handover)

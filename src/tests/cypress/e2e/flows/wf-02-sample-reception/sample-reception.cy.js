@@ -146,8 +146,8 @@ describe("WF-02 Sample reception and handover", () => {
       search(sample.code);
       cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
       cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
-      // Chemistry alone tests the sample, so the wizard fills it in.
-      cy.get(".modal .o_field_widget[name=department_id] input").should("have.value", "Chemistry");
+      // Chemistry alone tests the sample, so the wizard hands it over there.
+      cy.get(".modal .o_field_widget[name=department_ids] .o_tag").should("have.length", 1).and("contain", "Chemistry");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
@@ -856,15 +856,14 @@ describe("WF-02 feature acceptance criteria", () => {
     const time = (stored) => Date.parse(`${stored.replace(" ", "T")}Z`);
     staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then((request) => {
       const [sample] = request.samples;
-      step("Receiving the sample before its count, packaging and condition are entered is refused");
+      step("Receiving the sample before its packaging is entered is refused");
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
       cy.get(".o_field_widget[name=packaging_type_id].o_field_invalid").should("be.visible");
-      cy.get(".o_field_widget[name=condition].o_field_invalid").should("be.visible");
       callRefused("medilab.sample", "action_receive_entered", [[sample.id]]).should(
         "eq",
-        `Enter the number of physical samples received, their packaging and the condition of ${sample.code}.`,
+        `Enter the number of physical samples received and their packaging for ${sample.code}.`,
       );
       cy.readRecord(sample, ["status", "condition", "received_at"]).should("include", { status: "expected", condition: false, received_at: false });
 

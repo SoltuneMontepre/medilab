@@ -69,6 +69,17 @@ Cypress.Commands.add("signRecord", (action = "action_request_sign", { confirm = 
     return confirmSigningDialog(beforeConfirm);
   });
 });
+// Signs the open test report from the window its Review PDF opens, which shows the prepared PDF the signature binds.
+Cypress.Commands.add("signReviewedReport", ({ beforeConfirm } = {}) => {
+  const alias = `review_signing_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  cy.intercept("POST", "/web/dataset/call_button/medilab.test.report.review/action_sign").as(alias);
+  clickAction("action_open_candidate");
+  cy.get(".modal:visible .modal-footer button[name=action_sign]").should("be.visible").click();
+  return cy.wait(`@${alias}`).then(({ response }) => {
+    if (response.body?.result?.res_model !== SIGNING_CONFIRMATION) return undefined;
+    return confirmSigningDialog(beforeConfirm);
+  });
+});
 Cypress.Commands.add("sendRecord", (action = "action_send") => clickAction(action));
 
 // Sends the open order's quotation through its dialog.

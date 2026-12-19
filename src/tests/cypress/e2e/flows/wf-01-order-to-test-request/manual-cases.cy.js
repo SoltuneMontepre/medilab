@@ -159,9 +159,8 @@ describe("WF-01 manual test cases", () => {
     orderAt("claimed").then((order) => {
       cy.signInAs("sales");
       cy.openRecord(order);
-      step("Sales asks for a bank transfer advance of 0%");
+      step("Sales asks for an advance of 0%");
       openSendDialog();
-      choose("payment_method", "Chuyển khoản");
       choose("advance_mode", "Phần trăm");
       setAdvanceValue(0);
       sendRefused(order, "Tỷ lệ tạm ứng phải lớn hơn 0 và không quá 100.");
@@ -281,11 +280,11 @@ describe("WF-01 manual test cases", () => {
 
   it("MTC-WF01-050 lets a counter customer pay the advance in cash, which the accountant confirms, before Sales confirms the order", () => {
     salesOrder(CUSTOMERS.nuocSach).then((order) => {
-      step("Sales sends the quotation with a cash advance of the full amount");
+      step("Sales sends the quotation with an advance of the full amount, asking no payment method");
       cy.signInAs("sales");
       cy.openRecord(order);
       openSendDialog();
-      choose("payment_method", "Tiền mặt");
+      cy.get(`${DIALOG} .o_field_widget[name=payment_method]`).should("not.exist");
       choose("advance_mode", "Toàn bộ số tiền");
       cy.get(`${DIALOG} button[name=action_send]`).click();
       cy.get(".modal", { timeout: 60000 }).should("not.exist");
@@ -307,7 +306,7 @@ describe("WF-01 manual test cases", () => {
       step("Sales records the cash payment of 308,000 VND, which waits for the accountant");
       cy.contains(`${ACTIONS} button`, "Ghi nhận thanh toán").click();
       cy.get(`${DIALOG} .o_field_widget[name=amount] input`).should("have.value", "308.000");
-      cy.get(`${DIALOG} .o_field_widget[name=method] .o_select_menu_toggler`).should("have.value", "Tiền mặt");
+      choose("method", "Tiền mặt");
       cy.get(`${DIALOG} button[name=action_record]`).click();
       cy.get(".modal").should("not.exist");
       cy.reload();

@@ -39,7 +39,7 @@ class TestOrderCart(OrderCase):
             order.with_user(self.sales).action_send_quotation()
 
         message = str(raised.exception)
-        self.assertIn("Choose a sample type for these items", message)
+        self.assertIn("Choose a sample type in the Expected Samples tab for these items", message)
         self.assertIn("Choose whether the advance is the full amount", message)
 
     def test_cart_total_excludes_vat_and_uses_the_package_price(self):
