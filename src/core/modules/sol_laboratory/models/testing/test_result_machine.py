@@ -103,6 +103,8 @@ class TestResultMachine(models.Model, TestResultMachineBase):
         now = fields.Datetime.now()
         step = _slot_length(1)
         starts = []
+        if not start:
+            return starts
         for index in range(14 * 24 * 60 * 60 // int(step.total_seconds())):
             candidate = start + index * step
             if candidate > now:

@@ -44,13 +44,13 @@ class TestResultBookMachine(models.TransientModel, TestResultBookMachineBase):
     def _compute_condition_html(self):
         for wizard in self:
             sample = wizard.result_id.sudo().sample_id
-            rows = [(self.env._("Sample"), dict(sample._fields["condition"].selection).get(sample.condition, "-"))]
+            rows = [(self.env._("Sample"), dict(sample._fields["condition"]._description_selection(self.env)).get(sample.condition or "", "-"))]
             if sample.condition_note:
                 rows.append((self.env._("Sample note"), sample.condition_note))
             machine = wizard.machine_id.sudo()
             if machine:
                 rows += [
-                    (self.env._("Machine status"), dict(machine._fields["status"].selection).get(machine.status, "-")),
+                    (self.env._("Machine status"), dict(machine._fields["status"]._description_selection(self.env)).get(machine.status or "", "-")),
                     (self.env._("Next calibration"), str(machine.next_calibration_date or "-")),
                     (self.env._("Next maintenance"), str(machine.next_maintenance_date or "-")),
                 ]

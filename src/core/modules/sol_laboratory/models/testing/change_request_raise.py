@@ -10,11 +10,14 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_change_request_raise as ChangeRequestRaiseBase
+    from medilab_model_types import Model_medilab_change_request_raise_line as ChangeRequestRaiseLineBase
 else:
     ChangeRequestRaiseBase = object
+    ChangeRequestRaiseLineBase = object
 
 
 # Tạo Yêu Cầu Thay Đổi
@@ -42,7 +45,7 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
     @api.depends("document_model", "document_id")
     def _compute_document_name(self):
         for wizard in self:
-            document = wizard.document_model in self.env and self.env[wizard.document_model].browse(wizard.document_id)
+            document = wizard.document_model in self.env and dynamic_model(self.env, wizard.document_model).browse(wizard.document_id)
             wizard.document_name = document.sudo().display_name if document else False
 
     @api.depends("document_model", "line_ids.selected")
@@ -105,24 +108,25 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
 
 
 # Dòng Yêu Cầu Thay Đổi: a result printed on the report that the person may choose to correct.
-class ChangeRequestRaiseLine(models.TransientModel):
+class ChangeRequestRaiseLine(models.TransientModel, ChangeRequestRaiseLineBase):
     _name = MODEL_CHANGE_REQUEST_RAISE_LINE
     _description = "Result to Correct"
 
-    # The request being raised.
-    raise_id = fields.Many2one(MODEL_CHANGE_REQUEST_RAISE, required=True, ondelete="cascade")
-    # The result that may be corrected.
-    result_id = fields.Many2one(MODEL_TEST_RESULT, required=True, ondelete="cascade")
-    # Whether the person chose to correct the result.
-    selected = fields.Boolean(string="Correct")
-    # The lab code of the result's sample.
-    sample_code = fields.Char(string="Sample", compute="_compute_result_details", compute_sudo=True)
-    # The result's parameter.
-    parameter_name = fields.Char(string="Parameter", compute="_compute_result_details", compute_sudo=True)
-    # What to change in this result; the details of the request apply when this is empty.
-    change = fields.Char(string="What to Change")
-    # The result as printed on the report.
-    value_text = fields.Char(string="Result", compute="_compute_result_details", compute_sudo=True)
+    if not TYPE_CHECKING:
+        # The request being raised.
+        raise_id = fields.Many2one(MODEL_CHANGE_REQUEST_RAISE, required=True, ondelete="cascade")
+        # The result that may be corrected.
+        result_id = fields.Many2one(MODEL_TEST_RESULT, required=True, ondelete="cascade")
+        # Whether the person chose to correct the result.
+        selected = fields.Boolean(string="Correct")
+        # The lab code of the result's sample.
+        sample_code = fields.Char(string="Sample", compute="_compute_result_details", compute_sudo=True)
+        # The result's parameter.
+        parameter_name = fields.Char(string="Parameter", compute="_compute_result_details", compute_sudo=True)
+        # What to change in this result; the details of the request apply when this is empty.
+        change = fields.Char(string="What to Change")
+        # The result as printed on the report.
+        value_text = fields.Char(string="Result", compute="_compute_result_details", compute_sudo=True)
 
     @api.depends("result_id")
     def _compute_result_details(self):

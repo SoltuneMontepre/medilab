@@ -113,7 +113,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 "pass": self.env._("Meets %s", code),
                 "fail": self.env._("Does not meet %s", code),
                 "insufficient": self.env._("Insufficient basis to conclude against %s", code),
-            }.get(result.conclusion)
+            }.get(result.conclusion or "")
             if not result.comparison_requested:
                 wording = self.env._("Reported without a conclusion: outside the requested comparison")
             elif not wording:
@@ -144,6 +144,6 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                     self.env._(
                         "The system assessed %(value)s as %(assessment)s; give the reason for concluding otherwise.",
                         value=result._shown_value(),
-                        assessment=dict(ASSESSMENTS)[result.system_assessment],
+                        assessment=dict(ASSESSMENTS)[result.system_assessment or ""],
                     )
                 )

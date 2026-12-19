@@ -340,17 +340,22 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
 
         can_tick_steps = self.env["medilab.sample.test.step"].has_access("write")
         logged = task.sudo().step_log_ids.sorted("sequence")
+        step_rows = (
+            [(line.id, line.method_step_id, line.done) for line in logged]
+            if logged
+            else [(step.id, step, None) for step in task.method_step_ids.sorted("sequence")]
+        )
         steps = [
             {
-                "id": step.id,
+                "id": row_id,
                 "sequence": step.sequence,
                 "minutes": step.duration_minutes,
                 "instruction": step.instruction or "",
                 "location": step.location_id.display_name or "",
-                "done": step.done if logged else None,
+                "done": done,
                 "can_tick": can_tick_steps,
             }
-            for step in (logged or task.method_step_ids.sorted("sequence"))
+            for row_id, step, done in step_rows
         ]
 
         bookings = []
