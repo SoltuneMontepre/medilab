@@ -1196,6 +1196,8 @@ model SupportRequest {
   opened_by     User       @relation("SupportOpener", fields: [opened_by_id], references: [id], onDelete: Restrict)
   /// The salesperson handling the request.
   handled_by    User?      @relation("SupportHandler", fields: [handled_by_id], references: [id], onDelete: Restrict)
+  /// Change requests raised from the request on its order's report.
+  corrections   SupportRequestChangeRequest[]
 
   @@index([customer_id, status])
   @@index([customer_id])
@@ -1203,6 +1205,33 @@ model SupportRequest {
   @@index([status])
   @@index([handled_by_id])
   @@map("medilab_support_request")
+}
+
+/// Links a support request to the change requests raised from it on its order's report.
+model SupportRequestChangeRequest {
+  /// The support request.
+  support_request_id Int
+  /// The change request.
+  change_request_id  Int
+  /// The support request.
+  support_request    SupportRequest @relation(fields: [support_request_id], references: [id], onDelete: Cascade)
+  /// The change request.
+  change_request     ChangeRequest  @relation(fields: [change_request_id], references: [id], onDelete: Cascade)
+
+  @@id([support_request_id, change_request_id])
+  @@map("medilab_support_request_change_request_rel")
+}
+
+/// Laboratory's change request, shown with the columns this module uses.
+model ChangeRequest {
+  /// Row identifier.
+  id               Int                           @id @default(autoincrement())
+  /// Unique code of the change request.
+  code             String                        @unique @db.VarChar
+  /// Support requests the change request was raised from.
+  support_requests SupportRequestChangeRequest[]
+
+  @@map("medilab_change_request")
 }
 
 /// Laboratory's device, a computer or a phone signed in, shown with the columns this module uses.

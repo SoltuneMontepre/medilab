@@ -56,7 +56,17 @@ else:
     TestReportBase = object
 
 # The details printed under a sample's heading, by their label keys; the sample's values use code for lab_code.
-SAMPLE_DETAILS = ("lab_code", "sample_type", "received_samples", "condition", "analysis_started", "conclusion")
+SAMPLE_DETAILS = (
+    "lab_code",
+    "sample_type",
+    "test_type",
+    "received_samples",
+    "condition",
+    "analysis_started",
+    "conclusion",
+    "basis",
+    "decision_rule",
+)
 # The share of the page width each column of a results table takes, and the columns printed centered.
 COLUMN_WEIGHTS = {"no": 8, "parameter": 23, "result": 12, "unit": 9, "limit": 13, "conclusion": 13, "method": 18}
 CENTERED_COLUMNS = ("no", "result", "unit", "limit", "conclusion")
@@ -429,6 +439,7 @@ class TestReport(models.Model, TestReportBase):
                     "sample_type": report._in_langs(
                         lambda lang_env, sample=sample: sample.with_env(lang_env).sample_type_id.name
                     ),
+                    "test_type": report._print_test_type(own),
                     "received_samples": report._in_langs(
                         lambda lang_env, sample=sample: sample.with_env(lang_env)._received_text()
                     ),
@@ -441,6 +452,8 @@ class TestReport(models.Model, TestReportBase):
                     else "",
                     "analysis_started": format_date(env, report._laboratory_day(started[0])) if started else "",
                     "conclusion": report._print_conclusion(own),
+                    "basis": report._print_basis(own),
+                    "decision_rule": report._print_decision_rule(own),
                     "rows": [
                         report._print_row(result, marks.get(result.parameter_method_id, ""), env, compared)
                         for result in own
@@ -506,10 +519,20 @@ class TestReport(models.Model, TestReportBase):
             "name": example._("Bottled drinking water 500 mL, lot 1001"),
             "code": "PTN.26.01.0001",
             "sample_type": example._("Bottled drinking water"),
+            "test_type": f"{example._('Heavy metals')}, {example._('Physicochemical')}",
             "received_samples": f"2 × {example._('Bottle')}",
             "condition": example._("Good"),
             "analysis_started": format_date(example, today),
             "conclusion": example._("Meets %s for the compared parameters", "QCVN 6-1:2010/BYT"),
+            "basis": example._(
+                "%(regulation)s, issued by %(document)s",
+                regulation="QCVN 6-1:2010/BYT",
+                document="Circular 34/2010/TT-BYT",
+            ),
+            "decision_rule": example._(
+                "Each result passes when its measured value is within the limit; measurement uncertainty is not "
+                "taken into account."
+            ),
             "rows": [
                 {
                     "parameter": "Lead (Pb)",

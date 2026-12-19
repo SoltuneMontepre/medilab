@@ -1,10 +1,18 @@
+import base64
 import io
+import os
+import secrets
+from datetime import datetime, timedelta
+from unittest.mock import patch
 
+from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .laboratory_files_case import PASSWORD
 from .mobile_phones import PhoneCalls
 from .report_case import ReportCase
+from .signing_case import ACCOUNT, EXPIRES_IN, SigningCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import (
     INVALID_KEY,
     INVALID_REQUEST,
@@ -12,9 +20,19 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     PERMISSION_DENIED,
 )
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, CONFIRMATION_REQUIRED
-from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_DEVICE
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_JOB_ITEM,
+    MODEL_LABORATORY_DEVICE,
+    MODEL_SIGNING_TRANSACTION,
+)
+from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
+from odoo.addons.sol_laboratory.constants.signing import DIGITAL_SIGNING_JOB
+from odoo.addons.sol_laboratory.services.pdf_signing import check_pdf
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import CLIENT_ID, TOTP_SECRET
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import PASSWORD as SMARTCA_PASSWORD
 
 CONFIRMED = {"confirmed": True}
+SIGNING_JOB = "sol_laboratory.scheduled_job_digital_signing_sign"
 
 
 @tagged("post_install", "-at_install")
@@ -92,8 +110,12 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
         report, _result = self.prepared_report()
         first_candidate = report.sudo()._candidate()
 
-        self.assertApiRefused(INVALID_REQUEST, self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/sign", {}))
-        self.assertApiRefused(ACTION_REFUSED, self.on_phone(self.courier, "POST", f"/test-reports/{report.id}/sign", CONFIRMED))
+        self.assertApiRefused(
+            INVALID_REQUEST, self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/sign", {})
+        )
+        self.assertApiRefused(
+            ACTION_REFUSED, self.on_phone(self.courier, "POST", f"/test-reports/{report.id}/sign", CONFIRMED)
+        )
 
         role_only = self.create_person(
             "Tran Role Only",
@@ -159,3 +181,201 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
         self.assertEqual(rejected["status"], "draft")
         self.assertEqual(rejected["actions"], {"sign": False, "reject": False})
         self.assertEqual((result.status, self.test.status), ("none", "testing"))
+
+
+@tagged("post_install", "-at_install")
+class TestMedilabMobileSmartcaSigning(SigningCase, PhoneCalls):
+    """Signing a test report on Medilab Mobile while the certificate holder confirms each digital signature in the VNPT
+    SmartCA app: the phone gets the signing to open in the app at once and checks it when the holder comes back, and the
+    signing job finishes it when nobody checks it."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.lab_head.user_id.password = PASSWORD
+
+    def sign_on_phone(self):
+        """The lab head signs the lead request's report on their phone; returns the report and the answer."""
+        self.complete()
+        report = self.report()
+        candidate = self.prepare(report)
+        self.answered(self.confirm_signing(self.lab_head))
+        answer = self.answered(
+            self.on_phone(
+                self.lab_head,
+                "POST",
+                f"/test-reports/{report.id}/sign",
+                {"confirmed": True, "candidate_id": candidate.id},
+            )
+        )
+        self.env.invalidate_all()
+        return report, answer
+
+    def check(self, report):
+        answer = self.answered(self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/digital-signing"))
+        self.env.invalidate_all()
+        return answer
+
+    def transaction(self, report):
+        return self.env[MODEL_SIGNING_TRANSACTION].search(
+            [("document_model", "=", report._name), ("document_id", "=", report.id)]
+        )
+
+    def signing_item(self, report):
+        return self.env[MODEL_JOB_ITEM].search(
+            [("job_id.key", "=", DIGITAL_SIGNING_JOB), ("item_key", "=", report._digital_signing_key())]
+        )
+
+    def test_signing_answers_the_transaction_at_once_and_a_check_after_confirmation_issues_the_report_once(self):
+        self.smartca.waiting = True
+
+        report, signed = self.sign_on_phone()
+
+        transaction = self.transaction(report)
+        self.assertEqual((signed["status"], report.status), ("pending_signing", "pending_signing"))
+        self.assertTrue(signed["digital_signing_pending"])
+        self.assertNotIn("digital_signing", signed)
+        self.assertEqual(
+            {key: signed["smartca"][key] for key in ("tran_code", "client_id")},
+            {"tran_code": transaction.tran_code, "client_id": ACCOUNT[CLIENT_ID]},
+        )
+        expires_at = datetime.fromisoformat(signed["smartca"]["expires_at"])
+        self.assertEqual(expires_at.utcoffset(), timedelta(0))
+        self.assertAlmostEqual(
+            expires_at.replace(tzinfo=None),
+            fields.Datetime.now() + timedelta(seconds=EXPIRES_IN),
+            delta=timedelta(minutes=1),
+        )
+        self.assertEqual(len(self.smartca.signings()), 1)
+        self.assertFalse(self.smartca.checks())
+        self.assertFalse(self.digital_signature(report))
+
+        waiting = self.check(report)
+        self.assertEqual(waiting["digital_signing"]["state"], "waiting")
+        self.assertIn("VNPT SmartCA", waiting["digital_signing"]["message"])
+        self.assertNotIn("smartca", waiting)
+        self.assertEqual(report.status, "pending_signing")
+
+        self.smartca.waiting = False
+        issued = self.check(report)
+        again = self.check(report)
+
+        self.assertEqual((issued["digital_signing"]["state"], issued["status"]), ("signed", "issued"))
+        self.assertEqual((again["digital_signing"]["state"], again["status"]), ("signed", "issued"))
+        self.assertEqual(report.attachment_id, self.digital_signature(report).attachment_id)
+        check = check_pdf(bytes(report.attachment_id.raw))
+        if check is None:
+            self.fail("The issued PDF carries no digital signature.")
+        self.assertTrue(check.signature_valid and check.whole_file)
+        self.assertEqual(check.certificate, self.der)
+        self.assertEqual(len(self.smartca.checks()), 2)
+        self.assertEqual(len(self.smartca.signings()), 1)
+        self.assertEqual(len(self.issued_messages(report)), 1)
+        self.assertFalse(self.transaction(report))
+
+    def test_a_check_finds_a_signing_another_check_is_finishing_still_waiting(self):
+        self.smartca.waiting = True
+        report, _signed = self.sign_on_phone()
+        self.smartca.waiting = False
+        transactions = type(self.env[MODEL_SIGNING_TRANSACTION])
+
+        with patch.object(transactions, "try_lock_for_update", lambda records, **_kwargs: records.browse()):
+            answer = self.check(report)
+
+        self.assertEqual(answer["digital_signing"]["state"], "waiting")
+        self.assertFalse(self.smartca.checks())
+        self.assertFalse(self.digital_signature(report))
+
+    def test_a_check_after_the_holder_refused_stops_the_signing_and_alerts_the_administrator(self):
+        self.smartca.waiting = True
+        report, _signed = self.sign_on_phone()
+        self.smartca.refusing = True
+
+        refused = self.check(report)
+        again = self.check(report)
+
+        self.assertEqual((refused["digital_signing"]["state"], refused["status"]), ("refused", "pending_signing"))
+        self.assertIn("refused", refused["digital_signing"]["message"])
+        self.assertEqual(again["digital_signing"]["state"], "refused")
+        self.assertEqual(len(self.smartca.checks()), 1)
+        item = self.signing_item(report)
+        self.assertEqual(item.status, "failed")
+        self.assertTrue(
+            self.env["mail.activity"].search(
+                [
+                    ("res_model", "=", item.job_id._name),
+                    ("res_id", "=", item.job_id.id),
+                    ("summary", "like", item.item_key),
+                ]
+            )
+        )
+        self.assertFalse(self.transaction(report))
+        self.env.ref(SIGNING_JOB)._run_batch()
+        self.assertEqual(len(self.smartca.signings()), 1)
+
+    def test_a_check_after_the_signing_expired_queues_it_and_the_job_asks_again(self):
+        self.smartca.waiting = True
+        report, _signed = self.sign_on_phone()
+        self.smartca.expired = True
+
+        expired = self.check(report)
+
+        self.assertEqual((expired["digital_signing"]["state"], expired["status"]), ("expired", "pending_signing"))
+        self.assertEqual(self.signing_item(report).status, "pending")
+        self.assertFalse(self.transaction(report))
+
+        self.smartca.expired = self.smartca.waiting = False
+        self.env.ref(SIGNING_JOB)._run_batch()
+
+        self.assertEqual(report.status, "issued")
+        self.assertEqual(len(self.smartca.signings()), 2)
+        self.assertEqual(self.check(report)["digital_signing"]["state"], "signed")
+
+    def test_the_signing_job_finishes_a_confirmed_signing_nobody_checked(self):
+        self.smartca.waiting = True
+        report, _signed = self.sign_on_phone()
+        job = self.env.ref(SIGNING_JOB)
+
+        job._run_batch()
+        self.assertEqual(report.status, "pending_signing")
+        self.assertTrue(self.transaction(report))
+
+        self.smartca.waiting = False
+        job._run_batch()
+
+        self.assertEqual(report.status, "issued")
+        self.assertTrue(self.digital_signature(report))
+        self.assertFalse(self.transaction(report))
+        self.assertEqual(self.check(report)["digital_signing"]["state"], "signed")
+        self.assertEqual(len(self.smartca.checks()), 2)
+        self.assertEqual(len(self.issued_messages(report)), 1)
+
+    def test_retrying_on_the_web_while_the_holder_has_not_confirmed_says_so(self):
+        self.smartca.waiting = True
+        report, _signed = self.sign_on_phone()
+
+        with self.assertRaisesRegex(UserError, "not confirmed"):
+            self.as_person(report, self.courier).action_retry_digital_signing()
+
+        self.assertEqual(len(self.smartca.signings()), 1)
+        self.assertTrue(self.transaction(report))
+
+    def test_smartca_th_signs_at_once_without_a_transaction_to_open(self):
+        key = base64.b32encode(secrets.token_bytes(20)).decode()
+        with patch.dict(os.environ, {SMARTCA_PASSWORD: secrets.token_hex(8), TOTP_SECRET: key}):
+            report, signed = self.sign_on_phone()
+
+        self.assertEqual((signed["status"], report.status), ("issued", "issued"))
+        self.assertNotIn("smartca", signed)
+        self.assertFalse(self.transaction(report))
+        self.assertTrue(self.digital_signature(report))
+
+    def test_without_digital_signing_the_report_is_issued_without_a_transaction_to_open(self):
+        self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)
+
+        report, signed = self.sign_on_phone()
+
+        self.assertEqual(signed["status"], "issued")
+        self.assertNotIn("smartca", signed)
+        self.assertFalse(self.smartca.signings())
+        self.assertEqual(self.check(report)["digital_signing"]["state"], "signed")

@@ -55,6 +55,7 @@ class TestPlanningBoard(SchedulingCase):
         booking = self.test.booking_ids
         self.assertEqual(row["stage"], "planned")
         self.assertEqual(row["booking_id"], booking.id)
+        self.assertEqual(row["machine_code"], booking.machine_id.code)
         self.assertEqual(set(row["machine_ids"]), {self.fast.id, self.slow.id})
         self.assertEqual(row["minutes_by_machine"], {str(self.fast.id): 40, str(self.slow.id): 70})
         self.assertEqual(row["suggested_tester_id"], booking.held_person_id.id)

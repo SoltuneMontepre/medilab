@@ -165,7 +165,7 @@
                                     required="status == 'none' and not value_text"
                                     decoration-danger="outside_limit"
                                     decoration-warning="outside_usual_range and not outside_limit"
-                                    decoration-success="limit_display and not outside_limit and not outside_usual_range"
+                                    decoration-success="within_limit and not outside_usual_range"
                                 />
                             </div>
                             <div class="o_test_result_unit" invisible="value_text">
@@ -217,7 +217,7 @@
                                     name="measurement_display"
                                     decoration-danger="outside_limit"
                                     decoration-warning="outside_usual_range and not outside_limit"
-                                    decoration-success="limit_display and not outside_limit and not outside_usual_range"
+                                    decoration-success="within_limit and not outside_usual_range"
                                     decoration-bf="1"
                                 />
                             </div>
@@ -234,12 +234,17 @@
                                 <field
                                     name="limit_display"
                                     decoration-danger="outside_limit"
-                                    decoration-success="not outside_limit"
+                                    decoration-success="within_limit"
                                     decoration-bf="outside_limit"
                                 />
+                                <div class="text-muted small" invisible="not limit_basis">
+                                    <span>Set by</span>
+                                    <field name="limit_basis" class="o_field_inline" />
+                                </div>
                             </div>
                             <field name="outside_usual_range" invisible="1" />
                             <field name="outside_limit" invisible="1" />
+                            <field name="within_limit" invisible="1" />
                         </div>
                         <div class="alert alert-warning mb-0 d-flex align-items-start gap-2" role="status" invisible="not check_preview">
                             <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
@@ -293,6 +298,9 @@
                             <h2 class="o_test_result_card_title">Regulation</h2>
                             <group>
                                 <field name="regulation_id" />
+                                <field name="regulation_name" />
+                                <field name="regulation_document" invisible="not regulation_document" />
+                                <field name="regulation_url" widget="url" invisible="not regulation_url" />
                                 <div class="text-muted" colspan="2" invisible="comparison_requested">
                                     The regulation sets no limit for this parameter, so it is outside the requested
                                     comparison and takes no conclusion.
@@ -301,6 +309,7 @@
                                 <field name="limit_max" invisible="not limit_max_set" />
                                 <field name="limit_text" invisible="not limit_text" />
                                 <field name="limit_unit_id" invisible="not limit_unit_id" />
+                                <field name="limit_clause" invisible="not limit_clause" />
                                 <div
                                     class="alert alert-warning mb-0"
                                     role="alert"

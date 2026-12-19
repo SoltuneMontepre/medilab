@@ -17,7 +17,9 @@ from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
     PASSWORD,
     TOTP_SECRET,
     USER_ID,
+    SmartcaTransaction,
     VnptSmartcaError,
+    VnptSmartcaExpired,
     VnptSmartcaRejected,
     vnpt_smartca_client,
 )
@@ -101,6 +103,44 @@ class TestVnptSmartcaClient(TransactionCase):
             [f"{DEFAULT_URL}/v1/signatures/sign/{body['transaction_id']}/status"] * 2,
         )
         self.clock.sleep.assert_called_once()
+
+    def test_sending_a_signing_returns_its_transaction_without_waiting(self):
+        with patch(REQUESTS_POST) as post:
+            post.return_value = answer(
+                {
+                    "status_code": 200,
+                    "message": "sig_wait_for_user_confirm",
+                    "data": {"transaction_id": "ours", "tran_code": "tran", "expired_in": 300},
+                }
+            )
+
+            sent = vnpt_smartca_client().send_hash(CREDENTIAL, DIGEST, "PKQ.2026.0001")
+
+        body = post.call_args.kwargs["json"]
+        self.assertEqual(post.call_args.args[0], f"{DEFAULT_URL}/v1/signatures/sign")
+        self.assertEqual(sent, SmartcaTransaction(body["transaction_id"], "tran", 300))
+        self.assertEqual(post.call_count, 1)
+        self.clock.sleep.assert_not_called()
+
+    def test_checking_a_signing_once_answers_how_it_stands(self):
+        client = vnpt_smartca_client()
+        with patch(REQUESTS_POST) as post:
+            post.return_value = answer({"status_code": 200, "message": "PENDING", "data": {"signatures": None}})
+            self.assertIsNone(client.check_signing("ours"))
+            self.assertEqual(post.call_args.args[0], f"{DEFAULT_URL}/v1/signatures/sign/ours/status")
+
+            post.return_value = signed()
+            self.assertEqual(client.check_signing("ours"), SIGNATURE)
+
+            post.return_value = answer({"status_code": 200, "message": "REJECTED", "data": {"signatures": None}})
+            with self.assertRaises(VnptSmartcaRejected):
+                client.check_signing("ours")
+
+            post.return_value = answer({"status_code": 200, "message": "EXPIRED", "data": {"signatures": None}})
+            with self.assertRaises(VnptSmartcaExpired):
+                client.check_signing("ours")
+
+        self.clock.sleep.assert_not_called()
 
     def test_a_signing_nobody_confirms_in_time_raises(self):
         self.clock.monotonic.side_effect = [0, CONFIRMATION_WAIT + 1]

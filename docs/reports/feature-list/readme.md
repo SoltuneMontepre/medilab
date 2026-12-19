@@ -499,7 +499,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 
 - TC-F62-01 Main: The head drags the most urgent queued test onto a linked machine, books it for the suggested tester in Book Machine, then assigns the other suggested testers from the preview; their slots show as scheduled.
 - TC-F62-02 Rule: The queue follows the plan's order: pinned, then urgent, due soon and normal, then the earlier expected return date; a machine not linked to the test's method refuses the drop.
-- TC-F62-03 Exception: A test without a slot before its due date is listed as needing attention with its ways out; a test whose suggestion changed after the preview is skipped with why and the rest are assigned.
+- TC-F62-03 Exception: A test without a slot before its due date is listed as not booked yet, with its ways out in its details; a test whose suggestion changed after the preview is skipped with why and the rest are assigned.
 
 ## Related documents
 

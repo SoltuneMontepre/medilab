@@ -56,6 +56,7 @@ LIMIT_FIELDS = (
     "limit_max",
     "limit_decimals",
     "limit_text",
+    "limit_clause",
 )
 # Fields only the system sets, so the approval chain, who entered the result and what was copied from the catalog
 # cannot be bypassed.
@@ -177,6 +178,15 @@ class TestResult(models.Model, TestResultBase):
         limit_decimals = fields.Integer(compute="_compute_limit", store=True)
         # The limit as text, copied from the sample's regulation, in each language.
         limit_text = fields.Char(string="Limit", compute="_compute_limit", store=True, translate=True)
+        # Where the regulation sets the limit, such as Table 1, item 12, copied from the sample's regulation, in each
+        # language.
+        limit_clause = fields.Char(string="Clause", compute="_compute_limit", store=True, translate=True)
+        # Title of the regulation, in the reader's language.
+        regulation_name = fields.Char(related="regulation_id.name", string="Regulation Title")
+        # The legal document that issues the regulation.
+        regulation_document = fields.Char(related="regulation_id.issuing_document")
+        # Address of the regulation's official text.
+        regulation_url = fields.Char(related="regulation_id.official_url")
         # True when the comparison is requested but no limit was copied: the regulation sets none for the parameter on
         # the sample's exact type.
         limit_missing = fields.Boolean(compute="_compute_limit_missing")
@@ -344,6 +354,7 @@ class TestResult(models.Model, TestResultBase):
             result.limit_max = limit.max_value
             result.limit_decimals = limit.decimals
             result.limit_text = limit.limit_text
+            result.limit_clause = limit.clause
 
     @api.depends("comparison_requested", "limit_min_set", "limit_max_set", "limit_text")
     def _compute_limit_missing(self):
@@ -650,13 +661,18 @@ class TestResult(models.Model, TestResultBase):
         return False
 
     def _copy_limit_translations(self):
-        # The computed copy holds one language; the report needs the limit text in each.
+        # The computed copy holds one language; the report needs the limit text and clause in each.
         langs = [code for code, _name in self.env["res.lang"].get_installed()]
         for result in self.sudo():
             source = result.replaces_id or result._regulation_limit()
             if source.limit_text:
                 result.update_field_translations(
                     "limit_text", {lang: source.with_context(lang=lang).limit_text for lang in langs}
+                )
+            clause = "limit_clause" if result.replaces_id else "clause"
+            if source[clause]:
+                result.update_field_translations(
+                    "limit_clause", {lang: source.with_context(lang=lang)[clause] for lang in langs}
                 )
 
     def _approval_check_actor(self, rejecting=False):

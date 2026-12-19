@@ -203,6 +203,15 @@
                         <small t-if="item.person" t-out="item.person"/>
                     </button>
                 </section>
+                <section t-if="detail.moves and detail.moves.length" class="o_ops_moves">
+                    <h3>Moves</h3>
+                    <div t-foreach="detail.moves" t-as="move" t-key="move.key" class="o_ops_move">
+                        <span class="text-truncate" t-att-title="move.label" t-out="move.label"/>
+                        <span t-if="move.risk" class="o_ops_flag o_ops_tone_danger" t-out="move.risk"/>
+                        <small t-out="move.shift"/>
+                    </div>
+                    <p t-if="detail.moreMoves" class="o_ops_empty" t-out="detail.moreMoves"/>
+                </section>
                 <section t-if="detail.steps.length">
                     <h3>Method steps</h3>
                     <ol class="o_ops_steps">
@@ -225,12 +234,9 @@
 
     <t t-name="sol_laboratory.OperationsBoardControlCenter">
         <t t-set="kpis" t-value="this.kpis"/>
-        <t t-set="proposals" t-value="this.filteredProposals"/>
-        <t t-set="interventions" t-value="this.interventions"/>
-        <t t-set="machines" t-value="this.filteredMachineCapacities"/>
-        <t t-set="orders" t-value="this.filteredOrders"/>
+        <t t-set="focus" t-value="this.state.focus"/>
+        <t t-set="tab" t-value="this.state.tab"/>
 
-        <!-- A. Header and Operational Summary -->
         <div class="o_ops_cc_main">
             <div class="o_ops_cc_content">
                 <header class="o_ops_cc_header">
@@ -272,42 +278,45 @@
                                     aria-label="Filter operations board" t-att-value="this.state.query" t-on-input="(event) => this.state.query = event.target.value"/>
                             </label>
 
-                            <button t-if="this.filtering or this.state.department or this.state.focusedMachineId" type="button" class="btn btn-sm btn-link px-1" t-on-click="() => this.clearFilters()">
+                            <button t-if="this.filtering or this.state.department or this.state.focusedMachineId or focus" type="button" class="btn btn-sm btn-link px-1" t-on-click="() => this.clearFilters()">
                                 Reset
                             </button>
                         </div>
                     </div>
 
-                    <!-- Full-Width Compact Operational KPI Strip -->
-                    <div class="o_ops_kpi_strip" role="region" aria-label="Operational summary">
-                        <button type="button" class="o_ops_kpi_cell" t-on-click="() => this.focusOrderFilter('all')">
+                    <div class="o_ops_kpi_strip" role="group" aria-label="Show only">
+                        <button type="button" t-att-class="{ o_ops_kpi_cell: true, active: focus === 'active' }"
+                            t-att-aria-pressed="focus === 'active' ? 'true' : 'false'" t-on-click="() => this.toggleFocus('active')">
                             <span class="o_ops_kpi_label">Active Orders</span>
                             <span class="o_ops_kpi_row">
                                 <span class="o_ops_kpi_value" t-out="kpis.activeOrders"/>
                                 <span class="o_ops_kpi_sub"><t t-out="kpis.openTests"/> open tests</span>
                             </span>
                         </button>
-                        <button type="button" t-att-class="'o_ops_kpi_cell' + (kpis.overdueOrders ? ' o_ops_kpi_danger' : '')" t-on-click="() => this.focusOrderFilter('overdue')">
+                        <button type="button" t-att-class="{ o_ops_kpi_cell: true, o_ops_kpi_danger: kpis.overdueOrders, active: focus === 'overdue' }"
+                            t-att-aria-pressed="focus === 'overdue' ? 'true' : 'false'" t-on-click="() => this.toggleFocus('overdue')">
                             <span class="o_ops_kpi_label">Overdue Orders</span>
                             <span class="o_ops_kpi_row">
                                 <span class="o_ops_kpi_value" t-out="kpis.overdueOrders"/>
                                 <span class="o_ops_kpi_sub"><t t-if="kpis.overdueOrders">Past expected date</t><t t-else="">None overdue</t></span>
                             </span>
                         </button>
-                        <button type="button" t-att-class="'o_ops_kpi_cell' + (kpis.atRiskOrders ? ' o_ops_kpi_warning' : '')" t-on-click="() => this.focusOrderFilter('at_risk')">
+                        <button type="button" t-att-class="{ o_ops_kpi_cell: true, o_ops_kpi_warning: kpis.atRiskOrders, active: focus === 'at_risk' }"
+                            t-att-aria-pressed="focus === 'at_risk' ? 'true' : 'false'" t-on-click="() => this.toggleFocus('at_risk')">
                             <span class="o_ops_kpi_label">At-Risk Orders</span>
                             <span class="o_ops_kpi_row">
                                 <span class="o_ops_kpi_value" t-out="kpis.atRiskOrders"/>
                                 <span class="o_ops_kpi_sub"><t t-if="kpis.atRiskOrders">May miss deadline</t><t t-else="">Schedule on track</t></span>
                             </span>
                         </button>
-                        <div t-att-class="'o_ops_kpi_cell o_ops_kpi_' + kpis.utilizationTone">
-                            <span class="o_ops_kpi_label">Machine Utilization</span>
+                        <button type="button" t-att-class="{ o_ops_kpi_cell: true, o_ops_kpi_danger: kpis.overrunMachines, active: focus === 'machines' }"
+                            t-att-aria-pressed="focus === 'machines' ? 'true' : 'false'" t-on-click="() => this.toggleFocus('machines')">
+                            <span class="o_ops_kpi_label">Machines Running</span>
                             <span class="o_ops_kpi_row">
-                                <span class="o_ops_kpi_value"><t t-out="kpis.utilizationPct"/>%</span>
-                                <span class="o_ops_kpi_sub"><t t-out="kpis.availableMachines"/>/<t t-out="kpis.totalMachines"/> machines free</span>
+                                <span class="o_ops_kpi_value"><t t-out="kpis.runningMachines"/>/<t t-out="kpis.totalMachines"/></span>
+                                <span class="o_ops_kpi_sub"><t t-if="kpis.overrunMachines"><t t-out="kpis.overrunMachines"/> past their end</t><t t-else="">None past their end</t></span>
                             </span>
-                        </div>
+                        </button>
                     </div>
 
                     <nav class="o_ops_cc_links" aria-label="Operational shortcuts">
@@ -327,147 +336,95 @@
                     </nav>
                 </header>
 
-                <!-- Row 1: Operational Attention (left) + Scheduling Decisions & Department Workload (right stack) -->
-                <div class="o_ops_cc_row_primary">
-                    <!-- B. Operational Attention / Intervention Queue -->
-                    <section class="o_ops_surface o_ops_section_attention" aria-labelledby="o_ops_attention_title">
-                        <div class="o_ops_surface_head">
-                            <h2 id="o_ops_attention_title">
-                                Operational Attention
-                                <span class="o_ops_count" t-out="interventions.length"/>
-                            </h2>
-                        </div>
-
-                        <div class="o_ops_queue_list o_ops_scroll">
-                            <div t-foreach="interventions" t-as="item" t-key="item.key" t-att-class="'o_ops_queue_row o_ops_sev_' + item.severity">
-                                <span class="o_ops_sev_bar" aria-hidden="true"/>
-                                <div class="o_ops_queue_body">
-                                    <div class="o_ops_queue_top">
-                                        <span class="o_ops_queue_cat" t-out="item.category"/>
-                                        <strong class="o_ops_queue_what" t-out="item.what"/>
-                                        <span t-if="item.affected" class="o_ops_queue_affected" t-out="item.affected"/>
-                                    </div>
-                                    <p class="o_ops_queue_why" t-out="item.why"/>
-                                </div>
-                                <button type="button" class="btn btn-sm btn-secondary o_ops_queue_action" t-on-click="item.run" t-out="item.actionLabel"/>
-                            </div>
-                            <p t-if="!interventions.length" class="o_ops_empty">
-                                No operational issues require intervention.
-                            </p>
-                        </div>
-                    </section>
-
-                    <!-- Right Stack: Scheduling Decisions + Department Workload -->
-                    <div class="o_ops_cc_right_stack">
-                        <!-- 3. Scheduling Decision Workflow (Priority Requests & Plan Revisions) -->
-                        <section t-if="proposals.length" class="o_ops_surface o_ops_section_proposals" aria-labelledby="o_ops_proposals_title">
-                            <div class="o_ops_surface_head">
-                                <h2 id="o_ops_proposals_title">
-                                    Scheduling Decisions
-                                    <span class="o_ops_count" t-out="proposals.length"/>
-                                </h2>
-                            </div>
-                            <div class="o_ops_proposals o_ops_scroll">
-                                <div t-foreach="proposals" t-as="prop" t-key="prop.model + '-' + prop.id" class="o_ops_proposal_item">
-                                    <t t-set="impact" t-value="this.proposalImpactMeta(prop)"/>
-                                    <div class="o_ops_proposal_head">
-                                        <div class="o_ops_proposal_title">
-                                            <span class="o_ops_proposal_kind" t-out="this.proposalKindLabel(prop.kind)"/>
-                                            <strong t-out="prop.title"/>
-                                            <span t-attf-class="o_ops_pill o_ops_tone_{{impact.tone}}" t-out="impact.label"/>
-                                        </div>
-                                        <button type="button" class="btn btn-sm btn-primary o_ops_proposal_btn" t-on-click="() => this.openProposal(prop)">
-                                            Review Proposal
-                                        </button>
-                                    </div>
-                                    <div class="o_ops_proposal_meta">
-                                        <span t-if="prop.requested_date">
-                                            Requested: <strong t-out="this.shortDate(prop.requested_date)"/>
-                                        </span>
-                                        <span t-if="prop.earliest_date">
-                                            Earliest: <strong t-out="this.shortDate(prop.earliest_date)"/>
-                                        </span>
-                                        <span t-if="prop.affected_orders.length">
-                                            Orders: <strong t-out="prop.affected_orders.slice(0, 3).join(', ')"/><t t-if="prop.affected_orders.length > 3"> +<t t-out="prop.affected_orders.length - 3"/></t>
-                                        </span>
-                                    </div>
-                                    <div t-if="prop.moves.length" class="o_ops_proposal_moves">
-                                        <div t-foreach="prop.moves.slice(0, 3)" t-as="mv" t-key="mv_index" class="o_ops_proposal_move">
-                                            <span class="text-truncate" t-out="mv.label"/>
-                                            <span class="o_ops_move_shift" t-out="this.proposalMoveDetail(mv)"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- F. Department Workload Overview -->
-                        <section class="o_ops_surface o_ops_section_departments" aria-labelledby="o_ops_dept_title">
-                            <div class="o_ops_surface_head">
-                                <h2 id="o_ops_dept_title">Department Workload</h2>
-                                <button t-if="this.state.department and this.data.scope === 'lab'" type="button" class="btn btn-sm btn-link p-0" t-on-click="() => this.state.department = ''">
-                                    Show all departments
-                                </button>
-                            </div>
-                            <div class="o_ops_table_wrap o_ops_scroll">
-                                <table class="o_ops_table o_ops_dept_table">
-                                    <thead>
-                                        <tr>
-                                            <th>Department</th>
-                                            <th class="text-end">Orders</th>
-                                            <th class="text-end">Active</th>
-                                            <th class="text-end">Unassigned</th>
-                                            <th class="text-end">Overdue</th>
-                                            <th class="text-end">Load</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr t-foreach="this.departmentRows" t-as="dept" t-key="dept.name"
-                                            t-att-class="{ o_ops_row_active: this.state.department === dept.name }"
-                                            t-on-click="() => this.data.scope === 'lab' and this.selectDepartment(dept.name)">
-                                            <td>
-                                                <strong t-out="dept.name"/>
-                                                <small t-if="dept.unavailable_machines" class="d-block o_ops_text_danger text-nowrap">
-                                                    <t t-out="dept.unavailable_machines"/>/<t t-out="dept.machine_count"/> down
-                                                </small>
-                                            </td>
-                                            <td class="text-end o_ops_num" t-out="dept.active_orders"/>
-                                            <td class="text-end o_ops_num" t-out="dept.tests_in_progress"/>
-                                            <td t-att-class="'text-end o_ops_num' + (dept.unassigned_tests ? ' o_ops_text_warning fw-semibold' : '')" t-out="dept.unassigned_tests"/>
-                                            <td t-att-class="'text-end o_ops_num' + (dept.overdue_tests ? ' o_ops_text_danger fw-semibold' : '')" t-out="dept.overdue_tests"/>
-                                            <td class="text-end">
-                                                <t t-set="pr" t-value="this.pressureMeta(dept.pressure)"/>
-                                                <span t-attf-class="o_ops_status_dot o_ops_text_{{pr.tone}}">
-                                                    <i t-attf-class="o_ops_dot o_ops_tone_{{pr.tone}}"/>
-                                                    <t t-out="pr.label"/>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                        <tr t-if="!this.departmentRows.length">
-                                            <td colspan="6" class="o_ops_empty">No active department workload.</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
-                    </div>
+                <div class="o_ops_cc_tabs" role="tablist" aria-label="Board sections">
+                    <button t-foreach="this.tabs" t-as="item" t-key="item.key" type="button" role="tab"
+                        t-att-id="'o_ops_tab_' + item.key" t-att-aria-selected="tab === item.key ? 'true' : 'false'"
+                        t-att-class="{ o_ops_cc_tab: true, active: tab === item.key }" t-on-click="() => this.state.tab = item.key">
+                        <t t-out="item.label"/>
+                        <span t-if="item.count !== undefined" class="o_ops_cc_tab_count" t-out="item.count"/>
+                    </button>
                 </div>
 
-                <!-- Row 2: C. Machine Capacity Overview + D. Machine Scheduling Timeline -->
-                <section class="o_ops_surface o_ops_section_capacity" aria-labelledby="o_ops_capacity_title">
+                <section t-if="tab === 'handling'" class="o_ops_surface o_ops_cc_panel o_ops_section_handling" role="tabpanel" aria-labelledby="o_ops_tab_handling">
+                    <t t-set="groups" t-value="this.visibleGroups"/>
+                    <div t-foreach="groups" t-as="group" t-key="group.key" class="o_ops_group" t-att-data-group="group.key">
+                        <div class="o_ops_group_head">
+                            <span t-attf-class="o_ops_group_mark o_ops_tone_{{group.tone}}" aria-hidden="true"/>
+                            <h2 t-out="group.name"/>
+                            <span class="o_ops_count" t-out="group.items.length"/>
+                            <button t-if="group.toggle" type="button" class="btn btn-sm btn-secondary o_ops_group_toggle" t-att-aria-expanded="group.open ? 'true' : 'false'" t-on-click="() => this.toggleGroup(group.key)" t-out="group.toggle"/>
+                        </div>
+                        <ul class="o_ops_group_rows list-unstyled">
+                            <li t-foreach="group.shown" t-as="item" t-key="item.key" t-att-class="{ o_ops_handling_row: true, o_ops_row_active: item.selected }">
+                                <strong class="text-truncate" t-att-title="item.title" t-out="item.title"/>
+                                <span class="o_ops_handling_detail">
+                                    <span class="text-truncate" t-att-title="item.detail" t-out="item.detail"/>
+                                    <span t-if="item.flag" t-attf-class="o_ops_pill o_ops_tone_{{item.flag.tone}}" t-out="item.flag.label"/>
+                                </span>
+                                <button type="button" class="btn btn-sm btn-secondary o_ops_handling_action" t-on-click="item.run" t-out="item.actionLabel"/>
+                            </li>
+                        </ul>
+                    </div>
+                    <p t-if="!groups.length" class="o_ops_empty o_ops_handling_empty">No operational issues require intervention.</p>
+                </section>
+
+                <section t-elif="tab === 'departments'" class="o_ops_surface o_ops_cc_panel o_ops_section_departments" role="tabpanel" aria-labelledby="o_ops_tab_departments">
+                    <div t-if="this.state.department and this.data.scope === 'lab'" class="o_ops_surface_head">
+                        <button type="button" class="btn btn-sm btn-link p-0" t-on-click="() => this.state.department = ''">
+                            Show all departments
+                        </button>
+                    </div>
+                    <div class="o_ops_table_wrap o_ops_scroll">
+                        <table class="o_ops_table o_ops_dept_table">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th class="text-end">Orders</th>
+                                    <th class="text-end">Active</th>
+                                    <th class="text-end">Unassigned</th>
+                                    <th class="text-end">Overdue</th>
+                                    <th class="text-end">Load</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="this.departmentRows" t-as="dept" t-key="dept.name"
+                                    t-att-class="{ o_ops_row_active: this.state.department === dept.name }"
+                                    t-on-click="() => this.data.scope === 'lab' and this.selectDepartment(dept.name)">
+                                    <td>
+                                        <strong t-out="dept.name"/>
+                                        <small t-if="dept.unavailable_machines" class="d-block o_ops_text_danger text-nowrap">
+                                            <t t-out="dept.unavailable_machines"/>/<t t-out="dept.machine_count"/> down
+                                        </small>
+                                    </td>
+                                    <td class="text-end o_ops_num" t-out="dept.active_orders"/>
+                                    <td class="text-end o_ops_num" t-out="dept.tests_in_progress"/>
+                                    <td t-att-class="'text-end o_ops_num' + (dept.unassigned_tests ? ' o_ops_text_warning fw-semibold' : '')" t-out="dept.unassigned_tests"/>
+                                    <td t-att-class="'text-end o_ops_num' + (dept.overdue_tests ? ' o_ops_text_danger fw-semibold' : '')" t-out="dept.overdue_tests"/>
+                                    <td class="text-end">
+                                        <t t-set="pr" t-value="this.pressureMeta(dept.pressure)"/>
+                                        <span t-attf-class="o_ops_status_dot o_ops_text_{{pr.tone}}">
+                                            <i t-attf-class="o_ops_dot o_ops_tone_{{pr.tone}}"/>
+                                            <t t-out="pr.label"/>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr t-if="!this.departmentRows.length">
+                                    <td colspan="6" class="o_ops_empty">No active department workload.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section t-elif="tab === 'capacity'" class="o_ops_surface o_ops_cc_panel o_ops_section_capacity" role="tabpanel" aria-labelledby="o_ops_tab_capacity">
+                    <t t-set="machines" t-value="this.filteredMachineCapacities"/>
                     <div class="o_ops_surface_head">
-                        <div class="o_ops_surface_title_group">
-                            <h2 id="o_ops_capacity_title">
-                                Machine Capacity
-                                <span class="o_ops_count" t-out="machines.length"/>
-                            </h2>
-                            <div class="o_ops_filter_pills" role="group" aria-label="Filter machines">
-                                <button t-foreach="this.capacityFilterOptions" t-as="opt" t-key="opt.key" type="button"
-                                    t-att-class="{ o_ops_filter_pill: true, active: this.state.capacityFilter === opt.key }"
-                                    t-on-click="() => this.state.capacityFilter = opt.key">
-                                    <t t-out="opt.label"/> <span t-out="opt.count"/>
-                                </button>
-                            </div>
+                        <div class="o_ops_filter_pills" role="group" aria-label="Filter machines">
+                            <button t-foreach="this.capacityFilterOptions" t-as="opt" t-key="opt.key" type="button"
+                                t-att-class="{ o_ops_filter_pill: true, active: this.state.capacityFilter === opt.key }"
+                                t-on-click="() => this.state.capacityFilter = opt.key">
+                                <t t-out="opt.label"/> <span t-out="opt.count"/>
+                            </button>
                         </div>
                         <div class="o_ops_surface_actions">
                             <button t-if="this.state.focusedMachineId" type="button" class="btn btn-sm btn-link" t-on-click="() => this.state.focusedMachineId = null">
@@ -532,7 +489,6 @@
                         </table>
                     </div>
 
-                    <!-- D. Machine Scheduling Timeline (Secondary Detailed Workspace) -->
                     <div t-if="this.state.showTimeline" class="o_ops_timeline_block">
                         <div class="o_ops_timeline_subhead">
                             <h3>
@@ -549,21 +505,15 @@
                     </div>
                 </section>
 
-                <!-- Row 3: E. Workload and Deadline Overview (Order-Aggregated) -->
-                <section class="o_ops_surface o_ops_section_workload" aria-labelledby="o_ops_workload_title">
+                <section t-else="" class="o_ops_surface o_ops_cc_panel o_ops_section_workload" role="tabpanel" aria-labelledby="o_ops_tab_orders">
+                    <t t-set="orders" t-value="this.filteredOrders"/>
                     <div class="o_ops_surface_head">
-                        <div class="o_ops_surface_title_group">
-                            <h2 id="o_ops_workload_title">
-                                Workload &amp; Deadlines
-                                <span class="o_ops_count" t-out="orders.length"/>
-                            </h2>
-                            <div class="o_ops_filter_pills" role="group" aria-label="Filter orders">
-                                <button t-foreach="this.orderFilterOptions" t-as="opt" t-key="opt.key" type="button"
-                                    t-att-class="{ o_ops_filter_pill: true, active: this.state.orderFilter === opt.key }"
-                                    t-on-click="() => this.state.orderFilter = opt.key">
-                                    <t t-out="opt.label"/> <span t-out="opt.count"/>
-                                </button>
-                            </div>
+                        <div class="o_ops_filter_pills" role="group" aria-label="Filter orders">
+                            <button t-foreach="this.orderFilterOptions" t-as="opt" t-key="opt.key" type="button"
+                                t-att-class="{ o_ops_filter_pill: true, active: this.state.orderFilter === opt.key }"
+                                t-on-click="() => this.state.orderFilter = opt.key">
+                                <t t-out="opt.label"/> <span t-out="opt.count"/>
+                            </button>
                         </div>
                         <div class="o_ops_segment o_ops_segment_sm" role="group" aria-label="Sort orders">
                             <button type="button" t-att-class="{ active: this.state.orderSort === 'urgency' }" t-on-click="() => this.state.orderSort = 'urgency'">Urgency</button>

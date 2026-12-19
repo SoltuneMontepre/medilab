@@ -41,6 +41,16 @@ const MACHINE_STATES = {
   overrun: ["overrun"],
   unavailable: UNAVAILABLE,
 };
+// The groups of the needs-handling list each figure shows when it is selected.
+const FOCUS_GROUPS = {
+  active: ["at_risk", "overdue"],
+  overdue: ["overdue"],
+  at_risk: ["at_risk"],
+  machines: ["overrun", "unavailable", "bottleneck"],
+};
+const GROUP_SHOWN = 3;
+// The statuses of a test whose result is in, which an order does not count as open.
+const DONE_TEST_STATUSES = new Set(["result_entered", "approved"]);
 
 const parse = (value) => (value ? deserializeDateTime(value) : null);
 
@@ -97,6 +107,9 @@ export class OperationsBoard extends Component {
       orderFilter: "all",
       orderSort: "urgency",
       expandedOrders: {},
+      focus: null,
+      tab: "handling",
+      openGroups: {},
       range: "day",
       offset: 0,
       view: "machines",
@@ -258,6 +271,7 @@ export class OperationsBoard extends Component {
       focusedMachineId: null,
       capacityFilter: "all",
       orderFilter: "all",
+      focus: null,
     });
   }
 
@@ -293,42 +307,36 @@ export class OperationsBoard extends Component {
     return orders.filter((order) => order.departments.includes(dept));
   }
 
+  // The open tests of an order, only the selected department's when one is selected, as that department's head counts
+  // them: a head's orders already hold only their department's tests.
+  openTestCount(order) {
+    const dept = this.state.department;
+    return order.tests.filter((test) => !DONE_TEST_STATUSES.has(test.status) && (!dept || test.department === dept)).length;
+  }
+
   get kpis() {
     const orders = this.scopedOrders;
     const active = orders.filter((order) => order.deadline_status !== "completed");
-    const openTests = active.reduce((sum, order) => sum + (order.test_count - order.completed_count), 0);
+    // An order is active for a department while that department still has an open test in it.
+    const openCounts = active.map((order) => this.openTestCount(order)).filter(Boolean);
     const overdue = active.filter((order) => order.deadline_status === "overdue").length;
     const atRisk = active.filter((order) => order.deadline_status === "at_risk").length;
     const capacities = this.allMachineCapacities;
-    const operational = capacities.filter((item) => !item.unavailable);
-    const availableCount = capacities.filter((item) => item.isAvailable).length;
-    const avgUtilization = operational.length
-      ? Math.round(operational.reduce((sum, item) => sum + item.utilizationPct, 0) / operational.length)
-      : 0;
-    let utilizationTone = "success";
-    if (avgUtilization >= 90) {
-      utilizationTone = "danger";
-    } else if (avgUtilization >= 75) {
-      utilizationTone = "warning";
-    }
     return {
-      activeOrders: active.length,
-      openTests,
+      activeOrders: openCounts.length,
+      openTests: openCounts.reduce((sum, count) => sum + count, 0),
       overdueOrders: overdue,
       atRiskOrders: atRisk,
-      utilizationPct: avgUtilization,
-      utilizationTone,
-      availableMachines: availableCount,
+      runningMachines: capacities.filter((item) => MACHINE_STATES.busy.includes(item.state)).length,
       totalMachines: capacities.length,
+      overrunMachines: this.overrunsByMachine.length,
     };
   }
 
-  focusOrderFilter(filterKey) {
-    this.state.orderFilter = this.state.orderFilter === filterKey ? "all" : filterKey;
-    const el = document.querySelector(".o_ops_section_workload");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  // A figure filters the needs-handling list to its groups; selecting it again shows them all.
+  toggleFocus(key) {
+    this.state.focus = this.state.focus === key ? null : key;
+    this.state.tab = "handling";
   }
 
   // Machine Capacity Overview (computed dynamically for selected period & department)
@@ -518,180 +526,238 @@ export class OperationsBoard extends Component {
     return { tone: "info", label: _t("Reschedule proposed") };
   }
 
-  // Operational Attention / Intervention Queue (impact-prioritized & grouped)
+  // Needs handling: what waits for a head, grouped by kind, the most pressing group first.
 
-  get interventions() {
-    const items = [];
+  // The bookings past their end, one list per machine.
+  get overrunsByMachine() {
     const dept = this.state.department;
-
-    // 1. Machine overruns (grouped per machine)
-    const overrunByMachine = new Map();
+    const byMachine = new Map();
     for (const booking of this.data.bookings) {
       if (!booking.overrun || (dept && booking.department !== dept)) {
         continue;
       }
-      if (!overrunByMachine.has(booking.machine_id)) {
-        overrunByMachine.set(booking.machine_id, []);
+      if (!byMachine.has(booking.machine_id)) {
+        byMachine.set(booking.machine_id, []);
       }
-      overrunByMachine.get(booking.machine_id).push(booking);
+      byMachine.get(booking.machine_id).push(booking);
     }
-    for (const [machineId, list] of overrunByMachine.entries()) {
-      const lead = list[0];
-      let why = _t("Past scheduled end · machine free again");
-      if (lead.expectedAt) {
-        why = _t("Past scheduled end · expected %s", this.dayTime(lead.expectedAt));
-      } else if (lead.holds) {
-        why = _t("Holding machine past scheduled end");
+    return [...byMachine.values()];
+  }
+
+  get handlingGroups() {
+    const dept = this.state.department;
+    const ordersOf = (status) => this.scopedOrders.filter((order) => order.deadline_status === status);
+    const groups = [
+      {
+        key: "decisions",
+        tone: "primary",
+        name: _t("Scheduling Decisions"),
+        items: [
+          ...this.filteredProposals.map((proposal) => this.proposalItem(proposal)),
+          ...(this.data.move_requests || []).filter((req) => !dept || req.department === dept).map((req) => this.moveRequestItem(req)),
+        ],
+      },
+      { key: "overrun", tone: "danger", name: _t("Machines Past Their End"), items: this.overrunsByMachine.map((list) => this.overrunItem(list)) },
+      { key: "at_risk", tone: "warning", name: _t("At-Risk Orders"), items: ordersOf("at_risk").map((order) => this.orderItem(order)) },
+      { key: "overdue", tone: "danger", name: _t("Overdue Orders"), items: ordersOf("overdue").map((order) => this.orderItem(order)) },
+      {
+        key: "unavailable",
+        tone: "warning",
+        name: _t("Machines Out of Use"),
+        items: this.allMachineCapacities
+          .filter((machine) => machine.unavailable)
+          .map((machine) => this.machineItem(machine, [machine.stateLabel, machine.department])),
+      },
+      {
+        key: "bottleneck",
+        tone: "info",
+        name: _t("Capacity Bottlenecks"),
+        items: this.allMachineCapacities
+          .filter((machine) => !machine.unavailable && machine.utilizationPct >= 85 && machine.state !== "overrun")
+          .map((machine) =>
+            this.machineItem(machine, [
+              machine.department || machine.location,
+              _t("%(pct)s% utilized · %(avail)s free", { pct: machine.utilizationPct, avail: machine.availableLabel }),
+            ])
+          ),
+      },
+      {
+        key: "unrouted",
+        tone: "warning",
+        name: _t("Unrouted Tests"),
+        items: dept ? [] : (this.data.unrouted || []).map((test) => this.unroutedItem(test)),
+      },
+      {
+        key: "unassigned",
+        tone: "muted",
+        name: _t("Unassigned Work"),
+        items: this.departmentRows.filter((row) => row.unassigned_tests > 0 && (!dept || row.name === dept)).map((row) => this.unassignedItem(row)),
+      },
+    ];
+    for (const group of groups) {
+      group.items = group.items.filter((item) => this.matchesText([group.name, ...item.search]));
+    }
+    return groups.filter((group) => group.items.length);
+  }
+
+  get handlingCount() {
+    return this.handlingGroups.reduce((sum, group) => sum + group.items.length, 0);
+  }
+
+  // The groups the selected figure keeps, each showing its first items until it is opened. A group shown alone shows
+  // all of its items.
+  get visibleGroups() {
+    const keys = this.state.focus && FOCUS_GROUPS[this.state.focus];
+    const groups = this.handlingGroups.filter((group) => !keys || keys.includes(group.key));
+    return groups.map((group) => {
+      const alone = groups.length === 1;
+      const open = alone || Boolean(this.state.openGroups[group.key]);
+      const count = group.items.length;
+      let toggle = "";
+      if (!alone && count > GROUP_SHOWN) {
+        toggle = open ? _t("Show fewer") : _t("See all %s", count);
       }
-      items.push({
-        key: `overrun-${machineId}`,
-        severity: "critical",
-        rank: 0,
-        category: _t("Machine overrun"),
-        what: lead.machine,
-        affected: list.length > 1 ? _t("%(count)s tests · %(dept)s", { count: list.length, dept: lead.department }) : `${lead.code} · ${lead.department}`,
-        why,
-        actionLabel: _t("Inspect"),
-        run: () => this.select("booking", lead.id),
-      });
-    }
+      return { ...group, open, shown: open ? group.items : group.items.slice(0, GROUP_SHOWN), toggle };
+    });
+  }
 
-    // 3. Tester move requests
-    for (const req of this.data.move_requests || []) {
-      if (dept && req.department !== dept) {
-        continue;
-      }
-      items.push({
-        key: `move-${req.id}`,
-        severity: "high",
-        rank: 1,
-        category: _t("Move request"),
-        what: `${req.code} · ${req.parameter}`,
-        affected: [req.department, req.machine, req.person].filter(Boolean).join(" · "),
-        why: _t("Requested slot %s", this.dayTime(parse(req.requested_start))),
-        actionLabel: _t("Review"),
-        run: () => this.openRecord(BOOKING_MODEL, req.id),
-      });
-    }
+  toggleGroup(key) {
+    this.state.openGroups[key] = !this.state.openGroups[key];
+  }
 
-    // 4. Overdue and at-risk orders (grouped at order level!)
-    const overdueOrders = this.scopedOrders.filter((order) => order.deadline_status === "overdue");
-    for (const order of overdueOrders.slice(0, 5)) {
-      const openCount = order.test_count - order.completed_count;
-      items.push({
-        key: `order-overdue-${order.id}`,
-        severity: "critical",
-        rank: 0,
-        category: _t("Overdue order"),
-        what: order.code,
-        affected: [order.customer, ...order.departments].filter(Boolean).join(" · "),
-        why: order.committed_date
-          ? openCount === 1
-            ? _t("1 open test · expected %s", this.shortDate(order.committed_date))
-            : _t("%(count)s open tests · expected %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
-          : openCount === 1
-            ? _t("1 open test past due")
-            : _t("%s open tests past due", openCount),
-        actionLabel: _t("Open order"),
-        run: () => this.openOrder(order.id),
-      });
-    }
-    const atRiskOrders = this.scopedOrders.filter((order) => order.deadline_status === "at_risk");
-    for (const order of atRiskOrders.slice(0, 4)) {
-      const openCount = order.test_count - order.completed_count;
-      items.push({
-        key: `order-risk-${order.id}`,
-        severity: "high",
-        rank: 1,
-        category: _t("At-risk order"),
-        what: order.code,
-        affected: [order.customer, ...order.departments].filter(Boolean).join(" · "),
-        why: order.committed_date
-          ? openCount === 1
-            ? _t("1 open test · likely to miss %s", this.shortDate(order.committed_date))
-            : _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
-          : openCount === 1
-            ? _t("1 open test at risk of missing deadline")
-            : _t("%s open tests at risk of missing deadline", openCount),
-        actionLabel: _t("Open order"),
-        run: () => this.openOrder(order.id),
-      });
-    }
+  get tabs() {
+    return [
+      { key: "handling", label: _t("Needs Handling"), count: this.handlingCount },
+      { key: "departments", label: _t("Department Workload") },
+      { key: "capacity", label: _t("Machine Capacity"), count: this.filteredMachineCapacities.length },
+      { key: "orders", label: _t("Orders"), count: this.filteredOrders.length },
+    ];
+  }
 
-    // 5. Machine bottlenecks & maintenance downtime
-    const unavailableMachines = this.allMachineCapacities.filter((item) => item.unavailable);
-    if (unavailableMachines.length) {
-      const names = unavailableMachines.slice(0, 3).map((item) => item.name).join(", ");
-      const extra = unavailableMachines.length > 3 ? ` +${unavailableMachines.length - 3}` : "";
-      items.push({
-        key: "machines-unavailable",
-        severity: "high",
-        rank: 1,
-        category: _t("Equipment downtime"),
-        what: _t("%s machines unavailable", unavailableMachines.length),
-        affected: `${names}${extra}`,
-        why: _t("Reduced testing capacity in active departments"),
-        actionLabel: _t("Filter machines"),
-        run: () => {
-          this.state.capacityFilter = "maintenance";
-          const el = document.querySelector(".o_ops_section_capacity");
-          if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        },
-      });
-    }
-    const loaded = this.allMachineCapacities.filter(
-      (item) => !item.unavailable && item.utilizationPct >= 85 && item.state !== "overrun"
-    );
-    for (const machine of loaded.slice(0, 3)) {
-      items.push({
-        key: `bottleneck-${machine.id}`,
-        severity: "medium",
-        rank: 2,
-        category: _t("Capacity bottleneck"),
-        what: machine.name,
-        affected: machine.department || machine.location,
-        why: _t("%(pct)s% utilized · %(avail)s free", { pct: machine.utilizationPct, avail: machine.availableLabel }),
-        actionLabel: _t("Inspect"),
-        run: () => this.focusMachine(machine),
-      });
-    }
+  proposalKey(proposal) {
+    return `${proposal.model}-${proposal.id}`;
+  }
 
-    // 6. Unrouted tests (Lab Head) & unassigned tests grouped by department
-    const unrouted = this.data.unrouted || [];
-    if (unrouted.length && !dept) {
-      items.push({
-        key: "unrouted-tests",
-        severity: "high",
-        rank: 1,
-        category: _t("Unrouted tests"),
-        what: _t("%s tests have no department", unrouted.length),
-        affected: unrouted.slice(0, 3).map((item) => `${item.code} (${item.parameter})`).join(", "),
-        why: _t("Cannot be scheduled until routed to a department"),
-        actionLabel: _t("Planning Board"),
-        run: () => this.openPlanningBoard(),
-      });
+  proposalItem(proposal) {
+    const impact = this.proposalImpactMeta(proposal);
+    const count = proposal.moved_count || proposal.moves.length;
+    const machines = proposal.affected_machines.join(", ");
+    let detail;
+    if (machines) {
+      detail = count === 1 ? _t("1 test moves on %s", machines) : _t("%(count)s tests move on %(machines)s", { count, machines });
+    } else {
+      detail = count === 1 ? _t("1 test moves") : _t("%s tests move", count);
     }
-    for (const department of this.departmentRows) {
-      if (department.unassigned_tests > 0) {
-        items.push({
-          key: `unassigned-${department.name}`,
-          severity: department.overdue_tests > 0 ? "high" : "medium",
-          rank: department.overdue_tests > 0 ? 1 : 2,
-          category: _t("Unassigned work"),
-          what: _t("%(count)s unassigned tests", { count: department.unassigned_tests }),
-          affected: department.name,
-          why: _t("Waiting for tester assignment before scheduling"),
-          actionLabel: _t("Department Queue"),
-          run: () => this.openQueue(),
-        });
-      }
-    }
+    const key = this.proposalKey(proposal);
+    return {
+      key: `proposal-${key}`,
+      title: `${this.proposalKindLabel(proposal.kind)} ${proposal.title}`.trim(),
+      detail,
+      flag: impact.tone === "info" ? null : impact,
+      actionLabel: _t("Review Proposal"),
+      selected: this.isSelected("proposal", key),
+      run: () => this.select("proposal", key),
+      search: [proposal.title, proposal.reason, ...proposal.departments, ...proposal.affected_machines, ...proposal.affected_orders],
+    };
+  }
 
-    return items
-      .filter((item) => this.matchesText([item.category, item.what, item.affected, item.why]))
-      .sort((a, b) => a.rank - b.rank);
+  moveRequestItem(req) {
+    return {
+      key: `move-${req.id}`,
+      title: req.code,
+      detail: [_t("Move request"), req.parameter, req.machine, _t("Requested slot %s", this.dayTime(parse(req.requested_start))), req.person]
+        .filter(Boolean)
+        .join(" · "),
+      actionLabel: _t("Review"),
+      run: () => this.openRecord(BOOKING_MODEL, req.id),
+      search: [req.code, req.parameter, req.department, req.machine, req.person],
+    };
+  }
+
+  overrunItem(list) {
+    const lead = list[0];
+    let why = _t("Past scheduled end · machine free again");
+    if (lead.expectedAt) {
+      why = _t("Past scheduled end · expected %s", this.dayTime(lead.expectedAt));
+    } else if (lead.holds) {
+      why = _t("Holding machine past scheduled end");
+    }
+    const affected =
+      list.length > 1 ? _t("%(count)s tests · %(dept)s", { count: list.length, dept: lead.department }) : `${lead.code} · ${lead.department}`;
+    return {
+      key: `overrun-${lead.machine_id}`,
+      title: lead.machine,
+      detail: `${affected} · ${why}`,
+      actionLabel: _t("Inspect"),
+      selected: this.isSelected("booking", lead.id),
+      run: () => this.select("booking", lead.id),
+      search: [lead.machine, ...list.map((booking) => booking.code), lead.department],
+    };
+  }
+
+  // Why an overdue order is late, or how an at-risk one may miss its date.
+  overdueWhy(openCount, date) {
+    if (date) {
+      return openCount === 1 ? _t("1 open test · expected %s", date) : _t("%(count)s open tests · expected %(date)s", { count: openCount, date });
+    }
+    return openCount === 1 ? _t("1 open test past due") : _t("%s open tests past due", openCount);
+  }
+
+  atRiskWhy(openCount, date) {
+    if (date) {
+      return openCount === 1
+        ? _t("1 open test · likely to miss %s", date)
+        : _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date });
+    }
+    return openCount === 1 ? _t("1 open test at risk of missing deadline") : _t("%s open tests at risk of missing deadline", openCount);
+  }
+
+  orderItem(order) {
+    const openCount = order.test_count - order.completed_count;
+    const date = order.committed_date && this.shortDate(order.committed_date);
+    const why = order.deadline_status === "overdue" ? this.overdueWhy(openCount, date) : this.atRiskWhy(openCount, date);
+    return {
+      key: `order-${order.id}`,
+      title: order.code,
+      detail: [order.customer, ...order.departments, why].filter(Boolean).join(" · "),
+      actionLabel: _t("Open order"),
+      run: () => this.openOrder(order.id),
+      search: [order.code, order.order_number, order.customer, ...order.departments],
+    };
+  }
+
+  machineItem(machine, details) {
+    return {
+      key: `machine-${machine.id}`,
+      title: machine.name,
+      detail: details.filter(Boolean).join(" · "),
+      actionLabel: _t("Inspect"),
+      selected: this.isSelected("machine", machine.id),
+      run: () => this.select("machine", machine.id),
+      search: [machine.name, machine.code, machine.department, machine.location],
+    };
+  }
+
+  unroutedItem(test) {
+    return {
+      key: `unrouted-${test.id}`,
+      title: test.code,
+      detail: [test.parameter, test.order_code].filter(Boolean).join(" · "),
+      actionLabel: _t("Planning Board"),
+      run: () => this.openPlanningBoard(),
+      search: [test.code, test.parameter, test.order_code],
+    };
+  }
+
+  unassignedItem(row) {
+    return {
+      key: `unassigned-${row.name}`,
+      title: row.name,
+      detail: _t("%(count)s unassigned tests", { count: row.unassigned_tests }),
+      actionLabel: _t("Department Queue"),
+      run: () => this.openQueue(),
+      search: [row.name],
+    };
   }
 
   // Workload and Deadline Overview (Order-Aggregated)
@@ -1343,6 +1409,10 @@ export class OperationsBoard extends Component {
       const test = this.findTest(selected.id);
       return test ? this.testDetail(test) : null;
     }
+    if (selected.kind === "proposal") {
+      const proposal = (this.data.proposals || []).find((item) => this.proposalKey(item) === selected.id);
+      return proposal ? this.proposalDetail(proposal) : null;
+    }
     const machine = this.data.machines.find((item) => item.id === selected.id);
     return machine ? this.machineDetail(machine) : null;
   }
@@ -1485,6 +1555,41 @@ export class OperationsBoard extends Component {
         { key: "schedule", label: _t("Machine schedule"), primary: true, run: () => this.openSchedule() },
         { key: "machine", label: _t("Open machine"), run: () => this.openRecord(MACHINE_MODEL, machine.id) },
       ],
+    };
+  }
+
+  proposalDetail(proposal) {
+    const risky = { held_back: _t("At risk"), at_risk: _t("At risk"), conflict: _t("Schedule conflict") };
+    const total = proposal.moved_count || proposal.moves.length;
+    const impact = this.proposalImpactMeta(proposal);
+    return {
+      eyebrow: this.proposalKindLabel(proposal.kind),
+      title: proposal.title,
+      subtitle: proposal.reason,
+      pill: { tone: impact.tone, text: impact.label },
+      flags: [],
+      facts: [
+        { key: "requested", label: _t("Requested"), value: this.shortDate(proposal.requested_date) },
+        { key: "earliest", label: _t("Earliest"), value: this.shortDate(proposal.earliest_date) },
+        { key: "requested_by", label: _t("Requested by"), value: proposal.requested_by },
+        { key: "orders", label: _t("Orders"), value: proposal.affected_orders.join(", ") },
+        { key: "machines", label: _t("Machines"), value: proposal.affected_machines.join(", ") },
+        { key: "department", label: _t("Department"), value: proposal.departments.join(", ") },
+      ].filter((fact) => fact.value),
+      warnings: [],
+      moves: proposal.moves.map((move, index) => ({
+        key: index,
+        label: move.label,
+        shift: this.proposalMoveDetail(move),
+        risk: risky[move.status] || "",
+      })),
+      moreMoves: total > proposal.moves.length ? _t("%s more moves", total - proposal.moves.length) : "",
+      steps: [],
+      runs: [],
+      downtimes: [],
+      coming: [],
+      mates: [],
+      actions: [{ key: "open", label: _t("Open proposal"), primary: true, run: () => this.openProposal(proposal) }],
     };
   }
 
