@@ -30,16 +30,29 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
     if not TYPE_CHECKING:
         # When staff confirmed the printed label is attached to the sample.
         label_attached_at = fields.Datetime(string="Label Attached At", readonly=True, copy=False)
-        # The departments the sample still goes to, in words.
+        # The departments the sample goes to, each with where its handover stands.
         handover_departments = fields.Char(string="Hand Over To", compute="_compute_handover_step")
+        # True while a department has been handed the sample and has not received it, so the handover can be taken back.
+        can_take_back_handover = fields.Boolean(compute="_compute_handover_step")
         # The next step the sample needs before it is with its departments.
         handover_step = fields.Selection(HANDOVER_STEPS, string="Handover Step", compute="_compute_handover_step")
 
-    @api.depends("status", "label_ready", "label_printed_at", "label_attached_at", "handover_ids", "test_ids")
+    @api.depends(
+        "status", "label_ready", "label_printed_at", "label_attached_at", "handover_ids.received_at", "test_ids"
+    )
     def _compute_handover_step(self):
         for sample in self:
             departments = sample._departments_to_hand_over()
-            sample.handover_departments = format_list(self.env, departments.mapped("name"))
+            handovers = sample.sudo().handover_ids
+            states = [self.env._("%s (to do)", department.name) for department in departments]
+            states += [
+                self.env._("%(department)s (received)", department=handover.department_id.name)
+                if handover.received_at
+                else self.env._("%(department)s (delivering)", department=handover.department_id.name)
+                for handover in handovers
+            ]
+            sample.handover_departments = format_list(self.env, states)
+            sample.can_take_back_handover = any(not handover.received_at for handover in handovers)
             if sample.status not in HANDOVER_STATUSES:
                 sample.handover_step = "wait"
             elif not departments:
@@ -84,3 +97,15 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
             for department in sample._departments_to_hand_over():
                 handovers |= handovers.hand_over(sample.ids, department.id)
         return handovers
+
+    def action_take_back_handover(self):
+        """Take back the handovers no department has received yet, to hand the samples over again. A handover the
+        department received stays."""
+        for sample in self:
+            delivering = sample.sudo().handover_ids.filtered(lambda handover: not handover.received_at)
+            if not delivering:
+                raise UserError(
+                    self.env._("Every department already received %s; nothing is left to take back.", sample.code)
+                )
+            delivering.unlink()
+        self.request_id._queue_department_handover(self._current_person())

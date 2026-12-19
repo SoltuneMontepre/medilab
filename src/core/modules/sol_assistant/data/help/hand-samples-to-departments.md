@@ -3,7 +3,7 @@ Keywords: hand over samples, department handover, handover task, scan label, del
 Receiving a sample hands it to nobody. You hand labelled, received samples over to each department that tests them (bàn giao tới phòng ban).
 
 - In Medilab Mobile: scan the samples' labels and choose the department.
-- On the web, on the collection task: the Samples tab is a table of its samples with the departments each goes to and the step it needs: customer signature, print label, attach label, hand over. **1. Print Labels**, **2. Labels Attached** and **3. Hand Over** act on every sample waiting for that step; each row has the same buttons for one sample.
+- On the web, on the collection task: the Samples tab is a table of its samples with the departments each goes to and the step it needs: customer signature, print label, attach label, hand over. **1. Print Labels**, **2. Labels Attached** and **3. Hand Over** act on every sample waiting for that step; each row has the same buttons for one sample, and **Take Back Handover** for a handover no department has received yet, so a wrong handover can be redone. A handover a department received cannot be taken back.
 - On the web, from the list of samples: select them and press **Hand Over**; review the labels, **Print Label**, tick that the labels are attached, then **Confirm Handover**. Each sample goes to every department that still tests it.
 
 Only the departments that test a sample are offered. A sample tested by two departments needs one handover to each, and shows both handovers and which department has received it. Handing over a sample whose label is not printed and attached, or to a department that tests none of its parameters, is refused.
