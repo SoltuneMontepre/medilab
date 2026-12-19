@@ -66,7 +66,8 @@ export function becomeVisitor() {
       log: false,
     }).its("status").should("eq", 303);
     // A visitor reads Vietnamese unless they choose another language; the specs read the pages in English.
-    cy.setCookie("frontend_lang", "en_US", { log: false });
+    // Before the first visit the page is about:blank, so the cookie names the application's host itself.
+    cy.setCookie("frontend_lang", "en_US", { domain: new URL(Cypress.config("baseUrl")).hostname, log: false });
     return cy.visit("/catalog");
   });
 }
