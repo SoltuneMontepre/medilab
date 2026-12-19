@@ -36,7 +36,7 @@
                         name="action_enter_result"
                         type="object"
                         string="Edit Result"
-                        class="btn-secondary"
+                        class="btn-primary"
                         invisible="not can_enter_result or not has_draft_result"
                         groups="sol_laboratory.group_permission_test_result_create_all"
                     />
@@ -46,7 +46,7 @@
                         name="action_book_result_machine"
                         type="object"
                         string="Book Machine"
-                        class="btn-secondary"
+                        class="btn-primary"
                         invisible="not can_book_result_machine"
                     />
                     <button
