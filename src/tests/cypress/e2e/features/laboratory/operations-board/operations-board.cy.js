@@ -124,7 +124,7 @@ describe("Operations board", () => {
   });
 
   it("TC-F1117-1 counts only the chosen department's active orders and open tests, as that department's head does", () => {
-    // An order with a Chemistry and a Microbiology test, whose other department's test each count must leave out.
+    // An order with a Chemistry and a Microbiology test: each department's figure leaves out the other's test.
     overdueOrder(["sol_demo.demo_test_parameter_lead", "sol_demo.demo_test_parameter_e_coli"]);
     for (const [head, department] of [
       ["head_of_chemistry", "sol_demo.demo_hr_department_chemistry"],
