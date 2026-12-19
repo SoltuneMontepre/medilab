@@ -41,6 +41,7 @@ from . import (
     planning_board,
     planning_board_actions,
     planning_board_bottleneck,
+    planning_board_late,
     planning_board_preemption,
     planning_board_pull,
     report_template,
