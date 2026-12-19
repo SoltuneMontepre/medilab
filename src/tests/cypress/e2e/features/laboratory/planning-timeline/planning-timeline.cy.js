@@ -124,10 +124,10 @@ describe("Planning board timeline", () => {
       const linked = test.machine_ids.filter((id) => usable.has(id)).map((id) => usable.get(id));
       const dataTransfer = new DataTransfer();
 
-      step("The head drags the test's card over a machine linked to its method, which shows while it is dragged");
+      step("The head drags the test's line over a machine linked to its method, which shows while it is dragged");
       shownNames().as("before");
       cy.get(".o_plan_search input").type(`${test.code} ${test.parameter}`);
-      cy.contains(".o_plan_card", test.code).trigger("dragstart", { dataTransfer });
+      cy.get(`.o_plan_item[data-test-id=${test.id}]`).trigger("dragstart", { dataTransfer });
       cy.get("@before").then((before) => {
         // An idle machine folded before the drag shows as a row while the test is dragged.
         const idle = linked.find((item) => !before.includes(item.name));
