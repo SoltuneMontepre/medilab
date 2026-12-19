@@ -438,7 +438,8 @@ class TestReport(models.Model, TestReportBase):
         marks = report._print_marks(results.parameter_method_id)
         samples = []
         for sample, own in sorted(results.grouped("sample_id").items(), key=lambda item: item[0].code):
-            started = sorted(filter(None, own.mapped("started_at")))
+            # A result without a recorded start, such as one measured without a booking, started when it was entered.
+            starts = [start for result in own if (start := result.started_at or result.entered_at)]
             compared = any(own.mapped("comparison_requested"))
             samples.append(
                 {
@@ -458,7 +459,7 @@ class TestReport(models.Model, TestReportBase):
                     )
                     if sample.condition
                     else "",
-                    "analysis_started": format_date(env, report._laboratory_day(started[0])) if started else "",
+                    "analysis_started": format_date(env, report._laboratory_day(min(starts))) if starts else "",
                     "conclusion": report._print_conclusion(own),
                     "basis": report._print_basis(own),
                     "decision_rule": report._print_decision_rule(own),

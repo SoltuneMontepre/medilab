@@ -13,7 +13,7 @@ The task, booking, test, result and Medilab Mobile show the test's standards in 
 
 Before a numeric result is sent, it is compared with past approved results and the regulation limit: the regulation limit shows red outside the limit and green when the value is known to meet it, while the comparison with past results is a separate hint that is never a conclusion. A text result, or a value in a unit the limit cannot convert to, stays neutral until assessed as a pass. You may still send it; the warning stays on the result.
 
-Submitting closes your testing task, frees the machine and tells the head of department. You can do the same on Medilab Mobile.
+Submitting closes your testing task, frees the machine and tells the head of department. A result entered before its booking's slot begins starts when you entered it, and once sent its booking leaves your calendar. You can do the same on Medilab Mobile.
 
 While the result awaits approval you can take it back with **Retract**: your signature is withdrawn, the result is a draft again and your task reopens. Once approved, it changes only through its approvers withdrawing their signatures or a change request.
 
