@@ -79,19 +79,7 @@ msgid "Acid cabinet, away from organic substances"
 msgstr "Tủ đựng axit, tránh xa chất hữu cơ"
 
 #. module: sol_demo
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_lead
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr "Axit hóa bằng HNO₃ đến pH dưới 2"
 
@@ -114,16 +102,6 @@ msgstr "Aldrin"
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_animal_feed
 msgid "Animal feed"
 msgstr "Thức ăn chăn nuôi"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4326
-msgid "Animal feed — Determination of moisture content"
-msgstr "Thức ăn chăn nuôi — Xác định hàm lượng ẩm"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4328_1
-msgid "Animal feed — Determination of nitrogen content"
-msgstr "Thức ăn chăn nuôi — Xác định hàm lượng nitơ tổng"
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_arsenic
@@ -153,6 +131,7 @@ msgstr "Bàn 3"
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_benzoic_acid
+#: model:medilab.chemical,name:sol_demo.demo_chemical_benzoic_acid
 msgid "Benzoic acid"
 msgstr "Axit benzoic"
 
@@ -207,46 +186,17 @@ msgid "Chemistry room"
 msgstr "Phòng Hóa"
 
 #. module: sol_demo
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collected
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting_large
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_lettuce
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h114_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_cabbage
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4882_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_cabbage
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h170_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_usp_2022_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
 msgid "Chilled at 2–8 °C"
 msgstr "Bảo quản lạnh 2–8 °C"
 
@@ -291,25 +241,6 @@ msgid "Cosmetics"
 msgstr "Mỹ phẩm"
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_12974
-msgid "Cosmetics — Detection of Escherichia coli"
-msgstr "Mỹ phẩm — Phát hiện Escherichia coli"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_acm_tha_005
-msgid "Cosmetics — Determination of lead and cadmium — GF-AAS method"
-msgstr "Mỹ phẩm — Xác định hàm lượng chì và cadimi — Phương pháp GF-AAS"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_13638
-msgid ""
-"Cosmetics — Enumeration of aerobic mesophilic bacteria — Colony-count "
-"technique"
-msgstr ""
-"Mỹ phẩm — Định lượng vi khuẩn hiếu khí ưa nhiệt trung bình — Kỹ thuật đếm "
-"khuẩn lạc"
-
-#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_cyclamate
 msgid "Cyclamate"
 msgstr "Cyclamate"
@@ -330,23 +261,6 @@ msgid "Demo: echo"
 msgstr "Demo: phản hồi"
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4882
-msgid ""
-"Detection and enumeration of coliforms — Most probable number technique"
-msgstr ""
-"Phát hiện và định lượng Coliform — Kỹ thuật đếm số có xác suất lớn nhất"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_10780_1
-msgid "Detection of Salmonella spp."
-msgstr "Phát hiện Salmonella spp."
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_2
-msgid "Diazinon"
-msgstr "Diazinon"
-
-#. module: sol_demo
 #: model:ir.model.fields,field_description:sol_demo.field_account_move__display_name
 #: model:ir.model.fields,field_description:sol_demo.field_medilab_onboarding_source__display_name
 #: model:ir.model.fields,field_description:sol_demo.field_medilab_sample_return__display_name
@@ -365,11 +279,6 @@ msgid "Domestic water"
 msgstr "Nước sạch"
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_distilled_water
-msgid "Double-distilled water"
-msgstr "Nước cất hai lần"
-
-#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_drinking_water
 msgid "Drinking water"
 msgstr "Nước uống"
@@ -383,27 +292,6 @@ msgstr "Nơi khô ráo, nhiệt độ phòng"
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_e_coli
 msgid "E. coli"
 msgstr "E. coli"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6848
-msgid "Enumeration of coliforms — Colony-count technique"
-msgstr "Định lượng Coliform — Kỹ thuật đếm khuẩn lạc"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_7924_2
-msgid ""
-"Enumeration of β-glucuronidase-positive Escherichia coli — Colony-count "
-"technique at 44 °C"
-msgstr ""
-"Định lượng Escherichia coli dương tính β-glucuronidase — Kỹ thuật đếm khuẩn "
-"lạc ở 44 °C"
-
-#. module: sol_demo
-#: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_expired
-msgid ""
-"Environmental monitoring registration with the Ministry of Natural Resources"
-" and Environment"
-msgstr "Đăng ký quan trắc môi trường với Bộ Tài nguyên và Môi trường"
 
 #. module: sol_demo
 #: model:medilab.chemical,storage_conditions:sol_demo.demo_chemical_acetonitrile
@@ -431,21 +319,6 @@ msgid "Food additives"
 msgstr "Phụ gia thực phẩm"
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_11039_3
-msgid ""
-"Food additives — Detection and enumeration of Escherichia coli and coliforms"
-" — Most probable number technique"
-msgstr ""
-"Phụ gia thực phẩm — Phát hiện và định lượng Escherichia coli và Coliform — "
-"Kỹ thuật đếm số có xác suất lớn nhất"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8900_8
-msgid "Food additives — Determination of lead and cadmium — GF-AAS method"
-msgstr ""
-"Phụ gia thực phẩm — Xác định hàm lượng chì và cadimi — Phương pháp GF-AAS"
-
-#. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_h170
 msgid ""
 "Food and health supplements — Determination of lead, cadmium, arsenic and "
@@ -453,16 +326,6 @@ msgid ""
 msgstr ""
 "Thực phẩm và thực phẩm bảo vệ sức khỏe — Xác định hàm lượng chì, cadimi, "
 "asen và thủy ngân — Phương pháp ICP-OES"
-
-#. module: sol_demo
-#: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_valid
-msgid "Food testing registration with the Ministry of Health"
-msgstr "Đăng ký kiểm nghiệm thực phẩm với Bộ Y tế"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_aoac_999_11
-msgid "Food — Determination of lead and cadmium — GF-AAS method"
-msgstr "Thực phẩm — Xác định hàm lượng chì và cadimi — Phương pháp GF-AAS"
 
 #. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_h157
@@ -486,17 +349,6 @@ msgid "Food-contact packaging"
 msgstr "Bao bì, dụng cụ tiếp xúc thực phẩm"
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_en_15662
-msgid ""
-"Foods of plant origin — Multimethod for the determination of pesticide "
-"residues using GC- and LC-based analysis following acetonitrile extraction "
-"(QuEChERS)"
-msgstr ""
-"Thực phẩm có nguồn gốc thực vật — Phương pháp đa dư lượng xác định dư lượng "
-"thuốc bảo vệ thực vật bằng GC và LC sau khi chiết bằng axetonitril "
-"(QuEChERS)"
-
-#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_fruit_jam
 msgid "Fruit jam"
 msgstr "Mứt trái cây"
@@ -505,25 +357,6 @@ msgstr "Mứt trái cây"
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_vegetables
 msgid "Fruit, vegetables and products"
 msgstr "Rau, củ, quả và sản phẩm"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8122
-msgid ""
-"Fruit, vegetables and products — Determination of benzoic acid and sorbic "
-"acid — HPLC-DAD method"
-msgstr ""
-"Rau, củ, quả và sản phẩm — Xác định hàm lượng axit benzoic và axit sorbic — "
-"Phương pháp HPLC-DAD"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_4
-msgid ""
-"Glass, ceramic and enamelled food-contact packaging — Determination of lead "
-"and cadmium migration in 4% acetic acid — GF-AAS method"
-msgstr ""
-"Bao bì, dụng cụ thủy tinh, gốm, sứ và tráng men tiếp xúc thực phẩm — Xác "
-"định hàm lượng chì và cadimi thôi nhiễm trong axit axetic 4% — Phương pháp "
-"GF-AAS"
 
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_glass_ceramic_packaging
@@ -561,11 +394,6 @@ msgstr "Trưởng Phòng Kinh Doanh"
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_health_supplements
 msgid "Health supplements"
 msgstr "Thực phẩm bảo vệ sức khỏe"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_usp_2022
-msgid "Health supplements — Detection of Escherichia coli"
-msgstr "Thực phẩm bảo vệ sức khỏe — Phát hiện Escherichia coli"
 
 #. module: sol_demo
 #: model:hr.department,name:sol_demo.demo_hr_department_heavy_metals
@@ -633,11 +461,6 @@ msgstr "Xà lách"
 #: model:medilab.location,name:sol_demo.demo_location_building
 msgid "Main building"
 msgstr "Tòa nhà chính"
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
-msgid "Malathion"
-msgstr "Malathion"
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_manganese
@@ -747,11 +570,6 @@ msgid "Nickel (Ni)"
 msgstr "Niken (Ni)"
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_nitric_acid
-msgid "Nitric acid 65%"
-msgstr "Axit nitric 65%"
-
-#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_nitrite
 msgid "Nitrite (NO₂⁻)"
 msgstr "Nitrit (NO₂⁻)"
@@ -762,7 +580,6 @@ msgid "Not detected"
 msgstr "Không phát hiện"
 
 #. module: sol_demo
-#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_coliforms
 #: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_e_coli
 msgid "Not detected in 250 mL"
 msgstr "Không phát hiện trong 250 mL"
@@ -793,7 +610,6 @@ msgid "Pathogens"
 msgstr "Vi sinh vật gây bệnh"
 
 #. module: sol_demo
-#: model:account.analytic.account,name:sol_demo.demo_account_analytic_account_pesticide_residues
 #: model:hr.department,name:sol_demo.demo_hr_department_pesticide_residues
 msgid "Pesticide residues"
 msgstr "Dư lượng thuốc bảo vệ thực vật"
@@ -814,43 +630,7 @@ msgid "Physicochemical"
 msgstr "Hóa lý"
 
 #. module: sol_demo
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h114_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h170_health_supplements
-msgid "Polyethylene bag"
-msgstr "Túi nhựa PE"
-
-#. module: sol_demo
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_lead
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collected
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
 msgid "Polyethylene bottle"
 msgstr "Chai nhựa PE"
 
@@ -952,6 +732,7 @@ msgstr "Natri clorua"
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_sorbic_acid
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sorbic_acid
 msgid "Sorbic acid"
 msgstr "Axit sorbic"
 
@@ -961,25 +742,14 @@ msgstr "Axit sorbic"
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_12974_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4882_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_usp_2022_health_supplements
 msgid "Sterile bag"
 msgstr "Túi vô trùng"
 
 #. module: sol_demo
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting_large
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
 msgid "Sterile glass bottle"
 msgstr "Chai thủy tinh vô trùng"
 
@@ -989,23 +759,9 @@ msgid "Store room"
 msgstr "Kho"
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_sulfuric_acid
-msgid "Sulfuric acid 97%"
-msgstr "Axit sunfuric 97%"
-
-#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_surface_water
 msgid "Surface water"
 msgstr "Nước mặt"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_1
-msgid ""
-"Synthetic resin food-contact packaging — Determination of lead and cadmium —"
-" GF-AAS method"
-msgstr ""
-"Bao bì, dụng cụ nhựa tổng hợp tiếp xúc thực phẩm — Xác định hàm lượng chì và"
-" cadimi — Phương pháp GF-AAS"
 
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_plastic_packaging
@@ -1054,11 +810,6 @@ msgid "Veterinary drugs"
 msgstr "Thuốc thú y"
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_ddvn_v_6_2
-msgid "Vietnamese Pharmacopoeia V — Determination of pH"
-msgstr "Dược điển Việt Nam V — Xác định chỉ số pH"
-
-#. module: sol_demo
 #: model:medilab.unit.category,name:sol_demo.demo_unit_category_volume
 msgid "Volume"
 msgstr "Thể tích"
@@ -1072,15 +823,6 @@ msgstr "Nước thải"
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_water
 msgid "Water"
 msgstr "Nước"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_2
-msgid ""
-"Water quality — Detection and enumeration of coliform organisms — Multiple "
-"tube (most probable number) method"
-msgstr ""
-"Chất lượng nước — Phát hiện và đếm vi khuẩn Coliform — Phương pháp nhiều ống"
-" (số có xác suất cao nhất)"
 
 #. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_chromium_vi_colorimetry
@@ -1101,44 +843,14 @@ msgid "Water quality — Determination of pH"
 msgstr "Chất lượng nước — Xác định pH"
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_1
-msgid ""
-"Water quality — Enumeration of Escherichia coli and coliform bacteria — "
-"Membrane filtration method"
-msgstr ""
-"Chất lượng nước — Định lượng Escherichia coli và Coliform — Phương pháp lọc "
-"màng"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3113b
-msgid "Water — Determination of lead and cadmium — GF-AAS method"
-msgstr "Nước — Xác định hàm lượng chì và cadimi — Phương pháp GF-AAS"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3112b
-msgid "Water — Determination of mercury — CV-AAS method"
-msgstr "Nước — Xác định hàm lượng thủy ngân — Phương pháp CV-AAS"
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3120
-msgid "Water — Determination of metals — ICP-OES method"
-msgstr "Nước — Xác định hàm lượng kim loại — Phương pháp ICP-OES"
-
-#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_ph
 msgid "pH"
 msgstr "pH"
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_ph_buffer
-msgid "pH buffer solution 7.00"
-msgstr "Dung dịch đệm pH 7,00"
-
-#. module: sol_demo
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_acm_tha_005_cosmetics
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_1_plastic_packaging
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
 msgid "Original packaging"
@@ -1146,33 +858,9 @@ msgstr "Bao bì gốc của sản phẩm"
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_acm_tha_005_cosmetics
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_1_plastic_packaging
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
 msgid "Room temperature, away from light"
 msgstr "Nhiệt độ phòng, tránh ánh sáng"
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_4
-msgid "Fenitrothion"
-msgstr "Fenitrothion"
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_6
-msgid "Phenthoate"
-msgstr "Phenthoate"
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_5
-msgid "Profenofos"
-msgstr "Profenofos"
-
-#. module: sol_demo
-#: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
-msgid "Surface water heavy metals and E. coli"
-msgstr "Kim loại nặng và E. coli trong nước mặt"
 
 #. module: sol_demo
 #: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_coliforms
@@ -1228,3 +916,899 @@ msgstr "Điều 4, STT 27"
 #: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_mercury
 msgid "Article 4, item 34"
 msgstr "Điều 4, STT 34"
+
+#. module: sol_demo
+#: model:medilab.unit.category,name:sol_demo.demo_unit_category_count
+msgid "Number of articles"
+msgstr "Số lượng dụng cụ"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_1
+msgid ""
+"Water quality — Enumeration of Escherichia coli and coliform bacteria — Part"
+" 1: Membrane filtration method for waters with low bacterial background "
+"flora"
+msgstr ""
+"Chất lượng nước - Phát hiện và đếm Escherichia coli và vi khuẩn coliform - "
+"Phần 1: Phương pháp lọc màng áp dụng cho nước có số lượng vi khuẩn thấp"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6848
+msgid ""
+"Microbiology of food and animal feeding stuffs — Horizontal method for the "
+"enumeration of coliforms — Colony-count technique"
+msgstr ""
+"Vi sinh vật trong thực phẩm và thức ăn chăn nuôi - Phương pháp định lượng "
+"Coliform - Kỹ thuật đếm khuẩn lạc"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_7924_2
+msgid ""
+"Microbiology of food and animal feeding stuffs — Horizontal method for the "
+"enumeration of β-glucuronidase-positive Escherichia coli — Part 2: Colony-"
+"count technique at 44 °C using 5-bromo-4-chloro-3-indolyl β-D-glucuronide"
+msgstr ""
+"Vi sinh vật trong thực phẩm và thức ăn chăn nuôi - Phương pháp định lượng "
+"Escherichia coli dương tính β-glucuronidaza - Phần 2: Kỹ thuật đếm khuẩn lạc"
+" ở 44 °C sử dụng 5-bromo-4-clo-3-indolyl β-D-glucuronid"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4882
+msgid ""
+"Microbiology of food and animal feeding stuffs — Horizontal method for the "
+"detection and enumeration of coliforms — Most probable number technique"
+msgstr ""
+"Vi sinh vật trong thực phẩm và thức ăn chăn nuôi - Phương pháp phát hiện và "
+"định lượng Coliform - Kỹ thuật đếm số có xác suất lớn nhất"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_10780_1
+msgid ""
+"Microbiology of the food chain — Horizontal method for the detection, "
+"enumeration and serotyping of Salmonella — Part 1: Detection of Salmonella "
+"spp."
+msgstr ""
+"Vi sinh vật trong chuỗi thực phẩm - Phương pháp phát hiện, định lượng và xác"
+" định typ huyết thanh của Salmonella - Phần 1: Phương pháp phát hiện "
+"Salmonella spp."
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_11039_3
+msgid ""
+"Food additive - Microbiological analyses - Part 3: Detection and enumeration"
+" of coliforms and E.coli by most probable number technique (Reference "
+"method)"
+msgstr ""
+"Phụ gia thực phẩm - Phương pháp phân tích vi sinh vật - Phần 3: Phát hiện và"
+" định lượng coliform và E. coli bằng kỹ thuật đếm số có xác suất lớn nhất "
+"(phương pháp chuẩn)"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_13638
+msgid ""
+"Cosmetics — Microbiology — Enumeration and detection of aerobic mesophilic "
+"bacteria"
+msgstr ""
+"Mỹ phẩm – Vi sinh vật – Hướng dẫn định lượng và phát hiện vi khuẩn hiếu khí "
+"ưa nhiệt trung bình"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_12974
+msgid "Cosmetics — Microbiology — Detection of Escherichia coli"
+msgstr "Mỹ phẩm - Vi sinh vật - Phát hiện E.coli"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3112b
+msgid ""
+"3112 Metals by Cold-Vapor Atomic Absorption Spectrometry — 3112 B Cold-Vapor"
+" Atomic Absorption Spectrometric Method"
+msgstr ""
+"3112 Xác định kim loại bằng phổ hấp thụ nguyên tử hóa hơi lạnh — 3112 B "
+"Phương pháp phổ hấp thụ nguyên tử hóa hơi lạnh"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3113b
+msgid ""
+"3113 Metals by Electrothermal Atomic Absorption Spectrometry — 3113 B "
+"Electrothermal Atomic Absorption Spectrometric Method"
+msgstr ""
+"3113 Xác định kim loại bằng phổ hấp thụ nguyên tử nhiệt điện (lò graphit) — "
+"3113 B Phương pháp phổ hấp thụ nguyên tử nhiệt điện"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3120
+msgid ""
+"3120 Metals by Plasma Emission Spectroscopy — 3120 B Inductively Coupled "
+"Plasma (ICP) Method"
+msgstr ""
+"3120 Xác định kim loại bằng phổ phát xạ plasma — 3120 B Phương pháp plasma "
+"cảm ứng (ICP)"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8122
+msgid ""
+"Fruit and vegetable products — Determination of benzoic acid and sorbic acid"
+" concentrations — High-performance liquid chromatography method"
+msgstr ""
+"Sản phẩm rau, quả — Xác định nồng độ axit benzoic và axit sorbic — Phương "
+"pháp sắc ký lỏng hiệu năng cao"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_aoac_999_11
+msgid ""
+"AOAC Official Method 999.11 — Determination of Lead, Cadmium, Copper, Iron, "
+"and Zinc in Foods — Atomic Absorption Spectrophotometry after Dry Ashing"
+msgstr ""
+"AOAC 999.11 — Xác định chì, cadimi, đồng, sắt và kẽm trong thực phẩm — Phổ "
+"hấp thụ nguyên tử sau khi tro hóa khô"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8900_8
+msgid ""
+"Food additives — Determination of inorganic components — Part 8: Measurement"
+" of lead and cadmium by graphite furnace atomic absorption spectrometry"
+msgstr ""
+"Phụ gia thực phẩm — Xác định các thành phần vô cơ — Phần 8: Định lượng chì "
+"và cadimi bằng đo phổ hấp thụ nguyên tử dùng lò graphit"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_acm_tha_005
+msgid ""
+"ACM THA 05 — Determination of heavy metals (arsenic, cadmium, lead and "
+"mercury) in cosmetic products"
+msgstr ""
+"ACM THA 05 — Xác định kim loại nặng (asen, cadimi, chì và thủy ngân) trong "
+"mỹ phẩm"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4326
+msgid ""
+"Animal feeding stuffs — Determination of moisture and other volatile matter "
+"content"
+msgstr "Thức ăn chăn nuôi — Xác định độ ẩm và hàm lượng chất bay hơi khác"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4328_1
+msgid ""
+"Animal feeding stuffs — Determination of nitrogen content and calculation of"
+" crude protein content — Part 1: Kjeldahl method"
+msgstr ""
+"Thức ăn chăn nuôi — Xác định hàm lượng nitơ và tính hàm lượng protein thô — "
+"Phần 1: Phương pháp Kjeldahl"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_1
+msgid ""
+"National technical regulation on safety and hygiene for synthetic resin "
+"implements, containers and packaging in direct contact with foods"
+msgstr ""
+"Quy chuẩn kỹ thuật quốc gia về an toàn vệ sinh đối với bao bì, dụng cụ bằng "
+"nhựa tổng hợp tiếp xúc trực tiếp với thực phẩm"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_4
+msgid ""
+"National technical regulation on the safety and hygiene of glass, ceramic, "
+"porcelain and enameled implements, containers and packaging in direct "
+"contact with food"
+msgstr ""
+"Quy chuẩn kỹ thuật quốc gia về vệ sinh an toàn đối với bao bì, dụng cụ làm "
+"bằng thủy tinh, gốm, sứ và tráng men tiếp xúc trực tiếp với thực phẩm"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_9333
+msgid ""
+"Foods — Determination of pesticide residues by gas chromatography mass "
+"spectrometry and liquid chromatography tandem mass spectrometry — QuEChERS "
+"method"
+msgstr ""
+"Thực phẩm — Xác định dư lượng thuốc bảo vệ thực vật bằng sắc ký khí khối phổ"
+" và sắc ký lỏng khối phổ hai lần — Phương pháp QuEChERS"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_ddvn_v_6_2
+msgid "Vietnamese Pharmacopoeia V — Appendix 6.2 Determination of pH"
+msgstr "Dược điển Việt Nam V — Phụ lục 6.2 Xác định chỉ số pH"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting_large
+msgid ""
+"Sterile glass or plastic bottle; with sodium thiosulfate when the water was "
+"treated with an oxidant"
+msgstr ""
+"Chai thủy tinh hoặc nhựa vô trùng; có natri thiosulfat khi nước được xử lý "
+"bằng chất oxy hóa"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting_large
+msgid ""
+"Cooled at 5 ± 3 °C, not frozen, away from sunlight; analyse within 12 h (18 "
+"h at most)"
+msgstr ""
+"Làm lạnh ở 5 ± 3 °C, không đông lạnh, tránh ánh nắng; phân tích trong 12 h "
+"(tối đa 18 h)"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
+msgid ""
+"Sterile bottle with sodium thiosulfate (0.1 mL of 18 mg/mL per 100 mL of "
+"bottle volume)"
+msgstr ""
+"Chai vô trùng có natri thiosulfat (0,1 mL dung dịch 18 mg/mL cho mỗi 100 mL "
+"dung tích chai)"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
+msgid "Original sealed packaging or sterile bag"
+msgstr "Bao bì kín nguyên vẹn hoặc túi vô trùng"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
+msgid "As labelled by the producer"
+msgstr "Theo điều kiện ghi trên nhãn"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_animal_feed
+msgid "Cool and dry"
+msgstr "Nơi khô, mát"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
+msgid "Room temperature; do not refrigerate or freeze"
+msgstr "Nhiệt độ phòng; không làm lạnh, không đông lạnh"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collected
+msgid ""
+"Polyethylene or glass bottle, filled completely and stoppered without air"
+msgstr "Chai polyetylen hoặc thủy tinh, nạp đầy và đậy kín không có bọt khí"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collected
+msgid "Chilled at 2–8 °C in the dark; measure as soon as possible"
+msgstr "Giữ lạnh 2–8 °C, trong tối; đo càng sớm càng tốt"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
+msgid "Plastic or borosilicate glass bottle"
+msgstr "Chai nhựa hoặc thủy tinh borosilicat"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
+msgid "Acidified with HNO₃ to pH 1–2; up to 6 months"
+msgstr "Axit hóa bằng HNO₃ đến pH 1–2; lưu tối đa 6 tháng"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
+msgid "Glass bottle"
+msgstr "Chai thủy tinh"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
+msgid "Chilled at 2–5 °C; analyse within 24 h of sampling"
+msgstr "Giữ lạnh 2–5 °C; phân tích trong vòng 24 giờ sau khi lấy mẫu"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_lead
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting
+msgid "Polyethylene, polypropylene or FEP bottle"
+msgstr "Chai polyetylen, polypropylen hoặc FEP"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_lead
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting
+msgid "Acidified with HNO₃ to pH 1–2; up to 6 months for Pb and Cd"
+msgstr "Axit hóa bằng HNO₃ đến pH 1–2; lưu tối đa 6 tháng với Pb và Cd"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
+msgid "High-density polyethylene or PTFE bottle (PFA/FEP for low levels)"
+msgstr "Chai polyetylen tỷ trọng cao hoặc PTFE (PFA/FEP cho nồng độ thấp)"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
+msgid ""
+"Acidified with HNO₃ to pH 1–2; 6 months for Cd, Cr, Cu, Pb; 1 month for Mn"
+msgstr ""
+"Axit hóa bằng HNO₃ đến pH 1–2; 6 tháng với Cd, Cr, Cu, Pb; 1 tháng với Mn"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
+msgid "Original sealed packaging or clean closed container"
+msgstr "Bao bì gốc còn nguyên hoặc hộp sạch đậy kín"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
+msgid "Keep unchanged during transport and storage"
+msgstr "Giữ nguyên trạng trong vận chuyển và bảo quản"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
+msgid "Clean polyethylene bag, edible part"
+msgstr "Túi polyetylen sạch, phần ăn được"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h114_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
+msgid "Clean polyethylene bag, whole heads"
+msgstr "Túi polyetylen sạch, nguyên bắp"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h170_health_supplements
+msgid "Original sealed packaging"
+msgstr "Bao bì gốc còn nguyên"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h170_health_supplements
+msgid "Room temperature, dry, as labelled"
+msgstr "Nhiệt độ phòng, nơi khô, theo nhãn"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
+msgid "Room temperature, dry, unchanged in transport"
+msgstr "Nhiệt độ phòng, nơi khô, giữ nguyên trạng khi vận chuyển"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
+msgid "Airtight polyethylene bag"
+msgstr "Túi polyetylen kín khí"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
+msgid "Keep sealed so moisture does not change; room temperature or cool"
+msgstr "Giữ kín để độ ẩm không thay đổi; nhiệt độ phòng hoặc nơi mát"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
+msgid "Keep sealed to avoid spoilage and change of composition"
+msgstr "Giữ kín để tránh hư hỏng và thay đổi thành phần"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
+msgid ""
+"Original packaging, articles of the same size, shape, colour and decoration"
+msgstr "Bao bì gốc, các dụng cụ cùng kích thước, hình dạng, màu và trang trí"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
+msgid "Room temperature; keep test surfaces clean and untouched"
+msgstr "Nhiệt độ phòng; giữ bề mặt thử sạch, không chạm tay"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
+msgid "Room temperature, away from light, as labelled"
+msgstr "Nhiệt độ phòng, tránh ánh sáng, theo nhãn"
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_coliforms
+msgid "1 × 250 mL: 1 to 2 bacteria, examine again; more than 2, reject"
+msgstr ""
+"1 × 250 mL: 1 đến 2 vi khuẩn thì kiểm tra lần thứ hai; trên 2 thì loại bỏ"
+
+#. module: sol_demo
+#: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_valid
+msgid "Designation as a food testing laboratory serving state management"
+msgstr ""
+"Quyết định chỉ định cơ sở kiểm nghiệm thực phẩm phục vụ quản lý nhà nước"
+
+#. module: sol_demo
+#: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_expired
+msgid "Certificate of eligibility for environmental monitoring services"
+msgstr "Giấy chứng nhận đủ điều kiện hoạt động dịch vụ quan trắc môi trường"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_nitric_acid
+msgid "Nitric acid"
+msgstr "Axit nitric"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ph_buffer
+msgid "Certified pH buffer solutions"
+msgstr "Dung dịch đệm pH được chứng nhận"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sulfuric_acid
+msgid "Sulfuric acid"
+msgstr "Axit sulfuric"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_distilled_water
+msgid "Deionised water"
+msgstr "Nước khử ion"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_hydrochloric_acid
+msgid "Hydrochloric acid"
+msgstr "Axit clohydric"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_cadmium_standard
+msgid "Cadmium standard solution 1000 mg/L"
+msgstr "Dung dịch chuẩn cadimi 1000 mg/L"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mercury_standard
+msgid "Mercury(II) chloride"
+msgstr "Thủy ngân(II) clorua"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_element_standards
+msgid "Element standard stock solutions 1000 mg/L"
+msgstr "Dung dịch chuẩn gốc nguyên tố 1000 mg/L"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_reference_standard
+msgid "Certified aqueous reference standard"
+msgstr "Chuẩn đối chứng dạng nước được chứng nhận"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_argon
+msgid "Argon"
+msgstr "Khí argon"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ammonium_phosphate
+msgid "Ammonium dihydrogen phosphate"
+msgstr "Amoni dihydrophosphat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_magnesium_nitrate
+msgid "Magnesium nitrate"
+msgstr "Magie nitrat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_chloride
+msgid "Potassium chloride solution 3 mol/L"
+msgstr "Dung dịch kali clorua 3 mol/L"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_permanganate
+msgid "Potassium permanganate"
+msgstr "Kali permanganat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_persulfate
+msgid "Potassium persulfate"
+msgstr "Kali persulfat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_hydroxylamine_sulfate
+msgid "Hydroxylamine sulfate"
+msgstr "Hydroxylamin sulfat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_stannous_chloride
+msgid "Tin(II) chloride"
+msgstr "Thiếc(II) clorua"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_phosphoric_acid
+msgid "Orthophosphoric acid"
+msgstr "Axit orthophosphoric"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sulfanilamide
+msgid "4-Aminobenzenesulfonamide"
+msgstr "4-Aminobenzen sulfonamid"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_naphthylethylenediamine
+msgid "N-(1-Naphthyl)ethylenediamine dihydrochloride"
+msgstr "N-(1-Naphtyl)etylendiamin dihydroclorua"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_nitrite
+msgid "Sodium nitrite"
+msgstr "Natri nitrit"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_acetic_acid
+msgid "Glacial acetic acid"
+msgstr "Axit axetic băng"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_methanol
+msgid "Methanol"
+msgstr "Metanol"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ammonium_acetate
+msgid "Ammonium acetate"
+msgstr "Amoni axetat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_carrez_1
+msgid "Potassium hexacyanoferrate(II) trihydrate (Carrez I)"
+msgstr "Kali hexaxyanoferat(II) ngậm ba phân tử nước (Carrez I)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_carrez_2
+msgid "Zinc sulfate (Carrez II)"
+msgstr "Kẽm sulfat (Carrez II)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_gold_solution
+msgid "Gold solution"
+msgstr "Dung dịch vàng"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_hydrogen_peroxide
+msgid "Hydrogen peroxide 30%"
+msgstr "Hydro peroxit 30%"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_magnesium_sulfate
+msgid "Anhydrous magnesium sulfate"
+msgstr "Magie sulfat khan"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_acetate
+msgid "Anhydrous sodium acetate"
+msgstr "Natri axetat khan"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_psa
+msgid "PSA sorbent"
+msgstr "Chất hấp phụ PSA"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_toluene
+msgid "Toluene"
+msgstr "Toluen"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_triphenyl_phosphate
+msgid "Triphenyl phosphate"
+msgstr "Triphenyl phosphat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_pesticide_standards
+msgid "Pesticide reference standards"
+msgstr "Chất chuẩn thuốc bảo vệ thực vật"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_perchloric_acid
+msgid "Perchloric acid 70%"
+msgstr "Axit percloric 70%"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_acid_washed_sand
+msgid "Acid-washed sand"
+msgstr "Cát đã rửa axit"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_desiccant
+msgid "Desiccant"
+msgstr "Chất hút ẩm"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_calcium_oxide
+msgid "Calcium oxide"
+msgstr "Canxi oxit"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_sulfate
+msgid "Potassium sulfate"
+msgstr "Kali sulfat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_copper_sulfate
+msgid "Copper(II) sulfate pentahydrate"
+msgstr "Đồng(II) sulfat ngậm 5 nước"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_paraffin_wax
+msgid "Paraffin wax"
+msgstr "Sáp parafin"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sucrose
+msgid "Sucrose"
+msgstr "Sacaroza"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_acetanilide
+msgid "Acetanilide"
+msgstr "Axetanilit"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_hydroxide
+msgid "Sodium hydroxide"
+msgstr "Natri hydroxit"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_boric_acid
+msgid "Boric acid"
+msgstr "Axit boric"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mixed_indicator
+msgid "Methyl red and methylene blue mixed indicator"
+msgstr "Chỉ thị hỗn hợp đỏ metyl và xanh metylen"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_lead_nitrate
+msgid "Lead(II) nitrate"
+msgstr "Chì(II) nitrat"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_cadmium_metal
+msgid "Cadmium metal"
+msgstr "Kim loại cadimi"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_detergent
+msgid "Acid-free detergent"
+msgstr "Chất tẩy rửa không axit"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_phthalate_buffer
+msgid "Potassium hydrogen phthalate buffer 0.05 M"
+msgstr "Dung dịch đệm kali hydrophtalat 0,05 M"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_phosphate_buffer
+msgid "Phosphate buffer 0.025 M"
+msgstr "Dung dịch đệm phosphat 0,025 M"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_borate_buffer
+msgid "Sodium tetraborate buffer 0.01 M"
+msgstr "Dung dịch đệm natri tetraborat 0,01 M"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_cca
+msgid "Chromogenic coliform agar (CCA)"
+msgstr "Thạch coliform sinh màu (CCA)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_oxidase_reagent
+msgid "Oxidase reagent"
+msgstr "Thuốc thử oxidase"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tsa
+msgid "Tryptone soya agar (TSA)"
+msgstr "Thạch trypton đậu tương (TSA)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_vrbl
+msgid "Crystal violet neutral red bile lactose agar (VRBL)"
+msgstr "Thạch lactoza mật đỏ trung tính tím tinh thể (VRBL)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_bglb
+msgid "Brilliant green lactose bile broth (BGLB)"
+msgstr "Canh thang lactoza mật lục sáng (BGLB)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_diluent
+msgid "Diluent for microbiological examination"
+msgstr "Dịch pha loãng dùng cho kiểm tra vi sinh vật"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tbx
+msgid "Tryptone bile glucuronide agar (TBX)"
+msgstr "Thạch trypton mật glucuronid (TBX)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_lst
+msgid "Lauryl sulfate tryptose broth (LST)"
+msgstr "Canh thang tryptoza lauryl sulfat (LST)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_bpw
+msgid "Buffered peptone water"
+msgstr "Nước đệm pepton"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_rvs
+msgid "Rappaport-Vassiliadis soya broth (RVS)"
+msgstr "Canh thang Rappaport-Vassiliadis đậu tương (RVS)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_msrv
+msgid "Modified semi-solid Rappaport-Vassiliadis agar (MSRV)"
+msgstr "Thạch Rappaport-Vassiliadis bán đặc cải biến (MSRV)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mkttn
+msgid "Muller-Kauffmann tetrathionate novobiocin broth (MKTTn)"
+msgstr "Canh thang tetrathionat novobioxin Muller-Kauffmann (MKTTn)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_xld
+msgid "Xylose lysine deoxycholate agar (XLD)"
+msgstr "Thạch xylose lysin deoxycholat (XLD)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_nutrient_agar
+msgid "Nutrient agar"
+msgstr "Thạch dinh dưỡng"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tsi
+msgid "Triple sugar iron agar (TSI)"
+msgstr "Thạch ba đường sắt (TSI)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_urea_agar
+msgid "Christensen urea agar"
+msgstr "Thạch urê Christensen"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_lysine_medium
+msgid "L-Lysine decarboxylation medium"
+msgstr "Môi trường L-lyzin khử cacboxyl"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_onpg
+msgid "β-Galactosidase reagent (ONPG)"
+msgstr "Thuốc thử β-galactosidase (ONPG)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_kovacs
+msgid "Kovacs reagent"
+msgstr "Thuốc thử Kovacs"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_antisera
+msgid "Salmonella antisera"
+msgstr "Kháng huyết thanh Salmonella"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ec_broth
+msgid "EC broth"
+msgstr "Canh thang EC"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_emb
+msgid "Levine eosin methylene blue agar (L-EMB)"
+msgstr "Thạch eosin xanh metylen Levine (L-EMB)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_pca
+msgid "Plate count agar (PCA)"
+msgstr "Thạch đếm đĩa (PCA)"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tryptone_broth
+msgid "Tryptone broth"
+msgstr "Canh thang trypton"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mrvp
+msgid "MR-VP broth"
+msgstr "Canh thang MR-VP"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_koser_citrate
+msgid "Koser citrate broth"
+msgstr "Canh thang xitrat Koser"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_vp_reagents
+msgid "Voges-Proskauer reagents"
+msgstr "Thuốc thử Voges-Proskauer"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_butterfield
+msgid "Butterfield phosphate buffer"
+msgstr "Dung dịch đệm phosphat Butterfield"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_methyl_red
+msgid "Methyl red indicator"
+msgstr "Chỉ thị đỏ metyl"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_gram_stain
+msgid "Gram stain reagents"
+msgstr "Thuốc nhuộm Gram"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_eugon
+msgid "Eugon LT 100 broth"
+msgstr "Canh thang Eugon LT 100"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_macconkey
+msgid "MacConkey agar"
+msgstr "Thạch MacConkey"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tryptone_salt
+msgid "Tryptone sodium chloride solution"
+msgstr "Dung dịch trypton natri clorua"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_polysorbate_80
+msgid "Polysorbate 80"
+msgstr "Polysorbat 80"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_neutralisers
+msgid "Neutralisers for cosmetics"
+msgstr "Chất trung hòa dùng cho mỹ phẩm"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_scdlp
+msgid "SCDLP 20 broth"
+msgstr "Môi trường SCDLP 20"
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_peptone_diluent
+msgid "Peptone diluent 1 g/L"
+msgstr "Dung dịch pha loãng pepton 1 g/L"
+
+#. module: sol_demo
+#: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
+msgid "Surface water heavy metals"
+msgstr "Kim loại nặng trong nước mặt"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_2
+msgid "Heptachlor"
+msgstr "Heptachlor"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
+msgid "Dieldrin"
+msgstr "Dieldrin"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_4
+msgid "Endrin"
+msgstr "Endrin"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_5
+msgid "gamma-BHC"
+msgstr "gamma-BHC"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_6
+msgid "alpha-Endosulfan"
+msgstr "alpha-Endosulfan"

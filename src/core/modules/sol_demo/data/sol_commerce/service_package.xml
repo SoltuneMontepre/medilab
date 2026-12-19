@@ -10,7 +10,6 @@
             eval="[
                 Command.create({'parameter_id': ref('demo_test_parameter_cadmium')}),
                 Command.create({'parameter_id': ref('demo_test_parameter_coliforms')}),
-                Command.create({'parameter_id': ref('demo_test_parameter_lead')}),
             ]"
         />
     </record>
@@ -37,14 +36,13 @@
             eval="[
                 Command.create({'parameter_id': ref('demo_test_parameter_lead')}),
                 Command.create({'parameter_id': ref('demo_test_parameter_cadmium')}),
-                Command.create({'parameter_id': ref('demo_test_parameter_arsenic')}),
             ]"
         />
     </record>
     <!-- The parameters QCVN 08:2023/BTNMT limits that the laboratory tests in-house on surface water. -->
     <record id="demo_service_package_surface_water" model="medilab.service.package">
         <field name="code">NDC-04</field>
-        <field name="name">Surface water heavy metals and E. coli</field>
+        <field name="name">Surface water heavy metals</field>
         <field name="regulation_id" ref="demo_regulation_qcvn_08" />
         <field name="tax_id" ref="demo_tax_vat10" />
         <field
@@ -52,7 +50,6 @@
             eval="[
                 Command.create({'parameter_id': ref('demo_test_parameter_lead')}),
                 Command.create({'parameter_id': ref('demo_test_parameter_cadmium')}),
-                Command.create({'parameter_id': ref('demo_test_parameter_e_coli')}),
             ]"
         />
     </record>

@@ -25,15 +25,16 @@ RIVER_SAMPLES = ("Nước sông Sài Gòn trạm bơm Hòa Phú", "Nước kênh
 EMERGENCY_REASON = "Máy AAS đang sửa, khách hàng cần kết quả chì trước hạn kiểm tra của cơ quan y tế."
 POSTED = {"delivery_service": "Viettel Post", "tracking_number": "VTP 8402 1157 2210"}
 AGREED_SAMPLE = ("Nước kênh Đông xã Tân Thạnh Đông",)
-IN_HOUSE_SAMPLE = ("Nước rạch Láng The xã Phước Vĩnh An",)
-SAME_METHOD_SAMPLE = ("Nước tinh khiết Aquafina 500 mL, lô 2611",)
+IN_HOUSE_SAMPLE = ("Nước máy trạm cấp nước xã Phước Vĩnh An, điểm lấy PVA-02",)
+SAME_METHOD_SAMPLE = ("Nước máy sau bể chứa, điểm lấy BC-81",)
 SAME_METHOD_REASON = (
-    "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận."
+    "Các máy AAS đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp SMEWW 3113B khách hàng đã chấp nhận."
 )
 REPORT_NAME = "PKQ-NTL-2026-0412.pdf"
 SURFACE_WATER = ("surface_water", "liquid")
+DOMESTIC_WATER = ("domestic_water", "liquid")
 HEAD_OF_DEPARTMENT = "sol_demo.demo_res_users_head_of_chemistry"
-NORTHERN_WAY = "sol_demo.demo_parameter_method_lead_subcontracted"
+NORTHERN_WAY = "sol_demo.demo_parameter_method_lead_aas_subcontracted"
 BOTTLES = (2, "sol_laboratory.packaging_type_bottle")
 
 
@@ -71,7 +72,7 @@ def seed_dispatches(env):
 
     env[MODEL_SUBCONTRACT_DISPATCH].with_user(subcontractor_user)._portal_dispatches(
         subcontractor_user, by_subcontractor.id
-    )._portal_enter_result(water[1].id, "4.6", "")
+    )._portal_enter_result(water[1].id, "0.006", "")
     _enter(env, tester, cabbage[1], value=12.4).with_user(tester).action_sign()
 
     suggested = env.ref("sol_demo.demo_sample_test_lead_outsourcing")
@@ -93,18 +94,18 @@ def seed_dispatches(env):
 
 
 def seed_agreed_outsourcing(env):
-    """A lead test the customer accepted on the subcontracted way, in Phương Bắc's draft dispatch through it, and one
-    accepted in-house by AAS, a method no subcontractor tests, which is not outsourced until a revised quotation; the
-    dispatch received with the subcontractor's result keeps its report."""
+    """A lead test the customer accepted on the subcontracted way, in Phương Bắc's draft dispatch through it, and a
+    cadmium test of domestic water accepted in-house by GF-AAS, a method no subcontractor tests cadmium by, which is not
+    outsourced until a revised quotation; the dispatch received with the subcontractor's result keeps its report."""
     if env.ref("sol_demo.demo_sample_test_lead_agreed_subcontracted", raise_if_not_found=False):
         return
     head = env.ref(HEAD_OF_DEPARTMENT)
     northern = env.ref(NORTHERN_WAY)
-    in_house = env.ref("sol_demo.demo_parameter_method_lead_aas")
+    in_house = env.ref("sol_demo.demo_parameter_method_cadmium_aas")
 
     agreed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", AGREED_SAMPLE, BOTTLES, way=northern)
     _accept(head, agreed, northern)
-    changed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", IN_HOUSE_SAMPLE, BOTTLES, way=in_house)
+    changed = _received_tests(env, "nuoc_sach", DOMESTIC_WATER, "cadmium", IN_HOUSE_SAMPLE, BOTTLES, way=in_house)
     changed.outsourcing_suggested = False
     # A blank page stands for the report Công ty TNHH Kiểm nghiệm Phương Bắc returned.
     report = PdfFileWriter()
@@ -115,21 +116,19 @@ def seed_agreed_outsourcing(env):
     received.with_user(head).write({"report_file": BinaryBytes(stream.getvalue()), "report_filename": REPORT_NAME})
 
     _xml_id(env, "demo_sample_test_lead_agreed_subcontracted", agreed)
-    _xml_id(env, "demo_sample_test_lead_agreed_in_house", changed)
+    _xml_id(env, "demo_sample_test_cadmium_agreed_in_house", changed)
 
 
 def seed_same_method_outsourcing(env):
-    """A bottled water lead test the customer accepted in-house by ICP-OES, which the head outsources straight away to
+    """A domestic water lead test the customer accepted in-house by GF-AAS, which the head outsources straight away to
     Phương Bắc, a subcontractor with the same method, without asking the customer."""
     if env.ref("sol_demo.demo_sample_test_lead_same_method_outsourced", raise_if_not_found=False):
         return
     head = env.ref(HEAD_OF_DEPARTMENT)
-    in_house = env.ref("sol_demo.demo_parameter_method_lead_icpoes")
+    in_house = env.ref("sol_demo.demo_parameter_method_lead_aas")
     northern = env.ref(NORTHERN_WAY)
 
-    test = _received_tests(
-        env, "nuoc_sach", ("bottled_water", "liquid"), "lead", SAME_METHOD_SAMPLE, BOTTLES, way=in_house
-    )
+    test = _received_tests(env, "nuoc_sach", DOMESTIC_WATER, "lead", SAME_METHOD_SAMPLE, BOTTLES, way=in_house)
     test.outsourcing_suggested = False
     test.with_user(head)._outsource_now(northern, SAME_METHOD_REASON)
     _xml_id(env, "demo_sample_test_lead_same_method_outsourced", test)

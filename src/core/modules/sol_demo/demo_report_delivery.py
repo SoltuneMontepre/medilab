@@ -13,12 +13,12 @@ _logger = logging.getLogger(__name__)
 
 # The issued reports whose delivery the demo walks, with their sample and how far their delivery went.
 DELIVERIES = (
-    ("pickup_appointment", "Nước khoáng Thạch Bích 1 L, lô 1009"),
-    ("pickup", "Nước tinh khiết Aquafina 500 mL, lô 1010"),
-    ("posting", "Nước khoáng Vĩnh Hảo 500 mL, lô 1011"),
-    ("posting_claimed", "Nước tinh khiết Lavie 350 mL, lô 1012"),
-    ("posted", "Nước khoáng Đảnh Thạnh 500 mL, lô 1013"),
-    ("late", "Nước tinh khiết Satori 500 mL, lô 1014"),
+    ("pickup_appointment", "Nước máy sau bể chứa, điểm lấy BC-49"),
+    ("pickup", "Nước sau hệ thống lọc RO, điểm lấy RO-50"),
+    ("posting", "Nước máy vòi bếp, điểm lấy NB-51"),
+    ("posting_claimed", "Nước máy khu văn phòng, điểm lấy VP-52"),
+    ("posted", "Nước sau bể lọc tổng, điểm lấy BL-53"),
+    ("late", "Nước máy hộ gia đình, điểm lấy HGĐ-54"),
 )
 POSTAL_ADDRESS = "Phòng Hành chính, 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh"
 # Days ago the late report was issued, past the 3 days after which a waiting report is flagged.

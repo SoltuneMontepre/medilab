@@ -18,7 +18,7 @@ class TestDemoTestingTasks(TransactionCase):
 
         self.assertFalse(tests.mapped(lambda test: f"{test.sample_id.code}: {test.display_name}"))
 
-    def test_the_bottled_water_lead_test_has_the_task_its_department_scan_queued(self):
+    def test_the_domestic_water_lead_test_has_the_task_its_department_scan_queued(self):
         test = self.env.ref("sol_demo.demo_sample_test_reception_lead")
 
         self.assertEqual(test._testing_task().name, f"{test.sample_id.code}: {test.parameter_id.display_name}")

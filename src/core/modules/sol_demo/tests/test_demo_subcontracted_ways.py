@@ -11,8 +11,8 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 @tagged("post_install", "-at_install")
 class TestDemoSubcontractedWays(TransactionCase):
-    """Công ty TNHH Kiểm nghiệm Phương Bắc tests lead, cadmium, coliforms and E. coli in water with the methods the
-    laboratory runs in-house, so a test the customer accepted on the default way can be outsourced."""
+    """Công ty TNHH Kiểm nghiệm Phương Bắc tests lead, cadmium, coliforms and E. coli in water with methods the
+    laboratory runs in-house, so a test the customer accepted on the default way of its method can be outsourced."""
 
     def way(self, name):
         return reference_as(self.env[MODEL_PARAMETER_METHOD], f"sol_demo.demo_parameter_method_{name}")
@@ -29,7 +29,7 @@ class TestDemoSubcontractedWays(TransactionCase):
                 "sample_ids": [
                     Command.create(
                         {
-                            "customer_sample_name": "Nước uống đóng chai Vĩnh Hảo 500 mL, lô 2701",
+                            "customer_sample_name": "Nước máy sau bể chứa, điểm lấy BC-99",
                             "sample_type_id": self.sample_type(sample_type).id,
                             "physical_state": "liquid",
                             "test_ids": [Command.create({"parameter_id": parameter.id, **ways})],
@@ -42,7 +42,6 @@ class TestDemoSubcontractedWays(TransactionCase):
 
     def test_a_test_accepted_on_the_default_way_has_the_subcontracted_way_of_its_method(self):
         for sample_type, default, subcontracted in (
-            ("bottled_water", "lead_aas", "lead_aas_subcontracted"),
             ("domestic_water", "lead_aas", "lead_aas_subcontracted"),
             ("bottled_water", "cadmium_icpoes", "cadmium_subcontracted"),
             ("bottled_water", "coliforms_membrane", "coliforms_subcontracted"),
@@ -56,27 +55,28 @@ class TestDemoSubcontractedWays(TransactionCase):
 
                 self.assertEqual(test.outsourcing_method_ids, self.way(subcontracted))
 
-    def test_a_surface_water_lead_test_accepted_by_gf_aas_has_no_way_to_be_outsourced_by(self):
-        accepted = self.way("lead_aas")
+    def test_a_domestic_water_cadmium_test_accepted_by_gf_aas_has_no_way_to_be_outsourced_by(self):
+        accepted = self.way("cadmium_aas")
 
-        test = self.sample_test("surface_water", accepted.parameter_id, accepted)
+        test = self.sample_test("domestic_water", accepted.parameter_id, accepted)
 
-        self.assertTrue(test.subcontracted_method_ids)
+        self.assertEqual(test.subcontracted_method_ids, self.way("cadmium_subcontracted"))
         self.assertFalse(test.outsourcing_method_ids)
 
-    def test_a_lead_test_without_an_accepted_way_is_first_offered_the_icp_oes_way(self):
-        test = self.sample_test("bottled_water", self.way("lead_aas").parameter_id)
+    def test_a_lead_test_without_an_accepted_way_is_offered_the_gf_aas_way(self):
+        test = self.sample_test("domestic_water", self.way("lead_aas").parameter_id)
 
-        self.assertEqual(
-            test.outsourcing_method_ids, self.way("lead_subcontracted") | self.way("lead_aas_subcontracted")
-        )
-        self.assertEqual(test.outsourcing_method_ids[:1], self.way("lead_subcontracted"))
+        self.assertEqual(test.outsourcing_method_ids, self.way("lead_aas_subcontracted"))
 
     def test_orders_are_still_offered_the_in_house_ways(self):
-        bottled_water = self.sample_type("bottled_water")
-        for name in ("lead_aas", "cadmium_icpoes", "coliforms_membrane", "e_coli_membrane"):
-            with self.subTest(way=name):
-                parameter = self.way(name).parameter_id
+        for sample_type, names in (
+            ("domestic_water", ("lead_aas", "coliforms_membrane", "e_coli_membrane")),
+            ("bottled_water", ("cadmium_icpoes", "coliforms_membrane", "e_coli_membrane")),
+        ):
+            water = self.sample_type(sample_type)
+            for name in names:
+                with self.subTest(sample_type=sample_type, way=name):
+                    parameter = self.way(name).parameter_id
 
-                self.assertFalse(parameter._default_way(bottled_water).subcontractor_id)
-                self.assertFalse(parameter._offered_ways(bottled_water).filtered("subcontractor_id"))
+                    self.assertFalse(parameter._default_way(water).subcontractor_id)
+                    self.assertFalse(parameter._offered_ways(water).filtered("subcontractor_id"))
