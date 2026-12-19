@@ -718,6 +718,23 @@ sequenceDiagram
         M-->>U: Issue web session or device API key
     end
     deactivate M
+    opt Web login of a person with a signing authenticator and no open signing window
+        M-->>U: Show the Signing Code step
+        alt Good signing code
+            U->>+M: Submit signing code
+            M->>+D: Accept code and record audit entry
+            D-->>-M: Confirmed
+            M-->>-U: Open session's signing window and continue to the app
+        else Wrong signing code
+            U->>+M: Submit signing code
+            M->>+D: Count wrong code and record audit entry
+            D-->>-M: Confirmed
+            M-->>-U: Stay on the step with the reason
+        else Skip
+            U->>+M: Skip
+            M-->>-U: Continue to the app; first signature asks for the code
+        end
+    end
     opt New customer self-registers on portal
         C->>+M: Submit /web/signup with MST or CCCD
         M->>+D: Check unique MST and CCCD

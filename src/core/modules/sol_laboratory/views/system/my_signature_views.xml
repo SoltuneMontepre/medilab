@@ -17,7 +17,7 @@
                 <h3>Signing Authenticator</h3>
                 <p invisible="has_signing_authenticator or authenticator_secret">
                     Signing asks for a code from an authenticator app, such as Google Authenticator or Microsoft
-                    Authenticator, once every few minutes. It does not change how you sign in.
+                    Authenticator, once a working day. The web asks for it after you log in, and you may skip it.
                 </p>
                 <p invisible="not has_signing_authenticator or authenticator_secret" class="text-success">
                     Your signing authenticator is set up.

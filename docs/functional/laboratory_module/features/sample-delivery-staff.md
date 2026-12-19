@@ -82,7 +82,7 @@ Acceptance criteria:
 - A sample recorded as unusable at the site is rejected when the record is signed, and an insufficient one is on hold; neither is received on arrival.
 - Starting a collection lists the trip's samples on its draft record; a sample left unrecorded is not on the signed record and is expected again once the samples arrive.
 - The customer cannot sign before the record's PDF has been shown to its end, and the PDF signed is the one shown.
-- Only the staff member who took the samples has the customer sign, after confirming with their authenticator code; a good code goes on to the customer's signature without pressing **Have the Customer Sign** again.
+- Only the staff member who took the samples has the customer sign. When their browser has no signing window, they confirm with their authenticator code first, and a good code goes on to the customer's signature without pressing **Have the Customer Sign** again.
 - **Have the Customer Sign** shows on every saved draft record; with no sample recorded it says to add the samples first.
 - A record started by hand for a request whose samples another draft lists shows none of them and names that draft.
 - The customer signs a handover record only once its test request is confirmed; until then the record says so and offers no signing, on the web or in Medilab Mobile.

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="login_signing_code" name="Signing Code">
+        <t t-call="web.login_layout">
+            <div class="oe_login_form">
+                <h5 class="card-title">Signing Code</h5>
+                <form method="POST" action="">
+                    <p class="mb-3 text-muted">
+                        Enter the code your signing authenticator shows to sign for the rest of the working day without
+                        being asked again.
+                    </p>
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                    <input type="hidden" name="redirect" t-att-value="redirect" />
+                    <div class="mb-3">
+                        <label for="signing_code" class="form-label">Code</label>
+                        <input
+                            id="signing_code"
+                            name="code"
+                            class="form-control"
+                            autocomplete="one-time-code"
+                            inputmode="numeric"
+                            autofocus="autofocus"
+                            required="required"
+                            placeholder="123456"
+                        />
+                    </div>
+                    <p class="alert alert-danger" t-if="error" role="alert">
+                        <t t-out="error" />
+                    </p>
+                    <div class="oe_login_buttons d-grid gap-1">
+                        <button type="submit" class="btn btn-primary">Confirm</button>
+                        <button type="submit" name="skip" value="1" class="btn btn-link" formnovalidate="formnovalidate">
+                            Skip
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

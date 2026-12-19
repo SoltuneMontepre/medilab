@@ -13,7 +13,7 @@
 
 Approving is signing: each document type has an approval chain of levels, each signed by a person holding its role. From the first signature a document is read-only. Until its process is completed a signer may withdraw their signature, once every later signature is withdrawn. After that, a change is a change request signed through the change-request chain of the document type, such as the head of department for a result and the Lab Head for a report.
 
-A signature needs the person's signature image and a signing confirmation: a current code of their signing authenticator. A good code opens a confirmation window, 10 minutes by default, in which no code is asked again on the same browser or phone. Only the person sets their own signature.
+A signature needs the person's signature image and a signing confirmation: a current code of their signing authenticator. The web asks for the code right after login, on the **Signing Code** step, which the person may skip; otherwise their first signature asks for it. A good code opens a confirmation window, 12 hours by default, in which no code is asked again on the same browser or phone. Only the person sets their own signature.
 
 ## Words people use
 
