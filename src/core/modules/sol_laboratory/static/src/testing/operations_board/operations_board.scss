@@ -1051,7 +1051,6 @@ $ops-tones: (
     color: $ml-text-muted;
     text-transform: uppercase;
     letter-spacing: $ml-letter-spacing-label;
-    white-space: nowrap;
 }
 
 .o_ops_kpi_value {
@@ -1792,6 +1791,15 @@ $ops-tones: (
 
     .o_ops_kpi_strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    // A figure's note goes under its value when they do not fit side by side.
+    .o_ops_kpi_row {
+        flex-wrap: wrap;
+    }
+
+    .o_ops_kpi_sub {
+        max-width: 100%;
     }
 
     .o_ops_cc_main > .o_ops_drawer {
