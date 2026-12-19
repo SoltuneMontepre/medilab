@@ -7,8 +7,9 @@ The task, booking, test, result and Medilab Mobile show the test's standards in 
 1. Open the test and press Enter Result (Edit Result once a draft exists; Book Machine and Send for Approval are on the test too). The result copies its way of testing, sample type, unit, LOD and LOQ, and the regulation limit with its clause when comparison is requested. Under the limit, "Set by" names the regulation and clause; the system assessment names the regulation and clause as links to them; the Regulation details are folded below.
 2. Enter the value as a number in the unit of the way of testing, or as a text. A value below the LOD or LOQ suggests a text such as "<0.05 mg/L (below LOQ)", which you may use; the measured value is kept.
 3. If a regulation comparison is requested, the form shows the system's assessment, read-only, and starts your conclusion from it. Under "On the report" you see how the result and conclusion will read on the report. Concluding differently from a pass, fail or insufficient-basis assessment, such as a pass for a value outside the limit, needs a reason; the system's assessment stays on the result. See [what the assessment means](understand-result-assessment.md).
-4. If no booking supplied a machine, choose one of the free, fit machines linked to the method.
-5. Send the result for approval and sign it.
+4. Tick off each step of the method as you do it: on the Method Steps tab of the task or the test, press Tick Off Steps, tick the step and note what you did if you wish. The log keeps who ticked it and when, and the result shows "3 of 5 steps done". Sending the result does not wait for unticked steps.
+5. If no booking supplied a machine, choose one of the free, fit machines linked to the method.
+6. Send the result for approval and sign it.
 
 Before a numeric result is sent, it is compared with past approved results and the regulation limit: the regulation limit shows red outside the limit and green when the value is known to meet it, while the comparison with past results is a separate hint that is never a conclusion. A text result, or a value in a unit the limit cannot convert to, stays neutral until assessed as a pass. You may still send it; the warning stays on the result.
 

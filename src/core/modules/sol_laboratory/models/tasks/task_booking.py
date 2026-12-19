@@ -30,6 +30,12 @@ class TaskBooking(models.Model, TaskBookingBase):
         proposal_to_approve = fields.Boolean(compute="_compute_booking_rights", search="_search_proposal_to_approve")
         # True when the task's tester books a machine for the draft result they entered for the task's sample test.
         can_book_result_machine = fields.Boolean(compute="_compute_can_book_result_machine")
+        # The sample test of a testing task; empty for any other task.
+        testing_test_id = fields.Many2one(MODEL_SAMPLE_TEST, compute="_compute_testing_test_id")
+        # What the tester did in each step of the testing task's sample test.
+        step_log_ids = fields.One2many(related="testing_test_id.step_log_ids")
+        # How many steps of the testing task's sample test are ticked.
+        step_progress = fields.Char(related="testing_test_id.step_progress")
         # Machine of the task's earliest reserved booking, the one its planned start comes from; empty when it has none.
         booked_machine_id = fields.Many2one(
             MODEL_MACHINE, compute="_compute_booked_machine", compute_sudo=True, string="Machine"
@@ -58,6 +64,11 @@ class TaskBooking(models.Model, TaskBookingBase):
         for task in self:
             test = task._testing_sample_test()
             task.can_book_result_machine = bool(test) and test.can_book_result_machine
+
+    @api.depends("document_model", "document_id")
+    def _compute_testing_test_id(self):
+        for task in self:
+            task.testing_test_id = task._testing_sample_test()
 
     def _testing_sample_test(self):
         """The sample test of a testing task; empty for any other task."""
@@ -88,8 +99,14 @@ class TaskBooking(models.Model, TaskBookingBase):
     def action_start(self):
         """Starting a testing task starts its scheduled bookings, and with them its sample test, sample and request."""
         started = super().action_start()
+        for task in self:
+            task._testing_sample_test()._sync_step_log()
         self._own_tasks().booking_ids.filtered(lambda booking: booking.status == "scheduled").action_start()
         return started
+
+    def action_open_step_log(self):
+        self.ensure_one()
+        return self._testing_sample_test().action_open_step_log()
 
     def action_book_machine(self):
         self.ensure_one()

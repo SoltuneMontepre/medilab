@@ -39,6 +39,7 @@ class SampleTestSend(models.Model, SampleTestSendBase):
     def action_enter_result(self):
         """Open the draft result for editing when the test has one, else a new result."""
         self.ensure_one()
+        self._sync_step_log()
         draft = self.result_to_send_id
         if not draft:
             return super().action_enter_result()

@@ -140,6 +140,9 @@
                             </span>
                             <field name="is_reported" invisible="1" />
                             <field name="is_replaced" invisible="1" />
+                            <span class="o_test_result_chip" invisible="not step_progress">
+                                <field name="step_progress" />
+                            </span>
                             <span class="o_test_result_chip" invisible="version &lt;= 1">
                                 Version <field name="version" class="o_field_inline" />
                             </span>

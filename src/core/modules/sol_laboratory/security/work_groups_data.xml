@@ -22,6 +22,8 @@
                 Command.link(ref('group_permission_sample_return_read_all')),
                 Command.link(ref('group_permission_test_result_read_all')),
                 Command.link(ref('group_permission_test_result_create_all')),
+                Command.link(ref('group_permission_sample_test_step_create_all')),
+                Command.link(ref('group_permission_sample_test_step_edit_all')),
                 Command.link(ref('group_permission_test_result_edit_all')),
                 Command.link(ref('group_permission_test_report_read_all')),
                 Command.link(ref('group_permission_test_report_sign_all')),

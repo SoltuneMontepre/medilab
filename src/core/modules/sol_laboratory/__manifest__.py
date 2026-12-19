@@ -158,6 +158,7 @@
         "views/testing/sample_test_urgent_mark_views.xml",
         "views/testing/sample_test_unlock_views.xml",
         "views/testing/sample_test_outsource_views.xml",
+        "views/testing/sample_test_step_views.xml",
         "views/testing/sample_test_views.xml",
         "views/testing/report_template_views.xml",
         "views/testing/test_report_report.xml",
