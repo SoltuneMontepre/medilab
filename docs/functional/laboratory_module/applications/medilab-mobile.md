@@ -51,7 +51,7 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 | Rule          | Description |
 | ------------- | ----------- |
 | Home          | The app opens on the Tasks tab: the person's apps, then their day ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)): today's planned tasks, the next tasks to do, the tasks waiting in the queues they can claim from, and their finished work. A task planned today shows once, on today's plan, and the next tasks leave it out. Each task shows the next action its own screen offers, taken from the day, so the Tasks tab never offers an action the task refuses, such as marking a collection done. Each part opens its list, and today's plan opens the calendar. |
-| To-do list    | The person's open tasks, soonest deadline first, their finished tasks, and the tasks waiting in their queues. Opening a task opens its document at the action to take. |
+| To-do list    | The person's open tasks, soonest deadline first, their finished tasks, and the tasks waiting in their queues. Opening a task opens its document at the action to take: a department's receipt task opens the sample handed over, where the department records its receipt. |
 | Lifecycle     | The person claims a task from a queue, starts it and marks a task created by hand done, as on the web. A task already claimed by someone else cannot be claimed. |
 | Managing      | A person with the task permissions, such as a head of department for their department, assigns a waiting task, reassigns one with a reason and creates a task by hand with an assignee and a deadline. |
 | Notifications | The person's notifications ([SH-11](../../shared.md#sh-11-schedules-and-reminders)), unread first; opening one opens its document and marks it read. |

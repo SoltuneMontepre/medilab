@@ -3,7 +3,7 @@ from datetime import date, datetime
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools.misc import format_amount, format_date, formatLang
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TYPE
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TYPE, MODEL_TASK
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 ENGLISH = "en_US"
@@ -40,6 +40,15 @@ class TestLanguages(TransactionCase):
         self.assertIn('placeholder="Enter your email"', english_login)
         self.assertEqual(security_card.with_context(lang=VIETNAMESE).name, "Kết nối & Bảo mật")
         self.assertEqual(security_card.with_context(lang=ENGLISH).name, "Connection & Security")
+
+    def test_task_lists_label_the_task_type_column_with_its_own_term(self):
+        for xmlid in ("sol_laboratory.view_medilab_task_list", "sol_laboratory.view_medilab_task_finished_list"):
+            with self.subTest(view=xmlid):
+                arch = assert_instance(self.env.ref(xmlid).with_context(lang=VIETNAMESE)["arch_db"], str)
+                self.assertIn('name="type_id" string="Loại Nhiệm Vụ"', arch)
+                self.assertNotIn("Nhóm Đơn Vị", arch)
+        category = self.env["ir.model.fields"]._get(MODEL_TASK, "display_category")
+        self.assertEqual(category.with_context(lang=VIETNAMESE).field_description, "Loại Nhiệm Vụ")
 
     def test_reports_label_the_vietnamese_tax_id_in_the_readers_language(self):
         vietnam = self.env.ref("base.vn")
