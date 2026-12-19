@@ -19,6 +19,8 @@ class SampleTestSend(models.Model, SampleTestSendBase):
         result_to_send_id = fields.Many2one(MODEL_TEST_RESULT, compute="_compute_result_to_send_id")
         # True when the current user may sign the result off to send it for approval.
         can_send_result = fields.Boolean(compute="_compute_result_to_send_id")
+        # True when the test has a draft result that is not sent for approval yet.
+        has_draft_result = fields.Boolean(compute="_compute_result_to_send_id")
         # True when the tester may book a machine for a draft result of the test.
         can_book_result_machine = fields.Boolean(compute="_compute_result_to_send_id")
 
@@ -30,8 +32,22 @@ class SampleTestSend(models.Model, SampleTestSendBase):
         for test in self:
             result = test.result_ids.filtered(lambda result: result.is_reported and result.status == "none")[:1]
             test.result_to_send_id = result
+            test.has_draft_result = bool(result)
             test.can_send_result = bool(result) and result.approval_can_sign
             test.can_book_result_machine = any(test.result_ids.mapped("can_book_machine"))
+
+    def action_enter_result(self):
+        """Open the draft result for editing when the test has one, else a new result."""
+        self.ensure_one()
+        draft = self.result_to_send_id
+        if not draft:
+            return super().action_enter_result()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": MODEL_TEST_RESULT,
+            "res_id": draft.id,
+            "views": [(False, "form")],
+        }
 
     def action_book_result_machine(self):
         """Open the booking of a machine for the draft result."""

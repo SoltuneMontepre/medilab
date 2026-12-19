@@ -28,7 +28,16 @@
                         type="object"
                         string="Enter Result"
                         class="btn-primary"
-                        invisible="not can_enter_result"
+                        invisible="not can_enter_result or has_draft_result"
+                        groups="sol_laboratory.group_permission_test_result_create_all"
+                    />
+                    <field name="has_draft_result" invisible="1" />
+                    <button
+                        name="action_enter_result"
+                        type="object"
+                        string="Edit Result"
+                        class="btn-secondary"
+                        invisible="not can_enter_result or not has_draft_result"
                         groups="sol_laboratory.group_permission_test_result_create_all"
                     />
                     <field name="can_send_result" invisible="1" />
@@ -155,8 +164,10 @@
                     <field name="due_date_conflict" invisible="1" />
                     <field name="due_on_non_working_day" invisible="1" />
                     <div class="oe_title">
-                        <h1><field name="sample_id" readonly="1" /></h1>
-                        <h2><field name="parameter_id" readonly="1" /></h2>
+                        <h1><field name="parameter_id" readonly="1" options="{'no_open': True}" /></h1>
+                        <div class="text-muted">
+                            Sample <field name="sample_id" readonly="1" class="o_field_inline fw-bold" />
+                        </div>
                         <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'due_soon'" />
                     </div>
                     <group>
@@ -176,10 +187,10 @@
                                 name="parameter_method_id"
                                 readonly="not is_lab_head or status not in ('waiting', 'assigned')"
                                 domain="[('parameter_id', '=', parameter_id), ('department_id', '!=', False)]"
-                                options="{'no_create': True}"
+                                options="{'no_create': True, 'no_open': True}"
                             />
                             <field name="is_accredited" />
-                            <field name="accepted_method_id" invisible="not accepted_method_id" />
+                            <field name="accepted_method_id" invisible="not accepted_method_id" options="{'no_open': True}" />
                             <field name="subcontracted_method_ids" invisible="1" />
                             <field name="outsourcing_method_ids" invisible="1" />
                             <field name="subcontractor_id" invisible="1" />
@@ -192,8 +203,8 @@
                             </div>
                         </group>
                         <group string="Assignment" invisible="not tester_id and not testing_reassign_reason">
-                            <field name="tester_id" invisible="not tester_id" />
-                            <field name="testing_assigned_by_id" invisible="not testing_assigned_by_id" />
+                            <field name="tester_id" invisible="not tester_id" options="{'no_open': True}" />
+                            <field name="testing_assigned_by_id" invisible="not testing_assigned_by_id" options="{'no_open': True}" />
                             <field name="testing_reassign_reason" invisible="not testing_reassign_reason" />
                         </group>
                         <group string="Recommendation" invisible="not recommended_start">
@@ -386,13 +397,14 @@
                 />
                 <field name="can_claim" column_invisible="1" />
                 <field name="can_enter_result" column_invisible="1" />
+                <field name="has_draft_result" column_invisible="1" />
                 <button name="action_claim_testing_task" type="object" string="Claim" invisible="not can_claim" />
                 <button
                     name="action_enter_result"
                     type="object"
                     string="Enter Result"
                     class="btn-primary"
-                    invisible="not can_enter_result"
+                    invisible="not can_enter_result or has_draft_result"
                     groups="sol_laboratory.group_permission_test_result_create_all"
                 />
             </list>
