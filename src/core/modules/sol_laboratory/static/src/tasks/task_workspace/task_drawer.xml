@@ -356,16 +356,21 @@
                         </div>
                         <ol class="o_ml_tw_step_list list-unstyled mb-0">
                             <li t-foreach="d.steps" t-as="step" t-key="step.id" class="o_ml_tw_step_row">
+                                <input
+                                    t-if="step.done !== null"
+                                    type="checkbox"
+                                    class="form-check-input me-2"
+                                    t-att-checked="step.done"
+                                    t-att-disabled="!step.can_tick"
+                                    t-att-aria-label="'Step ' + step.sequence + ' done'"
+                                    t-on-change="() => this.toggleStep(step)"
+                                />
                                 <span class="o_ml_tw_step_num" t-out="step.sequence"/>
                                 <div class="o_ml_tw_step_content">
-                                    <span t-out="step.instruction"/>
-                                    <small t-if="step.location or step.note" class="o_ml_tw_step_meta">
-                                        <t t-if="step.location">
-                                            <i class="oi" data-icon="location_on" aria-hidden="true"/>
-                                            <span t-out="step.location"/>
-                                        </t>
-                                        <t t-if="step.location and step.note"> · </t>
-                                        <t t-if="step.note"><span t-out="step.note"/></t>
+                                    <span t-att-class="step.done ? 'text-muted text-decoration-line-through' : ''" t-out="step.instruction"/>
+                                    <small t-if="step.location" class="o_ml_tw_step_meta">
+                                        <i class="oi" data-icon="location_on" aria-hidden="true"/>
+                                        <span t-out="step.location"/>
                                     </small>
                                 </div>
                                 <span t-if="step.minutes" class="o_ml_tw_meta_pill">

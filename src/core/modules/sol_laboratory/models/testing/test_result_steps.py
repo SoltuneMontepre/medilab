@@ -17,6 +17,8 @@ class TestResultSteps(models.Model, TestResultStepsBase):
     if not TYPE_CHECKING:
         # How many steps of the sample test's method are ticked, such as "3 of 5 steps done".
         step_progress = fields.Char(related="sample_test_id.step_progress")
+        # What the tester did in each step of the sample test's method.
+        step_log_ids = fields.One2many(related="sample_test_id.step_log_ids")
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -315,6 +315,37 @@
                         </div>
                     </div>
                         </div>
+                    <div class="o_test_result_card o_test_steps" invisible="not step_log_ids">
+                        <h2 class="o_test_result_card_title">Steps <field name="step_progress" class="o_field_inline fw-normal" /></h2>
+                        <field name="step_log_ids" readonly="1" nolabel="1">
+                            <list create="0" delete="0" edit="0" decoration-muted="done">
+                                <field name="done" column_invisible="1" />
+                                <button
+                                    name="action_toggle_done"
+                                    type="object"
+                                    icon="check_box_outline_blank"
+                                    title="Tick as done"
+                                    class="btn-link"
+                                    invisible="done"
+                                    groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                                />
+                                <button
+                                    name="action_toggle_done"
+                                    type="object"
+                                    icon="check_box"
+                                    title="Untick"
+                                    class="btn-link text-success"
+                                    invisible="not done"
+                                    groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                                />
+                                <field name="sequence" />
+                                <field name="instruction" />
+                                <field name="duration_minutes" />
+                                <field name="location_id" />
+                                <field name="done_at" />
+                            </list>
+                        </field>
+                    </div>
                     <details class="o_test_result_more">
                         <summary>Measurement details</summary>
                         <div class="o_test_result_cards">

@@ -402,6 +402,21 @@
                     <group string="Standards" invisible="not standards_html">
                         <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
                     </group>
+                    <div class="o_test_result_card o_test_steps" invisible="not step_log_ids">
+                        <h2 class="o_test_result_card_title">Steps <field name="step_progress" class="o_field_inline fw-normal" /></h2>
+                        <field name="step_log_ids" readonly="1" nolabel="1">
+                            <list create="0" delete="0" edit="0" decoration-muted="done">
+                                <field name="done" column_invisible="1" />
+                                <button name="action_toggle_done" type="object" icon="check_box_outline_blank" title="Tick as done" class="btn-link" invisible="done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
+                                <button name="action_toggle_done" type="object" icon="check_box" title="Untick" class="btn-link text-success" invisible="not done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
+                                <field name="sequence" />
+                                <field name="instruction" />
+                                <field name="duration_minutes" />
+                                <field name="location_id" />
+                                <field name="done_at" />
+                            </list>
+                        </field>
+                    </div>
                     <notebook>
                         <page string="Samples" name="collection_samples" invisible="not is_collection" groups="sol_laboratory.group_permission_sample_read_all">
                             <div class="d-flex gap-2 mb-2" groups="sol_laboratory.group_permission_sample_handover_create_all">
@@ -451,38 +466,6 @@
                         </page>
                         <page string="Method Steps" name="method_steps" invisible="document_model != 'medilab.sample.test'">
                             <p class="text-warning" invisible="method_step_ids">This method has no steps.</p>
-                            <div class="d-flex align-items-center gap-3 mb-2" invisible="not step_log_ids">
-                                <strong><field name="step_progress" /></strong>
-                            </div>
-                            <field name="step_log_ids" readonly="1" invisible="not step_log_ids">
-                                <list create="0" delete="0" edit="0" decoration-muted="done">
-                                    <field name="done" column_invisible="1" />
-                                    <button
-                                        name="action_toggle_done"
-                                        type="object"
-                                        icon="check_box_outline_blank"
-                                        title="Tick as done"
-                                        class="btn-link"
-                                        invisible="done"
-                                        groups="sol_laboratory.group_permission_sample_test_step_edit_all"
-                                    />
-                                    <button
-                                        name="action_toggle_done"
-                                        type="object"
-                                        icon="check_box"
-                                        title="Untick"
-                                        class="btn-link text-success"
-                                        invisible="not done"
-                                        groups="sol_laboratory.group_permission_sample_test_step_edit_all"
-                                    />
-                                    <field name="sequence" />
-                                    <field name="instruction" />
-                                    <field name="duration_minutes" />
-                                    <field name="location_id" />
-                                    <field name="done_by_id" />
-                                    <field name="done_at" />
-                                </list>
-                            </field>
                             <field name="method_step_ids" readonly="1" invisible="step_log_ids">
                                 <list create="0" delete="0" edit="0">
                                     <field name="sequence" />
