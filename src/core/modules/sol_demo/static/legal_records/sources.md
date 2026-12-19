@@ -284,3 +284,13 @@ For each method: its official listing, the full text the steps, chemicals and sa
 - Sampling on veterinary drugs: 100 mL; source: laboratory practice, not stated in the text.
 - VILAS 677 row: none; the method is outside the accreditation scope.
 - Note: The official listing is TCVN I-1:2017, the general methods adopted into the Vietnamese Pharmacopoeia V; the buffers other than D, E and G of Table 6.2.2 are not seeded.
+
+## Bundled method texts
+
+Only freely distributable texts are bundled, under `static/method_texts/`. Copies of paid standards are never committed.
+
+| File | Method | Source | Size | Downloaded |
+| --- | --- | --- | --- | --- |
+| `demo_testing_method_acm_tha_005.pdf` | ACM THA 005:2006 | https://www.asean.org/wp-content/uploads/images/archive/MRA-Cosmetic/Doc-3.pdf | 31 KB | 19-12-2026 |
+| `demo_testing_method_qcvn_12_1.pdf` | QCVN 12-1:2011/BYT | https://nafiqad5.gov.vn/uploads/news/hyperlink/cnht/qcvn_12_1_2011_byt.pdf (unsigned typed copy; also holds QCVN 12-2 and 12-3) | 595 KB | 20-12-2026 |
+| `demo_testing_method_qcvn_12_4.pdf` | QCVN 12-4:2015/BYT | Official Gazette No. 1153+1154 of 28-11-2015, from https://congbao.chinhphu.vn/van-ban/thong-tu-so-35-2015-tt-byt-18091.htm | 6.0 MB | 20-12-2026 |

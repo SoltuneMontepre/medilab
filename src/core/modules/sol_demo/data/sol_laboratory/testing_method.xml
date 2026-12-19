@@ -145,12 +145,16 @@
         <field name="name">National technical regulation on safety and hygiene for synthetic resin implements, containers and packaging in direct contact with foods</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
         <field name="official_url">https://vfa.gov.vn/van-ban/ban-hanh-cac-quy-chuan-ky-thuat-quoc-gia-ve-an-toan-ve-sinh-doi-voi-bao-bi-dung-cu-tiep-xuc-truc-tiep-voi-thuc-pham.html</field>
+        <field name="document_file" type="bytes" file="sol_demo/static/method_texts/demo_testing_method_qcvn_12_1.pdf" />
+        <field name="document_filename">QCVN-12-1-2011-BYT.pdf</field>
     </record>
     <record id="demo_testing_method_qcvn_12_4" model="medilab.testing.method">
         <field name="code">QCVN 12-4:2015/BYT</field>
         <field name="name">National technical regulation on the safety and hygiene of glass, ceramic, porcelain and enameled implements, containers and packaging in direct contact with food</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
         <field name="official_url">https://congbao.chinhphu.vn/van-ban/thong-tu-so-35-2015-tt-byt-18091/12699.htm</field>
+        <field name="document_file" type="bytes" file="sol_demo/static/method_texts/demo_testing_method_qcvn_12_4.pdf" />
+        <field name="document_filename">QCVN-12-4-2015-BYT.pdf</field>
     </record>
     <record id="demo_testing_method_tcvn_9333" model="medilab.testing.method">
         <field name="code">TCVN 9333:2012</field>
