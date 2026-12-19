@@ -221,6 +221,8 @@
                             <div class="o_test_signal o_test_signal_detection" invisible="not detection_note">
                                 <span class="o_test_signal_label">Detection</span>
                                 <field name="detection_note" class="text-info fw-bold" />
+                                <span class="o_test_signal_label">Method</span>
+                                <field name="parameter_method_id" class="o_field_inline" />
                             </div>
                             <div class="o_test_signal o_test_signal_history" invisible="not usual_range">
                                 <span class="o_test_signal_label">Compared with past results</span>
@@ -241,6 +243,14 @@
                                 <span invisible="not limit_display">
                                     <span class="o_test_signal_label">Regulation limit</span>
                                     <field name="limit_display" class="o_field_inline" decoration-danger="outside_limit" decoration-success="within_limit" decoration-bf="1" />
+                                </span>
+                                <span invisible="not regulation_id">
+                                    <span class="o_test_signal_label">Set by</span>
+                                    <field name="regulation_id" class="o_field_inline" />
+                                    <span invisible="not limit_clause">
+                                        <span class="o_test_signal_label">Clause</span>
+                                        <field name="limit_clause" class="o_field_inline" />
+                                    </span>
                                 </span>
                                 <span class="text-muted small" invisible="system_assessment != 'review'">
                                     The system never passes a text or a value below the LOD or LOQ; the laboratory concludes.
@@ -294,6 +304,10 @@
                             </div>
                             <div class="text-muted small mt-1" invisible="not conclusion_overridden">
                                 The system's assessment stays on record beside the conclusion.
+                            </div>
+                            <div class="o_test_result_preview mt-2" invisible="not conclusion_preview">
+                                <h3 class="o_test_result_section">On the report</h3>
+                                <field name="conclusion_preview" nolabel="1" readonly="1" />
                             </div>
                         </div>
                     </div>

@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING
 
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -33,6 +35,8 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
         conclusion_reason = fields.Text()
         # True when the conclusion differs from a pass, fail or insufficient basis the system assessed.
         conclusion_overridden = fields.Boolean(compute="_compute_conclusion_overridden")
+        # How the result and its conclusion read on the report, shown to the tester while concluding.
+        conclusion_preview = fields.Html(compute="_compute_conclusion_preview", sanitize=False)
         # What the value says about detection: not detected below the LOD, detected but not quantifiable below the LOQ.
         detection_note = fields.Char(compute="_compute_detection_note")
 
@@ -83,6 +87,43 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 elif result.loq and result.value < result.loq:
                     note = self.env._("Detected but not reliably quantified: below the quantification limit (LOQ)")
             result.detection_note = note
+
+    @api.depends(
+        "conclusion",
+        "value",
+        "value_text",
+        "value_decimals",
+        "unit_id",
+        "comparison_requested",
+        "limit_display",
+        "regulation_id",
+    )
+    @api.depends_context("lang")
+    def _compute_conclusion_preview(self):
+        for result in self:
+            shown = result.value_text or result.measurement_display
+            if not shown:
+                result.conclusion_preview = False
+                continue
+            row = Markup("<div><strong>{}</strong> {}</div>").format(self.env._("Result"), shown)
+            if result.comparison_requested and result.limit_display:
+                row += Markup("<div><strong>{}</strong> {}</div>").format(self.env._("Limit"), result.limit_display)
+            code = result.sudo().regulation_id.code or ""
+            wording = {
+                "pass": self.env._("Meets %s", code),
+                "fail": self.env._("Does not meet %s", code),
+                "insufficient": self.env._("Insufficient basis to conclude against %s", code),
+            }.get(result.conclusion)
+            if not result.comparison_requested:
+                wording = self.env._("Reported without a conclusion: outside the requested comparison")
+            elif not wording:
+                wording = self.env._("Choose a conclusion to see it")
+            labels = dict(result._fields["conclusion"]._description_selection(self.env))
+            if result.comparison_requested and result.conclusion:
+                row += Markup("<div><strong>{}</strong> {}</div>").format(
+                    self.env._("Conclusion"), labels[result.conclusion]
+                )
+            result.conclusion_preview = row + Markup("<div class='text-muted'>{}</div>").format(wording)
 
     @api.onchange("value", "value_text")
     def _onchange_suggest_conclusion(self):
