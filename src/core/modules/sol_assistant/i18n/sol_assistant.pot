@@ -9255,3 +9255,11 @@ msgstr ""
 #: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
 msgid "This Idempotency-Key was already sent with another request."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid ""
+"Ask the person how much of it the customer pays in advance; it is not filled"
+" in."
+msgstr ""

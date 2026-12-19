@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.27.0
+  version: 1.28.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -5613,6 +5613,7 @@ components:
         - regulation_name
         - comparison
         - limit
+        - limit_clause
         - lod
         - loq
         - warnings
@@ -5664,6 +5665,9 @@ components:
           type: boolean
         limit:
           description: The regulation's limit for the parameter on the sample's type; empty when not compared.
+          type: string
+        limit_clause:
+          description: The clause of the regulation that sets the limit; empty when not compared or the limit names none.
           type: string
         lod:
           type: string
