@@ -63,7 +63,8 @@ class TaskBooking(models.Model, TaskBookingBase):
     def _compute_can_book_result_machine(self):
         for task in self:
             test = task._testing_sample_test()
-            task.can_book_result_machine = bool(test) and test.can_book_result_machine
+            # A person of the department reads its queue without reading its tests, and books no machine for them.
+            task.can_book_result_machine = bool(test) and test.has_access("read") and test.can_book_result_machine
 
     @api.depends("document_model", "document_id")
     def _compute_testing_test_id(self):
