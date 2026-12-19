@@ -45,7 +45,9 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
     @api.depends("document_model", "document_id")
     def _compute_document_name(self):
         for wizard in self:
-            document = wizard.document_model in self.env and dynamic_model(self.env, wizard.document_model).browse(wizard.document_id)
+            document = wizard.document_model in self.env and dynamic_model(self.env, wizard.document_model).browse(
+                wizard.document_id
+            )
             wizard.document_name = document.sudo().display_name if document else False
 
     @api.depends("document_model", "line_ids.selected")

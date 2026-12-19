@@ -1,6 +1,5 @@
-from typing import TYPE_CHECKING
-
 from datetime import datetime, time, timedelta
+from typing import TYPE_CHECKING
 
 import pytz
 from markupsafe import Markup
@@ -44,19 +43,26 @@ class TestResultBookMachine(models.TransientModel, TestResultBookMachineBase):
     def _compute_condition_html(self):
         for wizard in self:
             sample = wizard.result_id.sudo().sample_id
-            rows = [(self.env._("Sample"), dict(sample._fields["condition"]._description_selection(self.env)).get(sample.condition or "", "-"))]
+            rows = [
+                (
+                    self.env._("Sample"),
+                    dict(sample._fields["condition"]._description_selection(self.env)).get(sample.condition or "", "-"),
+                )
+            ]
             if sample.condition_note:
                 rows.append((self.env._("Sample note"), sample.condition_note))
             machine = wizard.machine_id.sudo()
             if machine:
                 rows += [
-                    (self.env._("Machine status"), dict(machine._fields["status"]._description_selection(self.env)).get(machine.status or "", "-")),
+                    (
+                        self.env._("Machine status"),
+                        dict(machine._fields["status"]._description_selection(self.env)).get(machine.status or "", "-"),
+                    ),
                     (self.env._("Next calibration"), str(machine.next_calibration_date or "-")),
                     (self.env._("Next maintenance"), str(machine.next_maintenance_date or "-")),
                 ]
             wizard.condition_html = Markup("").join(
-                Markup("<div><span class='text-muted'>{}</span> {}</div>").format(label, value)
-                for label, value in rows
+                Markup("<div><span class='text-muted'>{}</span> {}</div>").format(label, value) for label, value in rows
             )
 
     @api.depends("result_id", "machine_id")
@@ -86,7 +92,9 @@ class TestResultBookMachine(models.TransientModel, TestResultBookMachineBase):
     def _compute_slot_free(self):
         for wizard in self:
             link = wizard.result_id._machine_links().filtered(lambda link: link.machine_id == wizard.machine_id)[:1]
-            wizard.slot_free = bool(link and wizard.starts_at and wizard.result_id._machine_free_at(link, wizard.starts_at))
+            wizard.slot_free = bool(
+                link and wizard.starts_at and wizard.result_id._machine_free_at(link, wizard.starts_at)
+            )
 
     def action_book(self):
         self.ensure_one()
