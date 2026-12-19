@@ -1,4 +1,4 @@
-import { callAs } from "../../../../support/odoo";
+import { callAs, refAs } from "../../../../support/odoo";
 import { step } from "../../../../support/steps";
 import { confirmedRequest } from "../../../flows/wf-01-order-to-test-request/setup";
 
@@ -8,15 +8,16 @@ const GROUPS = ["decisions", "overrun", "at_risk", "overdue", "unavailable", "bo
 
 const day = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
-// A confirmed lead order whose expected return date the customer agreed to move to two days ago, so it is overdue.
-function overdueOrder() {
+// A confirmed order, lead by default, whose expected return date the customer agreed to move to two days ago, so it
+// is overdue.
+function overdueOrder(parameters = ["sol_demo.demo_test_parameter_lead"]) {
   return confirmedRequest({
     customer: "sol_demo.demo_customer_green_farm",
     samples: [
       {
         name: `Nước đóng chai ${Date.now()}`,
         sampleType: "sol_demo.demo_sample_type_bottled_water",
-        tests: [{ parameter: "sol_demo.demo_test_parameter_lead" }],
+        tests: parameters.map((parameter) => ({ parameter })),
       },
     ],
     returnDate: day(30),
@@ -41,6 +42,12 @@ function groupKeys() {
 function figure(name) {
   return cy.get(".o_ops_kpi_cell").filter(`:contains("${name}")`);
 }
+
+// The active orders and their open tests that the Active Orders figure shows.
+const activeCounts = ($cell) => ({
+  orders: Number($cell.find(".o_ops_kpi_value").text()),
+  openTests: Number.parseInt($cell.find(".o_ops_kpi_sub").text(), 10),
+});
 
 describe("Operations board", () => {
   let overdueCode;
@@ -114,5 +121,28 @@ describe("Operations board", () => {
     openBoard("tester");
     cy.get(".o_ops_body_personal").should("be.visible");
     cy.get(".o_ops_cc_tabs, .o_ops_kpi_strip").should("not.exist");
+  });
+
+  it("TC-F1117-1 counts only the chosen department's active orders and open tests, as that department's head does", () => {
+    // An order with a Chemistry and a Microbiology test: each department's figure leaves out the other's test.
+    overdueOrder(["sol_demo.demo_test_parameter_lead", "sol_demo.demo_test_parameter_e_coli"]);
+    for (const [head, department] of [
+      ["head_of_chemistry", "sol_demo.demo_hr_department_chemistry"],
+      ["head_of_microbiology", "sol_demo.demo_hr_department_microbiology"],
+    ]) {
+      refAs("demo.lab_head", department)
+        .then(({ id }) => callAs("demo.lab_head", "hr.department", "read", [[id], ["name"]]))
+        .then(([{ name }]) => {
+          step(`The head of ${name} reads the Active Orders figure`);
+          openBoard(head);
+          figure("Active Orders").then(($own) => {
+            const own = activeCounts($own);
+            step(`The Lab Head chooses ${name} and reads the same figure`);
+            openBoard("lab_head");
+            cy.get(".o_ops_cc_select").select(name);
+            figure("Active Orders").should(($cell) => expect(activeCounts($cell)).to.deep.equal(own));
+          });
+        });
+    }
   });
 });

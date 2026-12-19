@@ -49,6 +49,8 @@ const FOCUS_GROUPS = {
   machines: ["overrun", "unavailable", "bottleneck"],
 };
 const GROUP_SHOWN = 3;
+// The statuses of a test whose result is in, which an order does not count as open.
+const DONE_TEST_STATUSES = new Set(["result_entered", "approved"]);
 
 const parse = (value) => (value ? deserializeDateTime(value) : null);
 
@@ -305,16 +307,24 @@ export class OperationsBoard extends Component {
     return orders.filter((order) => order.departments.includes(dept));
   }
 
+  // The open tests of an order, only the selected department's when one is selected, as that department's head counts
+  // them: a head's orders already hold only their department's tests.
+  openTestCount(order) {
+    const dept = this.state.department;
+    return order.tests.filter((test) => !DONE_TEST_STATUSES.has(test.status) && (!dept || test.department === dept)).length;
+  }
+
   get kpis() {
     const orders = this.scopedOrders;
     const active = orders.filter((order) => order.deadline_status !== "completed");
-    const openTests = active.reduce((sum, order) => sum + (order.test_count - order.completed_count), 0);
+    // An order is active for a department while that department still has an open test in it.
+    const openCounts = active.map((order) => this.openTestCount(order)).filter(Boolean);
     const overdue = active.filter((order) => order.deadline_status === "overdue").length;
     const atRisk = active.filter((order) => order.deadline_status === "at_risk").length;
     const capacities = this.allMachineCapacities;
     return {
-      activeOrders: active.length,
-      openTests,
+      activeOrders: openCounts.length,
+      openTests: openCounts.reduce((sum, count) => sum + count, 0),
       overdueOrders: overdue,
       atRiskOrders: atRisk,
       runningMachines: capacities.filter((item) => MACHINE_STATES.busy.includes(item.state)).length,
