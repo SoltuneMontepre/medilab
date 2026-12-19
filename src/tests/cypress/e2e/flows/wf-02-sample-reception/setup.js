@@ -5,6 +5,8 @@ import { helper } from "../../../support/steps";
 
 export const STAFF = "demo.sample_delivery_staff";
 const SALES = "demo.sales";
+const ADMINISTRATOR = "demo.administrator";
+const REMINDER_LEAD_PARAMETER = "sol_laboratory.reminder_lead_minutes";
 
 export const PARAMETERS = {
   // Tested by Chemistry.
@@ -128,10 +130,74 @@ export function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laborato
   cy.get(".modal button[name=action_confirm]").click();
 }
 
-// A time from now as Odoo stores it, in UTC.
-export function inMinutes(minutes) {
-  return new Date(Date.now() + minutes * 60000).toISOString().replace("T", " ").slice(0, 19);
+// A time as Odoo stores it, in UTC.
+function odooTime(milliseconds) {
+  return new Date(milliseconds).toISOString().replace("T", " ").slice(0, 19);
 }
+
+function fromOdooTime(stored) {
+  return Date.parse(`${stored.replace(" ", "T")}Z`);
+}
+
+// The earliest appointment `minutes` from now or later where a collection of `duration` minutes keeps the travel
+// buffer from the staff's other upcoming collections, as Odoo stores it; a demo collection runs from 08:00 to 10:00 in
+// Vietnam.
+export const freeAppointment = helper("freeAppointment", function freeAppointment(minutes, duration = 60) {
+  return callAs(ADMINISTRATOR, "res.config.settings", "default_get", [["collection_travel_minutes"]]).then(({ collection_travel_minutes: travel }) =>
+    callAs(
+      ADMINISTRATOR,
+      "medilab.task",
+      "search_read",
+      [
+        [
+          ["type_id.code", "=", "sample_collection"],
+          ["assignee_id.user_id.login", "=", STAFF],
+          ["status", "in", ["assigned", "in_progress"]],
+          ["planned_start", "!=", false],
+        ],
+      ],
+      { fields: ["planned_start", "planned_end"] },
+    ).then((collections) => {
+      const buffer = travel * 60000;
+      let start = Date.now() + minutes * 60000;
+      let clash = true;
+      while (clash) {
+        clash = collections.find((collection) => {
+          const begin = fromOdooTime(collection.planned_start);
+          const end = collection.planned_end ? fromOdooTime(collection.planned_end) : begin;
+          return begin < start + duration * 60000 + buffer && end > start - buffer;
+        });
+        if (clash) {
+          const end = clash.planned_end || clash.planned_start;
+          start = fromOdooTime(end) + buffer + 60000;
+        }
+      }
+      return odooTime(start);
+    }),
+  );
+});
+
+let storedReminderLead;
+
+// Makes the reminder lead reach `appointment`, so the reminder job reminds of it, until `restoreReminderLead`.
+export const reminderLeadTo = helper("reminderLeadTo", function reminderLeadTo(appointment) {
+  const minutes = Math.ceil((fromOdooTime(appointment) - Date.now()) / 60000) + 15;
+  return callAs(ADMINISTRATOR, "res.config.settings", "default_get", [["reminder_lead_minutes"]]).then(({ reminder_lead_minutes: lead }) => {
+    if (lead >= minutes) return null;
+    return callAs(ADMINISTRATOR, "ir.config_parameter", "search_read", [[["key", "=", REMINDER_LEAD_PARAMETER]]], { fields: ["value"] }).then((stored) => {
+      storedReminderLead = { value: stored.length ? stored[0].value : false };
+      return callAs(ADMINISTRATOR, "ir.config_parameter", "set_param", [REMINDER_LEAD_PARAMETER, String(minutes)]);
+    });
+  });
+});
+
+// Puts back the reminder lead `reminderLeadTo` changed, or removes it when none was stored.
+export const restoreReminderLead = helper("restoreReminderLead", function restoreReminderLead() {
+  if (!storedReminderLead) return cy.wrap(null, { log: false });
+  const { value } = storedReminderLead;
+  storedReminderLead = null;
+  return callAs(ADMINISTRATOR, "ir.config_parameter", "set_param", [REMINDER_LEAD_PARAMETER, value]);
+});
 
 // The testing tasks of a sample's tests, whoever may see them.
 export const testingTasks = helper("testingTasks", function testingTasks(sample) {
