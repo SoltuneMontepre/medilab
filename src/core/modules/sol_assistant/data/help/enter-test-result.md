@@ -6,7 +6,7 @@ The task, booking, test, result and Medilab Mobile show the test's standards in 
 
 1. Open the test and press Enter Result. The result copies its way of testing, sample type, unit, LOD and LOQ, and the regulation limit with its clause when comparison is requested. Under the limit, "Set by" names the regulation and clause; the Regulation card names its issuing document and links its official text.
 2. Enter the value as a number in the unit of the way of testing, or as a text. A value below the LOD or LOQ suggests a text such as "<0.05 mg/L (below LOQ)", which you may use; the measured value is kept.
-3. If a regulation comparison is requested, assess it as pass, fail or insufficient basis. A result without an exact-type limit can only be insufficient basis, and a value outside the limit cannot be sent as a pass.
+3. If a regulation comparison is requested, assess it as pass, fail or insufficient basis. A result without an exact-type limit can only be insufficient basis, and the form starts the conclusion as the system's assessment. Concluding differently, such as a pass for a value outside the limit, needs a reason; the system's assessment stays on the result.
 4. If no booking supplied a machine, choose one of the free, fit machines linked to the method.
 5. Send the result for approval and sign it.
 
