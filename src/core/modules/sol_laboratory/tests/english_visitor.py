@@ -1,6 +1,6 @@
 from odoo.tests import HttpCase
 
-from odoo.addons.sol_laboratory.controllers.login import LANGUAGE_COOKIE
+from odoo.addons.sol_laboratory.constants.routes import FRONTEND_LANGUAGE_COOKIE
 
 ENGLISH = "en_US"
 
@@ -10,4 +10,4 @@ class EnglishVisitor(HttpCase):
 
     def setUp(self):
         super().setUp()
-        self.opener.cookies.set(LANGUAGE_COOKIE, ENGLISH)
+        self.opener.cookies.set(FRONTEND_LANGUAGE_COOKIE, ENGLISH)

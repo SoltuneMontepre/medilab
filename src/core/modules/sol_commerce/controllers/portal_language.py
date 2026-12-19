@@ -5,10 +5,8 @@ from odoo import http
 from odoo.http import request
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_HTTP, MODEL_RES_LANG
-from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
+from odoo.addons.sol_laboratory.constants.routes import FRONTEND_LANGUAGE_COOKIE, FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
-
-LANGUAGE_COOKIE = "frontend_lang"
 
 
 class PortalLanguage(http.Controller):
@@ -32,7 +30,7 @@ class PortalLanguage(http.Controller):
             request.session.context = {**(request.session.context or {}), "lang": code}
         # The frontend sets this cookie to the page's language on the future response; set there, the choice wins.
         # Odoo copies werkzeug's signature onto FutureResponse.set_cookie, which the type checker reads as unbound.
-        cast("Any", request.future_response).set_cookie(LANGUAGE_COOKIE, code)
+        cast("Any", request.future_response).set_cookie(FRONTEND_LANGUAGE_COOKIE, code)
 
     def _back(self, redirect):
         """The local page the switch came from, without its language prefix, so the new language applies."""

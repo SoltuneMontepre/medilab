@@ -154,14 +154,28 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             for vals in vals_list:
                 for name in SIGNING_FIELDS:
                     vals.pop(name, None)
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        records._check_lists_samples()
+        return records
 
     def write(self, vals):
         if any(record.status == "signed" for record in self):
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
         if SIGNING_FIELDS & set(vals) and not self.env.su:
             raise UserError(self.env._("A handover record is signed only by having the customer sign it."))
-        return super().write(vals)
+        result = super().write(vals)
+        if "sample_ids" in vals:
+            self._check_lists_samples()
+        return result
+
+    def _check_lists_samples(self):
+        """Refuse a record that lists no sample: it has nothing for the customer to sign. A record started by hand whose
+        samples another draft lists names that draft, where staff record them."""
+        for record in self.filtered(lambda record: not record.sample_ids):
+            raise UserError(
+                record.other_draft_notice
+                or self.env._("Add the samples handed over to the handover record before saving it.")
+            )
 
     @api.model
     def _default_handed_over_by(self, request):
@@ -217,15 +231,19 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         person = receiver or self.env[MODEL_PERSON]._current()
         if not person:
             return self.browse()
-        draft = drafts.filtered(lambda draft: draft.received_by_id == person)[:1] or self.create(
+        lines = [Command.create(self._sample_line_vals(sample)) for sample in unlisted]
+        draft = drafts.filtered(lambda draft: draft.received_by_id == person)[:1]
+        if draft:
+            draft.write({"sample_ids": lines})
+            return draft
+        return self.create(
             {
                 "request_id": request.id,
                 "handed_over_by_name": self._default_handed_over_by(request) or request.code,
                 "received_by_id": person.id,
+                "sample_ids": lines,
             }
         )
-        draft.write({"sample_ids": [Command.create(self._sample_line_vals(sample)) for sample in unlisted]})
-        return draft
 
     def _list_samples(self, samples):
         """Add a line for each of the samples the draft record does not list yet, for staff to record at the

@@ -14,6 +14,6 @@ When signed, a sample recorded as unusable is rejected and an insufficient one i
 
 A signed record cannot be edited, and nobody changes, replaces or deletes its PDF or signatures. To correct it, start a new record: the correction lists the samples of the record it corrects, filled with what that record holds, and replaces it for them once the customer signs it. The old record is kept. While the trip's samples have not arrived, the staff member who took them can also correct the record in Medilab Mobile and have the customer sign the correction there.
 
-A test request can have several collections, each with its own record.
+A test request can have several collections, each with its own record. A record lists at least one sample: one that lists none is not saved, and one started by hand whose samples another draft already lists names that draft, where the samples are recorded.
 
 Source: docs/functional/laboratory_module/features/sample-delivery-staff.md

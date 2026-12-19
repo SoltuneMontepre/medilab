@@ -292,6 +292,7 @@ from . import (
     test_regulation_selection,
     test_rejected_sample_tests_migration,
     test_reminders,
+    test_report_analysis_start,
     test_report_built_in_pdf,
     test_report_candidate_migration,
     test_report_delivery_migration,

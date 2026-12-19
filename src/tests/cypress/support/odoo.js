@@ -43,7 +43,7 @@ export function signIn(login) {
       },
     );
     cy.visit("/web", { log: logged() });
-    // A customer reads the portal at the address of their language, other than English.
+    // A portal user reads the portal in their own language, under its prefix such as /vi/my or /en/my.
     return cy.location("pathname", { log: logged() }).should("match", /^(\/[a-z]{2})?\/(odoo|my)(\/|$)/);
   });
 }
