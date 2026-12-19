@@ -33,7 +33,12 @@ class TestResultSteps(models.Model, TestResultStepsBase):
         return written
 
     def _tick_all_steps(self):
-        """Entering a result means the steps of the method were done, so the ones not ticked yet are ticked."""
+        """Entering a result means the steps of the method were done, so the ones not ticked yet are ticked.
+
+        A subcontractor's result has no steps: the lab did not do them.
+        """
         for test in self.sudo().sample_test_id:
+            if test.dispatch_ids.filtered(lambda dispatch: dispatch.status != "cancelled"):
+                continue
             test._sync_step_log()
             test.step_log_ids.filtered(lambda step: not step.done).write({"done": True})
