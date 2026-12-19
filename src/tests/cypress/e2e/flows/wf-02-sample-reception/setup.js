@@ -179,11 +179,21 @@ export const freeAppointment = helper("freeAppointment", function freeAppointmen
 
 let storedReminderLead;
 
-// The administrator saves the reminder lead, as the settings screen does.
-function saveReminderLead(minutes) {
-  return callAs(ADMINISTRATOR, "res.config.settings", "create", [{ reminder_lead_minutes: minutes }]).then((id) =>
-    callAs(ADMINISTRATOR, "res.config.settings", "execute", [[id]]),
-  );
+// The stored reminder lead's parameter, as `{ ids, value }`; `value` is null when none is stored.
+function reminderLeadParameter() {
+  return callAs(ADMINISTRATOR, "ir.config_parameter", "search_read", [[["key", "=", REMINDER_LEAD_PARAMETER]]], { fields: ["value"] }).then((stored) => ({
+    ids: stored.map(({ id }) => id),
+    value: stored.length ? stored[0].value : null,
+  }));
+}
+
+// Stores the reminder lead as the system parameters do, or removes it for a null `value`, touching no other setting.
+function storeReminderLead(value) {
+  return reminderLeadParameter().then(({ ids }) => {
+    if (value === null) return ids.length && callAs(ADMINISTRATOR, "ir.config_parameter", "unlink", [ids]);
+    if (ids.length) return callAs(ADMINISTRATOR, "ir.config_parameter", "write", [ids, { value }]);
+    return callAs(ADMINISTRATOR, "ir.config_parameter", "create", [{ key: REMINDER_LEAD_PARAMETER, value }]);
+  });
 }
 
 // Makes the reminder lead reach `appointment`, so the reminder job reminds of it, until `restoreReminderLead`.
@@ -191,9 +201,9 @@ export const reminderLeadTo = helper("reminderLeadTo", function reminderLeadTo(a
   const minutes = Math.ceil((fromOdooTime(appointment) - Date.now()) / 60000) + 15;
   return callAs(ADMINISTRATOR, "res.config.settings", "default_get", [["reminder_lead_minutes"]]).then(({ reminder_lead_minutes: lead }) => {
     if (lead >= minutes) return null;
-    return callAs(ADMINISTRATOR, "ir.config_parameter", "search_read", [[["key", "=", REMINDER_LEAD_PARAMETER]]], { fields: ["value"] }).then((stored) => {
-      storedReminderLead = { value: stored.length ? Number(stored[0].value) : null };
-      return saveReminderLead(minutes);
+    return reminderLeadParameter().then(({ value }) => {
+      storedReminderLead = { value };
+      return storeReminderLead(String(minutes));
     });
   });
 });
@@ -203,10 +213,7 @@ export const restoreReminderLead = helper("restoreReminderLead", function restor
   if (!storedReminderLead) return cy.wrap(null, { log: false });
   const { value } = storedReminderLead;
   storedReminderLead = null;
-  if (value !== null) return saveReminderLead(value);
-  return callAs(ADMINISTRATOR, "ir.config_parameter", "search", [[["key", "=", REMINDER_LEAD_PARAMETER]]]).then(
-    (ids) => ids.length && callAs(ADMINISTRATOR, "ir.config_parameter", "unlink", [ids]),
-  );
+  return storeReminderLead(value);
 });
 
 // The testing tasks of a sample's tests, whoever may see them.
