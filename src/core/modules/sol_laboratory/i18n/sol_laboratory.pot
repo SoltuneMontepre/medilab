@@ -2973,6 +2973,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__active
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__active
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__active
@@ -3001,7 +3002,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_lock__status__active
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__active
 msgid "Active"
 msgstr ""
@@ -3302,7 +3302,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "All departments"
 msgstr ""
@@ -4375,7 +4374,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_report_template_version__state__available
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Available"
 msgstr ""
 
@@ -4753,7 +4751,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "Booked"
@@ -6280,6 +6277,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
@@ -7341,6 +7339,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: model:ir.model,name:sol_laboratory.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
@@ -7594,6 +7593,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
@@ -10028,9 +10028,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__expected_date
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__expected_date
 msgid "Expected Date"
 msgstr ""
 
@@ -11632,7 +11631,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "In Progress"
 msgstr ""
 
@@ -11650,6 +11648,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
@@ -13187,10 +13186,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine_booking
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine_booking
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Machine Schedule"
 msgstr ""
 
@@ -13301,6 +13299,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
@@ -13349,6 +13348,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
@@ -13942,6 +13942,8 @@ msgid "Moved from"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__move_ids
 msgid "Moves"
 msgstr ""
@@ -14104,12 +14106,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form_interruption
 msgid "Needs a Retest"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Needs attention"
 msgstr ""
 
 #. module: sol_laboratory
@@ -14731,6 +14727,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__normal
@@ -15158,6 +15155,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "On track"
 msgstr ""
@@ -16105,6 +16103,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/controllers/dispatch_portal.py:0
 #: code:addons/sol_laboratory/models/system/overview.py:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
@@ -19239,13 +19239,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__priority
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__priority
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__priority_badge
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__priority_badge__priority
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Priority"
 msgstr ""
 
@@ -20941,6 +20940,8 @@ msgid "Request a Change"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_change_request__status__requested
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_search
 msgid "Requested"
@@ -20994,6 +20995,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
 msgid "Reset"
@@ -21594,7 +21596,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__run_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
 msgid "Runs"
@@ -22484,6 +22485,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Show fewer"
 msgstr ""
@@ -23053,6 +23055,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__status
@@ -23721,7 +23724,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
@@ -23746,7 +23748,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Testers"
 msgstr ""
@@ -23865,6 +23866,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__test_ids
@@ -26527,6 +26529,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_widgets.xml:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
@@ -27067,7 +27071,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: model:ir.model,name:sol_laboratory.model_ir_ui_view
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "View"
 msgstr ""
 
@@ -28194,12 +28197,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "%s machines unavailable"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s open tests at risk of missing deadline"
 msgstr ""
 
@@ -28213,12 +28210,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s scheduled moved"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "%s tests have no department"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28253,26 +28244,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "At-Risk Orders"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "At-risk order"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Cannot be scheduled until routed to a department"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Capacity bottleneck"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28302,7 +28276,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Department Workload"
 msgstr ""
 
@@ -28314,13 +28287,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Equipment downtime"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Filter machines"
 msgstr ""
@@ -28358,7 +28324,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "High"
 msgstr ""
 
@@ -28389,7 +28354,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Machine Capacity"
 msgstr ""
 
@@ -28401,27 +28365,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Machine Utilization"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Machine overrun"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Machine retired"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Machines:"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28504,21 +28449,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Operational Attention"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Operational shortcuts"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Operational summary"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28530,14 +28462,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Overdue Orders"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Overdue order"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28567,26 +28494,13 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Priority Request"
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Reduced testing capacity in active departments"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Requested slot %s"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Requested:"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28604,13 +28518,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Review"
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Review Proposal"
 msgstr ""
 
@@ -28628,7 +28541,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Scheduling"
 msgstr ""
@@ -28672,18 +28584,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Unassigned work"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Unrouted tests"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Unscheduled"
 msgstr ""
 
@@ -28708,15 +28608,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Utilization"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "Waiting for tester assignment before scheduling"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28745,7 +28638,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
@@ -28755,16 +28647,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "open tests"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "scheduling"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28807,12 +28691,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Test Order"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Workload & Deadlines"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28891,19 +28769,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Earliest:"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "Orders:"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Scheduling Decisions"
 msgstr ""
 
@@ -28911,12 +28777,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "down"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-msgid "machines free"
 msgstr ""
 
 #. module: sol_laboratory
@@ -30406,4 +30266,118 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Only testers with work"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%(count)s tests move on %(machines)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%s more moves"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%s tests move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 test moves"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 test moves on %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Board sections"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Capacity Bottlenecks"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Earliest"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Machines Out of Use"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Machines Past Their End"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Machines Running"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Needs Handling"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "None past their end"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Open proposal"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Requested by"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "See all %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Unassigned Work"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Unrouted Tests"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "past their end"
 msgstr ""
