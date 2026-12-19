@@ -399,7 +399,7 @@
                         <page string="Samples" name="collection_samples" invisible="not is_collection" groups="sol_laboratory.group_permission_sample_read_all">
                             <div class="d-flex gap-2 mb-2" groups="sol_laboratory.group_permission_sample_handover_create_all">
                                 <button name="action_print_task_labels" type="object" string="1. Print Labels" class="btn-secondary" />
-                                <button name="action_attach_task_labels" type="object" string="2. Labels Attached" class="btn-secondary" />
+                                <button name="action_attach_task_labels" type="object" string="2. Mark Attached" class="btn-secondary" />
                                 <button name="action_hand_over_task_samples" type="object" string="3. Hand Over" class="btn-primary" />
                             </div>
                             <field name="collection_sample_ids" readonly="1">
@@ -411,18 +411,18 @@
                                     <field name="handover_step" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
                                     <field name="label_printed_at" optional="hide" />
                                     <field name="label_attached_at" optional="hide" />
-                                    <button name="action_print_label_step" type="object" string="Print" title="Print Label" class="btn-link" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
-                                    <button name="action_attach_label" type="object" string="Attached" title="Label Attached" class="btn-link" invisible="handover_step != 'attach'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
-                                    <button name="action_hand_over_step" type="object" string="Hand Over" title="Hand Over" class="btn-link" invisible="handover_step != 'hand_over'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_print_label_step" type="object" string="Print Label" class="btn-secondary btn-sm" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_attach_label" type="object" string="Mark Attached" class="btn-secondary btn-sm" invisible="handover_step != 'attach'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_hand_over_step" type="object" string="Hand Over" class="btn-primary btn-sm" invisible="handover_step != 'hand_over'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
                                     <field name="can_take_back_handover" column_invisible="1" />
-                                    <button name="action_take_back_handover" type="object" string="Take Back" title="Take Back Handover" class="btn-link" invisible="not can_take_back_handover" confirm="Take the handover back from the departments that have not received the sample?" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_take_back_handover" type="object" string="Take Back" class="btn-outline-danger btn-sm" invisible="not can_take_back_handover" confirm="Take the handover back from the departments that have not received the sample?" groups="sol_laboratory.group_permission_sample_handover_create_all" />
                                 </list>
                             </field>
                         </page>
                         <page string="Hand Over" name="department_handover_samples" invisible="not is_department_handover" groups="sol_laboratory.group_permission_sample_read_all">
                             <div class="d-flex gap-2 mb-2" groups="sol_laboratory.group_permission_sample_handover_create_all">
                                 <button name="action_print_task_labels" type="object" string="1. Print Labels" class="btn-secondary" />
-                                <button name="action_attach_task_labels" type="object" string="2. Labels Attached" class="btn-secondary" />
+                                <button name="action_attach_task_labels" type="object" string="2. Mark Attached" class="btn-secondary" />
                                 <button name="action_hand_over_task_samples" type="object" string="3. Hand Over" class="btn-primary" />
                             </div>
                             <field name="handover_sample_ids" readonly="1">
@@ -434,11 +434,11 @@
                                     <field name="handover_step" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
                                     <field name="label_printed_at" optional="hide" />
                                     <field name="label_attached_at" optional="hide" />
-                                    <button name="action_print_label_step" type="object" string="Print" title="Print Label" class="btn-link" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
-                                    <button name="action_attach_label" type="object" string="Attached" title="Label Attached" class="btn-link" invisible="handover_step != 'attach'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
-                                    <button name="action_hand_over_step" type="object" string="Hand Over" title="Hand Over" class="btn-link" invisible="handover_step != 'hand_over'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_print_label_step" type="object" string="Print Label" class="btn-secondary btn-sm" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_attach_label" type="object" string="Mark Attached" class="btn-secondary btn-sm" invisible="handover_step != 'attach'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_hand_over_step" type="object" string="Hand Over" class="btn-primary btn-sm" invisible="handover_step != 'hand_over'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
                                     <field name="can_take_back_handover" column_invisible="1" />
-                                    <button name="action_take_back_handover" type="object" string="Take Back" title="Take Back Handover" class="btn-link" invisible="not can_take_back_handover" confirm="Take the handover back from the departments that have not received the sample?" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_take_back_handover" type="object" string="Take Back" class="btn-outline-danger btn-sm" invisible="not can_take_back_handover" confirm="Take the handover back from the departments that have not received the sample?" groups="sol_laboratory.group_permission_sample_handover_create_all" />
                                 </list>
                             </field>
                         </page>
