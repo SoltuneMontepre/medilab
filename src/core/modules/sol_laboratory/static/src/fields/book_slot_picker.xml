@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sol_laboratory.BookSlotPicker">
+        <div class="o_book_slot_picker">
+            <div class="fw-bold mb-1">Pick a measurement start</div>
+            <div class="d-flex gap-1 mb-2" role="tablist">
+                <t t-foreach="this.days" t-as="day" t-key="day.date">
+                    <button
+                        type="button"
+                        role="tab"
+                        class="btn btn-sm d-flex flex-column align-items-center px-2"
+                        t-att-class="this.openDay and this.openDay.date === day.date ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-att-aria-selected="this.openDay and this.openDay.date === day.date"
+                        t-att-disabled="!day.slots.length"
+                        t-att-title="day.slots.length ? day.slots.length + ' free' : 'No free time'"
+                        t-on-click="() => this.pickDay(day)"
+                    >
+                        <span class="small" t-esc="day.label.weekday" />
+                        <span class="fw-bold" t-esc="day.label.number" />
+                        <span class="small" t-esc="day.slots.length ? day.slots.length : '–'" />
+                    </button>
+                </t>
+            </div>
+            <div t-if="this.openDay and this.openDay.slots.length" class="d-flex flex-wrap gap-1">
+                <t t-foreach="this.openDay.slots" t-as="slot" t-key="slot.start">
+                    <button
+                        type="button"
+                        class="btn btn-sm"
+                        t-att-class="slot.start === this.chosen ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-att-aria-pressed="slot.start === this.chosen"
+                        t-on-click="() => this.pickSlot(slot)"
+                        t-esc="slot.label"
+                    />
+                </t>
+            </div>
+            <p t-else="" class="text-warning mb-0">This machine has no free time in the last seven days.</p>
+        </div>
+    </t>
+</templates>
