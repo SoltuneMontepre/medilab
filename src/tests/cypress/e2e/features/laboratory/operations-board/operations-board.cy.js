@@ -115,4 +115,14 @@ describe("Operations board", () => {
     cy.get(".o_ops_body_personal").should("be.visible");
     cy.get(".o_ops_cc_tabs, .o_ops_kpi_strip").should("not.exist");
   });
+
+  it("TC-F1106-5 shows the Lab Head each figure's label and note in full on a phone", () => {
+    cy.viewport(360, 780);
+    openBoard("lab_head");
+    cy.get(".o_ops_kpi_cell").should("have.length", 4);
+    cy.get(".o_ops_kpi_label, .o_ops_kpi_sub").each(($text) => {
+      expect($text[0].scrollWidth, `"${$text.text()}" in full`).to.be.at.most($text[0].clientWidth);
+    });
+    cy.get(".o_ops_kpi_strip").should(($strip) => expect($strip[0].scrollWidth, "the figures fit").to.be.at.most($strip[0].clientWidth));
+  });
 });
