@@ -177,6 +177,7 @@ All user-facing text can be translated, and users choose their language.
 
 - Every label, message, e-mail template, document template and report can be translated.
 - A user switches language from their profile at any time; the screen changes immediately and the choice is remembered.
+- A visitor who is not signed in, such as on the login page, reads Vietnamese unless they choose another language; the browser's language does not choose it.
 - Customers receive e-mails and documents in their own preferred language.
 - A new language is added by installing it and translating the texts; no code change is needed.
 - Fall back to the default language when a text is not translated yet.

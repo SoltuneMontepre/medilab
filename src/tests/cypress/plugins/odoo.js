@@ -36,8 +36,11 @@ function odooTasks(baseUrl, password) {
     const page = await request(null, "/web/login");
     const body = new URLSearchParams({ login, password, csrf_token: csrfToken(await page.response.text(), "/web/login") });
     const signedIn = await request(page.cookie, "/web/login", { method: "POST", body });
-    if (signedIn.response.status !== 303 && signedIn.response.status !== 302) {
-      throw new Error(`Signing in as ${login} failed.`);
+    const { status } = signedIn.response;
+    if (status !== 303 && status !== 302) {
+      // Odoo answers a login or password it refuses with the sign-in page again.
+      const reason = status === 200 ? "the login or password was refused" : "the server answered " + status;
+      throw new Error(`Signing in as ${login} failed: ${reason}.`);
     }
     return signedIn.cookie;
   }
@@ -128,7 +131,12 @@ function odooTasks(baseUrl, password) {
     return { status: response.status, location: location.pathname };
   }
 
-  return { odooCall: callSigning, odooPortalPost: portalPost, ...settingsTasks(call) };
+  return {
+    odooCall: callSigning,
+    odooPortalPost: portalPost,
+    odooForget: (login) => sessions.delete(login),
+    ...settingsTasks(call),
+  };
 }
 
 module.exports = { odooTasks };

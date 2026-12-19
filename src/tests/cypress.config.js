@@ -4,6 +4,7 @@ const { odooTasks } = require("./cypress/plugins/odoo");
 const { executionTasks } = require("./cypress/plugins/execution");
 const { payosTasks } = require("./cypress/plugins/payos");
 const { signingTasks } = require("./cypress/plugins/signing");
+const { demoLanguages } = require("./cypress/plugins/languages");
 const { appendFileSync } = require("node:fs");
 
 const demoPassword = process.env.MEDILAB_DEMO_PASSWORD || "demo";
@@ -57,7 +58,24 @@ module.exports = defineConfig({
           return null;
         },
       });
-      on("after:run", () => execution.cleanup());
+      const languages = demoLanguages(backend.odooCall, backend.odooPortalPost, backend.odooForget);
+      on("before:run", () => languages.useEnglish());
+      // A failed scheduling cleanup is the failure reported; a failed language reset after it is only logged.
+      on("after:run", async () => {
+        let failure;
+        try {
+          await execution.cleanup();
+        } catch (error) {
+          failure = error;
+        }
+        try {
+          await languages.useVietnamese();
+        } catch (error) {
+          if (!failure) throw error;
+          console.error(error.message);
+        }
+        if (failure) throw failure;
+      });
       return config;
     },
   },

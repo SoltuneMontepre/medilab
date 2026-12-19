@@ -79,7 +79,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
     addToCart("Lead (Pb)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     cy.contains("p", "is in the sales queue.")
       .invoke("text")

@@ -141,17 +141,17 @@ describe("WF-01 manual test cases", () => {
     // The browser asks for the address first; the server refuses a form sent without it all the same.
     cy.get("#collection_address").should("have.attr", "required");
     cy.get("#collection_address").invoke("removeAttr", "required");
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.location("pathname").should("eq", "/cart/details");
     cy.contains(".alert-danger", "Give the address the samples are picked up from.").should("be.visible");
-    cy.get("form[action='/cart/submit']").should("exist");
+    cy.get("form[action$='/cart/submit']").should("exist");
     cy.get("#collection_method_pickup").should("be.checked");
     cy.get("#collection_time_morning").should("be.checked");
     cy.get("#collection_note").should("have.value", note);
     cy.get("#collection_address").should("be.visible").and("have.value", "");
     step("With a pickup address the order is submitted");
     cy.get("#collection_address").type("12 Nguyễn Huệ, Quận 1");
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted").should("be.visible");
   });
 

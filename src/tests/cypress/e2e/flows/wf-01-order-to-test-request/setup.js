@@ -1,4 +1,4 @@
-import { callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { callAs, frontendPath, portalPostAs, refAs } from "../../../support/odoo";
 import { helper } from "../../../support/steps";
 
 const SALES = "demo.sales";
@@ -81,7 +81,7 @@ export function addToCart(name, sampleType) {
   cy.contains("form h3, .card h3", name)
     .then(($heading) => {
       const $productForm = $heading.closest("form");
-      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
+      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action$='/catalog/add']");
       cy.wrap($form).should("have.length", 1).within(() => {
         if (sampleType && $form.find("select[name=sample_type_id]").length) {
           cy.get("select[name=sample_type_id]").select(sampleType);
@@ -94,7 +94,7 @@ export function addToCart(name, sampleType) {
 // The customer goes on from the cart to the order's details, keeping the date chosen in the cart.
 export function continueToDetails() {
   cy.contains("button[form=o_medilab_cart_form]", "Continue").click();
-  cy.location("pathname").should("eq", "/cart/details");
+  cy.location("pathname").should("match", frontendPath("/cart/details"));
 }
 
 // Cancels drafts the customer left on the portal, which would otherwise become their cart.
