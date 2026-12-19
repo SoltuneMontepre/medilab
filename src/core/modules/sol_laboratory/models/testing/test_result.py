@@ -387,7 +387,12 @@ class TestResult(models.Model, TestResultBase):
     @api.depends("booking_id")
     def _compute_started_at(self):
         for result in self:
-            result.started_at = result.replaces_id.started_at if result.replaces_id else result.booking_id.starts_at
+            if result.replaces_id:
+                result.started_at = result.replaces_id.started_at
+                continue
+            # Entering the result starts the measurement, so a booking whose slot has not begun yet started then.
+            start = result.booking_id.starts_at
+            result.started_at = min(start, result.entered_at) if start and result.entered_at else start
 
     @api.depends("value", "value_decimals", "value_text")
     @api.depends_context("lang")

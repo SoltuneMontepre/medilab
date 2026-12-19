@@ -130,6 +130,17 @@ class TestEarlyPull(SchedulingCase, LocationCase):
         # The weighing ends when the measurement finished and the digestion after it is dropped.
         self.assertEqual(self.room_times(booking), [(MONDAY, MONDAY + 20 * MINUTE)])
 
+    def test_a_measurement_finished_before_its_slot_keeps_no_event_or_rooms(self):
+        booking = self.run_of(AFTERNOON, self.tester)
+        event = booking.calendar_event_id
+        booking.action_start()
+
+        with freeze_time(MONDAY + 20 * MINUTE):
+            booking.action_done()
+
+        self.assertEqual((booking.status, booking.starts_at), ("done", AFTERNOON))
+        self.assertFalse(booking.calendar_event_id | booking.room_event_ids | event.exists())
+
     def test_a_run_keeps_its_rooms_until_its_last_measurement_finishes(self):
         start = MONDAY + 15 * MINUTE
         run = self.run_of(start, self.tester, self.other_tester)

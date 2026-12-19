@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from freezegun import freeze_time
 
 from odoo.exceptions import AccessError, UserError
@@ -24,6 +26,19 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertEqual(result.started_at, MONDAY)
         self.send(result)
         self.assertEqual(booking.status, "done")
+
+    def test_a_result_entered_before_its_booking_starts_takes_its_entry_as_the_start(self):
+        booking = self.schedule(self.test, self.tester)
+        entered = booking.starts_at - timedelta(hours=11)
+
+        with freeze_time(entered):
+            result = self.enter()
+            self.send(result)
+
+        self.assertEqual((result.booking_id, result.started_at), (booking, entered))
+        self.assertEqual((booking.status, booking.finished_at), ("done", entered))
+        # The measurement never used the slot, so the tester's calendar shows nothing of it.
+        self.assertFalse(booking.calendar_event_id | booking.room_event_ids)
 
     def test_a_result_saved_with_its_start_keeps_the_booking_and_machine(self):
         # The result form sends the start the tester may correct, which must not empty the booking and machine.
