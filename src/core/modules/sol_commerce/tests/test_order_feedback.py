@@ -91,6 +91,6 @@ class TestOrderFeedback(SupportCase):
 
         self.assertEqual((arch.get("create"), arch.get("edit")), ("false", "false"))
         self.assertEqual(
-            set(arch.xpath("//field/@name")),
+            {field.get("name") for field in arch.iter("field")},
             {"res_name", "partner_id", "rated_partner_id", "rating", "rating_text", "feedback", "create_date"},
         )

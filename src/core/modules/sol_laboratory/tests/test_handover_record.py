@@ -262,14 +262,16 @@ class TestHandoverRecord(RequestCase):
         form = self.new_record_form()
         self.assertEqual(len(form.sample_ids), 0)
 
-        with self.assertRaisesRegex(UserError, self.record.code):
+        with self.assertRaises(UserError) as refusal:
             form.save()
+
+        self.assertIn(self.record.code, refusal.exception.args[0])
 
         self.assertEqual(self.env[MODEL_HANDOVER_RECORD].search([("request_id", "=", self.request.id)]), self.record)
 
     def test_a_draft_keeps_at_least_one_sample(self):
         with self.assertRaises(UserError):
-            self.record.write({"sample_ids": [Command.delete(self.record.sample_ids.id)]})
+            self.record.write({"sample_ids": [Command.delete(persisted_id(self.record.sample_ids))]})
 
         self.assertTrue(self.record.sample_ids)
 
