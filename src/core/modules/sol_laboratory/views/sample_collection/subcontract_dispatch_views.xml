@@ -87,8 +87,8 @@
                     <group>
                         <group>
                             <field name="subcontractor_id" readonly="status != 'draft'" />
-                            <field name="sent_date" readonly="status not in ('draft', 'sent')" />
-                            <field name="expected_date" readonly="status not in ('draft', 'sent')" />
+                            <field name="sent_date" invisible="status == 'draft'" readonly="status != 'sent'" />
+                            <field name="expected_date" invisible="status == 'draft'" readonly="status != 'sent'" />
                             <field name="received_date" invisible="status != 'received'" />
                             <field name="failure_reason" invisible="not failure_reason" />
                             <field name="report_filename" invisible="1" />

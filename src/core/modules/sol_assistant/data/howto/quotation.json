@@ -1882,7 +1882,7 @@
       "roles": [
         "sales"
       ],
-      "result": "The Payment tab shows the payment method, advance, balance, payment requests and recorded payments.",
+      "result": "The Payment tab shows the advance, balance, payment requests and recorded payments.",
       "source": [
         "sol_commerce/views/orders/sale_order_views.xml",
         "sol_commerce/models/invoicing/sale_order.py"

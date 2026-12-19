@@ -26,8 +26,7 @@ FINISHED_ORDER_STATUSES = ("completed", "cancelled")
 REVIEW_WAITING = "pending"
 QUOTATION_FOLLOW_UPS = ("unpaid", "paid", "accepted", "declined", "expired", "revising")
 QUOTATION_STATUSES = ("sent", "accepted", "declined", "expired", "replaced")
-# How a customer pays, how much in advance and when the balance is due, as the Send quotation dialog asks.
-PAYMENT_METHODS = ("online", "bank_transfer", "cash")
+# How much is paid in advance and when the balance is due, as the Send quotation dialog asks.
 ADVANCE_MODES = ("none", "full", "percentage", "fixed")
 BALANCE_DUE = ("at_collection", "before_report")
 # The accountant's group, whose members confirm and reject payments, and the administrator's.

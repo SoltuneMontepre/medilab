@@ -338,16 +338,24 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                 "previous_start": fields.Datetime.to_string(task.proposed_previous_start),
             }
 
+        can_tick_steps = self.env["medilab.sample.test.step"].has_access("write")
+        logged = task.sudo().step_log_ids.sorted("sequence")
+        step_rows = (
+            [(line.id, line.method_step_id, line.done) for line in logged]
+            if logged
+            else [(step.id, step, None) for step in task.method_step_ids.sorted("sequence")]
+        )
         steps = [
             {
-                "id": step.id,
+                "id": row_id,
                 "sequence": step.sequence,
                 "minutes": step.duration_minutes,
                 "instruction": step.instruction or "",
                 "location": step.location_id.display_name or "",
-                "note": step.note or "",
+                "done": done,
+                "can_tick": can_tick_steps,
             }
-            for step in task.method_step_ids.sorted("sequence")
+            for row_id, step, done in step_rows
         ]
 
         bookings = []
@@ -473,7 +481,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     and not task.is_collection
                     and status in ("assigned", "in_progress")
                 ),
-                "book_machine": bool(task.can_book_machine or task.can_propose_booking),
+                "book_machine": bool(task.can_book_machine or task.can_propose_booking or task.can_book_result_machine),
                 "trip_record": bool(task.can_open_trip_record),
                 "assign": bool(open_editable),
                 "assign_sample": bool(is_testing and open_editable),

@@ -8,7 +8,7 @@ How it moves:
 2. **Submitted**: the customer submits the cart, and the order waits in the unclaimed queue, oldest first.
 3. **Claimed**: a salesperson claims it, completes its details and sends its quotation, after the Head of Sales's approval when a discount or the total is above the thresholds.
 4. **Confirmed**: once the customer pays the advance in full, or accepts on credit when allowed, Sales confirms it, which creates and confirms its test request with its samples and sample tests.
-5. **Completed** when its test report is issued; Sales is told and starts the report's delivery.
+5. **Completed** when its test report is issued; Sales is told and starts the report's delivery. The customer sees the report delivery method, the address it goes to by post or e-mail, and the report language on the order page.
 
 An order can be **cancelled** by Sales before its samples are collected; a customer asks for it with a cancellation request. MediLab does not cancel an order once its samples are collected, and takes no change request on an order yet: Sales turns to the Head of Sales. Once confirmed, its content changes only through a revised quotation the customer accepts.
 

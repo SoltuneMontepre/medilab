@@ -59,15 +59,6 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button
-                        name="action_request_sign"
-                        type="object"
-                        string="Sign"
-                        class="btn-primary"
-                        confirm="Sign the prepared PDF you reviewed? The last signature issues it once its PDF is stored."
-                        context="{'medilab_reviewed_candidate_id': candidate_id}"
-                        invisible="not approval_can_sign or basis_unconfirmed"
-                    />
-                    <button
                         name="action_confirm_basis"
                         type="object"
                         string="Confirm Comparison Basis"
@@ -82,7 +73,7 @@
                         string="Reject"
                         class="btn-danger"
                         context="{'default_report_id': id}"
-                        invisible="not approval_can_reject"
+                        invisible="not approval_can_reject or has_candidate"
                     />
                     <button
                         name="action_open_delivery_start"
@@ -140,6 +131,7 @@
                         name="%(action_medilab_change_request_raise)d"
                         type="action"
                         string="Request a Change"
+                        class="btn-primary"
                         context="{'default_document_model': 'medilab.test.report', 'default_document_id': id}"
                         invisible="status not in ('issued', 'delivered')"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"

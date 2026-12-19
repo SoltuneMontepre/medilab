@@ -247,7 +247,7 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
         now = fields.Datetime.now()
         if self.expected_collection_date:
             return self._collection_start(self.expected_collection_date)
-        if self.advance_method and self.advance_method != ADVANCE_NONE:
+        if self.advance_mode and self.advance_mode != ADVANCE_NONE:
             deadline = self.payment_deadline
             if not deadline or deadline <= now:
                 days = (

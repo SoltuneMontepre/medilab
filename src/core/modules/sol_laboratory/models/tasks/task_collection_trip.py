@@ -47,6 +47,11 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         can_confirm_arrival = fields.Boolean(compute="_compute_can_confirm_arrival")
         # True while a signed handover record lists a sample of the collection in good condition that has not arrived.
         awaits_arrival = fields.Boolean(compute="_compute_awaits_arrival")
+        # True while a sample of the handover table waits for labels to be printed, to be marked attached, or to be handed
+        # over, which the matching bulk button acts on.
+        has_labels_to_print = fields.Boolean(compute="_compute_handover_bulk")
+        has_labels_to_attach = fields.Boolean(compute="_compute_handover_bulk")
+        has_samples_to_hand_over = fields.Boolean(compute="_compute_handover_bulk")
         # True when the current user took the collection and its trip has a handover record, draft or signed, to open.
         can_open_trip_record = fields.Boolean(compute="_compute_can_open_trip_record")
 
@@ -291,3 +296,42 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         if not record:
             raise UserError(self.env._("Start the collection of %s first.", self.name))
         return record.with_env(self.env)._get_records_action()
+
+    @api.depends("type_id", "document_model", "document_id", "status")
+    def _compute_handover_bulk(self):
+        for task in self:
+            steps = set(task._handover_table_samples().mapped("handover_step"))
+            task.has_labels_to_print = "print" in steps
+            task.has_labels_to_attach = "attach" in steps
+            task.has_samples_to_hand_over = "hand_over" in steps
+
+    def _handover_samples(self, step):
+        """The samples of the collection that wait for the given handover step."""
+        self.ensure_one()
+        return self._handover_table_samples()._in_step(step)
+
+    def _handover_table_samples(self):
+        """The samples the task's handover table lists."""
+        self.ensure_one()
+        return self._collection_samples()
+
+    def action_print_task_labels(self):
+        self.ensure_one()
+        samples = self._handover_samples("print")
+        if not samples:
+            raise UserError(self.env._("No label is left to print."))
+        return samples.action_print_label_step()
+
+    def action_attach_task_labels(self):
+        self.ensure_one()
+        samples = self._handover_samples("attach")
+        if not samples:
+            raise UserError(self.env._("No printed label is waiting to be attached."))
+        samples.action_attach_label()
+
+    def action_hand_over_task_samples(self):
+        self.ensure_one()
+        samples = self._handover_samples("hand_over")
+        if not samples:
+            raise UserError(self.env._("No sample is ready to hand over: print and attach its label first."))
+        samples.action_hand_over_step()

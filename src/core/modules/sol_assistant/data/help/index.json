@@ -671,6 +671,37 @@
       "module": "sol_laboratory"
     },
     {
+      "file": "understand-result-assessment.md",
+      "title": "What do LOD, LOQ, the limit, the system assessment and the conclusion mean on a result?",
+      "keywords": [
+        "LOD",
+        "LOQ",
+        "limit of detection",
+        "limit of quantification",
+        "QCVN",
+        "regulation limit",
+        "acceptance limit",
+        "system assessment",
+        "conclusion",
+        "override",
+        "reason",
+        "usual range",
+        "past results",
+        "below LOQ",
+        "not detected",
+        "needs assessment",
+        "giới hạn phát hiện",
+        "giới hạn định lượng",
+        "quy chuẩn",
+        "đánh giá của hệ thống",
+        "kết luận"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "enter-test-result.md",
       "title": "How do I enter and send a test result?",
       "keywords": [

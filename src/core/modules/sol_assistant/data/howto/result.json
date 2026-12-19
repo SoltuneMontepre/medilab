@@ -166,13 +166,14 @@
         "states": ["none", "requested"],
         "permission": "edit",
         "who": "Whoever edits the draft result; on a result awaiting approval, only its approver, for a result a subcontractor entered on the portal, before anyone signs",
-        "other": "Shown only when the sample's regulation limits the parameter; required before sending or approving, a value outside the limit cannot pass, and without a limit for the sample's type only Insufficient Basis is accepted."
+        "other": "Shown only when the sample's regulation limits the parameter; required before sending or approving; it starts as the system's assessment, and a different conclusion, such as a pass for a value outside the limit, needs a reason. Without a limit for the sample's type only Insufficient Basis is accepted."
       },
       "roles": ["tester", "head-of-department"],
-      "result": "The conclusion is saved and printed with the limit on the report.",
+      "result": "The conclusion is saved and printed with the limit on the report; the system assessment stays on the result beside it, and a conclusion that differs from it needs a reason in Reason for concluding differently from the system.",
       "source": [
         "sol_laboratory/views/testing/test_result_views.xml",
         "sol_laboratory/models/testing/test_result.py:_check_conclusion",
+        "sol_laboratory/models/testing/test_result_conclusion.py:_check_conclusion_reason",
         "sol_laboratory/models/testing/test_result.py:_compute_can_assess_conclusion",
         "sol_laboratory/models/testing/test_result_check.py:action_sign"
       ],

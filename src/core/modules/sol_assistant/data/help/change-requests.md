@@ -4,6 +4,8 @@ A change request is how you change a document whose process is completed, such a
 
 **Who raises one.** A person allowed to edit that document type, or to deliver reports for a report, raises a change request with the proposed changes and the reason.
 
+**On a report.** Press **Request a Change** on the issued report. The window names the report. Anyone who may edit results sees a table of the report's results: tick the ones to correct, or press **Select All** or **Clear**, and write what to change in each row; the shared details apply to a row left empty. **Raise** stays unavailable until a result is ticked. Each ticked result becomes its own change request that joins the report's. A result that already has an open change request is refused. Sales and sample delivery staff, who cannot edit results, raise the request on the report as a whole.
+
 **How it is decided.** The change request follows an approval chain defined per document type, for example the Head of Department for a test result and the Lab Head for a test report.
 
 **Statuses.** Anyone concerned can follow its status: requested, approved, rejected, applied. The requester sees the status at every step.

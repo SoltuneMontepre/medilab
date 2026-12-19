@@ -318,6 +318,11 @@ export class TaskDrawer extends Component {
         }
     }
 
+    async toggleStep(step) {
+        await this.orm.call("medilab.sample.test.step", "action_toggle_done", [[step.id]]);
+        await this.loadDetail(this.props.taskId, { silent: true });
+    }
+
     async triggerAction(actionKey) {
         if (actionKey === "cancel" && !this.state.confirmCancel) {
             this.state.confirmCancel = true;

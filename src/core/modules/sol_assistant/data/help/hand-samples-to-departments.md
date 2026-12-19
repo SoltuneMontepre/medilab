@@ -3,9 +3,10 @@ Keywords: hand over samples, department handover, handover task, scan label, del
 Receiving a sample hands it to nobody. You hand labelled, received samples over to each department that tests them (bàn giao tới phòng ban).
 
 - In Medilab Mobile: scan the samples' labels and choose the department.
-- On the web: select the samples and the department.
+- On the web, on the collection task: the Samples tab is a table of its samples with the departments each goes to and its status, each in its own colour; the buttons of a row show the step it needs: print label, mark attached, hand over. **Bulk Print Labels**, **Bulk Mark Attached** and **Bulk Hand Over** each show only while a sample waits for that step and act on every such sample; each row has the same buttons for one sample, and **Take Back Handover** for a handover no department has received yet, so a wrong handover can be redone. A handover a department received cannot be taken back.
+- On the web, from the list of samples: select them and press **Hand Over**; review the labels, **Print Label**, tick that the labels are attached, then **Confirm Handover**. Each sample goes to every department that still tests it.
 
-Only the departments that test a sample are offered. A sample tested by two departments needs one handover to each, and shows both handovers and which department has received it. Handing over a sample with no printed label, or to a department that tests none of its parameters, is refused.
+Only the departments that test a sample are offered. A sample tested by two departments needs one handover to each, and shows both handovers and which department has received it. Handing over a sample whose label is not printed and attached, or to a department that tests none of its parameters, is refused.
 
 A handover is delivering until the department records when and by whom it received the sample; it is then received. The first receipt sets the sample to in department. The testing tasks of a sample's tests enter a department's queue when that department scans the sample's label.
 
