@@ -54,6 +54,8 @@ $ml-dash-tones: (
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    // Auto margins stop a flex item stretching, so the width keeps the content from sizing the page.
+    width: 100%;
     max-width: 96rem;
     margin: 0 auto;
     padding: 1.5rem 2rem 2.5rem;

@@ -65,7 +65,10 @@ patch(ListRenderer.prototype, {
         }
         table.classList.remove("o_ml_record_cards");
         const headers = Array.from(table.tHead?.rows[0]?.cells ?? []);
+        // A list leads with its record's identifier, whatever its field is called.
+        const identifier = headers.find(cell => cell.dataset.name);
         const keys = headers.filter(cell =>
+            cell === identifier ||
             /(^|_)(name|code|reference|ref|status|state|stage_id)$/.test(cell.dataset.name) ||
             cell.classList.contains("o_list_button")
         );

@@ -127,7 +127,7 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         labels = self.sample_ids._samples_for_labels()
         labels._mark_labels_printed()
         self.printed = True
-        return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels)
+        return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels, config=False)
 
     def action_confirm(self):
         """Hand each department its samples, once the labels are printed and staff confirm they are attached."""

@@ -4,7 +4,7 @@ Once the laboratory has recorded an accreditation certificate, an in-house sampl
 
 A test is locked when it is created outside the scope, or later when its certificate expires, is archived or loses the line, or its way changes to one no line covers. A test that only an expired certificate marked Renewal Pending covers is not locked; its report is held instead until quality assurance approves the lapse's risk assessment. Its bookings that have not started then go back to the plan; a result already sent for approval is approved as usual. When the plan chooses a test's way of testing, it chooses only ways that keep the test accredited while one exists; an unlocked test may be planned on any way.
 
-Only the Lab Head unlocks:
+Only the Lab Head and the administrator unlock:
 
 1. Open the sample test and press **Unlock**, or select several in the Sample Tests list with the **Locked** filter and choose **Unlock Outside Accreditation** from the actions.
 2. Give the reason and press **Unlock**. The test records who unlocked it, when and why, and is planned again.

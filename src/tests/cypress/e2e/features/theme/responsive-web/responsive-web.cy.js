@@ -1,5 +1,7 @@
-import { call } from "../../../../support/odoo";
+import { call, callAs } from "../../../../support/odoo";
 import { MENU } from "../../../../support/menus";
+
+const ADMINISTRATOR = "demo.administrator";
 
 describe("Staff screens on phones and tablets", () => {
   beforeEach(() => cy.signInAs("sample_delivery_staff"));
@@ -41,6 +43,36 @@ describe("Staff screens on phones and tablets", () => {
     cy.viewport(1440, 900);
     cy.get(".o_list_table thead").should("be.visible");
     cy.get(".o_ml_layout_toggle:visible").should("not.exist");
+  });
+
+  it("TC-F1136-1 keeps each sample test's sample code readable on a tablet, and the table on a desktop", () => {
+    const clipped = (cell) =>
+      [cell, ...cell.querySelectorAll("*")].some(
+        (element) =>
+          element.scrollWidth > element.clientWidth &&
+          cell.ownerDocument.defaultView.getComputedStyle(element).overflowX !== "visible",
+      );
+    cy.signInAs("tester");
+    // A long storage location takes room from the other columns, as one does in the laboratory.
+    call("medilab.sample.test", "search_read", [[["is_mine", "=", true], ["status", "not in", ["approved", "cancelled"]]]], {
+      fields: ["sample_id"],
+      limit: 1,
+    }).then(([test]) => {
+      expect(test, "an open sample test of the tester").to.exist;
+      callAs(ADMINISTRATOR, "medilab.sample", "write", [[test.sample_id[0]], { storage_location: "Fridge 1, shelf 2, box 14 beside the intake bench" }]);
+    });
+    cy.visit("/odoo/sample-tests");
+    for (const width of [900, 950, 1000, 1050, 1100, 1150]) {
+      cy.viewport(width, 860);
+      cy.get(".o_list_renderer .o_data_row td[name=sample_id]").should(($cells) => {
+        expect($cells.length, "sample tests").to.be.at.least(1);
+        for (const cell of $cells) {
+          expect(clipped(cell), `${cell.textContent.trim()} in full at ${width} px`).to.equal(false);
+        }
+      });
+    }
+    cy.viewport(1440, 900);
+    cy.get(".o_list_table thead").should("be.visible");
   });
 
   it("marks the current phone menu entry and opens the original account preferences", () => {
