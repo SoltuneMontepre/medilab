@@ -420,6 +420,10 @@ $plan-timeline-narrow: 30rem;
     font-weight: 600;
 }
 
+.o_plan_status_start {
+    flex: none;
+}
+
 .o_plan_item_due {
     flex: none;
     min-width: 0;

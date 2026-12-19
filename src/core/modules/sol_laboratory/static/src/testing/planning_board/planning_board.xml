@@ -60,7 +60,11 @@
             <span class="o_plan_item_end">
                 <span t-attf-class="o_plan_status o_plan_tone_{{status.tone}}" t-att-title="status.title">
                     <i class="oi" t-att-data-icon="status.icon" aria-hidden="true"/>
-                    <span class="text-truncate" t-out="status.text"/>
+                    <t t-if="status.start">
+                        <span t-if="status.machine" class="text-truncate" t-out="status.machine"/>
+                        <span class="o_plan_status_start"><t t-if="status.machine">· </t><t t-out="status.start"/></span>
+                    </t>
+                    <span t-else="" class="text-truncate" t-out="status.text"/>
                 </span>
                 <span t-if="late" t-attf-class="o_plan_item_due o_plan_text_{{late.tone}}" t-att-title="late.title" t-out="late.text"/>
             </span>

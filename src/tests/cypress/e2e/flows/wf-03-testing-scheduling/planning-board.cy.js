@@ -71,8 +71,9 @@ function checkGroups(queue, { searching = false } = {}) {
   });
 }
 
-// Checks that each line's label and lateness read in full and that the labels line up; the move a test asks for may be
-// longer than its column and shows whole on hover and in the details.
+// Checks that each line's label and lateness read in full and that the labels line up. A slot's start always shows
+// whole, while a machine code longer than the column gives way; the move a test asks for may be longer than its column.
+// Both show whole on hover and in the details.
 function checkLabels(queue, where) {
   const tests = new Map(queue.map((test) => [test.id, test]));
   cy.get(".o_plan_item").should(($items) => {
@@ -80,10 +81,14 @@ function checkLabels(queue, where) {
     for (const item of $items) {
       const test = tests.get(Number(item.dataset.testId));
       const label = item.querySelector(".o_plan_status");
+      const start = label.querySelector(".o_plan_status_start");
       const text = label.querySelector(".text-truncate");
       const due = item.querySelector(".o_plan_item_due");
       lefts.add(Math.round(label.getBoundingClientRect().left));
-      if (!test.move_request) {
+      if (start) {
+        const inside = start.getBoundingClientRect().right <= label.getBoundingClientRect().right + 1;
+        expect(inside, `${test.code}'s start "${start.textContent}" ${where}`).to.equal(true);
+      } else if (!test.move_request) {
         expect(text.scrollWidth, `${test.code}'s label "${text.textContent}" ${where}`).to.be.at.most(text.clientWidth);
       }
       if (due) {
