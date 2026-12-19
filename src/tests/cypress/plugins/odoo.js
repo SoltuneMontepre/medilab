@@ -39,7 +39,8 @@ function odooTasks(baseUrl, password) {
     const { status } = signedIn.response;
     if (status !== 303 && status !== 302) {
       // Odoo answers a login or password it refuses with the sign-in page again.
-      throw new Error(`Signing in as ${login} failed: ${status === 200 ? "the login or password was refused" : `the server answered ${status}`}.`);
+      const reason = status === 200 ? "the login or password was refused" : "the server answered " + status;
+      throw new Error(`Signing in as ${login} failed: ${reason}.`);
     }
     return signedIn.cookie;
   }
