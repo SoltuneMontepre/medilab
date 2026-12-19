@@ -30,6 +30,10 @@ const BRAND = { primary: "#0a4d8c", accent: "#0083ef" };
 // The path MediLab serves code updates at, in the Expo Updates protocol.
 const UPDATES_PATH = "/medilab/api/v1/mobile/updates";
 
+// The VNPT SmartCA app, which the app opens on the signing transaction a Lab Head confirms there: its link scheme for
+// iOS and its package for Android, which the app may only look for once it names them.
+const SMARTCA = { scheme: "vnptsmartca", package: "com.vnptit.vnpt_kyso_v2" };
+
 // The CMake a build on Windows compiles the native libraries with: the Ninja of the Android Gradle plugin's default
 // CMake 3.22.1 cannot reach the long paths of their object files.
 export const WINDOWS_CMAKE_VERSION = "3.31.6";
@@ -48,6 +52,7 @@ export default function appConfig({ config }: ConfigContext): ExpoConfig {
   // A build made for a MediLab served over HTTP, such as the local app, may reach one; other builds use HTTPS only.
   const allowsHttp = serverUrl.startsWith("http:");
   const androidBuild = {
+    manifestQueries: { package: [SMARTCA.package] },
     ...(allowsHttp ? { usesCleartextTraffic: true } : {}),
     ...(process.platform === "win32" ? { cmakeVersion: WINDOWS_CMAKE_VERSION } : {}),
   };
@@ -75,7 +80,10 @@ export default function appConfig({ config }: ConfigContext): ExpoConfig {
     ios: {
       bundleIdentifier: "com.medilab.mobile",
       supportsTablet: true,
-      ...(allowsHttp ? { infoPlist: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } } : {}),
+      infoPlist: {
+        LSApplicationQueriesSchemes: [SMARTCA.scheme],
+        ...(allowsHttp ? { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } : {}),
+      },
     },
     android: {
       package: "com.medilab.mobile",

@@ -209,7 +209,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
           expect(row.ways_out, "its ways out").to.include("outsource");
         });
         cy.get(".o_plan_search input").type(test.code);
-        cy.contains(".o_plan_card", test.code).click();
+        cy.contains(".o_plan_item", test.code).click();
 
         step("Outsource opens the outsource dialog, which puts the test in a draft dispatch");
         cy.contains(".o_plan_drawer .o_plan_way", /^(Outsource|Gửi thầu phụ)$/).click();

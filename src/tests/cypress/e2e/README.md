@@ -44,6 +44,7 @@ src/tests/
         laboratory/shared-intervals/
         ecommerce/mandatory-notices/
         laboratory/department-plan/
+        laboratory/planning-timeline/
         laboratory/machine-conditions/
         laboratory/interruptions/
         ecommerce/portal-bell/
@@ -57,6 +58,7 @@ src/tests/
         laboratory/scheduled-jobs/
         laboratory/task-deadlines/
         laboratory/notice-popup/
+        laboratory/operations-board/
         mobile/support/
       *.cy.js
     support/
@@ -79,7 +81,7 @@ Paths below are relative to `cypress/e2e/`. The issue descriptions use flat path
 | --- | --- | --- | --- | --- |
 | WF-01 | Order to confirmed test request | [#152](https://github.com/SoltuneMontepre/medilab/issues/152) | `flows/wf-01-order-to-test-request/` | `order-to-test-request.cy.js`, `cart-and-claiming.cy.js`, `quotation.cy.js`, `payment-and-confirmation.cy.js` |
 | WF-02 | Sample reception and handover | [#153](https://github.com/SoltuneMontepre/medilab/issues/153) | `flows/wf-02-sample-reception/` | `sample-reception.cy.js`, `sample-portions.cy.js` |
-| WF-03 | Testing assignment and scheduling | [#154](https://github.com/SoltuneMontepre/medilab/issues/154), [#315](https://github.com/SoltuneMontepre/medilab/issues/315) | `flows/wf-03-testing-scheduling/` | `testing-scheduling.cy.js`, `unhappy-paths.cy.js`, `reassignment-reasons.cy.js`, `reassignment-handover.cy.js`, `sample-test-cancellation.cy.js`, `booking-rescheduling.cy.js`, `plan-revision.cy.js`, `notification-integrity.cy.js`, `booking-adjustments.cy.js` |
+| WF-03 | Testing assignment and scheduling | [#154](https://github.com/SoltuneMontepre/medilab/issues/154), [#315](https://github.com/SoltuneMontepre/medilab/issues/315) | `flows/wf-03-testing-scheduling/` | `testing-scheduling.cy.js`, `unhappy-paths.cy.js`, `reassignment-reasons.cy.js`, `reassignment-handover.cy.js`, `sample-test-cancellation.cy.js`, `booking-rescheduling.cy.js`, `plan-revision.cy.js`, `notification-integrity.cy.js`, `booking-adjustments.cy.js`, `planning-board.cy.js` |
 | WF-04 | Result entry and approval | [#155](https://github.com/SoltuneMontepre/medilab/issues/155) | `flows/wf-04-result-approval/` | `result-approval.cy.js` |
 | WF-05 | Outsourced testing | [#156](https://github.com/SoltuneMontepre/medilab/issues/156) | `flows/wf-05-outsourced-testing/` | `outsourced-testing.cy.js`, `outsourcing-suggestions-and-dispatches.cy.js`, `direct-outsourcing.cy.js`, `subcontractor-results.cy.js` |
 | WF-06 | Report signing, release and delivery | [#157](https://github.com/SoltuneMontepre/medilab/issues/157), [#431](https://github.com/SoltuneMontepre/medilab/issues/431), [#432](https://github.com/SoltuneMontepre/medilab/issues/432) | `flows/wf-06-report-release/` | `report-release.cy.js`, `report-preparation.cy.js`, `report-verification.cy.js` |
@@ -156,6 +158,7 @@ Not covered because the feature is not built: a notice to the tester and head wh
 | Open the testing statistics of a period: a head of department sees their department; the Lab Head compares departments and a department filter gives what its head sees. | [#440](https://github.com/SoltuneMontepre/medilab/issues/440) | `features/laboratory/testing-statistics/` | `testing-statistics.cy.js` |
 | Offer the head only people authorized for a testing task's parameter and refuse another, assign an authorized tester, and let only the lab head authorize a person. | [#421](https://github.com/SoltuneMontepre/medilab/issues/421) | `features/laboratory/parameter-authorization/` | `parameter-authorization.cy.js` |
 | Approve the booking the department's plan proposes, which reserves the machine and the calendar and notifies the tester, and mark a test urgent with a reason. | [#422](https://github.com/SoltuneMontepre/medilab/issues/422) | `features/laboratory/department-plan/` | `department-plan.cy.js` |
+| Fold the Planning Board's idle machines and testers into one line, list each machine's late bookings at the start of its row, let only the Lab Head drag a missed one to reschedule it, and still open Book Machine for a dragged test. | [#1107](https://github.com/SoltuneMontepre/medilab/issues/1107) | `features/laboratory/planning-timeline/` | `planning-timeline.cy.js` |
 | Open the order a new notice is about from the portal bell, which lowers its count, mark every notice read without opening it and list them all. | [#920](https://github.com/SoltuneMontepre/medilab/issues/920) | `features/ecommerce/portal-bell/` | `portal-bell.cy.js` |
 | Switch the portal language from the header and the account page, as a customer and as a visitor. | [#451](https://github.com/SoltuneMontepre/medilab/issues/451) | `features/ecommerce/portal-language/` | `portal-language.cy.js` |
 | Reach the catalog, My orders, Support and the account from the portal header, as a customer and as a visitor, and filter My orders. | [#452](https://github.com/SoltuneMontepre/medilab/issues/452), [#499](https://github.com/SoltuneMontepre/medilab/issues/499) | `features/ecommerce/portal-navigation/` | `portal-navigation.cy.js` |
@@ -170,6 +173,7 @@ Not covered because the feature is not built: a notice to the tester and head wh
 | Record planned OverTime for a tester as their head of department; the tester is booked in it only once it is recorded, and moving the booking leaves it. | [#426](https://github.com/SoltuneMontepre/medilab/issues/426) | `features/laboratory/overtime/` | `overtime.cy.js` |
 | See the tester on notifications in the application by default, and a task someone else assigns arrive in the open inbox and raise the messaging menu's counter without a reload. | [#864](https://github.com/SoltuneMontepre/medilab/issues/864), [#865](https://github.com/SoltuneMontepre/medilab/issues/865) | `features/laboratory/notice-popup/` | `notice-popup.cy.js` |
 | Keep a sample or sample test form readable beside its audit log, resize and collapse the panel and keep its width and state, and put it below the form on a narrow window. | [#679](https://github.com/SoltuneMontepre/medilab/issues/679) | `features/theme/audit-log-panel/` | `audit-log-panel.cy.js` |
+| See the Lab Head's figures, the tabs and one list of what needs handling with the machines past their end in view; keep only the overdue orders while their figure is selected; review a scheduling decision's moves in the details; group a head of department's board the same way and keep a tester's day; count only the chosen department's active orders and open tests, as its head does. | [#1106](https://github.com/SoltuneMontepre/medilab/issues/1106), [#1117](https://github.com/SoltuneMontepre/medilab/issues/1117) | `features/laboratory/operations-board/` | `operations-board.cy.js` |
 
 Solution-preparation scenarios follow their approved feature document and demo starting data. Reserving a directory does not settle the open requirements in that issue.
 
