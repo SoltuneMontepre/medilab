@@ -104,10 +104,6 @@ class TaskBooking(models.Model, TaskBookingBase):
         self._own_tasks().booking_ids.filtered(lambda booking: booking.status == "scheduled").action_start()
         return started
 
-    def action_open_step_log(self):
-        self.ensure_one()
-        return self._testing_sample_test().action_open_step_log()
-
     def action_book_machine(self):
         self.ensure_one()
         booking = self._proposed_booking()

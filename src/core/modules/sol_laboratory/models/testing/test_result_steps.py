@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
 
@@ -17,3 +17,21 @@ class TestResultSteps(models.Model, TestResultStepsBase):
     if not TYPE_CHECKING:
         # How many steps of the sample test's method are ticked, such as "3 of 5 steps done".
         step_progress = fields.Char(related="sample_test_id.step_progress")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        results = super().create(vals_list)
+        results._tick_all_steps()
+        return results
+
+    def write(self, vals):
+        written = super().write(vals)
+        if "value" in vals or "value_text" in vals:
+            self._tick_all_steps()
+        return written
+
+    def _tick_all_steps(self):
+        """Entering a result means the steps of the method were done, so the ones not ticked yet are ticked."""
+        for test in self.sudo().sample_test_id:
+            test._sync_step_log()
+            test.step_log_ids.filtered(lambda step: not step.done).write({"done": True})

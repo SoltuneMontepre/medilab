@@ -44,8 +44,6 @@ class SampleTestStep(models.Model, SampleTestStepBase):
         done_at = fields.Datetime(readonly=True)
         # The person who ticked the step as done.
         done_by_id = fields.Many2one(MODEL_PERSON, readonly=True)
-        # What the tester did or noticed in the step.
-        note = fields.Text()
 
     _step_unique = models.Constraint(
         "UNIQUE(sample_test_id, method_step_id)", "A step is logged once for a sample test."
@@ -62,6 +60,11 @@ class SampleTestStep(models.Model, SampleTestStepBase):
         if "done" in vals:
             vals = {**vals, **self._done_values(vals["done"])}
         return super().write(vals)
+
+    def action_toggle_done(self):
+        """Tick the step as done, or untick it."""
+        for step in self:
+            step.done = not step.done
 
     def _done_values(self, done):
         """Who ticked the step and when, or nothing once it is unticked."""

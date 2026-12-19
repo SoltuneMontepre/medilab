@@ -39,17 +39,3 @@ class SampleTestChecklist(models.Model, SampleTestChecklistBase):
                 test.write(
                     {"step_log_ids": [(0, 0, {"method_step_id": step.id}) for step in missing.sorted("sequence")]}
                 )
-
-    def action_open_step_log(self):
-        """Open the steps of the test to tick them off and note what was done."""
-        self.ensure_one()
-        self._sync_step_log()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Steps of %s", self.display_name),
-            "res_model": MODEL_SAMPLE_TEST_STEP,
-            "view_mode": "list",
-            "views": [(self.env.ref("sol_laboratory.view_medilab_sample_test_step_list").id, "list")],
-            "domain": [("sample_test_id", "=", self.id)],
-            "target": "new",
-        }
