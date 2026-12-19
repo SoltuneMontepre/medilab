@@ -25,7 +25,7 @@
         {"name": "routeTest", "label": "Route Test", "section": "o_plan_result", "runs": "medilab.planning.board.action_route_test", "shows": "On a test that has no department"},
         {"name": "decideRequest", "label": "Allow", "section": "o_plan_result", "runs": "medilab.plan.revision.action_approve", "shows": "On a push-back request the person may approve"},
         {"name": "decideRequest", "label": "Refuse", "section": "o_plan_result", "runs": "medilab.plan.revision.action_reject", "shows": "On a push-back request the person may refuse"},
-        {"name": "onDrop", "label": "Drag to the timeline", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_book_slot", "shows": "On a queue card or a timeline bar of a booking the plan proposes; a scheduled or running test cannot be dragged"},
+        {"name": "onDrop", "label": "Drag to the timeline", "section": "o_plan_timeline", "runs": "medilab.planning.board.action_book_slot", "shows": "On a queue line or a timeline bar of a booking the plan proposes; a scheduled or running test cannot be dragged"},
         {"name": "onPullStart", "label": "Drag a scheduled bar", "section": "o_plan_timeline", "runs": "medilab.machine.booking.action_pull_run", "shows": "On a scheduled bar, for the Lab Head"},
         {"name": "assign", "label": "Assign <suggested tester>", "section": "o_plan_drawer", "runs": "openAssigning", "shows": "On an unassigned test the plan suggests a tester for"},
         {"name": "approve", "label": "Approve move", "section": "o_plan_drawer", "runs": "medilab.machine.booking.action_approve_move", "shows": "On a booking whose tester asks to move it"},
@@ -136,7 +136,7 @@
         "states": ["proposed"],
         "permission": "edit",
         "who": "A head of department or the Lab Head",
-        "other": "Drop a queue card on a machine or tester row at a time, or press Book Machine, or Book another machine or tester among its ways out, in the test's details."
+        "other": "Drop a queue line on a machine or tester row at a time, or press Book Machine, or Book another machine or tester among its ways out, in the test's details."
       },
       "roles": ["head-of-department", "lab-head"],
       "result": "The Book Machine dialog opens on the chosen slot and the board reloads after booking.",
