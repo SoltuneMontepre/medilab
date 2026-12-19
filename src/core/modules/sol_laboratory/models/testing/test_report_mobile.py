@@ -97,7 +97,7 @@ class TestReportMobile(models.Model, TestReportMobileBase):
         candidate = (
             self._candidate() if can_read_results and can_read_candidates else self.env[MODEL_TEST_REPORT_CANDIDATE]
         )
-        results = self.result_ids.sorted("id") if can_read_results else self.env[MODEL_TEST_RESULT]
+        results = self.printed_result_ids.sorted("id") if can_read_results else self.env[MODEL_TEST_RESULT]
         conclusions = dict(results._fields["conclusion"]._description_selection(self.env))
         result_statuses = dict(results._fields["status"]._description_selection(self.env))
         return {

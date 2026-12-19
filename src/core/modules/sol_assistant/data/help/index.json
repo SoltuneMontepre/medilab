@@ -1852,6 +1852,7 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
         "docs/glossaries.md"
       ],
       "module": "sol_laboratory"

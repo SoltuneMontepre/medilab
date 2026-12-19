@@ -238,7 +238,7 @@
                             </field>
                         </page>
                         <page string="Results" name="results" groups="sol_laboratory.group_permission_test_result_read_all">
-                            <field name="result_ids">
+                            <field name="printed_result_ids">
                                 <list>
                                     <field name="sample_id" />
                                     <field name="parameter_id" />
