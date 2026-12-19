@@ -28,8 +28,6 @@ from . import (
     res_config_settings,
     res_partner,
     res_users,
-    result_file_column,
-    result_file_format,
     sample_type,
     sampling_requirement,
     subcontractor,
