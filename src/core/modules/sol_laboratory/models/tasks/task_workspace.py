@@ -473,7 +473,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     and not task.is_collection
                     and status in ("assigned", "in_progress")
                 ),
-                "book_machine": bool(task.can_book_machine or task.can_propose_booking),
+                "book_machine": bool(task.can_book_machine or task.can_propose_booking or task.can_book_result_machine),
                 "trip_record": bool(task.can_open_trip_record),
                 "assign": bool(open_editable),
                 "assign_sample": bool(is_testing and open_editable),

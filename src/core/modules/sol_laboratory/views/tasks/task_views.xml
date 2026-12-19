@@ -93,6 +93,8 @@
                 />
                 <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_book_machine" />
                 <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_propose_booking" />
+                <field name="can_book_result_machine" column_invisible="1" />
+                <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_book_result_machine" />
                 <button
                     name="action_assign_sample"
                     type="object"
@@ -307,6 +309,8 @@
                     />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_propose_booking" />
+                    <field name="can_book_result_machine" invisible="1" />
+                    <button name="action_book_machine" type="object" string="Book Machine" class="btn-primary" invisible="not can_book_result_machine" />
                     <button
                         name="action_open_trip_record"
                         type="object"
