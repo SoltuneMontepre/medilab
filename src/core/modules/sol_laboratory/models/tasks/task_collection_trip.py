@@ -291,3 +291,29 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         if not record:
             raise UserError(self.env._("Start the collection of %s first.", self.name))
         return record.with_env(self.env)._get_records_action()
+
+    def _handover_samples(self, step):
+        """The samples of the collection that wait for the given handover step."""
+        self.ensure_one()
+        return self._collection_samples()._in_step(step)
+
+    def action_print_task_labels(self):
+        self.ensure_one()
+        samples = self._handover_samples("print")
+        if not samples:
+            raise UserError(self.env._("No label is left to print."))
+        return samples.action_print_label_step()
+
+    def action_attach_task_labels(self):
+        self.ensure_one()
+        samples = self._handover_samples("attach")
+        if not samples:
+            raise UserError(self.env._("No printed label is waiting to be attached."))
+        samples.action_attach_label()
+
+    def action_hand_over_task_samples(self):
+        self.ensure_one()
+        samples = self._handover_samples("hand_over")
+        if not samples:
+            raise UserError(self.env._("No sample is ready to hand over: print and attach its label first."))
+        samples.action_hand_over_step()

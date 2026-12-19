@@ -137,6 +137,8 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         plan = self._handover_plan()
         if not plan:
             raise UserError(self.env._("Choose the departments to hand the samples over to."))
+        if self.printed:
+            self.sample_ids.action_attach_label()
         for department, samples in plan.items():
             self.env[MODEL_SAMPLE_HANDOVER].hand_over(samples.ids, department.id)
         return {"type": "ir.actions.act_window_close"}
