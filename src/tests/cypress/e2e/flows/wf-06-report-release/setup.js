@@ -195,16 +195,20 @@ export const reviewPdf = helper("reviewPdf", function reviewPdf(report) {
   });
 });
 
-// The lab head's Review PDF on the open report opens the prepared PDF in a window with Sign and Reject beside it.
-export function openReview() {
+// The lab head's Review PDF on the open report opens one window with the prepared PDF, from where they sign or reject
+// the report. Yields the address the window shows the PDF from.
+export function reviewPdfWindow() {
   cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_candidate]:visible").should("have.length", 1).click();
-  return cy.get(".modal:visible .o_field_widget[name=pdf] iframe").should("exist");
-}
-
-// The lab head signs the open report from the window Review PDF opens.
-export function signReviewed() {
-  openReview();
-  return cy.signRecord("action_sign", { dialog: true });
+  cy.get(".modal:visible .modal-footer button[name=action_reject]").should("exist");
+  return cy
+    .get(".modal:visible .o_field_widget[name=pdf] iframe")
+    .invoke("attr", "src")
+    .then((src) => {
+      const file = new URL(src, "http://localhost").searchParams.get("file");
+      expect(file, "the PDF of the review").to.contain("model=medilab.test.report.review").and.to.contain("field=pdf");
+      cy.request(file).its("headers.content-type").should("contain", "application/pdf");
+      return cy.wrap(file, { log: false });
+    });
 }
 
 // The body of the rendered report, as the signed-in user prints it.

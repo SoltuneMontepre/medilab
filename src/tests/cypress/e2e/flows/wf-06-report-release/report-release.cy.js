@@ -1,7 +1,7 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs, taskLabel } from "../../../support/odoo";
 import { search } from "../../../support/form";
-import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, openReview, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 let stalePartnerForCleanup;
@@ -457,12 +457,13 @@ describe("WF-06 feature acceptance criteria", () => {
       reviewPdf(report);
       cy.signInAs("lab_head");
       cy.openRecord(report);
-      openReview();
+      // The lab head rejects the prepared PDF from the window its Review PDF opens.
+      cy.get(`${ACTIONS} button[name=action_open_candidate]:visible`).click();
       cy.get(".modal:visible .modal-footer button[name=action_reject]").click();
-      cy.get(".modal:visible").last().find(".o_field_widget[name=reason] textarea").type("The blank is too high.");
+      cy.get(".modal:visible .o_field_widget[name=reason] textarea").last().type("The blank is too high.");
       cy.readRecord(report, ["status", "write_date"]).then((before) => {
         cy.get(".modal:visible").last().find("button[name=action_reject]").click();
-        cy.get(".modal:visible").last().find(".o_field_widget[name=result_ids].o_field_invalid").should("be.visible");
+        cy.get(".modal:visible .o_field_widget[name=result_ids].o_field_invalid").should("be.visible");
         callRefused(REPORT, "action_reject", [[report.id], "The blank is too high.", []]).should("eq", "Name the results to check again.");
         cy.readRecord(report, ["status", "write_date"]).should("deep.equal", before);
       });

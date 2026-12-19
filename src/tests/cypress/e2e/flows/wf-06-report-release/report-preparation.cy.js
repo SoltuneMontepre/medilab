@@ -1,6 +1,6 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
-import { openReview } from "./setup";
+import { reviewPdfWindow } from "./setup";
 
 const ADMIN = "demo.administrator";
 const LAB_HEAD = "demo.lab_head";
@@ -37,11 +37,12 @@ describe("WF-06 Report preparation", () => {
         cy.get(".o_form_view .alert-info").should("be.visible");
         cy.get(`${ACTIONS} button[name=action_edit_draft]`).should("not.exist");
         cy.get(`${ACTIONS} button[name=action_prepare_pdf]`).should("not.exist");
-        openReview();
-        callAs(LAB_HEAD, "medilab.test.report", "action_open_candidate", [[report.id]]).then((action) => {
-          expect([action.res_model, action.target]).to.deep.equal(["medilab.test.report.review", "new"]);
-          callAs(LAB_HEAD, "medilab.test.report.review", "read", [[action.res_id], ["report_id"]]).its("0.report_id.0").should("eq", report.id);
-        });
+        reviewPdfWindow().then((file) =>
+          cy.request(file).then(({ body }) => {
+            cy.request(`/web/content/${candidate.attachment_id[0]}?download=true`).its("body").should("equal", body);
+          }),
+        );
+        cy.get(".modal:visible .btn-close").click();
         cy.readRecord(report, ["code", "status", "template_version_id", "draft_file_id"]).should((read) => {
           expect(read.code, "reserved number").to.equal(candidate.report_number);
           expect(read.status).to.equal("draft");

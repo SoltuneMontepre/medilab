@@ -81,15 +81,15 @@ class TestReportPreparation(ReportPreparationCase):
         self.assertEqual(printed["report_number"], [report.code])
         self.assertTrue(report.has_candidate and report.candidate_current)
 
-    def test_review_pdf_shows_the_candidate_in_the_review_window(self):
+    def test_review_pdf_opens_one_window_with_the_candidate_to_sign_or_reject(self):
         report, candidate = self.prepared()
 
         action = self.as_person(report, self.lab_head).action_open_candidate()
 
         self.assertEqual((action["res_model"], action["target"]), (MODEL_TEST_REPORT_REVIEW, "new"))
-        review = self.env[MODEL_TEST_REPORT_REVIEW].browse(action["res_id"])
+        review = self.as_person(self.env[MODEL_TEST_REPORT_REVIEW].browse(action["res_id"]), self.lab_head)
         self.assertEqual(review.report_id, report)
-        self.assertEqual(review.pdf, candidate.attachment_id.raw)
+        self.assertEqual(bytes(review.pdf), bytes(candidate.attachment_id.raw))
 
     def test_nobody_edits_the_draft(self):
         report, _candidate = self.prepared()

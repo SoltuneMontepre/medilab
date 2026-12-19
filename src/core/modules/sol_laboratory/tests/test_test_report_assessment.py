@@ -31,7 +31,7 @@ class TestTestReportAssessment(ReportCase):
         self.assertEqual((outside["limit"], outside["conclusion"]), ("", ""))
 
     def test_any_failure_fails_the_compared_scope(self):
-        self.complete(value=0.02, conclusion="fail")
+        self.complete(conclusion="fail", conclusion_reason="The container leaked during transport.")
 
         self.assertEqual(self.printed()["conclusion"], "Does not meet QCVN 01-1:2018/BYT for the compared parameters")
 

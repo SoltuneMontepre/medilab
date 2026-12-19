@@ -36,8 +36,9 @@ class TaskDepartmentHandover(models.Model, TaskDepartmentHandoverBase):
     @api.depends("type_id", "document_model", "document_id")
     def _compute_handover_sample_ids(self):
         for task in self:
-            samples = task._handover_table_samples() if task._is_department_handover() else self.env[MODEL_SAMPLE]
-            task.handover_sample_ids = samples
+            task.handover_sample_ids = (
+                task._handover_table_samples() if task._is_department_handover() else self.env[MODEL_SAMPLE]
+            )
 
     def _is_department_handover(self):
         self.ensure_one()

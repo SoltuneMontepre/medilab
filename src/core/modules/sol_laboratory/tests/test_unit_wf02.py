@@ -143,7 +143,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(sample.status, "received")
         self.assertEqual(sample.condition, "good")
 
-    def test_receiving_a_sample_without_its_count_and_packaging_is_refused(self):
+    def test_receiving_a_sample_without_its_packaging_is_refused(self):
         sample = self.enter_receipt(False, "good")
 
         self.assertRefused(

@@ -178,16 +178,21 @@ class TestQuotationAdvance(OrderCase):
         )
         self.assertAlmostEqual(fixed.payment_request_id.amount, 50000)
 
-    def test_an_advance_needs_a_value_in_range(self):
+    def test_an_advance_needs_a_value_but_no_payment_method(self):
         order = self.make_quotable_order()
-        order.write({"advance_mode": "percentage", "advance_value": 0})
+        order.write({"payment_method": False, "advance_mode": "percentage", "advance_value": 0})
         with self.assertRaises(UserError):
             order.with_user(self.sales).action_send_quotation()
         order.advance_value = 101
         with self.assertRaises(UserError):
             order.with_user(self.sales).action_send_quotation()
-
         self.assertFalse(order.quotation_ids)
+
+        order.advance_value = 100
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(order.quotation_ids.status, "sent")
+        self.assertFalse(order.payment_method)
         self.assertFalse(order.sudo().invoice_ids)
 
     def test_sending_a_second_time_does_not_create_a_second_request(self):

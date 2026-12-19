@@ -162,8 +162,9 @@ class TestSubcontractDispatch(DispatchCase):
 
         self.assertEqual(result.status, "requested")
         self.assertIn("above the regulation limit", result.check_warning or "")
+        self.assertEqual(result.system_assessment, "fail")
         self.as_person(result, self.head).conclusion = "pass"
-        with self.assertRaisesRegex(UserError, r"as Fail; give the reason for concluding otherwise"):
+        with self.assertRaisesRegex(UserError, r"assessed 4.6 mg/g as Fail; give the reason"):
             self.approve(result)
         self.as_person(result, self.head).conclusion = "fail"
         self.approve(result)

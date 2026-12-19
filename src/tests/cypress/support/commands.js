@@ -58,17 +58,23 @@ Cypress.Commands.add("enterSigningCode", () => {
 });
 
 // Signs and, when the session's signing window is closed, enters the code the server asks for. `confirm` accepts the
-// dialog a button asks to confirm in first; with `dialog`, the button is in the footer of the open dialog instead of the
-// form's header.
-Cypress.Commands.add("signRecord", (action = "action_request_sign", { confirm = false, beforeConfirm, dialog = false } = {}) => {
+// dialog a button asks to confirm in first.
+Cypress.Commands.add("signRecord", (action = "action_request_sign", { confirm = false, beforeConfirm } = {}) => {
   const alias = `signing_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   cy.intercept("POST", `/web/dataset/call_button/*/${action}`).as(alias);
-  if (dialog) {
-    cy.get(`.modal:visible .modal-footer button[name="${action}"]:visible`).should("have.length", 1).click();
-  } else {
-    clickAction(action);
-  }
+  clickAction(action);
   if (confirm) cy.get(".modal-footer .btn-primary").click();
+  return cy.wait(`@${alias}`).then(({ response }) => {
+    if (response.body?.result?.res_model !== SIGNING_CONFIRMATION) return undefined;
+    return confirmSigningDialog(beforeConfirm);
+  });
+});
+// Signs the open test report from the window its Review PDF opens, which shows the prepared PDF the signature binds.
+Cypress.Commands.add("signReviewedReport", ({ beforeConfirm } = {}) => {
+  const alias = `review_signing_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  cy.intercept("POST", "/web/dataset/call_button/medilab.test.report.review/action_sign").as(alias);
+  clickAction("action_open_candidate");
+  cy.get(".modal:visible .modal-footer button[name=action_sign]").should("be.visible").click();
   return cy.wait(`@${alias}`).then(({ response }) => {
     if (response.body?.result?.res_model !== SIGNING_CONFIRMATION) return undefined;
     return confirmSigningDialog(beforeConfirm);

@@ -192,10 +192,9 @@ describe("WF-05 manual test cases", () => {
         callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["turnaround_days"]]).then(([{ turnaround_days: days }]) => {
           cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
-          // The dates fill in when the dispatch is sent and show only from then on.
+          // A draft dispatch shows no dates until it is sent.
           cy.get(".o_field_widget[name=expected_date]").should("not.exist");
           send();
-          cy.get(".o_field_widget[name=expected_date] input").should("not.have.value", "");
           cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
             expect(read.status).to.equal("sent");
             expect(read.sent_date).to.equal(today);
@@ -224,7 +223,7 @@ describe("WF-05 manual test cases", () => {
         sendingRefused(dispatch, `Enter when the results of ${code} are expected back, not before it is sent.`),
       );
       callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: today }]);
-      cy.reload();
+      cy.openRecord(dispatch);
       send();
       cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");

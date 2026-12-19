@@ -372,6 +372,7 @@
                                 <field name="regulation_id" />
                                 <field name="regulation_name" />
                                 <field name="regulation_document" invisible="not regulation_document" />
+                                <field name="regulation_url" widget="url" invisible="not regulation_url" />
                                 <div class="text-muted" colspan="2" invisible="comparison_requested">
                                     The regulation sets no limit for this parameter, so it is outside the requested
                                     comparison and takes no conclusion.

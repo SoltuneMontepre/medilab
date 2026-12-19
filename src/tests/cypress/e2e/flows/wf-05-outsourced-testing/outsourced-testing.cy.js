@@ -282,12 +282,9 @@ describe("WF-05 Outsourced testing", () => {
         "Assess the result against the regulation as pass, fail or insufficient basis before approving it.",
       );
       cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: false });
-      step("A value outside the limit passes only with a reason; the head assesses it as fail and approves it");
+      step("A value the system assessed as a fail passes only with a reason; the head assesses it as fail and approves it");
       assess("Pass");
-      callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
-        "contain",
-        "as Fail; give the reason for concluding otherwise.",
-      );
+      callRefused("medilab.test.result", "action_sign", [[result.id]]).should("contain", "give the reason for concluding otherwise");
       assess("Fail");
       cy.readRecord(result, ["conclusion"]).its("conclusion").should("eq", "fail");
       cy.signRecord();

@@ -71,7 +71,7 @@ describe("WF-01 Order to confirmed test request", () => {
         );
         openMenu(MENU.sales, MENU.orders);
         openRow(submitted.name);
-        step("Sales asks for a 30% advance and sends the quotation");
+        step("Sales asks for an advance and sends the quotation");
         sendQuotationAndWait(() => {
           choose("advance_mode", "Phần trăm");
           cy.get(".modal:visible .o_field_widget[name=advance_value] input").clear().type("30");

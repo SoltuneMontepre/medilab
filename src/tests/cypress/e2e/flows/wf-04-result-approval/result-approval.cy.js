@@ -198,7 +198,10 @@ describe("WF-04 Result entry and approval", () => {
       cy.signInAs("tester");
       cy.openRecord(test);
       enterResultOnForm("0.25", false);
-      cy.get(".o_test_result_assessment").should("be.visible").and("contain.text", "Insufficient Basis").and("contain.text", "The regulation gives no usable limit for this value.");
+      cy.get(".o_form_view .o_field_widget[name=system_assessment]").should("contain", "Insufficient Basis");
+      // The regulation card, folded under the result, says why.
+      cy.contains(".o_form_view details.o_test_result_more summary", "Regulation").click();
+      cy.contains(".o_form_view .alert-warning", "can only be assessed as insufficient basis").should("be.visible");
       assess("Insufficient Basis");
       results(test).then(([result]) => {
         step("Only insufficient basis can be chosen, and the tester sends it so");

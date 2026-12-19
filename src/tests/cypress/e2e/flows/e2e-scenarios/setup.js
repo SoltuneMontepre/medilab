@@ -6,7 +6,7 @@ import { CUSTOMERS, orderAt, payAdvance, pickupDay } from "../wf-01-order-to-tes
 import { signedRecord } from "../wf-02-sample-reception/setup";
 import { book } from "../wf-03-testing-scheduling/setup";
 import { PARAMETERS as SUBCONTRACTED, inDays } from "../wf-05-outsourced-testing/setup";
-import { assignToTester, reviewPdf, signReviewed, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
+import { assignToTester, reviewPdf, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
 
 export const SALES = "demo.sales";
 export const HEAD_OF_SALES = "demo.head_of_sales";
@@ -200,8 +200,8 @@ export function labHeadIssues(report) {
   });
   cy.signInAs("lab_head");
   cy.openRecord(report);
-  signReviewed();
-  cy.get(".modal").should("not.exist");
+  cy.signReviewedReport();
+  cy.get(".modal:visible").should("not.exist");
   return cy.then(() => cy.wrap(prepared, { log: false }));
 }
 
