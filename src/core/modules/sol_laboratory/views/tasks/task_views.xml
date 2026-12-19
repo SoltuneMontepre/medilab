@@ -410,7 +410,7 @@
                                     <field name="code" />
                                     <field name="sample_type_id" optional="hide" />
                                     <field name="handover_step" column_invisible="1" />
-                                    <field name="status" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
+                                    <field name="status" widget="badge" decoration-muted="status in ('expected', 'collecting')" decoration-warning="status == 'received'" decoration-info="status == 'in_department'" decoration-primary="status == 'testing'" decoration-success="status in ('completed', 'reported')" decoration-danger="status in ('on_hold', 'rejected')" />
                                     <field name="handover_departments" />
                                     <field name="label_printed_at" optional="hide" />
                                     <field name="label_attached_at" optional="hide" />
@@ -433,7 +433,7 @@
                                     <field name="code" />
                                     <field name="sample_type_id" optional="hide" />
                                     <field name="handover_step" column_invisible="1" />
-                                    <field name="status" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
+                                    <field name="status" widget="badge" decoration-muted="status in ('expected', 'collecting')" decoration-warning="status == 'received'" decoration-info="status == 'in_department'" decoration-primary="status == 'testing'" decoration-success="status in ('completed', 'reported')" decoration-danger="status in ('on_hold', 'rejected')" />
                                     <field name="handover_departments" />
                                     <field name="label_printed_at" optional="hide" />
                                     <field name="label_attached_at" optional="hide" />

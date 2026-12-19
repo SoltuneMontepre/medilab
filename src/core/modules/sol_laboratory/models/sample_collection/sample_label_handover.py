@@ -30,7 +30,7 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
     if not TYPE_CHECKING:
         # When staff confirmed the printed label is attached to the sample.
         label_attached_at = fields.Datetime(string="Label Attached At", readonly=True, copy=False)
-        # The departments the sample goes to, each with where its handover stands.
+        # The departments the sample goes to, handed over or not.
         handover_departments = fields.Char(string="Hand Over To", compute="_compute_handover_step")
         # True while a department has been handed the sample and has not received it, so the handover can be taken back.
         can_take_back_handover = fields.Boolean(compute="_compute_handover_step")
@@ -44,14 +44,9 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
         for sample in self:
             departments = sample._departments_to_hand_over()
             handovers = sample.sudo().handover_ids
-            states = [self.env._("%s (to do)", department.name) for department in departments]
-            states += [
-                self.env._("%(department)s (received)", department=handover.department_id.name)
-                if handover.received_at
-                else self.env._("%(department)s (delivering)", department=handover.department_id.name)
-                for handover in handovers
-            ]
-            sample.handover_departments = format_list(self.env, states)
+            sample.handover_departments = format_list(
+                self.env, (departments | handovers.department_id).sorted("name").mapped("name")
+            )
             sample.can_take_back_handover = any(not handover.received_at for handover in handovers)
             if sample.status not in HANDOVER_STATUSES:
                 sample.handover_step = "wait"
