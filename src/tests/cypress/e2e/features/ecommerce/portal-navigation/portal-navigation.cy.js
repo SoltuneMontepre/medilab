@@ -24,7 +24,7 @@ describe("Portal navigation", () => {
       cy.get("#catalog_sample_type_search").should("be.visible").type(sample);
       cy.get(`.o_select_menu_menu [data-value='${sampleId}']`).should("be.visible").click();
       cy.location("search").should("eq", "");
-      cy.get("form[action='/catalog'] button[type=submit]").click();
+      cy.get("form[action$='/catalog'] button[type=submit]").click();
       cy.location("search").should("include", `sample_type=${sampleId}`).and("include", "name=Coliform");
     });
     cy.get(".o_medilab_catalog_group h3").should("have.length.at.least", 1).each(($name) => {

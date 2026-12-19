@@ -39,7 +39,7 @@ describe("WF-01 Order to confirmed test request", () => {
     cy.contains(".o_medilab_samples_to_hand_over", "Bottled water").should("be.visible");
     cy.get("select[name=parameter_method_id]").should("not.exist");
     continueToDetails();
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     cy.contains("p", "is in the sales queue.")
       .invoke("text")
@@ -167,13 +167,13 @@ describe("WF-01 Order to confirmed test request", () => {
     addToCart("Lead (Pb)", "Bottled water");
     step("The visitor gives a name and an e-mail address and submits the cart");
     continueToDetails();
-    cy.intercept("POST", "/cart/details/save").as("saveDetails");
-    cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
-    cy.get("form[action='/cart/submit'] input[name=email]").type(email);
+    cy.intercept("POST", "**/cart/details/save").as("saveDetails");
+    cy.get("form[action$='/cart/submit'] input[name=name]").type("Lê Văn Khách");
+    cy.get("form[action$='/cart/submit'] input[name=email]").type(email);
     cy.get("label[for=collection_method_drop_off]").click();
     // The page keeps the details a moment after the last change; the visitor submits once they are kept.
     cy.wait("@saveDetails").its("response.statusCode").should("eq", 204);
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     step("The order waits unclaimed in the sales queue");
     callAs("demo.head_of_sales", "sale.order", "search_read", [[["partner_id.email", "=", email]]], {

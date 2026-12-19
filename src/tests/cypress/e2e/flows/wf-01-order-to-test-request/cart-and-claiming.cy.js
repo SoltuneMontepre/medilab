@@ -10,8 +10,8 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
     cy.visit("/catalog");
     addToCart("Bottled water basic", "Bottled water");
     cy.location("pathname").should("match", frontendPath("/cart"));
-    cy.get("form[action='/cart/line']").should("have.length", 1);
-    cy.contains(".list-group-item", "Bottled water basic").find("form[action='/cart/line']").should("exist");
+    cy.get("form[action$='/cart/line']").should("have.length", 1);
+    cy.contains(".list-group-item", "Bottled water basic").find("form[action$='/cart/line']").should("exist");
     refAs("demo.head_of_sales", CUSTOMERS.nuocSach.company)
       .then(({ id }) =>
         callAs(
@@ -44,15 +44,15 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
     becomeVisitor();
     addToCart("Lead (Pb)", "Bottled water");
     continueToDetails();
-    cy.get("form[action='/cart/submit'] input[name=email]").should("have.attr", "required");
+    cy.get("form[action$='/cart/submit'] input[name=email]").should("have.attr", "required");
     // The browser asks for the address first; the server refuses a form sent without it all the same.
-    cy.get("form[action='/cart/submit'] input[name=email]").invoke("removeAttr", "required");
-    cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
+    cy.get("form[action$='/cart/submit'] input[name=email]").invoke("removeAttr", "required");
+    cy.get("form[action$='/cart/submit'] input[name=name]").type("Lê Văn Khách");
     cy.get("label[for=collection_method_drop_off]").click();
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.location("pathname").should("match", frontendPath("/cart/details"));
     cy.contains(".alert-danger", "Enter an e-mail address.");
-    cy.get("form[action='/cart/submit']").should("exist");
+    cy.get("form[action$='/cart/submit']").should("exist");
   });
 
   it("TC-F04-04 keeps the cart after refusing a date that is too early, and the details the visitor entered", () => {
@@ -69,17 +69,17 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
 
       cy.get("label[for=requested_date_none]").click();
       continueToDetails();
-      cy.intercept("POST", "/cart/details/save").as("saveDetails");
-      cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
-      cy.get("form[action='/cart/submit'] input[name=email]").type("priority@example.test");
-      cy.get("form[action='/cart/submit'] input[name=phone]").type("0901234567");
+      cy.intercept("POST", "**/cart/details/save").as("saveDetails");
+      cy.get("form[action$='/cart/submit'] input[name=name]").type("Lê Văn Khách");
+      cy.get("form[action$='/cart/submit'] input[name=email]").type("priority@example.test");
+      cy.get("form[action$='/cart/submit'] input[name=phone]").type("0901234567");
       cy.wait("@saveDetails").its("response.statusCode").should("eq", 204);
 
       cy.visit("/cart");
       continueToDetails();
-      cy.get("form[action='/cart/submit'] input[name=name]").should("have.value", "Lê Văn Khách");
-      cy.get("form[action='/cart/submit'] input[name=email]").should("have.value", "priority@example.test");
-      cy.get("form[action='/cart/submit'] input[name=phone]").should("have.value", "0901234567");
+      cy.get("form[action$='/cart/submit'] input[name=name]").should("have.value", "Lê Văn Khách");
+      cy.get("form[action$='/cart/submit'] input[name=email]").should("have.value", "priority@example.test");
+      cy.get("form[action$='/cart/submit'] input[name=phone]").should("have.value", "0901234567");
     });
   });
 

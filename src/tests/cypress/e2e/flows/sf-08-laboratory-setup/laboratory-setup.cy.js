@@ -59,7 +59,7 @@ function addFromCatalog(name) {
 // Submits the cart from the order's details and yields the order number the confirmation shows.
 function submitCart() {
   continueToDetails();
-  cy.get("form[action='/cart/submit'] button[type=submit]").click();
+  cy.get("form[action$='/cart/submit'] button[type=submit]").click();
   cy.contains("h1", "Order submitted");
   return cy
     .contains("p", "is in the sales queue.")
@@ -208,7 +208,7 @@ describe("SF-08 Laboratory setup", () => {
     clearCarts();
     cy.signInAs("customer");
     addFromCatalog(name);
-    cy.get("form[action='/cart/line']").should("have.length", 1);
+    cy.get("form[action$='/cart/line']").should("have.length", 1);
     cartRow(name).invoke("text").should("match", amount(170));
     cy.contains("main .card-footer", "Total excluding VAT").invoke("text").should("match", amount(170));
     submitCart().then((order) =>

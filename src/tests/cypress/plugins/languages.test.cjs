@@ -4,7 +4,7 @@ const { demoLanguages, ENGLISH_LOGINS } = require("./languages");
 
 const CUSTOMERS = new Set(["demo.customer", "demo.registered", "demo.subcontractor", "portal.anphu"]);
 
-function userServer(langs, refused = new Set()) {
+function userServer(langs, refused = new Set(), unreachable = new Set()) {
   const writes = [];
   const forgotten = [];
   return {
@@ -14,6 +14,7 @@ function userServer(langs, refused = new Set()) {
     async call({ login, model, method, args }) {
       assert.equal(model, "res.users");
       if (!(login in langs)) throw new Error(`Signing in as ${login} failed.`);
+      if (method === "context_get" && unreachable.has(login)) throw new Error(`${login}: res.users.context_get failed: timeout`);
       if (method === "context_get") return { uid: ENGLISH_LOGINS.indexOf(login) + 1, lang: langs[login] };
       if (method === "read") return [{ id: args[0][0], share: CUSTOMERS.has(login) }];
       assert.equal(method, "write");
@@ -94,4 +95,18 @@ test("a user left in Vietnamese is only warned about", async () => {
 
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], new RegExp(refused));
+});
+
+test("a user who cannot be looked up fails the restore, unlike a missing one", async () => {
+  const [unreachable, missing, ...others] = ENGLISH_LOGINS;
+  const langs = Object.fromEntries([unreachable, ...others].map((login) => [login, "en_US"]));
+  const server = userServer(langs, new Set(), new Set([unreachable]));
+  const warnings = [];
+  const languages = demoLanguages(server.call, server.portalPost, server.forget, (message) => warnings.push(message));
+
+  await assert.rejects(languages.useVietnamese(), new RegExp(unreachable));
+
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], new RegExp(missing));
+  assert.ok(others.every((login) => langs[login] === "vi_VN"));
 });

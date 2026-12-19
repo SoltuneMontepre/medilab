@@ -81,7 +81,7 @@ export function addToCart(name, sampleType) {
   cy.contains("form h3, .card h3", name)
     .then(($heading) => {
       const $productForm = $heading.closest("form");
-      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
+      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action$='/catalog/add']");
       cy.wrap($form).should("have.length", 1).within(() => {
         if (sampleType && $form.find("select[name=sample_type_id]").length) {
           cy.get("select[name=sample_type_id]").select(sampleType);

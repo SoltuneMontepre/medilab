@@ -23,6 +23,8 @@ const ENGLISH_LOGINS = [
 const ENGLISH = "en_US";
 const VIETNAMESE = "vi_VN";
 const SETTINGS = "/my/settings";
+// The sign-in a login the database lacks fails with, as cypress/plugins/odoo.js reports it.
+const MISSING = /^Signing in as .+ failed\.$/;
 
 function demoLanguages(call, portalPost, forget, warn = console.warn) {
   // A staff member writes their language in their preferences; a customer, who may not write their user record,
@@ -49,7 +51,8 @@ function demoLanguages(call, portalPost, forget, warn = console.warn) {
       try {
         user = await call({ login, model: "res.users", method: "context_get" });
       } catch (error) {
-        warn(`${login} is skipped: ${error.message}`);
+        if (MISSING.test(error.message)) warn(`${login} is skipped: ${error.message}`);
+        else failures.push(`${login}: ${error.message}`);
         continue;
       }
       if (user.lang === lang) continue;
