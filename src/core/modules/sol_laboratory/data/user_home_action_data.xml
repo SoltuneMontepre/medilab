@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- People open the application on their own tasks rather than on Discuss. -->
+    <record id="default_user_home_action" model="ir.default">
+        <field name="field_id" ref="base.field_res_users__action_id" />
+        <field name="json_value" eval="str(ref('sol_laboratory.action_medilab_task_mine'))" />
+    </record>
+</odoo>

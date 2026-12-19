@@ -174,6 +174,7 @@
         "views/testing/testing_statistic_views.xml",
         "views/system/settings_screen_views.xml",
         "views/system/menus.xml",
+        "data/user_home_action_data.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [
