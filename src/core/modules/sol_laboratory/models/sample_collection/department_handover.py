@@ -68,11 +68,26 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             raise UserError(
                 self.env._("No department is left to hand %s over to.", format_list(self.env, finished.mapped("code")))
             )
+        unlabelled = samples.filtered(lambda sample: not sample.sudo().label_printed_at)
+        if unlabelled:
+            raise UserError(
+                self.env._(
+                    "Print the label of %s before handing it over.", format_list(self.env, unlabelled.mapped("code"))
+                )
+            )
         if not self.new({"sample_ids": [fields.Command.set(samples.ids)]}).department_ids:
             raise UserError(
                 self.env._(
-                    "%s have no department left in common to hand them over to.",
-                    format_list(self.env, samples.mapped("code")),
+                    "%(samples)s have no department left in common to hand them over to. Hand them over in groups: %(groups)s.",
+                    samples=format_list(self.env, samples.mapped("code")),
+                    groups="; ".join(
+                        "%s → %s"
+                        % (
+                            sample.code,
+                            format_list(self.env, sample._departments_to_hand_over().mapped("name")),
+                        )
+                        for sample in samples
+                    ),
                 )
             )
         action = self.env["ir.actions.act_window"]._for_xml_id(DEPARTMENT_HANDOVER_ACTION)

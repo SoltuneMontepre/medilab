@@ -237,18 +237,18 @@
                             <field name="label_printed_at" invisible="not label_printed_at" />
                         </group>
                     </group>
-                    <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. It is required
-                         once the sample is no longer waiting for its collection to start. -->
+                    <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. Count and condition
+                         default to the expected count and good when left empty. -->
                     <group string="Receipt" invisible="status not in ('expected', 'on_hold')">
                         <group>
-                            <field name="received_count" readonly="status == 'on_hold'" required="status == 'expected' and not can_start_collection" />
+                            <field name="received_count" readonly="status == 'on_hold'" placeholder="Expected count" />
                             <field
                                 name="packaging_type_id"
                                 readonly="status == 'on_hold'"
                                 required="status == 'expected' and not can_start_collection"
                                 options="{'no_create': True, 'no_open': True}"
                             />
-                            <field name="condition" readonly="status != 'expected'" required="status == 'expected' and not can_start_collection" />
+                            <field name="condition" readonly="status != 'expected'" placeholder="Good" />
                             <field
                                 name="condition_note"
                                 readonly="status != 'expected'"
