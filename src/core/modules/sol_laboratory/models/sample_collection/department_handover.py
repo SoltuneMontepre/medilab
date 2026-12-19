@@ -42,8 +42,14 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             readonly=False,
             precompute=True,
         )
-        # The steps the hand over takes, shown before confirming.
-        steps = fields.Html(compute="_compute_steps", sanitize=False)
+        # The labels of the samples, shown for review before they are printed.
+        label_preview = fields.Html(compute="_compute_label_preview", sanitize=False)
+        # Whether a selected sample still has no printed label, so its label must be printed first.
+        labels_pending = fields.Boolean(compute="_compute_labels_pending")
+        # Whether the labels were printed from this dialog.
+        printed = fields.Boolean(readonly=True)
+        # Staff confirm the printed labels are attached to the samples before handing them over.
+        label_attached = fields.Boolean(string="The labels are printed and attached to the samples")
 
     @api.depends("sample_ids")
     def _compute_available_department_ids(self):
@@ -71,29 +77,26 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             for department in self.department_ids
         }
 
-    @api.depends("sample_ids", "department_ids")
-    def _compute_steps(self):
+    @api.depends("sample_ids.label_printed_at")
+    def _compute_labels_pending(self):
         for wizard in self:
-            unlabelled = wizard.sample_ids.filtered(lambda sample: not sample.sudo().label_printed_at)
-            items = []
-            if unlabelled:
-                items.append(
-                    Markup("<li>%s <strong>%s</strong></li>")
-                    % (
-                        wizard.env._("Print the labels of"),
-                        format_list(wizard.env, unlabelled.mapped("code")),
-                    )
+            wizard.labels_pending = any(not sample.sudo().label_printed_at for sample in wizard.sample_ids)
+
+    @api.depends("sample_ids", "department_ids")
+    def _compute_label_preview(self):
+        row = Markup("<tr><td class='pe-3'><strong>%s</strong></td><td class='pe-3'>%s</td><td>%s</td></tr>")
+        for wizard in self:
+            plan = wizard._handover_plan()
+            rows = Markup("").join(
+                row
+                % (
+                    sample.code,
+                    sample.sample_type_id.display_name or "",
+                    format_list(wizard.env, [d.display_name for d, samples in plan.items() if sample in samples]),
                 )
-            for department, samples in wizard._handover_plan().items():
-                items.append(
-                    Markup("<li>%s <strong>%s</strong>: %s</li>")
-                    % (
-                        wizard.env._("Hand over to"),
-                        department.display_name,
-                        format_list(wizard.env, samples.mapped("code")),
-                    )
-                )
-            wizard.steps = Markup("<ol class='mb-0'>%s</ol>") % Markup("").join(items)
+                for sample in wizard.sample_ids
+            )
+            wizard.label_preview = Markup("<table class='table table-sm mb-0'>%s</table>") % rows
 
     @api.model
     def _open_for(self, samples):
@@ -115,18 +118,25 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             values["sample_ids"] = [fields.Command.set(self.env.context.get("active_ids") or [])]
         return values
 
-    def action_confirm(self):
-        """Print the labels not printed yet, hand each department its samples, and return the labels to print."""
+    def action_print_label(self):
+        """Mark the labels printed, which splits a sample into its portions, and return the labels to print. The dialog
+        stays open for staff to confirm the labels are attached."""
         self.ensure_one()
+        labels = self.sample_ids._samples_for_labels()
+        labels._mark_labels_printed()
+        self.printed = True
+        return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels)
+
+    def action_confirm(self):
+        """Hand each department its samples, once the labels are printed and staff confirm they are attached."""
+        self.ensure_one()
+        if self.labels_pending:
+            raise UserError(self.env._("Print the labels before handing the samples over."))
+        if self.printed and not self.label_attached:
+            raise UserError(self.env._("Confirm the labels are attached to the samples."))
         plan = self._handover_plan()
         if not plan:
             raise UserError(self.env._("Choose the departments to hand the samples over to."))
-        unlabelled = self.sample_ids.filtered(lambda sample: not sample.sudo().label_printed_at)
-        unlabelled._samples_for_labels()._mark_labels_printed()
         for department, samples in plan.items():
             self.env[MODEL_SAMPLE_HANDOVER].hand_over(samples.ids, department.id)
-        if not unlabelled:
-            return {"type": "ir.actions.act_window_close"}
-        report = self.env.ref(SAMPLE_LABEL_REPORT).report_action(unlabelled)
-        report["close_on_report_download"] = True
-        return report
+        return {"type": "ir.actions.act_window_close"}

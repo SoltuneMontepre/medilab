@@ -5,17 +5,25 @@
         <field name="model">medilab.department.handover</field>
         <field name="arch" type="xml">
             <form>
+                <field name="available_department_ids" invisible="1" />
+                <field name="labels_pending" invisible="1" />
+                <field name="printed" invisible="1" />
                 <group>
-                    <field name="available_department_ids" invisible="1" />
-                    <field name="sample_ids" widget="many2many_tags" options="{'no_create': True}" />
-                    <field name="department_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}" />
+                    <field name="sample_ids" widget="many2many_tags" options="{'no_create': True}" readonly="printed" />
+                    <field name="department_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}" readonly="printed" />
                 </group>
-                <div class="mb-3">
-                    <div class="fw-semibold mb-1">Steps</div>
-                    <field name="steps" />
-                </div>
+                <div class="fw-semibold mb-1">1. Review the labels</div>
+                <field name="label_preview" />
+                <div class="fw-semibold mt-3 mb-1">2. Print the labels and attach them to the samples</div>
+                <p class="text-muted" invisible="not labels_pending">Print the labels first. Handing over needs them on the samples.</p>
+                <group invisible="not printed">
+                    <field name="label_attached" />
+                </group>
+                <div class="fw-semibold mt-3 mb-1">3. Confirm the hand over</div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Print Labels and Hand Over" class="btn-success" />
+                    <button name="action_print_label" type="object" string="Print Label" class="btn-primary" invisible="not labels_pending and not printed" />
+                    <button name="action_print_label" type="object" string="Print Label" class="btn-secondary" invisible="labels_pending or printed" />
+                    <button name="action_confirm" type="object" string="Confirm Handover" class="btn-success" invisible="labels_pending or (printed and not label_attached)" />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>
