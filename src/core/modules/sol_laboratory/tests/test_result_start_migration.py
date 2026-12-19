@@ -44,6 +44,7 @@ class TestResultStartMigration(PlanProposesOnly, ResultCase):
         self.as_before(inside._table, inside, status="done", finished_at=inside.starts_at + timedelta(minutes=10))
         early_event, inside_event = early.calendar_event_id, inside.calendar_event_id
         signed_start = signed.started_at
+        self.assertTrue(early_event and inside_event)
 
         for run in (1, 2):
             with self.subTest(run=run):
