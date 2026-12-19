@@ -57,6 +57,20 @@
       "entries": 33
     },
     {
+      "id": "quality_registration",
+      "model": "medilab.quality.registration",
+      "module": "sol_laboratory",
+      "file": "quality_registration.json",
+      "entries": 3
+    },
+    {
+      "id": "testing_method",
+      "model": "medilab.testing.method",
+      "module": "sol_laboratory",
+      "file": "testing_method.json",
+      "entries": 5
+    },
+    {
       "id": "machine_booking",
       "model": "medilab.machine.booking",
       "module": "sol_laboratory",

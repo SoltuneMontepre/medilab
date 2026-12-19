@@ -15,7 +15,7 @@ JOB_RUN_CONTEXT = "medilab_job_run_id"
 CLEANUP_CONTEXT = "medilab_cleanup"
 # Key of the cleanup job.
 CLEANUP_JOB = "cleanup"
-# Key of the job that warns administrators before quality registrations expire.
+# Key of the job that warns administrators before registrations and designations expire.
 QUALITY_REGISTRATION_EXPIRY_JOB = "quality_registration.expiry"
 # Key of the job that sends each tester and head of department a daily summary of their sample tests at risk.
 AT_RISK_SUMMARY_JOB = "sample_tests.at_risk_summary"

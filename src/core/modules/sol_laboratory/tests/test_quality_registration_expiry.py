@@ -18,7 +18,7 @@ EXPIRY_EVENT = "sol_laboratory.event_quality_registration_expiry"
 
 @tagged("post_install", "-at_install")
 class TestQualityRegistrationExpiry(TransactionCase):
-    """Administrators are warned 7 days before a dossier's last valid day and on that day."""
+    """Administrators are warned 7 days before a registration's last valid day and on that day."""
 
     @classmethod
     def setUpClass(cls):
@@ -27,7 +27,7 @@ class TestQualityRegistrationExpiry(TransactionCase):
         cls.administrator.partner_id.email = "admin@anphu.example"
         cls.env["ir.config_parameter"].set_int(QUALITY_REGISTRATION_WARNING_PARAMETER, 7)
         cls.today = cls.env[MODEL_ACCREDITATION_CERTIFICATE]._laboratory_today()
-        # Dossiers the database already holds, such as the demo data's, take no part in these warnings.
+        # Registrations the database already holds, such as the demo data's, take no part in these warnings.
         cls.env[MODEL_QUALITY_REGISTRATION].search([]).active = False
         cls.registration = cls.env[MODEL_QUALITY_REGISTRATION].create(
             {"name": "Nuoc uong dong chai", "valid_until": cls.today + timedelta(days=3), "report_mark": "(*)"}

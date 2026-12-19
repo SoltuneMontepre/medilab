@@ -1,7 +1,7 @@
-"""The assistant's changes to accreditation: certificates with their dates, completing a scope line, quality
-registration dossiers, and importing scope lines into a certificate through the Import Scope Lines window, whose own
-checks apply. Nothing is read from a certificate's file: every code, parameter and sample type comes from the
-conversation. A certificate, a scope line or a dossier is never deleted."""
+"""The assistant's changes to accreditation: certificates with their dates, completing a scope line, registrations and
+designations, and importing scope lines into a certificate through the Import Scope Lines window, whose own checks
+apply. Nothing is read from a certificate's file: every code, parameter and sample type comes from the conversation. A
+certificate, a scope line or a registration is never deleted."""
 
 from odoo.fields import Command
 from odoo.tools.translate import LazyTranslate
@@ -47,7 +47,7 @@ EDITABLES = (
     Editable(
         "quality_registration",
         MODEL_QUALITY_REGISTRATION,
-        "a quality registration dossier: its code, name, authority, validity dates, the mark printed after its "
+        "a registration or designation: its code, name, authority, validity dates, the mark printed after its "
         "parameters and the ways of testing it covers",
         {
             "code": TEXT,

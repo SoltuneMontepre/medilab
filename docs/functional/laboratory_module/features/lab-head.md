@@ -262,7 +262,7 @@ Acceptance criteria:
 
 ### 13. Tests outside accreditation (US-LH18)
 
-Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44).
+Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45).
 
 | Rule | Description |
 | --- | --- |
@@ -271,7 +271,7 @@ Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28
 | Planning inside the scope | When the plan chooses a test's way of testing, it chooses only among ways that keep the test accredited, while one exists. A test the Lab Head unlocked may be planned on any way. |
 | Unlock | Only the Lab Head unlocks, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |
 | Still not accredited | Unlocking lets the work go ahead; it does not accredit the test. Its report prints no accreditation mark for it, and the customer never sees the lock or the reason. |
-| Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44); a way with another method after the quotation was accepted needs a revised quotation. |
+| Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45); a way with another method after the quotation was accepted needs a revised quotation. |
 | Order | Confirming an order is not held by its Not accredited lines; their sample tests are locked when created. |
 
 Acceptance criteria:
@@ -286,7 +286,7 @@ Acceptance criteria:
 
 ### 14. Accreditation lapse (US-LH19)
 
-Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44).
+Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45).
 
 | Rule | Description |
 | --- | --- |

@@ -671,6 +671,41 @@
       "module": "sol_laboratory"
     },
     {
+      "file": "legal-record-files.md",
+      "title": "How do I keep the official text and the file of a legal record or a testing method?",
+      "keywords": [
+        "legal record",
+        "document file",
+        "PDF",
+        "missing file",
+        "official text",
+        "regulation",
+        "registration",
+        "designation",
+        "accreditation certificate",
+        "testing method",
+        "standard",
+        "in-house method",
+        "reference standard",
+        "file văn bản",
+        "thiếu file",
+        "văn bản gốc",
+        "quy chuẩn",
+        "đăng ký và chỉ định",
+        "chỉ định",
+        "giấy chứng nhận công nhận",
+        "phương pháp thử",
+        "tiêu chuẩn",
+        "phương pháp nội bộ",
+        "tiêu chuẩn viện dẫn"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "understand-result-assessment.md",
       "title": "What do LOD, LOQ, the limit, the system assessment and the conclusion mean on a result?",
       "keywords": [

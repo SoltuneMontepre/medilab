@@ -1,0 +1,193 @@
+{
+  "document_type": "testing_method",
+  "model": "medilab.testing.method",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "testing method",
+    "vi": "phương pháp thử"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "testing_method.set_origin",
+      "phrasings": {
+        "en": [
+          "mark the method as in-house",
+          "is this method a standard or in-house",
+          "change the method's origin"
+        ],
+        "vi": [
+          "đánh dấu phương pháp nội bộ",
+          "danh dau phuong phap noi bo",
+          "phương pháp này là tiêu chuẩn hay nội bộ",
+          "phuong phap nay la tieu chuan hay noi bo"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "origin"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit testing methods",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Origin is Standard for a method a standards body publishes, such as TCVN or ISO, or In-house method for the laboratory's own procedure; making a method a standard clears its reference standard.",
+      "source": [
+        "sol_laboratory/views/master_data/testing_method_views.xml",
+        "sol_laboratory/models/master_data/testing_method.py:_clear_standard_references"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_method.set_reference_standard",
+      "phrasings": {
+        "en": [
+          "which standard does this in-house method refer to",
+          "set the reference standard",
+          "enter the standard the method is based on"
+        ],
+        "vi": [
+          "phương pháp nội bộ viện dẫn tiêu chuẩn nào",
+          "phuong phap noi bo vien dan tieu chuan nao",
+          "nhập tiêu chuẩn viện dẫn",
+          "nhap tieu chuan vien dan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "reference_standard"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit testing methods",
+        "other": "Shown only for an in-house method."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Reference Standard names the published standard an in-house method refers to, such as TCVN 10912:2015.",
+      "source": [
+        "sol_laboratory/views/master_data/testing_method_views.xml",
+        "sol_laboratory/models/master_data/testing_method.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_method.set_official_text",
+      "phrasings": {
+        "en": [
+          "add the link to the standard",
+          "where is the official text of the method",
+          "set the method's official text"
+        ],
+        "vi": [
+          "thêm đường dẫn văn bản gốc của phương pháp",
+          "them duong dan van ban goc cua phuong phap",
+          "văn bản gốc của tiêu chuẩn ở đâu",
+          "van ban goc cua tieu chuan o dau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "official_url"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit testing methods",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Official Text keeps the address of the method's publication page; an address not starting with http:// or https:// is refused.",
+      "source": [
+        "sol_laboratory/views/master_data/testing_method_views.xml",
+        "sol_laboratory/models/mixins/official_text_mixin.py:_check_official_url"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_method.upload_file",
+      "phrasings": {
+        "en": [
+          "upload the PDF of the method",
+          "attach the standard's file",
+          "add the method's text"
+        ],
+        "vi": [
+          "tải lên file PDF của phương pháp",
+          "tai len file pdf cua phuong phap",
+          "đính kèm file tiêu chuẩn",
+          "dinh kem file tieu chuan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "document_file"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit testing methods",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The PDF shows beside the method's fields; only a PDF is accepted, and a new file replaces the old one, which the history notes.",
+      "source": [
+        "sol_laboratory/views/master_data/testing_method_views.xml",
+        "sol_laboratory/models/mixins/legal_record_file_mixin.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "testing_method.find_without_text",
+      "phrasings": {
+        "en": [
+          "which methods have no official text",
+          "find methods without their standard's file",
+          "list the in-house methods"
+        ],
+        "vi": [
+          "phương pháp nào chưa có văn bản gốc",
+          "phuong phap nao chua co van ban goc",
+          "tìm phương pháp nội bộ",
+          "tim phuong phap noi bo"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Everyone who works for the laboratory",
+        "other": ""
+      },
+      "roles": [
+        "administrator",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Master Data · Testing Method Catalog · Testing Methods marks the methods without official text; the Without Official Text filter finds them, the Standard Methods and In-house Methods filters and the Origin grouping sort them by origin.",
+      "source": [
+        "sol_laboratory/views/master_data/testing_method_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

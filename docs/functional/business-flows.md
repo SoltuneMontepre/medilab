@@ -579,15 +579,15 @@ flowchart TD
 
 ## SF-06 Accreditation and registration renewal
 
-- **Trigger:** the laboratory receives an accreditation certificate or registers a quality dossier, or one of them nears its expiry.
+- **Trigger:** the laboratory receives an accreditation certificate or a registration or designation, or one of them nears its expiry.
 - **Result:** reports carry the accredited and registered marks only while they are valid, and renewed dates restore them.
 - **Stories:** US-AD08, US-AD28, US-LH18, US-LH19.
 - **Features:** [F-41](../reports/feature-list/readme.md#f-41-accreditation-certificates), [F-42](../reports/feature-list/readme.md#f-42-quality-registrations-and-expiry-warning).
-- **States:** certificate or dossier valid → expired → valid again when renewed.
-- **Starts from:** accreditation certificates and quality dossiers near and past their expiry.
+- **States:** certificate, registration or designation valid → expired → valid again when renewed.
+- **Starts from:** accreditation certificates, registrations and designations near and past their expiry.
 - **Main path:** The administrator imports scope lines identifying methods, parameters and sample types. An in-house sample test is accredited only when a valid line covers all three, allowing an ancestor sample type for accreditation scope. An in-house sample test no valid line covers is locked until the Lab Head unlocks it with a reason.
 - **Alternative paths:**
-  - SF-06-A1: A quality dossier warns before and on its expiry day; after it, its mark is no longer printed; renewing it prints the mark again.
+  - SF-06-A1: A registration or designation warns before and on its expiry day; after it, its mark is no longer printed; renewing it prints the mark again.
   - SF-06-A3: Archiving or restoring a certificate recomputes accreditation for matching sample tests; validity dates still apply.
   - SF-06-A4: An open test that loses its accreditation is locked and its bookings that have not started go back to the plan; once the Lab Head unlocks it, it is planned again and reported without the accreditation mark.
   - SF-06-A5: While an expired certificate's renewal is pending, the administrator marks it Renewal Pending: its tests go on unlocked, and the reports of results entered during the lapse are held from the customer until quality assurance approves a risk assessment naming the renewed, valid certificate.
@@ -597,17 +597,17 @@ flowchart TD
 flowchart TD
     subgraph lane30 ["Administrator"]
         a1[Import certificate scope lines]
-        a2[Record quality dossier]
+        a2[Record registration or designation]
         r1[Renew certificate dates]
-        r2[Renew dossier dates]
+        r2[Renew registration dates]
     end
     a1 --> c{Certificate valid and active?}
     c -->|yes| acc[Matching in-house sample tests accredited]
     c -->|no| noacc[Recompute test accreditation from remaining valid certificates; uncovered in-house tests locked until the Lab Head unlocks them]
     noacc --> r1 --> c
-    a2 --> d{Dossier valid?}
-    d -->|yes| mark[Dossier mark printed on reports]
-    d -->|no| nomark[Dossier mark not printed]
+    a2 --> d{Registration valid?}
+    d -->|yes| mark[Registration mark printed on reports]
+    d -->|no| nomark[Registration mark not printed]
     nomark --> r2 --> d
 ```
 

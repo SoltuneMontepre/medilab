@@ -47,9 +47,9 @@ class TestAccreditationImportConcurrency(MasterDataCase):
                     cursor.execute(
                         """
                         INSERT INTO medilab_testing_method
-                            (code, name, field_id, active, create_uid, write_uid, create_date, write_date)
+                            (code, name, field_id, origin, active, create_uid, write_uid, create_date, write_date)
                         VALUES (
-                            %s, %s::jsonb, %s, TRUE, %s, %s,
+                            %s, %s::jsonb, %s, 'standard', TRUE, %s, %s,
                             NOW() AT TIME ZONE 'UTC', NOW() AT TIME ZONE 'UTC'
                         )
                         """,

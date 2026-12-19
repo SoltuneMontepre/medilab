@@ -908,22 +908,22 @@
         <field name="scope">own_department</field>
     </record>
     <record id="permission_quality_registration_create_all" model="medilab.permission">
-        <field name="name">Create quality registrations</field>
+        <field name="name">Create registrations and designations</field>
         <field name="document_model">medilab.quality.registration</field>
         <field name="action">create</field>
     </record>
     <record id="permission_quality_registration_edit_all" model="medilab.permission">
-        <field name="name">Edit quality registrations</field>
+        <field name="name">Edit registrations and designations</field>
         <field name="document_model">medilab.quality.registration</field>
         <field name="action">edit</field>
     </record>
     <record id="permission_quality_registration_archive_all" model="medilab.permission">
-        <field name="name">Archive quality registrations</field>
+        <field name="name">Archive registrations and designations</field>
         <field name="document_model">medilab.quality.registration</field>
         <field name="action">archive</field>
     </record>
     <record id="permission_quality_registration_delete_all" model="medilab.permission">
-        <field name="name">Delete quality registrations</field>
+        <field name="name">Delete registrations and designations</field>
         <field name="document_model">medilab.quality.registration</field>
         <field name="action">delete</field>
     </record>

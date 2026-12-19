@@ -225,14 +225,26 @@ model RegulationSampleType {
   @@map("medilab_regulation_sample_type_rel")
 }
 
-/// The procedure the laboratory follows to test a parameter. Trigram indexes on code and name serve search.
+/// The procedure the laboratory follows to test a parameter: a standard or an in-house method. Trigram indexes on code and name serve search.
 model TestingMethod {
   /// Row identifier.
   id         Int               @id @default(autoincrement())
-  /// Unique standard reference of the method, such as TCVN 6187-1:2009.
+  /// Unique reference of the method: the code of a standard, such as TCVN 6187-1:2009, or of an in-house procedure.
   code       String            @unique @db.VarChar
   /// Title of the standard in each language, such as "Water quality — Detection of coliforms".
   name       Json
+  /// standard, a method published by a standards body, or in_house, the laboratory's own procedure; standard by default.
+  origin             String    @default("standard") @db.VarChar
+  /// The published standard an in-house method refers to, such as TCVN 10912:2015; empty for a standard.
+  reference_standard String?   @db.VarChar
+  /// Web address of the method's official text, starting with http:// or https://.
+  official_url       String?   @db.VarChar
+  /// File name of the PDF of the method's text; the file itself is an attachment.
+  document_filename  String?   @db.VarChar
+  /// True while the method has no PDF of its text.
+  document_missing   Boolean?
+  /// True while a standard has neither its official text nor its PDF, or an in-house method has neither a reference standard nor its PDF.
+  source_missing     Boolean?
   /// The testing field the method belongs to.
   field_id   Int
   /// False when the method is archived.
@@ -668,7 +680,7 @@ model ParameterMethod {
   subcontractor    Subcontractor?  @relation(fields: [subcontractor_id], references: [id], onDelete: Restrict)
   /// The department that tests it in-house.
   department       Department?     @relation(fields: [department_id], references: [id], onDelete: Restrict)
-  /// Quality registration dossiers that cover it.
+  /// Registrations and designations that cover it.
   registrations    QualityRegistrationParameterMethod[]
   /// Sample tests done this way.
   sample_tests     SampleTest[] @relation("SampleTestWay")
@@ -974,15 +986,17 @@ model ChemicalMethod {
   @@map("medilab_chemical_method_rel")
 }
 
-/// A quality registration dossier with an authority that covers some ways of testing; its mark is printed after the parameter name on the report. Trigram indexes on code and name serve search.
+/// A registration or designation the laboratory holds from an authority that covers some ways of testing; its mark is printed after the parameter name on the report. Trigram indexes on code and name serve search.
 model QualityRegistration {
   /// Row identifier.
   id                Int                                  @id @default(autoincrement())
-  /// Unique code of the dossier; filled from a sequence when left empty.
+  /// Unique code of the record; filled from a sequence when left empty.
   code              String                               @unique @db.VarChar
-  /// Dossier name in each language.
+  /// Name of the registration or designation in each language.
   name              Json
-  /// The ministry or body the dossier is registered with.
+  /// testing_registration, designation by a ministry, environmental_monitoring eligibility or other; other by default.
+  kind              String                               @default("other") @db.VarChar
+  /// The ministry or body that registered or designated the laboratory.
   issuing_authority String?                              @db.VarChar
   /// First day the registration is valid.
   valid_from        DateTime?                            @db.Date
@@ -994,22 +1008,22 @@ model QualityRegistration {
   document_missing  Boolean?
   /// Mark printed after the name of each covered parameter on the report, such as (*).
   report_mark       String?                              @db.VarChar
-  /// False when the dossier is archived.
+  /// False when the record is archived.
   active            Boolean                              @default(true)
-  /// Parameter and method pairs the dossier covers.
+  /// Parameter and method pairs the record covers.
   parameter_methods QualityRegistrationParameterMethod[]
 
   @@index([valid_until])
   @@map("medilab_quality_registration")
 }
 
-/// Links quality registration dossiers to the parameter and method pairs they cover.
+/// Links registrations and designations to the parameter and method pairs they cover.
 model QualityRegistrationParameterMethod {
-  /// The dossier.
+  /// The registration or designation.
   registration_id     Int
   /// A parameter and method pair it covers.
   parameter_method_id Int
-  /// The dossier.
+  /// The registration or designation.
   registration        QualityRegistration @relation(fields: [registration_id], references: [id], onDelete: Cascade)
   /// The parameter and method pair.
   parameter_method    ParameterMethod     @relation(fields: [parameter_method_id], references: [id], onDelete: Restrict)
