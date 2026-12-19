@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.tools import format_list
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.orders import STATUS_CLAIMED, STATUS_DRAFT, STATUS_SUBMITTED
 from odoo.addons.sol_laboratory.constants.feasibility import (
     ANSWER_NO,
     ANSWER_UNKNOWN,
@@ -22,6 +23,9 @@ else:
 ANSWERS = [(ANSWER_YES, "Yes"), (ANSWER_NO, "No"), (ANSWER_UNKNOWN, "Not yet assessable")]
 # The states of an order whose answers are shown: until it is confirmed.
 ANSWERED_STATES = ("draft", "sent")
+# The statuses of an order whose answers are shown: until it is confirmed, completed or cancelled, whatever Odoo's state
+# of an order brought straight into one of those says.
+ANSWERED_STATUSES = (STATUS_DRAFT, STATUS_SUBMITTED, STATUS_CLAIMED)
 ANSWER_FIELDS = (
     "can_perform",
     "can_perform_reason",
@@ -59,6 +63,7 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
 
     @api.depends(
         "state",
+        "order_status",
         "requested_date",
         "committed_date",
         "expected_collection_date",
@@ -74,7 +79,8 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
     def _compute_feasibility(self):
         requests = self.env[MODEL_TEST_REQUEST].sudo()
         for order in self:
-            answers = order._feasibility_answers() if order.state in ANSWERED_STATES else order._changed_date_answers()
+            answered = order.state in ANSWERED_STATES and order.order_status in ANSWERED_STATUSES
+            answers = order._feasibility_answers() if answered else order._changed_date_answers()
             if not answers:
                 order.update(dict.fromkeys(ANSWER_FIELDS, False) | {"unmarked_tests": 0})
                 continue

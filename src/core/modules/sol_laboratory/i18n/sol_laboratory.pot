@@ -3147,6 +3147,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Add the samples handed over to the handover record before saving it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
 msgid "Add the samples to handover record %s before showing it."
 msgstr ""
@@ -3216,6 +3222,12 @@ msgstr ""
 #: model:medilab.role,name:sol_laboratory.role_administrator
 #: model:res.groups,name:sol_laboratory.group_role_administrator
 msgid "Administrator"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__change_request_raisable
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__change_request_raisable
+msgid "Change Request Raisable"
 msgstr ""
 
 #. module: sol_laboratory
@@ -5472,10 +5484,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__category_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__display_category
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_measurement_unit_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Category"
 msgstr ""
 
@@ -23458,6 +23467,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_task_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__display_category
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Task Type"
 msgstr ""

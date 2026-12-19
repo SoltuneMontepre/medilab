@@ -64,6 +64,7 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
         "accreditation_unlocked_at",
         "result_ids.is_replaced",
         "booking_ids.status",
+        "booking_ids.method_id",
     )
     def _compute_standards_html(self):
         for test in self:
@@ -83,7 +84,8 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
         test = self.sudo()
         result = (result.sudo() if result else None) or test._latest_result()
         way = result.parameter_method_id if result else test.way_id
-        method = way.method_id or test._steps_method()
+        # Before a result, the method is the one whose steps the test shows, so the panel says it has none only then.
+        method = (way.method_id if result else None) or test._steps_method()
         regulation = test.sample_id.regulation_id
         lod, loq, unit = test._detection_limits(result, way)
         limit = test._limit(result)

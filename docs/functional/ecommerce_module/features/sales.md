@@ -322,6 +322,7 @@ Acceptance criteria:
 | Who answers | Only those who may edit the request answer it: its salesperson, any salesperson while nobody has taken it, and the Head of Sales. A message from another employee and an internal note change neither its status nor its salesperson. |
 | Deadline | The task is due 24 elapsed hours after the request reaches the salesperson, nights and weekends included. The administrator changes this default on the task type. |
 | Correction | When the customer says the report of the request's order is wrong, the salesperson who may answer the request presses **Request Correction** and says what to change. It raises a [change request](../../laboratory_module/overview.md) on the order's issued or sent report in the salesperson's name, with the request's code and subject as the reason, though Sales do not deliver reports. The request shows the change request's code and status and notes it in its chatter. The report's change-request chain decides it, and the customer is told when the replacement is issued. |
+| Feedback | The Feedback menu of Orders lists the customers' [feedback](customer.md#6-support-and-feedback-us-c20-us-c21) on orders, newest first. A feedback opens read only: the order, the customer, the salesperson, the date, the rating from 1 to 5 with its satisfaction, and the comment. |
 | Mobile   | Sales take and answer support requests on [Medilab Mobile](../../laboratory_module/applications/medilab-mobile.md#conversations-sh-12-us-s23) under the same rules. |
 
 Acceptance criteria:

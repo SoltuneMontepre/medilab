@@ -68,14 +68,16 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
         labels = self._samples_for_labels()
         labels._mark_labels_printed()
         labels.request_id._start_department_handover()
-        return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels)
+        return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels, config=False)
 
     def action_attach_label(self):
         """Record that staff attached the printed labels to the samples."""
         unprinted = self.filtered(lambda sample: not sample.sudo().label_printed_at)
         if unprinted:
             raise UserError(
-                self.env._("Print the label of %s before attaching it.", format_list(self.env, unprinted.mapped("code")))
+                self.env._(
+                    "Print the label of %s before attaching it.", format_list(self.env, unprinted.mapped("code"))
+                )
             )
         self.sudo().filtered(lambda sample: not sample.label_attached_at).write(
             {"label_attached_at": fields.Datetime.now()}
@@ -87,7 +89,9 @@ class SampleLabelHandover(models.Model, SampleLabelHandoverBase):
         loose = self.filtered(lambda sample: not sample.sudo().label_attached_at)
         if loose:
             raise UserError(
-                self.env._("Attach the label of %s before handing it over.", format_list(self.env, loose.mapped("code")))
+                self.env._(
+                    "Attach the label of %s before handing it over.", format_list(self.env, loose.mapped("code"))
+                )
             )
         self.request_id._start_department_handover()
         handovers = self.env[MODEL_SAMPLE_HANDOVER]

@@ -16,10 +16,9 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK_REASSIGN,
 )
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES
-from odoo.addons.sol_laboratory.services.document_code import document_code
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
-from odoo.addons.sol_laboratory.services.mobile_documents import document_screen, not_found
+from odoo.addons.sol_laboratory.services.mobile_documents import not_found, opened_document
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 
 if TYPE_CHECKING:
@@ -123,15 +122,9 @@ class TaskMobile(models.Model, TaskMobileBase):
         for model, tasks in by_model.items():
             records = dynamic_model(self.env, model)
             existing = set(records.browse([task.document_id for task in tasks]).exists().ids)
-            screen = document_screen(records)
             for task in tasks:
                 if task.document_id in existing:
-                    documents[task.id] = {
-                        "model": model,
-                        "id": task.document_id,
-                        "code": document_code(records.browse(task.document_id)),
-                        "screen": screen,
-                    }
+                    documents[task.id] = opened_document(records.browse(task.document_id))
         return documents
 
     def _mobile_detail(self):

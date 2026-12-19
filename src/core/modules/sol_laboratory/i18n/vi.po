@@ -3353,6 +3353,12 @@ msgstr "Thêm chỉ tiêu của mẫu vào %s trước khi gửi."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Add the samples handed over to the handover record before saving it."
+msgstr "Thêm các mẫu được giao vào biên bản giao nhận mẫu trước khi lưu."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
 msgid "Add the samples to handover record %s before showing it."
 msgstr ""
@@ -3424,6 +3430,12 @@ msgstr "Quản trị thư mục phòng thí nghiệm"
 #: model:res.groups,name:sol_laboratory.group_role_administrator
 msgid "Administrator"
 msgstr "Quản Trị Viên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__change_request_raisable
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__change_request_raisable
+msgid "Change Request Raisable"
+msgstr "Có Thể Tạo Yêu Cầu Thay Đổi"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -5706,10 +5718,7 @@ msgstr "Mang phiếu gửi thầu phụ"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__category_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__display_category
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_measurement_unit_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Category"
 msgstr "Nhóm Đơn Vị"
 
@@ -23949,6 +23958,9 @@ msgstr "Mã nhiệm vụ"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_task_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__display_category
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Task Type"
 msgstr "Loại Nhiệm Vụ"

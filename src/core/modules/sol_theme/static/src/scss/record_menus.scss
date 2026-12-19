@@ -2,6 +2,9 @@
     &:not(.o_bottom_sheet):not(.o_bottom_sheet_body) {
         border-color: $input-focus-border-color !important;
     }
+
+    // A long list scrolls under the menu's rounded corners; the thin bar has no arrow buttons to collide with them.
+    scrollbar-width: thin;
 }
 
 .o-dropdown--menu:is(.lh-base, :has(> .o_menu_item)) .dropdown-item:not(input):not(textarea):not(select) {
