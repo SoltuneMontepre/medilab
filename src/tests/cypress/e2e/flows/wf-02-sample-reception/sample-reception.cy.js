@@ -22,6 +22,22 @@ function fillReceipt(condition, note) {
   cy.get(".o_field_widget[name=storage_location] input").type("Tủ lạnh 2");
 }
 
+// Moves the open week calendar on to the week of `stored`, a time as Odoo stores it, in the zone the calendar shows: an
+// appointment just after midnight or late in the week falls in a later week than the one the calendar opens on.
+function showWeekOf(stored) {
+  cy.window().then((win) => {
+    const day = win.luxon.DateTime.fromMillis(Date.parse(`${stored.replace(" ", "T")}Z`)).toISODate();
+    cy.get(".fc-col-header-cell[data-date]")
+      .first()
+      .invoke("attr", "data-date")
+      .then((weekStart) => {
+        const weeks = Math.floor((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${weekStart}T00:00:00Z`)) / (7 * 86400000));
+        Cypress._.times(weeks, () => cy.get(".o_calendar_button_next").click());
+      });
+    cy.get(`.fc-col-header-cell[data-date="${day}"]`).should("exist");
+  });
+}
+
 // Sample delivery staff record a sample's receipt on its form.
 function receiveOnForm(sample, condition, note) {
   cy.openRecord(sample);
@@ -463,14 +479,15 @@ describe("WF-02 Sample reception and handover", () => {
     // reminder lead, and staff take its task.
     freeAppointment(10).then((appointment) => {
       reminderLeadTo(appointment);
-      return orderCollectionTask({ appointment });
-    }).then(({ request, task }) => {
+      return orderCollectionTask({ appointment }).then((ordered) => ({ ...ordered, appointment }));
+    }).then(({ request, task, appointment }) => {
       callAs(STAFF, "medilab.task", "action_claim", [[task.id]]).then(() => {
         cy.signInAs("sample_delivery_staff");
         cy.visit("/odoo/my-tasks");
         search(task.name);
         cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
+        showWeekOf(appointment);
         cy.contains(".fc-event", task.name).should("exist");
 
         refAs("demo.administrator", "sol_laboratory.ir_cron_notifications_remind").then(({ id }) =>
