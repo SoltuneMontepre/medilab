@@ -9,18 +9,21 @@
     "layout": {
       "tabs": [
         {"name": "machines", "label": "Machine bookings"},
-        {"name": "week", "label": "My week"}
+        {"name": "week", "label": "My week"},
+        {"name": "handling", "label": "Needs Handling"},
+        {"name": "departments", "label": "Department Workload"},
+        {"name": "capacity", "label": "Machine Capacity"},
+        {"name": "orders", "label": "Orders"}
       ],
       "sections": [
         {"name": "o_ops_area_todo", "label": "Today", "tab": ""},
         {"name": "o_ops_area_methods", "label": "Methods to prepare", "tab": ""},
         {"name": "o_ops_area_center", "label": "Machine bookings", "tab": ""},
         {"name": "o_ops_area_deadlines", "label": "Deadlines", "tab": ""},
-        {"name": "o_ops_section_attention", "label": "Operational Attention", "tab": ""},
-        {"name": "o_ops_section_proposals", "label": "Scheduling Decisions", "tab": ""},
-        {"name": "o_ops_section_departments", "label": "Department Workload", "tab": ""},
-        {"name": "o_ops_section_capacity", "label": "Machine Capacity", "tab": ""},
-        {"name": "o_ops_section_workload", "label": "Workload & Deadlines", "tab": ""},
+        {"name": "o_ops_section_handling", "label": "Needs Handling", "tab": "handling"},
+        {"name": "o_ops_section_departments", "label": "Department Workload", "tab": "departments"},
+        {"name": "o_ops_section_capacity", "label": "Machine Capacity", "tab": "capacity"},
+        {"name": "o_ops_section_workload", "label": "Orders", "tab": "orders"},
         {"name": "OperationsBoardDetail", "label": "Details", "tab": ""}
       ],
       "buttons": [
@@ -38,14 +41,16 @@
         {"name": "bookings", "label": "Bookings to approve", "section": "", "runs": "openList", "shows": "When machine bookings wait for the person's approval"},
         {"name": "openSchedule", "label": "Machine schedule", "section": "o_ops_area_center", "runs": "sol_laboratory.action_medilab_machine_booking", "shows": "Always"},
         {"name": "openPlanningBoard", "label": "Planning Board", "section": "", "runs": "sol_laboratory.action_medilab_planning_board", "shows": "In the department and laboratory board"},
-        {"name": "openProposal", "label": "Review Proposal", "section": "o_ops_section_proposals", "runs": "openRecord", "shows": "On a scheduling proposal waiting for a decision"},
-        {"name": "openOrder", "label": "Details", "section": "o_ops_section_workload", "runs": "openRecord", "shows": "On a test request of the workload list"},
-        {"name": "openQueue", "label": "Department Queue", "section": "o_ops_section_attention", "runs": "sol_laboratory.action_medilab_task_queue", "shows": "On a department with unassigned work"},
+        {"name": "reviewProposal", "label": "Review Proposal", "section": "o_ops_section_handling", "runs": "select", "shows": "On a scheduling decision waiting for a decision; its moves show in the details"},
+        {"name": "openProposal", "label": "Open proposal", "section": "OperationsBoardDetail", "runs": "openRecord", "shows": "In the details of a scheduling decision"},
+        {"name": "openOrder", "label": "Open order", "section": "o_ops_section_handling", "runs": "openRecord", "shows": "On an at-risk or overdue order of Needs Handling, and as Details on an order of the Orders tab"},
+        {"name": "openQueue", "label": "Department Queue", "section": "o_ops_section_handling", "runs": "sol_laboratory.action_medilab_task_queue", "shows": "On a department with unassigned work"},
         {"name": "toggleMethod", "label": "Method", "section": "o_ops_area_methods", "runs": "toggleMethod", "shows": "On each method to prepare"},
         {"name": "clearFilters", "label": "Clear filters", "section": "", "runs": "clearFilters", "shows": "While a filter is on"}
       ],
       "filters": [
         {"name": "search", "label": "Search sample, parameter, method, machine or tester"},
+        {"name": "focus", "label": "Active Orders, Overdue Orders, At-Risk Orders or Machines Running"},
         {"name": "running", "label": "Running"},
         {"name": "overrun", "label": "Results overdue"},
         {"name": "missed", "label": "Missed starts"},
@@ -315,16 +320,16 @@
         "en": ["what needs my attention", "what is blocked in the lab", "show the problems today"],
         "vi": ["việc cần chú ý", "điểm nghẽn hôm nay", "viec can chu y", "diem nghen hom nay"]
       },
-      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_section_attention"},
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "o_ops_section_handling"},
       "conditions": {
         "states": [],
         "permission": "read",
         "who": "A head of department or the Lab Head",
-        "other": "Each item has its own action: Inspect, Review, Open order, Filter machines, Planning Board or Department Queue."
+        "other": "Each group shows its first three items and See all; each item has its own action: Review Proposal, Review, Inspect, Open order, Planning Board or Department Queue. Choosing a figure at the top keeps only its groups; choosing it again shows them all."
       },
       "roles": ["head-of-department", "lab-head"],
-      "result": "The Operational Attention section lists overrun runs, move requests, late orders, machines in maintenance and departments with unassigned work.",
-      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js"],
+      "result": "The Needs Handling tab lists, most pressing first, the scheduling decisions, machines past their end, at-risk orders, overdue orders, machines out of use, capacity bottlenecks, unrouted tests and unassigned work.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:handlingGroups", "sol_laboratory/static/src/testing/operations_board/operations_board.js:toggleFocus"],
       "verified": false,
       "operation": ""
     },
@@ -334,16 +339,16 @@
         "en": ["review the scheduling proposal", "which scheduling decisions wait for me", "open the proposal"],
         "vi": ["xem đề xuất lịch", "quyết định lịch chờ duyệt", "xem de xuat lich", "quyet dinh lich cho duyet"]
       },
-      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "openProposal"},
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "reviewProposal"},
       "conditions": {
         "states": [],
         "permission": "read",
         "who": "A head of department or the Lab Head",
-        "other": "Shown only when a proposal waits."
+        "other": "Shown only when a proposal waits; Open proposal in the details opens it for a decision."
       },
       "roles": ["head-of-department", "lab-head"],
-      "result": "The proposal opens for a decision.",
-      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:openProposal"],
+      "result": "The details show the proposal's moves, and Open proposal opens it for a decision.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:proposalDetail", "sol_laboratory/static/src/testing/operations_board/operations_board.js:openProposal"],
       "verified": false,
       "operation": ""
     },
@@ -396,11 +401,11 @@
         "states": [],
         "permission": "read",
         "who": "A head of department or the Lab Head",
-        "other": "The figures at the top filter it; Details opens the test request."
+        "other": "The Overdue Orders and At-Risk Orders figures keep only those groups in Needs Handling; Details opens the test request."
       },
       "roles": ["head-of-department", "lab-head"],
-      "result": "The Workload & Deadlines section lists the test requests by urgency or due date, filtered as chosen.",
-      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:focusOrderFilter", "sol_laboratory/static/src/testing/operations_board/operations_board.js:openOrder"],
+      "result": "The Orders tab lists the test requests by urgency or due date, filtered as chosen.",
+      "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:toggleFocus", "sol_laboratory/static/src/testing/operations_board/operations_board.js:openOrder"],
       "verified": false,
       "operation": ""
     },

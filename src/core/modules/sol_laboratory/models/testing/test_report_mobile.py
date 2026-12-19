@@ -1,3 +1,4 @@
+import os
 from typing import TYPE_CHECKING
 
 from odoo import api, models
@@ -6,18 +7,29 @@ from odoo.exceptions import AccessError
 from odoo.addons.sol_laboratory.constants.laboratory_files import PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ACTIONS_REPORT,
+    MODEL_JOB_ITEM,
     MODEL_PERSON,
     MODEL_SAMPLE,
+    MODEL_SIGNING_TRANSACTION,
     MODEL_TEST_REPORT,
     MODEL_TEST_REPORT_CANDIDATE,
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import REVIEWED_CANDIDATE_CONTEXT
+from odoo.addons.sol_laboratory.constants.signing import (
+    DIGITAL_SIGNING_JOB,
+    SIGNING_EXPIRED,
+    SIGNING_REFUSED,
+    SIGNING_SIGNED,
+    SIGNING_WAITING,
+)
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, OPEN_STATUSES
+from odoo.addons.sol_laboratory.models.testing.test_report_issue import PENDING_SIGNING
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.services.vnpt_smartca_client import CLIENT_ID
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportMobileBase
@@ -26,7 +38,8 @@ else:
 
 
 # Phiếu Kết Quả: what Medilab Mobile reads and does with test reports, with the person's rights: viewing the PDF,
-# signing a report with confirmation, and rejecting one with its reason and the results to check again.
+# signing a report with confirmation, checking its signing in the VNPT SmartCA app, and rejecting one with its reason and
+# the results to check again.
 class TestReportMobile(models.Model, TestReportMobileBase):
     _name = MODEL_TEST_REPORT
     _inherit = MODEL_TEST_REPORT
@@ -48,7 +61,9 @@ class TestReportMobile(models.Model, TestReportMobileBase):
         """Whether test reports can wait for the person's signature: they may sign reports and hold the role of a level
         of the reports' signing chain."""
         roles = self.env[MODEL_PERSON]._current().sudo().role_ids
-        return self._has_permission("sign") and any(level.role_id in roles for level in self._approval_chain().level_ids)
+        return self._has_permission("sign") and any(
+            level.role_id in roles for level in self._approval_chain().level_ids
+        )
 
     def _mobile_values(self):
         """The test reports as Medilab Mobile lists them."""
@@ -153,6 +168,63 @@ class TestReportMobile(models.Model, TestReportMobileBase):
             report.action_sign()
         except AccessError as error:
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
+
+    def _mobile_smartca(self):
+        """The signing of the report that waits for the certificate holder in the VNPT SmartCA app, as the phone opens
+        it there: its transaction code, the integration account's client id and when it expires. None when none waits."""
+        self.ensure_one()
+        transaction = self.env[MODEL_SIGNING_TRANSACTION]._of(self)
+        if not transaction or transaction._expired():
+            return None
+        return {
+            "tran_code": transaction.tran_code,
+            "client_id": os.environ.get(CLIENT_ID) or "",
+            "expires_at": api_datetime(transaction.expires_at),
+        }
+
+    def _check_digital_signing_from_phone(self):
+        """Check the report's signing in the VNPT SmartCA app once, finishing it when the holder confirmed it, and
+        answer the report with how its digital signing stands."""
+        self.ensure_one()
+        report = self.sudo()
+        state = report._digital_signing_check()
+        name = report.display_name
+        if state == SIGNING_WAITING:
+            message = self.env._(
+                "Waiting for the certificate holder to confirm the digital signature of %s in the VNPT SmartCA app.",
+                name,
+            )
+        elif state == SIGNING_REFUSED:
+            message = report._digital_signing_refusal_error().args[0]
+        elif state == SIGNING_EXPIRED:
+            message = self.env._("VNPT SmartCA did not sign %s in time. It is retried automatically.", name)
+        else:
+            state, message = report._digital_signing_standing()
+        return {**self._mobile_detail(), "digital_signing": {"state": state, "message": message}}
+
+    def _digital_signing_standing(self):
+        """How the digital signing of a report with no signing waiting in the app stands: issued, stopped until someone
+        retries it, queued for the signing job, or not waiting for it."""
+        self.ensure_one()
+        name = self.display_name
+        if self.status in ISSUED_STATUSES:
+            return SIGNING_SIGNED, self.env._("%s is issued.", name)
+        if self.status != PENDING_SIGNING:
+            return SIGNING_EXPIRED, self.env._("%s is not waiting for its digital signature.", name)
+        stopped = self.env[MODEL_JOB_ITEM].search_count(
+            [
+                ("job_id.key", "=", DIGITAL_SIGNING_JOB),
+                ("item_key", "=", self._digital_signing_key()),
+                ("status", "=", "failed"),
+            ]
+        )
+        if stopped:
+            return SIGNING_REFUSED, self.env._(
+                "VNPT SmartCA did not sign %s and it is not retried automatically; use Retry Digital Signing to ask "
+                "again.",
+                name,
+            )
+        return SIGNING_EXPIRED, self.env._("VNPT SmartCA did not sign %s in time. It is retried automatically.", name)
 
     def _reject_from_phone(self, reason, result_ids):
         """Reject the report with the reason and the printed results to check again."""

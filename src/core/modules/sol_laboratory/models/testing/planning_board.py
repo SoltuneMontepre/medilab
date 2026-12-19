@@ -260,6 +260,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "end": _stamp(booking.ends_at),
             "previous_start": _stamp(booking.previous_start),
             "machine": booking.machine_id.name or "",
+            "machine_code": booking.machine_id.code or "",
             "method": booking.method_id.name or "",
             "method_id": booking.method_id.id or False,
             "sample_id": test.sample_id.id,

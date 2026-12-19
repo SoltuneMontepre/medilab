@@ -6,7 +6,7 @@ import { BOTTLE, handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
-import { PARAMETERS, PNG, STAFF, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
+import { PARAMETERS, PNG, STAFF, draftRecord, freeAppointment, orderCollectionTask, orderRequest, receive, reminderLeadTo, restoreReminderLead, scanLabel, signedRecord, staffRequest, testingTasks } from "./setup";
 
 const HEAD = "demo.head_of_chemistry";
 const SALES = "demo.sales";
@@ -88,6 +88,9 @@ function scanned(code, open) {
 }
 
 describe("WF-02 Sample reception and handover", () => {
+  // A failed reminder test leaves the reminder lead as it found it.
+  afterEach(() => restoreReminderLead());
+
   it("TC-WF02-M receives, labels and hands over a sample the customer brings", () => {
     orderRequest().then((request) => {
       const [sample] = request.samples;
@@ -456,8 +459,12 @@ describe("WF-02 Sample reception and handover", () => {
   });
 
   it("TC-F16-01 shows a planned collection task on the staff's schedule and to-do list, and reminds them before it starts", () => {
-    // Sales agree a collection inside the default reminder lead of 15 minutes, and staff take its task.
-    orderCollectionTask({ appointment: inMinutes(10) }).then(({ request, task }) => {
+    // Sales agree a collection at the first time from 10 minutes on that the staff are free to travel to, inside the
+    // reminder lead, and staff take its task.
+    freeAppointment(10).then((appointment) => {
+      reminderLeadTo(appointment);
+      return orderCollectionTask({ appointment });
+    }).then(({ request, task }) => {
       callAs(STAFF, "medilab.task", "action_claim", [[task.id]]).then(() => {
         cy.signInAs("sample_delivery_staff");
         cy.visit("/odoo/my-tasks");
@@ -477,6 +484,7 @@ describe("WF-02 Sample reception and handover", () => {
             ["notification_ids.res_partner_id.user_ids.login", "=", STAFF],
           ],
         ]).should("eq", 1);
+        restoreReminderLead();
       });
     });
   });
