@@ -27,7 +27,7 @@
 
   // The presence dot sits on the avatar's top-right corner, centred by half its own size. A field widget is as tall as an
   // input, which would put the dot half that high above the avatar and over the name beside it, so the dot keeps its own size.
-  .o_employee_avatar .o_field_hr_presence_status {
+  .o_employee_avatar .o_field_widget.o_field_hr_presence_status.o_readonly_modifier {
     display: flex;
     align-items: center;
     justify-content: center;

@@ -3,8 +3,20 @@
         border-color: $input-focus-border-color !important;
     }
 
-    // A long list scrolls under the menu's rounded corners; the thin bar has no arrow buttons to collide with them.
-    scrollbar-width: thin;
+    // The position hook counts the menu's margins, so the menu keeps a gap from the field it opens from, above or below it.
+    &.o-autocomplete--dropdown-menu:not(.o_bottom_sheet) {
+        margin-block: 0.5rem;
+    }
+
+    // A long list scrolls under the menu's rounded corners; its bar is slim and has no arrow buttons to collide with them.
+    scrollbar-width: auto;
+    &::-webkit-scrollbar { width: 0.5rem; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-button { display: none; }
+    &::-webkit-scrollbar-thumb {
+        border-radius: 0.25rem;
+        background: $ml-border-control;
+    }
 }
 
 .o-dropdown--menu:is(.lh-base, :has(> .o_menu_item)) .dropdown-item:not(input):not(textarea):not(select) {
