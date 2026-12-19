@@ -50,7 +50,7 @@ const FOCUS_GROUPS = {
 };
 const GROUP_SHOWN = 3;
 // The statuses of a test whose result is in, which an order does not count as open.
-const DONE_TEST_STATUSES = ["result_entered", "approved"];
+const DONE_TEST_STATUSES = new Set(["result_entered", "approved"]);
 
 const parse = (value) => (value ? deserializeDateTime(value) : null);
 
@@ -311,7 +311,7 @@ export class OperationsBoard extends Component {
   // them: a head's orders already hold only their department's tests.
   openTestCount(order) {
     const dept = this.state.department;
-    return order.tests.filter((test) => !DONE_TEST_STATUSES.includes(test.status) && (!dept || test.department === dept)).length;
+    return order.tests.filter((test) => !DONE_TEST_STATUSES.has(test.status) && (!dept || test.department === dept)).length;
   }
 
   get kpis() {
