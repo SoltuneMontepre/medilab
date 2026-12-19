@@ -106,7 +106,9 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             raise UserError(
                 self.env._("No department is left to hand %s over to.", format_list(self.env, finished.mapped("code")))
             )
-        samples.filtered(lambda sample: not sample.sudo().label_printed_at)._samples_for_labels()
+        unlabelled = samples.filtered(lambda sample: not sample.sudo().label_printed_at)
+        if unlabelled:
+            unlabelled._samples_for_labels()
         action = self.env["ir.actions.act_window"]._for_xml_id(DEPARTMENT_HANDOVER_ACTION)
         action["context"] = {"active_model": MODEL_SAMPLE, "active_ids": samples.ids}
         return action
