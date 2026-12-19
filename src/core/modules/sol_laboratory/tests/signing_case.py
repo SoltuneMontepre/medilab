@@ -27,6 +27,8 @@ from odoo.addons.sol_laboratory.tests.report_pdfs import report_pdf
 CREDENTIAL = secrets.token_hex(16)
 ACCOUNT = {CLIENT_ID: "4330-medilab.apps.smartcaapi.com", CLIENT_SECRET: "client-secret", USER_ID: "0312345678"}
 SIGN_PATHS = ("/v1/signatures/sign", "/v2/signatures/sign")
+# Seconds SmartCA waits for the holder's confirmation in the app.
+EXPIRES_IN = 300
 ACTIVE = "Đang hoạt động"
 
 
@@ -64,8 +66,9 @@ def patch_report_pdf(case, pdf=None, renders=None):
 
 class FakeSmartca:
     """VNPT SmartCA as its API answers: it reports the laboratory's certificate and signs hashes with its key, once the
-    certificate holder confirmed in the app, which they do at once unless they refuse. While down, every call fails as an
-    unreachable service does."""
+    certificate holder confirmed in the app, which they do at once unless they wait, refuse or let it expire. A SmartCA
+    TH subscription signs with the activation data of its signing. While down, every call fails as an unreachable
+    service does."""
 
     def __init__(self, key, der):
         self.key = key
@@ -75,6 +78,10 @@ class FakeSmartca:
         self.down = False
         # True while the certificate holder refuses every signing in the app.
         self.refusing = False
+        # True while the certificate holder has not confirmed the signings in the app yet.
+        self.waiting = False
+        # True once SmartCA no longer waits for the signings in the app.
+        self.expired = False
         self.certificate_status: str | None = ACTIVE
         self.calls = []
         # Signatures waiting to be read, by the transaction id the client sent.
@@ -109,11 +116,17 @@ class FakeSmartca:
             if self.refusing:
                 self.confirmed.pop(transaction)
                 return {"status_code": 200, "message": "REJECTED", "data": {"signatures": None}}
+            if self.expired:
+                return {"status_code": 200, "message": "EXPIRED", "data": {"expired_in": 0, "signatures": None}}
+            if self.waiting:
+                return {"status_code": 200, "message": "PENDING", "data": {"signatures": None}}
             return {
                 "status_code": 200,
                 "message": "SUCCESS",
-                "data": {"transaction_id": transaction, "signatures": [self.confirmed.pop(transaction)]},
+                "data": {"transaction_id": transaction, "signatures": [self.confirmed[transaction]]},
             }
+        if path.endswith("/confirm"):
+            return {"status_code": 200, "message": "SUCCESS", "data": {"signatures": [self.confirmed[payload["sad"]]]}}
         sign_file = payload["sign_files"][0]
         digest = bytes.fromhex(sign_file["data_to_be_signed"])
         signature = self.signing_key.sign(digest, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))
@@ -125,11 +138,19 @@ class FakeSmartca:
         return {
             "status_code": 200,
             "message": "sig_wait_for_user_confirm",
-            "data": {"transaction_id": payload["transaction_id"], "tran_code": f"tran-{len(self.calls)}"},
+            "data": {
+                "transaction_id": payload["transaction_id"],
+                "tran_code": f"tran-{len(self.calls)}",
+                "expired_in": EXPIRES_IN,
+                **({"sad": payload["transaction_id"]} if path == "/v2/signatures/sign" else {}),
+            },
         }
 
     def signings(self):
         return [call for call in self.calls if call[0] in SIGN_PATHS]
+
+    def checks(self):
+        return [call for call in self.calls if call[0].endswith("/status")]
 
 
 class SigningCase(ReportCase):

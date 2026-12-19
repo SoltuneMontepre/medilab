@@ -202,7 +202,7 @@ A visitor's test starts with `becomeVisitor()` from the same file. It leaves the
 
 Messages on screen follow the user's language: `demo.sales` reads Vietnamese, most other demo users English. Odoo screens load their data after the page, so commands wait up to ten seconds.
 
-`demo_roles.cy.js` checks every seeded demo account and opening a demo record. `browser_helpers.cy.js` checks the shared action and refusal commands on a controlled browser fixture, including that a successful action fails the refusal check. Business-flow tests create their starting records with their flow's `setup.js`, so a spec runs again on the same database, and cover only their flow's paths from [Business flows](../functional/business-flows.md).
+`demo_roles.cy.js` checks every seeded demo account and opening a demo record. `browser_helpers.cy.js` checks the shared action and refusal commands on a controlled browser fixture, including that a successful action fails the refusal check. Business-flow tests create their starting records with their flow's `setup.js`, so a spec runs again on the same database, and cover only their flow's paths from [Business flows](../functional/business-flows.md). The Lab Head unlocks the tests outside the accreditation scope of a test request a setup confirms, as their customer agreed in writing, so the flows book and measure them as the [demo data](demo_data.md#laboratory-catalog) does.
 
 ### Steps, quiet helpers and the watch mode
 
