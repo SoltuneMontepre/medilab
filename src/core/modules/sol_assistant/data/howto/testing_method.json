@@ -188,6 +188,42 @@
       ],
       "verified": false,
       "operation": ""
+    },
+    {
+      "id": "testing_method.see_subcontractors",
+      "phrasings": {
+        "en": [
+          "which subcontractor performs this method",
+          "who tests this method outside the laboratory",
+          "see the subcontractors of a testing method"
+        ],
+        "vi": [
+          "thầu phụ nào thực hiện phương pháp này",
+          "thau phu nao thuc hien phuong phap nay",
+          "xem thầu phụ của phương pháp thử",
+          "xem thau phu cua phuong phap thu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "subcontractor_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who can open testing methods",
+        "other": "The Subcontractors tab is shown only when a subcontractor tests a parameter by the method."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The Subcontractors tab lists each subcontractor that tests a parameter by the method, with its code, name, accreditation number and accreditation expiry; opening a line opens the subcontractor.",
+      "source": [
+        "sol_laboratory/views/master_data/testing_method_views.xml",
+        "sol_laboratory/models/master_data/testing_method.py:_compute_subcontractor_ids"
+      ],
+      "verified": false,
+      "operation": ""
     }
   ]
 }

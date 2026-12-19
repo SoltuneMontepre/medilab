@@ -96,6 +96,16 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Subcontractors" name="subcontractors" invisible="not subcontractor_ids">
+                            <field name="subcontractor_ids" readonly="1">
+                                <list>
+                                    <field name="code" />
+                                    <field name="name" />
+                                    <field name="accreditation_number" />
+                                    <field name="accreditation_expiry" />
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>

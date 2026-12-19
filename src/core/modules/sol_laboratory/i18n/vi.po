@@ -23801,9 +23801,11 @@ msgstr "Báo cáo của thầu phụ"
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontractor
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__subcontractor_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__subcontractor_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__subcontractor_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_partner__subcontractor_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__subcontractor_ids
 #: model:ir.ui.menu,name:sol_laboratory.menu_subcontractor
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
 msgid "Subcontractors"
 msgstr "Thầu Phụ"
 

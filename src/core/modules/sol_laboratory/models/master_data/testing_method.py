@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLING_REQUIREMENT,
+    MODEL_SUBCONTRACTOR,
     MODEL_TESTING_FIELD,
     MODEL_TESTING_METHOD,
     MODEL_TESTING_METHOD_STEP,
@@ -88,6 +89,10 @@ class TestingMethod(models.Model, TestingMethodBase):
             compute="_compute_certificate_ids",
             string="Accreditation Certificates",
         )
+        # Subcontractors that test a parameter by this method under their contract.
+        subcontractor_ids = fields.Many2many(
+            MODEL_SUBCONTRACTOR, compute="_compute_subcontractor_ids", string="Subcontractors"
+        )
         # Steps of the procedure, in step number order.
         step_ids = fields.One2many(MODEL_TESTING_METHOD_STEP, "method_id", string="Steps")
         # True once the method has at least one step; a method without steps is warned about wherever it is used.
@@ -116,6 +121,14 @@ class TestingMethod(models.Model, TestingMethodBase):
     def _compute_certificate_ids(self):
         for method in self:
             method.certificate_ids = method.sudo().scope_line_ids.certificate_id.with_env(self.env)
+
+    def _compute_subcontractor_ids(self):
+        ways = self.env[MODEL_PARAMETER_METHOD].sudo().search(
+            [("method_id", "in", self.ids), ("subcontractor_id", "!=", False)]
+        )
+        for method in self:
+            subcontractors = ways.filtered(lambda way: way.method_id == method).subcontractor_id
+            method.subcontractor_ids = subcontractors.with_env(self.env)
 
     def _refuse_certificate_ids(self, vals):
         if {"certificate_ids", "scope_line_ids"} & set(vals):

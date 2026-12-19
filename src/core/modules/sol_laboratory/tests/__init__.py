@@ -421,6 +421,7 @@ from . import (
     test_testing_assignment,
     test_testing_dashboard,
     test_testing_method_source,
+    test_testing_method_subcontractors,
     test_testing_statistics,
     test_testing_task_department_migration,
     test_theme_token_defaults,

@@ -68,7 +68,7 @@
       "model": "medilab.testing.method",
       "module": "sol_laboratory",
       "file": "testing_method.json",
-      "entries": 5
+      "entries": 6
     },
     {
       "id": "machine_booking",
