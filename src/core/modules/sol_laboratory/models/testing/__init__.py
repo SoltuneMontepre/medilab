@@ -63,6 +63,7 @@ from . import (
     sample_test_outsourcing,
     sample_test_priority,
     sample_test_route,
+    sample_test_send,
     sample_test_standards,
     sample_test_unlock,
     sample_test_urgent_mark,
