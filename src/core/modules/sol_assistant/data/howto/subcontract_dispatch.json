@@ -342,12 +342,11 @@
       },
       "conditions": {
         "states": [
-          "draft",
           "sent"
         ],
         "permission": "edit",
         "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
-        "other": "Empty means the sent date plus the longest turnaround of its ways; it cannot be before the sent date (sent_date)."
+        "other": "Both dates fill in when the dispatch is sent, the expected date as the sent date plus the longest turnaround of its ways, and show only from then on; the expected date cannot be before the sent date (sent_date)."
       },
       "roles": [
         "head-of-department",
