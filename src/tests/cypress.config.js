@@ -60,12 +60,21 @@ module.exports = defineConfig({
       });
       const languages = demoLanguages(backend.odooCall, backend.odooPortalPost, backend.odooForget);
       on("before:run", () => languages.useEnglish());
+      // A failed scheduling cleanup is the failure reported; a failed language reset after it is only logged.
       on("after:run", async () => {
+        let failure;
         try {
           await execution.cleanup();
-        } finally {
-          await languages.useVietnamese();
+        } catch (error) {
+          failure = error;
         }
+        try {
+          await languages.useVietnamese();
+        } catch (error) {
+          if (!failure) throw error;
+          console.error(error.message);
+        }
+        if (failure) throw failure;
       });
       return config;
     },

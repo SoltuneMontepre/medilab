@@ -23,8 +23,9 @@ const ENGLISH_LOGINS = [
 const ENGLISH = "en_US";
 const VIETNAMESE = "vi_VN";
 const SETTINGS = "/my/settings";
-// The sign-in a login the database lacks fails with, as cypress/plugins/odoo.js reports it.
-const MISSING = /^Signing in as .+ failed\.$/;
+// The demo users share one password, so a refused sign-in, as cypress/plugins/odoo.js reports it, means the database
+// lacks the login.
+const MISSING = /^Signing in as .+ failed: the login or password was refused\.$/;
 
 function demoLanguages(call, portalPost, forget, warn = console.warn) {
   // A staff member writes their language in their preferences; a customer, who may not write their user record,

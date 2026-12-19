@@ -13,8 +13,8 @@ function userServer(langs, refused = new Set(), unreachable = new Set()) {
     forget: (login) => forgotten.push(login),
     async call({ login, model, method, args }) {
       assert.equal(model, "res.users");
-      if (!(login in langs)) throw new Error(`Signing in as ${login} failed.`);
-      if (method === "context_get" && unreachable.has(login)) throw new Error(`${login}: res.users.context_get failed: timeout`);
+      if (!(login in langs)) throw new Error(`Signing in as ${login} failed: the login or password was refused.`);
+      if (unreachable.has(login)) throw new Error(`Signing in as ${login} failed: the server answered 500.`);
       if (method === "context_get") return { uid: ENGLISH_LOGINS.indexOf(login) + 1, lang: langs[login] };
       if (method === "read") return [{ id: args[0][0], share: CUSTOMERS.has(login) }];
       assert.equal(method, "write");
