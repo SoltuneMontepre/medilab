@@ -295,7 +295,12 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
     def _handover_samples(self, step):
         """The samples of the collection that wait for the given handover step."""
         self.ensure_one()
-        return self._collection_samples()._in_step(step)
+        return self._handover_table_samples()._in_step(step)
+
+    def _handover_table_samples(self):
+        """The samples the task's handover table lists."""
+        self.ensure_one()
+        return self._collection_samples()
 
     def action_print_task_labels(self):
         self.ensure_one()

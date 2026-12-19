@@ -148,7 +148,7 @@ class Sample(models.Model, SampleBase):
             [
                 ("expected", "Expected"),
                 ("collecting", "Collecting"),
-                ("received", "Received at Laboratory"),
+                ("received", "Received"),
                 ("in_department", "In Department"),
                 ("testing", "Testing"),
                 ("awaiting_approval", "Awaiting Approval"),
