@@ -35,7 +35,7 @@ function receiveOnForm(sample, condition, note) {
 function fillHandoverRecord(request, sample, { actual, packaging = "Bottle", listed = true, list = "/odoo/handover-records" } = {}) {
   newRecord(list);
   pick("request_id", request.code);
-  cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+  cy.get(".o_field_widget[name=handed_over_by_name] input").clear().type("Phạm Thị Hoa");
   pick("received_by_id", "Võ Văn Tài");
   if (listed) {
     cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=packaging_type_id]").click();
@@ -742,7 +742,7 @@ describe("WF-02 Sample reception and handover", () => {
       pick("request_id", request.code);
       cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", sample.code);
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_count]").should("have.text", "1");
-      cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+      cy.get(".o_field_widget[name=handed_over_by_name] input").clear().type("Phạm Thị Hoa");
       pick("received_by_id", "Võ Văn Tài");
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").click();
       pick("packaging_type_id", "Bottle");

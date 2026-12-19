@@ -80,6 +80,9 @@ describe("SF-03 Change request on a signed document", () => {
       raiseRequest(CHANGE, REASON).then((request) => {
         cy.get(".o_field_widget[name=requested_change]").should("contain", CHANGE);
         cy.get(".o_field_widget[name=reason]").should("contain", REASON);
+        // The result takes no second change request while this one is open.
+        cy.openRecord(result);
+        cy.contains(`${BUTTONS} button`, "Request a Change").should("not.exist");
 
         cy.signInAs("lab_head");
         cy.openRecord(request);
@@ -116,6 +119,10 @@ describe("SF-03 Change request on a signed document", () => {
       cy.openRecord(report);
       raiseRequest("Reissue the report with the customer's new registered name.", "The customer changed its business registration.").then(
         (request) => {
+          // The report takes no second change request while this one is open.
+          cy.openRecord(report);
+          cy.contains(`${BUTTONS} button`, "Request a Change").should("not.exist");
+
           cy.signInAs("lab_head");
           cy.openRecord(request);
           approveRequest();

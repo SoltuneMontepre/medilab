@@ -24,6 +24,24 @@ class TestLoginLanguage(HttpCase):
         self.assertIn("Đăng nhập", vietnamese.text)
         self.assertNotIn("Đăng nhập", english.text)
 
+    def test_the_portal_reads_in_the_language_of_the_person_who_signs_in(self):
+        password = token_urlsafe(16)
+        user = new_test_user(
+            self.env, "login.portal.language", password=password, lang=VIETNAMESE, groups="base.group_portal"
+        )
+        # The sign-in page read in English leaves the browser on English.
+        page = self.url_open("/web/login")
+        self.assertEqual(self.opener.cookies.get("frontend_lang"), ENGLISH)
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
+        if token is None:
+            self.fail("The sign-in page has no form token.")
+
+        self.url_open("/web/login", data={"login": user.login, "password": password, "csrf_token": token.group(1)})
+        portal = self.url_open("/my")
+
+        self.assertEqual(self.opener.cookies.get("frontend_lang"), VIETNAMESE)
+        self.assertRegex(portal.text, r'<html[^>]* lang="vi-VN"')
+
     def test_a_person_signs_in_from_the_vietnamese_page(self):
         password = token_urlsafe(16)
         user = new_test_user(self.env, "login.language", password=password, lang=ENGLISH)

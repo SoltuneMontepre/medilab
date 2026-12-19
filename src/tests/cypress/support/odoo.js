@@ -43,7 +43,8 @@ export function signIn(login) {
       },
     );
     cy.visit("/web", { log: logged() });
-    return cy.location("pathname", { log: logged() }).should("match", /^\/(odoo|my)(\/|$)/);
+    // A portal user reads the portal in their own language, under its prefix such as /vi/my.
+    return cy.location("pathname", { log: logged() }).should("match", /^\/(?:vi\/)?(odoo|my)(\/|$)/);
   });
 }
 
