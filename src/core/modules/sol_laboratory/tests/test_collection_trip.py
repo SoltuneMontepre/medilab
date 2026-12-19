@@ -131,6 +131,7 @@ class TestCollectionTrip(RequestCase):
                 "request_id": self.request.id,
                 "handed_over_by_name": "Nguyen Thi Lan",
                 "received_by_id": self.staff.id,
+                "sample_ids": [Command.create({"sample_id": self.sample.id})],
             }
         )
         jar = self.env.ref("sol_laboratory.packaging_type_jar")

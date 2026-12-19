@@ -258,6 +258,21 @@ class TestHandoverRecord(RequestCase):
             line.physical_state = "liquid"
             line.condition = "good"
 
+    def test_a_record_started_by_hand_whose_samples_another_draft_lists_is_not_saved(self):
+        form = self.new_record_form()
+        self.assertEqual(len(form.sample_ids), 0)
+
+        with self.assertRaisesRegex(UserError, self.record.code):
+            form.save()
+
+        self.assertEqual(self.env[MODEL_HANDOVER_RECORD].search([("request_id", "=", self.request.id)]), self.record)
+
+    def test_a_draft_keeps_at_least_one_sample(self):
+        with self.assertRaises(UserError):
+            self.record.write({"sample_ids": [Command.delete(self.record.sample_ids.id)]})
+
+        self.assertTrue(self.record.sample_ids)
+
     def test_the_files_of_a_signed_record_cannot_be_replaced_or_deleted(self):
         sign_shown(self.record, b"signature-bytes")
 

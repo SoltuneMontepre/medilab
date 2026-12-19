@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_COLLECTION_START,
@@ -188,21 +188,19 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
             samples._start_collection()
             # The trip's draft record lists every sample it collects, also a draft the collector already had.
             draft = task._trip_records().filtered(lambda record: record.status == "draft")[:1]
-            if not draft:
-                request = samples.request_id[:1]
-                contact = request.report_recipient_id or request.customer_id.partner_id
-                draft = (
-                    self.env[MODEL_HANDOVER_RECORD]
-                    .sudo()
-                    .create(
-                        {
-                            "request_id": request.id,
-                            "handed_over_by_name": contact.name or request.customer_id.display_name,
-                            "received_by_id": task.assignee_id.id,
-                        }
-                    )
-                )
-            draft._list_samples(samples)
+            if draft:
+                draft._list_samples(samples)
+                continue
+            request = samples.request_id[:1]
+            contact = request.report_recipient_id or request.customer_id.partner_id
+            self.env[MODEL_HANDOVER_RECORD].sudo().create(
+                {
+                    "request_id": request.id,
+                    "handed_over_by_name": contact.name or request.customer_id.display_name,
+                    "received_by_id": task.assignee_id.id,
+                    "sample_ids": [Command.create({"sample_id": sample.id}) for sample in samples],
+                }
+            )
         return result
 
     def action_confirm_arrival(self, storage_location=None):

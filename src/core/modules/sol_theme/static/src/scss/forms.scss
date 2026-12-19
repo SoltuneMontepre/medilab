@@ -872,10 +872,14 @@
     border-radius: $ml-radius-surface;
   }
 
+  // The status bar moves under the buttons when both do not fit on one line, so neither covers the other and no
+  // divider is left at the end of a line.
   .o_form_statusbar {
     background-color: $ml-bg;
     border: none;
     flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
     margin-bottom: 0.75rem;
 
     .modal & {
@@ -905,22 +909,8 @@
 
     .o_statusbar_buttons {
       flex-shrink: 0;
-      padding-right: 1rem;
-      margin-right: 1rem;
-      border-right: 1px solid $ml-border;
 
       .btn { white-space: nowrap; }
-
-      &:empty,
-      &:not(:has(.btn)) {
-        padding-right: 0 !important;
-        margin-right: 0 !important;
-        border-right: none !important;
-      }
-    }
-
-    &:not(:has(.o_statusbar_status)) .o_statusbar_buttons {
-      border-right: none !important;
     }
 
     .o_field_statusbar {

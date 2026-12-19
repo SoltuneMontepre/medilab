@@ -22,6 +22,44 @@
         </field>
     </record>
 
+    <!-- Feedback cannot change once given, so it is only shown, in MediLab's words. -->
+    <record id="view_medilab_order_feedback_form" model="ir.ui.view">
+        <field name="name">rating.rating.form.medilab.order</field>
+        <field name="model">rating.rating</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="res_name" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" string="Customer" readonly="1" />
+                            <field name="rated_partner_id" string="Salesperson" readonly="1" />
+                            <field name="create_date" string="Date" readonly="1" />
+                        </group>
+                        <group>
+                            <field name="rating" string="Rating" digits="[1, 0]" readonly="1" />
+                            <field
+                                name="rating_text"
+                                string="Satisfaction"
+                                decoration-danger="rating_text == 'ko'"
+                                decoration-warning="rating_text == 'ok'"
+                                decoration-success="rating_text == 'top'"
+                                widget="badge"
+                                readonly="1"
+                            />
+                        </group>
+                    </group>
+                    <group>
+                        <field name="feedback" string="Comment" readonly="1" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="action_medilab_order_feedback" model="ir.actions.act_window">
         <field name="name">Feedback</field>
         <field name="res_model">rating.rating</field>
@@ -35,7 +73,11 @@
         <field name="search_view_id" ref="rating.rating_rating_view_search" />
         <field
             name="view_ids"
-            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_order_feedback_list')})]"
+            eval="[
+                Command.clear(),
+                Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_order_feedback_list')}),
+                Command.create({'view_mode': 'form', 'view_id': ref('view_medilab_order_feedback_form')}),
+            ]"
         />
     </record>
 </odoo>

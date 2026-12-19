@@ -1,3 +1,4 @@
+from lxml import etree
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import AccessError, UserError
@@ -77,4 +78,19 @@ class TestOrderFeedback(SupportCase):
             .with_user(self.sales)
             .search([("res_model", "=", MODEL_SALE_ORDER), ("res_id", "=", order.id)]),
             rating,
+        )
+
+    def test_the_feedback_menu_opens_a_read_only_medilab_form(self):
+        action = self.env["ir.actions.act_window"]._for_xml_id("sol_commerce.action_medilab_order_feedback")
+        form = {mode: view for view, mode in action["views"]}["form"]
+        self.assertEqual(form, self.env.ref("sol_commerce.view_medilab_order_feedback_form").id)
+
+        arch = etree.fromstring(
+            self.env[MODEL_RATING].with_user(self.sales).get_views([(form, "form")])["views"]["form"]["arch"]
+        )
+
+        self.assertEqual((arch.get("create"), arch.get("edit")), ("false", "false"))
+        self.assertEqual(
+            set(arch.xpath("//field/@name")),
+            {"res_name", "partner_id", "rated_partner_id", "rating", "rating_text", "feedback", "create_date"},
         )

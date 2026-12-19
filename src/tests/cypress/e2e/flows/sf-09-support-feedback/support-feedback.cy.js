@@ -233,6 +233,13 @@ describe("SF-09 Customer support and feedback", () => {
       cy.signInAs("head_of_sales");
       cy.visit("/odoo/order-feedback");
       cy.get(".o_data_row").first().should("contain", order.name);
+      // Feedback cannot change once given, so it opens read only.
+      cy.get(".o_data_row").first().click();
+      cy.get(".o_form_sheet .o_field_widget[name=res_name]").should("contain", order.name);
+      cy.get(".o_form_sheet .o_field_widget[name=rating]").should("have.text", "4");
+      cy.get(".o_form_sheet .o_field_widget[name=feedback]").should("contain", comment);
+      cy.get(".o_form_sheet").find("input, textarea").should("not.exist");
+      cy.get(".o_form_sheet").should("not.contain", "Parent Holder").and("not.contain", "Rated Operator");
     });
   });
 
