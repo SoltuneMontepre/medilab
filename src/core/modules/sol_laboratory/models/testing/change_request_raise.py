@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
@@ -31,6 +32,8 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         # For a report: the results printed on it, which the person may choose to correct; each chosen one is corrected
         # through its own change request, which joins the report's. None chosen asks for a change of the report itself.
         line_ids = fields.One2many(MODEL_CHANGE_REQUEST_RAISE_LINE, "raise_id", string="What to Change")
+        # Whether the request may be raised: a person who chooses results from a report's table chooses at least one.
+        can_raise = fields.Boolean(compute="_compute_can_raise")
         # What to change.
         requested_change = fields.Text(string="Details")
         # Why the change is needed.
@@ -41,6 +44,14 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         for wizard in self:
             document = wizard.document_model in self.env and self.env[wizard.document_model].browse(wizard.document_id)
             wizard.document_name = document.sudo().display_name if document else False
+
+    @api.depends("document_model", "line_ids.selected")
+    def _compute_can_raise(self):
+        chooses = self.env.user.has_group("sol_laboratory.group_permission_test_result_edit_all")
+        for wizard in self:
+            wizard.can_raise = not (
+                chooses and wizard.document_model == MODEL_TEST_REPORT and not wizard.line_ids.filtered("selected")
+            )
 
     @api.model
     def default_get(self, fields_list):
@@ -77,6 +88,8 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
 
     def action_raise(self):
         self.ensure_one()
+        if not self.can_raise:
+            raise UserError(self.env._("Choose the results to correct."))
         chosen = self.line_ids.filtered("selected").result_id
         if self.document_model == MODEL_TEST_REPORT and chosen:
             requests = self.env[MODEL_CHANGE_REQUEST]

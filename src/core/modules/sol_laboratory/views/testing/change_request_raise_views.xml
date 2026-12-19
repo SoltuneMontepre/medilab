@@ -8,6 +8,7 @@
                 <group>
                     <field name="document_model" invisible="1" />
                     <field name="document_id" invisible="1" />
+                    <field name="can_raise" invisible="1" />
                     <field name="document_name" string="Document" />
                 </group>
                 <div invisible="document_model != 'medilab.test.report'" groups="sol_laboratory.group_permission_test_result_edit_all">
@@ -26,14 +27,15 @@
                             <field name="change" placeholder="Same as the details below" readonly="not selected" />
                         </list>
                     </field>
-                    <p class="text-muted small">Tick every result to correct and say what to change in each. Choose none to change the report itself.</p>
+                    <p class="text-muted small">Tick every result to correct and say what to change in each.</p>
                 </div>
                 <group>
                     <field name="requested_change" placeholder="What to change, such as the value or the conclusion" />
                     <field name="reason" placeholder="Why the change is needed" />
                 </group>
                 <footer>
-                    <button name="action_raise" type="object" string="Raise" class="btn-primary" />
+                    <button name="action_raise" type="object" string="Raise" class="btn-primary" invisible="not can_raise" />
+                    <button string="Raise" class="btn-primary" disabled="1" invisible="can_raise" title="Choose the results to correct first" />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>
