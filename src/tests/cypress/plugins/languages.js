@@ -23,9 +23,10 @@ const ENGLISH_LOGINS = [
 const ENGLISH = "en_US";
 const VIETNAMESE = "vi_VN";
 const SETTINGS = "/my/settings";
-// The demo users share one password, so a refused sign-in, as cypress/plugins/odoo.js reports it, means the database
-// lacks the login.
-const MISSING = /^Signing in as .+ failed: the login or password was refused\.$/;
+// A sign-in Odoo refused, as cypress/plugins/odoo.js reports it: the database may lack the login, or its password changed.
+const REFUSED = /^Signing in as .+ failed: the login or password was refused\.$/;
+// The demo administrator confirms which logins the database lacks.
+const ADMINISTRATOR = "demo.administrator";
 
 function demoLanguages(call, portalPost, forget, warn = console.warn) {
   // A staff member writes their language in their preferences; a customer, who may not write their user record,
@@ -43,6 +44,24 @@ function demoLanguages(call, portalPost, forget, warn = console.warn) {
     }
   }
 
+  // Whether a refused login is one the database lacks; an answer the administrator cannot give counts as no.
+  async function lacks(login, error) {
+    if (!REFUSED.test(error.message) || login === ADMINISTRATOR) return false;
+    try {
+      const domain = [["login", "=", login]];
+      const count = await call({
+        login: ADMINISTRATOR,
+        model: "res.users",
+        method: "search_count",
+        args: [domain],
+        kwargs: { context: { active_test: false } },
+      });
+      return count === 0;
+    } catch {
+      return false;
+    }
+  }
+
   // A login the database lacks is skipped, so the specs that need it fail on their own. A user whose language could
   // not be switched is reported once the other users are switched.
   async function use(lang) {
@@ -52,7 +71,7 @@ function demoLanguages(call, portalPost, forget, warn = console.warn) {
       try {
         user = await call({ login, model: "res.users", method: "context_get" });
       } catch (error) {
-        if (MISSING.test(error.message)) warn(`${login} is skipped: ${error.message}`);
+        if (await lacks(login, error)) warn(`${login} is skipped: the database lacks it.`);
         else failures.push(`${login}: ${error.message}`);
         continue;
       }

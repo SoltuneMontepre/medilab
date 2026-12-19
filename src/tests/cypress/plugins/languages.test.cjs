@@ -4,7 +4,7 @@ const { demoLanguages, ENGLISH_LOGINS } = require("./languages");
 
 const CUSTOMERS = new Set(["demo.customer", "demo.registered", "demo.subcontractor", "portal.anphu"]);
 
-function userServer(langs, refused = new Set(), unreachable = new Set()) {
+function userServer(langs, { refused = new Set(), unreachable = new Set(), changedPassword = new Set() } = {}) {
   const writes = [];
   const forgotten = [];
   return {
@@ -13,8 +13,11 @@ function userServer(langs, refused = new Set(), unreachable = new Set()) {
     forget: (login) => forgotten.push(login),
     async call({ login, model, method, args }) {
       assert.equal(model, "res.users");
-      if (!(login in langs)) throw new Error(`Signing in as ${login} failed: the login or password was refused.`);
+      if (!(login in langs) || changedPassword.has(login)) {
+        throw new Error(`Signing in as ${login} failed: the login or password was refused.`);
+      }
       if (unreachable.has(login)) throw new Error(`Signing in as ${login} failed: the server answered 500.`);
+      if (method === "search_count") return args[0][0][2] in langs ? 1 : 0;
       if (method === "context_get") return { uid: ENGLISH_LOGINS.indexOf(login) + 1, lang: langs[login] };
       if (method === "read") return [{ id: args[0][0], share: CUSTOMERS.has(login) }];
       assert.equal(method, "write");
@@ -62,7 +65,8 @@ test("a user already in the language is not written", async () => {
 });
 
 test("a login the database lacks is skipped with a warning", async () => {
-  const [missing, ...present] = ENGLISH_LOGINS;
+  const missing = ENGLISH_LOGINS.at(-1);
+  const present = ENGLISH_LOGINS.slice(0, -1);
   const langs = Object.fromEntries(present.map((login) => [login, "vi_VN"]));
   const server = userServer(langs);
   const warnings = [];
@@ -77,7 +81,7 @@ test("a login the database lacks is skipped with a warning", async () => {
 test("a user left in English fails the run once the others are back in Vietnamese", async () => {
   const [refused, ...others] = ENGLISH_LOGINS;
   const langs = Object.fromEntries(ENGLISH_LOGINS.map((login) => [login, "en_US"]));
-  const server = userServer(langs, new Set([refused]));
+  const server = userServer(langs, { refused: new Set([refused]) });
 
   await assert.rejects(demoLanguages(server.call, server.portalPost, server.forget).useVietnamese(), new RegExp(refused));
 
@@ -88,7 +92,7 @@ test("a user left in English fails the run once the others are back in Vietnames
 test("a user left in Vietnamese is only warned about", async () => {
   const [refused] = ENGLISH_LOGINS;
   const langs = Object.fromEntries(ENGLISH_LOGINS.map((login) => [login, "vi_VN"]));
-  const server = userServer(langs, new Set([refused]));
+  const server = userServer(langs, { refused: new Set([refused]) });
   const warnings = [];
 
   await demoLanguages(server.call, server.portalPost, server.forget, (message) => warnings.push(message)).useEnglish();
@@ -98,9 +102,11 @@ test("a user left in Vietnamese is only warned about", async () => {
 });
 
 test("a user who cannot be looked up fails the restore, unlike a missing one", async () => {
-  const [unreachable, missing, ...others] = ENGLISH_LOGINS;
+  const [, unreachable, ...rest] = ENGLISH_LOGINS;
+  const missing = rest.pop();
+  const others = [ENGLISH_LOGINS[0], ...rest];
   const langs = Object.fromEntries([unreachable, ...others].map((login) => [login, "en_US"]));
-  const server = userServer(langs, new Set(), new Set([unreachable]));
+  const server = userServer(langs, { unreachable: new Set([unreachable]) });
   const warnings = [];
   const languages = demoLanguages(server.call, server.portalPost, server.forget, (message) => warnings.push(message));
 
@@ -109,4 +115,18 @@ test("a user who cannot be looked up fails the restore, unlike a missing one", a
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], new RegExp(missing));
   assert.ok(others.every((login) => langs[login] === "vi_VN"));
+});
+
+test("a user whose sign-in is refused but whom the database has fails the restore", async () => {
+  const changed = ENGLISH_LOGINS[1];
+  const langs = Object.fromEntries(ENGLISH_LOGINS.map((login) => [login, "en_US"]));
+  const server = userServer(langs, { changedPassword: new Set([changed]) });
+  const warnings = [];
+
+  await assert.rejects(
+    demoLanguages(server.call, server.portalPost, server.forget, (message) => warnings.push(message)).useVietnamese(),
+    new RegExp(changed),
+  );
+
+  assert.deepEqual(warnings, []);
 });
