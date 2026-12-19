@@ -3,10 +3,11 @@ import re
 from datetime import timedelta
 
 from odoo import fields
-from odoo.tests import HttpCase, tagged
+from odoo.tests import tagged
 
 from .order_case import OrderCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SAMPLE_TYPE
+from odoo.addons.sol_laboratory.tests.english_visitor import EnglishVisitor
 
 PASSWORD = "portal-customer-pass-1"
 PNG = base64.b64decode(
@@ -28,7 +29,7 @@ SIGNUP = {
 
 
 @tagged("post_install", "-at_install")
-class TestCustomerPortal(HttpCase, OrderCase):
+class TestCustomerPortal(EnglishVisitor, OrderCase):
     """Sign-up, password reset, the account page, the people of a business and the logo, through the portal."""
 
     def setUp(self):

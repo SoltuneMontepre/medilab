@@ -4,6 +4,7 @@ from odoo import api, models
 from odoo.http import request
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_HTTP, MODEL_PERSON, MODEL_RES_LANG
+from odoo.addons.sol_laboratory.services.request_env import request_env
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_ir_http as IrHttpBase
@@ -33,8 +34,9 @@ class IrHttp(models.AbstractModel, IrHttpBase):
     @classmethod
     def _match(cls, path):
         # The browser's language does not choose a visitor's: the address or their choice may, or else the default.
-        browser_lang = request.env.context.get("lang")
-        visitor = request.env[MODEL_IR_HTTP]._is_visitor()
+        env = request_env()
+        browser_lang = env.context.get("lang")
+        visitor = env[MODEL_IR_HTTP]._is_visitor()
         if visitor:
             request.update_context(lang=VIETNAMESE)
         try:

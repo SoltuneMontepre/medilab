@@ -24,7 +24,7 @@ const ENGLISH = "en_US";
 const VIETNAMESE = "vi_VN";
 const SETTINGS = "/my/settings";
 
-function demoLanguages(call, portalPost, warn = console.warn) {
+function demoLanguages(call, portalPost, forget, warn = console.warn) {
   // A staff member writes their language in their preferences; a customer, who may not write their user record,
   // switches it on the portal's settings page.
   async function switchUser(login, uid, current, lang) {
@@ -35,22 +35,38 @@ function demoLanguages(call, portalPost, warn = console.warn) {
       await portalPost({ login, page, path: "/my/language", form: { lang, redirect: SETTINGS } });
     } else {
       await call({ login, model: "res.users", method: "write", args: [[uid], { lang }] });
+      // The kept session still reads the former language; the next call signs in again in the new one.
+      forget(login);
     }
   }
 
-  // A login the database lacks is skipped, so the specs that need it fail on their own.
+  // A login the database lacks is skipped, so the specs that need it fail on their own. A user whose language could
+  // not be switched is reported once the other users are switched.
   async function use(lang) {
+    const failures = [];
     for (const login of ENGLISH_LOGINS) {
+      let user;
       try {
-        const { uid, lang: current } = await call({ login, model: "res.users", method: "context_get" });
-        if (current !== lang) await switchUser(login, uid, current, lang);
+        user = await call({ login, model: "res.users", method: "context_get" });
       } catch (error) {
-        warn(`${login} keeps its language: ${error.message}`);
+        warn(`${login} is skipped: ${error.message}`);
+        continue;
+      }
+      if (user.lang === lang) continue;
+      try {
+        await switchUser(login, user.uid, user.lang, lang);
+      } catch (error) {
+        failures.push(`${login}: ${error.message}`);
       }
     }
+    if (failures.length) throw new Error(`These users keep their language:\n${failures.join("\n")}`);
   }
 
-  return { useEnglish: () => use(ENGLISH), useVietnamese: () => use(VIETNAMESE) };
+  // A user left in Vietnamese fails only the specs that read their screens; a user left in English fails the run.
+  return {
+    useEnglish: () => use(ENGLISH).catch((error) => warn(error.message)),
+    useVietnamese: () => use(VIETNAMESE),
+  };
 }
 
 module.exports = { demoLanguages, ENGLISH_LOGINS };

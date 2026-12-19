@@ -614,16 +614,16 @@ describe("WF-06 manual test cases", () => {
     }
   });
 
-  it("MTC-WF06-039 writes the delivery e-mail and the release notice in each recipient's language", () => {
+  it("MTC-WF06-039 writes the delivery e-mail and the release notice in the recipients' language", () => {
     refAs(ADMIN, BY_EMAIL).then((report) =>
       readAs(report, ["code", "language", "recipient_id", "request_id"]).then((read) => {
-        step("The administrator opens the delivery e-mail to Phạm Thị Hoa");
-        callAs(ADMIN, "res.partner", "read", [[read.recipient_id[0]], ["name", "lang"]]).its("0.lang").should("eq", "en_US");
+        // Phạm Thị Hoa read Vietnamese when the demo delivered the report; this run reads her screens in English.
+        step("The delivery e-mail to Phạm Thị Hoa is in Vietnamese");
         cy.signInAs("administrator");
         reportMessages(report, "delivered").then(([delivered]) => {
           expect(delivered, "delivery e-mail").to.exist;
           cy.visit(`/odoo/mail.message/${delivered.id}`);
-          cy.get(".o_form_view").should("contain", `Test report ${read.code} is attached.`);
+          cy.get(".o_form_view").should("contain", `Phiếu kết quả ${read.code} được đính kèm.`).and("not.contain", "is attached");
         });
         step("The release notice to Công ty TNHH Nước Uống Sạch is in Vietnamese");
         readAs({ model: "medilab.test.request", id: read.request_id[0] }, ["customer_id"])

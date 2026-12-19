@@ -43,7 +43,8 @@ export function signIn(login) {
       },
     );
     cy.visit("/web", { log: logged() });
-    return cy.location("pathname", { log: logged() }).should("match", /^\/(odoo|my)(\/|$)/);
+    // A customer reads the portal at the address of their language, other than English.
+    return cy.location("pathname", { log: logged() }).should("match", /^(\/[a-z]{2})?\/(odoo|my)(\/|$)/);
   });
 }
 
@@ -61,6 +62,8 @@ export function becomeVisitor() {
       body: { csrf_token: csrfToken, redirect: "/catalog" },
       log: false,
     }).its("status").should("eq", 303);
+    // A visitor reads Vietnamese unless they choose another language; the specs read the pages in English.
+    cy.setCookie("frontend_lang", "en_US", { log: false });
     return cy.visit("/catalog");
   });
 }

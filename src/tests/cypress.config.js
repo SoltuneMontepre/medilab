@@ -58,7 +58,7 @@ module.exports = defineConfig({
           return null;
         },
       });
-      const languages = demoLanguages(backend.odooCall, backend.odooPortalPost);
+      const languages = demoLanguages(backend.odooCall, backend.odooPortalPost, backend.odooForget);
       on("before:run", () => languages.useEnglish());
       on("after:run", async () => {
         try {

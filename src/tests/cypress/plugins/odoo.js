@@ -128,7 +128,12 @@ function odooTasks(baseUrl, password) {
     return { status: response.status, location: location.pathname };
   }
 
-  return { odooCall: callSigning, odooPortalPost: portalPost, ...settingsTasks(call) };
+  return {
+    odooCall: callSigning,
+    odooPortalPost: portalPost,
+    odooForget: (login) => sessions.delete(login),
+    ...settingsTasks(call),
+  };
 }
 
 module.exports = { odooTasks };
