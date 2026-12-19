@@ -16,7 +16,9 @@ export class BookSlotPicker extends Component {
 
   get days() {
     const days = this.props.record.data[this.props.name]?.days ?? [];
-    return days.map((day) => ({ ...day, label: this.dayLabel(day.date) }));
+    return days
+      .filter((day) => day.slots.length)
+      .map((day) => ({ ...day, label: this.dayLabel(day.date) }));
   }
 
   dayLabel(date) {
@@ -38,7 +40,6 @@ export class BookSlotPicker extends Component {
     return (
       days.find((day) => day.date === this.selectedDate) ??
       chosen ??
-      [...days].reverse().find((day) => day.slots.length) ??
       days.at(-1)
     );
   }
@@ -46,6 +47,28 @@ export class BookSlotPicker extends Component {
   pickDay(day) {
     this.selectedDate = day.date;
     this.render();
+  }
+
+  get customTime() {
+    const value = this.props.record.data.starts_at;
+    const chosen = this.openDay?.slots.some((slot) => slot.start === this.chosen);
+    return value && !chosen ? value.toFormat("HH:mm") : "";
+  }
+
+  get customRefused() {
+    const data = this.props.record.data;
+    return Boolean(data.starts_at) && !data.slot_free;
+  }
+
+  pickCustomTime(ev) {
+    const day = this.openDay;
+    if (!day || !ev.target.value) {
+      return;
+    }
+    const [hour, minute] = ev.target.value.split(":").map(Number);
+    const [year, month, date] = day.date.split("-").map(Number);
+    const picked = this.props.record.data.starts_at || deserializeDateTime(day.slots[0].start);
+    this.props.record.update({ starts_at: picked.set({ year, month, day: date, hour, minute, second: 0 }) });
   }
 
   pickSlot(slot) {

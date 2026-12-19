@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from datetime import datetime, time, timedelta
 
 import pytz
-from markupsafe import Markup, escape
+from markupsafe import Markup
 
 from odoo import api, fields, models
 
@@ -32,23 +32,13 @@ class TestResultBookMachine(models.TransientModel, TestResultBookMachineBase):
         # The machine chosen.
         machine_id = fields.Many2one(MODEL_MACHINE, domain="[('id', 'in', available_machine_ids)]")
         # When the measurement on the machine started; the booking runs from it for the duration of the method.
-        starts_at = fields.Datetime(string="Measurement Start", required=True, default=fields.Datetime.now)
+        starts_at = fields.Datetime(string="Measurement Start")
         # The condition of the sample and of the chosen machine, as shown to the tester before booking.
         condition_html = fields.Html(compute="_compute_condition_html", sanitize=False)
         # The free starts of the chosen machine on each of the last days, for the slot picker.
         slot_data = fields.Json(compute="_compute_slot_data")
-        # Whether the chosen machine is free at the chosen start, and the next free starts when it is not.
-        slot_html = fields.Html(compute="_compute_slot_html", sanitize=False)
         # True when the chosen machine is free at the chosen start.
-        slot_free = fields.Boolean(compute="_compute_slot_html")
-
-    @api.model
-    def default_get(self, field_names):
-        values = super().default_get(field_names)
-        result = self.env[MODEL_TEST_RESULT].browse(self.env.context.get("default_result_id"))
-        if result:
-            values["starts_at"] = result.started_at or result.entered_at
-        return values
+        slot_free = fields.Boolean(compute="_compute_slot_free")
 
     @api.depends("result_id", "machine_id")
     def _compute_condition_html(self):
@@ -93,28 +83,10 @@ class TestResultBookMachine(models.TransientModel, TestResultBookMachineBase):
             wizard.slot_data = {"days": days}
 
     @api.depends("result_id", "machine_id", "starts_at")
-    def _compute_slot_html(self):
+    def _compute_slot_free(self):
         for wizard in self:
-            result = wizard.result_id
-            link = result._machine_links().filtered(lambda link: link.machine_id == wizard.machine_id)[:1]
-            wizard.slot_free = bool(link and wizard.starts_at and result._machine_free_at(link, wizard.starts_at))
-            if not link or not wizard.starts_at or wizard.slot_free:
-                wizard.slot_html = (
-                    Markup("<span class='text-success'>{}</span>").format(self.env._("Free at this start."))
-                    if wizard.slot_free
-                    else False
-                )
-                continue
-            reason = self.env["medilab.machine.booking"].sudo()._machine_refusal(
-                link.machine_id, *result._measurement_interval(link, wizard.starts_at)
-            ) or self.env._("The machine has another booking then.")
-            starts = result._free_slot_starts(link)
-            wizard.slot_html = Markup("<span class='text-danger'>{}</span> {}").format(
-                reason,
-                self.env._("Free starts: %s", ", ".join(fields.Datetime.to_string(start)[:16] for start in starts))
-                if starts
-                else self.env._("No free start in the next two weeks."),
-            )
+            link = wizard.result_id._machine_links().filtered(lambda link: link.machine_id == wizard.machine_id)[:1]
+            wizard.slot_free = bool(link and wizard.starts_at and wizard.result_id._machine_free_at(link, wizard.starts_at))
 
     def action_book(self):
         self.ensure_one()

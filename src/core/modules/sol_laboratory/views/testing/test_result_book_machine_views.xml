@@ -16,7 +16,6 @@
                 <field name="slot_data" widget="book_slot_picker" invisible="not machine_id" nolabel="1" />
                 <field name="starts_at" invisible="1" />
                 <field name="slot_free" invisible="1" />
-                <div invisible="not machine_id"><field name="slot_html" nolabel="1" /></div>
                 <div class="border rounded p-2 mt-2" invisible="not available_machine_ids">
                     <strong>Condition</strong>
                     <field name="condition_html" nolabel="1" />

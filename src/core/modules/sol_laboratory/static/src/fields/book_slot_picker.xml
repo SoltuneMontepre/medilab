@@ -11,17 +11,16 @@
                         class="btn btn-sm d-flex flex-column align-items-center px-2"
                         t-att-class="this.openDay and this.openDay.date === day.date ? 'btn-primary' : 'btn-outline-secondary'"
                         t-att-aria-selected="this.openDay and this.openDay.date === day.date"
-                        t-att-disabled="!day.slots.length"
-                        t-att-title="day.slots.length ? day.slots.length + ' free' : 'No free time'"
+                        t-att-title="day.slots.length + ' free'"
                         t-on-click="() => this.pickDay(day)"
                     >
                         <span class="small" t-esc="day.label.weekday" />
                         <span class="fw-bold" t-esc="day.label.number" />
-                        <span class="small" t-esc="day.slots.length ? day.slots.length : '–'" />
+                        <span class="small" t-esc="day.slots.length" />
                     </button>
                 </t>
             </div>
-            <div t-if="this.openDay and this.openDay.slots.length" class="d-flex flex-wrap gap-1">
+            <div t-if="this.openDay" class="d-flex flex-wrap gap-1">
                 <t t-foreach="this.openDay.slots" t-as="slot" t-key="slot.start">
                     <button
                         type="button"
@@ -33,7 +32,18 @@
                     />
                 </t>
             </div>
-            <p t-else="" class="text-warning mb-0">This machine has no free time in the last seven days.</p>
+            <div class="d-flex align-items-center gap-2 mt-2">
+                <label class="mb-0" for="book_slot_custom_time">Other time</label>
+                <input
+                    id="book_slot_custom_time"
+                    type="time"
+                    class="form-control form-control-sm w-auto"
+                    t-att-value="this.customTime"
+                    t-on-change="this.pickCustomTime"
+                />
+                <span t-if="this.customRefused" class="text-danger small">The machine is not free from this time.</span>
+            </div>
+            <p t-if="!this.openDay" class="text-warning mb-0">This machine has no free time in the last seven days.</p>
         </div>
     </t>
 </templates>

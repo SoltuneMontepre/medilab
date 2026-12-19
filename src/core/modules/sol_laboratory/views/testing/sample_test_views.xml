@@ -189,7 +189,6 @@
                                 domain="[('parameter_id', '=', parameter_id), ('department_id', '!=', False)]"
                                 options="{'no_create': True, 'no_open': True}"
                             />
-                            <field name="is_accredited" />
                             <field name="accepted_method_id" invisible="not accepted_method_id" options="{'no_open': True}" />
                             <field name="subcontracted_method_ids" invisible="1" />
                             <field name="outsourcing_method_ids" invisible="1" />
