@@ -48,7 +48,7 @@
                 <field name="can_propose_booking" column_invisible="1" />
                 <field name="document_model" column_invisible="1" />
                 <field name="name" string="Task" widget="medilab_task_hierarchy" width="[300]" />
-                <field name="type_id" string="Category" widget="medilab_task_category" optional="show" width="155" />
+                <field name="type_id" string="Task Type" widget="medilab_task_category" optional="show" width="155" />
                 <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
                 <field name="department_id" optional="show" width="130" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <field
@@ -130,7 +130,7 @@
                 <field name="status" column_invisible="1" />
                 <field name="done_at" string="Completed" widget="medilab_task_completed" width="150" />
                 <field name="name" string="Completed Task" widget="medilab_task_hierarchy" width="[260]" />
-                <field name="type_id" string="Category" widget="medilab_task_category" optional="show" width="155" />
+                <field name="type_id" string="Task Type" widget="medilab_task_category" optional="show" width="155" />
                 <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <field name="assignee_id" widget="medilab_task_assignee" optional="hide" />

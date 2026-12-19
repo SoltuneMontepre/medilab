@@ -55,6 +55,13 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
         self.env[MODEL_TASK]._cancel_for_document(self, RECEIVE_ACTION)
         return super().unlink()
 
+    def _mobile_opened(self):
+        """Medilab Mobile opens a handover, such as its receipt task's document, on its sample, where the department
+        records the receipt; the hop to the sample runs with full rights, and the app reads the sample with the person's
+        own."""
+        self.ensure_one()
+        return self.sudo().sample_id.with_env(self.env)
+
     def action_receive(self):
         for handover in self:
             handover._record_department_receipt()

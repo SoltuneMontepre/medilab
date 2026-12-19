@@ -5722,10 +5722,7 @@ msgstr "Mang phiếu gửi thầu phụ"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__category_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__display_category
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_measurement_unit_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Category"
 msgstr "Nhóm Đơn Vị"
 
@@ -23973,6 +23970,9 @@ msgstr "Mã nhiệm vụ"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_task_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__display_category
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Task Type"
 msgstr "Loại Nhiệm Vụ"

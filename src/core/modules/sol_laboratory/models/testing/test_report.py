@@ -130,6 +130,7 @@ class TestReport(models.Model, TestReportBase):
     _replaces_unique = models.Constraint("UNIQUE(replaces_id)", "A report is replaced by one newer version.")
 
     @api.depends("code", "request_id.code")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for report in self:
             report.display_name = report.code or self.env._("Draft report of %s", report.sudo().request_id.code)

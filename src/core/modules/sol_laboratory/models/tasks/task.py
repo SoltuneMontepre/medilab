@@ -84,8 +84,8 @@ class Task(models.Model, TaskBase):
         linked_by_system = fields.Boolean(readonly=True, copy=False)
         # Department whose queue holds the task until someone is assigned.
         department_id = fields.Many2one(MODEL_DEPARTMENT, ondelete="restrict", domain=DEPARTMENT_DOMAIN)
-        # Queue label shown when grouping open tasks across departments and role queues.
-        queue_name = fields.Char(string="Queue", compute="_compute_queue_name", store=True)
+        # Queue label shown when grouping open tasks across departments and role queues, in each reader's language.
+        queue_name = fields.Char(string="Queue", compute="_compute_queue_name", store=True, translate=True)
         # Person who does the task; empty while it waits in a queue.
         assignee_id = fields.Many2one(MODEL_PERSON, string="Assignee", ondelete="restrict")
         # Person who assigned the task; the assignee themselves when they claimed it.
@@ -234,17 +234,22 @@ class Task(models.Model, TaskBase):
 
     @api.depends("department_id", "department_id.name", "type_id.route", "role_id", "role_id.name")
     def _compute_queue_name(self):
-        # Compute in one canonical language so open tasks never split across language-specific groups.
-        lang = self.env.company.partner_id.lang or "en_US"
-        for task in self.sudo().with_context(lang=lang):
-            if task.department_id:
-                task.queue_name = task.department_id.name
-            elif task.type_id.route == "role" and task.role_id:
-                task.queue_name = task.role_id.name
-            elif task.type_id.route == "administrator":
-                task.queue_name = task.env._("Administrator")
-            else:
-                task.queue_name = False
+        # Written in every installed language, so each reader groups the open tasks by the queues' names in their own.
+        for task in self.sudo():
+            names = in_every_language(task.env, task._queue_label)
+            task.update({"queue_name": names if any(names.values()) else False})
+
+    def _queue_label(self, lang):
+        """The name of the queue that holds the task, in the language: its department's, its role's or the
+        administrator's; empty for a task no queue holds."""
+        task = self.with_context(lang=lang)
+        if task.department_id:
+            return task.department_id.name or ""
+        if task.type_id.route == "role" and task.role_id:
+            return task.role_id.name or ""
+        if task.type_id.route == "administrator":
+            return task.env._("Administrator")
+        return ""
 
     @api.depends("department_id", "assignee_id", "status", MOVED_OUT_BY)
     @api.depends_context("uid")
