@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING
 
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_list
@@ -10,7 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
 )
-from odoo.addons.sol_laboratory.constants.xml_ids import DEPARTMENT_HANDOVER_ACTION
+from odoo.addons.sol_laboratory.constants.xml_ids import DEPARTMENT_HANDOVER_ACTION, SAMPLE_LABEL_REPORT
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_department_handover as DepartmentHandoverBase
@@ -18,78 +20,90 @@ else:
     DepartmentHandoverBase = object
 
 
-# Bàn Giao Tới Phòng Ban: the samples sample delivery staff select on the web and the department they hand them to.
+# Bàn Giao Tới Phòng Ban: the samples sample delivery staff select on the web and the departments they hand them to.
 class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
     _name = MODEL_DEPARTMENT_HANDOVER
     _description = "Hand Over to a Department"
 
     if not TYPE_CHECKING:
-        # The labelled, received samples handed over.
+        # The received samples handed over.
         sample_ids = fields.Many2many(MODEL_SAMPLE, string="Samples", required=True)
-        # The departments that test every selected sample and have none of them yet, which are the ones offered.
-        department_ids = fields.Many2many(
-            MODEL_DEPARTMENT, string="Available Departments", compute="_compute_department_ids"
+        # The departments that test a selected sample and do not have it yet, which are the ones offered.
+        available_department_ids = fields.Many2many(
+            MODEL_DEPARTMENT, string="Available Departments", compute="_compute_available_department_ids"
         )
-        # The department the samples are handed over to; filled in when only one is offered.
-        department_id = fields.Many2one(
+        # The departments the samples are handed over to; each gets the selected samples it tests.
+        department_ids = fields.Many2many(
             MODEL_DEPARTMENT,
-            string="Department",
-            required=True,
-            domain="[('id', 'in', department_ids)]",
-            compute="_compute_department_id",
+            string="Departments",
+            domain="[('id', 'in', available_department_ids)]",
+            compute="_compute_department_ids",
             store=True,
             readonly=False,
             precompute=True,
         )
+        # The steps the hand over takes, shown before confirming.
+        steps = fields.Html(compute="_compute_steps", sanitize=False)
+
+    @api.depends("sample_ids")
+    def _compute_available_department_ids(self):
+        for wizard in self:
+            wizard.available_department_ids = wizard._remaining_departments()
+
+    def _remaining_departments(self):
+        """The departments that test a selected sample and have no handover of it yet."""
+        self.ensure_one()
+        departments = self.env[MODEL_DEPARTMENT]
+        for sample in self.sample_ids:
+            departments |= sample._departments_to_hand_over()
+        return departments
 
     @api.depends("sample_ids")
     def _compute_department_ids(self):
         for wizard in self:
-            departments = None
-            for sample in wizard.sample_ids:
-                remaining = sample._departments_to_hand_over()
-                departments = remaining if departments is None else departments & remaining
-            wizard.department_ids = departments or self.env[MODEL_DEPARTMENT]
+            wizard.department_ids = wizard._remaining_departments()
 
-    @api.depends("sample_ids")
-    def _compute_department_id(self):
+    def _handover_plan(self):
+        """The samples each chosen department receives: those it tests and has none of yet."""
+        self.ensure_one()
+        return {
+            department: self.sample_ids.filtered(lambda sample: department in sample._departments_to_hand_over())
+            for department in self.department_ids
+        }
+
+    @api.depends("sample_ids", "department_ids")
+    def _compute_steps(self):
         for wizard in self:
-            if len(wizard.department_ids) == 1:
-                wizard.department_id = wizard.department_ids
-            elif wizard.department_id not in wizard.department_ids:
-                wizard.department_id = False
+            unlabelled = wizard.sample_ids.filtered(lambda sample: not sample.sudo().label_printed_at)
+            items = []
+            if unlabelled:
+                items.append(
+                    Markup("<li>%s <strong>%s</strong></li>")
+                    % (
+                        wizard.env._("Print the labels of"),
+                        format_list(wizard.env, unlabelled.mapped("code")),
+                    )
+                )
+            for department, samples in wizard._handover_plan().items():
+                items.append(
+                    Markup("<li>%s <strong>%s</strong>: %s</li>")
+                    % (
+                        wizard.env._("Hand over to"),
+                        department.display_name,
+                        format_list(wizard.env, samples.mapped("code")),
+                    )
+                )
+            wizard.steps = Markup("<ol class='mb-0'>%s</ol>") % Markup("").join(items)
 
     @api.model
     def _open_for(self, samples):
-        """The handover of the samples selected on the web to a department, refused before a department is chosen
-        when a sample has no department left to hand it over to, or the samples have none left in common."""
+        """The handover of the samples selected on the web, refused when a sample has no department left or its label cannot be printed yet."""
         finished = samples.filtered(lambda sample: not sample._departments_to_hand_over())
         if finished:
             raise UserError(
                 self.env._("No department is left to hand %s over to.", format_list(self.env, finished.mapped("code")))
             )
-        unlabelled = samples.filtered(lambda sample: not sample.sudo().label_printed_at)
-        if unlabelled:
-            raise UserError(
-                self.env._(
-                    "Print the label of %s before handing it over.", format_list(self.env, unlabelled.mapped("code"))
-                )
-            )
-        if not self.new({"sample_ids": [fields.Command.set(samples.ids)]}).department_ids:
-            raise UserError(
-                self.env._(
-                    "%(samples)s have no department left in common to hand them over to. Hand them over in groups: %(groups)s.",
-                    samples=format_list(self.env, samples.mapped("code")),
-                    groups="; ".join(
-                        "%s → %s"
-                        % (
-                            sample.code,
-                            format_list(self.env, sample._departments_to_hand_over().mapped("name")),
-                        )
-                        for sample in samples
-                    ),
-                )
-            )
+        samples.filtered(lambda sample: not sample.sudo().label_printed_at)._samples_for_labels()
         action = self.env["ir.actions.act_window"]._for_xml_id(DEPARTMENT_HANDOVER_ACTION)
         action["context"] = {"active_model": MODEL_SAMPLE, "active_ids": samples.ids}
         return action
@@ -102,6 +116,17 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         return values
 
     def action_confirm(self):
+        """Print the labels not printed yet, hand each department its samples, and return the labels to print."""
         self.ensure_one()
-        self.env[MODEL_SAMPLE_HANDOVER].hand_over(self.sample_ids.ids, self.department_id.id)
-        return {"type": "ir.actions.act_window_close"}
+        plan = self._handover_plan()
+        if not plan:
+            raise UserError(self.env._("Choose the departments to hand the samples over to."))
+        unlabelled = self.sample_ids.filtered(lambda sample: not sample.sudo().label_printed_at)
+        unlabelled._samples_for_labels()._mark_labels_printed()
+        for department, samples in plan.items():
+            self.env[MODEL_SAMPLE_HANDOVER].hand_over(samples.ids, department.id)
+        if not unlabelled:
+            return {"type": "ir.actions.act_window_close"}
+        report = self.env.ref(SAMPLE_LABEL_REPORT).report_action(unlabelled)
+        report["close_on_report_download"] = True
+        return report

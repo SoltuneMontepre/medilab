@@ -6,12 +6,16 @@
         <field name="arch" type="xml">
             <form>
                 <group>
-                    <field name="department_ids" invisible="1" />
-                    <field name="department_id" options="{'no_create': True, 'no_open': True}" />
+                    <field name="available_department_ids" invisible="1" />
                     <field name="sample_ids" widget="many2many_tags" options="{'no_create': True}" />
+                    <field name="department_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}" />
                 </group>
+                <div class="mb-3">
+                    <div class="fw-semibold mb-1">Steps</div>
+                    <field name="steps" />
+                </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Hand Over" class="btn-success" />
+                    <button name="action_confirm" type="object" string="Print Labels and Hand Over" class="btn-success" />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>
@@ -19,7 +23,7 @@
     </record>
 
     <record id="action_medilab_department_handover" model="ir.actions.act_window">
-        <field name="name">Hand Over to a Department</field>
+        <field name="name">Hand Over to Departments</field>
         <field name="res_model">medilab.department.handover</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

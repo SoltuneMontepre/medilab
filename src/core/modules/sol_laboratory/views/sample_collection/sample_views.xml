@@ -84,7 +84,7 @@
                         type="object"
                         string="Hand Over"
                         class="btn-primary"
-                        invisible="not label_printed_at or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
+                        invisible="not (label_printed_at or label_ready) or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
                         groups="sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
