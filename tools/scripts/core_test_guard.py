@@ -1,10 +1,15 @@
 """Own the temporary databases and filestore directory used by task test:core.
 
-Usage: core_test_guard.py prepare|clone|clean
+Usage: core_test_guard.py prepare|restore|save|clone|clean|forget
 TEST_DB and SHARD_NUMBERS come from the Taskfile. An interrupted run leaves its
 marker and refuses a new run until its resources have been reviewed.
+
+restore and save keep one installed copy of the test database and its filestore between
+runs, for task test:core REUSE=true. restore exits 3 when no copy matches the modules'
+current sources; MODULES names the installed modules. forget removes the copy.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -16,6 +21,23 @@ from local_compose import _resolve
 from local_private_paths import LocalPrivatePathError, ensure_local_directory
 
 MARKERS = ROOT / ".local/core-test-runs"
+NO_COPY = 3
+MODULES_DIR = ROOT / "src/core/modules"
+# What an install depends on besides the modules' own files.
+INSTALL_INPUTS = (
+    "src/core/config/odoo.conf",
+    "src/core/pyproject.toml",
+    "src/core/uv.lock",
+    "tools/dockerfiles/prod.dockerfile",
+    "tools/scripts/demo_bootstrap_accounting.py",
+    "tools/scripts/demo_bootstrap_set_country.py",
+    "tools/scripts/test_core_common.sh",
+    "tools/scripts/test_core_install.sh",
+)
+# Files of a module that an install does not read.
+IGNORED_DIRECTORIES = {"tests", "__pycache__"}
+IGNORED_SUFFIXES = {".md", ".pot", ".pyc"}
+COPY_IDENTITY = ("database", "directory", "owner", "project", "worktree")
 
 
 class CoreTestError(RuntimeError):
@@ -229,10 +251,185 @@ def clean():
     path.unlink()
 
 
+def install_key(modules):
+    """Identify what an install of the modules reads: their files outside tests and the install's own inputs."""
+    digest = hashlib.sha256(modules.encode())
+    files = [ROOT / relative for relative in INSTALL_INPUTS]
+    files += [
+        path
+        for module in modules.split(",")
+        for path in (MODULES_DIR / module).rglob("*")
+        if path.is_file()
+        and path.suffix not in IGNORED_SUFFIXES
+        and not IGNORED_DIRECTORIES.intersection(path.relative_to(MODULES_DIR).parts)
+    ]
+    for path in sorted(files):
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def _copy(state):
+    database = f"{state['database']}_cache"
+    if len(database) > 63:
+        raise CoreTestError(
+            "The name of the installed copy exceeds PostgreSQL's identifier limit."
+        )
+    return {
+        "database": database,
+        "directory": f"/var/lib/odoo/{state['database']}-cache",
+        "key": install_key(os.environ.get("MODULES", "")),
+        "owner": state["owner"],
+        "project": state["project"],
+        "worktree": state["worktree"],
+    }
+
+
+def _copy_marker(state):
+    return MARKERS / f"{state['project']}-{state['database']}-cache.json"
+
+
+def _saved_copy(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, json.JSONDecodeError) as error:
+        raise CoreTestError(
+            "The marker of the installed copy is unreadable; review it."
+        ) from error
+
+
+def _odoo_shell(context, script, *arguments):
+    return _compose(
+        context,
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "--user",
+        "root",
+        "--entrypoint",
+        "bash",
+        "odoo",
+        "-ec",
+        script,
+        "bash",
+        *arguments,
+    )
+
+
+def _createdb(context, template, database):
+    user = context[3].get("MEDILAB_DB_USER", "root")
+    return _compose(
+        context,
+        "exec",
+        "-T",
+        "postgres",
+        "createdb",
+        "-U",
+        user,
+        "-T",
+        template,
+        database,
+    )
+
+
+def _remove_copy(context, path, copy, saved):
+    """Remove the installed copy this checkout saved; a copy without its marker is never touched."""
+    if saved is None:
+        if _database_exists(context, copy["database"]):
+            raise CoreTestError(
+                f"Database {copy['database']!r} exists without a marker; review it before reusing installs."
+            )
+        return
+    if any(saved.get(name) != copy[name] for name in COPY_IDENTITY):
+        raise CoreTestError(
+            "The installed copy belongs to another Compose selection; review its marker."
+        )
+    user = context[3].get("MEDILAB_DB_USER", "root")
+    dropped = _compose(
+        context,
+        "exec",
+        "-T",
+        "postgres",
+        "dropdb",
+        "-U",
+        user,
+        "--if-exists",
+        copy["database"],
+    )
+    removed = _odoo_shell(context, 'rm -rf "$1"', copy["directory"])
+    if dropped.returncode or removed.returncode:
+        raise CoreTestError("Could not remove the installed copy; marker retained.")
+    path.unlink()
+
+
+def restore():
+    """Start the run from the installed copy, or exit with NO_COPY when none matches the current sources."""
+    context, path, state = _selection()
+    _require_marker(path, state)
+    copy, copy_path = _copy(state), _copy_marker(state)
+    saved = _saved_copy(copy_path)
+    if saved != copy or not _database_exists(context, copy["database"]):
+        _remove_copy(context, copy_path, copy, saved)
+        raise SystemExit(NO_COPY)
+    if _createdb(context, copy["database"], state["database"]).returncode:
+        raise CoreTestError(
+            "Could not create the test database from the installed copy."
+        )
+    copied = _odoo_shell(
+        context,
+        'cp -a "$1/." "$2/" && install -d -o odoo -g odoo "$2/coverage" "$2/status"',
+        copy["directory"],
+        state["run_directory"],
+    )
+    if copied.returncode:
+        raise CoreTestError("Could not copy the filestore of the installed copy.")
+
+
+def save():
+    """Keep the freshly installed test database and its filestore as the installed copy."""
+    context, path, state = _selection()
+    _require_marker(path, state)
+    copy, copy_path = _copy(state), _copy_marker(state)
+    _remove_copy(context, copy_path, copy, _saved_copy(copy_path))
+    with copy_path.open("x", encoding="utf-8") as output:
+        json.dump(copy, output, indent=2, sort_keys=True)
+        output.write("\n")
+    created = _createdb(context, state["database"], copy["database"])
+    copied = _odoo_shell(
+        context,
+        'mkdir -p "$2" && cp -a "$1/data" "$2/data"',
+        state["run_directory"],
+        copy["directory"],
+    )
+    if created.returncode or copied.returncode:
+        _remove_copy(context, copy_path, copy, copy)
+        raise CoreTestError("Could not save the installed copy.")
+
+
+def forget():
+    context, _path, state = _selection()
+    copy, copy_path = _copy(state), _copy_marker(state)
+    _remove_copy(context, copy_path, copy, _saved_copy(copy_path))
+
+
 def main():
-    commands = {"prepare": prepare, "clone": clone, "clean": clean}
+    commands = {
+        "prepare": prepare,
+        "restore": restore,
+        "save": save,
+        "clone": clone,
+        "clean": clean,
+        "forget": forget,
+    }
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
-        raise SystemExit("Usage: core_test_guard.py prepare|clone|clean")
+        raise SystemExit(
+            "Usage: core_test_guard.py prepare|restore|save|clone|clean|forget"
+        )
     try:
         commands[sys.argv[1]]()
     except (CoreTestError, OSError, ValueError) as error:
