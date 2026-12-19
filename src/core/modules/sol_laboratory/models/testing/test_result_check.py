@@ -80,6 +80,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         "value",
         "value_text",
         "conclusion",
+        "system_assessment",
         "comparison_requested",
         "limit_min",
         "limit_max",
@@ -88,7 +89,9 @@ class TestResultCheck(models.Model, TestResultCheckBase):
     )
     def _compute_outside_limit(self):
         for result in self:
-            result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
+            result.outside_limit = bool(result._outside_limits()) or (
+                result.conclusion == "fail" and result.system_assessment not in ("pass", "fail")
+            )
             compared = (
                 result.comparison_requested
                 and not result.value_text
@@ -171,19 +174,8 @@ class TestResultCheck(models.Model, TestResultCheckBase):
 
     def action_sign(self):
         self.ensure_one()
-        if (
-            self.status in (STATE_NONE, STATE_REQUESTED)
-            and self.conclusion == "pass"
-            and not self.value_text
-            and self._outside_limits()
-        ):
-            raise UserError(
-                self.env._(
-                    "%(value)s is outside the regulation limit, so it cannot pass; assess it as fail or "
-                    "insufficient basis.",
-                    value=self._shown_value(),
-                )
-            )
+        if self.status in (STATE_NONE, STATE_REQUESTED):
+            self._check_conclusion_reason()
         if self.status == STATE_NONE:
             # The warnings found when the result is sent stay on it for the approver; sending it is the tester's call.
             self._save_check_warning()

@@ -883,7 +883,6 @@
                     </div>
                     <group invisible="(state == 'draft' or (state == 'cancel' and not quotation_ids)) and not pending_amount">
                         <group invisible="state == 'draft' or (state == 'cancel' and not quotation_ids)">
-                            <field name="payment_method" readonly="1" />
                             <field name="advance_mode" readonly="1" />
                         </group>
                         <group invisible="advance_mode not in ('percentage', 'fixed') and (advance_mode == 'full' or on_credit) and not on_credit and not pending_amount">

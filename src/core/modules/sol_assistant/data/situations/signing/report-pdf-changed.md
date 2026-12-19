@@ -9,7 +9,7 @@ The Lab Head signs a report and **Sign** is refused: another PDF was prepared si
 - A PDF prepared before signature boxes existed is refused at signing until its PDF is prepared again.
 
 ## Ways out
-1. **Review the new PDF.** Open it with **Review PDF**, then sign it. Who: Lab Head. Consequence: the signature records the PDF reviewed. Needs first: the new PDF is prepared.
+1. **Review the new PDF.** Open it with **Review PDF**, then press **Sign** in the window that shows it. Who: Lab Head. Consequence: the signature records the PDF reviewed. Needs first: the new PDF is prepared.
 2. **Prepare PDF.** Who: Lab Head. Consequence: the draft is generated again from the current business records and a new PDF is prepared for review. Needs first: no level has signed.
 
 ## Not allowed

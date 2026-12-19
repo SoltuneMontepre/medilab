@@ -54,7 +54,7 @@
         "states": ["draft", "signing"],
         "permission": "read",
         "who": "People who read prepared report PDFs, the lab head",
-        "other": "Review PDF shows while a prepared PDF waits for review; a banner says when it no longer matches its template or the records and a new one is prepared shortly."
+        "other": "Review PDF shows while a prepared PDF waits for review and opens it with Sign and Reject beside it; a banner says when it no longer matches its template or the records and a new one is prepared shortly."
       },
       "roles": ["lab-head"],
       "result": "The prepared PDF with its report number opens for review; it is not issued and not digitally signed.",

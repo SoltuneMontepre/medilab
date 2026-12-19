@@ -762,7 +762,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         if untyped:
             missing.append(
                 self.env._(
-                    "Choose a sample type for these items before sending the quotation:\n%s",
+                    "Choose a sample type in the Expected Samples tab for these items before sending the quotation:\n%s",
                     "\n".join(name or "" for name in untyped.mapped("product_id.display_name")),
                 )
             )

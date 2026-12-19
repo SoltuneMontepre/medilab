@@ -3,7 +3,11 @@ from typing import TYPE_CHECKING
 from odoo import models
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK, MODEL_TASK_TYPE, MODEL_TEST_REQUEST
-from odoo.addons.sol_laboratory.constants.tasks import HAND_OVER_ACTION, SAMPLES_STORED_TRIGGER
+from odoo.addons.sol_laboratory.constants.tasks import (
+    DEPARTMENT_HANDOVER_CODE,
+    HAND_OVER_ACTION,
+    SAMPLES_STORED_TRIGGER,
+)
 from odoo.addons.sol_laboratory.models.sample_collection.sample_handover import HANDOVER_STATUSES
 from odoo.addons.sol_laboratory.models.tasks.task import TASK_ACTION_CONTEXT
 
@@ -35,6 +39,20 @@ class TestRequestHandoverTask(models.Model, TestRequestHandoverTaskBase):
             if not request._samples_to_hand_over() or tasks._system_tasks_of(request, HAND_OVER_ACTION):
                 continue
             tasks._create_for_event(SAMPLES_STORED_TRIGGER, document=request, assignee=person)
+
+    def _start_department_handover(self):
+        """Start the hand-over task of each request that is assigned to the current person, as work on its samples
+        begins."""
+        tasks = self.env[MODEL_TASK]
+        for request in self.sudo():
+            tasks.search(
+                [
+                    ("type_id.code", "=", DEPARTMENT_HANDOVER_CODE),
+                    ("document_model", "=", MODEL_TEST_REQUEST),
+                    ("document_id", "=", request.id),
+                    ("status", "=", "assigned"),
+                ]
+            ).filtered("is_mine").action_start()
 
     def _close_department_handover(self):
         """End the hand-over task of each request with nothing left to hand over: done, or cancelled with the

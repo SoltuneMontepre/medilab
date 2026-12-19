@@ -90,7 +90,7 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
                     "code": self.sample.code,
                     "sampling_location": task["location"],
                     "status": "received",
-                    "status_label": "Received at Laboratory",
+                    "status_label": "Received",
                     "recorded": False,
                     "missing_count": 0,
                 }

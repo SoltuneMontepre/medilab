@@ -38,7 +38,6 @@
                             <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#medilab_invoice_transfer" aria-expanded="false" aria-controls="medilab_invoice_transfer"><i class="oi me-1" data-icon="account_balance" aria-hidden="true" />Bank transfer</button>
                         </div>
                     </div>
-                    <p class="small text-muted mt-3 mb-0">To pay in another way, talk to your salesperson first.</p>
                     <div class="collapse mt-3" id="medilab_invoice_transfer">
                         <t t-set="banks" t-value="invoice.company_id.partner_id.bank_ids" />
                         <t t-if="banks">
@@ -79,7 +78,7 @@
                 </dl>
                 <form t-if="payment_request._takes_payments() and not payment_request.pending_amount" t-attf-action="/orders/#{order.id}/payment-requests/#{payment_request.id}/pay" method="post" class="mt-3 pt-3 border-top">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <p class="small text-muted mb-3">You pay the amount still needed. To pay in another way, talk to your salesperson first.</p>
+                    <p class="small text-muted mb-3">You pay the amount still needed.</p>
                     <div class="d-flex flex-wrap gap-2">
                         <button t-if="order._payment_request_payos_available()" class="btn btn-primary" name="method" value="payos" type="submit"><i class="oi me-1" data-icon="credit_card" aria-hidden="true" />PayOS</button>
                         <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#medilab_bank_transfer" aria-expanded="false" aria-controls="medilab_bank_transfer"><i class="oi me-1" data-icon="account_balance" aria-hidden="true" />Bank transfer</button>

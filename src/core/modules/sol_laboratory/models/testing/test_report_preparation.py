@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
     MODEL_TEST_REPORT_CANDIDATE,
     MODEL_TEST_REPORT_DRAFT,
+    MODEL_TEST_REPORT_REVIEW,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import (
@@ -377,12 +378,19 @@ class TestReport(models.Model, TestReportBase):
             )
 
     def action_open_candidate(self):
-        """Show the PDF waiting for review."""
+        """Show the PDF waiting for review, from where the lab head signs or rejects it."""
         self.ensure_one()
-        candidate = self._candidate()
-        if not candidate:
+        if not self._candidate():
             raise UserError(self.env._("The report has no PDF waiting for review."))
-        return candidate.with_env(self.env).action_open()
+        review = self.env[MODEL_TEST_REPORT_REVIEW].create({"report_id": self.id})
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Review the Report"),
+            "res_model": MODEL_TEST_REPORT_REVIEW,
+            "res_id": review.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     def action_reject(self, reason, results=None):
         result = super().action_reject(reason, results)
