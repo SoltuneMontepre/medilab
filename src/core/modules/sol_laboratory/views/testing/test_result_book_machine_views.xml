@@ -12,14 +12,21 @@
                 </div>
                 <group invisible="not available_machine_ids">
                     <field name="machine_id" required="available_machine_ids" options="{'no_create': True}" />
+                    <field name="starts_at" invisible="not machine_id" />
                 </group>
+                <field name="slot_free" invisible="1" />
+                <div invisible="not machine_id"><field name="slot_html" nolabel="1" /></div>
+                <div class="border rounded p-2 mt-2" invisible="not available_machine_ids">
+                    <strong>Condition</strong>
+                    <field name="condition_html" nolabel="1" />
+                </div>
                 <footer>
                     <button
                         name="action_book"
                         type="object"
                         string="Book"
                         class="btn-primary"
-                        invisible="not available_machine_ids"
+                        invisible="not available_machine_ids or not machine_id or not slot_free"
                     />
                     <button special="cancel" string="Discard" />
                 </footer>

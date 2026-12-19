@@ -19,14 +19,32 @@ class SampleTestSend(models.Model, SampleTestSendBase):
         result_to_send_id = fields.Many2one(MODEL_TEST_RESULT, compute="_compute_result_to_send_id")
         # True when the current user may sign the result off to send it for approval.
         can_send_result = fields.Boolean(compute="_compute_result_to_send_id")
+        # True when the tester may book a machine for a draft result of the test.
+        can_book_result_machine = fields.Boolean(compute="_compute_result_to_send_id")
 
     @api.depends_context("uid")
-    @api.depends("result_ids.status", "result_ids.is_reported", "result_ids.is_replaced", "status")
+    @api.depends(
+        "result_ids.status", "result_ids.is_reported", "result_ids.is_replaced", "result_ids.can_book_machine", "status"
+    )
     def _compute_result_to_send_id(self):
         for test in self:
             result = test.result_ids.filtered(lambda result: result.is_reported and result.status == "none")[:1]
             test.result_to_send_id = result
             test.can_send_result = bool(result) and result.approval_can_sign
+            test.can_book_result_machine = any(test.result_ids.mapped("can_book_machine"))
+
+    def action_book_result_machine(self):
+        """Open the booking of a machine for the draft result."""
+        self.ensure_one()
+        result = self.result_ids.filtered(lambda result: result.can_book_machine)[:1]
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Book a Machine"),
+            "res_model": "medilab.test.result.book.machine",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_result_id": result.id},
+        }
 
     def action_send_result(self):
         """Open the signing of the entered result, as its Send for Approval does."""

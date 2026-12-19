@@ -32,6 +32,14 @@
                         groups="sol_laboratory.group_permission_test_result_create_all"
                     />
                     <field name="can_send_result" invisible="1" />
+                    <field name="can_book_result_machine" invisible="1" />
+                    <button
+                        name="action_book_result_machine"
+                        type="object"
+                        string="Book Machine"
+                        class="btn-secondary"
+                        invisible="not can_book_result_machine"
+                    />
                     <button
                         name="action_send_result"
                         type="object"

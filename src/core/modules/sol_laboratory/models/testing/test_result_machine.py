@@ -51,28 +51,11 @@ class TestResultMachine(models.Model, TestResultMachineBase):
     @api.depends_context("uid")
     @api.depends("can_book_machine", "started_at", "entered_at")
     def _compute_available_machine_ids(self):
-        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         for result in self:
             free = self.env[MODEL_MACHINE]
             for link in result._machine_links() if result.can_book_machine else []:
-                start, end = result._measurement_interval(link)
-                machine = link.machine_id
-                # A measurement that ran in the interval, done or not, and one still running past its end hold the
-                # machine.
-                busy = bookings.search_count(
-                    [
-                        ("machine_id", "=", machine.id),
-                        ("starts_at", "<", end),
-                        "|",
-                        "&",
-                        ("status", "in", (*ACTIVE_STATUSES, "done")),
-                        ("ends_at", ">", start),
-                        ("status", "=", "in_progress"),
-                    ],
-                    limit=1,
-                )
-                if not busy and not bookings._machine_refusal(machine, start, end):
-                    free |= machine
+                if result._machine_free_at(link, result.started_at or result.entered_at):
+                    free |= link.machine_id
             result.available_machine_ids = free
 
     def _machine_links(self):
@@ -82,14 +65,55 @@ class TestResultMachine(models.Model, TestResultMachineBase):
         links = self.env[MODEL_MACHINE_METHOD].sudo()
         return links.search([("method_id", "=", method.id)]) if method else links
 
-    def _measurement_interval(self, link):
-        """From the result's start, or its entry when it has none, for the duration of the method on the machine."""
+    def _measurement_interval(self, link, start=None):
+        """From the given start, else the result's start, or its entry when it has none, for the duration of the
+        method on the machine."""
         self.ensure_one()
-        start = self.started_at or self.entered_at
+        start = start or self.started_at or self.entered_at
         assert start is not False
         return start, start + _slot_length(link.duration_minutes)
 
-    def _book_machine(self, machine):
+    def _machine_free_at(self, link, start):
+        """Whether the machine of the link is fit to use, has no other booking from the start for the duration of the
+        method and is not held by a measurement running past its end."""
+        self.ensure_one()
+        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
+        start, end = self._measurement_interval(link, start)
+        machine = link.machine_id
+        # A measurement that ran in the interval, done or not, and one still running past its end hold the machine.
+        busy = bookings.search_count(
+            [
+                ("machine_id", "=", machine.id),
+                ("starts_at", "<", end),
+                "|",
+                "&",
+                ("status", "in", (*ACTIVE_STATUSES, "done")),
+                ("ends_at", ">", start),
+                ("status", "=", "in_progress"),
+            ],
+            limit=1,
+        )
+        return not busy and not bookings._machine_refusal(machine, start, end)
+
+    def _free_slot_starts(self, link, count=4):
+        """The next starts, from the result's start in steps of a slot and not after now, at which the machine of the
+        link is free."""
+        self.ensure_one()
+        start = self.started_at or self.entered_at
+        now = fields.Datetime.now()
+        step = _slot_length(1)
+        starts = []
+        for index in range(14 * 24 * 60 * 60 // int(step.total_seconds())):
+            candidate = start + index * step
+            if candidate > now:
+                break
+            if self._machine_free_at(link, candidate):
+                starts.append(candidate)
+                if len(starts) == count:
+                    break
+        return starts
+
+    def _book_machine(self, machine, start=None):
         """Book the machine for the measurement of the draft result, as a done booking of its tester, and take it as the
         result's booking and machine."""
         self.ensure_one()
@@ -105,8 +129,10 @@ class TestResultMachine(models.Model, TestResultMachineBase):
                 machine.id,
             )
         )
-        self.invalidate_recordset(["available_machine_ids"])
-        if machine not in self.available_machine_ids:
+        link = self._machine_links().filtered(lambda link: link.machine_id == machine)[:1]
+        if start and start > fields.Datetime.now():
+            raise UserError(self.env._("A measurement that has not started cannot be booked as done."))
+        if not link or not self._machine_free_at(link, start or self.started_at or self.entered_at):
             raise UserError(
                 self.env._(
                     "%(machine)s is not free for the measurement of %(result)s.",
@@ -114,8 +140,7 @@ class TestResultMachine(models.Model, TestResultMachineBase):
                     result=self.display_name,
                 )
             )
-        link = self._machine_links().filtered(lambda link: link.machine_id == machine)[:1]
-        start, end = self._measurement_interval(link)
+        start, end = self._measurement_interval(link, start)
         test = self.sudo().sample_test_id
         booking = (
             self.env[MODEL_MACHINE_BOOKING]
@@ -133,4 +158,4 @@ class TestResultMachine(models.Model, TestResultMachineBase):
                 }
             )
         )
-        self.sudo().write({"booking_id": booking.id, "machine_id": machine.id})
+        self.sudo().write({"booking_id": booking.id, "machine_id": machine.id, "started_at": start})
