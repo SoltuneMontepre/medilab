@@ -6,7 +6,7 @@ Sample tests the laboratory outsources go to the subcontractor on a dispatch (ph
 2. Press **Hand Over**. The action shows only to the dispatch's sample delivery staff, once nothing but its carrier stops it being sent. The dispatch is sent once you take it.
 3. If you hand it to a delivery service, record the service and its tracking number; without a tracking number it is refused.
 
-The head can also send the dispatch.
+The head can also send the dispatch. The date sent and the expected date fill in by themselves when it is sent, and show on the dispatch only from then on.
 
 **Failed delivery.** If the delivery fails, you or the head record it with a reason; a reason is required. The sent dispatch is cancelled, its sample tests stay outsourced, the heads of the departments testing it are notified, and the same sample is requested again through sample reception and handover. A sample received again after a failed delivery keeps its sample tests and testing tasks and gets no new ones.
 
