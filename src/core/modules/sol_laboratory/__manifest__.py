@@ -163,6 +163,7 @@
         "views/testing/test_report_report.xml",
         "views/testing/test_report_template_change_views.xml",
         "views/testing/test_report_reject_views.xml",
+        "views/testing/test_report_review_views.xml",
         "views/testing/test_report_deliver_views.xml",
         "views/testing/test_report_delivery_start_views.xml",
         "views/testing/test_report_views.xml",

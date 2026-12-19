@@ -83,6 +83,7 @@ from . import (
     test_report_mobile,
     test_report_preparation,
     test_report_reject,
+    test_report_review,
     test_report_scheduled_job,
     test_report_sending,
     test_report_sending_lapse,
