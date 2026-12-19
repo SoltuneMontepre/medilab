@@ -107,4 +107,13 @@
         <field name="action">carry</field>
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_outsourced_result" model="medilab.task.type">
+        <field name="code">outsourced_result</field>
+        <field name="name">Approve outsourced result</field>
+        <field name="trigger">outsourced_result_sent</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.test.result</field>
+        <field name="action">approve</field>
+        <field name="deadline_hours">24</field>
+    </record>
 </odoo>

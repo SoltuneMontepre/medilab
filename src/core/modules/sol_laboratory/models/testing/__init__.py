@@ -99,6 +99,7 @@ from . import (
     test_result_machine,
     test_result_mobile,
     test_result_notification,
+    test_result_task,
     test_result_reject,
     test_result_review,
     test_result_steps,

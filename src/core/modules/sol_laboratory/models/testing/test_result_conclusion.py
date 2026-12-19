@@ -83,7 +83,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
             note = False
             if not result.value_text and result.value is not False and result.value is not None:
                 if result.lod and result.value < result.lod:
-                    note = self.env._("Not detected: below the detection limit (LOD)")
+                    note = self.env._("None")
                 elif result.loq and result.value < result.loq:
                     note = self.env._("Detected but not reliably quantified: below the quantification limit (LOQ)")
             result.detection_note = note
