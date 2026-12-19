@@ -227,8 +227,9 @@ describe("SF-09 Customer support and feedback", () => {
       cy.signInAs("sales");
       cy.openRecord(order);
       openTab("feedback");
-      cy.get(".o_field_widget[name=feedback_rating] input").should("have.value", "4");
-      cy.get(".o_field_widget[name=feedback_comment] textarea").should("have.value", comment);
+      // The order shows the feedback read only, as the customer gave it.
+      cy.get(".o_field_widget[name=feedback_rating]").should("have.text", "4").find("input").should("not.exist");
+      cy.get(".o_field_widget[name=feedback_comment]").should("contain", comment).find("textarea").should("not.exist");
       // Management finds the newest feedback first.
       cy.signInAs("head_of_sales");
       cy.visit("/odoo/order-feedback");

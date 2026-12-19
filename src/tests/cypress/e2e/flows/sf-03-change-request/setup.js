@@ -1,5 +1,6 @@
 import { callAs, refAs } from "../../../support/odoo";
 import { receiveAs, receiveInDepartments } from "../../../support/reception";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const HEAD = "demo.head_of_chemistry";
@@ -15,42 +16,20 @@ export const RESULT_CHAIN = "sol_demo.demo_approval_chain_test_result_signing";
 // The level a test adds after the head of department's, so a result both signed is still in its process.
 export const FINAL_LEVEL = "Final approval";
 
-// A confirmed request of Nước Uống Sạch with one bottled water sample tested for the parameter, received in good
-// condition and whose testing task the head of department assigned to the tester. The sample is named `name` and, when
-// `regulation` gives one by its XML ID, compared with that regulation. Yields the ids of its sample test and request.
+// A confirmed request of Nước Uống Sạch with one bottled water sample tested for the parameter, ordered and confirmed
+// as WF-01 does, received in good condition and whose testing task the head of department assigned to the tester. The
+// sample is named `name` and, when `regulation` gives one by its XML ID, compared with that regulation. Yields the ids of
+// its sample test and request.
 export function assignedTest(parameterId, { name, regulation } = {}) {
   const ids = {};
-  refAs(RECEPTION, "sol_demo.demo_customer_nuoc_sach").then(({ id }) => (ids.customer = id));
-  refAs(RECEPTION, "sol_demo.demo_sample_type_bottled_water").then(({ id }) => (ids.sampleType = id));
-  if (regulation) {
-    refAs(RECEPTION, regulation).then(({ id }) => (ids.regulation = id));
-  }
   refAs(HEAD, "sol_demo.demo_person_tester").then(({ id }) => (ids.tester = id));
-  return cy
-    .then(() =>
-      callAs(RECEPTION, "medilab.test.request", "create", [
-        {
-          customer_id: ids.customer,
-          sample_ids: [
-            [
-              0,
-              0,
-              {
-                customer_sample_name: name,
-                sample_type_id: ids.sampleType,
-                physical_state: "liquid",
-                regulation_id: ids.regulation || false,
-                test_ids: [[0, 0, { parameter_id: parameterId }]],
-              },
-            ],
-          ],
-        },
-      ]),
-    )
+  return confirmedRequest({
+    customer: "sol_demo.demo_customer_nuoc_sach",
+    samples: [{ name, sampleType: "sol_demo.demo_sample_type_bottled_water", regulation, tests: [{ parameter: parameterId }] }],
+  })
     .then((request) => {
-      ids.request = request;
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[request]]);
-      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request]]], { fields: ["code", "test_ids"] });
+      ids.request = request.id;
+      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request.id]]], { fields: ["code", "test_ids"] });
     })
     .then(([sample]) => {
       ids.test = sample.test_ids[0];
