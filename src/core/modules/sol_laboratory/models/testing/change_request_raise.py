@@ -5,6 +5,7 @@ from odoo import api, fields, models
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
     MODEL_CHANGE_REQUEST_RAISE,
+    MODEL_CHANGE_REQUEST_RAISE_LINE,
     MODEL_TEST_REPORT,
     MODEL_TEST_RESULT,
 )
@@ -27,21 +28,13 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         document_id = fields.Many2oneReference(model_field="document_model", required=True)
         # The document to change, shown so the person sees what the request is about.
         document_name = fields.Char(compute="_compute_document_name")
-        # For a report: the results printed on it, which the person may choose to correct.
-        available_result_ids = fields.Many2many(
-            MODEL_TEST_RESULT, compute="_compute_available_result_ids", compute_sudo=True
-        )
-        # For a report: the results to correct; each is corrected through its own change request, which joins the
-        # report's. None chosen asks for a change of the report itself.
-        result_ids = fields.Many2many(
-            MODEL_TEST_RESULT,
-            string="Results to Correct",
-            domain="[('id', 'in', available_result_ids)]",
-        )
+        # For a report: the results printed on it, which the person may choose to correct; each chosen one is corrected
+        # through its own change request, which joins the report's. None chosen asks for a change of the report itself.
+        line_ids = fields.One2many(MODEL_CHANGE_REQUEST_RAISE_LINE, "raise_id", string="What to Change")
         # What to change.
-        requested_change = fields.Text(string="What to Change", required=True)
+        requested_change = fields.Text(string="Details")
         # Why the change is needed.
-        reason = fields.Text(required=True)
+        reason = fields.Text()
 
     @api.depends("document_model", "document_id")
     def _compute_document_name(self):
@@ -49,25 +42,79 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
             document = wizard.document_model in self.env and self.env[wizard.document_model].browse(wizard.document_id)
             wizard.document_name = document.sudo().display_name if document else False
 
-    @api.depends("document_model", "document_id")
-    def _compute_available_result_ids(self):
-        for wizard in self:
-            wizard.available_result_ids = (
-                self.env[MODEL_TEST_REPORT].browse(wizard.document_id).result_ids
-                if wizard.document_model == MODEL_TEST_REPORT
-                else self.env[MODEL_TEST_RESULT]
-            )
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if values.get("document_model") == MODEL_TEST_REPORT and values.get("document_id"):
+            report = self.env[MODEL_TEST_REPORT].sudo().browse(values["document_id"])
+            values["line_ids"] = [
+                (
+                    0,
+                    0,
+                    {"result_id": result.id},
+                )
+                for result in report.result_ids
+            ]
+        return values
+
+    def action_select_all(self):
+        return self._select(True)
+
+    def action_clear(self):
+        return self._select(False)
+
+    def _select(self, selected):
+        self.ensure_one()
+        self.line_ids.selected = selected
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Request a Change"),
+            "res_model": MODEL_CHANGE_REQUEST_RAISE,
+            "res_id": self.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     def action_raise(self):
         self.ensure_one()
-        if self.document_model == MODEL_TEST_REPORT and self.result_ids:
+        chosen = self.line_ids.filtered("selected").result_id
+        if self.document_model == MODEL_TEST_REPORT and chosen:
             requests = self.env[MODEL_CHANGE_REQUEST]
-            for result in self.result_ids:
+            for line in self.line_ids.filtered("selected"):
                 requests |= self.env[MODEL_CHANGE_REQUEST]._raise(
-                    MODEL_TEST_RESULT, result.id, self.requested_change, self.reason
+                    MODEL_TEST_RESULT, line.result_id.id, line.change or self.requested_change, self.reason
                 )
             return requests[0]._get_records_action()
         request = self.env[MODEL_CHANGE_REQUEST]._raise(
             self.document_model, self.document_id, self.requested_change, self.reason
         )
         return request._get_records_action()
+
+
+# Dòng Yêu Cầu Thay Đổi: a result printed on the report that the person may choose to correct.
+class ChangeRequestRaiseLine(models.TransientModel):
+    _name = MODEL_CHANGE_REQUEST_RAISE_LINE
+    _description = "Result to Correct"
+
+    # The request being raised.
+    raise_id = fields.Many2one(MODEL_CHANGE_REQUEST_RAISE, required=True, ondelete="cascade")
+    # The result that may be corrected.
+    result_id = fields.Many2one(MODEL_TEST_RESULT, required=True, ondelete="cascade")
+    # Whether the person chose to correct the result.
+    selected = fields.Boolean(string="Correct")
+    # The lab code of the result's sample.
+    sample_code = fields.Char(string="Sample", compute="_compute_result_details", compute_sudo=True)
+    # The result's parameter.
+    parameter_name = fields.Char(string="Parameter", compute="_compute_result_details", compute_sudo=True)
+    # What to change in this result; the details of the request apply when this is empty.
+    change = fields.Char(string="What to Change")
+    # The result as printed on the report.
+    value_text = fields.Char(string="Result", compute="_compute_result_details", compute_sudo=True)
+
+    @api.depends("result_id")
+    def _compute_result_details(self):
+        for line in self:
+            result = line.result_id
+            line.sample_code = result.sample_id.code
+            line.parameter_name = result.parameter_id.name
+            line.value_text = result.measurement_display
