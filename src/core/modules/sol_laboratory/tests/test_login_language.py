@@ -9,22 +9,31 @@ VIETNAMESE = "vi_VN"
 
 @tagged("post_install", "-at_install")
 class TestLoginLanguage(HttpCase):
-    """The sign-in page reads in the language of its address, as the sign-up page does (SH-08)."""
+    """The sign-in page reads in Vietnamese, or in the language of its address or of the visitor's choice (SH-08)."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.env["res.lang"]._activate_lang(VIETNAMESE)
 
-    def test_the_sign_in_page_reads_in_the_language_of_its_address(self):
-        english = self.url_open("/web/login")
-        vietnamese = self.url_open("/vi/web/login")
+    def test_a_visitor_reads_the_sign_in_page_in_vietnamese_whatever_the_browser_language(self):
+        page = self.url_open("/web/login", headers={"Accept-Language": "en-US,en;q=0.9"})
 
-        self.assertEqual(vietnamese.status_code, 200)
-        self.assertIn("Đăng nhập", vietnamese.text)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Đăng nhập", page.text)
+
+    def test_the_sign_in_page_reads_in_the_language_of_its_address(self):
+        english = self.url_open("/en/web/login")
+
+        self.assertEqual(english.status_code, 200)
         self.assertNotIn("Đăng nhập", english.text)
 
-    def test_a_person_signs_in_from_the_vietnamese_page(self):
+    def test_the_visitors_choice_wins(self):
+        self.opener.cookies.set("frontend_lang", ENGLISH)
+
+        self.assertNotIn("Đăng nhập", self.url_open("/web/login").text)
+
+    def test_a_person_signs_in_from_the_vietnamese_page_and_reads_their_own_language(self):
         password = token_urlsafe(16)
         user = new_test_user(self.env, "login.language", password=password, lang=ENGLISH)
         page = self.url_open("/vi/web/login")
@@ -38,3 +47,4 @@ class TestLoginLanguage(HttpCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("/web/login", response.url)
+        self.assertEqual(self.opener.cookies.get("frontend_lang"), ENGLISH)

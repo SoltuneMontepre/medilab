@@ -74,6 +74,13 @@ def adopt_packages(env):
             )
 
 
+def use_vietnamese(env):
+    """Give every demo user whose language is still English or empty Vietnamese, the language the demo now seeds."""
+    user_ids = env["ir.model.data"].search([("module", "=", "sol_demo"), ("model", "=", "res.users")]).mapped("res_id")
+    users = env["res.users"].with_context(active_test=False).browse(user_ids).exists()
+    users.filtered(lambda user: user.lang in (False, "en_US")).partner_id.write({"lang": "vi_VN"})
+
+
 def complete_master_data(env):
     """Give a demo database installed earlier the master data the demo now seeds: the company's details, Vietnamese
     for the Vietnamese customers, the subcontractors' contact details and the Sài Gòn lead cost, a turnaround, names,

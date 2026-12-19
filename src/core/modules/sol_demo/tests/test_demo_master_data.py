@@ -51,11 +51,11 @@ class TestDemoMasterData(TransactionCase):
                 self.assertEqual(company[field_name], value)
         self.assertRegex(company.email or "", r"\.example$")
 
-    def test_vietnamese_customers_use_vietnamese_but_the_one_the_browser_tests_sign_in_as(self):
+    def test_vietnamese_customers_use_vietnamese(self):
         for name in CUSTOMERS:
             customer = self.ref(MODEL_CUSTOMER, f"demo_customer_{name}")
             with self.subTest(customer=customer.partner_id.name):
-                self.assertEqual(customer.partner_id.lang, "en_US" if name == "an_phu" else VIETNAMESE)
+                self.assertEqual(customer.partner_id.lang, VIETNAMESE)
 
     def test_the_gc_parameters_can_be_ordered_and_tested_by_two_chemists(self):
         chemistry = self.env.ref("sol_demo.demo_hr_department_chemistry")
