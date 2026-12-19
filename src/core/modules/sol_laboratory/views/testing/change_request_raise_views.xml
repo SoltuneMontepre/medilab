@@ -8,6 +8,16 @@
                 <group>
                     <field name="document_model" invisible="1" />
                     <field name="document_id" invisible="1" />
+                    <field name="available_result_ids" invisible="1" />
+                    <field name="document_name" string="Document" />
+                    <field
+                        name="result_ids"
+                        widget="many2many_tags"
+                        options="{'no_create': True}"
+                        invisible="document_model != 'medilab.test.report'"
+                        groups="sol_laboratory.group_permission_test_result_edit_all"
+                        placeholder="Leave empty to change the report itself"
+                    />
                     <field name="requested_change" placeholder="What to change, such as the value or the conclusion" />
                     <field name="reason" placeholder="Why the change is needed" />
                 </group>
