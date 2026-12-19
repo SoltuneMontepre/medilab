@@ -3205,6 +3205,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_ir_http__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3897,6 +3899,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_res_partner__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__id
+#: model:ir.model.fields,field_description:sol_commerce.field_ir_http__id
 msgid "ID"
 msgstr ""
 
@@ -10287,4 +10290,42 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_change_request_raise
 msgid "Raise a Change Request"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid ""
+"Choose a sample type in the Expected Samples tab for these items before sending the quotation:\n"
+"%s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Delivered to"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report delivery"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report language"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_search
+msgid "To Confirm"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "You pay the amount still needed."
 msgstr ""

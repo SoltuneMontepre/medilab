@@ -4,6 +4,7 @@ from odoo import api, fields, models
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
+    MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_SAMPLE_TEST,
@@ -20,7 +21,7 @@ else:
 # Nhật Ký Bước Thử Nghiệm: what the tester did in each step of the testing method of a sample test.
 class SampleTestStep(models.Model, SampleTestStepBase):
     _name = MODEL_SAMPLE_TEST_STEP
-    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN]
+    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
     _description = "Sample Test Step"
     _order = "sample_test_id, sequence, id"
     _permission_actions = ("create", "edit")
