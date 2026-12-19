@@ -195,16 +195,16 @@ export const reviewPdf = helper("reviewPdf", function reviewPdf(report) {
   });
 });
 
-// The lab head's Review PDF on the open report downloads the prepared PDF in place, as Print Draft does, so no popup is
-// blocked. Yields the address it downloads.
-export function reviewPdfDownload(report) {
-  cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_candidate]:visible").should("exist");
-  return callAs(LAB_HEAD, "medilab.test.report", "action_open_candidate", [[report.id]]).then((action) => {
-    expect(action.target).to.equal("self");
-    expect(action.url).to.match(/^\/web\/content\/\d+\?download=true$/);
-    cy.request(action.url).its("headers.content-type").should("contain", "application/pdf");
-    return cy.wrap(action.url, { log: false });
-  });
+// The lab head's Review PDF on the open report opens the prepared PDF in a window with Sign and Reject beside it.
+export function openReview() {
+  cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_candidate]:visible").should("have.length", 1).click();
+  return cy.get(".modal:visible .o_field_widget[name=pdf] iframe").should("exist");
+}
+
+// The lab head signs the open report from the window Review PDF opens.
+export function signReviewed() {
+  openReview();
+  return cy.signRecord("action_sign", { dialog: true });
 }
 
 // The body of the rendered report, as the signed-in user prints it.

@@ -106,7 +106,7 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
 
         with self.assertRaises(UserError):
             self.send(result)
-        result.conclusion = "fail"
+        result.conclusion = "pass"
         self.send(result)
         self.assertEqual(result.status, "requested")
         self.assertEqual(self.test.status, "result_entered")

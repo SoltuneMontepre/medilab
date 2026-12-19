@@ -135,21 +135,19 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertIn("received_at", changes)
         self.assertIn("received_by_id", changes)
 
-    def test_receiving_a_sample_without_its_condition_is_refused(self):
+    def test_a_sample_received_without_its_condition_is_received_in_good_condition(self):
         sample = self.enter_receipt(1, False)
 
-        self.assertRefused(
-            f"Enter the number of physical samples received, their packaging and the condition of {sample.code}.",
-            sample.action_receive_entered,
-        )
-        self.assertEqual(sample.status, "expected")
-        self.assertFalse(sample.received_at)
+        sample.action_receive_entered()
+
+        self.assertEqual(sample.status, "received")
+        self.assertEqual(sample.condition, "good")
 
     def test_receiving_a_sample_without_its_count_and_packaging_is_refused(self):
         sample = self.enter_receipt(False, "good")
 
         self.assertRefused(
-            f"Enter the number of physical samples received, their packaging and the condition of {sample.code}.",
+            f"Enter the number of physical samples received and their packaging for {sample.code}.",
             sample.action_receive_entered,
         )
         self.assertEqual(sample.status, "expected")

@@ -192,8 +192,10 @@ describe("WF-05 manual test cases", () => {
         callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["turnaround_days"]]).then(([{ turnaround_days: days }]) => {
           cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
-          cy.get(".o_field_widget[name=expected_date] input").should("have.value", "");
+          // The dates fill in when the dispatch is sent and show only from then on.
+          cy.get(".o_field_widget[name=expected_date]").should("not.exist");
           send();
+          cy.get(".o_field_widget[name=expected_date] input").should("not.have.value", "");
           cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
             expect(read.status).to.equal("sent");
             expect(read.sent_date).to.equal(today);
@@ -205,9 +207,8 @@ describe("WF-05 manual test cases", () => {
     step("Entered: the dispatch keeps the expected date entered");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: inDays(7) }]);
       cy.openRecord(dispatch);
-      setDate("expected_date", inDays(7));
-      save();
       send();
       cy.readRecord(dispatch, ["status", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
@@ -217,14 +218,13 @@ describe("WF-05 manual test cases", () => {
     step("Yesterday: sending is refused and the dispatch stays a draft; today: it is sent");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: inDays(-1) }]);
       cy.openRecord(dispatch);
-      setDate("expected_date", inDays(-1));
-      save();
       cy.readRecord(dispatch, ["code"]).then(({ code }) =>
         sendingRefused(dispatch, `Enter when the results of ${code} are expected back, not before it is sent.`),
       );
-      setDate("expected_date", today);
-      save();
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: today }]);
+      cy.reload();
       send();
       cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");

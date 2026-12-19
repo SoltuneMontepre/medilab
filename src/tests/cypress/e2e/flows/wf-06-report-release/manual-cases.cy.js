@@ -4,7 +4,7 @@ import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, LAB_HEAD, REISSUED, REPORT, STAFF, approveTests, claimPosting, deliveryStarter, draftReport, receiveRequest, reportHtml, reviewPdf, reviewPdfDownload, startDelivery } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, LAB_HEAD, REISSUED, REPORT, STAFF, approveTests, claimPosting, deliveryStarter, draftReport, receiveRequest, reportHtml, reviewPdf, signReviewed, startDelivery } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const CANDIDATE = "medilab.test.report.candidate";
@@ -109,8 +109,7 @@ function signFromReportsToSign(report) {
   cy.signInAs("lab_head");
   openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
   openRow(report.code);
-  reviewPdfDownload(report);
-  cy.signRecord("action_request_sign", { confirm: true });
+  signReviewed();
 }
 
 // The report numbers a list of the Laboratory menu shows, by its path.

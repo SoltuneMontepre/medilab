@@ -176,6 +176,14 @@ msgstr "Hỏi trợ lý"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid ""
+"Ask the person how much of it the customer pays in advance; it is not filled in."
+msgstr ""
+"Hãy hỏi người dùng khách hàng tạm ứng bao nhiêu; mục này chưa được điền."
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Assigned a task"
 msgstr "Đã giao nhiệm vụ"

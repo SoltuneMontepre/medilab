@@ -1470,9 +1470,39 @@ msgid "All orders"
 msgstr "Tất cả đơn hàng"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid ""
+"Choose a sample type in the Expected Samples tab for these items before sending the quotation:\n"
+"%s"
+msgstr ""
+"Chọn loại mẫu trong thẻ Mẫu Dự Kiến cho các mục sau trước khi gửi báo giá:\n"
+"%s"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Delivered to"
+msgstr "Gửi tới"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_ir_http
+msgid "HTTP Routing"
+msgstr "Định tuyến HTTP"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__quotation_discount_percent
 msgid "Quotation Discount Percent"
 msgstr "Phần trăm chiết khấu báo giá"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report delivery"
+msgstr "Cách gửi phiếu kết quả"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report language"
+msgstr "Ngôn ngữ phiếu kết quả"
 
 #. module: sol_commerce
 #: model:res.groups,name:sol_commerce.group_sales_work
@@ -8710,6 +8740,11 @@ msgid "To"
 msgstr "Gửi đến"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_search
+msgid "To Confirm"
+msgstr "Chờ xác nhận"
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/accounting_overview.py:0
 msgid "To do"
@@ -9074,6 +9109,11 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/priority_review.py:0
 msgid "Write a note to Sales saying why the date is refused."
 msgstr "Hãy ghi chú cho bộ phận kinh doanh lý do từ chối ngày này."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "You pay the amount still needed."
+msgstr "Bạn thanh toán toàn bộ số tiền còn cần."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer_profile

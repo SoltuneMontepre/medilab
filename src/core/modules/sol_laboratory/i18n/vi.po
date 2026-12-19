@@ -190,6 +190,12 @@ msgstr "%(document_type)s không có quyền %(action)s."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_checklist.py:0
+msgid "%(done)s of %(total)s steps done"
+msgstr "Đã xong %(done)s/%(total)s bước"
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
 msgid ""
 "%(frees)s It starts after %(test)s is due, so it does not help it meet its "
@@ -1593,6 +1599,11 @@ msgid "1 task, overdue"
 msgstr "1 nhiệm vụ, đã quá hạn"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+msgid "1. Review the labels"
+msgstr "1. Xem lại tem"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "12 Nguyen Hue, District 1, Ho Chi Minh City"
@@ -1606,11 +1617,21 @@ msgid "1d overdue"
 msgstr "Quá hạn 1 ngày"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+msgid "2. Print the labels and attach them to the samples"
+msgstr "2. In tem và dán lên mẫu"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "3 days"
 msgstr "3 ngày"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+msgid "3. Confirm the hand over"
+msgstr "3. Xác nhận bàn giao"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notification
@@ -1870,6 +1891,71 @@ msgstr ""
 "thay thế</span>"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"o_test_result_chips\">\n"
+"                                <span class=\"o_test_result_chip\" invisible=\"not is_replaced\">Replaced</span>\n"
+"                            </span>"
+msgstr ""
+"<span class=\"o_test_result_chips\">\n"
+"                                <span class=\"o_test_result_chip\" invisible=\"not is_replaced\">Đã được thay thế</span>\n"
+"                            </span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"o_test_signal_flag text-warning\" invisible=\"not outside_usual_range\">Unusual</span>"
+msgstr ""
+"<span class=\"o_test_signal_flag text-warning\" invisible=\"not outside_usual_range\">Bất thường</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"o_test_signal_label\">Clause</span>"
+msgstr "<span class=\"o_test_signal_label\">Điều khoản</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"o_test_signal_label\">Compared with past results</span>"
+msgstr "<span class=\"o_test_signal_label\">So với các kết quả trước</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"o_test_signal_label\">Detection</span>"
+msgstr "<span class=\"o_test_signal_label\">Phát hiện</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"o_test_signal_label\">Method</span>"
+msgstr "<span class=\"o_test_signal_label\">Phương pháp</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"o_test_signal_label\">Regulation limit</span>"
+msgstr "<span class=\"o_test_signal_label\">Giới hạn quy chuẩn</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"o_test_signal_label\">Set by</span>"
+msgstr "<span class=\"o_test_signal_label\">Quy định bởi</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
+"                                    The system never passes a text or a value below the LOD or LOQ; the laboratory concludes.\n"
+"                                </span>\n"
+"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
+"                                    The regulation gives no usable limit for this value.\n"
+"                                </span>"
+msgstr ""
+"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
+"                                    Hệ thống không bao giờ đánh giá đạt cho một văn bản hoặc một giá trị dưới LOD hoặc LOQ; phòng thí nghiệm tự kết luận.\n"
+"                                </span>\n"
+"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
+"                                    Quy chuẩn không có giới hạn dùng được cho giá trị này.\n"
+"                                </span>"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "<span class=\"visually-hidden\">Unread</span>"
 msgstr "<span class=\"visually-hidden\">Chưa đọc</span>"
@@ -1906,6 +1992,11 @@ msgstr "<span>Người thử nghiệm lại</span>"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "<span>Version</span>"
 msgstr "<span>Phiên bản</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+msgid "<strong>Condition</strong>"
+msgstr "<strong>Tình trạng</strong>"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
@@ -2343,6 +2434,12 @@ msgid "A mandatory event cannot be turned off."
 msgstr "Không thể tắt một sự kiện bắt buộc."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_machine.py:0
+msgid "A measurement that has not started cannot be booked as done."
+msgstr "Không thể ghi nhận hoàn thành cho phép đo chưa bắt đầu."
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_measurement_unit_name_unique
 msgid "A measurement unit with this symbol already exists."
 msgstr "Đã có đơn vị đo với ký hiệu này."
@@ -2748,6 +2845,11 @@ msgstr "Biên bản giao nhận mẫu đã ký không thể sửa. Hãy tạo bi
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
 msgid "A signed handover record cannot be deleted."
 msgstr "Biên bản giao nhận mẫu đã ký không thể xóa."
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sample_test_step_step_unique
+msgid "A step is logged once for a sample test."
+msgstr "Mỗi bước chỉ được ghi một lần cho một chỉ tiêu của mẫu."
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_testing_method_step_sequence_positive
@@ -3426,9 +3528,126 @@ msgstr "Quản Trị Viên"
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_task.py:0
+msgid "Approve %(parameter)s result of %(sample)s from %(subcontractor)s"
+msgstr "Phê duyệt kết quả %(parameter)s của %(sample)s từ %(subcontractor)s"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_outsourced_result
+msgid "Approve outsourced result"
+msgstr "Phê duyệt kết quả gửi thầu phụ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__handover_step__attach
+msgid "Attach Label"
+msgstr "Dán tem"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_label_handover.py:0
+msgid "Attach the label of %s before handing it over."
+msgstr "Dán tem của %s trước khi bàn giao."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Bulk Hand Over"
+msgstr "Bàn giao hàng loạt"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Bulk Mark Attached"
+msgstr "Đánh dấu đã dán hàng loạt"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Bulk Print Labels"
+msgstr "In tem hàng loạt"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_book_result_machine
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_book_result_machine
+msgid "Can Book Result Machine"
+msgstr "Có Thể Đặt Máy Cho Kết Quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__can_raise
+msgid "Can Raise"
+msgstr "Có Thể Tạo"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_send_result
+msgid "Can Send Result"
+msgstr "Có Thể Gửi Kết Quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_take_back_handover
+msgid "Can Take Back Handover"
+msgstr "Có Thể Thu Hồi Bàn Giao"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid "Choose a conclusion to see it"
+msgstr "Chọn kết luận để xem"
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
 msgid "Choose a file to upload."
 msgstr "Hãy chọn tệp để tải lên."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "Choose the departments to hand the samples over to."
+msgstr "Chọn các phòng ban nhận bàn giao mẫu."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "Choose the results to correct first"
+msgstr "Chọn các kết quả cần sửa trước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/change_request_raise.py:0
+msgid "Choose the results to correct."
+msgstr "Chọn các kết quả cần sửa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "Clause %s"
+msgstr "Điều khoản %s"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "Clear"
+msgstr "Bỏ chọn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__conclusion_overridden
+msgid "Conclusion Overridden"
+msgstr "Kết Luận Khác Hệ Thống"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__conclusion_preview
+msgid "Conclusion Preview"
+msgstr "Xem Trước Kết Luận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__conclusion_reason
+msgid "Conclusion Reason"
+msgstr "Lý Do Kết Luận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__condition_html
+msgid "Condition Html"
+msgstr "Tình Trạng (HTML)"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+msgid "Confirm Handover"
+msgstr "Xác nhận bàn giao"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -3437,9 +3656,87 @@ msgid "Confirm receipt of %s before uploading its files."
 msgstr "Hãy xác nhận đã nhận %s trước khi tải tệp lên."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "Confirm the labels are attached to the samples."
+msgstr "Xác nhận tem đã được dán lên mẫu."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
 msgid "Connecting to the viewer..."
 msgstr "Đang kết nối đến trình xem..."
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_sample_test_step_create_all
+msgid "Create sample test steps"
+msgstr "Tạo bước của chỉ tiêu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__handover_step__sign
+msgid "Customer Signature"
+msgstr "Chờ khách ký"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
+msgid "Departments"
+msgstr "Các Phòng Ban"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid ""
+"Detected but not reliably quantified: below the quantification limit (LOQ)"
+msgstr ""
+"Phát hiện nhưng không định lượng tin cậy được: dưới giới hạn định lượng (LOQ)"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__detection_note
+msgid "Detection Note"
+msgstr "Ghi Chú Phát Hiện"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__document_name
+msgid "Document Name"
+msgstr "Tên Chứng Từ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid "Does not meet %s"
+msgstr "Không đạt %s"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__done_by_id
+msgid "Done By"
+msgstr "Người Hoàn Thành"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Edit Result"
+msgstr "Sửa kết quả"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_sample_test_step_edit_all
+msgid "Edit sample test steps"
+msgstr "Sửa bước của chỉ tiêu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid ""
+"Enter the number of physical samples received and their packaging for %s."
+msgstr "Nhập số mẫu nhận và bao bì của %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_label_handover.py:0
+msgid "Every department already received %s; nothing is left to take back."
+msgstr "Mọi phòng ban đã nhận %s; không còn gì để thu hồi."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Expected count"
+msgstr "Số lượng dự kiến"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -3453,9 +3750,74 @@ msgid "Files to upload"
 msgstr "Tệp cần tải lên"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__handover_departments
+msgid "Hand Over To"
+msgstr "Bàn Giao Tới"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_department_handover
+msgid "Hand Over to Departments"
+msgstr "Bàn giao tới phòng ban"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__handover_step__done
+msgid "Handed Over"
+msgstr "Đã bàn giao"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__handover_step
+msgid "Handover Step"
+msgstr "Bước Bàn Giao"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__has_draft_result
+msgid "Has Draft Result"
+msgstr "Có Kết Quả Nháp"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__has_labels_to_attach
+msgid "Has Labels To Attach"
+msgstr "Có Tem Cần Dán"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__has_labels_to_print
+msgid "Has Labels To Print"
+msgstr "Có Tem Cần In"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__has_samples_to_hand_over
+msgid "Has Samples To Hand Over"
+msgstr "Có Mẫu Cần Bàn Giao"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__is_department_handover
+msgid "Is Department Handover"
+msgstr "Là Bàn Giao Tới Phòng Ban"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
 msgid "JavaScript is required to open the viewer."
 msgstr "Cần bật JavaScript để mở trình xem."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__label_attached_at
+msgid "Label Attached At"
+msgstr "Dán tem lúc"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__label_preview
+msgid "Label Preview"
+msgstr "Xem Trước Tem"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__labels_pending
+msgid "Labels Pending"
+msgstr "Tem Chưa In"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Laboratory conclusion"
+msgstr "Kết luận của phòng thí nghiệm"
 
 #. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_laboratory_work
@@ -13586,6 +13948,12 @@ msgid "Machine schedule full"
 msgstr "Lịch máy đã kín"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_book_machine.py:0
+msgid "Machine status"
+msgstr "Tình trạng máy"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Machine under repair"
@@ -13751,6 +14119,11 @@ msgid "Marital Status"
 msgstr "Tình trạng hôn nhân"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Mark Attached"
+msgstr "Đánh dấu đã dán"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
@@ -13846,6 +14219,11 @@ msgid "Measurement"
 msgstr "Phép Đo"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__starts_at
+msgid "Measurement Start"
+msgstr "Bắt Đầu Đo"
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_measurement_unit
 msgid "Measurement Unit"
 msgstr "Đơn Vị Đo"
@@ -13855,6 +14233,11 @@ msgstr "Đơn Vị Đo"
 #: model:ir.ui.menu,name:sol_laboratory.menu_measurement_unit
 msgid "Measurement Units"
 msgstr "Đơn Vị Đo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Measurement details"
+msgstr "Chi tiết phép đo"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -13900,6 +14283,12 @@ msgstr "Chủ đề Cuộc gặp"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__meeting_ids
 msgid "Meetings"
 msgstr "Cuộc họp"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid "Meets %s"
+msgstr "Đạt %s"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -14031,6 +14420,11 @@ msgstr "Các Bước Của Phương Pháp"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__method_hours
 msgid "Method Takes (hours)"
 msgstr "Thời Gian Phương Pháp (giờ)"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Method and accreditation"
+msgstr "Phương pháp và công nhận"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -14399,6 +14793,11 @@ msgid "Nationality (Country)"
 msgstr "Quốc tịch"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__system_assessment__review
+msgid "Needs Assessment"
+msgstr "Cần đánh giá"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form_interruption
 msgid "Needs More Sample"
 msgstr "Cần Thêm Mẫu"
@@ -14559,6 +14958,12 @@ msgstr "Cuộc họp tiếp theo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__nextcall
 msgid "Next Run"
 msgstr "Lượt Chạy Tiếp Theo"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_book_machine.py:0
+msgid "Next calibration"
+msgstr "Hiệu chuẩn tiếp theo"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -14731,6 +15136,12 @@ msgstr "Không có thời điểm rảnh nào trong %s ngày tới."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "No label is left to print."
+msgstr "Không còn tem nào cần in."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "No limit for this sample type"
 msgstr "Không có giới hạn cho loại mẫu này"
@@ -14833,6 +15244,12 @@ msgid "No plan revisions"
 msgstr "Chưa có điều chỉnh kế hoạch"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "No printed label is waiting to be attached."
+msgstr "Không có tem đã in nào chờ dán."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 msgid "No received dispatch is waiting for results."
 msgstr "Không có phiếu gửi đã nhận nào đang chờ kết quả."
@@ -14859,6 +15276,12 @@ msgstr "Không có lượt chạy nào trong 7 ngày tới."
 #: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
 msgid "No sample has the lab code %s."
 msgstr "Không có mẫu nào có mã PTN %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "No sample is ready to hand over: print and attach its label first."
+msgstr "Chưa có mẫu nào sẵn sàng bàn giao: hãy in và dán tem trước."
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -15061,6 +15484,12 @@ msgid "None (Ungrouped)"
 msgstr "Không nhóm"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_standards.py:0
+msgid "None requested for this sample"
+msgstr "Mẫu này không yêu cầu"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
@@ -15080,6 +15509,11 @@ msgstr "Email đã chuẩn hóa"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Not Finished"
 msgstr "Chưa kết thúc"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__handover_step__wait
+msgid "Not Received"
+msgstr "Chưa nhận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_version__approval_state__none
@@ -15478,6 +15912,11 @@ msgstr "Trên bản đồ"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__report_party_id
 msgid "On the Report"
+msgstr "Trên phiếu kết quả"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "On the report"
 msgstr "Trên phiếu kết quả"
 
 #. module: sol_laboratory
@@ -16385,6 +16824,12 @@ msgstr "Phòng ban khác, giữ quá giờ kết thúc"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/fields/book_slot_picker.xml:0
+msgid "Other time"
+msgstr "Thời gian khác"
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Out of use"
 msgstr "Không dùng được"
@@ -16907,6 +17352,11 @@ msgstr "Số token thanh toán"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__payment_token_ids
 msgid "Payment Tokens"
 msgstr "Mã thanh toán"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_review__pdf
+msgid "Pdf"
+msgstr "PDF"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__pdf_preparable
@@ -18581,6 +19031,16 @@ msgid "Permission: sample.test.read.all"
 msgstr "Quyền: sample.test.read.all"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_sample_test_step_create_all
+msgid "Permission: sample.test.step.create.all"
+msgstr "Quyền: sample.test.step.create.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_sample_test_step_edit_all
+msgid "Permission: sample.test.step.edit.all"
+msgstr "Quyền: sample.test.step.edit.all"
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_sample_type_archive_all
 msgid "Permission: sample.type.archive.all"
 msgstr "Quyền: sample.type.archive.all"
@@ -19164,6 +19624,12 @@ msgid "Physical State"
 msgstr "Trạng thái vật lý"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/fields/book_slot_picker.xml:0
+msgid "Pick a measurement start"
+msgstr "Chọn thời điểm bắt đầu đo"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__pickup_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__pickup_at
 msgid "Pickup Appointment"
@@ -19639,9 +20105,31 @@ msgstr "Hãy in lần lượt từng chứng từ đã ký số."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_label_handover.py:0
+msgid "Print the label of %s before attaching it."
+msgstr "In tem của %s trước khi dán."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
 msgid "Print the label of %s before handing it over."
 msgstr "Hãy in tem cho %s trước khi bàn giao."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "Print the labels before handing the samples over."
+msgstr "In tem trước khi bàn giao mẫu."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+msgid "Print the labels first. Handing over needs them on the samples."
+msgstr "Hãy in tem trước. Bàn giao cần tem đã dán trên mẫu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__printed
+msgid "Printed"
+msgstr "Đã In"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__printed_copies
@@ -20353,6 +20841,11 @@ msgid "Read the testing statistics of their department"
 msgstr "Xem thống kê thử nghiệm của phòng mình"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__handover_step__hand_over
+msgid "Ready to Hand Over"
+msgstr "Sẵn sàng bàn giao"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__reason
@@ -20382,6 +20875,11 @@ msgstr "Lý do"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__reason_required
 msgid "Reason Required"
 msgstr "Cần lý do"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Reason for concluding differently from the system"
+msgstr "Lý do kết luận khác với hệ thống"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_reason
@@ -21309,6 +21807,12 @@ msgid "Reported Result"
 msgstr "Kết quả báo cáo"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid "Reported without a conclusion: outside the requested comparison"
+msgstr "Báo cáo không kèm kết luận: ngoài phạm vi so sánh được yêu cầu"
+
+#. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_reporting
 msgid "Reporting"
 msgstr "Báo cáo"
@@ -21406,6 +21910,11 @@ msgstr "Giờ xin dời đến"
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_requests
 msgid "Requests"
 msgstr "Yêu Cầu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Required: why the laboratory's conclusion differs"
+msgstr "Bắt buộc: vì sao kết luận của phòng thí nghiệm khác"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -21525,6 +22034,11 @@ msgid "Result Outside Limit"
 msgstr "Kết quả ngoài giới hạn"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_to_send_id
+msgid "Result To Send"
+msgstr "Kết Quả Cần Gửi"
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_result_interrupted
 msgid "Result interrupted"
 msgstr "Kết quả bị gián đoạn"
@@ -21534,6 +22048,11 @@ msgstr "Kết quả bị gián đoạn"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Result rejected: %s"
 msgstr "Kết quả bị từ chối: %s"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_change_request_raise_line
+msgid "Result to Correct"
+msgstr "Kết Quả Cần Sửa"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -21782,6 +22301,18 @@ msgstr "Xem Xét PDF"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Review Results"
 msgstr "Xem xét kết quả"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_test_report_review
+msgid "Review a Test Report"
+msgstr "Xem Xét Phiếu Kết Quả"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_report_review
+msgid "Review the Report"
+msgstr "Xem xét phiếu kết quả"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__revision_id
@@ -22109,6 +22640,11 @@ msgid "Same Department"
 msgstr "Cùng Phòng Ban"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "Same as the details below"
+msgstr "Như chi tiết bên dưới"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #. odoo-python
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__sample_id
@@ -22221,6 +22757,11 @@ msgid "Sample Test"
 msgstr "Chỉ Tiêu Của Mẫu"
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_test_step
+msgid "Sample Test Step"
+msgstr "Nhật Ký Bước Thử Nghiệm"
+
+#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample_test
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__sample_test_ids
 #: model:ir.ui.menu,name:sol_laboratory.menu_sample_test
@@ -22318,6 +22859,12 @@ msgstr ""
 #: model:mail.message.subtype,name:sol_laboratory.event_sample_insufficient
 msgid "Sample insufficient"
 msgstr "Mẫu không đủ lượng"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_book_machine.py:0
+msgid "Sample note"
+msgstr "Ghi chú mẫu"
 
 #. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_sample_reception
@@ -22725,6 +23272,11 @@ msgstr "Tìm trong hàng đợi"
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "See all"
 msgstr "Xem tất cả"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "Select All"
+msgstr "Chọn tất cả"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_person__coach_id
@@ -23278,6 +23830,16 @@ msgid "Slot"
 msgstr "Khung giờ"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__slot_data
+msgid "Slot Data"
+msgstr "Dữ Liệu Khung Giờ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__slot_free
+msgid "Slot Free"
+msgstr "Khung Giờ Trống"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__snapshot
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__snapshot
 msgid "Snapshot"
@@ -23581,10 +24143,24 @@ msgid "Step"
 msgstr "Bước"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__step_progress
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__step_progress
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__step_progress
+msgid "Step Progress"
+msgstr "Tiến Độ Các Bước"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__step_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
 msgid "Steps"
 msgstr "Các Bước"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__step_log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__step_log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__step_log_ids
+msgid "Steps Done"
+msgstr "Các Bước Đã Làm"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__mobile_stopped_versions
@@ -23790,9 +24366,19 @@ msgid "System"
 msgstr "Hệ Thống"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__system_assessment
+msgid "System Assessment"
+msgstr "Đánh Giá Của Hệ Thống"
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_ir_config_parameter
 msgid "System Parameter"
 msgstr "Tham Số Hệ Thống"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "System assessment"
+msgstr "Đánh giá của hệ thống"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_entry_search
@@ -23813,9 +24399,20 @@ msgid "Tags"
 msgstr "Thẻ"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Take Back"
+msgstr "Thu hồi"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Take Back Move"
 msgstr "Rút Yêu Cầu Dời Lịch"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid ""
+"Take the handover back from the departments that have not received the sample?"
+msgstr "Thu hồi bàn giao từ các phòng ban chưa nhận mẫu?"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -24327,6 +24924,11 @@ msgstr "Thống Kê Thử Nghiệm %(date_from)s – %(date_to)s"
 #: model:ir.model,name:sol_laboratory.model_medilab_testing_statistic_period
 msgid "Testing Statistics Period"
 msgstr "Kỳ Thống Kê Thử Nghiệm"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__testing_test_id
+msgid "Testing Test"
+msgstr "Chỉ Tiêu Đang Thử"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -25233,6 +25835,11 @@ msgid "The lab head rejected the report."
 msgstr "Giám đốc đã từ chối phiếu."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__label_attached
+msgid "The labels are printed and attached to the samples"
+msgstr "Tem đã được in và dán lên mẫu"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
 msgid ""
@@ -25442,6 +26049,12 @@ msgstr "Máy đang chạy một phương pháp thử khác vào thời gian đó
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_machine_method_machine_method_unique
 msgid "The machine is already linked to this testing method."
 msgstr "Máy đã được gắn với phương pháp thử này."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/fields/book_slot_picker.xml:0
+msgid "The machine is not free from this time."
+msgstr "Máy không trống từ thời điểm này."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form_interruption
@@ -26209,6 +26822,14 @@ msgstr "Báo cáo của thầu phụ được giữ lại; đính kèm tệp kh�
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid ""
+"The system assessed %(value)s as %(assessment)s; give the reason for concluding otherwise."
+msgstr ""
+"Hệ thống đánh giá %(value)s là %(assessment)s; hãy nêu lý do kết luận khác."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid ""
 "The system sets the sample test, entry, status and copied catalog values of "
@@ -26216,6 +26837,11 @@ msgid ""
 msgstr ""
 "Hệ thống tự đặt chỉ tiêu của mẫu, thông tin nhập, trạng thái và các giá trị "
 "sao chép từ danh mục của kết quả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "The system's assessment stays on record beside the conclusion."
+msgstr "Đánh giá của hệ thống được lưu lại bên cạnh kết luận."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26649,6 +27275,12 @@ msgid "This level cannot reject."
 msgstr "Cấp này không được từ chối."
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/fields/book_slot_picker.xml:0
+msgid "This machine has no free time in the last seven days."
+msgstr "Máy này không có thời gian trống trong bảy ngày qua."
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_push_delivery_message_device_unique
 msgid "This message is already pushed to the device."
 msgstr "Tin nhắn này đã được đẩy tới thiết bị."
@@ -26936,6 +27568,19 @@ msgstr "Năm nay"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__thursday_location_id
 msgid "Thursday"
 msgstr "Thứ năm"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Tick as done"
+msgstr "Đánh dấu hoàn thành"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "Tick every result to correct and say what to change in each."
+msgstr ""
+"Đánh dấu từng kết quả cần sửa và ghi rõ cần thay đổi gì ở mỗi kết quả."
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -27331,6 +27976,13 @@ msgstr "Mở khóa"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "Unread"
 msgstr "Chưa đọc"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Untick"
+msgstr "Bỏ đánh dấu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__date_end
@@ -28090,6 +28742,17 @@ msgid ""
 msgstr ""
 "Phiên bản này vẫn được lưu trong lịch sử tệp và người thử nghiệm đã lưu "
 "phiên bản sẽ nhận được thông báo."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__line_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__change
+msgid "What to Change"
+msgstr "Nội Dung Thay Đổi"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "What to change"
+msgstr "Nội dung thay đổi"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_workflow_confirmation

@@ -268,24 +268,25 @@ describe("WF-05 Outsourced testing", () => {
     });
   });
 
-  it("TC-WF05-E5 lets the head assess a compared subcontractor result before approving it, never as a pass outside the limit", () => {
+  it("TC-WF05-E5 lets the head assess a compared subcontractor result before approving it, as a pass outside the limit only with a reason", () => {
     resultAwaitingApproval("lead", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
       step("The subcontractor's result waits for approval with its warning and no assessment");
       expect(result.status).to.equal("requested");
       cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
-      cy.get(".o_test_result_display").should("contain.text", "46.0").and("contain.text", "≤ 0.010 mg/L");
+      cy.get(".o_test_result_display").should("contain.text", "46.0");
+      cy.get(".o_test_result_assessment").should("contain.text", "Fail").and("contain.text", "≤ 0.010 mg/L");
       step("The head cannot approve it before assessing it");
       callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
         "eq",
         "Assess the result against the regulation as pass, fail or insufficient basis before approving it.",
       );
       cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: false });
-      step("A value outside the limit cannot pass; the head assesses it as fail and approves it");
+      step("A value outside the limit passes only with a reason; the head assesses it as fail and approves it");
       assess("Pass");
       callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
         "contain",
-        "is outside the regulation limit, so it cannot pass",
+        "as Fail; give the reason for concluding otherwise.",
       );
       assess("Fail");
       cy.readRecord(result, ["conclusion"]).its("conclusion").should("eq", "fail");

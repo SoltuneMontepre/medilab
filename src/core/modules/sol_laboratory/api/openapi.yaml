@@ -5613,6 +5613,7 @@ components:
         - regulation_name
         - comparison
         - limit
+        - limit_clause
         - lod
         - loq
         - warnings
@@ -5664,6 +5665,9 @@ components:
           type: boolean
         limit:
           description: The regulation's limit for the parameter on the sample's type; empty when not compared.
+          type: string
+        limit_clause:
+          description: The clause of the regulation that sets the limit; empty when not compared or when it names none.
           type: string
         lod:
           type: string

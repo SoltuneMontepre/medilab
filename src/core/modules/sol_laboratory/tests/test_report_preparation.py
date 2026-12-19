@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_CONTENT,
     MODEL_LABORATORY_DEVICE,
     MODEL_REPORT_TEMPLATE_VERSION,
+    MODEL_TEST_REPORT_REVIEW,
     MODEL_TEST_REPORT_TEMPLATE_CHANGE,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_OBSOLETE, CANDIDATE_REVIEW
@@ -80,15 +81,15 @@ class TestReportPreparation(ReportPreparationCase):
         self.assertEqual(printed["report_number"], [report.code])
         self.assertTrue(report.has_candidate and report.candidate_current)
 
-    def test_review_pdf_downloads_the_candidate_without_a_popup(self):
+    def test_review_pdf_shows_the_candidate_in_the_review_window(self):
         report, candidate = self.prepared()
 
         action = self.as_person(report, self.lab_head).action_open_candidate()
 
-        # A window opened after the button's call is blocked as a popup, so the PDF downloads as Print Draft does.
-        self.assertEqual(action["url"], f"/web/content/{candidate.attachment_id.id}?download=true")
-        self.assertEqual(action["target"], "self")
-        self.assertEqual(candidate.action_open(), action)
+        self.assertEqual((action["res_model"], action["target"]), (MODEL_TEST_REPORT_REVIEW, "new"))
+        review = self.env[MODEL_TEST_REPORT_REVIEW].browse(action["res_id"])
+        self.assertEqual(review.report_id, report)
+        self.assertEqual(review.pdf, candidate.attachment_id.raw)
 
     def test_nobody_edits_the_draft(self):
         report, _candidate = self.prepared()
