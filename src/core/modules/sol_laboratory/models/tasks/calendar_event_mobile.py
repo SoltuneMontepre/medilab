@@ -7,10 +7,9 @@ from odoo.fields import Domain
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST
 from odoo.addons.sol_laboratory.constants.medilab_mobile import CALENDAR_MAX_DAYS
 from odoo.addons.sol_laboratory.constants.models import MODEL_CALENDAR_EVENT
-from odoo.addons.sol_laboratory.services.document_code import document_code
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
-from odoo.addons.sol_laboratory.services.mobile_documents import document_screen
+from odoo.addons.sol_laboratory.services.mobile_documents import opened_document
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 
 if TYPE_CHECKING:
@@ -84,12 +83,7 @@ class CalendarEventMobile(models.Model, CalendarEventMobileBase):
         readable = record.exists().with_env(self.env)._filtered_access("read")
         if not readable:
             return None
-        return {
-            "model": readable._name,
-            "id": readable.id,
-            "code": document_code(readable),
-            "screen": document_screen(readable),
-        }
+        return opened_document(readable)
 
 
 def _utc_bound(env, value, name):

@@ -18,6 +18,18 @@ class TestDemoTestingTasks(TransactionCase):
 
         self.assertFalse(tests.mapped(lambda test: f"{test.sample_id.code}: {test.display_name}"))
 
+    def test_the_demo_testing_tasks_name_their_parameter_in_each_language(self):
+        tasks = (
+            self.env.ref("sol_demo.demo_task_sample_test_lead_urgent")
+            | self.env.ref("sol_demo.demo_task_sample_test_label_scan_lead")
+            | self.env.ref("sol_demo.demo_sample_test_reception_lead")._testing_task()
+        )
+        for task in tasks:
+            code = self.env[MODEL_SAMPLE_TEST].browse(task.document_id).sample_id.code
+            with self.subTest(sample=code):
+                self.assertEqual(task.with_context(lang="vi_VN").name, f"{code}: Chì (Pb)")
+                self.assertEqual(task.with_context(lang="en_US").name, f"{code}: Lead (Pb)")
+
     def test_the_bottled_water_lead_test_has_the_task_its_department_scan_queued(self):
         test = self.env.ref("sol_demo.demo_sample_test_reception_lead")
 

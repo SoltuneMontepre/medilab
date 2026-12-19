@@ -31,6 +31,18 @@ def document_screen(records) -> str:
     return CONVERSATION_SCREEN if records._name == MODEL_DISCUSS_CHANNEL else WEB_SCREEN
 
 
+def opened_document(record: BaseModel) -> dict:
+    """The document a task or an event opens in the app, with its code and the app's screen for it. A document the app
+    has no screen for may open another record, as a sample handover opens its sample, where its department records the
+    receipt."""
+    opened = getattr(record, "_mobile_opened", None)
+    if callable(opened):
+        shown = opened()
+        if isinstance(shown, BaseModel):
+            record = shown
+    return {"model": record._name, "id": record.id, "code": document_code(record), "screen": document_screen(record)}
+
+
 def document_values(env: Environment, model: str, record_id: int):
     """The document as the person may read it: its code, its title, the app's screen for it and its address on the web.
     A document that does not exist, or that the person may not read, raises MissingError or AccessError, which the API

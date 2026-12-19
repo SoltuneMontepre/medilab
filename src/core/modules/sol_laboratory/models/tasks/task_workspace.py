@@ -118,7 +118,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
         # Primary task title separated from its category and related record code.
         display_title = fields.Char(string="Task", compute="_compute_workspace_display")
         # Secondary task category shown only when it differs from display_title.
-        display_category = fields.Char(string="Category", compute="_compute_workspace_display")
+        display_category = fields.Char(string="Task Type", compute="_compute_workspace_display")
         # Compact inline metadata summarizing booked equipment, schedule window or location.
         display_context = fields.Char(string="Schedule & Context", compute="_compute_workspace_display")
         # Compact identifier of the related business record, such as a sample code or order number.

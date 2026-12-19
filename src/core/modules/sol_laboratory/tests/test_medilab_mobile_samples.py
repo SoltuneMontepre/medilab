@@ -121,6 +121,25 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
             testing.filtered(lambda task: task.department_id == self.microbiology),
         )
 
+    def test_a_receipt_task_opens_its_sample_where_the_department_records_the_receipt(self):
+        head = self.department_person(
+            "Hoang Van Nhan", "nhan.scan", self.department, extra=("task_read_own_department",)
+        )
+        handover = self.handover_of(self.department)
+        task = self.env[MODEL_TASK].search([("document_model", "=", handover._name), ("document_id", "=", handover.id)])
+
+        opened = self.answered(self.on_phone(head, "GET", f"/tasks/{task.id}"))
+        sample = self.answered(self.on_phone(head, "GET", f"/samples/{self.sample.id}"))
+
+        self.assertEqual(
+            opened["document"],
+            {"model": self.sample._name, "id": self.sample.id, "code": self.sample.code, "screen": "sample"},
+        )
+        self.assertTrue(sample["handover"]["can_receive"])
+        received = self.answered(self.on_phone(head, "POST", "/samples/receive", {"code": self.sample.code}))
+        self.assertTrue(received["handover"]["received_at"])
+        self.assertEqual(task.status, "done")
+
     # Looking up a label
 
     def test_a_tester_sees_the_sample_without_its_customer_and_only_their_department_tasks_once_scanned(self):

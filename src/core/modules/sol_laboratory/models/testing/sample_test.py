@@ -322,7 +322,9 @@ class SampleTest(models.Model, SampleTestBase):
                 else False
             )
 
-    @api.depends("parameter_method_id", "booking_ids.method_id", "booking_ids.status")
+    @api.depends(
+        "parameter_method_id", "booking_ids.method_id", "booking_ids.status", "parameter_id", "sample_id.sample_type_id"
+    )
     def _compute_method_step_ids(self):
         # Steps are master data every internal user reads; only the hop to the method runs as superuser.
         steps = self.env[MODEL_TESTING_METHOD_STEP]
@@ -331,10 +333,10 @@ class SampleTest(models.Model, SampleTestBase):
 
     def _steps_method(self):
         """The testing method whose steps the test follows: that of its way of testing, or, before a way is chosen, the
-        method its open booking books."""
+        method its open booking books, and without one that of its sample type's default way."""
         self.ensure_one()
         test = self.sudo()
-        return test.parameter_method_id.method_id or test.booking_ids._open().method_id[:1]
+        return test.parameter_method_id.method_id or test.booking_ids._open().method_id[:1] or test.way_id.method_id
 
     def _compute_subcontracted_method_ids(self):
         for test in self:
@@ -465,11 +467,15 @@ class SampleTest(models.Model, SampleTestBase):
             document=self,
             department=department,
             deadline=self.due_date,
-            name=in_every_language(
-                self.env,
-                lambda lang: f"{self.sample_id.code}: {self.parameter_id.with_context(lang=lang).display_name}",
-            ),
+            name=self._testing_task_name(),
             note=note,
+        )
+
+    def _testing_task_name(self):
+        """The name of the test's testing task in every language: its sample's lab code and its parameter."""
+        self.ensure_one()
+        return in_every_language(
+            self.env, lambda lang: f"{self.sample_id.code}: {self.parameter_id.with_context(lang=lang).display_name}"
         )
 
     @api.model
