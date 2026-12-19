@@ -1,6 +1,6 @@
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU, PORTAL_MENU } from "../../../support/menus";
-import { becomeVisitor, call, callAs, callRefused, refAs, resolveRecord, signIn } from "../../../support/odoo";
+import { becomeVisitor, frontendPath, call, callAs, callRefused, refAs, resolveRecord, signIn } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import {
   CUSTOMERS,
@@ -34,7 +34,7 @@ describe("WF-01 Order to confirmed test request", () => {
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
     addToCart("Lead (Pb)", "Bottled water");
-    cy.location("pathname").should("eq", "/cart");
+    cy.location("pathname").should("match", frontendPath("/cart"));
     step("Customer submits the order on the sample type chosen; Sales chooses the way of testing");
     cy.contains(".o_medilab_samples_to_hand_over", "Bottled water").should("be.visible");
     cy.get("select[name=parameter_method_id]").should("not.exist");

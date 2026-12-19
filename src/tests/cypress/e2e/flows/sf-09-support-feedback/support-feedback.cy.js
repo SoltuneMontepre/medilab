@@ -1,5 +1,5 @@
 import { openTab, search } from "../../../support/form";
-import { becomeVisitor, call, callAs, callRefused, randomId } from "../../../support/odoo";
+import { becomeVisitor, frontendPath, call, callAs, callRefused, randomId } from "../../../support/odoo";
 import { CUSTOMER, OTHER_CUSTOMER, SALES, openRequest, orderIn, rateOrder, unique } from "./setup";
 
 const REQUEST_FIELDS = ["code", "status", "handled_by_id"];
@@ -35,7 +35,7 @@ function signUp({ name, company, vat }) {
   cy.get("input[name=street]").type("1 Lê Lợi");
   cy.get("input[name=city]").type("Hồ Chí Minh");
   cy.get("form").filter(":has(input[name=confirm_password])").find("button[type=submit]").click();
-  cy.location("pathname").should("not.eq", "/web/signup");
+  cy.location("pathname").should("not.match", frontendPath("/web/signup"));
   return cy.wrap(login, { log: false });
 }
 

@@ -48,6 +48,9 @@ export function signIn(login) {
   });
 }
 
+// A visitor who chose English reads a frontend page at its address under /en.
+export const frontendPath = (path) => new RegExp(`^(/[a-z]{2})?${path}$`);
+
 // Sign out through Odoo so in-flight page requests cannot race to initialize a session after clearing cookies.
 export function becomeVisitor() {
   return cy.request({ url: "/catalog", log: false }).then(({ body }) => {
