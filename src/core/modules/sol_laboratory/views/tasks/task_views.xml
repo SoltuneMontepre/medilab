@@ -409,9 +409,9 @@
                                 <list create="0" edit="0" delete="0">
                                     <field name="code" />
                                     <field name="sample_type_id" optional="hide" />
-                                    <field name="status" widget="badge" />
+                                    <field name="handover_step" column_invisible="1" />
+                                    <field name="status" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
                                     <field name="handover_departments" />
-                                    <field name="handover_step" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
                                     <field name="label_printed_at" optional="hide" />
                                     <field name="label_attached_at" optional="hide" />
                                     <button name="action_print_label_step" type="object" string="Print Label" class="btn-secondary btn-sm" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
@@ -432,9 +432,9 @@
                                 <list create="0" edit="0" delete="0">
                                     <field name="code" />
                                     <field name="sample_type_id" optional="hide" />
-                                    <field name="status" widget="badge" />
+                                    <field name="handover_step" column_invisible="1" />
+                                    <field name="status" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
                                     <field name="handover_departments" />
-                                    <field name="handover_step" widget="badge" decoration-success="handover_step == 'done'" decoration-warning="handover_step in ('sign', 'print', 'attach')" decoration-info="handover_step == 'hand_over'" />
                                     <field name="label_printed_at" optional="hide" />
                                     <field name="label_attached_at" optional="hide" />
                                     <button name="action_print_label_step" type="object" string="Print Label" class="btn-secondary btn-sm" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
