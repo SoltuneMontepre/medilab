@@ -19,9 +19,7 @@ class TaskBulk(models.Model):
         return self._act_on_each("action_start", self.env._("%s started"), self.env._("Nothing started"))
 
     def action_done_selected(self):
-        return self._act_on_each(
-            "action_done", self.env._("%s marked done"), self.env._("Nothing marked done")
-        )
+        return self._act_on_each("action_done", self.env._("%s marked done"), self.env._("Nothing marked done"))
 
     def action_cancel_selected(self):
         return self._act_on_each("action_cancel", self.env._("%s cancelled"), self.env._("Nothing cancelled"))

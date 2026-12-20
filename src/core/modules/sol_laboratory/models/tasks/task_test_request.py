@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.models.tasks.task import OPEN_STATUSES
+from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 
 REQUEST_GROUPBY = "test_request_id"
 # Paths from a task's document to its test request, tried in turn.
@@ -179,7 +180,7 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
         requests = self.env[MODEL_TEST_REQUEST]
         if not self.document_model or not self.document_id or self.document_model not in self.env:
             return requests
-        document = self.env[self.document_model].browse(self.document_id).exists()
+        document = dynamic_model(self.env, self.document_model).browse(self.document_id).exists()
         if not document:
             return requests
         if document._name == MODEL_TEST_REQUEST:

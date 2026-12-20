@@ -27,11 +27,11 @@ from . import (
     task_reassign,
     task_role,
     task_standards,
+    task_test_request,
     task_testing_department,
     task_testing_links,
     task_testing_log,
     task_testing_once,
-    task_test_request,
     task_type,
     task_workspace,
 )

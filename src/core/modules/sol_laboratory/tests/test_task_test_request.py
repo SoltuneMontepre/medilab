@@ -1,7 +1,9 @@
+from odoo.fields import Domain
 from odoo.tests import tagged
 
 from .scheduling_case import SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -57,7 +59,7 @@ class TestTaskTestRequest(SchedulingCase):
         tasks = self.testing_task(older) | self.testing_task(newer)
         older.sample_id.request_id.write({"request_date": "2030-01-01", "committed_date": "2030-01-05"})
         newer.sample_id.request_id.write({"request_date": "2030-01-03", "committed_date": "2030-01-20"})
-        domain = [("id", "in", tasks.ids)]
+        domain = Domain("id", "in", tasks.ids)
 
         def requests(option):
             groups = (
@@ -65,7 +67,7 @@ class TestTaskTestRequest(SchedulingCase):
                 .with_context(request_group_order=option)
                 .web_read_group(domain, ["test_request_id"], ["__count"])["groups"]
             )
-            return [group["test_request_id"][0] for group in groups]
+            return [assert_instance(group["test_request_id"], tuple)[0] for group in assert_instance(groups, list)]
 
         newest, oldest = newer.sample_id.request_id.id, older.sample_id.request_id.id
         self.assertEqual(requests(None), [newest, oldest])
@@ -86,11 +88,12 @@ class TestTaskTestRequest(SchedulingCase):
         other = self.testing_task(self.new_test())
         request = self.test.sample_id.request_id
         second = first.copy({"document_model": request._name, "document_id": request.id})
-        domain = [("id", "in", (first | other | second).ids)]
+        domain = Domain("id", "in", (first | other | second).ids)
 
         def listed(option, order=None):
             tasks = self.env[MODEL_TASK].with_context(request_group_order=option)
-            return [row["id"] for row in tasks.web_search_read(domain, {"id": {}}, order=order)["records"]]
+            rows = tasks.web_search_read(domain, {"id": {}}, order=order)["records"]
+            return [row["id"] for row in assert_instance(rows, list)]
 
         self.assertEqual(second.test_request_id, request)
         self.assertEqual(listed("recent"), [second.id, first.id, other.id])

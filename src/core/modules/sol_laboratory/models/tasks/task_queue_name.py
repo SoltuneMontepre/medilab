@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from odoo import api, models
 
 from odoo.addons.sol_laboratory.constants.models import (
@@ -8,6 +10,11 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 
 QUEUE_NAME = "queue_name"
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_ir_module_module as ModuleQueueNameBase
+else:
+    ModuleQueueNameBase = object
 
 
 # Nhiệm Vụ: a task's queue name is stored in every language so that each reader groups by it in their own. A
@@ -47,7 +54,7 @@ class RoleQueueName(models.Model):
 
 
 # Phân Hệ: installing a language or loading a module's terms renames every queue in that language.
-class ModuleQueueName(models.Model):
+class ModuleQueueName(models.Model, ModuleQueueNameBase):
     _inherit = MODEL_IR_MODULE_MODULE
 
     def _load_module_terms(self, modules, langs, overwrite=False):
