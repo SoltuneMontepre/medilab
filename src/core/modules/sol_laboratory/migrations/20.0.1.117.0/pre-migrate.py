@@ -31,6 +31,8 @@ def migrate(cr, _version):
     cr.execute("SELECT to_regclass('medilab_quality_registration')")
     if not cr.fetchone()[0]:
         return
+    # A database upgraded from before registrations had a kind has no such column; its registrations become "other".
+    cr.execute("ALTER TABLE medilab_quality_registration ADD COLUMN IF NOT EXISTS kind varchar")
     cr.execute(
         """
         ALTER TABLE medilab_accreditation_certificate
