@@ -6,11 +6,18 @@ describe("Login", () => {
     cy.get("input[name=password]").should("be.visible");
   });
 
-  it("shows the login form in the language of its address", () => {
-    cy.visit("/vi/web/login");
+  it("shows the login form in Vietnamese whatever the browser's language", () => {
+    cy.visit("/web/login", { headers: { "Accept-Language": "en-US,en;q=0.9" } });
 
     cy.get("html").should("have.attr", "lang", "vi-VN");
     cy.contains("button[type=submit]", "Đăng nhập").should("be.visible");
+  });
+
+  it("shows the login form in the language of its address", () => {
+    cy.visit("/en/web/login");
+
+    cy.get("html").should("have.attr", "lang", "en-US");
+    cy.contains("button[type=submit]", "Log in").should("be.visible");
   });
 
   it("rejects a wrong password", () => {
@@ -19,7 +26,7 @@ describe("Login", () => {
     cy.get("input[name=login]").type("admin");
     cy.get("input[name=password]").type("wrong-password{enter}");
 
-    cy.contains("Wrong login/password").should("be.visible");
+    cy.contains("Sai tên đăng nhập/mật khẩu").should("be.visible");
   });
 
   describe("Demo sessions", () => {

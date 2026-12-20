@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import tagged
 
 from .signing_case import SigningCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
@@ -9,10 +9,11 @@ from odoo.addons.sol_laboratory.constants.signing import PUBLIC_URL_VARIABLE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.services import report_docx
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+from odoo.addons.sol_laboratory.tests.english_visitor import EnglishVisitor
 
 
 @tagged("post_install", "-at_install")
-class TestReportVerification(HttpCase, SigningCase):
+class TestReportVerification(EnglishVisitor, SigningCase):
     """Whoever holds a printed test report scans its QR code and opens the report's own page on the public verification
     site, without signing in."""
 

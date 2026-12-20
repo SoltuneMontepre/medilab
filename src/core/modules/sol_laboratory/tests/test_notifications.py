@@ -7,7 +7,7 @@ from google.auth.exceptions import TransportError
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tests import TransactionCase, tagged
 
 from .mobile_phones import push_token
 from odoo.addons.sol_laboratory.constants.jobs import JOB_RUN_CONTEXT
@@ -36,6 +36,7 @@ from odoo.addons.sol_laboratory.services.firebase_client import (
     TemporaryFirebaseError,
 )
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+from odoo.addons.sol_laboratory.tests.english_visitor import EnglishVisitor
 
 
 class _Response:
@@ -685,7 +686,7 @@ class TestNotifications(TransactionCase):
 
 
 @tagged("post_install", "-at_install")
-class TestBrevoWebhook(HttpCase):
+class TestBrevoWebhook(EnglishVisitor):
     def test_opening_the_corrected_address_confirmation_link_resumes_email(self):
         partner = self.env["res.partner"].create({"name": "Confirmed customer", "email": "old@example.com"})
         partner.email_bounced = True

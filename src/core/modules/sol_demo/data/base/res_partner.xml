@@ -3,7 +3,7 @@
     <record id="demo_res_partner_administrator" model="res.partner">
         <field name="name">Phan Minh Quân</field>
         <field name="email">phan.minh.quan@medilab.example</field>
-        <field name="lang">en_US</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_sales" model="res.partner">
         <field name="name">Nguyễn Thị Thu</field>
@@ -18,54 +18,67 @@
     <record id="demo_res_partner_head_of_sales" model="res.partner">
         <field name="name">Trần Quốc Bảo</field>
         <field name="email">tran.quoc.bao@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_accountant" model="res.partner">
         <field name="name">Lê Thị Hạnh</field>
         <field name="email">le.thi.hanh@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_sample_delivery_staff" model="res.partner">
         <field name="name">Võ Văn Tài</field>
         <field name="email">vo.van.tai@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_tester" model="res.partner">
         <field name="name">Đặng Thị Lan</field>
         <field name="email">dang.thi.lan@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_head_of_chemistry" model="res.partner">
         <field name="name">Hoàng Văn Minh</field>
         <field name="email">hoang.van.minh@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_lab_head" model="res.partner">
         <field name="name">Bùi Thị Ngọc</field>
         <field name="email">bui.thi.ngoc@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_microbiology_tester" model="res.partner">
         <field name="name">Ngô Thị Mai</field>
         <field name="email">ngo.thi.mai@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_head_of_microbiology" model="res.partner">
         <field name="name">Trần Thị Bích</field>
         <field name="email">tran.thi.bich@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_chemistry_tester" model="res.partner">
         <field name="name">Lý Văn Hùng</field>
         <field name="email">ly.van.hung@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_gc_6_tester" model="res.partner">
         <field name="name">Tạ Văn Khải</field>
         <field name="email">ta.van.khai@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_backup_signer" model="res.partner">
         <field name="name">Phan Thị Thu</field>
         <field name="email">phan.thi.thu@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_auditor" model="res.partner">
         <field name="name">Võ Thị Hạnh</field>
         <field name="email">vo.thi.hanh@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_unlinked" model="res.partner">
         <field name="name">Trịnh Văn Hùng</field>
         <field name="email">trinh.van.hung@medilab.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_an_phat" model="res.partner">
         <field name="name">Công ty TNHH Thực phẩm An Phát</field>
@@ -95,7 +108,7 @@
         <field name="country_id" ref="base.vn" />
         <field name="phone">028 3750 1234</field>
         <field name="email">contact@anphu-beverage.example</field>
-        <field name="lang">en_US</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_an_phu_quality" model="res.partner">
         <field name="name">Trần Thị Hương</field>
@@ -167,6 +180,7 @@
         <field name="name">Nguyễn Thị Lan</field>
         <field name="parent_id" ref="demo_res_partner_northern_testing" />
         <field name="email">lan.nguyen@northern-testing.example</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_coastal_analytics" model="res.partner">
         <field name="name">Phòng thử nghiệm Công ty Cổ phần Chứng nhận Globalcert</field>
@@ -217,7 +231,7 @@
         <field name="email">pham.thi.hoa@nuocuongsach.example</field>
         <field name="phone">0903 111 222</field>
         <field name="type">contact</field>
-        <field name="lang">en_US</field>
+        <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_khoa" model="res.partner">
         <field name="name">Lê Văn Khoa</field>
@@ -272,6 +286,6 @@
         <field name="email">tai.do@nongsanxanh.example</field>
         <field name="phone">0263 382 9999</field>
         <field name="type">contact</field>
-        <field name="lang">en_US</field>
+        <field name="lang">vi_VN</field>
     </record>
 </odoo>
