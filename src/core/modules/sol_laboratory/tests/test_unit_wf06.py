@@ -150,7 +150,8 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
 
     def assert_sent_back(self, report, candidate, signing, results):
         """The report waits in draft out of Reports to Sign, its PDF obsolete and its signing task open, while each
-        named result waits unsigned in its department's queue."""
+        named result waits for its head of department's approval, still signed by its tester and without a new testing
+        task."""
         self.assertEqual(report.status, "draft")
         self.assertNotIn(report, self.waiting_for("to_sign"))
         self.assertEqual(
@@ -158,12 +159,11 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         )
         self.assertEqual((self.signing_tasks(report), signing.status), (signing, "open"))
         for result in results:
-            status, signatures, _tasks = self.result_state(result)
-            self.assertEqual((status, signatures), ("none", []))
-            testing = result.sample_test_id._testing_task()
-            self.assertEqual((testing.status, testing.department_id), ("open", self.department))
-            self.assertFalse(testing.assignee_id)
-            self.assertEqual(testing.note, f"Report of {self.request.code} rejected: {REASON}")
+            status, signatures, tasks = self.result_state(result)
+            self.assertEqual(status, "requested")
+            self.assertEqual(self.env[MODEL_SIGNATURE].browse(signatures).signer_id, self.tester)
+            self.assertFalse(tasks)
+            self.assertTrue(self.as_person(result, self.head).approval_can_sign)
         rejection = self.entries(report, "reject")
         self.assertEqual(
             (rejection.note, rejection.user_id),

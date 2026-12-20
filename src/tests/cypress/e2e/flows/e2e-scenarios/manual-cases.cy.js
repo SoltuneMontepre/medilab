@@ -18,7 +18,6 @@ import {
   SALES,
   STAFF,
   SUBCONTRACTOR,
-  TESTER,
   approveResult,
   assignTests,
   bookAndStart,
@@ -428,10 +427,9 @@ describe("Cross-workflow end-to-end scenarios", () => {
               callAs(LAB_HEAD, REPORT, "action_reject", [[report.id], LAB_HEAD_REASON, [first.id]]);
               readAs(report, ["status"]).its("status").should("eq", "draft");
 
-              // The result goes back unsigned to its department's queue; the head rejects it once the tester sent it again.
+              // The result waits for its head's approval again, still signed by its tester.
               step("The head of department rejects the named result to the tester with a reason");
-              assignTests([test]);
-              callAs(TESTER, "medilab.test.result", "action_sign", [[first.id]]);
+              statuses("medilab.test.result", [first.id]).should("deep.equal", ["requested"]);
               callAs(HEAD, "medilab.test.result", "action_reject", [[first.id], HEAD_REASON]);
               statuses("medilab.test.result", [first.id]).should("deep.equal", ["rejected"]);
               refAs(ADMIN, "sol_demo.demo_person_tester").then((tester) =>

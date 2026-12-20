@@ -220,8 +220,6 @@ class TestTestReportIssuance(ChangeRequestCase):
 
         task = self.signing_tasks(replacement)
         self.assertEqual(len(task), 1)
-        self.test._testing_task().write({"assignee_id": self.tester.id, "status": "assigned"})
-        self.send(lead)
         self.approve(lead)
         self.assertEqual(self.signing_tasks(replacement), task)
         self.sign(replacement)

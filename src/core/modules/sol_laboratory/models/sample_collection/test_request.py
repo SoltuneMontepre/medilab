@@ -38,7 +38,8 @@ TRANSITIONS = {
     "sample_received": ("testing", "cancelled"),
     "testing": ("awaiting_approval", "completed", "cancelled"),
     "awaiting_approval": ("testing", "completed"),
-    "completed": ("reported", "testing"),
+    # The lab head's rejection of the report sends results back to approval.
+    "completed": ("reported", "testing", "awaiting_approval"),
     "reported": ("delivered",),
     # A replacement report, issued once the request's report was sent, waits to be sent in turn.
     "delivered": ("reported",),
