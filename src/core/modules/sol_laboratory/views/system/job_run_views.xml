@@ -59,42 +59,41 @@
                 </header>
                 <sheet>
                     <div class="oe_title mb-3">
-                        <h1 class="mb-1"><field name="job_id" readonly="1" /></h1>
-                        <div class="text-muted small"><field name="started_at" readonly="1" nolabel="1" /></div>
+                        <h1 class="mb-0"><field name="job_id" readonly="1" /></h1>
                     </div>
 
-                    <div class="d-flex align-items-center flex-wrap gap-3 mb-4 text-nowrap">
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5"><field name="done_count" nolabel="1" /></span>
+                    <div class="d-flex align-items-stretch flex-wrap gap-2 mb-4 text-nowrap">
+                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-1 bg-view">
+                            <span class="fw-bold"><field name="done_count" nolabel="1" /></span>
                             <label for="done_count" class="text-muted small mb-0" />
                         </div>
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5 text-danger" invisible="not failed_count">
+                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-1 bg-view">
+                            <span class="fw-bold text-danger" invisible="not failed_count">
                                 <field name="failed_count" nolabel="1" />
                             </span>
-                            <span class="fw-bold fs-5" invisible="failed_count">
+                            <span class="fw-bold" invisible="failed_count">
                                 <field name="failed_count" nolabel="1" />
                             </span>
                             <label for="failed_count" class="text-muted small mb-0" />
                         </div>
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5"><field name="duration" nolabel="1" /></span>
+                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-1 bg-view">
+                            <span class="fw-bold"><field name="duration" nolabel="1" /></span>
                             <label for="duration" string="Duration (s)" class="text-muted small mb-0" />
                         </div>
                     </div>
 
-                    <group>
+                    <group class="mb-3">
                         <group>
-                            <field name="started_at" />
-                            <field name="ended_at" />
+                            <field name="started_at" readonly="1" />
+                            <field name="ended_at" readonly="1" />
                         </group>
                         <group>
-                            <field name="triggered_by_id" />
+                            <field name="triggered_by_id" readonly="1" />
                         </group>
                     </group>
 
-                    <separator string="Log" />
-                    <div class="border rounded bg-light p-3 font-monospace small">
+                    <separator string="Log" class="mt-2" />
+                    <div class="border rounded bg-light p-3 font-monospace small mt-2">
                         <field name="log" nolabel="1" readonly="1" />
                     </div>
                 </sheet>
