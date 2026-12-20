@@ -88,10 +88,10 @@ Server B and the witness join with [Moving a node](../workflows/moving-node.md);
 
 Two buckets, one per Object Storage Lite plan, with the same provider as the VPSes:
 
-| Bucket              | Holds                                 |
-| ------------------- | ------------------------------------- |
-| `medilab-filestore` | Laboratory files and Odoo attachments |
-| `medilab-backups`   | Postgres WAL archive and base backups |
+| Bucket              | Holds                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `medilab-filestore` | Laboratory files, Odoo attachments and, under `method-texts/`, the demo methods' paid standard texts |
+| `medilab-backups`   | Postgres WAL archive and base backups                                                                |
 
 ## Backups
 

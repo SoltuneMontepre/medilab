@@ -17,6 +17,7 @@ tools/
 │   ├── setup.taskfile.yml      Guarded fresh-demo selection, switching and recovery
 │   ├── onlyoffice.taskfile.yml Owned local ONLYOFFICE lifecycle and verification
 │   ├── payos.taskfile.yml      PayOS webhook registration
+│   ├── method-texts.taskfile.yml  the private store of the demo methods' paid standard texts
 │   ├── brevo.taskfile.yml      Brevo webhook registration
 │   ├── sync.taskfile.yml       Native Sync development and verification
 │   ├── app.taskfile.yml        run the app: up, stop, restart, logs, upgrade, reset
@@ -36,6 +37,7 @@ tools/
     ├── assistant_check_install.sh  assistant:check:install step run inside a container
     ├── assistant_content_check.py  ci-core check of the assistant's content against the changed documents
     ├── payos_webhook.py        payos:webhook
+    ├── method_texts.py         method-texts:upload, method-texts:check and method-texts:attach
     ├── brevo_webhook.py        brevo:webhook
     ├── test_apps.sh            test:apps
     ├── test_shards.py          splits the Odoo test classes into shards for test:core

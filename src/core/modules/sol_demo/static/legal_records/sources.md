@@ -287,7 +287,7 @@ For each method: its official listing, the full text the steps, chemicals and sa
 
 ## Bundled method texts
 
-Only freely distributable texts are bundled, under `static/method_texts/`. Copies of paid standards are never committed.
+Only freely distributable texts are bundled, under `static/method_texts/`. Copies of paid standards are never committed: they are kept in a private store and listed in `data/method_texts.json`, and an install given the store's settings attaches them (see `docs/workflows/adding-method-text.md`). TCVN 7924-2:2008 has no text there: the ISO 16649-2 copy found is licensed to a company and stamped not for redistribution.
 
 | File | Method | Source | Size | Downloaded |
 | --- | --- | --- | --- | --- |

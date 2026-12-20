@@ -114,7 +114,7 @@ Checks the developer tooling. `tools` is its required check: it fails unless `ai
 - The `reset` role (`infra/ansible/roles/reset/`) runs one task per step with periodic wait retries, streamed unbuffered to the Actions log, in order:
   1. Checks SSH reachability, then takes the `medilab-db-reset` on-demand backup of the `medilab-db` cluster, replacing the previous one, and waits until it completes.
   2. Drops the `medilab` database, closing Odoo's connections, and creates it again empty, owned by the `medilab` user.
-  3. Has Argo CD sync the `odoo` application from `main`, so its upgrade Job installs every module and the demo data on the empty database, and waits until the sync succeeds; see [Cluster](cluster.md#odoo).
+  3. Has Argo CD sync the `odoo` application from `main`, so its upgrade Job installs every module and the demo data on the empty database, with the paid standard texts of the demo testing methods from their private store, and waits until the sync succeeds; see [Cluster](cluster.md#odoo).
   4. Restarts Odoo, so no worker keeps the registry of the dropped database.
   5. Fails unless the company's currency is VND and `sol_demo` is installed.
 - Odoo answers with errors from the drop until the restart. Every session ends, and the `demo.<role>` users get the password `demo` again.
