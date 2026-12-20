@@ -32039,3 +32039,8 @@ msgstr "Xử lý mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
 msgid "Sub-types"
 msgstr "Loại con"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__factor_locked
+msgid "Factor Locked"
+msgstr "Hệ số bị khóa"
