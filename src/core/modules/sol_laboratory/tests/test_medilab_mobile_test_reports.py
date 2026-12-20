@@ -180,7 +180,7 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
         )
         self.assertEqual(rejected["status"], "draft")
         self.assertEqual(rejected["actions"], {"sign": False, "reject": False})
-        self.assertEqual((result.status, self.test.status), ("none", "testing"))
+        self.assertEqual((result.status, self.test.status), ("requested", "result_entered"))
 
 
 @tagged("post_install", "-at_install")

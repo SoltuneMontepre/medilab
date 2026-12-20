@@ -1,7 +1,7 @@
 import { step } from "../../../support/steps";
-import { callAs, callRefused, refAs, taskLabel } from "../../../support/odoo";
+import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { search } from "../../../support/form";
-import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, draftReport, personNames, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 let stalePartnerForCleanup;
@@ -122,13 +122,6 @@ function confirmDelivery(receiver) {
   cy.get(".modal [name=delivered_at] .o_input").invoke("text").should("not.be.empty");
   cy.get(".modal button[name=action_confirm]").click();
   cy.get(".modal").should("not.exist");
-}
-
-// The head of department gives the result sent back to the tester, who signs it again, and approves it, as in WF-04.
-function approveAgain(result) {
-  testingTasks([result.sample_test_id[0]]).then(assignToTester);
-  callAs("demo.tester", "medilab.test.result", "action_sign", [[result.id]]);
-  callAs(HEAD, "medilab.test.result", "action_sign", [[result.id]]);
 }
 
 describe("WF-06 Report release", () => {
@@ -350,7 +343,7 @@ describe("WF-06 Report release", () => {
     );
   });
 
-  it("TC-WF06-E2 sends the named results back to their department, and gives the lab head a new signing task once they are approved again", () => {
+  it("TC-WF06-E2 sends the named results back to their head of department's approval, and gives the lab head a new signing task once they are approved again", () => {
     const reason = "Lead reads above last month's blank; check the digestion blank and measure again.";
     draftReport().then(({ request, report }) => {
       step("The lab head rejects the report, naming the lead result and a reason");
@@ -362,35 +355,25 @@ describe("WF-06 Report release", () => {
       cy.contains(".o-autocomplete--dropdown-item a", "Lead (Pb)").click();
       cy.get(".modal button[name=action_reject]").click();
       cy.get(".modal").should("not.exist");
-      step("The lead result goes back to its department with a new testing task");
+      step("The lead result waits for its head of department's approval, still signed by its tester and without a new testing task");
       cy.readRecord(report, ["status", "result_ids"]).then((read) => {
         expect(read.status).to.equal("draft");
         callAs(HEAD, "medilab.test.result", "read", [read.result_ids, ["parameter_id", "status", "sample_test_id"]]).then((results) => {
           const lead = results.find((result) => result.parameter_id[1] === "Lead (Pb)");
-          expect(lead.status, "lead result").to.equal("none");
+          expect(lead.status, "lead result").to.equal("requested");
           callAs(
-            HEAD,
-            "medilab.task",
-            "search_read",
-            [
-              [
-                ["document_model", "=", "medilab.sample.test"],
-                ["document_id", "=", lead.sample_test_id[0]],
-                ["status", "=", "open"],
-              ],
-            ],
-            { fields: ["name", "note", "assignee_id"] },
-          ).then(([task]) => {
-            expect(task.assignee_id, "unassigned").to.equal(false);
-            expect(task.note).to.contain(reason);
-            cy.signInAs("head_of_chemistry");
-            cy.visit("/odoo/department-queue");
-            cy.contains(".o_searchview_facet", "Queue").find(".o_facet_remove").click();
-            search(task.name);
-            cy.contains(".o_data_row", taskLabel(task)).should("be.visible");
-            step("The department tests it again and approves it");
-            approveAgain(lead);
-          });
+            ADMIN,
+            "medilab.signature",
+            "search_count",
+            [[["document_model", "=", "medilab.test.result"], ["document_id", "=", lead.id], ["decision", "=", "signed"], ["withdrawn_at", "=", false]]],
+          ).should("eq", 1);
+          testingTasks([lead.sample_test_id[0]]).should("have.length", 0);
+          step("The head of department approves it again on its form");
+          cy.signInAs("head_of_chemistry");
+          cy.openRecord({ model: "medilab.test.result", id: lead.id });
+          cy.contains(`${ACTIONS} button`, "Reject").should("be.visible");
+          cy.contains(`${ACTIONS} button`, "Send for approval").should("not.exist");
+          callAs(HEAD, "medilab.test.result", "action_sign", [[lead.id]]);
         });
       });
       step("The lab head has a new signing task");

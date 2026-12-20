@@ -426,7 +426,7 @@ class Sample(models.Model, SampleBase):
     def _follow_tests(self):
         """Move the samples, then their test requests, along with their tests. Cancelled tests and samples, and
         rejected samples, do not count."""
-        # A completed sample goes back to testing when the lab head sends one of its results back.
+        # A completed sample waits for approval again when the lab head sends one of its results back.
         for sample in self.filtered(
             lambda sample: sample.status in ("received", "in_department", "testing", "awaiting_approval", "completed")
         ):

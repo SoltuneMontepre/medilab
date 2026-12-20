@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import models
 from odoo.tools.safe_eval import safe_eval
 
-from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REQUESTED
+from odoo.addons.sol_laboratory.constants.approvals import STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.departments import DEPARTMENT_DOMAIN
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_TASK, MODEL_TEST_RESULT
 from odoo.addons.sol_laboratory.constants.tasks import APPROVE_ACTION, OUTSOURCED_RESULT_TRIGGER
@@ -21,7 +21,8 @@ class TestResultTask(models.Model, TestResultTaskBase):
 
     def _approval_set_state(self, state):
         outsourced = bool(self.sudo().sample_test_id.subcontractor_id)
-        sent = outsourced and self.status == STATE_NONE and state == STATE_REQUESTED
+        # Sent for approval, or sent back to it by the lab head's rejection of the report.
+        sent = outsourced and self.status != STATE_REQUESTED and state == STATE_REQUESTED
         return_value = super()._approval_set_state(state)
         tasks = self.env[MODEL_TASK]
         if sent:
