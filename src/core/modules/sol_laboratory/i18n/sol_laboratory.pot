@@ -20138,6 +20138,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message_subtype__recipient_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_notification_event_form
 msgid "Recipients"
 msgstr ""
 
