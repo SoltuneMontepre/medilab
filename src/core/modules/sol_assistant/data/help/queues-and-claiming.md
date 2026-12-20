@@ -6,6 +6,8 @@ A queue holds the unassigned tasks of a department or a role, which its people c
 
 **Role queue.** A task routed to a role waits the same way until one of the role's holders claims it.
 
+**Created on.** The queue shows when each task was created, so you can find the newest or oldest.
+
 **Seeing queues.** Every person sees the queues they can claim from without any extra permission. The Tasks app lists them beside your tasks and the department queues.
 
 **Claiming a task:**

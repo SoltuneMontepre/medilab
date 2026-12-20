@@ -39,7 +39,7 @@ REASON_GROUPS = [
     (REASON_LAB_DATA_INCOMPLETE, "The laboratory's data is incomplete"),
     (REASON_OVERRUN_UNESTIMATED, "A machine is held past its time"),
 ]
-# A subcontractor that expires or is archived after the quotation was sent warns, and never refuses, a confirmation.
+# A subcontractor that is archived after the quotation was sent warns, and never refuses, a confirmation.
 WARNING_ONLY_REASONS = (REASON_SUBCONTRACTOR_UNAVAILABLE,)
 
 

@@ -393,3 +393,58 @@ class TestReview(OnboardingCase):
         self.assertEqual(
             sorted(line.need_ids.mapped("kind")), [KIND_SAMPLE_TYPE, KIND_TEST_PARAMETER, KIND_TESTING_METHOD]
         )
+
+    def test_a_record_with_nothing_to_settle_is_ready_to_accept(self):
+        staged = self.sample()
+
+        self.assertEqual((staged.attention, staged.attention_note, staged.proposal), ("ready", False, "Create new"))
+
+    def test_a_suggested_match_waits_to_be_confirmed(self):
+        staged = self.petrol()
+
+        self.assertEqual((staged.attention, staged.attention_note), ("match", staged.match_note))
+        self.assertEqual(staged.proposal, 'Update "Petrol"')
+        staged.with_user(self.admin).action_confirm_match()
+        self.assertEqual((staged.attention, staged.attention_note), ("ready", False))
+
+    def test_a_refused_accept_needs_the_administrator(self):
+        staged = self.sample()
+
+        staged.error = "Sample Type Review sample xyz needs these values first: Code."
+
+        self.assertEqual((staged.attention, staged.attention_note), ("input", staged.error))
+
+    def test_an_incomplete_scope_line_needs_the_administrator(self):
+        line = self.line_of(self.sample())
+
+        self.assertFalse(line.scope_line_complete)
+        self.assertEqual(line.attention, "input")
+
+    def test_a_scope_line_waits_for_the_matches_of_what_it_needs(self):
+        line = self.vilas_line()
+        self.assertEqual(line.attention, "ready")
+
+        line.parameter_record_ids.match_suggested = True
+        self.assertEqual(line.attention, "match")
+        line.parameter_record_ids.match_suggested = False
+        sample_type = line.need_ids.filtered(lambda need: need.kind == KIND_SAMPLE_TYPE)
+        sample_type.match_suggested = True
+        self.assertEqual(line.attention, "match")
+        sample_type.with_user(self.admin).action_confirm_match()
+        self.assertEqual(line.attention, "ready")
+
+    def test_a_record_no_longer_to_review_needs_nothing(self):
+        staged = self.petrol()
+
+        staged.with_user(self.admin).action_reject("Duplicate")
+
+        self.assertEqual((staged.attention, staged.attention_note), (False, False))
+
+    def test_the_groups_run_from_what_needs_the_administrator_to_what_is_ready(self):
+        ready, match, refused = self.sample(), self.petrol(), self.sample("Refused sample xyz")
+        refused.error = "Refused"
+        self.env.flush_all()
+
+        groups = self.records._read_group([("id", "in", (ready | match | refused).ids)], ["attention"])
+
+        self.assertEqual([attention for (attention,) in groups], ["input", "match", "ready"])

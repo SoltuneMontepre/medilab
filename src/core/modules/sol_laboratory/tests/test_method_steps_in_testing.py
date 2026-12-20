@@ -314,7 +314,7 @@ class TestMethodStepsInTesting(PlanProposesOnly, SchedulingCase):
         self.assertEqual(steps.get("editable"), "bottom")
         self.assertEqual(
             [column.get("name") for column in steps.iterfind("field")],
-            ["sequence", "duration_minutes", "instruction", "location_id", "note"],
+            ["sequence", "step_number", "duration_minutes", "instruction", "location_id", "note"],
         )
         self.assertIsNone(form.get("edit"))
         tester_form = methods.with_user(self.runner.user_id).get_views([(False, "form")])["views"]["form"]["arch"]

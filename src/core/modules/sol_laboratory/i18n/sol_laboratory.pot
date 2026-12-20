@@ -351,6 +351,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/master_data/subcontractor_contact.py:0
+msgid "%(person)s is not a contact person of %(subcontractor)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_authorization.py:0
 msgid "%(person)s is not authorized to test %(parameter)s."
 msgstr ""
@@ -3086,6 +3092,12 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontractor_contact
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
 msgid "Add a Contact Person"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_parameter_method_subcontracted
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
+msgid "Add a Parameter"
 msgstr ""
 
 #. module: sol_laboratory
@@ -5956,6 +5968,11 @@ msgid "Cleanup"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid "Clear Renewal Pending"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
@@ -6474,6 +6491,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_res_partner
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__contact_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__contact_id
 msgid "Contact"
 msgstr ""
 
@@ -7218,6 +7236,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_review__create_date
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_queue_list
 msgid "Created on"
 msgstr ""
 
@@ -8336,6 +8355,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_http__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_mail_server__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_date__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_datetime__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_sequence__display_name
@@ -9030,6 +9050,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__edit
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__action__edit
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
 msgid "Edit"
 msgstr ""
 
@@ -10100,6 +10121,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__expired
 msgid "Expired"
 msgstr ""
 
@@ -11200,6 +11222,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_http__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_mail_server__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_module_module__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_date__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_datetime__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_sequence__id
@@ -11594,6 +11617,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__in_department
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 msgid "In Department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__in_force
+msgid "In Force"
 msgstr ""
 
 #. module: sol_laboratory
@@ -12040,6 +12068,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_job_item
 #: model:ir.ui.menu,name:sol_laboratory.menu_job_item
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_graph
 msgid "Job Items"
 msgstr ""
 
@@ -12061,6 +12090,8 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_job_run
 #: model:ir.ui.menu,name:sol_laboratory.menu_job_run
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_graph
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_pivot
 msgid "Job Runs"
 msgstr ""
 
@@ -13308,6 +13339,14 @@ msgid "Machines for %s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine.py:0
+msgid ""
+"Machines in use cannot be deleted: %s. Mark them under repair or retired "
+"first, or archive them."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__made_available_at
 msgid "Made Available At"
 msgstr ""
@@ -13459,6 +13498,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Mark Received"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid "Mark Renewal Pending"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13842,6 +13886,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__model
 msgid "Model"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_ir_module_module
+msgid "Module"
 msgstr ""
 
 #. module: sol_laboratory
@@ -14743,6 +14792,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__waiting
 msgid "Not Started"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__upcoming
+msgid "Not Yet in Force"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20103,6 +20157,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message_subtype__recipient_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_notification_event_form
 msgid "Recipients"
 msgstr ""
 
@@ -21148,6 +21203,14 @@ msgid "Results to Enter"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/measurement_unit.py:0
+msgid ""
+"Results use %s, so its factor is locked. Add a replacement unit with the new"
+" factor instead."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__resume_line_ids
 msgid "Resume lines"
 msgstr ""
@@ -22066,6 +22129,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
 msgid "Save"
 msgstr ""
 
@@ -23093,6 +23157,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__status
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__status
 msgid "Status"
 msgstr ""
 
@@ -23110,6 +23175,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__sequence
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__step_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__sequence
 msgid "Step"
 msgstr ""
@@ -25528,8 +25594,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The subcontractor of a test is archived or its accreditation has expired."
+msgid "The subcontractor of a test is archived."
 msgstr ""
 
 #. module: sol_laboratory
@@ -29089,6 +29154,26 @@ msgid "Permission: assistant.limit.request.read.all"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_archive_all
+msgid "Permission: assistant.starter.archive.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_create_all
+msgid "Permission: assistant.starter.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_delete_all
+msgid "Permission: assistant.starter.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_edit_all
+msgid "Permission: assistant.starter.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__source__assistant
 msgid "Assistant"
 msgstr ""
@@ -29596,6 +29681,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__renewal_pending
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__renewal_pending
 msgid "Renewal Pending"
 msgstr ""
 
@@ -30320,6 +30406,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Edit Result"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontractor_contact_edit
+msgid "Edit a Contact Person"
 msgstr ""
 
 #. module: sol_laboratory
@@ -31176,4 +31267,20 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__outsourced_by_department_id
 msgid "Outsourcing Department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
+msgid "Handling"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__child_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
+msgid "Sub-types"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__factor_locked
+msgid "Factor Locked"
 msgstr ""

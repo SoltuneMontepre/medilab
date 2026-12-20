@@ -290,7 +290,7 @@ Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad2
 
 | Rule | Description |
 | --- | --- |
-| Renewal pending | The administrator marks Renewal Pending on an active certificate whose last valid day has passed while its renewal is under way. Until then the certificate's lapse locks its open tests as any expiry does. |
+| Renewal pending | The administrator marks Renewal Pending on an active certificate whose last valid day has passed while its renewal is under way, with the certificate's Mark Renewal Pending button; the certificate then shows the status Renewal Pending. Until then the certificate's lapse locks its open tests as any expiry does. |
 | Testing goes on | An open in-house test that no valid certificate covers but an active certificate with Renewal Pending covers is not locked: it is planned, booked and tested as usual. It is not accredited. Its sample test, testing task, booking and result show Accreditation lapsed: renewal pending, naming the certificate. |
 | During the lapse | A result entered while its test relies on a certificate with Renewal Pending records that certificate. |
 | Held report | A report with such a result is held for accreditation: once issued, its delivery cannot start, it cannot be recorded as delivered, the customer's portal does not offer it and the customer is not told it is ready. The report list shows its delivery as Held for Accreditation. Internal work on the report, its signing and issuing included, goes on as usual. |

@@ -39,6 +39,8 @@ class SampleType(models.Model, SampleTypeBase):
         parent_id = fields.Many2one(MODEL_SAMPLE_TYPE, ondelete="restrict", index=True)
         # Ids of the sample type and all its ancestors, such as 2/7/, so filtering by a type finds its children in one query.
         parent_path = fields.Char(index=True)
+        # Narrower sample types that belong to this one.
+        child_ids = fields.One2many(MODEL_SAMPLE_TYPE, "parent_id", string="Sub-types")
         # The amount, container and preservation each testing method needs of the sample type.
         sampling_requirement_ids = fields.One2many(
             MODEL_SAMPLING_REQUIREMENT, "sample_type_id", string="Sampling Requirements of Methods"

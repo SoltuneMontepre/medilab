@@ -30,7 +30,7 @@
       "conditions": {
         "states": [],
         "permission": "edit",
-        "who": "A person who may edit locations",
+        "who": "A person who may edit locations and create their unavailable times",
         "other": "Only a bookable location has Unavailable Times; add a line with its start, end and reason."
       },
       "roles": [

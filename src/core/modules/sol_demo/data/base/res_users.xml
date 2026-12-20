@@ -83,7 +83,7 @@
         <field name="login">demo.lab_head</field>
         <field name="tz">Asia/Ho_Chi_Minh</field>
         <field name="partner_id" ref="demo_res_partner_lab_head" />
-        <field name="group_ids" eval="[Command.set([ref('base.group_user')])]" />
+        <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('base.group_system')])]" />
     </record>
     <record id="demo_res_users_subcontractor" model="res.users">
         <field name="login">demo.subcontractor</field>

@@ -189,12 +189,12 @@ class TestDispatchDelivery(DispatchCase):
 
     def test_people_with_the_subcontractor_permission_add_its_contact_people(self):
         self.grant(self.head, *SUBCONTRACTOR_PERMISSIONS)
-        person = (
-            self.as_person(self.env[MODEL_SUBCONTRACTOR_CONTACT], self.head)
-            .create({"subcontractor_id": self.northern.id, "name": "Pham Van Duc", "make_default": True})
-            .action_add()
-        )
+        self.as_person(self.env[MODEL_SUBCONTRACTOR_CONTACT], self.head).create(
+            {"subcontractor_id": self.northern.id, "name": "Pham Van Duc", "make_default": True}
+        ).action_add()
+        person = self.northern.contact_person_id
 
+        self.assertEqual(person.name, "Pham Van Duc")
         self.assertEqual(person.parent_id, self.northern.partner_id)
         self.assertEqual(self.northern.contact_person_id, person)
         self.assertIn(person, self.northern.contact_ids)
@@ -202,6 +202,47 @@ class TestDispatchDelivery(DispatchCase):
             self.as_person(self.env[MODEL_SUBCONTRACTOR_CONTACT], self.courier).create(
                 {"subcontractor_id": self.northern.id, "name": "Le Van Tam"}
             ).action_add()
+
+    def test_people_with_the_subcontractor_permission_edit_its_contact_people(self):
+        self.grant(self.head, *SUBCONTRACTOR_PERMISSIONS)
+        contact = self.env["res.partner"].create(
+            {"name": "Pham Van Duc", "phone": "0901 000 111", "parent_id": self.northern.partner_id.id}
+        )
+        wizards = self.as_person(self.env[MODEL_SUBCONTRACTOR_CONTACT], self.head).with_context(
+            default_subcontractor_id=self.northern.id, default_contact_id=contact.id
+        )
+        wizard = wizards.create({})
+
+        self.assertEqual((wizard.name, wizard.phone, wizard.make_default), ("Pham Van Duc", "0901 000 111", False))
+        wizard.write({"name": "Pham Van Duc (QA)", "function": "Quality manager", "make_default": True})
+        wizard.action_save()
+
+        self.assertEqual((contact.name, contact.function), ("Pham Van Duc (QA)", "Quality manager"))
+        self.assertEqual(self.northern.contact_person_id, contact)
+
+    def test_editing_a_contact_person_is_refused_outside_the_subcontractors_people(self):
+        self.grant(self.head, *SUBCONTRACTOR_PERMISSIONS)
+        southern_contact = self.env["res.partner"].create(
+            {"name": "Le Van Tam", "parent_id": self.southern.partner_id.id}
+        )
+        northern_contact = self.env["res.partner"].create(
+            {"name": "Pham Van Duc", "parent_id": self.northern.partner_id.id}
+        )
+        wizards = self.env[MODEL_SUBCONTRACTOR_CONTACT]
+        for person, contact in (
+            (self.head, southern_contact),
+            (self.head, self.northern.partner_id),
+            (self.courier, northern_contact),
+        ):
+            with self.subTest(contact=contact.name), self.assertRaises(UserError), self.env.cr.savepoint():
+                self.as_person(wizards, person).create(
+                    {"subcontractor_id": self.northern.id, "contact_id": contact.id, "name": "Renamed"}
+                ).action_save()
+
+        self.assertEqual(
+            (southern_contact.name, self.northern.partner_id.name, northern_contact.name),
+            ("Le Van Tam", self.northern.name, "Pham Van Duc"),
+        )
 
     def test_an_archived_default_contact_stops_the_dispatch_being_sent(self):
         contact = self.env["res.partner"].create({"name": "Pham Van Duc", "parent_id": self.northern.partner_id.id})

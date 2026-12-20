@@ -52,7 +52,7 @@ export class AssistantComposer extends Component {
     this.modes = [
       { value: "read_only", label: _t("Read only"), icon: "visibility", help: _t("Reads and explains; changes nothing") },
       { value: "ask_first", label: _t("Ask first"), icon: "help", help: _t("Shows every change for you to confirm") },
-      { value: "act", label: _t("Act"), icon: "flash_on", help: _t("Makes changes to your own work; asks before others'") },
+      { value: "act", label: _t("Act"), icon: "flash_on", help: _t("Makes the changes you may make without asking") },
     ];
   }
 

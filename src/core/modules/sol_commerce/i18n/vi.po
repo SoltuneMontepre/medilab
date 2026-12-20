@@ -10897,3 +10897,13 @@ msgstr "Giao dịch trực tuyến"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_request_form
 msgid "Amounts"
 msgstr "Số tiền"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Copy from Customer"
+msgstr "Lấy từ khách hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Same as Report Party"
+msgstr "Giống bên trên phiếu kết quả"

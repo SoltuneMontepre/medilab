@@ -42,7 +42,7 @@ class Regulation(models.Model, RegulationBase):
     _rec_names_search = ("code", "name")
     _permission_actions = ("create", "edit", "archive", "delete")
     _audit_children = ("limit_ids",)
-    # The file is left out of the trail, which notes its replacement by the file name.
+    # The file is left out of the trail, which notes its replacement by the file's checksum.
     _audit_exclude = ("document_file",)
 
     if not TYPE_CHECKING:

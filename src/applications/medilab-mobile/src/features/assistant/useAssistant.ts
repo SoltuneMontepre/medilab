@@ -10,6 +10,7 @@ import {
   type AssistantMode,
   type AssistantRecord,
   type AssistantSign,
+  type AssistantStarter,
 } from "../../api";
 import { useT } from "../../locale";
 import { useLoad } from "../../load";
@@ -37,12 +38,16 @@ export function useAssistant(id: string) {
   const { problem, run } = useAction();
   const [sending, setSending] = useState(false);
   const [deciding, setDeciding] = useState<number | null>(null);
+  // The messages a new conversation offers to send.
+  const [starters, setStarters] = useState<AssistantStarter[]>([]);
   // The change whose document's signing screen the person opened, reported once they are back.
   const signing = useRef<number | null>(null);
   const read = useCallback(async (): Promise<Conversation> => {
     if (id === "new") {
       const listed = await call<{ conversations: AssistantConversation[] }>("/assistant/conversations").catch(() => null);
       const mode = listed?.conversations[0]?.mode ?? FIRST_MODE;
+      const offered = await call<{ starters: AssistantStarter[] }>("/assistant/starters").catch(() => null);
+      setStarters(offered?.starters ?? []);
       return { id: null, title: t("assistant.new"), mode, messages: [], records: {} };
     }
     const detail = await call<AssistantConversationDetail>(path(Number(id)));
@@ -124,7 +129,7 @@ export function useAssistant(id: string) {
   );
 
   const decide = useCallback(
-    async (actionId: number, verb: "do" | "wait", acknowledged: number[] = []) => {
+    async (actionId: number, verb: "do" | "wait", acknowledged: number[] = [], chosen?: number[]) => {
       await run(async () => {
         const current = conversation;
         if (!current) {
@@ -139,7 +144,9 @@ export function useAssistant(id: string) {
               () =>
                 call<{ events: AssistantEvent[] }>(`/assistant/actions/${actionId}/do`, {
                   method: "POST",
-                  ...(acknowledged.length ? { body: { acknowledged } } : {}),
+                  ...(acknowledged.length || chosen
+                    ? { body: { ...(acknowledged.length ? { acknowledged } : {}), ...(chosen ? { chosen } : {}) } }
+                    : {}),
                   timeoutSeconds: TURN_SECONDS,
                 }),
               true,
@@ -217,5 +224,18 @@ export function useAssistant(id: string) {
     });
   }, [call, conversation, run, setConversation]);
 
-  return { load, reload, conversation, problem, sending, deciding, send, decide, setMode, openSigning, signingLeft };
+  return {
+    load,
+    reload,
+    conversation,
+    starters,
+    problem,
+    sending,
+    deciding,
+    send,
+    decide,
+    setMode,
+    openSigning,
+    signingLeft,
+  };
 }

@@ -86,7 +86,7 @@ describe("WF-04 manual test cases: testing method steps", () => {
           read: () => stepsOf(method),
           action: () => {
             addLine("step_ids");
-            cy.get(".o_selected_row [name=sequence] input").clear().type(sequence);
+            cy.get(".o_selected_row [name=step_number] input").clear().type(sequence);
             cy.get(".o_selected_row [name=duration_minutes] input").clear().type(minutes);
             cy.get(".o_selected_row [name=instruction] textarea").type(instruction);
             cy.get(".o_form_button_save").click();
@@ -98,7 +98,7 @@ describe("WF-04 manual test cases: testing method steps", () => {
       step("Step 99 of 1 minute is saved, then removed again");
       stepsOf(method).then((before) => {
         addLine("step_ids");
-        cy.get(".o_selected_row [name=sequence] input").clear().type("99");
+        cy.get(".o_selected_row [name=step_number] input").clear().type("99");
         cy.get(".o_selected_row [name=duration_minutes] input").clear().type("1");
         cy.get(".o_selected_row [name=instruction] textarea").type("Rửa chén");
         saveAndWait("medilab.testing.method");

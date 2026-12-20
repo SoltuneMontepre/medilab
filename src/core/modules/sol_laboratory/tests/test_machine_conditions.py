@@ -4,7 +4,7 @@ from pathlib import Path
 from freezegun import freeze_time
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.modules.module import load_script
 from odoo.tests import tagged
@@ -129,6 +129,20 @@ class TestMachineConditions(PlanProposesOnly, ResultCase):
         self.service(self.fast, "maintenance", "2026-10-12")
         self.fast.status = "in_use"
         self.assertEqual(self.fast.status, "in_use")
+
+    def test_a_machine_is_archived_once_its_bookings_are_done_or_cancelled(self):
+        machine = self.env[MODEL_MACHINE].create({"code": "AAS-OLD", "name": "AAS old"})
+        bookings = self.env[MODEL_MACHINE_BOOKING].create(
+            [{"machine_id": machine.id, "sample_test_id": self.new_test().id} for _index in range(2)]
+        )
+
+        with self.assertRaisesRegex(UserError, "cannot be archived"), self.env.cr.savepoint():
+            machine.action_archive()
+
+        bookings[0]._set({"status": "done"})
+        bookings[1]._set({"status": "cancelled"})
+        machine.action_archive()
+        self.assertFalse(machine.active)
 
     def test_a_run_longer_than_the_working_day_starts_in_working_time_and_runs_past_it(self):
         # An incubation of 48 hours: its tester loads it in working time and the machine runs on unattended.

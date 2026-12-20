@@ -213,6 +213,8 @@ model OnboardingStagedRecord {
   reject_reason    String?
   /// Message of the last refused accept.
   error            String?
+  /// What a record to review waits for: input, match or ready; empty once it is no longer to review.
+  attention        String?                  @db.VarChar
   /// The user who accepted or rejected it.
   reviewed_by_id   Int?
   /// Time it was accepted or rejected.

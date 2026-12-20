@@ -205,6 +205,22 @@ export function AssistantScreen() {
       >
         <LoadNotice load={load as Load<unknown>} gone={t("assistant.gone")} onRetry={assistant.reload} />
         {conversation && !messages.length && <EmptyState icon="robot-outline" text={t("assistant.empty")} />}
+        {conversation && !messages.length && assistant.starters.length > 0 && (
+          <View style={styles.starters}>
+            {assistant.starters.map((starter) => (
+              <Pressable
+                key={starter.id}
+                testID={`starter-${starter.id}`}
+                accessibilityRole="button"
+                disabled={sending}
+                style={styles.starter}
+                onPress={() => void send(starter.text, [], false)}
+              >
+                <Text style={shared.text}>{starter.text}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {messages.map((message, index) => {
           if (message.role === "person") {
             return message.action ? null : <PersonBubble key={message.id} message={message} />;
@@ -224,7 +240,9 @@ export function AssistantScreen() {
               deciding={assistant.deciding}
               onAnswer={(words, chosen) => void send(words, chosen, false)}
               onWrite={() => input.current?.focus()}
-              onDecide={(actionId, verb, acknowledged) => void assistant.decide(actionId, verb, acknowledged)}
+              onDecide={(actionId, verb, acknowledged, chosen) =>
+                void assistant.decide(actionId, verb, acknowledged, chosen)
+              }
               onSign={assistant.openSigning}
             />
           );
@@ -332,6 +350,14 @@ function PersonBubble({ message }: Readonly<{ message: PersonMessage }>) {
 }
 
 const styles = StyleSheet.create({
+  starters: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  starter: {
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   messages: { ...content, paddingBottom: space.lg, flexGrow: 1, gap: space.lg },
   person: {
     alignSelf: "flex-end",

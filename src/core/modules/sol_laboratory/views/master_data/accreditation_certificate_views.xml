@@ -13,7 +13,15 @@
                 <field name="valid_from" />
                 <field name="valid_until" />
                 <field name="report_mark" optional="show" />
-                <field name="renewal_pending" optional="show" invisible="kind != 'accreditation'" />
+                <field name="renewal_pending" column_invisible="1" />
+                <field
+                    name="status"
+                    widget="badge"
+                    decoration-info="status == 'upcoming'"
+                    decoration-success="status == 'in_force'"
+                    decoration-warning="status == 'renewal_pending'"
+                    decoration-danger="status == 'expired'"
+                />
             </list>
         </field>
     </record>
@@ -24,14 +32,23 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <field name="renewal_pending" invisible="1" />
                     <button
-                        name="action_import_scope"
+                        name="action_mark_renewal_pending"
                         type="object"
-                        string="Import Scope Lines"
-                        class="btn-primary"
+                        string="Mark Renewal Pending"
+                        class="btn-secondary"
+                        invisible="renewal_pending or kind != 'accreditation'"
+                    />
+                    <button
+                        name="action_clear_renewal_pending"
+                        type="object"
+                        string="Clear Renewal Pending"
+                        class="btn-secondary"
+                        invisible="not renewal_pending"
                     />
                 </header>
-                <sheet>
+                <sheet class="o_medilab_document_sheet">
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
                     <div class="alert alert-warning" role="alert" invisible="not document_missing">
                         The document's PDF is missing. The laboratory may not work under a document it cannot show: upload the file.
@@ -42,42 +59,68 @@
                     </div>
                     <div class="oe_title">
                         <label for="code" />
-                        <h1><field name="code" /></h1>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                            <h1 class="flex-grow-1 mb-0"><field name="code" /></h1>
+                            <field
+                                name="status"
+                                widget="badge"
+                                decoration-info="status == 'upcoming'"
+                                decoration-success="status == 'in_force'"
+                                decoration-warning="status == 'renewal_pending'"
+                                decoration-danger="status == 'expired'"
+                            />
+                        </div>
                         <field name="name" placeholder="Name, such as the title of the registration" />
                     </div>
-                    <div class="row">
-                        <div class="col-lg-7">
-                            <group>
-                                <group>
-                                    <field name="kind" />
-                                    <field name="issuing_body" />
-                                    <field name="report_mark" />
-                                </group>
-                                <group>
-                                    <field name="valid_from" />
-                                    <field name="valid_until" />
-                                    <field name="renewal_pending" invisible="kind != 'accreditation'" />
-                                </group>
-                            </group>
-                        </div>
-                        <div class="col-lg-5">
-                            <field name="document_missing" invisible="1" />
-                            <field name="document_filename" invisible="1" />
-                            <field name="document_file" widget="pdf_viewer" filename="document_filename" />
-                        </div>
+                    <group class="mb-0">
+                        <group>
+                            <field name="kind" />
+                            <field name="issuing_body" />
+                        </group>
+                        <group>
+                            <label for="valid_from" />
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="valid_from" nolabel="1" class="flex-fill" />
+                                <i class="oi text-muted flex-shrink-0" data-icon="arrow_forward" aria-hidden="true" />
+                                <field name="valid_until" nolabel="1" class="flex-fill" />
+                            </div>
+                            <field name="report_mark" placeholder="(*)" />
+                        </group>
+                    </group>
+                    <div class="o_medilab_document_pane">
+                        <field name="document_missing" invisible="1" />
+                        <field name="document_filename" invisible="1" />
+                        <field name="document_file" widget="pdf_viewer" filename="document_filename" />
                     </div>
                     <notebook>
                         <page string="Scope" name="scope">
-                            <group name="scope_summary">
-                                <group>
-                                    <field name="scope_line_count" />
-                                    <field name="scope_method_count" />
-                                </group>
-                                <group>
-                                    <field name="scope_parameter_count" />
-                                    <field name="scope_sample_type_count" />
-                                </group>
-                            </group>
+                            <div class="d-flex align-items-center justify-content-between gap-3 mb-3 mt-2">
+                                <div class="d-flex align-items-center gap-3 flex-wrap text-nowrap">
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_line_count" nolabel="1" /></span>
+                                        <label for="scope_line_count" class="text-muted small mb-0" />
+                                    </div>
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_method_count" nolabel="1" /></span>
+                                        <label for="scope_method_count" class="text-muted small mb-0" />
+                                    </div>
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_parameter_count" nolabel="1" /></span>
+                                        <label for="scope_parameter_count" class="text-muted small mb-0" />
+                                    </div>
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_sample_type_count" nolabel="1" /></span>
+                                        <label for="scope_sample_type_count" class="text-muted small mb-0" />
+                                    </div>
+                                </div>
+                                <button
+                                    name="action_import_scope"
+                                    type="object"
+                                    string="Import Scope Lines"
+                                    icon="upload"
+                                    class="btn-primary flex-shrink-0"
+                                />
+                            </div>
                             <field name="scope_line_ids">
                                 <list editable="bottom">
                                     <field name="to_confirm" column_invisible="1" />
@@ -89,6 +132,8 @@
                                         widget="badge"
                                         decoration-warning="to_confirm"
                                         nolabel="1"
+                                        class="text-nowrap"
+                                        invisible="not method_id or not to_confirm"
                                     />
                                 </list>
                             </field>

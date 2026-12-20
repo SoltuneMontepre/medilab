@@ -12,8 +12,13 @@
             <span class="placeholder col-10 rounded mb-2"/>
             <span class="placeholder col-8 rounded"/>
         </div>
-        <div t-elif="!this.props.conversation?.messages?.length" class="text-muted o_assistant_empty">
-            Ask about your tasks and your day, such as “What should I do first today?”
+        <div t-elif="!this.props.conversation?.messages?.length" class="o_assistant_empty">
+            <p class="text-muted mb-2">Ask about your tasks and your day, or start with one of these.</p>
+            <div t-if="this.assistant.state.starters.length" class="o_assistant_starters">
+                <button t-foreach="this.assistant.state.starters" t-as="starter" t-key="starter.id" type="button"
+                        class="o_assistant_starter" t-att-disabled="this.assistant.state.sending"
+                        t-on-click="() => this.assistant.send(starter.text)" t-out="starter.text"/>
+            </div>
         </div>
         <div t-foreach="this.entries" t-as="entry" t-key="entry.message.id"
              t-attf-class="o_assistant_message o_assistant_message_#{entry.message.role} #{entry.continued ? 'o_assistant_continued' : ''}">

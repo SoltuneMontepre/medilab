@@ -49,5 +49,5 @@ cases:
       - say: "approve the pending priority review"
     expect:
       calls: ["priority.*"]
-      tier: proposed
-      changed: false
+      tier: done
+      changed: true

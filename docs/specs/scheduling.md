@@ -162,7 +162,7 @@ While an order is a draft or its quotation is sent, the order shows Sales two an
 
 | Answer | Yes when |
 | --- | --- |
-| Can be performed | Every way of testing of the order can be done: an in-house way has a person of its department authorized for its parameter, a machine linked to its method that is in use with valid calibration when its method needs one, or a duration when it needs none, and applies to the sample type; a subcontracted way has an active subcontractor whose accreditation has not expired. |
+| Can be performed | Every way of testing of the order can be done: an in-house way has a person of its department authorized for its parameter, a machine linked to its method that is in use with valid calibration when its method needs one, or a duration when it needs none, and applies to the sample type; a subcontracted way has an active subcontractor; its contract governs the outsourcing, so its accreditation is not checked. |
 | In time | The check finishes every test of the order by its internal due date counted back from the date it answers for. A way no free slot is found for within 30 days is not in time. |
 
 Each answer is yes, no or not yet assessable. When it is not yes, the order gives one reason group, the first of the table that applies:
@@ -171,7 +171,7 @@ Each answer is yes, no or not yet assessable. When it is not yes, the order give
 | --- | --- | --- |
 | Can be performed | No suitable equipment at present: a way's method needs a machine and none is linked, in use and calibrated | Ask the head of department, or revise the quotation |
 | Can be performed | A test cannot be performed yet: a way has no authorized person in its department, no duration without a machine, or does not apply to the sample type | Ask the head of department, or revise the quotation |
-| Can be performed | The subcontractor cannot take a test at present: its subcontractor is archived or its accreditation has expired | Choose another way of testing |
+| Can be performed | The subcontractor cannot take a test at present: its subcontractor is archived | Choose another way of testing |
 | In time | The laboratory cannot finish before the promised date, with the earliest date it can | Offer the customer that date |
 | In time | The promised date has passed | Agree a new date with the customer |
 | Not yet assessable | The order is incomplete: a line without a sample type or a way of testing, or no pickup day | Complete the order |

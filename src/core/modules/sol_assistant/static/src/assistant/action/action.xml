@@ -118,7 +118,7 @@
             </div>
         </t>
         <div t-elif="this.open" class="o_assistant_action_foot">
-            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending or !this.acknowledged" t-on-click="() => this.decide('do')">Do it</button>
+            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending or !this.acknowledged or !this.chosen" t-on-click="() => this.decide('do')">Do it</button>
             <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.decide('wait')">Wait</button>
         </div>
         <div t-elif="action.state === 'done' and action.confirmation" class="o_assistant_action_foot o_assistant_confirmation">

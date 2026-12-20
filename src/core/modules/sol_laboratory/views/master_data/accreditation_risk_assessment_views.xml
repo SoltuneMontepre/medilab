@@ -26,7 +26,7 @@
                         name="action_approve"
                         type="object"
                         string="Approve"
-                        class="btn-primary"
+                        class="btn-success"
                         invisible="not can_approve or not id"
                         confirm="Approve this risk assessment? The reports it holds are released to their customers, and the lapsed certificate's renewal is no longer pending."
                     />
@@ -34,7 +34,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_held_reports" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not held_report_count">
+                        <button name="action_open_held_reports" type="object" class="oe_stat_button" icon="description" invisible="not held_report_count">
                             <field name="held_report_count" widget="statinfo" string="Held Reports" />
                         </button>
                     </div>
