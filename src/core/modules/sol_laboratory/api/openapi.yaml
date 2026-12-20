@@ -5700,8 +5700,9 @@ components:
         kind:
           description: |
             How a result of a quantitative way is reported. Left out while a value is sent, it follows the value and
-            the way's LOD and LOQ; null clears a kind chosen without a value. A descriptive way's result is always
-            `descriptive`.
+            the way's LOD and LOQ. A descriptive way's result is always `descriptive`. An entry or a change must leave a
+            complete result: a measured value with its number, below the LOQ, not detected, or a description;
+            otherwise it is refused with `action_refused`.
           oneOf:
             - $ref: "#/components/schemas/ResultKind"
             - type: "null"

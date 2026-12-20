@@ -489,10 +489,13 @@ class TestResult(models.Model, TestResultBase):
                 )
 
     # Only a kind entered or suggested is checked, so a free text result from before kinds existed, kept as a
-    # description on a quantitative way, stays as it was until its kind changes.
+    # description on a quantitative way, stays as it was until its kind changes; a new version is checked once its kind
+    # differs from the one it copied.
     @api.constrains("result_kind")
     def _check_result_kind(self):
-        for result in self.filtered(lambda result: not result.replaces_id and result.result_kind):
+        for result in self.filtered(
+            lambda result: bool(result.result_kind) and result.result_kind != result.replaces_id.result_kind
+        ):
             descriptive = result.sudo().parameter_method_id.result_nature == NATURE_DESCRIPTIVE
             if descriptive != (result.result_kind == KIND_DESCRIPTIVE):
                 if descriptive:

@@ -9047,3 +9047,20 @@ msgstr ""
 msgid "The value is below a detection limit, so it is reported as %s."
 msgstr ""
 "Giá trị dưới giới hạn phát hiện hoặc định lượng, nên được báo cáo là %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"%s gives descriptive results: give the description as the person wrote it."
+msgstr "%s cho kết quả mô tả: hãy cho mô tả đúng như người dùng đã viết."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"%s gives numbers: give the value as written, or below_loq or not_detected, "
+"never a text."
+msgstr ""
+"%s cho kết quả dạng số: hãy cho giá trị như đã viết, hoặc below_loq hay "
+"not_detected, không bao giờ dạng chữ."

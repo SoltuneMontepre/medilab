@@ -216,13 +216,24 @@ class TestResultAssessment(ResultCase):
         result = self.enter(value=0.004, conclusion="insufficient")
         self.assertEqual((result.result_kind, result.value_display), ("below_loq", "< 0.006 mg/g"))
 
-        self.as_person(result, self.tester).result_kind = "measured"
+        self.as_person(result, self.tester).write({"result_kind": "measured", "conclusion": "insufficient"})
 
         self.assertEqual((result.value, result.value_display), (0.004, "0.004"))
         self.assertEqual(result.system_assessment, "review")
         self.send(result)
         with self.assertRaises(UserError):
             self.as_person(result, self.tester).write({"result_kind": "below_loq"})
+
+    def test_a_changed_kind_drops_the_conclusion_given_for_the_kind_before(self):
+        result = self.as_person(self.enter(value=0.008, conclusion="pass"), self.tester)
+
+        result.result_kind = "not_detected"
+
+        self.assertEqual((result.value, result.result_kind, result.conclusion), (0.008, "not_detected", False))
+        with self.assertRaises(UserError):
+            self.send(result)
+        result.write({"result_kind": "measured", "conclusion": "pass"})
+        self.assertEqual(result.conclusion, "pass")
 
     def test_a_changed_value_suggests_the_kind_again_and_drops_the_conclusion_of_the_value_before(self):
         result = self.as_person(self.enter(value=0.004, conclusion="pass"), self.tester)

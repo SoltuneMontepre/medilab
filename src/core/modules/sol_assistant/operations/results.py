@@ -33,7 +33,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_TEST_RESULT,
 )
-from odoo.addons.sol_laboratory.constants.results import KIND_BELOW_LOQ, KIND_NOT_DETECTED, QUANTITATIVE_KINDS
+from odoo.addons.sol_laboratory.constants.results import (
+    KIND_BELOW_LOQ,
+    KIND_NOT_DETECTED,
+    NATURE_DESCRIPTIVE,
+    QUANTITATIVE_KINDS,
+)
 
 # A number as a result form takes it: digits with one decimal comma or point, and a sign.
 NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
@@ -85,6 +90,7 @@ USES = [
             "action_claim_testing_task",
             "is_mine",
             "parameter_id",
+            "way_id",
         )
     ),
     *(
@@ -107,6 +113,7 @@ USES = [
             "limit_missing",
             "sample_test_id",
             "result_kind",
+            "result_nature",
             "status",
             "value_display",
             "value_text",
@@ -309,6 +316,7 @@ def entry_values(env, entry, test, draft):
         raise OperationRefused(
             env._("Give the result of %s as a number, below the LOQ, not detected or a description.", test.display_name)
         )
+    check_nature(env, entry, test, draft)
     unit = draft.sudo().unit_id.name if draft else test._mobile_detail()["unit"]
     if entry.get("unit") and unit and fold(entry["unit"]) != fold(unit):
         raise OperationRefused(
@@ -320,6 +328,24 @@ def entry_values(env, entry, test, draft):
             )
         )
     return values
+
+
+def check_nature(env, entry, test, draft):
+    """Refuse a description for a way of testing that gives numbers, and a number or a kind for one that gives
+    descriptions, also when a draft already holds a result."""
+    nature = draft.result_nature if draft else test.sudo().way_id.result_nature
+    if nature == NATURE_DESCRIPTIVE:
+        if "value" in entry or "kind" in entry:
+            raise OperationRefused(
+                env._("%s gives descriptive results: give the description as the person wrote it.", test.display_name)
+            )
+    elif "text" in entry:
+        raise OperationRefused(
+            env._(
+                "%s gives numbers: give the value as written, or below_loq or not_detected, never a text.",
+                test.display_name,
+            )
+        )
 
 
 def previewed(env, test, draft, values):

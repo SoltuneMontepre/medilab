@@ -23,7 +23,7 @@ export function typedNumber(value: number, decimals: number): string {
 }
 
 /** The decimals the value is written with, also when JavaScript writes it with an exponent, such as 9 for 1.23e-7. */
-function measuredDecimals(value: number): number {
+export function measuredDecimals(value: number): number {
   const [mantissa, exponent] = String(value).split("e");
   const written = mantissa.split(".")[1]?.length ?? 0;
   return Math.max(written - Number(exponent ?? 0), 0);

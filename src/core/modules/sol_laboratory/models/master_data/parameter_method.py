@@ -182,15 +182,18 @@ class ParameterMethod(models.Model, ParameterMethodBase):
 
     def _refuse_nature_change(self, nature):
         # Results are entered by the way's type, so it changes only while no result uses the way.
-        changed = self.filtered(lambda way: way.result_nature != nature)
-        used = changed and self.env[MODEL_TEST_RESULT].sudo().search_fetch(
-            [("parameter_method_id", "in", changed.ids)], ["parameter_method_id"]
+        results = self.env[MODEL_TEST_RESULT].sudo()
+        used = self.filtered(
+            lambda way: (
+                way.result_nature != nature
+                and bool(results.search_count([("parameter_method_id", "=", way.id)], limit=1))
+            )
         )
         if used:
             raise UserError(
                 self.env._(
                     "Results use %s, so whether its results are numbers or descriptions is locked.",
-                    format_list(self.env, used.parameter_method_id.mapped("display_name")),
+                    format_list(self.env, used.mapped("display_name")),
                 )
             )
 

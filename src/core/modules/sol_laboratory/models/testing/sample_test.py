@@ -312,7 +312,7 @@ class SampleTest(models.Model, SampleTestBase):
         for test in self:
             result = test.result_ids.filtered(lambda line: not line.is_replaced)[:1]
             value = result.value_display
-            unit = result and result._shows_unit() and (result.unit_id.name or test.unit_id.name)
+            unit = (result.unit_id.name or test.unit_id.name) if result and result._shows_unit() else False
             test.result_display = value and " ".join(part for part in (value, unit) if part)
             test.result_limit = result.limit_display
             test.result_outside_limit = result.outside_limit

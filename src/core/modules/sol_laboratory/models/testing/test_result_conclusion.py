@@ -74,12 +74,18 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 result.system_assessment = "fail" if result._outside_limits() else "pass"
 
     def write(self, vals):
-        """A draft result whose measured value changes loses the text and the conclusion given for the value before,
-        unless the same save gives them again."""
+        """A draft result whose value or kind changes loses the text and the conclusion given for what it reported
+        before, unless the same save gives them again, so a changed result is assessed again."""
         changed = self.browse()
         if "value" in vals:
             changed = self.filtered(
                 lambda result: result.status == STATE_NONE and not self._same_value(result.value, vals["value"])
+            )
+        if "result_kind" in vals:
+            changed |= self.filtered(
+                lambda result: (
+                    result.status == STATE_NONE and (result.result_kind or False) != (vals["result_kind"] or False)
+                )
             )
         stale = {
             field: False

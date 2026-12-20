@@ -19,5 +19,6 @@ describe("limitText", () => {
     expect(limitText(0.05, "mg/L", "vi")).toBe("0,05 mg/L");
     expect(limitText(0.05, "mg/L", "en")).toBe("0.05 mg/L");
     expect(limitText(1e-7, "", "en")).toBe("0.0000001");
+    expect(limitText(1e-16, "mg/L", "en")).toBe("0.0000000000000001 mg/L");
   });
 });

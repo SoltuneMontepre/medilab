@@ -120,10 +120,8 @@ class TestResultCheck(models.Model, TestResultCheckBase):
 
     def web_save(self, vals, specification, next_id=None):
         """Refuse a form saved with no result in it; the refusal undoes the save."""
-        if not self:
-            self._check_entered(self.new(vals))
         saved = super().web_save(vals, specification, next_id=next_id)
-        self._check_entered(self)
+        self._check_entered(self.browse([record["id"] for record in saved]))
         return saved
 
     def _check_entered(self, results):

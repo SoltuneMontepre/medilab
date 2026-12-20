@@ -9259,3 +9259,18 @@ msgstr ""
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "The value is below a detection limit, so it is reported as %s."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"%s gives descriptive results: give the description as the person wrote it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"%s gives numbers: give the value as written, or below_loq or not_detected, "
+"never a text."
+msgstr ""

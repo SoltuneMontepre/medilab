@@ -75,8 +75,13 @@ class ResultEntryTest(ResultCase):
             )
 
     def test_a_number_is_never_entered_as_a_text_on_a_quantitative_way(self):
-        with self.assertRaisesRegex(OperationRefused, "Enter the measured value"):
+        with self.assertRaisesRegex(OperationRefused, "never a text"):
             self.card(text="Không phát hiện", conclusion="pass")
+
+    def test_a_text_is_refused_on_a_quantitative_way_also_over_a_numeric_draft(self):
+        self.enter(value="0.008", conclusion="pass")
+        with self.assertRaisesRegex(OperationRefused, "never a text"):
+            self.card(text="Không phát hiện")
 
     def test_a_value_below_the_loq_is_reported_below_the_loq_by_the_system(self):
         self.applicability.loq = 0.005
