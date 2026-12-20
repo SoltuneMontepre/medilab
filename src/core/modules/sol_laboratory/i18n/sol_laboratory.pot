@@ -31071,3 +31071,14 @@ msgstr ""
 #: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
 msgid "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s."
 msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
+msgid "Handling"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__child_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
+msgid "Sub-types"
+msgstr ""

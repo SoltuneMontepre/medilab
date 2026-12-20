@@ -18,8 +18,11 @@
             <form duplicate="0">
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" /></h1>
+                    </div>
                     <group>
-                        <field name="name" />
                         <field name="sequence" />
                     </group>
                 </sheet>
