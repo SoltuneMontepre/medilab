@@ -121,6 +121,8 @@
             "sol_commerce/static/src/orders/required_fields.js",
             "sol_commerce/static/src/orders/requested_date.js",
             "sol_commerce/static/src/orders/cart_details.js",
+            "sol_commerce/static/src/orders/cart_quantity.js",
+            "sol_commerce/static/src/orders/catalog_filters.js",
             "sol_commerce/static/src/orders/cart.scss",
         ],
     },

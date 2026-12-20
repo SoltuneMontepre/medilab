@@ -464,11 +464,15 @@ class Task(models.Model, TaskBase):
         return self._claimed_action()
 
     def _claimed_action(self):
-        """Claiming stays where it was done and says so; the document opens from its link or the line."""
+        """Claiming stays where it was done, says so, and refreshes the view behind it."""
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
-            "params": {"message": self.env._("Task claimed."), "type": "success"},
+            "params": {
+                "message": self.env._("Task claimed."),
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
         }
 
     def action_start(self):

@@ -158,20 +158,19 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
                 text = _("The Head of Laboratory did not approve %s; decline the priority request.", requested)
             return text, "danger", "offer"
         if impact == IMPACT_NONE:
-            return _("The laboratory can meet %s; accept or decline it.", requested), "success", "accept"
+            return _("The laboratory can meet %s.", requested), "success", "accept"
         if impact == IMPACT_INFEASIBLE:
             if earliest:
                 text = _(
-                    "The laboratory cannot return the results by %(requested)s; offer the customer %(earliest)s or ask "
-                    "the Head of Laboratory.",
+                    "Cannot meet %(requested)s. Earliest available: %(earliest)s.",
                     requested=requested,
                     earliest=earliest,
                 )
             else:
-                text = _("The laboratory cannot return the results by %s; ask the Head of Laboratory.", requested)
+                text = _("Cannot meet %s.", requested)
             return text, "danger", "offer"
         return (
-            _("Meeting %s moves other work, so the Head of Laboratory approves it first.", requested),
+            _("Meeting %s moves other scheduled work.", requested),
             "warning",
             "review",
         )
@@ -417,4 +416,14 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
         # A changed order, date or pickup day needs the schedule checked again.
         if checked:
             checked._clear_priority_review()
+        if not self.env.context.get(SYNCING_PRIORITY) and PRIORITY_FIELDS & set(vals):
+            for order in self:
+                if (
+                    order.priority_request == "requested"
+                    and order.requested_date
+                    and order.state == "draft"
+                    and order.expected_collection_date
+                    and not order._incomplete()
+                ):
+                    order._store_priority_assessment(order._priority_assessment())
         return result

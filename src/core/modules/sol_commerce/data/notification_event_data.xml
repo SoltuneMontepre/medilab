@@ -42,7 +42,7 @@
     </record>
     <record id="event_order_updated" model="mail.message.subtype">
         <field name="name">Order updated</field>
-        <field name="description">An order was submitted, claimed or cancelled</field>
+        <field name="description">Order updated</field>
         <field name="code">order.updated</field>
         <field name="res_model">sale.order</field>
         <field name="internal" eval="False" />

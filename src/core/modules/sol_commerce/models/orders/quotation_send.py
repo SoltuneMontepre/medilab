@@ -159,7 +159,9 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
             )
             deadline = now + timedelta(days=days)
         latest = order._latest_payment_deadline()
-        values.setdefault("payment_deadline", min(deadline, latest) if latest else deadline)
+        if latest and latest > now:
+            deadline = min(deadline, latest)
+        values.setdefault("payment_deadline", deadline)
         return values
 
     def action_preview(self):

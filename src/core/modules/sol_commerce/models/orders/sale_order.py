@@ -887,6 +887,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         """Start a new revision; the next send stores it and replaces the current quotation."""
         self.check_access("write")
         self._lock_payment_orders()
+        self._check_no_pending_collection()
         for order in self:
             if not order._latest_quotation():
                 raise UserError(self.env._("Send a quotation before revising it."))

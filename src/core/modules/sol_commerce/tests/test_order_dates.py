@@ -188,12 +188,13 @@ class TestOrderDates(OrderCase):
         self.assertLess(deadline, datetime.combine(requested, time.min))
         self.assertGreater(deadline, fields.Datetime.now())
 
-    def test_a_priority_order_whose_turnaround_should_have_started_is_not_sent(self):
+    def test_a_priority_order_whose_turnaround_should_have_started_can_still_be_sent(self):
         order = self.make_quotable_order()
         self.accept_priority(order, self.today() + timedelta(days=3))
 
-        with self.assertRaisesRegex(UserError, "Agree a later date"):
-            order.with_user(self.sales).action_send_quotation()
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertGreater(order.payment_deadline, fields.Datetime.now())
 
     def test_the_dates_stop_changing_once_the_quotation_is_sent(self):
         order = self.sent_order()
