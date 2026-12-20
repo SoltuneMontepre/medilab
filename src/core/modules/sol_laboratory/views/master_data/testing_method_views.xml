@@ -86,6 +86,14 @@
                             </field>
                         </page>
                         <page string="Accreditation Certificates" name="certificates">
+                            <button
+                                name="%(action_medilab_accreditation_certificate)d"
+                                type="action"
+                                string="Accreditation Certificates"
+                                icon="open_in_new"
+                                class="btn-secondary mb-2"
+                                invisible="not id"
+                            />
                             <field name="certificate_ids" readonly="1">
                                 <list>
                                     <field name="code" />
