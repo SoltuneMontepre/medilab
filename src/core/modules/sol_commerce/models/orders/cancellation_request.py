@@ -60,6 +60,13 @@ class CancellationRequest(models.Model, CancellationRequestBase):
         decided_at = fields.Datetime()
         # The salesperson's reply to the customer.
         reply = fields.Text()
+        # What the order is, so the decision is made without opening it.
+        customer_id = fields.Many2one(related="order_id.partner_id", string="Customer", readonly=True)
+        salesperson_id = fields.Many2one(related="order_id.user_id", string="Responsible", readonly=True)
+        order_status = fields.Selection(related="order_id.order_status", string="Order Status", readonly=True)
+        payment_status = fields.Selection(related="order_id.payment_status", string="Payment Status", readonly=True)
+        currency_id = fields.Many2one(related="order_id.currency_id", readonly=True)
+        amount_total = fields.Monetary(related="order_id.amount_total", string="Order Total", readonly=True)
 
     _order_status_idx = models.Index("(order_id, status)")
 
@@ -115,6 +122,7 @@ class CancellationRequest(models.Model, CancellationRequestBase):
 
     def action_accept(self):
         self._check_open()
+        self.order_id._check_paid_cancellation()
         for request in self:
             message = request.order_id._cancellation_block_message()
             if message:

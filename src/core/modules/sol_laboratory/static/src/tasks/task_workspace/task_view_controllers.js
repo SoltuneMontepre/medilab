@@ -64,7 +64,6 @@ function attachTaskDrawer(controller, getIds, reloadView) {
     const orm = useService("orm");
     const action = useService("action");
     const dialog = useService("dialog");
-    const notification = useService("notification");
 
     const drawer = proxy({
         taskId: null,
@@ -179,8 +178,8 @@ function attachTaskDrawer(controller, getIds, reloadView) {
             kwargs: { context: user.context },
         });
         if (actionKey === "claim") {
-            notification.add(_t("Task claimed."), { type: "success" });
-            await refresh();
+            // The server answers with the notice and My Tasks, which lists the claimed task first.
+            await action.doAction(res);
             return;
         }
         if (res && typeof res === "object") {

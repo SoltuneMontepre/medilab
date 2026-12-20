@@ -34,4 +34,5 @@ from . import (
     task_testing_once,
     task_type,
     task_workspace,
+    task_workspace_claimed,
 )

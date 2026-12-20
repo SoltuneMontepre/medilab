@@ -10907,3 +10907,59 @@ msgstr "Lấy từ khách hàng"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Same as Report Party"
 msgstr "Giống bên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__salesperson_id
+msgid "Responsible"
+msgstr "Người phụ trách"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__amount_total
+msgid "Order Total"
+msgstr "Tổng đơn hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_form
+msgid "Tell the customer why, when declining."
+msgstr "Cho khách hàng biết lý do khi từ chối."
+
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+msgid "Mark as Resolved"
+msgstr "Đánh dấu đã giải quyết"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+msgid "Reopen"
+msgstr "Mở lại"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+msgid "Resolved At"
+msgstr "Giải quyết lúc"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+msgid "Link the order this is about"
+msgstr "Liên kết đơn hàng liên quan"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__opened_by_customer
+msgid "Opened by the Customer"
+msgstr "Do khách hàng mở"
+
+#. module: sol_commerce
+#: code:addons/sol_commerce/models/support/support_request.py:169
+msgid "%s is not closed."
+msgstr "%s chưa được đóng."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__paid_amount
+msgid "Already Paid"
+msgstr "Đã thanh toán"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__advance_due
+msgid "Advance to Pay"
+msgstr "Tạm ứng cần thanh toán"

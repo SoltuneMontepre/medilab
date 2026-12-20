@@ -62,6 +62,24 @@ class TestQuotationAdvance(OrderCase):
         self.assertEqual(request.state, "funded")
         self.assertEqual(order.payment_status, "partial")
 
+    def test_a_funded_advance_leaves_a_revised_order_a_task_for_its_salesperson(self):
+        order = self.make_quotable_order()
+        order.write({"advance_mode": "percentage", "advance_value": 50})
+        order.with_user(self.sales).action_send_quotation()
+        request = order.payment_request_id
+        payment = self.env["account.payment"]._create_request_payment(request, request.amount, "cash")
+        # The salesperson revised the order before the payment was verified, so it no longer accepts the quotation.
+        order.sudo().state = "draft"
+        tasks = self.env["medilab.task"]
+        tasks._close_for_document(order, "follow_up")
+        self.assertFalse(tasks._system_tasks_of(order, "revise"))
+
+        payment.action_post()
+
+        self.assertEqual(request.state, "funded")
+        self.assertEqual(order._latest_quotation().status, "sent")
+        self.assertEqual(len(tasks._system_tasks_of(order, "revise")), 1)
+
     def test_a_verified_collection_cannot_be_cancelled_or_reset(self):
         order = self.make_quotable_order()
         order.with_user(self.sales).action_send_quotation()

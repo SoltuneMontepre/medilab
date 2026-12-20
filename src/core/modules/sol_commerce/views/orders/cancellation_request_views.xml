@@ -38,21 +38,38 @@
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="order_id" readonly="1" /></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="status != 'requested'">
+                        If an advance was paid, it stays on the invoice and is settled outside the system.
+                    </div>
                     <group>
-                        <group>
-                            <field name="order_id" readonly="1" />
-                            <field name="requested_by_id" readonly="1" />
-                            <field name="reason" readonly="1" />
+                        <group string="Order">
+                            <field name="customer_id" />
+                            <field name="salesperson_id" widget="many2one_avatar_user" />
+                            <field name="order_status" widget="badge" />
+                            <field name="currency_id" invisible="1" />
+                            <field name="amount_total" />
+                            <field name="payment_status" widget="badge" />
                         </group>
-                        <group>
-                            <field name="decided_by_id" readonly="1" />
-                            <field name="decided_at" readonly="1" />
-                            <field name="reply" readonly="status != 'requested'" />
+                        <group string="Request">
+                            <field name="requested_by_id" widget="many2one_avatar_user" readonly="1" />
+                            <field name="create_date" string="Asked on" readonly="1" />
+                            <field name="decided_by_id" widget="many2one_avatar_user" readonly="1" invisible="not decided_by_id" />
+                            <field name="decided_at" readonly="1" invisible="not decided_at" />
                         </group>
                     </group>
-                    <p class="text-muted">
-                        If an advance was paid, it stays on the invoice and is settled outside the system.
-                    </p>
+                    <group>
+                        <field name="reason" readonly="1" widget="text" />
+                        <field
+                            name="reply"
+                            widget="text"
+                            readonly="status != 'requested'"
+                            invisible="status != 'requested' and not reply"
+                            placeholder="Tell the customer why, when declining."
+                        />
+                    </group>
                 </sheet>
             </form>
         </field>

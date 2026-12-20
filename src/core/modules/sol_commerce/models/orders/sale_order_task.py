@@ -139,6 +139,21 @@ class SaleOrder(models.Model, SaleOrderBase):
             elif status == QUOTATION_DECLINED:
                 order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
 
+    def _hand_off_funded_advance(self):
+        """Keep each order whose advance the accountant verified on its salesperson's to-do list.
+
+        Accepting the quotation normally hands the order over, but it does nothing for an order that was sent back to
+        draft for a revision, and the order is left with no open task. Such an order gets the task its state calls for:
+        to send the revised quotation, or to confirm the order."""
+        for order in self.sudo().filtered(lambda item: item.order_status not in (STATUS_CONFIRMED, STATUS_CANCELLED)):
+            tasks = self.env[MODEL_TASK]
+            if any(tasks._system_tasks_of(order, action) for action in SALESPERSON_ACTIONS):
+                continue
+            if order.state == "draft" and order._latest_quotation():
+                order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
+            else:
+                order._create_salesperson_task(CONFIRMATION_TRIGGER, CONFIRMATION_ACTION)
+
     def _create_collection_start_task(self):
         """Give the salesperson of each confirmed order whose samples are still expected a task to agree the collection
         with the customer and start it."""
