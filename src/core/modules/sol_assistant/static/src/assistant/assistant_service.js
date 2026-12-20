@@ -41,6 +41,8 @@ export const assistantService = {
       open: false,
       available: Boolean(session.assistant?.available),
       administrator: Boolean(session.assistant?.administrator),
+      // The messages a new conversation offers to send, which the administrator lists.
+      starters: session.assistant?.starters || [],
       conversations: [],
       // The changes of every conversation left waiting, which the history lists above the conversations.
       waiting: [],
@@ -62,6 +64,8 @@ export const assistantService = {
       pageRemoved: [],
       // The replies' timelines the person opened or closed, by reply id, kept while the page is open.
       timelines: {},
+      // The changes of each open plan card the person unticked, by card id, which its Do it leaves out.
+      leftOut: {},
     });
     // The component that last told what the main screen shows, and the types the person can tag, read once.
     let pageOwner = null;
@@ -501,15 +505,26 @@ export const assistantService = {
       return first;
     }
 
-    // Make an action with Do it, after which the card settles and the assistant goes on with the turn, or keep it for
-    // later with Wait.
-    // Make the action with Do it, with the warnings the person ticked, or keep it waiting.
+    // Make the action with Do it, with the warnings the person ticked and, on a plan card, only the changes they kept
+    // ticked, after which the card settles and the assistant goes on with the turn; or keep it waiting with Wait.
     async function decide(action, verb, acknowledged = []) {
       if (verb === "do") {
-        await streamInto(state.current, () => assistantApi.doAction(action.id, acknowledged), { decided: true });
+        const chosen = chosenOf(action);
+        await streamInto(state.current, () => assistantApi.doAction(action.id, acknowledged, chosen), {
+          decided: true,
+        });
       } else {
         Object.assign(action, await assistantApi.waitAction(action.id));
       }
+    }
+
+    // The ids of the changes of a plan card the person kept ticked; null for a card of one change.
+    function chosenOf(card) {
+      if (!card.actions?.length) {
+        return null;
+      }
+      const left = state.leftOut[card.id] || [];
+      return card.actions.map((line) => line.id).filter((id) => !left.includes(id));
     }
 
     return {
@@ -542,6 +557,7 @@ export const assistantService = {
       setMode,
       send,
       decide,
+      chosenOf,
     };
   },
 };

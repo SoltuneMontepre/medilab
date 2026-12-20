@@ -10,8 +10,11 @@
 </t>
 
 <t t-name="sol_assistant.AssistantTimelineRow">
-    <li t-attf-class="o_assistant_tl_row o_assistant_tl_row_#{row.state}">
-        <t t-call="sol_assistant.AssistantTimelineDot" state="row.state"/>
+    <li t-attf-class="o_assistant_tl_row o_assistant_tl_row_#{row.state} #{row.choosable and !this.isChosen(row) ? 'o_assistant_tl_row_left_out' : ''}">
+        <input t-if="row.choosable" type="checkbox" class="form-check-input o_assistant_tl_choose"
+               t-att-checked="this.isChosen(row)" t-att-disabled="this.assistant.state.sending"
+               t-att-aria-label="row.label" title="Make this change" t-on-change="() => this.toggleChosen(row)"/>
+        <t t-else="" t-call="sol_assistant.AssistantTimelineDot" state="row.state"/>
         <div class="o_assistant_tl_body">
             <button t-if="this.opens(row)" type="button" class="o_assistant_tl_toggle"
                     t-att-aria-expanded="this.isRowOpen(row) ? 'true' : 'false'" t-on-click="() => this.toggleRow(row)">

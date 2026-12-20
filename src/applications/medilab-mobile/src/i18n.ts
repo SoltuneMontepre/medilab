@@ -694,8 +694,8 @@ const messages = {
     en: "Shows each change and makes it once you confirm.",
   },
   "assistant.modeHint.act": {
-    vi: "Tự làm các thay đổi bạn được phép làm; vẫn hỏi trước thay đổi ảnh hưởng người khác.",
-    en: "Makes the changes you may make; still asks before a change that affects someone else.",
+    vi: "Tự làm các thay đổi bạn được phép làm, kể cả thay đổi ảnh hưởng người khác.",
+    en: "Makes the changes you may make, also those that affect someone else.",
   },
   "assistant.state.proposed": { vi: "Chờ xác nhận", en: "To confirm" },
   "assistant.state.waiting": { vi: "Đang chờ", en: "Waiting" },
@@ -710,6 +710,7 @@ const messages = {
   "assistant.planLine.done": { vi: "Hoàn thành", en: "Done" },
   "assistant.planLine.failed": { vi: "Thất bại", en: "Failed" },
   "assistant.planLine.skipped": { vi: "Chưa thực hiện", en: "Not attempted" },
+  "assistant.planLine.choose": { vi: "Thực hiện: {label}", en: "Make: {label}" },
   "assistant.line.added": { vi: "Thêm mới", en: "Added" },
   "assistant.line.changed": { vi: "Thay đổi", en: "Changed" },
   "assistant.line.removed": { vi: "Bỏ đi", en: "Removed" },

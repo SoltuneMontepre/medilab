@@ -217,6 +217,25 @@ model AssistantRoleProfile {
   @@map("medilab_assistant_role_profile")
 }
 
+/// A message a new conversation offers to send (Gợi Ý Mở Đầu Trợ Lý).
+model AssistantStarter {
+  /// Row identifier.
+  id          Int       @id @default(autoincrement())
+  /// The message, in each language.
+  name        Json
+  /// Its place among the starters.
+  sequence    Int?
+  /// False once archived.
+  active      Boolean?
+  /// Creation and last-write audit columns.
+  create_uid  Int?
+  create_date DateTime? @db.Timestamp(6)
+  write_uid   Int?
+  write_date  DateTime? @db.Timestamp(6)
+
+  @@map("medilab_assistant_starter")
+}
+
 /// Laboratory's person.
 model medilab_person {
   /// Row identifier.

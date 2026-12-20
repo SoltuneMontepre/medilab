@@ -5,7 +5,8 @@
 - **Model.** Decided: Claude Haiku 4.5 on Amazon Bedrock, with the model a setting.
 - **What is sent.** Decided: the model receives what the person reads, customer details included, through the global inference profile.
 - **Signing.** Decided: the assistant never signs; it opens the document's signing dialog for the person.
-- **Changes that ask.** Decided: a change that affects someone else, and a request that is not plain enough, ask in every mode; the change is shown as what it changes, with **Do it** and **Wait**.
+- **Starters.** Decided: a new conversation offers starters the administrator keeps in a list, the same for everyone.
+- **Changes that ask.** Decided: **Act** makes every change the person may make at once, a change that affects someone else included; **Ask first** shows each change, and a change to a record the model did not find first, one with a warning to tick and a request that is not plain enough ask in every mode. A change shown is what it changes, with **Do it** and **Wait**.
 - **Who uses it.** Decided: every internal user, in any mode.
 - **Where.** Decided: the web and Medilab Mobile.
 - **Conversations.** Decided: a person has several conversations with a history, kept 90 days and read only by their owner; an assistant log lists the actions.

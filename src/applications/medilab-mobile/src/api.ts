@@ -745,6 +745,12 @@ export interface CalendarEventList {
 
 export type AssistantMode = "read_only" | "ask_first" | "act";
 
+/** A message a new conversation offers to send, as the administrator lists it. */
+export interface AssistantStarter {
+  id: number;
+  text: string;
+}
+
 /** A conversation with the assistant, as its history lists it. */
 export interface AssistantConversation {
   id: number;
@@ -841,8 +847,10 @@ export interface AssistantPlanLine {
   state: AssistantLineState;
   confirmation: string;
   records: AssistantRecord[];
-  /** Why it was not made, for a failed line. */
+  /** Why it was not made, for a failed line, or not attempted or left out, for a skipped one. */
   message: string;
+  /** The places of the earlier lines of its plan it depends on. */
+  after?: number[];
 }
 
 /** A change the assistant proposed or made, or a plan's card of several changes with its lines in `actions`. */

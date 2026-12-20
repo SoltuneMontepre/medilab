@@ -14,4 +14,11 @@
         sequence="15"
         groups="sol_laboratory.group_permission_assistant_limit_request_read_all"
     />
+    <menuitem
+        id="menu_assistant_starter"
+        action="action_medilab_assistant_starter"
+        parent="sol_laboratory.menu_laboratory_configuration"
+        sequence="16"
+        groups="sol_laboratory.group_permission_assistant_starter_edit_all"
+    />
 </odoo>
