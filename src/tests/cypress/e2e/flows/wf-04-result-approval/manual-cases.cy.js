@@ -37,7 +37,10 @@ function assignedRegulatedLead() {
 function enterResult(test, value, { kind } = {}) {
   cy.openRecord(test);
   cy.signRecord("action_enter_result");
-  if (kind) cy.get(".o_field_widget[name=result_kind] select").select(kind);
+  if (kind) {
+    cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").click();
+    cy.contains(".o_select_menu_item", kind).click();
+  }
   else cy.get(".o_field_widget[name=value] input").clear().type(value).blur();
   save();
 }
@@ -272,7 +275,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       step("The tester reports the result as not detected");
       assignedSample({ regulation: QCVN_01_1 }).then(({ test }) => {
         enterResult(test, null, { kind: "Not Detected" });
-        cy.get(".o_form_view .o_field_widget[name=result_kind] select").find("option:selected").should("have.text", "Not Detected");
+        cy.get(".o_form_view .o_field_widget[name=result_kind] .o_select_menu_toggler").should("contain", "Not Detected");
         results(test).then(([result]) => {
           phoneWarnings(phone, result).should("be.empty");
           cy.readRecord(result, ["check_preview"]).its("check_preview").should("eq", false);

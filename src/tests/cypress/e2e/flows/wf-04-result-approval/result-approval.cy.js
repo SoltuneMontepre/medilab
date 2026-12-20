@@ -38,7 +38,8 @@ function assess(label) {
 
 // Chooses the kind of the open result by its label, such as Not Detected.
 function chooseKind(label) {
-  cy.get(".o_field_widget[name=result_kind] select").select(label);
+  cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").click();
+  cy.contains(".o_select_menu_item", label).click();
 }
 
 // Enters a value on the open form of a sample test and saves the result.
@@ -178,7 +179,7 @@ describe("WF-04 Result entry and approval", () => {
       cy.contains(".o_form_view .alert-info:visible", "Printed on the report as").should("not.exist");
       cy.get(".o_field_widget[name=value] input").type("0").blur();
       cy.get(".o_field_widget[name=value] input").invoke("val").should("match", /^0[.,]000$/);
-      cy.get(".o_field_widget[name=result_kind] select").find("option:selected").should("have.text", "Below LOQ");
+      cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").should("contain", "Below LOQ");
       cy.get(".o_form_view .alert-info").should("contain", "Printed on the report as").and("contain", "mg/L");
       step("The tester enters a value below the LOQ, and the regulation's limit shows");
       cy.get(".o_field_widget[name=value] input").clear().type("0.0005");

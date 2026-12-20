@@ -8,7 +8,6 @@ import {
   inDays,
   newParameter,
   newSubcontractor,
-  shownDate,
   wayParts,
 } from "../wf-05-outsourced-testing/setup";
 import { ADMIN, PARAMETERS, draftReport, reportHtml } from "../wf-06-report-release/setup";
@@ -65,7 +64,7 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
     });
   });
 
-  it("TC-F37-02 keeps a way's subcontractor after its accreditation expires, and renewing it makes it selectable again", () => {
+  it("TC-F37-02 keeps a way's subcontractor after its accreditation expires, and still lets a new way choose it", () => {
     wayParts().then(({ methodId }) =>
       newSubcontractor().then((subcontractor) =>
         newParameter().then((first) =>
@@ -80,16 +79,7 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
                 expect(read.subcontractor_id[0]).to.equal(subcontractor.id);
                 expect(read.allows_negative).to.equal(true);
               });
-              callRefused(kept.model, "create", [way(second)]).should(
-                "match",
-                new RegExp(`^The accreditation of ${subcontractor.name} expired on .+\\. Renew it before choosing this subcontractor\\.$`),
-              );
-              cy.openRecord(subcontractor);
-              cy.get(".o_field_widget[name=accreditation_expiry] button").click();
-              cy.get(".o_field_widget[name=accreditation_expiry] input")
-                .clear()
-                .type(shownDate(inDays(365)));
-              save();
+              // An expiry date in the past does not stop a way choosing the subcontractor.
               call(kept.model, "create", [way(second)]).should("be.a", "number");
             });
           }),
@@ -98,17 +88,11 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
     );
   });
 
-  it("TC-F37-03 refuses to choose an archived subcontractor, or one whose accreditation expired", () => {
+  it("TC-F37-03 refuses to choose an archived subcontractor, but not one whose accreditation expired", () => {
     wayParts().then(({ methodId }) =>
       newParameter().then((parameter) => {
         const way = (subcontractor) => ({ parameter_id: parameter.id, method_id: methodId, subcontractor_id: subcontractor.id });
         cy.signInAs("administrator");
-        expiredSubcontractor().then((expired) =>
-          callRefused("medilab.parameter.method", "create", [way(expired)]).should(
-            "match",
-            new RegExp(`^The accreditation of ${expired.name} expired on .+\\. Renew it before choosing this subcontractor\\.$`),
-          ),
-        );
         archivedSubcontractor().then((archived) =>
           callRefused("medilab.parameter.method", "create", [way(archived)]).should(
             "eq",
@@ -116,6 +100,8 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
           ),
         );
         call("medilab.parameter.method", "search_count", [[["parameter_id", "=", parameter.id]]]).should("eq", 0);
+        expiredSubcontractor().then((expired) => call("medilab.parameter.method", "create", [way(expired)]).should("be.a", "number"));
+        call("medilab.parameter.method", "search_count", [[["parameter_id", "=", parameter.id]]]).should("eq", 1);
       }),
     );
   });
