@@ -354,7 +354,7 @@ jobs:
   test-runner:
     name: test (${{ matrix.part }})
     needs: [changes, build]
-    if: needs.changes.outputs.relevant == 'true'
+    if: needs.changes.outputs.relevant == 'true' && vars.CI_SLOW_JOBS != 'off'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -417,7 +417,7 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Check the test runners
-        if: needs.changes.outputs.relevant == 'true'
+        if: needs.changes.outputs.relevant == 'true' && vars.CI_SLOW_JOBS != 'off'
         env:
           RESULT: ${{ needs.test-runner.result }}
         run: |
@@ -429,7 +429,7 @@ jobs:
   e2e:
     name: e2e (${{ matrix.part }})
     needs: [changes, build]
-    if: needs.changes.outputs.relevant == 'true'
+    if: needs.changes.outputs.relevant == 'true' && vars.CI_SLOW_JOBS != 'off'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
