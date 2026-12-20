@@ -179,6 +179,27 @@ class TestResultAssessment(ResultCase):
         with self.assertRaises(UserError):
             self.as_person(result, self.tester).write({"value_text": "<0.002 mg/g (below LOD)"})
 
+    def test_a_changed_value_drops_the_text_and_conclusion_of_the_value_before(self):
+        result = self.as_person(self.enter(value=0.004, conclusion="pass"), self.tester)
+        result.action_use_suggestion()
+        self.assertEqual((result.value_text, result.conclusion), ("<0.006 mg/g (below LOQ)", "pass"))
+
+        result.value = 0.012
+
+        self.assertEqual((result.value, result.value_text, result.conclusion), (0.012, False, False))
+        self.assertEqual((result.value_display, result.system_assessment), ("0.012", "fail"))
+        with self.assertRaises(UserError):
+            self.send(result)
+
+    def test_a_value_saved_with_its_conclusion_or_unchanged_keeps_them(self):
+        result = self.as_person(self.enter(value=0.012, conclusion="fail"), self.tester)
+
+        result.write({"value": 0.012, "value_decimals": 4})
+        self.assertEqual(result.conclusion, "fail")
+        result.write({"value": 0.008, "conclusion": "pass"})
+
+        self.assertEqual((result.value, result.conclusion), (0.008, "pass"))
+
     def test_a_new_version_keeps_what_the_replaced_one_copied(self):
         result = self.enter()
         self.send(result)

@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_LEGAL_RECORD_FILE_MIXIN,
     MODEL_LOCK_MIXIN,
+    MODEL_OFFICIAL_TEXT_MIXIN,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_REGULATION,
@@ -32,6 +33,7 @@ class Regulation(models.Model, RegulationBase):
         MODEL_LOCK_MIXIN,
         MODEL_ARCHIVE_MIXIN,
         MODEL_LEGAL_RECORD_FILE_MIXIN,
+        MODEL_OFFICIAL_TEXT_MIXIN,
         MODEL_AUDIT_MIXIN,
     ]
     _description = "Regulation"
@@ -52,8 +54,6 @@ class Regulation(models.Model, RegulationBase):
         issuing_authority = fields.Char()
         # The legal document that issues the regulation, such as Circular 41/2018/TT-BYT.
         issuing_document = fields.Char()
-        # Address of the regulation's official text, such as its page in the Official Gazette.
-        official_url = fields.Char(string="Official Text")
         # The regulation that replaces this one; empty while none does.
         superseded_by_id = fields.Many2one(
             MODEL_REGULATION, string="Replaced By", ondelete="restrict", index="btree_not_null"
@@ -139,14 +139,6 @@ class Regulation(models.Model, RegulationBase):
                     self.env._(
                         "The first valid day of regulation %s cannot be after its last valid day.", regulation.code
                     )
-                )
-
-    @api.constrains("official_url")
-    def _check_official_url(self):
-        for regulation in self.filtered("official_url"):
-            if not (regulation.official_url or "").startswith(("https://", "http://")):
-                raise ValidationError(
-                    self.env._("The official text of %s must be a web address starting with https://.", regulation.code)
                 )
 
     @api.constrains("superseded_by_id")

@@ -1,23 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- The LOQ is the one the accreditation scope states for the method and material; pH and microbiology state
-         no LOD or LOQ. -->
-    <record id="demo_parameter_method_sample_type_lead_aas_bottled_water" model="medilab.parameter.method.sample.type">
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="parameter_method_id" ref="demo_parameter_method_lead_aas" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.001</field>
-        <field name="loq">0.003</field>
-        <field name="result_decimals">3</field>
-        <field name="is_default" eval="True" />
-    </record>
+    <!-- The LOQ is the one VILAS 677 states for the method and material; no source states an LOD, and pH,
+         microbiology and the ways outside the scope have no LOQ. -->
     <record id="demo_parameter_method_sample_type_lead_aas_surface_water" model="medilab.parameter.method.sample.type">
         <field name="parameter_id" ref="demo_test_parameter_lead" />
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas" />
         <field name="sample_type_id" ref="demo_sample_type_surface_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.001</field>
         <field name="loq">0.003</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -27,7 +16,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.001</field>
         <field name="loq">0.003</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -37,65 +25,15 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas" />
         <field name="sample_type_id" ref="demo_sample_type_ground_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.001</field>
         <field name="loq">0.003</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_lead_icpoes_bottled_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="parameter_method_id" ref="demo_parameter_method_lead_icpoes" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.003</field>
-        <field name="loq">0.01</field>
-        <field name="result_decimals">3</field>
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_lead_icpoes_domestic_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="parameter_method_id" ref="demo_parameter_method_lead_icpoes" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.003</field>
-        <field name="loq">0.01</field>
-        <field name="result_decimals">3</field>
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_lead_subcontracted_bottled_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="parameter_method_id" ref="demo_parameter_method_lead_subcontracted" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_ug_l" />
-        <field name="lod">1</field>
-        <field name="loq">3</field>
-        <field name="result_decimals">1</field>
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_lead_subcontracted_surface_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="parameter_method_id" ref="demo_parameter_method_lead_subcontracted" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="unit_id" ref="demo_measurement_unit_ug_l" />
-        <field name="lod">1</field>
-        <field name="loq">3</field>
-        <field name="result_decimals">1</field>
     </record>
     <record id="demo_parameter_method_sample_type_lead_aas_food_cabbage" model="medilab.parameter.method.sample.type">
         <field name="parameter_id" ref="demo_test_parameter_lead" />
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_food" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.01</field>
         <field name="loq">0.03</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -105,7 +43,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_food" />
         <field name="sample_type_id" ref="demo_sample_type_lettuce" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.01</field>
         <field name="loq">0.03</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -118,7 +55,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_icpoes_food" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.07</field>
         <field name="loq">0.2</field>
         <field name="result_decimals">2</field>
     </record>
@@ -130,7 +66,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_icpoes_supplement" />
         <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.1</field>
         <field name="loq">0.3</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -143,7 +78,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_additive" />
         <field name="sample_type_id" ref="demo_sample_type_food_additives" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.03</field>
         <field name="loq">0.1</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -156,7 +90,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_cosmetic" />
         <field name="sample_type_id" ref="demo_sample_type_cosmetics" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.15</field>
         <field name="loq">0.5</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -169,7 +102,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_plastic" />
         <field name="sample_type_id" ref="demo_sample_type_plastic_packaging" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.05</field>
         <field name="loq">0.15</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -182,7 +114,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_migration_ceramic" />
         <field name="sample_type_id" ref="demo_sample_type_glass_ceramic_packaging" />
         <field name="unit_id" ref="demo_measurement_unit_ug_l" />
-        <field name="lod">3</field>
         <field name="loq">10</field>
         <field name="result_decimals">0</field>
         <field name="is_default" eval="True" />
@@ -208,37 +139,6 @@
         <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
         <field name="result_decimals">0</field>
         <field name="is_default" eval="True" />
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_coliforms_membrane_surface_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_membrane" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
-        <field name="result_decimals">0</field>
-        <field name="is_default" eval="True" />
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_coliforms_mpn_bottled_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_mpn" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mpn_100ml" />
-        <field name="result_decimals">0</field>
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_coliforms_mpn_domestic_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_mpn" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mpn_100ml" />
-        <field name="result_decimals">0</field>
     </record>
     <record
         id="demo_parameter_method_sample_type_coliforms_colony_cabbage"
@@ -316,17 +216,6 @@
         <field name="result_decimals">0</field>
         <field name="is_default" eval="True" />
     </record>
-    <record
-        id="demo_parameter_method_sample_type_e_coli_membrane_surface_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
-        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_membrane" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
-        <field name="result_decimals">0</field>
-        <field name="is_default" eval="True" />
-    </record>
     <record id="demo_parameter_method_sample_type_e_coli_colony_cabbage" model="medilab.parameter.method.sample.type">
         <field name="parameter_id" ref="demo_test_parameter_e_coli" />
         <field name="parameter_method_id" ref="demo_parameter_method_e_coli_colony" />
@@ -343,17 +232,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_e_coli_colony" />
         <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
         <field name="unit_id" ref="demo_measurement_unit_cfu_g" />
-        <field name="result_decimals">0</field>
-        <field name="is_default" eval="True" />
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_e_coli_usp_health_supplements"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
-        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_usp" />
-        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
-        <field name="unit_id" ref="demo_measurement_unit_per_g" />
         <field name="result_decimals">0</field>
         <field name="is_default" eval="True" />
     </record>
@@ -377,14 +255,6 @@
         <field name="sample_type_id" ref="demo_sample_type_cosmetics" />
         <field name="unit_id" ref="demo_measurement_unit_per_g" />
         <field name="result_decimals">0</field>
-        <field name="is_default" eval="True" />
-    </record>
-    <record id="demo_parameter_method_sample_type_ph_water_bottled_water" model="medilab.parameter.method.sample.type">
-        <field name="parameter_id" ref="demo_test_parameter_ph" />
-        <field name="parameter_method_id" ref="demo_parameter_method_ph_water" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_ph" />
-        <field name="result_decimals">1</field>
         <field name="is_default" eval="True" />
     </record>
     <record id="demo_parameter_method_sample_type_ph_water_surface_water" model="medilab.parameter.method.sample.type">
@@ -438,8 +308,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_chlorpyrifos_quechers" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.003</field>
-        <field name="loq">0.01</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
     </record>
@@ -448,8 +316,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_chlorpyrifos_ug" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_ug_kg" />
-        <field name="lod">1</field>
-        <field name="loq">3</field>
         <field name="result_decimals">1</field>
     </record>
     <record
@@ -460,7 +326,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_aas" />
         <field name="sample_type_id" ref="demo_sample_type_surface_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0005</field>
         <field name="loq">0.0015</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -473,7 +338,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_aas" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0005</field>
         <field name="loq">0.0015</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -486,7 +350,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_aas" />
         <field name="sample_type_id" ref="demo_sample_type_ground_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0005</field>
         <field name="loq">0.0015</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -499,7 +362,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0007</field>
         <field name="loq">0.002</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -512,7 +374,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0007</field>
         <field name="loq">0.002</field>
         <field name="result_decimals">4</field>
     </record>
@@ -524,7 +385,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_aas_food" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.01</field>
         <field name="loq">0.03</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -537,7 +397,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_aas_food" />
         <field name="sample_type_id" ref="demo_sample_type_lettuce" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.01</field>
         <field name="loq">0.03</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -550,7 +409,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_chromium_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.005</field>
         <field name="loq">0.015</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -563,35 +421,8 @@
         <field name="parameter_method_id" ref="demo_parameter_method_chromium_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.005</field>
         <field name="loq">0.015</field>
         <field name="result_decimals">3</field>
-        <field name="is_default" eval="True" />
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_arsenic_icpoes_bottled_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_arsenic" />
-        <field name="parameter_method_id" ref="demo_parameter_method_arsenic_icpoes" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.003</field>
-        <field name="loq">0.01</field>
-        <field name="result_decimals">3</field>
-        <field name="is_default" eval="True" />
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_arsenic_subcontracted_domestic_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_arsenic" />
-        <field name="parameter_method_id" ref="demo_parameter_method_arsenic_subcontracted" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="unit_id" ref="demo_measurement_unit_ug_l" />
-        <field name="lod">1</field>
-        <field name="loq">3</field>
-        <field name="result_decimals">1</field>
         <field name="is_default" eval="True" />
     </record>
     <record
@@ -602,7 +433,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_arsenic_icpoes_food" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.07</field>
         <field name="loq">0.2</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -615,7 +445,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_mercury_cvaas" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0003</field>
         <field name="loq">0.001</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -628,7 +457,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_mercury_cvaas" />
         <field name="sample_type_id" ref="demo_sample_type_ground_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0003</field>
         <field name="loq">0.001</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -641,7 +469,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_mercury_cvaas" />
         <field name="sample_type_id" ref="demo_sample_type_wastewater" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0003</field>
         <field name="loq">0.001</field>
         <field name="result_decimals">4</field>
         <field name="is_default" eval="True" />
@@ -654,7 +481,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_mercury_icpoes_food" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.02</field>
         <field name="loq">0.05</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -667,7 +493,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_copper_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.05</field>
         <field name="loq">0.15</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -680,7 +505,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_copper_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.05</field>
         <field name="loq">0.15</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -693,7 +517,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_manganese_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.015</field>
         <field name="loq">0.05</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -706,7 +529,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_manganese_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.015</field>
         <field name="loq">0.05</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -719,7 +541,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_nickel_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.005</field>
         <field name="loq">0.015</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -732,7 +553,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_nickel_icpoes" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.005</field>
         <field name="loq">0.015</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -745,7 +565,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_nitrite_spectrometry" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.02</field>
         <field name="loq">0.06</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -758,7 +577,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_nitrite_spectrometry" />
         <field name="sample_type_id" ref="demo_sample_type_ground_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.02</field>
         <field name="loq">0.06</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -815,7 +633,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_benzoic_acid_hplc" />
         <field name="sample_type_id" ref="demo_sample_type_fruit_jam" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">3</field>
         <field name="loq">10</field>
         <field name="result_decimals">0</field>
         <field name="is_default" eval="True" />
@@ -828,7 +645,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_sorbic_acid_hplc" />
         <field name="sample_type_id" ref="demo_sample_type_fruit_jam" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">3</field>
         <field name="loq">10</field>
         <field name="result_decimals">0</field>
         <field name="is_default" eval="True" />
@@ -838,7 +654,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_aldrin_gcms" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.01</field>
         <field name="loq">0.03</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -848,7 +663,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_ddt_gcms" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="unit_id" ref="demo_measurement_unit_mg_kg" />
-        <field name="lod">0.01</field>
         <field name="loq">0.03</field>
         <field name="result_decimals">3</field>
         <field name="is_default" eval="True" />
@@ -861,7 +675,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_moisture_feed" />
         <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
         <field name="unit_id" ref="demo_measurement_unit_percent" />
-        <field name="lod">0.03</field>
         <field name="loq">0.1</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
@@ -874,24 +687,11 @@
         <field name="parameter_method_id" ref="demo_parameter_method_nitrogen_feed" />
         <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
         <field name="unit_id" ref="demo_measurement_unit_percent" />
-        <field name="lod">0.02</field>
         <field name="loq">0.05</field>
         <field name="result_decimals">2</field>
         <field name="is_default" eval="True" />
     </record>
-    <!-- The subcontracted ways keep the unit and limits of the in-house way with the same method. -->
-    <record
-        id="demo_parameter_method_sample_type_lead_aas_subcontracted_bottled_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_lead" />
-        <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_subcontracted" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.001</field>
-        <field name="loq">0.003</field>
-        <field name="result_decimals">3</field>
-    </record>
+    <!-- The subcontracted ways keep the unit and LOQ of the in-house way with the same method. -->
     <record
         id="demo_parameter_method_sample_type_lead_aas_subcontracted_domestic_water"
         model="medilab.parameter.method.sample.type"
@@ -900,7 +700,17 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_subcontracted" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.001</field>
+        <field name="loq">0.003</field>
+        <field name="result_decimals">3</field>
+    </record>
+    <record
+        id="demo_parameter_method_sample_type_lead_aas_subcontracted_surface_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_lead" />
+        <field name="parameter_method_id" ref="demo_parameter_method_lead_aas_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
+        <field name="unit_id" ref="demo_measurement_unit_mg_l" />
         <field name="loq">0.003</field>
         <field name="result_decimals">3</field>
     </record>
@@ -912,7 +722,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_subcontracted" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0007</field>
         <field name="loq">0.002</field>
         <field name="result_decimals">4</field>
     </record>
@@ -924,7 +733,6 @@
         <field name="parameter_method_id" ref="demo_parameter_method_cadmium_subcontracted" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="unit_id" ref="demo_measurement_unit_mg_l" />
-        <field name="lod">0.0007</field>
         <field name="loq">0.002</field>
         <field name="result_decimals">4</field>
     </record>
@@ -949,16 +757,6 @@
         <field name="result_decimals">0</field>
     </record>
     <record
-        id="demo_parameter_method_sample_type_coliforms_subcontracted_surface_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_subcontracted" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
-        <field name="result_decimals">0</field>
-    </record>
-    <record
         id="demo_parameter_method_sample_type_e_coli_subcontracted_bottled_water"
         model="medilab.parameter.method.sample.type"
     >
@@ -975,16 +773,6 @@
         <field name="parameter_id" ref="demo_test_parameter_e_coli" />
         <field name="parameter_method_id" ref="demo_parameter_method_e_coli_subcontracted" />
         <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
-        <field name="result_decimals">0</field>
-    </record>
-    <record
-        id="demo_parameter_method_sample_type_e_coli_subcontracted_surface_water"
-        model="medilab.parameter.method.sample.type"
-    >
-        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
-        <field name="parameter_method_id" ref="demo_parameter_method_e_coli_subcontracted" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
         <field name="unit_id" ref="demo_measurement_unit_cfu_100ml" />
         <field name="result_decimals">0</field>
     </record>

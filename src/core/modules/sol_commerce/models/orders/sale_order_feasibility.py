@@ -54,7 +54,7 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         in_time = fields.Selection(ANSWERS, string="In Time", compute="_compute_feasibility", groups="base.group_user")
         # What Sales does when the laboratory cannot finish in time, as a reason group.
         in_time_reason = fields.Char(compute="_compute_feasibility", groups="base.group_user")
-        # How many tests print without the accreditation or quality registration mark.
+        # How many tests print without the accreditation mark or the mark of a registration or designation.
         unmarked_tests = fields.Integer(compute="_compute_feasibility", groups="base.group_user")
         # How many tests of the confirmed order wait for the customer's agreement to a later date.
         waiting_agreement_count = fields.Integer(compute="_compute_waiting_agreement", groups="base.group_user")

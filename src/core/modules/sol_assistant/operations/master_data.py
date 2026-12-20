@@ -268,8 +268,8 @@ def registration_row(registration):
     "test_parameter.ways",
     "A test parameter by its id, with its ways of testing (in-house by a department or by a subcontractor, turnaround, "
     "duration, capacity, the sample types each applies to with unit, detection limits, accreditation and default), "
-    "the people authorized to test it, its limits in regulations and the quality registrations of its ways. A person "
-    "without Laboratory work is not given the people.",
+    "the people authorized to test it, its limits in regulations and the registrations and designations of its ways. "
+    "A person without Laboratory work is not given the people.",
     schema("parameter_id", "The test parameter's id"),
     TIER_READ,
     category=MASTER_DATA,

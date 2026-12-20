@@ -3,7 +3,7 @@ from pathlib import Path
 from odoo.fields import Command
 from odoo.modules.module import load_script
 from odoo.tests import TransactionCase, tagged
-from odoo.tools import SQL, convert_file
+from odoo.tools import convert_file
 
 from odoo.addons.sol_commerce.constants.models import (
     MODEL_PARAMETER_PRICE,
@@ -12,7 +12,7 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_SUBCONTRACT_COST,
 )
 from odoo.addons.sol_demo.demo_master_data import COMPANY, GC_NUMBERS, JOB_TITLES
-from odoo.addons.sol_demo.demo_plan_revisions import GC_METHOD_NAMES, GC_PRICE, GC_TURNAROUND
+from odoo.addons.sol_demo.demo_plan_revisions import GC_METHOD, GC_PRICE, GC_TURNAROUND
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CUSTOMER,
     MODEL_PARAMETER_AUTHORIZATION,
@@ -21,7 +21,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_PARTNER,
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_PARAMETER,
-    MODEL_TESTING_METHOD,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
@@ -64,7 +63,7 @@ class TestDemoMasterData(TransactionCase):
             with self.subTest(parameter=parameter.name):
                 way = self.way_of(parameter)
                 self.assertEqual(way.turnaround_days, GC_TURNAROUND)
-                self.assertEqual(way.method_id.with_context(lang=VIETNAMESE).name, GC_METHOD_NAMES[number])
+                self.assertEqual(way.method_id, self.env.ref(GC_METHOD))
                 product = self.product_of("parameter_id", parameter)
                 self.assertTrue(product.sale_ok)
                 self.assertEqual(product.list_price, GC_PRICE)
@@ -132,23 +131,14 @@ class TestDemoMasterDataMigration(TransactionCase):
 
     @classmethod
     def _older_gc_parameter(cls):
-        """A GC parameter as the earlier demo created it: no turnaround, price, Vietnamese names or second tester."""
+        """A GC parameter as the earlier demo created it: no turnaround, price or second tester."""
         env = cls.env
         chemistry = env.ref("sol_demo.demo_hr_department_chemistry")
         current = reference_as(env[MODEL_TEST_PARAMETER], "sol_demo.demo_test_parameter_gc_2")
         method = env[MODEL_PARAMETER_METHOD].search([("parameter_id", "=", current.id)]).method_id
-        env.flush_all()
-        env.cr.execute(
-            SQL(
-                "UPDATE %s SET name = jsonb_build_object('en_US', name->>'en_US') WHERE id = %s",
-                SQL.identifier(env[MODEL_TESTING_METHOD]._table),
-                method.id,
-            )
-        )
-        env.invalidate_all()
         parameter = env[MODEL_TEST_PARAMETER].create(
             {
-                "name": "Diazinon (older)",
+                "name": "Heptachlor (older)",
                 "group_ids": [Command.set(current.group_ids.ids)],
                 "main_group_id": current.main_group_id.id,
             }
@@ -203,7 +193,6 @@ class TestDemoMasterDataMigration(TransactionCase):
         self.assertEqual(self.lab_head.job_title, JOB_TITLES["sol_demo.demo_person_lab_head"])
         way = self.env[MODEL_PARAMETER_METHOD].search([("parameter_id", "=", self.parameter.id)])
         self.assertEqual(way.turnaround_days, GC_TURNAROUND)
-        self.assertEqual(way.method_id.with_context(lang=VIETNAMESE).name, GC_METHOD_NAMES[2])
         self.assertTrue(self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.parameter.id)]).sale_ok)
         price, authorizations, cost = self._gc_records()
         self.assertEqual(price.list_price, GC_PRICE)
@@ -224,7 +213,6 @@ class TestDemoMasterDataMigration(TransactionCase):
         self.lab_head.job_title = "Giám đốc Trung tâm"
         way = self.env[MODEL_PARAMETER_METHOD].search([("parameter_id", "=", self.parameter.id)])
         way.turnaround_days = 8
-        way.method_id.with_context(lang=VIETNAMESE).name = "Xác định diazinon bằng GC-ECD"
         self.env[MODEL_PARAMETER_PRICE].create(
             {
                 "parameter_id": self.parameter.id,
@@ -243,7 +231,6 @@ class TestDemoMasterDataMigration(TransactionCase):
         self.assertEqual(self.company.phone, "028 1111 2222")
         self.assertEqual(self.lab_head.job_title, "Giám đốc Trung tâm")
         self.assertEqual(way.turnaround_days, 8)
-        self.assertEqual(way.method_id.with_context(lang=VIETNAMESE).name, "Xác định diazinon bằng GC-ECD")
         price, authorizations, cost = self._gc_records()
         self.assertEqual(price.list_price, 500000)
         self.assertEqual(len(authorizations), 2)

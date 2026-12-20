@@ -85,7 +85,7 @@ describe("Accreditation by method, parameter and sample type", () => {
   });
 
   it("TC-F412-02: a sample test is accredited only when one scope line covers its method, parameter and sample type", () => {
-    // Lead by GF-AAS on bottled water is on an exact line; coliforms by membrane filtration on bottled water are covered
+    // Lead by GF-AAS on domestic water is on an exact line; coliforms by membrane filtration on bottled water are covered
     // through Drinking water.
     refAs(ADMINISTRATOR, "sol_demo.demo_sample_test_lead_today").then(({ id }) =>
       accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([true])),
@@ -95,12 +95,17 @@ describe("Accreditation by method, parameter and sample type", () => {
         expect(marks).to.deep.equal([true]),
       ),
     );
-    // SMEWW 3120 is on the certificate for bottled water, but not for lead.
+    // Cadmium by SMEWW 3120 on bottled water is on an exact line.
     refAs(ADMINISTRATOR, "sol_demo.demo_sample_test_lead_room_booked").then(({ id }) =>
-      accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([false])),
+      accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([true])),
     );
+    // H114 is on the certificate for food, which holds cabbage, but not for heptachlor.
+    accredited("medilab.parameter.method.sample.type", [["parameter_id.name", "ilike", "heptachlor"]]).then((marks) => {
+      expect(marks, "heptachlor ways").not.to.be.empty;
+      expect(marks).not.to.include(true);
+    });
     // A subcontracted test is outside the laboratory's scope.
-    refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_lead_subcontracted").then(({ id }) =>
+    refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_lead_aas_subcontracted").then(({ id }) =>
       accredited("medilab.sample.test", [["parameter_method_id", "=", id]]).then((marks) => {
         expect(marks, "subcontracted lead tests").not.to.be.empty;
         expect(marks).not.to.include(true);

@@ -36,7 +36,7 @@ export function pickupDay(locale = "en-CA") {
   });
 }
 
-// Lead twice and E. coli three times on bottled water: Lead needs an acidified polyethylene bottle and E. coli a chilled
+// Lead twice and E. coli three times on domestic water: Lead needs an acidified polyethylene bottle and E. coli a chilled
 // sterile glass bottle, so there are 3 samples: the first two in two sampling groups and the last in one.
 export const SAMPLING_LINES = [
   ["sol_demo.demo_test_parameter_lead", 2],
@@ -112,7 +112,7 @@ export const clearCarts = helper("clearCarts", function clearCarts(customer) {
     .then((ids) => ids.length && callAs(HEAD_OF_SALES, "sale.order", "action_sales_cancel", [ids]));
 });
 
-function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water") {
+function addSample(order, sampleType = "sol_demo.demo_sample_type_domestic_water") {
   let sampleTypeId;
   return refAs(SALES, sampleType)
     .then(({ id }) => {
@@ -120,7 +120,7 @@ function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water"
       return callAs(SALES, "medilab.order.sample", "create", [
         {
           order_id: order.id,
-          customer_sample_name: `Bottled water ${order.id}`,
+          customer_sample_name: `Domestic water ${order.id}`,
           sample_type_id: id,
           physical_state: "liquid",
         },

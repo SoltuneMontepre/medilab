@@ -24,13 +24,13 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
     _inherit = MODEL_RES_CONFIG_SETTINGS
 
     if not TYPE_CHECKING:
-        # Days before a quality registration expires when administrators are warned.
+        # Days before a registration or designation expires when administrators are warned.
         quality_registration_warning_days = fields.Integer(
             string="Expiry Warning (days)",
             config_parameter=QUALITY_REGISTRATION_WARNING_PARAMETER,
             default=DEFAULT_QUALITY_REGISTRATION_WARNING_DAYS,
-            help="Days before a quality registration expires when administrators are warned. They are warned again on "
-            "its last valid day.",
+            help="Days before a registration or designation expires when administrators are warned. They are warned "
+            "again on its last valid day.",
         )
         # Days before a machine's calibration ends within which its bookings warn.
         calibration_warning_days = fields.Integer(

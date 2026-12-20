@@ -9361,8 +9361,11 @@ msgstr "chỉ tiêu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "tests print without the accreditation or quality registration mark."
-msgstr "chỉ tiêu được in không có dấu công nhận hoặc dấu đăng ký chất lượng."
+msgid ""
+"tests print without the accreditation mark or the mark of a registration or "
+"designation."
+msgstr ""
+"chỉ tiêu được in không có dấu công nhận hoặc dấu của đăng ký hay chỉ định."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab

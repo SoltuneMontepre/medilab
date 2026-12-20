@@ -101,7 +101,7 @@ describe("SF-08 test parameters and chemicals (F-29, F-31)", () => {
     cy.signInAs("administrator");
     cy.openRecord("sol_demo.demo_testing_method_smeww_3113b");
     openTab("chemicals");
-    cy.get(".o_field_widget[name=chemical_ids] .o_data_row").should("contain", "HC-001").and("contain", "Nitric acid 65%");
+    cy.get(".o_field_widget[name=chemical_ids] .o_data_row").should("contain", "HC-001").and("contain", "Nitric acid");
     cy.openRecord("sol_demo.demo_chemical_nitric_acid");
     cy.get(".o_field_widget[name=method_ids] .o_data_row").should("contain", "SMEWW 3113B:2023").and("contain", "SMEWW 3120:2023");
   });
@@ -133,7 +133,7 @@ describe("SF-08 test parameters and chemicals (F-29, F-31)", () => {
       cy.expectRefusal({
         read: () => cy.readRecord(chemical, ["method_ids", "write_date"]),
         action: () => {
-          listActions("chemicals", "Nitric acid 65%");
+          listActions("chemicals", "Nitric acid");
           cy.contains(".o-dropdown--menu .o-dropdown-item", "Delete").click();
           cy.get(".modal-footer .btn-danger").click();
         },

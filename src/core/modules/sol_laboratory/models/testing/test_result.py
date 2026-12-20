@@ -72,8 +72,6 @@ SYSTEM_FIELDS = frozenset(
         "check_warning",
         "booking_id",
         "machine_id",
-        "source_version_id",
-        "source_line",
         *SOURCE_FIELDS,
         *LIMIT_FIELDS,
     }

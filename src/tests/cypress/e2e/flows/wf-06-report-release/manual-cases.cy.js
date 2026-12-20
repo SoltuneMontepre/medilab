@@ -397,7 +397,7 @@ describe("WF-06 manual test cases", () => {
   });
 
   it("MTC-WF06-022 keeps an expired regulation on the sample and issues the report only after the lab head confirms it as the comparison basis", () => {
-    refAs(ADMIN, "sol_demo.demo_regulation_qcvn_6_1").then((regulation) =>
+    refAs(ADMIN, "sol_demo.demo_regulation_qcvn_01_1_2024").then((regulation) =>
       signableDraft([
         ["request_id.sample_ids.regulation_id", "=", regulation.id],
         ["basis_confirmed_by_id", "=", false],

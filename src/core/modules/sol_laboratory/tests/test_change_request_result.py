@@ -35,12 +35,27 @@ class TestChangeRequestResult(ChangeRequestCase):
         self.sign(request)
         version = self.env[MODEL_TEST_RESULT].browse(request.new_document_id)
 
-        self.as_person(version, self.tester).value = 0.006
+        self.as_person(version, self.tester).write({"value": 0.006, "conclusion": "pass"})
         self.send(version)
         self.approve(version)
 
         self.assertEqual((version.status, self.test.status, self.request.status), ("approved", "approved", "completed"))
         self.assertEqual(self.report().result_ids, version)
+
+    def test_an_issued_report_keeps_showing_the_results_its_pdf_prints(self):
+        result = self.complete()
+        report = self.report()
+        self.assertEqual(report.printed_result_ids, result)
+        self.sign(report)
+        request = self.raise_on(result)
+
+        self.sign(request)
+
+        version = self.env[MODEL_TEST_RESULT].browse(request.new_document_id)
+        self.assertEqual(report.status, "issued")
+        self.assertEqual(report.result_ids, version)
+        self.assertEqual(report.printed_result_ids, result)
+        self.assertEqual(report.printed_result_ids.value, 0.008)
 
     def test_a_rejected_correction_of_a_reported_result_takes_another_change_request(self):
         result = self.complete()

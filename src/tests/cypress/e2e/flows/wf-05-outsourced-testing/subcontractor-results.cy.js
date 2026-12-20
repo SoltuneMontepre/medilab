@@ -20,7 +20,7 @@ describe("F-40 Subcontractor results", () => {
         });
         step("Its dispatch shows the tests, never the sample's customer");
         cy.contains("main table a", dispatch.code).click();
-        cy.contains("tr", test.code).should("contain", "Lead (Pb)");
+        cy.contains("tr", test.code).should("contain", "Cadmium (Cd)");
         cy.get("main").should("not.contain", test.sampleName).and("not.contain", test.customerName);
         cy.request(`/my/dispatches/${other.dispatch.id}`).should((response) => {
           expect(response.redirects, "sent back to the dispatches").not.to.be.empty;
@@ -44,7 +44,7 @@ describe("F-40 Subcontractor results", () => {
 
       step("The notice opens the dispatch's page");
       cy.location("pathname").should("eq", `/my/dispatches/${dispatch.id}`);
-      cy.contains("tr", test.code).should("contain", "Lead (Pb)");
+      cy.contains("tr", test.code).should("contain", "Cadmium (Cd)");
 
       step("The notice names the dispatch and its tests, never the sample's customer");
       cy.visit("/my/notifications");

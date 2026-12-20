@@ -58,7 +58,7 @@ describe("WF-02 manual test cases", () => {
       cy.contains(".o_data_row", request.code).click();
       step("The request is confirmed and lists its expected sample");
       cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Confirmed");
-      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", "Nước đóng chai 1");
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", "Nước sinh hoạt 1");
       cy.readRecord(request, ["code", "status", "committed_date", "report_language", "delivery_method", "sample_ids"]).then((read) => {
         expect(read.code, "request code").to.match(/^YC\.\d{2}\.\d{2}\.\d{4}$/);
         expect(read.status).to.equal("confirmed");

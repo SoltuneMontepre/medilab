@@ -23,6 +23,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.report_templates import (
     ARCHIVED,
     AVAILABLE,
+    CANDIDATE_ISSUED,
     CANDIDATE_PRINT_CONTEXT,
     CANDIDATE_REVIEW,
     DOCUMENT_TEST_REPORT,
@@ -36,7 +37,11 @@ from odoo.addons.sol_laboratory.constants.signing import (
     VERIFICATION_QR_PIXELS,
     VERIFY_PATH,
 )
-from odoo.addons.sol_laboratory.constants.xml_ids import REPORT_DRAFTS_FOLDER, TEST_REPORT_REPORT
+from odoo.addons.sol_laboratory.constants.xml_ids import (
+    REPORT_DRAFTS_FOLDER,
+    TEST_REPORT_REPORT,
+    TEST_RESULT_READER_GROUP,
+)
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, PRINT_LANGS, file_stem
 from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx, report_stamp
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_configured
@@ -106,6 +111,15 @@ class TestReport(models.Model, TestReportBase):
         # True when the installation has ONLYOFFICE, so the PDF is converted from a template version's DOCX; without
         # it, Odoo's own report renders the PDF and template versions do not apply.
         uses_templates = fields.Boolean(compute="_compute_uses_templates")
+        # The results the report shows: the versions its issued PDF prints once it is issued, so a later correction
+        # does not change what an issued version shows, and the reported results before.
+        printed_result_ids = fields.Many2many(
+            MODEL_TEST_RESULT,
+            string="Results",
+            compute="_compute_printed_result_ids",
+            compute_sudo=True,
+            groups=TEST_RESULT_READER_GROUP,
+        )
 
     _draft_file_unique = models.Constraint("UNIQUE(draft_file_id)", "A DOCX draft belongs to one test report.")
 
@@ -120,6 +134,14 @@ class TestReport(models.Model, TestReportBase):
 
     def _compute_uses_templates(self):
         self.uses_templates = is_editing_service_configured()
+
+    @api.depends("status", "result_ids", "candidate_ids.status", "candidate_ids.result_ids")
+    def _compute_printed_result_ids(self):
+        for report in self:
+            issued = report.candidate_ids.filtered(lambda candidate: candidate.status == CANDIDATE_ISSUED)[:1]
+            printed = issued.result_ids if report.status in ISSUED_STATUSES else issued.result_ids.browse()
+            # A report issued without a prepared PDF on record keeps no list of its own.
+            report.printed_result_ids = printed or report.result_ids
 
     def _candidate(self):
         """The prepared PDF waiting for review and signature; none once the report is issued."""

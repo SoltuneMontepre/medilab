@@ -179,7 +179,7 @@ describe("WF-03 manual test cases: task assignment and claiming", () => {
 
 describe("WF-03 manual test cases: booking proposal and head approval", () => {
   it("MTC-WF03-019 keeps the plan and the booking to the way of testing the customer accepted", () => {
-    assignedSample({ accepted: "sol_demo.demo_parameter_method_lead_icpoes" }).then(({ test }) => {
+    assignedSample({ parameter: PARAMETERS.cadmium, accepted: "sol_demo.demo_parameter_method_cadmium_icpoes" }).then(({ test }) => {
       step("The head of department reads the accepted way of testing and the booking the plan reserved");
       cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
@@ -189,7 +189,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
       cy.contains(".o_field_widget[name=booking_ids] .o_data_row", "ICP-OES 1").should("be.visible");
       step("The booking keeps to the accepted way");
       machineByCode("ICPOES-01").then((icpoes) =>
-        refAs(HEAD, "sol_demo.demo_parameter_method_lead_icpoes").then((accepted) => {
+        refAs(HEAD, "sol_demo.demo_parameter_method_cadmium_icpoes").then((accepted) => {
           openBooking(test, HEAD).should((booking) => {
             expect(booking.status).to.equal("scheduled");
             expect(booking.machine_id[0]).to.equal(icpoes.id);

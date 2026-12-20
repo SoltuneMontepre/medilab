@@ -66,7 +66,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
 
   it("TC-F38-02 lets the head outsource a test accepted in-house to a subcontractor with the same method, without the customer", () => {
     clearDrafts();
-    assignedTest("lead", { accepted: PARAMETERS.lead.sameMethod }).then((test) => {
+    assignedTest("cadmium", { accepted: PARAMETERS.cadmium.sameMethod }).then((test) => {
       // The internal due date is already past, so the scheduler suggests outsourcing it.
       step("The head of department accepts the suggestion for a test the customer accepted in-house by ICP-OES");
       cy.signInAs("head_of_chemistry");
@@ -76,14 +76,14 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
       openOutsource().within(() => {
         cy.get(".o_field_widget[name=parameter_method_id] input")
           .invoke("val")
-          .should("match", /^Lead \(Pb\) – SMEWW 3120:2023 \(.+\)$/);
+          .should("match", /^Cadmium \(Cd\) – SMEWW 3120:2023 \(.+\)$/);
         cy.get("button[name=action_outsource]").click();
       });
       step("Phương Bắc tests it, and the customer's accepted way stays");
       // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
       cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
-      refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((northern) =>
-        refAs(ADMINISTRATOR, PARAMETERS.lead.sameMethod).then((accepted) =>
+      refAs(ADMINISTRATOR, PARAMETERS.cadmium.way).then((northern) =>
+        refAs(ADMINISTRATOR, PARAMETERS.cadmium.sameMethod).then((accepted) =>
           cy.readRecord(test, ["status", "parameter_method_id", "accepted_method_id"]).should((read) => {
             expect(read.status).to.equal("outsourced");
             expect(read.parameter_method_id[0]).to.equal(northern.id);
@@ -96,10 +96,10 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
 
   it("TC-F38-02 never shows the customer a way of testing or the subcontractor in the cart", () => {
     clearCarts(CUSTOMERS.nuocSach);
-    step("The customer adds lead, which Chemistry and Phương Bắc both test by ICP-OES");
+    step("The customer adds cadmium, which Chemistry and Phương Bắc both test by ICP-OES");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Cadmium (Cd)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     step("The cart names no way of testing and no subcontractor");
     cy.get("select[name=parameter_method_id]").should("not.exist");

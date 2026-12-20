@@ -4,7 +4,9 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
+from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
 
 if TYPE_CHECKING:
@@ -67,6 +69,29 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 result.system_assessment = "review" if result.limit_text else "insufficient"
             else:
                 result.system_assessment = "fail" if result._outside_limits() else "pass"
+
+    def write(self, vals):
+        """A draft result whose measured value changes loses the text and the conclusion given for the value before,
+        unless the same save gives them again."""
+        changed = self.browse()
+        if "value" in vals:
+            changed = self.filtered(
+                lambda result: result.status == STATE_NONE and not self._same_value(result.value, vals["value"])
+            )
+        stale = {
+            field: False
+            for field in ("value_text", "conclusion", "conclusion_reason")
+            if field not in vals and any(changed.mapped(field))
+        }
+        written = super().write(vals)
+        if stale:
+            changed.sudo().write(stale)
+        return written
+
+    @staticmethod
+    def _same_value(before, after):
+        entered = [value is not False and value is not None for value in (before, after)]
+        return entered[0] == entered[1] and (not entered[0] or float_compare(before, after, precision_digits=12) == 0)
 
     @api.depends("conclusion", "system_assessment")
     def _compute_conclusion_overridden(self):

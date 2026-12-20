@@ -10,8 +10,7 @@ POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.46.0
 # The ways the migration lists that the demo data still seeds; it skips the others.
 TURNAROUNDS = {
     "lead_aas": 5,
-    "lead_subcontracted": 6,
-    "coliforms_mpn": 5,
+    "lead_aas_subcontracted": 6,
     "coliforms_colony": 4,
     "e_coli_membrane": 4,
     "e_coli_colony": 4,

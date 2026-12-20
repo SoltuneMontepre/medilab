@@ -20,7 +20,7 @@ class TestTestReportIssuance(ChangeRequestCase):
         """Approve the correction of a result, then send and approve its new version with the value."""
         self.sign(correction)
         version = self.env[MODEL_TEST_RESULT].browse(correction.new_document_id)
-        self.as_person(version, self.tester).value = value
+        self.as_person(version, self.tester).write({"value": value, "conclusion": "pass"})
         self.send(version)
         self.approve(version)
         return version
@@ -135,7 +135,7 @@ class TestTestReportIssuance(ChangeRequestCase):
         self.assertFalse(report_change.new_document_id)
         self.sign(correction)
         version = self.env[MODEL_TEST_RESULT].browse(correction.new_document_id)
-        self.as_person(version, self.tester).value = 0.006
+        self.as_person(version, self.tester).write({"value": 0.006, "conclusion": "pass"})
         self.send(version)
         self.assertEqual(report_change.status, "approved")
         self.approve(version)

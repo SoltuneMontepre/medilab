@@ -11,10 +11,10 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 FAILED_SAMPLE = ("Nước sông Đồng Nai trạm bơm Hóa An",)
 FAILED_REASON = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh; mẫu được mang về phòng thí nghiệm."
 DRAFT_SAMPLE = ("Nước kênh Nhiêu Lộc cầu Thị Nghè",)
-TURNAROUNDS = {"demo_parameter_method_lead_subcontracted": 6, "demo_parameter_method_chlorpyrifos_ug": 9}
+TURNAROUNDS = {"demo_parameter_method_lead_aas_subcontracted": 6, "demo_parameter_method_chlorpyrifos_ug": 9}
 SAIGON_EMAIL = "contact@saigon-analytical.example"
 SAIGON_CONTACT_EMAIL = "khoa.tran@saigon-analytical.example"
-# Cost of one lead test by SMEWW 3120 at Sài Gòn, excluding VAT, a little below Phương Bắc's for the same method.
+# Cost of one lead test by SMEWW 3113B at Sài Gòn, excluding VAT, a little below Phương Bắc's for the same method.
 SAIGON_LEAD_COST = 175000
 
 
@@ -29,7 +29,7 @@ def seed_dispatch_delivery(env):
             way.turnaround_days = days
     head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     courier = env.ref("sol_demo.demo_person_sample_delivery_staff")
-    northern = env.ref("sol_demo.demo_parameter_method_lead_subcontracted")
+    northern = env.ref("sol_demo.demo_parameter_method_lead_aas_subcontracted")
     today = fields.Date.today()
 
     failed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", FAILED_SAMPLE, BOTTLES)
@@ -68,7 +68,7 @@ def seed_dispatch_delivery(env):
             "turnaround_days": 5,
         }
     )
-    env.ref("sol_demo.demo_parameter_method_sample_type_lead_subcontracted_surface_water").copy(
+    env.ref("sol_demo.demo_parameter_method_sample_type_lead_aas_subcontracted_surface_water").copy(
         {"parameter_method_id": way.id, "is_default": False}
     )
     outsourced = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", DRAFT_SAMPLE, BOTTLES)

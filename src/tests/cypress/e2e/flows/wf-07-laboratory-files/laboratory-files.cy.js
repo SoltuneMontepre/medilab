@@ -20,7 +20,7 @@ import {
   sampleWithoutFolders,
 } from "./setup";
 
-// The bottled water in testing and the result file of its folders, which the tests only read.
+// The domestic water in testing and the result file of its folders, which the tests only read.
 const SEEDED_SAMPLE = "sol_demo.demo_sample_bottled_water_testing";
 const SEEDED_FILE = "Pb-ket-qua.xlsx";
 const FOLDER_RETENTION_PARAMETER = "sol_laboratory.laboratory_folder_retention_days";

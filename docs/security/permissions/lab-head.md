@@ -16,7 +16,7 @@ The lab head keeps the list of parameters each person may test, signs reports an
 
 ## Accreditation
 
-- Unlocks, with a reason, the in-house sample tests of every department that are outside the accreditation scope. Nobody else unlocks them; everyone who reads a sample test reads who unlocked it and why.
+- Unlocks, with a reason, the in-house sample tests of every department that are outside the accreditation scope. Nobody else unlocks them but the administrator, who holds every permission; everyone who reads a sample test reads who unlocked it and why.
 
 ## Priority reviews
 

@@ -35,8 +35,6 @@ model TestParameter {
   scope_lines       AccreditationScopeLineParameter[]
   /// People the Lab Head authorized to test the parameter.
   authorizations    ParameterAuthorization[]
-  /// Result file columns holding the parameter's measured value.
-  result_file_columns ResultFileColumn[]
 
   @@index([main_group_id])
   @@map("medilab_test_parameter")
@@ -227,14 +225,26 @@ model RegulationSampleType {
   @@map("medilab_regulation_sample_type_rel")
 }
 
-/// The procedure the laboratory follows to test a parameter. Trigram indexes on code and name serve search.
+/// The procedure the laboratory follows to test a parameter: a standard or an in-house method. Trigram indexes on code and name serve search.
 model TestingMethod {
   /// Row identifier.
   id         Int               @id @default(autoincrement())
-  /// Unique standard reference of the method, such as TCVN 6187-1:2009.
+  /// Unique reference of the method: the code of a standard, such as TCVN 6187-1:2009, or of an in-house procedure.
   code       String            @unique @db.VarChar
   /// Title of the standard in each language, such as "Water quality — Detection of coliforms".
   name       Json
+  /// standard, a method published by a standards body, or in_house, the laboratory's own procedure; standard by default.
+  origin             String    @default("standard") @db.VarChar
+  /// The published standard an in-house method refers to, such as TCVN 10912:2015; empty for a standard.
+  reference_standard String?   @db.VarChar
+  /// Web address of the method's official text, starting with http:// or https://.
+  official_url       String?   @db.VarChar
+  /// File name of the PDF of the method's text; the file itself is an attachment.
+  document_filename  String?   @db.VarChar
+  /// True while the method has no PDF of its text.
+  document_missing   Boolean?
+  /// True while a standard has neither its official text nor its PDF, or an in-house method has neither a reference standard nor its PDF.
+  source_missing     Boolean?
   /// The testing field the method belongs to.
   field_id   Int
   /// False when the method is archived.
@@ -616,8 +626,6 @@ model MeasurementUnit {
   expected_sampling ExpectedSampling[]
   /// Sample portions whose amount is in this unit.
   sample_portions   SamplePortion[]
-  /// Result file columns whose values are in the unit.
-  result_file_columns ResultFileColumn[]
 
   @@index([category_id])
   @@map("medilab_measurement_unit")
@@ -672,7 +680,7 @@ model ParameterMethod {
   subcontractor    Subcontractor?  @relation(fields: [subcontractor_id], references: [id], onDelete: Restrict)
   /// The department that tests it in-house.
   department       Department?     @relation(fields: [department_id], references: [id], onDelete: Restrict)
-  /// Quality registration dossiers that cover it.
+  /// Registrations and designations that cover it.
   registrations    QualityRegistrationParameterMethod[]
   /// Sample tests done this way.
   sample_tests     SampleTest[] @relation("SampleTestWay")
@@ -820,10 +828,6 @@ model Machine {
   active                Boolean                @default(true)
   /// True when a result measured on the machine is sent only once a file of its sample's folders is linked to it.
   raw_data_required     Boolean                @default(false)
-  /// The format of the files the machine saves, which a result's value is read from; empty when none is read.
-  result_file_format_id Int?
-  /// The format of the files the machine saves.
-  result_file_format    ResultFileFormat?      @relation(fields: [result_file_format_id], references: [id], onDelete: Restrict)
   /// Calibration, maintenance and repair records of the machine.
   services              MachineService[]
   /// Testing methods the machine runs, with the duration and capacity of each.
@@ -841,54 +845,7 @@ model Machine {
 
   @@index([next_calibration_date])
   @@index([location_id])
-  @@index([result_file_format_id])
   @@map("medilab_machine")
-}
-
-/// Định Dạng Tệp Kết Quả: how the table a machine saves as text is read: its separators, the column of the lab code and the column of each parameter.
-model ResultFileFormat {
-  /// Row identifier.
-  id                Int                @id @default(autoincrement())
-  /// Name of the format, unique, such as the instrument's export it reads.
-  name              String             @unique @db.VarChar
-  /// comma, semicolon or tab: the character between the columns of the file.
-  delimiter         String             @db.VarChar
-  /// point or comma: the character before the decimals of a number in the file.
-  decimal_separator String             @db.VarChar
-  /// Header of the column holding each row's lab code, compared without diacritics, letter case or punctuation.
-  sample_column     String             @db.VarChar
-  /// False when the format is archived.
-  active            Boolean            @default(true)
-  /// The column of each parameter the file holds.
-  columns           ResultFileColumn[]
-  /// The machines whose files are in this format.
-  machines          Machine[]
-
-  @@map("medilab_result_file_format")
-}
-
-/// Cột Tệp Kết Quả: the column of a result file format holding one parameter's measured value, and its unit.
-model ResultFileColumn {
-  /// Row identifier.
-  id           Int              @id @default(autoincrement())
-  /// The format the column belongs to.
-  format_id    Int
-  /// The parameter whose measured value the column holds.
-  parameter_id Int
-  /// Header of the column, compared without diacritics, letter case or punctuation, such as nong_do_ppb.
-  column       String           @db.VarChar
-  /// The unit of the values in the column; empty when they are in the unit of the result.
-  unit_id      Int?
-  /// The format the column belongs to.
-  format       ResultFileFormat @relation(fields: [format_id], references: [id], onDelete: Cascade)
-  /// The parameter whose value the column holds.
-  parameter    TestParameter    @relation(fields: [parameter_id], references: [id], onDelete: Restrict)
-  /// The unit of the values in the column.
-  unit         MeasurementUnit? @relation(fields: [unit_id], references: [id], onDelete: Restrict)
-
-  @@unique([format_id, parameter_id])
-  @@index([parameter_id])
-  @@map("medilab_result_file_column")
 }
 
 /// One calibration, maintenance or repair of a machine, done or planned. Only done records give the next calibration and maintenance dates.
@@ -1029,15 +986,17 @@ model ChemicalMethod {
   @@map("medilab_chemical_method_rel")
 }
 
-/// A quality registration dossier with an authority that covers some ways of testing; its mark is printed after the parameter name on the report. Trigram indexes on code and name serve search.
+/// A registration or designation the laboratory holds from an authority that covers some ways of testing; its mark is printed after the parameter name on the report. Trigram indexes on code and name serve search.
 model QualityRegistration {
   /// Row identifier.
   id                Int                                  @id @default(autoincrement())
-  /// Unique code of the dossier; filled from a sequence when left empty.
+  /// Unique code of the record; filled from a sequence when left empty.
   code              String                               @unique @db.VarChar
-  /// Dossier name in each language.
+  /// Name of the registration or designation in each language.
   name              Json
-  /// The ministry or body the dossier is registered with.
+  /// testing_registration, designation by a ministry, environmental_monitoring eligibility or other; other by default.
+  kind              String                               @default("other") @db.VarChar
+  /// The ministry or body that registered or designated the laboratory.
   issuing_authority String?                              @db.VarChar
   /// First day the registration is valid.
   valid_from        DateTime?                            @db.Date
@@ -1049,22 +1008,22 @@ model QualityRegistration {
   document_missing  Boolean?
   /// Mark printed after the name of each covered parameter on the report, such as (*).
   report_mark       String?                              @db.VarChar
-  /// False when the dossier is archived.
+  /// False when the record is archived.
   active            Boolean                              @default(true)
-  /// Parameter and method pairs the dossier covers.
+  /// Parameter and method pairs the record covers.
   parameter_methods QualityRegistrationParameterMethod[]
 
   @@index([valid_until])
   @@map("medilab_quality_registration")
 }
 
-/// Links quality registration dossiers to the parameter and method pairs they cover.
+/// Links registrations and designations to the parameter and method pairs they cover.
 model QualityRegistrationParameterMethod {
-  /// The dossier.
+  /// The registration or designation.
   registration_id     Int
   /// A parameter and method pair it covers.
   parameter_method_id Int
-  /// The dossier.
+  /// The registration or designation.
   registration        QualityRegistration @relation(fields: [registration_id], references: [id], onDelete: Cascade)
   /// The parameter and method pair.
   parameter_method    ParameterMethod     @relation(fields: [parameter_method_id], references: [id], onDelete: Restrict)
@@ -1508,12 +1467,6 @@ model TestResult {
   machine_id     Int?
   /// When the measurement started, taken from the booking's start and correctable by the lab QA.
   started_at     DateTime?
-  /// The linked file version the value was read from; empty when the tester typed the value.
-  source_version_id Int?
-  /// The line of that file the value was read from, header first.
-  source_line    Int?
-  /// The file version the value was read from.
-  source_version LaboratoryFileVersion? @relation(fields: [source_version_id], references: [id], onDelete: Restrict)
   /// True when the machine broke down or lost calibration during the booking, so the result keeps the data recorded until then.
   is_interrupted Boolean          @default(false)
   /// usable, retest or more_sample: the head of department's assessment of an interrupted result; empty until assessed and for a result not interrupted.
@@ -1575,7 +1528,6 @@ model TestResult {
   @@index([booking_id])
   @@index([parameter_method_id])
   @@index([status])
-  @@index([source_version_id])
   @@map("medilab_test_result")
 }
 
@@ -3754,8 +3706,6 @@ model LaboratoryFileVersion {
   restored_from      LaboratoryFileVersion? @relation("VersionRestore", fields: [restored_from_id], references: [id], onDelete: Restrict)
   /// Versions restored from this one.
   restores           LaboratoryFileVersion[] @relation("VersionRestore")
-  /// Results measured into this version.
-  results            TestResult[]
   /// The user who saved the version.
   user               User           @relation("VersionAuthor", fields: [user_id], references: [id], onDelete: Restrict)
   /// The device it came from.

@@ -106,7 +106,7 @@ describe("WF-02 Sample reception and handover", () => {
       // Staff see the containers expected from the accepted quotation before they record the actual handover.
       openTab("expected_sampling");
       cy.get(".o_field_widget[name=expected_sample_count]").should("contain", "1");
-      cy.get(".o_field_widget[name=expected_sampling_ids] .o_data_row").should("have.length", 1).and("contain", "Polyethylene bottle");
+      cy.get(".o_field_widget[name=expected_sampling_ids] .o_data_row").should("have.length", 1).and("contain", "Polyethylene, polypropylene or FEP bottle");
       choose("physical_state", "Liquid");
       cy.get(".o_field_widget[name=received_quantity]").should("not.exist");
       fillReceipt("Good");
@@ -121,7 +121,7 @@ describe("WF-02 Sample reception and handover", () => {
       step("Staff fill in the handover record, which the customer signs");
       fillHandoverRecord(request, sample, { listed: false, list: () => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords) }).then((record) => {
         // The line shows the containers and amounts expected beside the packaging chosen.
-        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_sampling]").should("contain", "Polyethylene bottle");
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_sampling]").should("contain", "Polyethylene, polypropylene or FEP bottle");
         cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").should("contain", "Bottle");
         callRefused("medilab.test.request", "action_print_labels", [[request.id]]).should("contain", "sign the handover record");
         // The customer signs on the phone of sample delivery staff.
@@ -938,7 +938,7 @@ describe("WF-02 feature acceptance criteria", () => {
           expect(html).to.match(/Due<\/div>\s*<div[^>]*>[^<]*\d{4}/);
           expect(html).to.match(/<img[^>]+(barcode|qr)/i);
           expect(html).not.to.contain("Nước Uống Sạch");
-          expect(html).not.to.contain("Nước đóng chai");
+          expect(html).not.to.contain("Nước sinh hoạt");
         });
     });
   });

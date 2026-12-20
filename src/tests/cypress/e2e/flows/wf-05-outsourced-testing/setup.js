@@ -10,17 +10,27 @@ export const TESTER = "demo.tester";
 const SUBCONTRACTOR = "demo.subcontractor";
 export const ADMINISTRATOR = "demo.administrator";
 
-// Parameters that sol_demo seeds with a subcontracted way of testing: lead by Công ty TNHH Kiểm nghiệm Phương Bắc, whose
-// person signs in as demo.subcontractor, and chlorpyrifos by Trung tâm Phân tích Dư lượng Miền Nam. Both are tested
+// Parameters that sol_demo seeds with a subcontracted way of testing: lead and cadmium by Công ty TNHH Kiểm nghiệm Phương
+// Bắc, whose person signs in as demo.subcontractor, and chlorpyrifos by Trung tâm Phân tích Dư lượng Miền Nam. Both are tested
 // in-house by Chemistry.
 export const PARAMETERS = {
+  // Lead is tested in-house on atomic absorption spectrometers, and by Phương Bắc with the same method.
   lead: {
     parameter: "sol_demo.demo_test_parameter_lead",
-    way: "sol_demo.demo_parameter_method_lead_subcontracted",
+    way: "sol_demo.demo_parameter_method_lead_aas_subcontracted",
     inHouse: "sol_demo.demo_parameter_method_lead_aas",
+    sameMethod: "sol_demo.demo_parameter_method_lead_aas",
+    sampleType: "sol_demo.demo_sample_type_domestic_water",
+    state: "liquid",
+  },
+  // Cadmium is tested in-house by ICP-OES and GF-AAS, and by Phương Bắc by ICP-OES.
+  cadmium: {
+    parameter: "sol_demo.demo_test_parameter_cadmium",
+    way: "sol_demo.demo_parameter_method_cadmium_subcontracted",
+    inHouse: "sol_demo.demo_parameter_method_cadmium_aas",
     // Chemistry's way with the method of Phương Bắc's way, ICP-OES.
-    sameMethod: "sol_demo.demo_parameter_method_lead_icpoes",
-    sampleType: "sol_demo.demo_sample_type_bottled_water",
+    sameMethod: "sol_demo.demo_parameter_method_cadmium_icpoes",
+    sampleType: "sol_demo.demo_sample_type_domestic_water",
     state: "liquid",
   },
   chlorpyrifos: {
@@ -33,7 +43,7 @@ export const PARAMETERS = {
 };
 
 export const ACTIONS = ".o_form_view .o_statusbar_buttons";
-export const REASON = "Máy AAS đang sửa, khách hàng cần kết quả chì trước hạn.";
+export const REASON = "Máy AAS đang sửa, khách hàng cần kết quả cadmi trước hạn.";
 
 // Opens the outsource dialog of the sample test form shown.
 export function openOutsource() {
@@ -91,7 +101,7 @@ function subcontractorOf(kind) {
 
 // The head of department cancels the subcontractor's draft dispatches, which a test outsourced next would otherwise
 // join.
-export const clearDrafts = helper("clearDrafts", function clearDrafts(kind = "lead") {
+export const clearDrafts = helper("clearDrafts", function clearDrafts(kind = "cadmium") {
   return subcontractorOf(kind)
     .then((id) =>
       callAs(HEAD, "medilab.subcontract.dispatch", "search", [
@@ -155,7 +165,7 @@ function confirmedOrderRequest(parameter, { sampleType, state, regulation, accep
 // regulation to compare the sample with, as external IDs; the regulation can also be a `{ model, id }`. `accepted` is
 // the external ID of the way of testing the customer accepted on the quotation, which the test keeps to; without it,
 // the in-house way with the method of the parameter's subcontracted way, so the test can be outsourced.
-export const assignedTest = helper("assignedTest", function assignedTest(kind = "lead", { days = 0, sample = {}, accepted } = {}) {
+export const assignedTest = helper("assignedTest", function assignedTest(kind = "cadmium", { days = 0, sample = {}, accepted } = {}) {
   const { parameter, sampleType, state } = { ...PARAMETERS[kind], ...sample };
   const test = { model: "medilab.sample.test", kind };
   const ids = { regulation: false };
@@ -205,7 +215,7 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
 
 // A sample test the scheduler suggests outsourcing, whose customer accepted the in-house way with the method of the
 // subcontractor's way; `sample` changes its sample as `assignedTest` takes it.
-export const suggestedTest = helper("suggestedTest", function suggestedTest(kind = "lead", sample = {}) {
+export const suggestedTest = helper("suggestedTest", function suggestedTest(kind = "cadmium", sample = {}) {
   return assignedTest(kind, { sample, accepted: PARAMETERS[kind].sameMethod }).then((test) =>
     callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["outsourcing_suggested"]]).then(([read]) => {
       expect(read.outsourcing_suggested, "outsourcing suggested").to.be.true;
@@ -254,12 +264,12 @@ const spareIcpOes = helper("spareIcpOes", function spareIcpOes() {
     });
 });
 
-// A lead test the scheduler does not suggest outsourcing, whose customer accepted the in-house way with the method of
+// A cadmium test the scheduler does not suggest outsourcing, whose customer accepted the in-house way with the method of
 // Phương Bắc's way, ICP-OES. A measurement past its end holds sol_demo's only ICP-OES, so the administrator first puts
 // a second one in use; `retireSpares` takes it out of use after the test.
 export const unsuggestedTest = helper("unsuggestedTest", function unsuggestedTest() {
   return spareIcpOes()
-    .then(() => assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }))
+    .then(() => assignedTest("cadmium", { days: 30, accepted: PARAMETERS.cadmium.sameMethod }))
     .then((test) =>
       callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["outsourcing_suggested"]]).then(([read]) => {
         expect(read.outsourcing_suggested, "outsourcing suggested").to.be.false;
@@ -278,7 +288,7 @@ export const outsourceDialog = helper("outsourceDialog", function outsourceDialo
 
 // The head of department accepts the suggestion through the outsource dialog; the test waits in a draft dispatch of
 // its own.
-export const outsourcedTest = helper("outsourcedTest", function outsourcedTest(kind = "lead", sample = {}) {
+export const outsourcedTest = helper("outsourcedTest", function outsourcedTest(kind = "cadmium", sample = {}) {
   clearDrafts(kind);
   let test;
   return suggestedTest(kind, sample)
@@ -297,7 +307,7 @@ export const outsourcedTest = helper("outsourcedTest", function outsourcedTest(k
 
 // The head of department sends the dispatch of an outsourced test with sample delivery staff, its results expected in
 // a week.
-export const sentDispatch = helper("sentDispatch", function sentDispatch(kind = "lead", sample = {}) {
+export const sentDispatch = helper("sentDispatch", function sentDispatch(kind = "cadmium", sample = {}) {
   let outsourced;
   return outsourcedTest(kind, sample)
     .then((made) => {
@@ -312,7 +322,7 @@ export const sentDispatch = helper("sentDispatch", function sentDispatch(kind = 
 });
 
 // A sent dispatch whose receipt the subcontractor's person confirmed on the portal.
-export const receivedDispatch = helper("receivedDispatch", function receivedDispatch(kind = "lead", sample = {}) {
+export const receivedDispatch = helper("receivedDispatch", function receivedDispatch(kind = "cadmium", sample = {}) {
   return sentDispatch(kind, sample).then((sent) => {
     const page = `/my/dispatches/${sent.dispatch.id}`;
     portalPostAs(SUBCONTRACTOR, page, `${page}/receive`, {});
@@ -344,7 +354,7 @@ export const subcontractorResult = helper("subcontractorResult", function subcon
 });
 
 // A received dispatch whose test has the subcontractor's result waiting for the head of department's approval.
-export const resultAwaitingApproval = helper("resultAwaitingApproval", function resultAwaitingApproval(kind = "lead", { sample = {}, value } = {}) {
+export const resultAwaitingApproval = helper("resultAwaitingApproval", function resultAwaitingApproval(kind = "cadmium", { sample = {}, value } = {}) {
   return receivedDispatch(kind, sample).then((sent) =>
     subcontractorResult(sent, value).then((result) => ({ ...sent, result })),
   );

@@ -119,6 +119,18 @@ class TestDepartmentHandover(RequestCase):
 
         self.assertTrue(self.sample.label_printed_at)
 
+    def test_the_handover_dialog_prints_labels_without_the_document_layout(self):
+        # An administrator of a company with no document layout gets the labels, not Odoo's layout configurator.
+        self.env.company.external_report_layout_id = False
+        self.signed(self.sample)
+        sample = self.receive()
+        wizard = self.env[MODEL_DEPARTMENT_HANDOVER].create({"sample_ids": [Command.set(sample.ids)]})
+
+        action = wizard.action_print_label()
+
+        self.assertEqual(action["type"], "ir.actions.report")
+        self.assertTrue(sample.label_printed_at)
+
     def test_handing_over_an_unlabelled_sample_or_to_a_department_that_tests_none_of_it_is_refused(self):
         sample = self.receive()
 

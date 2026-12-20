@@ -38,8 +38,8 @@ def seed_subcontractor_upload(env):
         [
             f"{dispatch.subcontractor_id.partner_id.name}, {dispatch.subcontractor_id.accreditation_number}",
             f"Mẫu: {sample.code}, phiếu gửi {dispatch.code}",
-            "Chỉ tiêu: Chì (Pb), SMEWW 3120 B, ICP-OES",
-            "Kết quả: 4,6 µg/L (LOQ 3 µg/L)",
+            "Chỉ tiêu: Chì (Pb), SMEWW 3113B, GF-AAS",
+            "Kết quả: 0,006 mg/L (LOQ 0,003 mg/L)",
         ],
     )
     version = portal._portal_upload(sample.id, REPORT_NAME, report)

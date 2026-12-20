@@ -8,20 +8,20 @@ const HEAD_OF_SALES = "demo.head_of_sales";
 const ACCOUNTANT = "demo.accountant";
 const ADMIN = "demo.administrator";
 const LEAD = "sol_demo.demo_test_parameter_lead";
-const BOTTLED_WATER = "sol_demo.demo_sample_type_bottled_water";
+const DOMESTIC_WATER = "sol_demo.demo_sample_type_domestic_water";
 // Lead (Pb) costs 280,000 VND, with 10% VAT.
 const LEAD_TOTAL = 308000;
 const ACTIONS = ".o_statusbar_buttons";
 const DIALOG = ".modal:visible";
 
 // An order Sales creates in Sales > Orders for a customer who comes to the counter and brings the samples: Lead (Pb) on
-// bottled water, already claimed by its salesperson.
+// domestic water, already claimed by its salesperson.
 function salesOrder(customer) {
   const order = { model: "sale.order" };
   const refs = {};
   refAs(SALES, customer.company).then(({ id }) => (refs.customer = id));
   refAs(SALES, customer.contact).then(({ id }) => (refs.contact = id));
-  refAs(SALES, BOTTLED_WATER).then(({ id }) => (refs.sampleType = id));
+  refAs(SALES, DOMESTIC_WATER).then(({ id }) => (refs.sampleType = id));
   parameterProduct(LEAD).then((id) => (refs.product = id));
   cy.then(() =>
     callAs(
@@ -42,7 +42,7 @@ function salesOrder(customer) {
   ).then((id) => (order.id = id));
   cy.then(() =>
     callAs(SALES, "medilab.order.sample", "create", [
-      { order_id: order.id, customer_sample_name: `Bottled water ${order.id}`, sample_type_id: refs.sampleType, physical_state: "liquid" },
+      { order_id: order.id, customer_sample_name: `Domestic water ${order.id}`, sample_type_id: refs.sampleType, physical_state: "liquid" },
     ]),
   ).then((sampleId) =>
     callAs(SALES, "sale.order", "read", [[order.id], ["order_line"]]).then(([read]) =>
@@ -129,7 +129,7 @@ describe("WF-01 manual test cases", () => {
     step("The customer has Lead (Pb) in the cart and is on Your details");
     cy.signInAs("customer");
     cy.visit("/catalog");
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
     step("The customer chooses Pickup by the laboratory and clears the pickup address");

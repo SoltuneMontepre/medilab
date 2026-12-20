@@ -108,7 +108,7 @@
     </record>
     <record id="demo_task_sample_test_coliforms" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name">Coliforms on a bottled water sample</field>
+        <field name="name">Coliforms on a domestic water sample</field>
         <field name="department_id" ref="demo_hr_department_microbiology" />
         <field name="deadline" eval="(DateTime.now() + relativedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="document_model">medilab.sample.test</field>
@@ -222,7 +222,7 @@
     </record>
     <record id="demo_task_sample_test_lead_room_booked" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_room_booked')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_room_booked')).code + ': Cadmium (Cd)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -233,7 +233,7 @@
     </record>
     <record id="demo_task_sample_test_lead_room_waiting" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_room_waiting')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_room_waiting')).code + ': Cadmium (Cd)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -244,7 +244,7 @@
     </record>
     <record id="demo_task_sample_test_icpoes_lead_1" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Copper (Cu)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -266,7 +266,7 @@
     </record>
     <record id="demo_task_sample_test_icpoes_arsenic_1" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Arsenic (As)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_1')).code + ': Nickel (Ni)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -277,7 +277,7 @@
     </record>
     <record id="demo_task_sample_test_icpoes_lead_2" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Copper (Cu)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -299,7 +299,7 @@
     </record>
     <record id="demo_task_sample_test_icpoes_arsenic_2" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Arsenic (As)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_2')).code + ': Nickel (Ni)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -337,7 +337,7 @@
     </record>
     <record id="demo_task_sample_test_lead_overrun" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overrun')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overrun')).code + ': Cadmium (Cd)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -348,7 +348,7 @@
     </record>
     <record id="demo_task_sample_test_lead_overrun_next" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overrun_next')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_lead_overrun_next')).code + ': Cadmium (Cd)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -381,7 +381,7 @@
     </record>
     <record id="demo_task_sample_test_icpoes_lead_3" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_test" />
-        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_3')).code + ': Lead (Pb)'" />
+        <field name="name" model="medilab.sample" eval="obj(ref('demo_sample_icpoes_metals_3')).code + ': Copper (Cu)'" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
         <field name="assignee_id" ref="demo_person_chemistry_tester" />
         <field name="assigned_by_id" ref="demo_person_head_of_chemistry" />
@@ -426,7 +426,7 @@
     <!-- Times are UTC: 01:00 is 08:00 in Vietnam. -->
     <record id="demo_task_sample_collection_started" model="medilab.task">
         <field name="type_id" ref="sol_laboratory.task_type_sample_collection" />
-        <field name="name">Collect La Vie bottled water at Nước Sạch</field>
+        <field name="name">Collect water samples at Nước Sạch</field>
         <field name="assignee_id" ref="demo_person_sample_delivery_staff" />
         <field name="status">in_progress</field>
         <field name="place">12 Nguyễn Văn Cừ, Phường 4, Quận 5, Hồ Chí Minh</field>
