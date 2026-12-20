@@ -4,7 +4,7 @@
         <field name="name">medilab.onboarding.staged.record.list</field>
         <field name="model">medilab.onboarding.staged.record</field>
         <field name="arch" type="xml">
-            <list duplicate="0" create="0" delete="0">
+            <list duplicate="0" create="0" delete="0" expand="1">
                 <header>
                     <button
                         name="action_accept"
@@ -31,10 +31,16 @@
                         groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
                     />
                 </header>
-                <field name="kind" />
+                <field name="attention" column_invisible="1" />
+                <field name="kind" width="[120]" />
                 <field name="external_key" optional="hide" />
-                <field name="display_value" width="[280]" />
-                <field name="action" />
+                <field name="display_value" width="[220]" />
+                <field name="proposal" width="[200]" />
+                <field
+                    name="attention_note"
+                    decoration-danger="attention == 'input'"
+                    decoration-warning="attention == 'match'"
+                />
                 <field
                     name="state"
                     widget="badge"
@@ -43,10 +49,7 @@
                     decoration-danger="state == 'rejected'"
                     decoration-muted="state == 'superseded'"
                 />
-                <field name="match_suggested" string="Suggested" optional="show" />
-                <field name="match_note" optional="show" />
                 <field name="page_url" widget="url" optional="hide" />
-                <field name="error" optional="show" />
             </list>
         </field>
     </record>
@@ -266,22 +269,41 @@
                             icon="list"
                         />
                     </div>
+                    <div class="oe_title">
+                        <h1><field name="display_value" /></h1>
+                        <label for="proposal" />
+                        <field name="proposal" class="fw-bold" />
+                    </div>
                     <group>
-                        <group>
+                        <group string="From the Source">
                             <field name="kind" readonly="1" />
+                            <field name="source_summary" string="Values" readonly="1" />
+                            <field name="sector_id" readonly="1" invisible="not sector_id" options="{'no_open': True}" />
                             <field name="external_key" readonly="1" />
                             <field name="page_url" widget="url" />
                             <field name="page_fetched_at" />
                         </group>
-                        <group>
-                            <field name="reject_reason" invisible="state != 'rejected'" />
-                            <field name="reviewed_by_id" invisible="not reviewed_by_id" />
-                            <field name="reviewed_at" invisible="not reviewed_at" />
-                            <field name="error" invisible="not error" />
-                        </group>
-                    </group>
-                    <group string="Values">
-                        <group>
+                        <group string="In Laboratory">
+                            <field name="action" readonly="1" />
+                            <field name="match_ref" readonly="state != 'to_review'" />
+                            <field name="match_suggested" invisible="1" />
+                            <field name="match_note" invisible="not match_note" />
+                            <div colspan="2" class="mb-3" invisible="not match_suggested or state != 'to_review'">
+                                <button
+                                    name="action_confirm_match"
+                                    type="object"
+                                    string="Confirm match"
+                                    class="btn-primary me-2"
+                                    groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                                />
+                                <button
+                                    name="action_clear_matches"
+                                    type="object"
+                                    string="Clear match"
+                                    class="btn-secondary"
+                                    groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                                />
+                            </div>
                             <field
                                 name="code"
                                 invisible="kind not in ('certificate', 'testing_field', 'testing_method')"
@@ -313,9 +335,11 @@
                                 readonly="state != 'to_review'"
                                 options="{'no_create': True}"
                             />
-                        </group>
-                        <group>
-                            <field name="source_summary" readonly="1" />
+                            <field name="changes" readonly="1" invisible="action != 'update'" />
+                            <field name="error" invisible="not error" />
+                            <field name="reject_reason" invisible="state != 'rejected'" />
+                            <field name="reviewed_by_id" invisible="not reviewed_by_id" />
+                            <field name="reviewed_at" invisible="not reviewed_at" />
                         </group>
                     </group>
                     <group string="Scope Line" invisible="kind != 'scope_line'">
@@ -348,26 +372,6 @@
                             </list>
                         </field>
                     </group>
-                    <group string="Changes" invisible="action != 'update'">
-                        <field name="changes" nolabel="1" colspan="2" readonly="1" />
-                    </group>
-                    <group string="Match">
-                        <group>
-                            <field name="action" readonly="1" />
-                            <field name="match_ref" readonly="state != 'to_review'" />
-                            <field name="match_suggested" invisible="1" />
-                            <field name="match_note" invisible="not match_note" />
-                        </group>
-                        <group invisible="not match_suggested or state != 'to_review'">
-                            <button
-                                name="action_confirm_match"
-                                type="object"
-                                string="Confirm match"
-                                class="btn-primary"
-                                groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
-                            />
-                        </group>
-                    </group>
                 </sheet>
             </form>
         </field>
@@ -385,8 +389,13 @@
                 <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]" />
                 <filter name="superseded" string="Superseded" domain="[('state', '=', 'superseded')]" />
                 <separator />
+                <filter name="needs_input" string="Needs Your Input" domain="[('attention', '=', 'input')]" />
+                <filter name="needs_match" string="Matches to Confirm" domain="[('attention', '=', 'match')]" />
+                <filter name="ready" string="Ready to Accept" domain="[('attention', '=', 'ready')]" />
+                <separator />
                 <filter name="scope_lines" string="Scope Lines" domain="[('kind', '=', 'scope_line')]" />
                 <group>
+                    <filter name="group_attention" string="Needs" context="{'group_by': 'attention'}" />
                     <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}" />
                     <filter name="group_action" string="Action" context="{'group_by': 'action'}" />
                     <filter name="group_run" string="Run" context="{'group_by': 'run_id'}" />
@@ -400,6 +409,6 @@
         <field name="res_model">medilab.onboarding.staged.record</field>
         <field name="path">staged-records</field>
         <field name="view_mode">list,form</field>
-        <field name="context">{'search_default_to_review': 1, 'search_default_group_kind': 1}</field>
+        <field name="context">{'search_default_to_review': 1, 'search_default_group_attention': 1}</field>
     </record>
 </odoo>

@@ -143,6 +143,11 @@ msgid "Accepted At"
 msgstr "Thời điểm chấp nhận"
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__proposal
+msgid "Accepting Will"
+msgstr "Khi chấp nhận"
+
+#. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_accreditation_certificate
 msgid "Accreditation Certificate"
 msgstr "Giấy chứng nhận công nhận"
@@ -227,7 +232,6 @@ msgstr "Giấy chứng nhận"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__changes
-#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Changes"
 msgstr "Thay đổi"
 
@@ -251,6 +255,11 @@ msgstr "Hãy chọn tổ chức, ngành hoặc tệp phạm vi công nhận cầ
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Clear"
+msgstr "Bỏ khớp"
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+msgid "Clear match"
 msgstr "Bỏ khớp"
 
 #. module: sol_onboarding
@@ -364,6 +373,12 @@ msgstr "Tạo một lượt thu thập, chọn phòng thí nghiệm của bạn 
 #: model:medilab.permission,name:sol_onboarding.permission_onboarding_run_create_all
 msgid "Create collection runs"
 msgstr "Tạo lượt thu thập"
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_triage.py:0
+msgid "Create new"
+msgstr "Tạo mới"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__create_uid
@@ -506,6 +521,11 @@ msgid "Food"
 msgstr "Thực phẩm"
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+msgid "From the Source"
+msgstr "Từ nguồn"
+
+#. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "From the list"
 msgstr "Theo danh sách"
@@ -535,6 +555,11 @@ msgstr "Tên miền"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__id
 msgid "ID"
 msgstr "ID"
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+msgid "In Laboratory"
+msgstr "Trong phòng thí nghiệm"
 
 #. module: sol_onboarding
 #. odoo-python
@@ -628,6 +653,12 @@ msgstr "Liên kết"
 
 #. module: sol_onboarding
 #. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_triage.py:0
+msgid "Link to \"%(name)s\""
+msgstr "Liên kết với \"%(name)s\""
+
+#. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/subcontractor.py:0
 msgid "Listed as %s."
 msgstr "Có trong danh sách với tên %s."
@@ -652,7 +683,6 @@ msgstr "Cần nhóm chính"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_ref
-#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Match"
 msgstr "Khớp với"
 
@@ -660,6 +690,12 @@ msgstr "Khớp với"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_score
 msgid "Match Score"
 msgstr "Điểm khớp"
+
+#. module: sol_onboarding
+#: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__attention__match
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
+msgid "Matches to Confirm"
+msgstr "Cần xác nhận khớp"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_material
@@ -691,6 +727,23 @@ msgstr "Khóa phương pháp"
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__name
 msgid "Name"
 msgstr "Tên"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__attention
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
+msgid "Needs"
+msgstr "Việc cần làm"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__attention_note
+msgid "Needs You"
+msgstr "Cần xử lý"
+
+#. module: sol_onboarding
+#: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__attention__input
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
+msgid "Needs Your Input"
+msgstr "Cần bổ sung"
 
 #. module: sol_onboarding
 #. odoo-python
@@ -910,6 +963,12 @@ msgstr "Xem lượt thu thập"
 #: model:medilab.permission,name:sol_onboarding.permission_onboarding_staged_record_read_all
 msgid "Read staged records"
 msgstr "Xem bản ghi chờ duyệt"
+
+#. module: sol_onboarding
+#: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__attention__ready
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
+msgid "Ready to Accept"
+msgstr "Sẵn sàng chấp nhận"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_reject__reason
@@ -1182,11 +1241,6 @@ msgid "Subcontractor"
 msgstr "Thầu phụ"
 
 #. module: sol_onboarding
-#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
-msgid "Suggested"
-msgstr "Gợi ý"
-
-#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__suggested_by
 msgid "Suggested By"
 msgstr "Gợi ý bởi"
@@ -1359,6 +1413,12 @@ msgstr "Đơn vị theo danh sách"
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__action__update
 msgid "Update"
 msgstr "Cập nhật"
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_triage.py:0
+msgid "Update \"%(name)s\""
+msgstr "Cập nhật \"%(name)s\""
 
 #. module: sol_onboarding
 #. odoo-python

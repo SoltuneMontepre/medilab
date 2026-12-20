@@ -122,6 +122,18 @@ The key of a staged record is its adapter's key for it at the source, such as a 
 
 Matching an existing Laboratory record runs when a record is staged and again when its values are edited. Accepting matches again each record, and each method of its scope, that proposes to create a certificate or method whose code Laboratory has since been given: one with the same values is linked, and one with other values proposes an update and stays to review with a message. Codes are compared after removing spaces and folding case and compatibility forms, such as full-width digits; the name of a sample type or test parameter that is the same apart from case and runs of spaces matches and is compared as the same, a testing field's name that is the very same matches, other names match by trigram similarity, as a suggestion whose similarity is kept as its score and shown as a note, such as `82% similar to "Petrol"`; a code or same-name match scores 1. The lists confirm or clear the suggested matches of the selected records at once, and for a scope line those of its method, sample type and parameters still to review; records not to review are left as they are. Upgrading the module scores the suggested matches still to review; installing the module creates the `pg_trgm` extension when the database lacks it.
 
+### Review groups
+
+A staged record keeps what it waits for in `attention`, stored so that the list groups and filters by it: empty unless the record is to review, then `match`, `input` or `ready`, the order of the groups being `input`, `match`, `ready`.
+
+- `match`: its match is suggested, or it is a scope line with a need that is to review with a suggested match.
+- `input`: otherwise, it has the message of a refused accept, or it is a scope line that is not complete.
+- `ready`: any other.
+
+The value follows the record's status, message and match and, for a scope line, its completeness and its staged parameters. A scope line names its method and its sample type by key, which no dependency follows, so a write of a staged sample type's suggested match computes the scope lines to review again; a method matches by code and is never a suggestion. Upgrading the module fills the value of the records staged before.
+
+What accepting does (`Create new`, `Link to "<record>"`, `Update "<record>"`) and why a record is not ready (its message, else its match note) are computed on read, in the reader's language.
+
 ### Accepting
 
 A scope line opens from its certificate's list in a form of its own, with the row as the list gives it on one side, read from its source values and its certificate's, and on the other the staged records accepting it needs, each with its action and match note and buttons that confirm or clear that record's match, then the values to complete and the limit rows. The other kinds open in the general form.

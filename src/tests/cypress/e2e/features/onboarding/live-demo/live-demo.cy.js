@@ -35,7 +35,12 @@ describe("Onboarding live demo", () => {
 
     step("The certificate's scope lines come with suggested parameters");
     cy.contains(".o_control_panel button", "Staged Records").click();
-    cy.contains(".o_group_name", "Certificate").click();
+    // The list opens grouped by what each record needs; among hundreds of lines the certificate is found by kind.
+    cy.contains(".o_searchview_facet", "Needs").find(".o_facet_remove").click();
+    cy.get(".o_searchview_dropdown_toggler").click();
+    cy.contains(".o-dropdown--menu .o-dropdown-item", /^Kind$/).click();
+    cy.get(".o_searchview_dropdown_toggler").click();
+    cy.contains(".o_group_name", "Certificate").should("be.visible");
     // The row's page address is a link, so the row is opened from its kind.
     cy.contains(".o_data_row", CERTIFICATE).find("td[name=kind]").click();
     cy.get("button[name=action_open_scope_lines]").click();

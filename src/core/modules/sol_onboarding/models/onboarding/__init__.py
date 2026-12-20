@@ -19,6 +19,7 @@ from . import (
     onboarding_staged_record_review,
     onboarding_staged_record_scope_line,
     onboarding_staged_record_staging,
+    onboarding_staged_record_triage,
     sample_type,
     subcontractor,
     test_parameter,
