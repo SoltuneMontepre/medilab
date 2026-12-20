@@ -10923,7 +10923,6 @@ msgstr "Tổng đơn hàng"
 msgid "Tell the customer why, when declining."
 msgstr "Cho khách hàng biết lý do khi từ chối."
 
-
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
 msgid "Mark as Resolved"
@@ -10950,6 +10949,7 @@ msgid "Opened by the Customer"
 msgstr "Do khách hàng mở"
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/support/support_request.py:169
 msgid "%s is not closed."
 msgstr "%s chưa được đóng."
@@ -10975,16 +10975,20 @@ msgid "Any sample delivery staff"
 msgstr "Bất kỳ nhân viên giao nhận mẫu"
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:622
 msgid "The sample collection task was given to %s."
 msgstr "Nhiệm vụ thu mẫu đã được giao cho %s."
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:586
 msgid "%(person)s is not in the role of %(role)s."
 msgstr "%(person)s không thuộc vai trò %(role)s."
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:589
 msgid "Choose who collects the samples for one order at a time."
 msgstr "Chỉ chọn người thu mẫu cho một đơn hàng mỗi lần."
+

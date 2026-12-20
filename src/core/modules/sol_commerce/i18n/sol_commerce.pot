@@ -10384,7 +10384,6 @@ msgstr ""
 msgid "Tell the customer why, when declining."
 msgstr ""
 
-
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
 msgid "Mark as Resolved"
@@ -10411,6 +10410,7 @@ msgid "Opened by the Customer"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/support/support_request.py:169
 msgid "%s is not closed."
 msgstr ""
@@ -10436,16 +10436,20 @@ msgid "Any sample delivery staff"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:622
 msgid "The sample collection task was given to %s."
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:586
 msgid "%(person)s is not in the role of %(role)s."
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:589
 msgid "Choose who collects the samples for one order at a time."
 msgstr ""
+
