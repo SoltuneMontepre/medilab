@@ -40,9 +40,9 @@ def migrate(cr, _version):
             env["ir.model.data"].search([("model", "=", record._name), ("res_id", "=", record.id)]).unlink()
             record.unlink()
     parameters = env[MODEL_IR_CONFIG_PARAMETER].sudo()
-    days = parameters.get_param(OLD_WARNING_PARAMETER)
-    if days is not None:
-        parameters.set_param(CERTIFICATE_WARNING_PARAMETER, days)
+    days = parameters.get_str(OLD_WARNING_PARAMETER)
+    if days:
+        parameters.set_str(CERTIFICATE_WARNING_PARAMETER, days)
         parameters.search([("key", "=", OLD_WARNING_PARAMETER)]).unlink()
     for xmlid, name in RENAMED.items():
         record = env.ref(xmlid, raise_if_not_found=False)
