@@ -57,10 +57,10 @@
                     <div class="alert alert-warning" role="alert" invisible="not lapsed">
                         This accreditation's renewal is pending. Its tests go on unlocked but not accredited, and the reports of results entered now are held from customers until quality assurance approves an accreditation risk assessment naming the renewed certificate.
                     </div>
-                    <div class="oe_title">
+                    <div class="oe_title mb-3">
                         <label for="code" />
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h1 class="flex-grow-1"><field name="code" /></h1>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                            <h1 class="flex-grow-1 mb-0"><field name="code" /></h1>
                             <field
                                 name="status"
                                 widget="badge"
@@ -72,7 +72,7 @@
                         </div>
                         <field name="name" placeholder="Name, such as the title of the registration" />
                     </div>
-                    <group>
+                    <group class="mb-0">
                         <group>
                             <field name="kind" />
                             <field name="issuing_body" />
@@ -80,9 +80,9 @@
                         <group>
                             <label for="valid_from" />
                             <div class="d-flex align-items-center gap-2">
-                                <field name="valid_from" nolabel="1" />
-                                <span class="text-muted">→</span>
-                                <field name="valid_until" nolabel="1" />
+                                <field name="valid_from" nolabel="1" class="flex-fill" />
+                                <span class="text-muted flex-shrink-0">→</span>
+                                <field name="valid_until" nolabel="1" class="flex-fill" />
                             </div>
                             <field name="report_mark" placeholder="(*)" />
                         </group>
@@ -94,22 +94,22 @@
                     </div>
                     <notebook>
                         <page string="Scope" name="scope">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                <div class="d-flex flex-wrap gap-2">
-                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
-                                        <span class="fw-bold fs-5"><field name="scope_line_count" nolabel="1" /></span>
+                            <div class="d-flex align-items-center justify-content-between gap-3 mb-3 mt-2">
+                                <div class="d-flex align-items-center gap-3 flex-wrap text-nowrap">
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_line_count" nolabel="1" /></span>
                                         <label for="scope_line_count" class="text-muted small mb-0" />
                                     </div>
-                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
-                                        <span class="fw-bold fs-5"><field name="scope_method_count" nolabel="1" /></span>
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_method_count" nolabel="1" /></span>
                                         <label for="scope_method_count" class="text-muted small mb-0" />
                                     </div>
-                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
-                                        <span class="fw-bold fs-5"><field name="scope_parameter_count" nolabel="1" /></span>
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_parameter_count" nolabel="1" /></span>
                                         <label for="scope_parameter_count" class="text-muted small mb-0" />
                                     </div>
-                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
-                                        <span class="fw-bold fs-5"><field name="scope_sample_type_count" nolabel="1" /></span>
+                                    <div class="d-inline-flex align-items-center gap-1 border rounded px-3 py-1 bg-view">
+                                        <span class="fw-bold"><field name="scope_sample_type_count" nolabel="1" /></span>
                                         <label for="scope_sample_type_count" class="text-muted small mb-0" />
                                     </div>
                                 </div>
@@ -118,7 +118,7 @@
                                     type="object"
                                     string="Import Scope Lines"
                                     icon="upload"
-                                    class="btn-primary"
+                                    class="btn-primary flex-shrink-0"
                                 />
                             </div>
                             <field name="scope_line_ids">
