@@ -57,7 +57,7 @@
                     <div class="alert alert-warning" role="alert" invisible="not lapsed">
                         This accreditation's renewal is pending. Its tests go on unlocked but not accredited, and the reports of results entered now are held from customers until quality assurance approves an accreditation risk assessment naming the renewed certificate.
                     </div>
-                    <div class="oe_title mb-3">
+                    <div class="oe_title">
                         <label for="code" />
                         <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
                             <h1 class="flex-grow-1 mb-0"><field name="code" /></h1>
