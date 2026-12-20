@@ -129,12 +129,27 @@
                         class="btn-success"
                         invisible="not can_confirm_collection_arrival"
                     />
+                    <field name="trip_signed" invisible="1" />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Record Handover"
+                        class="btn-primary"
+                        invisible="not can_open_trip_record or trip_signed"
+                    />
                     <button
                         name="action_open_trip_record"
                         type="object"
                         string="Handover Record"
                         class="btn-secondary"
-                        invisible="not can_open_trip_record"
+                        invisible="not can_open_trip_record or not trip_signed"
+                    />
+                    <button
+                        name="action_undo_collection_start"
+                        type="object"
+                        string="Undo"
+                        confirm="The samples go back to expected and the draft handover record is deleted."
+                        invisible="not can_fail_collection"
                     />
                     <button
                         name="action_open_collection_failure"

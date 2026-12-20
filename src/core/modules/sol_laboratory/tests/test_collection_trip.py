@@ -209,6 +209,35 @@ class TestCollectionTrip(RequestCase):
 
         self.assertEqual(self.sample.status, "collecting")
 
+    def test_undoing_the_start_returns_the_samples_and_the_task_until_the_customer_signs(self):
+        record = self.start()
+        staff_task = self.task.with_user(self.staff.user_id)
+        with self.assertRaisesRegex(UserError, "are being collected"):
+            self.request.action_cancel()
+
+        staff_task.action_undo_collection_start()
+
+        self.assertEqual(self.task.status, "assigned")
+        self.assertEqual(set(self.request.sample_ids.mapped("status")), {"expected"})
+        self.assertFalse(record.exists())
+
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+        with self.assertRaisesRegex(UserError, "confirm the samples' arrival"):
+            staff_task.action_undo_collection_start()
+
+    def test_the_arrival_is_offered_only_once_the_customer_signed_the_record(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        staff_task = self.task.with_user(self.staff.user_id)
+        self.assertFalse(staff_task.trip_signed)
+
+        sign_shown(record, SIGNATURE_PNG)
+        self.task.invalidate_recordset(["trip_signed"])
+
+        self.assertTrue(staff_task.trip_signed)
+
     def test_the_arrival_receives_the_signed_samples_with_the_record_values_and_the_storage_place(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid", actual_count=3, condition_note="Cold")
@@ -343,7 +372,8 @@ class TestCollectionTrip(RequestCase):
         as_staff.invalidate_recordset()
         self.assertFalse(as_staff.can_start_collection)
         self.assertTrue(as_staff.can_open_trip_record)
-        self.assertTrue(as_staff.can_confirm_collection_arrival)
+        # Samples Arrived comes after the customer signs the handover record.
+        self.assertFalse(as_staff.can_confirm_collection_arrival)
         record = as_staff.action_open_trip_record()
         self.assertEqual((record["res_model"], record["res_id"]), (MODEL_HANDOVER_RECORD, self.task._trip_record().id))
         self.assertEqual(self.task._trip_record().sample_ids.sample_id, self.request.sample_ids)
@@ -368,7 +398,7 @@ class TestCollectionTrip(RequestCase):
         task.invalidate_recordset()
         as_staff.invalidate_recordset()
         self.assertTrue(task.with_user(self.staff.user_id).can_confirm_arrival)
-        self.assertTrue(as_staff.can_confirm_collection_arrival)
+        self.assertFalse(as_staff.can_confirm_collection_arrival)
 
     def test_only_the_collector_sees_the_trip_actions_on_the_request(self):
         other = self.person("Tran Van Binh", "binh.trip", STAFF_PERMISSIONS)

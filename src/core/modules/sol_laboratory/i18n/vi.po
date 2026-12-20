@@ -5554,6 +5554,7 @@ msgstr "Có thể nhường lịch"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__action__cancel
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -24907,13 +24908,6 @@ msgstr ""
 "Khách hàng phải ký biên bản giao nhận của mẫu trước khi in tem cho mẫu đó."
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
-msgid ""
-"The customer reads the handover record to its end, then signs in the box."
-msgstr ""
-"Khách hàng đọc biên bản giao nhận mẫu đến cuối trang, rồi ký vào khung."
-
-#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_handover_record_signed
 msgid "The customer signed a handover record"
 msgstr "Khách hàng đã ký một biên bản giao nhận mẫu"
@@ -26200,15 +26194,6 @@ msgstr ""
 "Các mẫu của chuyến lại chờ được lấy, biên bản giao nhận mẫu nháp của chuyến "
 "bị xóa và nhân viên kinh doanh của đơn hàng được báo để sắp xếp lần lấy mẫu "
 "khác."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
-msgid ""
-"The samples the signed handover record lists in good condition are received with the state, amount\n"
-"                    and condition recorded at the customer's site."
-msgstr ""
-"Các mẫu có tình trạng tốt trong biên bản giao nhận mẫu đã ký được nhận với "
-"trạng thái, lượng mẫu và tình trạng đã ghi tại nơi lấy mẫu."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -32248,4 +32233,49 @@ msgstr "Hạn trả kết quả của yêu cầu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_amount
 msgid "Expected"
 msgstr "Dự kiến"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
+msgid "No sample is signed in good condition on the handover record yet."
+msgstr "Chưa có mẫu nào có tình trạng tốt được ký trong biên bản giao nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "The samples go back to expected and the draft handover record is deleted."
+msgstr "Các mẫu quay lại trạng thái chờ lấy mẫu và biên bản giao nhận nháp sẽ bị xóa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:63
+msgid "%s is not a collection that has started."
+msgstr "%s không phải là lượt lấy mẫu đã bắt đầu."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Record Handover"
+msgstr "Lập biên bản"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:116
+msgid ""
+"The samples of %s are being collected. Undo the start or record the collection as "
+"failed before cancelling it."
+msgstr "Các mẫu của %s đang được lấy. Hoàn tác việc bắt đầu hoặc ghi nhận lấy mẫu thất bại trước khi hủy."
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_test_request_cancel_all
+msgid "Cancel test requests"
+msgstr "Hủy yêu cầu thử nghiệm"
 

@@ -34,6 +34,7 @@ A permission is one action on one document type within one scope. Its code is de
 | `archive` | `u`; the shared mixin below limits it to the `active` field             |
 | `delete`  | `d`                                                                     |
 | `sign`    | none: the group alone marks who may sign; the signing feature checks it |
+| `cancel` | none: on test requests only, the group marks who may cancel a request from its laboratory screen, as a last resort; cancelling from an order follows the order's rules |
 | `invoice` | none: on orders only, the group marks who may create invoices from an order; the invoicing feature checks it |
 | `deliver` | none: on test reports only, the group marks who records the delivery of an issued report, and without E-commerce starts it, and raises change requests on it; the delivery feature checks it |
 

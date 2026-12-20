@@ -5291,6 +5291,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__action__cancel
 msgid "Cancel"
 msgstr ""
 
@@ -24315,12 +24316,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
-msgid ""
-"The customer reads the handover record to its end, then signs in the box."
-msgstr ""
-
-#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_handover_record_signed
 msgid "The customer signed a handover record"
 msgstr ""
@@ -25466,13 +25461,6 @@ msgstr ""
 msgid ""
 "The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
 "                    salesperson is told to arrange another collection."
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
-msgid ""
-"The samples the signed handover record lists in good condition are received with the state, amount\n"
-"                    and condition recorded at the customer's site."
 msgstr ""
 
 #. module: sol_laboratory
@@ -31292,5 +31280,50 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_amount
 msgid "Expected"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
+msgid "No sample is signed in good condition on the handover record yet."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Undo"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "The samples go back to expected and the draft handover record is deleted."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:63
+msgid "%s is not a collection that has started."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Record Handover"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:116
+msgid ""
+"The samples of %s are being collected. Undo the start or record the collection as "
+"failed before cancelling it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_test_request_cancel_all
+msgid "Cancel test requests"
 msgstr ""
 

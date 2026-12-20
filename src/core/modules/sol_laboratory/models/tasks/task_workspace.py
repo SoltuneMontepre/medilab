@@ -509,7 +509,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                 "claim": bool(task.in_my_queue),
                 "start": bool(task.can_start),
                 "start_label": self.env._("Start Collection") if task.is_collection else self.env._("Start"),
-                "confirm_arrival": bool(task.can_confirm_arrival),
+                "confirm_arrival": bool(task.can_confirm_arrival and task.trip_signed),
                 "done": bool(
                     task.is_mine
                     and not task.closed_by_system

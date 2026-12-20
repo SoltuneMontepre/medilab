@@ -121,10 +121,9 @@
                 <field name="record_id" invisible="1" />
                 <field name="preview_token" invisible="1" />
                 <field name="read_to_end" invisible="1" />
-                <p>The customer reads the handover record to its end, then signs in the box.</p>
                 <widget name="handover_record_preview" />
                 <group invisible="not read_to_end">
-                    <field name="signature" widget="signature" />
+                    <field name="signature" widget="signature" string="Sign" />
                 </group>
                 <footer>
                     <button

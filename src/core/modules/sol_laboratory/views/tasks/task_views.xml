@@ -45,6 +45,7 @@
                 <field name="is_collection" column_invisible="1" />
                 <field name="can_start" column_invisible="1" />
                 <field name="can_confirm_arrival" column_invisible="1" />
+                <field name="trip_signed" column_invisible="1" />
                 <field name="can_book_machine" column_invisible="1" />
                 <field name="can_propose_booking" column_invisible="1" />
                 <field name="document_model" column_invisible="1" />
@@ -87,7 +88,7 @@
                     width="125"
                 />
                 <button name="action_claim" type="object" string="Claim" icon="pan_tool_alt" class="btn-primary btn-sm o_ml_tw_row_btn" invisible="not in_my_queue" />
-                <button name="action_open_arrival" type="object" string="Arrived" icon="inventory_2" class="btn-success btn-sm o_ml_tw_row_btn" invisible="not can_confirm_arrival" />
+                <button name="action_open_arrival" type="object" string="Arrived" icon="inventory_2" class="btn-success btn-sm o_ml_tw_row_btn" invisible="not can_confirm_arrival or not trip_signed" />
                 <button
                     name="action_done"
                     type="object"
@@ -298,12 +299,22 @@
                         class="btn-primary"
                         invisible="not can_start or not is_collection"
                     />
+                    <!-- The handover record comes first: the staff log each sample's condition and the customer signs, then the
+                         samples' arrival is confirmed. -->
+                    <field name="trip_signed" invisible="1" />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Record Handover"
+                        class="btn-primary"
+                        invisible="not can_open_trip_record or trip_signed"
+                    />
                     <button
                         name="action_open_arrival"
                         type="object"
                         string="Samples Arrived"
                         class="btn-success"
-                        invisible="not can_confirm_arrival"
+                        invisible="not can_confirm_arrival or not trip_signed"
                     />
                     <button
                         name="action_done"
@@ -320,7 +331,14 @@
                         name="action_open_trip_record"
                         type="object"
                         string="Handover Record"
-                        invisible="not can_open_trip_record"
+                        invisible="not can_open_trip_record or not trip_signed"
+                    />
+                    <button
+                        name="action_undo_collection_start"
+                        type="object"
+                        string="Undo"
+                        confirm="The samples go back to expected and the draft handover record is deleted."
+                        invisible="not can_fail_collection"
                     />
                     <button
                         name="action_open_collection_failure"
