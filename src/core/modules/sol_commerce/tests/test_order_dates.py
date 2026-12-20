@@ -194,7 +194,7 @@ class TestOrderDates(OrderCase):
 
         order.with_user(self.sales).action_send_quotation()
 
-        self.assertGreater(order.payment_deadline, fields.Datetime.now())
+        self.assertGreater(assert_instance(order.payment_deadline, datetime), fields.Datetime.now())
 
     def test_the_dates_stop_changing_once_the_quotation_is_sent(self):
         order = self.sent_order()

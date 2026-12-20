@@ -20947,6 +20947,7 @@ msgid "Request In Draft"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_request_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__request_date
 msgid "Request Date"
 msgstr ""
@@ -23470,7 +23471,9 @@ msgid "Task assigned"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
 #. odoo-javascript
+#: code:addons/sol_laboratory/models/tasks/task.py:0
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
 msgid "Task claimed."
 msgstr ""
@@ -31283,4 +31286,9 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__factor_locked
 msgid "Factor Locked"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_request_due
+msgid "Test Request Due"
 msgstr ""
