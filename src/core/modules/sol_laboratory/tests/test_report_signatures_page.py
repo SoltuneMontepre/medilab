@@ -1,7 +1,7 @@
 import io
 import zipfile
 
-from lxml import etree
+from lxml import etree, html
 
 from odoo.tests import tagged
 from odoo.tools.pdf import PdfFileReader
@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.signing import UNSIGNED_PRINT_CONTEXT
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.services import report_docx
 from odoo.addons.sol_laboratory.services.report_stamp import MARKER_PREFIX, START_MARKER
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
@@ -63,8 +64,9 @@ class TestReportSignaturesPage(ReportPreparationCase):
         report._generate_draft()
 
         docx = self.docx_of(report.draft_file_id.current_version_id)
-        elements = list(etree.fromstring(self.body(docx).encode()).find("w:body", NS))
-        texts = ["".join(element.itertext()) for element in elements]
+        body = assert_instance(etree.fromstring(self.body(docx).encode()).find("w:body", NS), etree._Element)
+        elements = list(body)
+        texts = ["".join(node.text or "" for node in element.iter(f"{{{W}}}t")) for element in elements]
         bindings = [self.binding(element) for element in elements]
         start = texts.index(START_MARKER)
         approvers = bindings.index("medilab:approvers")
@@ -127,16 +129,15 @@ class TestReportSignaturesPage(ReportPreparationCase):
         self.run_preparation()
         report = self.report()
 
-        html, _format = (
+        rendered, _format = (
             self.env[MODEL_IR_ACTIONS_REPORT]
             .sudo()
             .with_context(**{UNSIGNED_PRINT_CONTEXT: True, CANDIDATE_PRINT_CONTEXT: True})
             ._render_qweb_html(TEST_REPORT_REPORT, report.ids)
         )
 
-        page = etree.fromstring(html, etree.HTMLParser())
-        block = page.xpath("//div[contains(@class, 'medilab_signing')]")
+        block = assert_instance(html.fromstring(rendered), html.HtmlElement).find_class("medilab_signing")
         self.assertEqual(len(block), 1)
-        self.assertTrue(block[0].xpath(".//div[contains(@class, 'medilab_signatures')]"))
-        self.assertIn(report._signature_box_marker(), "".join(block[0].itertext()))
-        self.assertRegex("".join(page.xpath("//style/text()")), r"\.medilab_signing \{ page-break-inside: avoid; \}")
+        self.assertTrue(block[0].find_class("medilab_signatures"))
+        self.assertIn(report._signature_box_marker(), block[0].text_content())
+        self.assertRegex(rendered.decode(), r"\.medilab_signing \{ page-break-inside: avoid; \}")

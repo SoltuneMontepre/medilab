@@ -187,8 +187,9 @@ def with_signatures_on_new_page(docx):
     signatures, so they print on one page."""
     parts = _parts(docx)
     for line in parts[BODY].iter(_w("p")):
-        if _text(line) == START_MARKER:
-            line.find("w:pPr/w:keepNext", NS).addnext(etree.Element(_w("pageBreakBefore")))
+        kept = line.find("w:pPr/w:keepNext", NS)
+        if _text(line) == START_MARKER and kept is not None:
+            kept.addnext(etree.Element(_w("pageBreakBefore")))
             break
     return _write(docx, parts)
 
@@ -515,16 +516,15 @@ def _keep_with_next(line):
     if properties.find("w:keepNext", NS) is None:
         # The format orders a paragraph's properties: only its style comes before this one.
         properties.insert(1 if properties.find("w:pStyle", NS) is not None else 0, etree.Element(_w("keepNext")))
-    return line
 
 
 def _marker_line(text):
     """A paragraph of the marker alone, in tiny white text."""
-    line = _keep_with_next(etree.Element(_w("p")))
+    line = etree.Element(_w("p"))
+    properties = etree.SubElement(line, _w("pPr"))
+    etree.SubElement(properties, _w("keepNext"))
     etree.SubElement(
-        line.find("w:pPr", NS),
-        _w("spacing"),
-        {_w("before"): "0", _w("after"): "0", _w("line"): "240", _w("lineRule"): "auto"},
+        properties, _w("spacing"), {_w("before"): "0", _w("after"): "0", _w("line"): "240", _w("lineRule"): "auto"}
     )
     run = etree.SubElement(line, _w("r"))
     style = etree.SubElement(run, _w("rPr"))
