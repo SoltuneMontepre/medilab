@@ -33,9 +33,10 @@ class TestDemoTaskLanguage(TransactionCase):
             "demo_task_sample_collection_planned": "Lấy mẫu nước ao tại trang trại của Phạm Văn Long",
             "demo_task_sample_test_coliforms": "Coliform trên mẫu nước sạch",
         }
+        tasks = self.env[MODEL_TASK].with_context(lang=VIETNAMESE)
         for xml_id, name in names.items():
             with self.subTest(task=xml_id):
-                self.assertEqual(self.env.ref(f"sol_demo.{xml_id}").with_context(lang=VIETNAMESE).name, name)
+                self.assertEqual(tasks.browse(self.env.ref(f"sol_demo.{xml_id}").id).name, name)
 
     def test_a_task_note_written_by_hand_reads_in_vietnamese(self):
         task = self.env.ref("sol_demo.demo_task_internal_audit").with_context(lang=VIETNAMESE)
