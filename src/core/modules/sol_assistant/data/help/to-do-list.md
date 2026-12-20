@@ -15,6 +15,8 @@ Clicking a task opens its document at the action to take, such as entering a res
 
 **What you see without permissions.** Every person sees the tasks assigned to them and the queues they can claim from without any permission. Seeing other people's tasks needs the task permissions, such as those of the person's department for a head of department.
 
+**Tasks of a test request.** In All Tasks, group by Test Request to see the testers' tasks of each request together, or search a request's code to list only its tasks.
+
 **Finished tasks.** Done tasks move to your completed list.
 
 Source: docs/functional/shared.md

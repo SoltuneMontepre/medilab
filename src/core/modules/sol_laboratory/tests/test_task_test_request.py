@@ -1,0 +1,41 @@
+from odoo.tests import tagged
+
+from .scheduling_case import SchedulingCase
+from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
+
+
+@tagged("post_install", "-at_install")
+class TestTaskTestRequest(SchedulingCase):
+    """The testers' tasks of one test request list together under it for the Lab Head and the head (SH-10)."""
+
+    def test_a_testing_task_belongs_to_its_tests_request(self):
+        task = self.testing_task(self.test)
+
+        self.assertEqual(task.test_request_id, self.test.sample_id.request_id)
+
+    def test_the_tasks_of_a_request_group_under_it(self):
+        first = self.testing_task(self.test, assignee=self.tester)
+        other = self.new_test()
+        second = self.testing_task(other, assignee=self.other_tester)
+        tasks = first | second
+
+        groups = self.env[MODEL_TASK]._read_group(
+            [("id", "in", tasks.ids)], ["test_request_id"], ["__count"]
+        )
+
+        self.assertEqual(
+            sorted((request.id, count) for request, count in groups),
+            sorted([(self.test.sample_id.request_id.id, 1), (other.sample_id.request_id.id, 1)]),
+        )
+
+    def test_a_task_on_no_request_has_none(self):
+        task = self.env[MODEL_TASK].create(
+            {
+                "type_id": self.env.ref("sol_laboratory.task_type_general").id,
+                "name": "Calibrate the balance",
+                "assignee_id": self.tester.id,
+                "deadline": "2030-01-01 00:00:00",
+            }
+        )
+
+        self.assertFalse(task.test_request_id)

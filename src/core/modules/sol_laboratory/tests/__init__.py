@@ -397,6 +397,7 @@ from . import (
     test_task_lifecycle,
     test_task_names_by_language,
     test_task_reassigning,
+    test_task_test_request,
     test_task_todo_list,
     test_task_types,
     test_task_workspace,

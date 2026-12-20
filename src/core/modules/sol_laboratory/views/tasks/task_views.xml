@@ -614,6 +614,7 @@
                 <field name="type_id" />
                 <field name="assignee_id" />
                 <field name="department_id" />
+                <field name="test_request_id" />
                 <filter name="mine" string="My Tasks" domain="[('is_mine', '=', True)]" />
                 <filter name="my_queue" string="My Queue" domain="[('in_my_queue', '=', True)]" />
                 <separator />
@@ -635,6 +636,7 @@
                     <filter name="group_machine" string="Equipment" context="{'group_by': 'booked_machine_id'}" />
                     <filter name="group_department" string="Department" context="{'group_by': 'department_id'}" />
                     <filter name="group_queue" string="Queue" context="{'group_by': 'queue_name'}" />
+                    <filter name="group_test_request" string="Test Request" context="{'group_by': 'test_request_id'}" />
                     <filter name="group_assignee" string="Assignee" context="{'group_by': 'assignee_id'}" />
                     <filter name="group_done_date" string="Completion Date" context="{'group_by': 'done_at:day'}" />
                     <filter name="group_created" string="Creation Date" context="{'group_by': 'create_date:day'}" />

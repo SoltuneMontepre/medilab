@@ -31,6 +31,7 @@ from . import (
     task_testing_links,
     task_testing_log,
     task_testing_once,
+    task_test_request,
     task_type,
     task_workspace,
 )
