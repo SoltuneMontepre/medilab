@@ -30,6 +30,11 @@ else:
 # Fields that change what a certificate accredits, besides its scope lines.
 VALIDITY_FIELDS = {"valid_from", "valid_until", "active", "renewal_pending"}
 
+STATUS_UPCOMING = "upcoming"
+STATUS_IN_FORCE = "in_force"
+STATUS_RENEWAL_PENDING = "renewal_pending"
+STATUS_EXPIRED = "expired"
+
 
 # Giấy Chứng Nhận Công Nhận
 class AccreditationCertificate(models.Model, AccreditationCertificateBase):
@@ -77,6 +82,16 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         risk_assessment_ids = fields.One2many(MODEL_ACCREDITATION_RISK_ASSESSMENT, "lapsed_certificate_id")
         # True while the certificate is marked Renewal Pending and its last valid day has passed.
         lapsed = fields.Boolean(compute="_compute_lapsed")
+        # Where the certificate stands today: not yet in force, in force, marked Renewal Pending, or expired.
+        status = fields.Selection(
+            [
+                (STATUS_UPCOMING, "Not Yet in Force"),
+                (STATUS_IN_FORCE, "In Force"),
+                (STATUS_RENEWAL_PENDING, "Renewal Pending"),
+                (STATUS_EXPIRED, "Expired"),
+            ],
+            compute="_compute_status",
+        )
         # Number of scope lines of the certificate.
         scope_line_count = fields.Integer(compute="_compute_scope_summary", string="Scope Lines")
         # Number of distinct testing methods the scope lines name.
@@ -102,6 +117,25 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         today = self._laboratory_today()
         for certificate in self:
             certificate.lapsed = certificate._lapsed_on(today)
+
+    @api.depends("renewal_pending", "valid_from", "valid_until")
+    def _compute_status(self):
+        today = self._laboratory_today()
+        for certificate in self:
+            if certificate.renewal_pending:
+                certificate.status = STATUS_RENEWAL_PENDING
+            elif certificate.valid_until and certificate.valid_until < today:
+                certificate.status = STATUS_EXPIRED
+            elif certificate.valid_from and certificate.valid_from > today:
+                certificate.status = STATUS_UPCOMING
+            else:
+                certificate.status = STATUS_IN_FORCE
+
+    def action_mark_renewal_pending(self):
+        self.write({"renewal_pending": True})
+
+    def action_clear_renewal_pending(self):
+        self.write({"renewal_pending": False})
 
     def _lapsed_on(self, today):
         """Whether the certificate's renewal is pending on that day: active, marked, and past its last valid day."""

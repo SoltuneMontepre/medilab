@@ -10,7 +10,15 @@
                 <field name="issuing_body" />
                 <field name="valid_from" />
                 <field name="valid_until" />
-                <field name="renewal_pending" optional="show" />
+                <field name="renewal_pending" column_invisible="1" />
+                <field
+                    name="status"
+                    widget="badge"
+                    decoration-info="status == 'upcoming'"
+                    decoration-success="status == 'in_force'"
+                    decoration-warning="status == 'renewal_pending'"
+                    decoration-danger="status == 'expired'"
+                />
             </list>
         </field>
     </record>
@@ -27,6 +35,21 @@
                         string="Import Scope Lines"
                         class="btn-primary"
                     />
+                    <field name="renewal_pending" invisible="1" />
+                    <button
+                        name="action_mark_renewal_pending"
+                        type="object"
+                        string="Mark Renewal Pending"
+                        class="btn-secondary"
+                        invisible="renewal_pending"
+                    />
+                    <button
+                        name="action_clear_renewal_pending"
+                        type="object"
+                        string="Clear Renewal Pending"
+                        class="btn-secondary"
+                        invisible="not renewal_pending"
+                    />
                 </header>
                 <sheet class="o_medilab_document_sheet">
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
@@ -39,7 +62,17 @@
                     </div>
                     <div class="oe_title">
                         <label for="code" />
-                        <h1><field name="code" /></h1>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h1 class="flex-grow-1"><field name="code" /></h1>
+                            <field
+                                name="status"
+                                widget="badge"
+                                decoration-info="status == 'upcoming'"
+                                decoration-success="status == 'in_force'"
+                                decoration-warning="status == 'renewal_pending'"
+                                decoration-danger="status == 'expired'"
+                            />
+                        </div>
                     </div>
                     <group>
                         <group>
@@ -48,7 +81,6 @@
                         <group>
                             <field name="valid_from" />
                             <field name="valid_until" />
-                            <field name="renewal_pending" />
                         </group>
                     </group>
                     <div class="o_medilab_document_pane">

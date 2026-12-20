@@ -6199,6 +6199,11 @@ msgid "Cleanup"
 msgstr "Dọn dẹp"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid "Clear Renewal Pending"
+msgstr "Bỏ đánh dấu đang gia hạn"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
@@ -10388,6 +10393,7 @@ msgstr "Hết hạn các lần tải lên chưa hoàn tất của tệp phòng t
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__expired
 msgid "Expired"
 msgstr "Đã hết hạn"
 
@@ -11908,6 +11914,11 @@ msgstr "Trong kho tổng"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 msgid "In Department"
 msgstr "Phòng ban đã nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__in_force
+msgid "In Force"
+msgstr "Còn hiệu lực"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__maintenance
@@ -13770,6 +13781,11 @@ msgid "Mark Received"
 msgstr "Đánh dấu đã nhận"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid "Mark Renewal Pending"
+msgstr "Đánh dấu đang gia hạn"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_urgent_mark_form
 msgid "Mark Urgent"
@@ -15090,6 +15106,11 @@ msgstr "Chưa ký"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__waiting
 msgid "Not Started"
 msgstr "Chưa bắt đầu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__upcoming
+msgid "Not Yet in Force"
+msgstr "Chưa có hiệu lực"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_customer_form
@@ -23558,6 +23579,7 @@ msgstr "Thống kê"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__status
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -30771,6 +30793,7 @@ msgstr "Quyền: accreditation.risk.assessment.sign.all"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__renewal_pending
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__renewal_pending
 msgid "Renewal Pending"
 msgstr "Đang Gia Hạn"
 
