@@ -372,7 +372,7 @@ describe("WF-06 Report release", () => {
           cy.signInAs("head_of_chemistry");
           cy.openRecord({ model: "medilab.test.result", id: lead.id });
           cy.contains(`${ACTIONS} button`, "Reject").should("be.visible");
-          cy.contains(`${ACTIONS} button`, "Send for approval").should("not.exist");
+          cy.contains(`${ACTIONS} button`, "Send for Approval").should("not.exist");
           callAs(HEAD, "medilab.test.result", "action_sign", [[lead.id]]);
         });
       });
