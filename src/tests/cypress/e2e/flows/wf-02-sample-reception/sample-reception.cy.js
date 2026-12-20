@@ -1,3 +1,4 @@
+import { displayZone, showWeekOf } from "../../../support/calendar";
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
@@ -461,7 +462,9 @@ describe("WF-02 Sample reception and handover", () => {
   it("TC-F16-01 shows a planned collection task on the staff's schedule and to-do list, and reminds them before it starts", () => {
     // Sales agree a collection at the first time from 10 minutes on that the staff are free to travel to, inside the
     // reminder lead, and staff take its task.
-    freeAppointment(10).then((appointment) => {
+    let appointment;
+    freeAppointment(10).then((free) => {
+      appointment = free;
       reminderLeadTo(appointment);
       return orderCollectionTask({ appointment });
     }).then(({ request, task }) => {
@@ -471,6 +474,8 @@ describe("WF-02 Sample reception and handover", () => {
         search(task.name);
         cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
+        // From late on the last day of a week, the appointment falls in the next one.
+        displayZone(STAFF).then((zone) => showWeekOf(appointment, zone));
         cy.contains(".fc-event", task.name).should("exist");
 
         refAs("demo.administrator", "sol_laboratory.ir_cron_notifications_remind").then(({ id }) =>
