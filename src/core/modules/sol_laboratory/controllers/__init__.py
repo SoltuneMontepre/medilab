@@ -44,6 +44,7 @@ from . import (
     portal,
     portal_notifications,
     report,
+    session,
     test_report,
     verify,
 )
