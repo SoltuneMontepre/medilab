@@ -78,18 +78,27 @@ class TestIngressRoutes(unittest.TestCase):
             for host in HOST.findall(route["match"]):
                 cls.hosts[entry_point, host].append((application, ingress, route))
 
-    def test_odoo_sends_the_websocket_to_its_websocket_port(self):
-        websocket = [
-            route
-            for application, _ingress, entry_point, route in self.routes
-            if application == "odoo"
-            and entry_point == "web"
-            and "PathPrefix(`/websocket`)" in route["match"]
-        ]
-        self.assertEqual(len(websocket), 1)
-        self.assertEqual(
-            [service["port"] for service in websocket[0]["services"]], ["websocket"]
-        )
+    def test_odoo_sends_the_websocket_to_its_websocket_port_on_each_host(self):
+        odoo_hosts = {
+            host
+            for (entry_point, host), routes in self.hosts.items()
+            if entry_point == "web"
+            and any(application == "odoo" for application, _ingress, _route in routes)
+        }
+        self.assertTrue(odoo_hosts)
+        for host in odoo_hosts:
+            with self.subTest(host=host):
+                websocket = [
+                    route
+                    for application, _ingress, route in self.hosts["web", host]
+                    if application == "odoo"
+                    and "PathPrefix(`/websocket`)" in route["match"]
+                ]
+                self.assertEqual(len(websocket), 1)
+                self.assertEqual(
+                    [service["port"] for service in websocket[0]["services"]],
+                    ["websocket"],
+                )
 
     def test_routes_sharing_a_host_set_their_priority(self):
         for (entry_point, host), routes in self.hosts.items():
