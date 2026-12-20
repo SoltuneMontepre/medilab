@@ -50,6 +50,8 @@ export const assistantService = {
       current: null,
       showHistory: false,
       sending: false,
+      // The person stopped the answer being written, which ends once the turn streams its end.
+      stopping: false,
       // The conversation or the history is being read; the panel shows placeholders meanwhile.
       loading: false,
       loadingHistory: false,
@@ -499,10 +501,21 @@ export const assistantService = {
         });
       } finally {
         state.sending = false;
+        state.stopping = false;
         settle(conversation);
         showEnded();
       }
       return first;
+    }
+
+    // Stop the answer being written. The turn drops what it has not shown and ends, which ends sending.
+    async function stop() {
+      const conversation = state.current;
+      if (!state.sending || state.stopping || !conversation?.id) {
+        return;
+      }
+      state.stopping = true;
+      await assistantApi.stop(conversation.id);
     }
 
     // Make the action with Do it, with the warnings the person ticked and, on a plan card, only the changes they kept
@@ -556,6 +569,7 @@ export const assistantService = {
       remove,
       setMode,
       send,
+      stop,
       decide,
       chosenOf,
     };

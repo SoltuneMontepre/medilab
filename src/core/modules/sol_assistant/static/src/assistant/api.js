@@ -20,6 +20,8 @@ export const assistantApi = {
   create: (mode) => rpc("/sol_assistant/conversations/create", { mode }),
   rename: (conversationId, title) => rpc("/sol_assistant/conversations/rename", { conversation_id: conversationId, title }),
   setMode: (conversationId, mode) => rpc("/sol_assistant/conversations/mode", { conversation_id: conversationId, mode }),
+  // Stop the answer being written; the turn ends at its next check and streams its end.
+  stop: (conversationId) => rpc("/sol_assistant/conversations/stop", { conversation_id: conversationId }),
   remove: (conversationId) => rpc("/sol_assistant/conversations/delete", { conversation_id: conversationId }),
   waitAction: (actionId) => rpc("/sol_assistant/actions/wait", { action_id: actionId }),
   // The person's own actions in a state, of every conversation, each with its conversation's id and title.

@@ -58,6 +58,8 @@ class AssistantConversation(models.Model, AssistantConversationBase):
         # The ids of the guide's categories the conversation is given, oldest first; a turn only adds to them, unless
         # their parts are over the guide's budget.
         guide_categories = fields.Json(readonly=True, copy=False)
+        # Whether the person stopped the answer being written; the turn ends at its next check and the next turn clears it.
+        stop_requested = fields.Boolean(readonly=True, copy=False)
 
     @api.model
     def _default_mode(self):

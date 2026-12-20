@@ -27,6 +27,7 @@ RULE_GLOSS = "gloss"
 RULE_CODE = "inline_code"
 RULE_CANNOT = "cannot_without_guide"
 RULE_NEXT_STEP = "no_next_step"
+RULE_MISSING = "missing_value_unasked"
 RULE_DASH = "em_dash"
 RULE_META = "meta"
 RULES = (
@@ -41,6 +42,7 @@ RULES = (
     RULE_UNFINISHED,
     RULE_CANNOT,
     RULE_NEXT_STEP,
+    RULE_MISSING,
 )
 
 # The most words of one list item, and the things one paragraph lists from which it is a list.
@@ -65,6 +67,9 @@ RULE_NOTES = {
     RULE_CANNOT: "It says you cannot do something without showing where the person does it: call guide_where.",
     RULE_NEXT_STEP: "The person does not know how, and it ends without a next step: end with the first thing they do, "
     "ask with question_ask, or show where with guide_where.",
+    RULE_MISSING: "The person asked for a change, and it stops at what the record still needs. Ask for the first "
+    "missing value with question_ask, with its answers, or, when the person left the choice to you, call the "
+    "operation of the change with the values you chose.",
     RULE_DASH: "It joins two clauses with a dash: write them as two sentences.",
     RULE_META: 'It answers a note or talks about the exchange itself, such as "You\'re right" or "Here is the '
     'corrected version": say only what answers the person.',
@@ -105,6 +110,12 @@ CANNOT = re.compile(
     r"|\b(?:i'm|we're) (?:not able|unable|not allowed)|\bnot something i can\b"
     r"|\b(?:toi|minh|em|tro ly) (?:khong|chua) (?:the|duoc phep|co quyen|ho tro)\b"
     r"|\b(?:toi|minh|em) khong lam (?:duoc|viec nay duoc)\b"
+)
+# A sentence that says what a record still needs before a change can be made, compared folded.
+NEEDS = re.compile(
+    r"\b(?:needs?|requires?|(?:is|are) missing|has no|have no|(?:is|are) not set|not (?:set|given|chosen) yet"
+    r"|still (?:a )?draft|before (?:it|they) can|can(?:not|'t) be (?:confirmed|started)"
+    r"|can (?:co|them|chon|nhap|bo sung)|chua co|con thieu|thieu|chua (?:chon|nhap|dat|duoc chon))\b"
 )
 # A sentence that answers a note or talks about the exchange itself, compared folded; an apology for what the
 # assistant cannot do is not one.
@@ -153,12 +164,15 @@ class Facts:
     # Whether the person asked for detail, or how to do something.
     asked_detail: bool = False
     asked_steps: bool = False
+    asked_change: bool = False
     # Whether the reply answers from the guide.
     help_answer: bool = False
     # Whether the turn shows a guide block, a question block or a next step beside the text.
     has_guide_block: bool = False
     has_question_block: bool = False
     has_next_step: bool = False
+    # Whether the turn shows a change or made one.
+    has_change: bool = False
     # Whether the text says the assistant cannot do something; check() sets it.
     said_cannot: bool = False
     administrator: bool = False
@@ -390,6 +404,10 @@ def check(text, facts):
         fail(RULE_CANNOT, next(sentence for sentence in sentences if CANNOT.search(folded(sentence))))
     if facts.asked_steps and not (facts.has_next_step or facts.has_question_block or facts.has_guide_block):
         fail(RULE_NEXT_STEP)
+    if facts.asked_change and not (facts.has_change or facts.has_question_block or facts.said_cannot):
+        needing = next((sentence for sentence in sentences if NEEDS.search(folded(sentence))), None)
+        if needing:
+            fail(RULE_MISSING, needing)
     return sorted(found, key=lambda failure: RULES.index(failure.rule))
 
 

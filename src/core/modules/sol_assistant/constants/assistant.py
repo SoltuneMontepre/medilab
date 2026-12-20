@@ -40,6 +40,8 @@ ORIGIN_PHONE = "phone"
 # A turn makes at most this many rounds of calls and lasts at most this many seconds.
 TURN_ROUNDS = 8
 TURN_SECONDS = 90
+# How often a turn reads whether the person stopped it.
+STOP_READ_SECONDS = 1
 # The most changes one round of the model calls, which one plan card shows.
 PLAN_LINES = 20
 # A turn opens at most this many areas besides those it started with, by tools.more or by calling an operation of one.

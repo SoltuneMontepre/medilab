@@ -9308,3 +9308,20 @@ msgstr "Đang đổi hạn nhiệm vụ"
 #: code:addons/sol_assistant/operations/task_many.py:0
 msgid "Rescheduled tasks"
 msgstr "Đã đổi hạn nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+msgid "Stop"
+msgstr "Dừng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/turn.py:0
+msgid "Stopped."
+msgstr "Đã dừng."
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__stop_requested
+msgid "Stop Requested"
+msgstr "Yêu cầu dừng"
