@@ -32,8 +32,8 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
         method_id = fields.Many2one(MODEL_TESTING_METHOD, string="Testing Method", required=True, ondelete="cascade")
         # Step number; steps are shown in this order.
         sequence = fields.Integer(string="Step", required=True)
-        # Read-only copy of the step number shown beside the drag handle.
-        step_number = fields.Integer(related="sequence", string="Step", readonly=True)
+        # Editable copy of the step number shown beside the drag handle.
+        step_number = fields.Integer(related="sequence", string="Step", readonly=False)
         # Minutes the step takes.
         duration_minutes = fields.Integer(string="Minutes", required=True)
         # What to do in the step.
