@@ -57,21 +57,35 @@
     </t>
 
     <t t-name="sol_laboratory.TaskListRenderer.GroupRow" t-inherit="web.ListRenderer.GroupRow" t-inherit-mode="primary">
+        <xpath expr="//span[hasclass('ms-3')]" position="attributes">
+            <attribute name="t-if">!this.requestInfo(group)</attribute>
+        </xpath>
         <xpath expr="//span[hasclass('ms-3')]" position="after">
             <t t-set="request" t-value="this.requestInfo(group)"/>
-            <span t-if="request" class="o_ml_tw_request_meta">
-                <span class="o_ml_tw_request_progress" t-att-class="{ o_ml_tw_request_complete: request.complete }" t-out="request.progress"/>
-                <span t-if="request.dueText" class="o_ml_tw_request_due"
-                      t-att-class="request.dueTone ? 'o_ml_tw_request_due_' + request.dueTone : ''"
-                      t-att-data-tooltip="request.dueFull" t-out="request.dueText"/>
-                <span t-if="request.requested" class="o_ml_tw_request_created">
-                    <t>Requested </t><t t-out="request.requested"/>
-                </span>
-                <button t-if="request.canOpen" type="button" class="btn btn-link btn-sm o_ml_tw_request_open"
+            <span t-if="request" class="o_ml_tw_req">
+                <button t-if="request.canOpen" type="button" class="btn btn-link o_ml_tw_req_open"
+                        t-att-data-tooltip="request.openLabel" t-att-aria-label="request.openLabel"
                         t-on-click.stop="() => this.openRequest(group)">
                     <i class="oi" data-icon="north_east" aria-hidden="true"/>
-                    <span>Open Test Request</span>
                 </button>
+                <span class="o_ml_tw_req_progress" t-att-class="{ o_ml_tw_req_complete: request.complete }"
+                      t-att-data-tooltip="request.progressLabel">
+                    <span class="o_ml_tw_req_bar" role="progressbar" t-att-aria-label="request.progressLabel"
+                          aria-valuemin="0" t-att-aria-valuemax="request.total" t-att-aria-valuenow="request.done">
+                        <span class="o_ml_tw_req_fill" t-attf-style="width: {{ request.percent }}%"/>
+                    </span>
+                    <i t-if="request.complete" class="oi" data-icon="check_circle" aria-hidden="true"/>
+                    <span class="o_ml_tw_req_count"><t t-out="request.done"/>/<t t-out="request.total"/></span>
+                </span>
+                <span t-if="request.dueText" class="o_ml_tw_dl_chip" t-att-class="'o_ml_tw_dl_' + request.dueTone"
+                      t-att-data-tooltip="request.dueFull">
+                    <i class="oi" t-att-data-icon="request.dueIcon" aria-hidden="true"/>
+                    <span t-out="request.dueText"/>
+                </span>
+                <span t-if="request.requested" class="o_ml_tw_req_date" t-att-data-tooltip="request.requestedFull">
+                    <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                    <span t-out="request.requested"/>
+                </span>
             </span>
         </xpath>
     </t>

@@ -1269,37 +1269,74 @@ $ml-tw-avatar-palettes: (
     white-space: pre-line;
 }
 
-.o_ml_tw_request_meta {
+.o_ml_tw_req {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
-    margin-left: 0.5rem;
-    font-size: 0.8rem;
+    margin-left: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 500;
-    color: $text-muted;
     white-space: nowrap;
+    vertical-align: middle;
 
-    .o_ml_tw_request_progress {
-        font-variant-numeric: tabular-nums;
+    .oi {
+        font-size: 0.95rem;
     }
+}
 
-    .o_ml_tw_request_complete {
+.o_ml_tw_req_open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-left: -0.5rem;
+    padding: 0;
+    border-radius: 50%;
+    color: $o-action;
+
+    &:hover,
+    &:focus-visible {
+        background: rgba($o-action, 0.1);
+    }
+}
+
+.o_ml_tw_req_progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: $text-muted;
+    font-variant-numeric: tabular-nums;
+
+    &.o_ml_tw_req_complete {
         color: $o-success;
     }
+}
 
-    .o_ml_tw_request_due_today {
-        color: $o-warning;
-    }
+.o_ml_tw_req_bar {
+    position: relative;
+    width: 5rem;
+    height: 0.4rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: rgba($text-muted, 0.2);
+}
 
-    .o_ml_tw_request_due_overdue {
-        color: $o-danger;
-    }
+.o_ml_tw_req_fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: $o-action;
+    transition: width 0.3s ease;
 
-    .o_ml_tw_request_open {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.2rem;
-        padding: 0;
-        font-size: inherit;
+    .o_ml_tw_req_complete & {
+        background: $o-success;
     }
+}
+
+.o_ml_tw_req_date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: $text-muted;
 }

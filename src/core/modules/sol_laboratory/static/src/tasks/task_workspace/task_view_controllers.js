@@ -256,24 +256,36 @@ export class TaskListRenderer extends ListRenderer {
         const due = summary.due ? deserializeDate(summary.due) : null;
         const dueDays = due ? Math.round(due.diff(today, "days").days) : null;
         let dueText = "";
-        let dueTone = "";
+        let dueTone = "upcoming";
+        let dueIcon = "event";
         if (due && dueDays < 0) {
             dueText = _t("Overdue %s days", -dueDays);
             dueTone = "overdue";
+            dueIcon = "error";
         } else if (due && dueDays === 0) {
             dueText = _t("Due today");
             dueTone = "today";
+            dueIcon = "schedule";
         } else if (due) {
             dueText = _t("Due in %s days", dueDays);
+            dueTone = dueDays <= 2 ? "soon" : "upcoming";
         }
+        const percent = summary.total ? Math.round((summary.done / summary.total) * 100) : 0;
+        const requested = summary.requested ? deserializeDate(summary.requested) : null;
         return {
-            progress: _t("%(done)s/%(total)s done", { done: summary.done, total: summary.total }),
+            done: summary.done,
+            total: summary.total,
+            percent,
             complete: summary.total > 0 && summary.done === summary.total,
+            progressLabel: _t("%(done)s/%(total)s done", { done: summary.done, total: summary.total }),
             dueText,
             dueTone,
-            dueFull: due ? formatDate(due) : "",
-            requested: summary.requested ? formatDate(deserializeDate(summary.requested)) : "",
+            dueIcon,
+            dueFull: due ? _t("Expected return %s", formatDate(due)) : "",
+            requested: requested ? requested.toFormat("dd/MM") : "",
+            requestedFull: requested ? _t("Requested %s", formatDate(requested)) : "",
             canOpen: summary.can_open,
+            openLabel: _t("Open %s", group.displayName),
         };
     }
 

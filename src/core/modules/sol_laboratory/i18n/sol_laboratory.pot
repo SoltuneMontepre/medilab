@@ -20909,7 +20909,6 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_change_request__status__requested
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_search
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
 msgid "Requested"
 msgstr ""
 
@@ -31111,6 +31110,18 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
-msgid "Open Test Request"
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Expected return %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Requested %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Open %s"
 msgstr ""
