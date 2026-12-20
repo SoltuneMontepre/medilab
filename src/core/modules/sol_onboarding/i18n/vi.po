@@ -144,8 +144,8 @@ msgstr "Thời điểm chấp nhận"
 
 #. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_accreditation_certificate
-msgid "Accreditation Certificate"
-msgstr "Giấy chứng nhận công nhận"
+msgid "Accreditation, Registration or Designation"
+msgstr "Công Nhận, Đăng Ký Và Chỉ Định"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__accreditation_code
