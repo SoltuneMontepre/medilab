@@ -62,8 +62,7 @@ def migrate(cr, _version):
                 code, name, kind, issuing_body, report_mark, valid_from, valid_until, active, renewal_pending,
                 document_filename, document_checksum, document_missing, create_uid, create_date, write_uid, write_date
             )
-            SELECT CASE WHEN EXISTS (SELECT 1 FROM medilab_accreditation_certificate c WHERE c.code = r.code)
-                        THEN r.code || ' (' || r.id || ')' ELSE r.code END,
+            SELECT %s,
                    r.name, COALESCE(r.kind, 'other'), r.issuing_authority, r.report_mark, r.valid_from, r.valid_until,
                    COALESCE(r.active, TRUE), FALSE, r.document_filename, r.document_checksum, r.document_missing,
                    r.create_uid, r.create_date, r.write_uid, r.write_date
@@ -71,7 +70,7 @@ def migrate(cr, _version):
              WHERE r.id = %s
             RETURNING id
             """,
-            [registration_id],
+            [_free_code(cr, registration_id), registration_id],
         )
         certificate_id = cr.fetchone()[0]
         cr.execute(
@@ -80,6 +79,22 @@ def migrate(cr, _version):
         )
         _copy_scope(cr, registration_id, certificate_id)
     _repoint(cr)
+
+
+def _free_code(cr, registration_id):
+    """The registration's code, or, when a certificate already holds it, the code followed by the registration's id and,
+    if that is taken too, a counter."""
+    cr.execute("SELECT code FROM medilab_quality_registration WHERE id = %s", [registration_id])
+    code = cr.fetchone()[0]
+    candidates = [code, f"{code} ({registration_id})"]
+    attempt = 2
+    while True:
+        for candidate in candidates:
+            cr.execute("SELECT 1 FROM medilab_accreditation_certificate WHERE code = %s", [candidate])
+            if not cr.fetchone():
+                return candidate
+        candidates = [f"{code} ({registration_id}-{attempt})"]
+        attempt += 1
 
 
 def _copy_scope(cr, registration_id, certificate_id):
@@ -159,6 +174,15 @@ def _repoint(cr):
             """,
             {"old": OLD, "new": NEW},
         )
+    # A warning already sent keeps its key under the certificate, so it is not sent a second time.
+    cr.execute(
+        f"""
+        UPDATE mail_message t SET notification_key = 'certificate:' || m.certificate_id || substr(
+                   t.notification_key, length('quality_registration:' || m.registration_id) + 1)
+          FROM ({mapping}) m
+         WHERE t.notification_key LIKE 'quality_registration:' || m.registration_id || ':%'
+        """
+    )
     cr.execute(
         "UPDATE mail_activity SET res_model_id = (SELECT id FROM ir_model WHERE model = %s) WHERE res_model = %s",
         [NEW, NEW],

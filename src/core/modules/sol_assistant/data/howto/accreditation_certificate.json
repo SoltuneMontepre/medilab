@@ -36,7 +36,7 @@
       "roles": [
         "administrator"
       ],
-      "result": "Kind is Accreditation, the default, Testing activity registration, Designation by a ministry, Environmental monitoring eligibility or Other. An accreditation, a testing activity registration or an environmental monitoring eligibility locks the in-house tests outside its scope; a designation or another record only prints its mark.",
+      "result": "Kind is Accreditation, the default, Testing activity registration, Designation by a ministry, Environmental monitoring eligibility or Other. An in-house test is locked only when no valid scope line of any accreditation, testing activity registration or environmental monitoring eligibility covers it; a designation or another record never locks and only prints its mark.",
       "source": [
         "sol_laboratory/views/master_data/accreditation_certificate_views.xml",
         "sol_laboratory/models/master_data/accreditation_certificate.py"

@@ -589,24 +589,24 @@ flowchart TD
 - **Alternative paths:**
   - SF-06-A1: A registration or designation warns before and on its expiry day; after it, its mark is no longer printed on the parameters its scope lines cover; renewing it prints the mark again.
   - SF-06-A3: Archiving or restoring a certificate recomputes accreditation for matching sample tests; validity dates still apply.
-  - SF-06-A4: An open test that loses its accreditation is locked and its bookings that have not started go back to the plan; once the Lab Head unlocks it, it is planned again and reported without the accreditation mark.
+  - SF-06-A4: An open test that no valid line of any accreditation, testing activity registration or environmental monitoring eligibility covers any more is locked and its bookings that have not started go back to the plan; once the Lab Head unlocks it, it is planned again and reported without the accreditation mark. A test that loses its accreditation while a valid registration or eligibility still covers it is not locked; it is reported without the accreditation mark.
   - SF-06-A5: While an expired certificate's renewal is pending, the administrator marks it Renewal Pending: its tests go on unlocked, and the reports of results entered during the lapse are held from the customer until quality assurance approves a risk assessment naming the renewed, valid certificate.
 - **Acceptance criteria:** See [Administrator](laboratory_module/features/admin.md). Importing a row without a code is refused; an omitted title defaults to its code. A subcontracted sample test is not within the laboratory's own accreditation scope. A method match alone is insufficient for an in-house sample test.
 
 ```mermaid
 flowchart TD
     subgraph lane30 ["Administrator"]
-        a1[Import certificate scope lines]
-        a2[Record registration or designation]
+        a1[Import scope lines of an accreditation, registration or eligibility]
+        a2[Record registration or designation with its report mark]
         r1[Renew certificate dates]
         r2[Renew registration dates]
     end
-    a1 --> c{Certificate valid and active?}
-    c -->|yes| acc[Matching in-house sample tests accredited]
-    c -->|no| noacc[Recompute test accreditation from remaining valid certificates; uncovered in-house tests locked until the Lab Head unlocks them]
+    a1 --> c{A valid line of any accreditation, registration or eligibility covers the test?}
+    c -->|yes| acc[Not locked; accredited only when the line is an accreditation's]
+    c -->|no| noacc[In-house test locked until the Lab Head unlocks it]
     noacc --> r1 --> c
     a2 --> d{Registration valid?}
-    d -->|yes| mark[Registration mark printed on reports]
+    d -->|yes| mark[Mark printed on the parameters its lines cover]
     d -->|no| nomark[Registration mark not printed]
     nomark --> r2 --> d
 ```
