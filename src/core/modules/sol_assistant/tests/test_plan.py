@@ -163,9 +163,14 @@ class PlanTest(SchedulingCase):
         self.assertIn(f"At most {PLAN_LINES} changes", self.answers(conversation))
 
     def test_act_makes_a_change_that_affects_someone_else_at_once(self):
-        for mode, state in ((MODE_ACT, ACTION_DONE), (MODE_ASK_FIRST, ACTION_PROPOSED)):
-            with self.subTest(mode=mode):
-                client = StubClient(calling((NOTICE, {"code": "S00003"})))
-                _events, conversation = self.run_turn(self.tester, client, "Send a notice about S00003.", mode)
-                kept = self.env[MODEL_ASSISTANT_ACTION].sudo().search([("conversation_id", "=", conversation.id)])
-                self.assertEqual(kept.mapped("state"), [state])
+        self.assertEqual(self.notice_states(MODE_ACT), [ACTION_DONE])
+
+    def test_ask_first_shows_a_change_that_affects_someone_else_on_its_card(self):
+        self.assertEqual(self.notice_states(MODE_ASK_FIRST), [ACTION_PROPOSED])
+
+    def notice_states(self, mode):
+        client = StubClient(calling((NOTICE, {"code": "S00003"})))
+        _events, conversation = self.run_turn(self.tester, client, "Send a notice about S00003.", mode)
+        return (
+            self.env[MODEL_ASSISTANT_ACTION].sudo().search([("conversation_id", "=", conversation.id)]).mapped("state")
+        )

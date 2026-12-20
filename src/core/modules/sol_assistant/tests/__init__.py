@@ -10,6 +10,7 @@ from . import (
     test_selfcheck,
     test_service_values,
     test_starters,
+    test_task_many,
     test_turn_permissions,
     test_turn_retry,
 )

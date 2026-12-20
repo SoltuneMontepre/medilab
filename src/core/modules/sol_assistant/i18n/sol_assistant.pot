@@ -194,6 +194,7 @@ msgid "Assigned a task"
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_assignment.py:0
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
@@ -402,6 +403,7 @@ msgid "Day"
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 #: code:addons/sol_assistant/operations/task_update.py:0
@@ -992,6 +994,7 @@ msgid "Starting a task"
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/assistant_limits.py:0
 #: code:addons/sol_assistant/operations/booking_changes.py:0
@@ -1065,24 +1068,28 @@ msgid "Task %(task)s was given to %(to)s."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s is done."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s is now yours."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s was cancelled."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s was started."
@@ -3166,6 +3173,7 @@ msgid "The note was added to task %s."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Task %(task)s is now due %(when)s."
@@ -3202,6 +3210,7 @@ msgid "You cannot edit task %s."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
 msgid "The deadline"
@@ -8897,12 +8906,7 @@ msgid "%(amount)s has more decimals than %(currency)s, which has %(digits)s. Giv
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/task_assign_many.py:0
-msgid "At most %s tasks are assigned at once."
-msgstr ""
-
-#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
 msgid "A task named was not found among those you may read."
@@ -9384,4 +9388,109 @@ msgstr ""
 #. module: sol_assistant
 #: model:medilab.permission,name:sol_assistant.permission_assistant_starter_delete_all
 msgid "Delete assistant starters"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "At most %s tasks are changed at once."
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s are now yours."
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not claimed: %s"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s were started."
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not started: %s"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s are done."
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not finished: %s"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s were cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not cancelled: %s"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %(tasks)s are now due %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not rescheduled: %s"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Claiming tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Claimed tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Starting tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Started tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Finishing tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Finished tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Cancelling tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Cancelled tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Rescheduling tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Rescheduled tasks"
 msgstr ""
