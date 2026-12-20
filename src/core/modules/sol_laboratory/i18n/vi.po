@@ -24027,8 +24027,8 @@ msgid "Task assigned"
 msgstr "Nhiệm vụ được giao"
 
 #. module: sol_laboratory
-#: code:addons/sol_laboratory/models/tasks/task_workspace_claimed.py:0
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_workspace_claimed.py:0
 msgid "Task claimed."
 msgstr "Đã nhận nhiệm vụ."
 
