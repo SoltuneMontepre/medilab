@@ -3,6 +3,7 @@ from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sol_assistant.constants.assistant import STARTERS
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_STARTER
+from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 
 
 @tagged("post_install", "-at_install")
@@ -24,7 +25,7 @@ class StarterTest(TransactionCase):
             {
                 "name": "Reader",
                 "login": "starter.reader",
-                "group_ids": [Command.set([self.env.ref("base.group_user").id])],
+                "group_ids": [Command.set(persisted_ids(self.env.ref("base.group_user")))],
             }
         )
         self.assertTrue(self.env[MODEL_ASSISTANT_STARTER].with_user(user)._offered())
