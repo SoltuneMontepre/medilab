@@ -6,12 +6,17 @@ from odoo.tests import tagged
 from .common import MasterDataCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
+    MODEL_IR_CONFIG_PARAMETER,
+    MODEL_JOB_RUN,
     MODEL_PARAMETER_METHOD,
     MODEL_SAMPLE_TYPE,
     MODEL_SUBCONTRACTOR,
 )
+from odoo.addons.sol_laboratory.constants.settings import CERTIFICATE_WARNING_PARAMETER
 
-PRE_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.117.0" / "pre-migrate.py"
+MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.117.0"
+PRE_MIGRATE = MIGRATIONS / "pre-migrate.py"
+POST_MIGRATE = MIGRATIONS / "post-migrate.py"
 
 
 @tagged("post_install", "-at_install")
@@ -113,3 +118,76 @@ class TestRegistrationMigration(MasterDataCase):
         duplicate = self.env[MODEL_ACCREDITATION_CERTIFICATE].search([("name", "=", "Same number")])
         self.assertEqual(duplicate.code, f"VILAS 9001 ({duplicate_id})")
         self.assertEqual(self.env[MODEL_ACCREDITATION_CERTIFICATE].search([("code", "=", "VILAS 9001")]).kind, "accreditation")
+
+
+@tagged("post_install", "-at_install")
+class TestCertificateExpiryMigration(MasterDataCase):
+    """Before the upgrade, the expiry warning of registrations: its setting in the stored settings view, its scheduled
+    job with a finished run, its event and its warning days."""
+
+    def old_expiry(self):
+        cr = self.env.cr
+        for old, new in (
+            ("ir_cron_quality_registration_expiry", "ir_cron_certificate_expiry"),
+            ("ir_cron_quality_registration_expiry_ir_actions_server", "ir_cron_certificate_expiry_ir_actions_server"),
+            ("scheduled_job_quality_registration_expiry", "scheduled_job_certificate_expiry"),
+            ("event_quality_registration_expiry", "event_certificate_expiry"),
+            ("event_recipient_quality_registration_expiry", "event_recipient_certificate_expiry"),
+        ):
+            cr.execute("UPDATE ir_model_data SET name = %s WHERE module = 'sol_laboratory' AND name = %s", [old, new])
+        job = self.env.ref("sol_laboratory.scheduled_job_quality_registration_expiry")
+        cr.execute("UPDATE medilab_scheduled_job SET key = 'quality_registration.expiry' WHERE id = %s", [job.id])
+        cr.execute(
+            "UPDATE mail_message_subtype SET code = 'quality_registration.expiry' WHERE code = 'certificate.expiry'"
+        )
+        view = self.env.ref("sol_laboratory.res_config_settings_view_form_master_data")
+        cr.execute(
+            """
+            UPDATE ir_ui_view SET arch_db = replace(arch_db::text, 'certificate_warning_days',
+                                                    'quality_registration_warning_days')::jsonb
+             WHERE id = %s
+            """,
+            [view.id],
+        )
+        self.env[MODEL_JOB_RUN].create({"job_id": job.id, "started_at": "2026-12-01 01:00:00", "status": "succeeded"})
+        self.env[MODEL_IR_CONFIG_PARAMETER].set_str("sol_laboratory.quality_registration_warning_days", "10")
+        self.env.invalidate_all()
+        return job, view
+
+    def upgrade(self):
+        load_script(str(PRE_MIGRATE), "pre_migrate").migrate(self.env.cr, "20.0.1.116.0")
+        self.env.invalidate_all()
+        load_script(str(POST_MIGRATE), "post_migrate").migrate(self.env.cr, "20.0.1.116.0")
+        self.env.invalidate_all()
+
+    def test_the_stored_settings_view_names_the_renamed_setting(self):
+        _job, view = self.old_expiry()
+
+        self.upgrade()
+
+        self.env.cr.execute("SELECT arch_db::text FROM ir_ui_view WHERE id = %s", [view.id])
+        arch = self.env.cr.fetchone()[0]
+        self.assertIn("certificate_warning_days", arch)
+        self.assertNotIn("quality_registration_warning_days", arch)
+
+    def test_the_expiry_job_keeps_its_runs_under_its_new_key(self):
+        job, _view = self.old_expiry()
+        runs = self.env[MODEL_JOB_RUN].search([("job_id", "=", job.id)])
+
+        self.upgrade()
+
+        self.assertEqual(self.env.ref("sol_laboratory.scheduled_job_certificate_expiry"), job)
+        self.assertEqual(job.key, "certificate.expiry")
+        self.assertTrue(runs)
+        self.assertEqual(self.env[MODEL_JOB_RUN].search([("job_id", "=", job.id)]), runs)
+        self.assertEqual(self.env.ref("sol_laboratory.event_certificate_expiry").code, "certificate.expiry")
+        self.assertIn('"certificate.expiry"', self.env.ref("sol_laboratory.ir_cron_certificate_expiry").code)
+
+    def test_the_warning_days_move_to_the_certificate_setting(self):
+        self.old_expiry()
+
+        self.upgrade()
+
+        parameters = self.env[MODEL_IR_CONFIG_PARAMETER]
+        self.assertEqual(parameters.get_str(CERTIFICATE_WARNING_PARAMETER), "10")
+        self.assertFalse(parameters.get_str("sol_laboratory.quality_registration_warning_days"))
