@@ -748,7 +748,9 @@
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="printed_copies" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group colspan="2">
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
