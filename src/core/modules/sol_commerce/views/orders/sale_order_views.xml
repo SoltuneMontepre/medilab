@@ -450,7 +450,8 @@
                 <field name="collection_locked" invisible="1" />
                 <field name="collection_method" readonly="collection_locked" invisible="collection_locked and not collection_method" />
                 <field name="collection_address" readonly="collection_locked" invisible="collection_method != 'pickup'" />
-                <field name="collection_note" readonly="collection_locked" invisible="collection_locked and not collection_note" />
+                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
+                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <field name="show_unpaid_warning" invisible="1" />
                 <field name="can_invoice_credit_order" invisible="1" />
                 <field name="can_record_collection" invisible="1" />
@@ -501,8 +502,7 @@
                         </div>
                     </div>
                 </div>
-                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
-                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
+                <field name="collection_note" readonly="collection_locked" invisible="collection_locked and not collection_note" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation mark or the mark of a registration or designation.
                 </div>
