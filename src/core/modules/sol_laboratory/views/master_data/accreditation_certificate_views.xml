@@ -81,7 +81,7 @@
                             <label for="valid_from" />
                             <div class="d-flex align-items-center gap-2">
                                 <field name="valid_from" nolabel="1" class="flex-fill" />
-                                <span class="text-muted flex-shrink-0">→</span>
+                                <i class="oi text-muted flex-shrink-0" data-icon="arrow_forward" aria-hidden="true" />
                                 <field name="valid_until" nolabel="1" class="flex-fill" />
                             </div>
                             <field name="report_mark" placeholder="(*)" />

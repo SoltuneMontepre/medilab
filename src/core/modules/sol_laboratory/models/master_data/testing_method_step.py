@@ -65,7 +65,7 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
         next_by_method = {}
         for vals in vals_list:
             method_id = vals.get("method_id")
-            if method_id and not vals.get("sequence"):
+            if method_id and "sequence" not in vals:
                 next_seq = next_by_method.get(method_id)
                 if next_seq is None:
                     next_seq = self._next_sequence(method_id)
