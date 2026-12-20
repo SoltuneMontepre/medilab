@@ -43,6 +43,28 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
             partners=heads,
         )
 
+    def _notify_sent_back(self, approvals, reason):
+        """Tell the head of the department that tested the result why it waits for their approval again, once for each
+        rejection of its report, which withdrew the approvals."""
+        self.ensure_one()
+        result = self.sudo()
+
+        def reference(env):
+            return result.with_context(lang=env.lang)._email_reference()
+
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_TEST_RESULT_SENT,
+            result,
+            f"test_result:{result.id}:{max(approvals.ids, default=0)}:sent_back",
+            lambda env: env._(
+                "Result %(result)s waits for your approval again, as the lab head rejected its report: %(reason)s",
+                result=reference(env),
+                reason=reason,
+            ),
+            reference,
+            partners=result._approval_department().manager_id.user_id.partner_id - self.env.user.partner_id,
+        )
+
     def _notice_texts(self, kind, reason=None):
         """The text and subject of the notice that the result was sent or rejected, as functions of the environment
         that writes them, so each reader reads the parameter in their language. A rejection gives its reason."""

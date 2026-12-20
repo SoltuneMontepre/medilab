@@ -191,7 +191,8 @@ class TestReport(models.Model, TestReportBase):
             self.env[MODEL_SCHEDULED_JOB].sudo()._by_key(TEST_REPORT_PREPARE_JOB).cron_id.sudo()._trigger()
 
     def action_reject(self, reason, results=None):
-        """The lab head rejects the report, naming the results to check again; they go back to their department."""
+        """The lab head rejects the report, naming the results to check again; they go back to their head of
+        department's approval."""
         self.ensure_one()
         # A call through the API names the results by their ids.
         results = self.env[MODEL_TEST_RESULT].browse(getattr(results, "ids", results) or [])
@@ -200,9 +201,7 @@ class TestReport(models.Model, TestReportBase):
         if results - self.sudo().result_ids:
             raise UserError(self.env._("Only results printed on the report can be checked again."))
         result = super().action_reject(reason)
-        results.sudo()._send_back(
-            self.env._("Report of %(request)s rejected: %(reason)s", request=self.sudo().request_id.code, reason=reason)
-        )
+        results.sudo()._send_back(reason)
         return result
 
     def action_download(self):
