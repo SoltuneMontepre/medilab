@@ -1,6 +1,8 @@
 # What is my to-do list?
 Keywords: to-do list, todo, my tasks, open tasks, deadline, overdue, late, due today, red, yellow, Tasks app, activities menu, completed tasks, việc cần làm, nhiệm vụ, quá hạn, đến hạn
-Your to-do list shows your open tasks, soonest deadline first, each with how soon it is due:
+Your to-do list shows your open tasks, soonest deadline first and not grouped, each with how soon it is due and when it was created. Sort by Created to see the newest tasks first.
+
+Deadline colours:
 
 - A deadline before today is shown in red: the task is overdue.
 - A deadline today is shown in yellow.

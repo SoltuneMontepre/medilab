@@ -1258,3 +1258,13 @@ $ml-tw-avatar-palettes: (
         width: 100vw;
     }
 }
+
+.o_ml_tw_created {
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.o_ml_tw_bulk_notice .o_notification_content {
+    white-space: pre-line;
+}

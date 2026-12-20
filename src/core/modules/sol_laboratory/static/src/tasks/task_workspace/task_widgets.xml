@@ -70,4 +70,8 @@
         </div>
     </t>
 
+    <t t-name="sol_laboratory.TaskCreatedField">
+        <span t-if="this.formatted" class="o_ml_tw_created text-muted" t-att-data-tooltip="this.fullTooltip" t-out="this.formatted"/>
+    </t>
+
 </templates>

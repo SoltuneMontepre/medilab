@@ -1405,7 +1405,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
 msgid "%s tasks"
 msgstr "%s nhiệm vụ"
 
@@ -1590,7 +1592,9 @@ msgstr "Tiết kiệm 1 lượt chạy"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
 msgid "1 task"
 msgstr "1 nhiệm vụ"
 
@@ -31965,3 +31969,73 @@ msgstr "Công nhận này đang gia hạn. Các phép thử của nó vẫn làm
 #: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
 msgid "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s."
 msgstr "%(renewed)s không phải là công nhận nên không thể gia hạn công nhận %(lapsed)s."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Created"
+msgstr "Ngày tạo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
+msgid "Creation Date"
+msgstr "Ngày tạo"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s claimed"
+msgstr "Đã nhận %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s started"
+msgstr "Đã bắt đầu %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s marked done"
+msgstr "Đã đánh dấu hoàn thành %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s cancelled"
+msgstr "Đã hủy %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing claimed"
+msgstr "Không nhận được nhiệm vụ nào"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing started"
+msgstr "Không bắt đầu được nhiệm vụ nào"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing marked done"
+msgstr "Không đánh dấu hoàn thành được nhiệm vụ nào"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing cancelled"
+msgstr "Không hủy được nhiệm vụ nào"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Skipped %s:"
+msgstr "Bỏ qua %s:"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "and %s more."
+msgstr "và %s nhiệm vụ khác."

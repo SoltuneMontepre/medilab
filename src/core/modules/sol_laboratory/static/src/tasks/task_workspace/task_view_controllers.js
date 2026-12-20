@@ -1,5 +1,6 @@
 import { onMounted, onWillUnmount, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -26,6 +27,33 @@ function collectLoadedIds(root) {
         return root.groups.flatMap((group) => (group.list ? collectLoadedIds(group.list) : []));
     }
     return (root.records || []).map((rec) => rec.resId).filter(Boolean);
+}
+
+const FINAL_STATUSES = ["done", "cancelled"];
+
+// Which header actions suit at least one selected task, so a button that would skip every one stays hidden.
+function selectionContext(root) {
+    const rows = (root?.selection || []).map((record) => record.data);
+    return {
+        selection_can_claim: rows.some((row) => row.in_my_queue),
+        selection_can_start: rows.some((row) => row.can_start),
+        selection_can_done: rows.some(
+            (row) =>
+                row.is_mine &&
+                !row.closed_by_system &&
+                !row.is_collection &&
+                ["assigned", "in_progress"].includes(row.status),
+        ),
+        selection_can_cancel: rows.some((row) => !row.closed_by_system && !FINAL_STATUSES.includes(row.status)),
+    };
+}
+
+function evalWithSelection(root, modifier) {
+    const evalContext = root.evalContext;
+    return evaluateBooleanExpr(modifier, {
+        ...evalContext,
+        context: { ...evalContext.context, ...selectionContext(root) },
+    });
 }
 
 function attachTaskDrawer(controller, getIds, reloadView) {
@@ -186,6 +214,10 @@ export class TaskListController extends ListController {
         );
     }
 
+    evalViewModifier(modifier) {
+        return evalWithSelection(this.model.root, modifier);
+    }
+
     async openRecord(record) {
         if (record?.resId) {
             this.openDrawer(record.resId);
@@ -209,6 +241,10 @@ export class TaskKanbanController extends KanbanController {
             () => collectLoadedIds(this.model.root),
             () => this.model.root.load(),
         );
+    }
+
+    evalViewModifier(modifier) {
+        return evalWithSelection(this.model.root, modifier);
     }
 
     async openRecord(record) {

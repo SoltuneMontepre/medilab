@@ -1318,7 +1318,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
 msgid "%s tasks"
 msgstr ""
 
@@ -1501,7 +1503,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
 msgid "1 task"
 msgstr ""
 
@@ -31011,4 +31015,74 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
 msgid "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Created"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
+msgid "Creation Date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s claimed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s started"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s marked done"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s cancelled"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing claimed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing started"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing marked done"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing cancelled"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Skipped %s:"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "and %s more."
 msgstr ""

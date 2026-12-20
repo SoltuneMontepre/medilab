@@ -388,6 +388,7 @@ from . import (
     test_subcontractor_selection,
     test_task_activities,
     test_task_assignment_notice,
+    test_task_bulk,
     test_task_claiming,
     test_task_dashboard,
     test_task_document,

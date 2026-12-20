@@ -37,6 +37,31 @@ class TestTaskLanguage(TaskCase):
         groups = self.tasks.with_context(lang=VIETNAMESE)._read_group([("id", "in", tasks.ids)], ["queue_name"])
         self.assertEqual(sorted(name for (name,) in groups), ["Hóa học", "Người ký"])
 
+    def test_a_queue_translated_after_its_tasks_groups_them_under_one_name(self):
+        self.env.company.partner_id.lang = ENGLISH
+        before = self.receive_sample(self.chemistry)
+        self.chemistry.update_field_translations("name", {VIETNAMESE: "Hóa học"})
+        after = self.receive_sample(self.chemistry)
+        tasks = before | after
+
+        self.assertEqual(tasks.with_context(lang=VIETNAMESE).mapped("queue_name"), ["Hóa học", "Hóa học"])
+        groups = self.tasks.with_context(lang=VIETNAMESE)._read_group([("id", "in", tasks.ids)], ["queue_name"])
+        self.assertEqual([name for (name,) in groups], ["Hóa học"])
+
+    def test_loading_a_modules_terms_renames_the_queues(self):
+        task = self.receive_sample(self.chemistry)
+        self.env.cr.execute(
+            "UPDATE medilab_task SET queue_name = jsonb_set(queue_name, '{vi_VN}', '\"Stale\"') WHERE id = %s",
+            [task.id],
+        )
+        task.invalidate_recordset(["queue_name"])
+
+        self.env["ir.module.module"]._load_module_terms(["sol_laboratory"], [VIETNAMESE])
+
+        self.assertEqual(
+            task.with_context(lang=VIETNAMESE).queue_name, self.chemistry.with_context(lang=VIETNAMESE).name
+        )
+
     def test_a_name_a_person_edits_reads_the_same_in_every_language(self):
         task = self.receive_sample(self.chemistry)
 

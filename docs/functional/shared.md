@@ -233,9 +233,10 @@ Work waiting for someone is a task with a deadline, and every person sees their 
 - **Reassigning.** Moving a task to another department, or an assigned task to another person, needs a reason, which is kept on the task and in the audit trail. An assignment that needs no reason, from the queue or by claiming, clears the reason of the last move. A testing task stays in the department of its test's way of testing and cannot move to another department.
 - **Assignment notice.** Assigning a task to a person, when creating it or when moving it, sends the `task.assigned` notification to them, unless they assigned it to themselves. The notice of a move gives its reason. Claiming a task notifies nobody.
 - **Queue notice.** A task that starts waiting in a queue, when it is created there or moved to another department, sends the `task.queued` notification to the people who can claim it from that queue: the people of its department, the holders of its role or the administrators, except the person whose action put it there, so a new order or a payment to review reaches the people who can claim it. A testing task sends none: the department's own scan queues it and its plan books it.
-- **To-do list.** A person's to-do list shows their open tasks, soonest deadline first, each with how soon it is due: a deadline before today is red and one today is yellow. Clicking a task opens its document at the action to take, such as entering a result or signing.
+- **To-do list.** A person's to-do list shows their open tasks, soonest deadline first and not grouped, each with how soon it is due and when it was created: a deadline before today is red and one today is yellow. Sorting by creation brings the newest tasks first. Clicking a task opens its document at the action to take, such as entering a result or signing.
 - **Landing page.** An internal person who signs in opens the application on their to-do list, not on Discuss. A person whose home page was set otherwise keeps it.
 - **Start page.** The Tasks app opens on the [operations board](../specs/scheduling.md#operations-board) for the people of the laboratory, which links to their open and overdue tasks, the tasks they can claim and what waits for their approval or signature: results to approve, laboratory file versions to sign and bookings to approve, each opening the list of those records. Anyone else opens on their tasks. Their tasks, their finished tasks and all the tasks they can see open as a list, a calendar or a timeline. A task list shows the columns of a laboratory run, such as the planned and proposed start, end and machine, the samples in the run, where it moved from and the location, only when one of its tasks has a value there.
+- **Actions on a selection.** Claim, Start, Mark Done and Cancel on selected tasks show only when they suit at least one of them. They act on each task they suit and skip the others, then tell how many were done and why the first skipped ones were skipped, and the list reloads.
 - **Lifecycle.** Every task goes through the same statuses: open, assigned, in progress, then done or cancelled. The state of the work itself, such as a sample or a result, belongs to that document.
 - **Done.** A task created by the system is done when its work is done, such as when the result it asked for is submitted. A task created by hand is marked done by its assignee. Done tasks move to the person's completed list. A system task nobody claimed that is done by the action of a person who could have claimed it, such as an accountant confirming a payment straight from the queue, is given to that person, so it moves to their completed list.
 
@@ -243,10 +244,13 @@ Acceptance criteria:
 
 - A task assigned to a person appears in their to-do list with its deadline.
 - A task due before today shows its deadline in red in the to-do list.
+- The to-do list is not grouped and shows when each task was created; sorting by it lists the newest first.
+- Tasks whose queue was renamed in another language, before or after they were created, group under one name.
 - A task another person assigns to someone notifies the assignee; a task claimed or assigned to oneself notifies nobody.
 - A task that starts waiting in a role or department queue notifies the people who can claim it, but not the person who queued it; a testing task notifies nobody of its queue.
 - Each step a module document lists as waiting on a person appears as a task in someone's to-do list or queue.
 - A person can claim an unassigned task of their own department, not of another; a task already claimed cannot be claimed again.
+- Claiming a selection of queued and assigned tasks claims the queued ones and names the skipped ones; Claim does not show when no selected task can be claimed.
 - Reassigning a task without a reason is refused.
 - Moving a testing task out of the department of its way of testing is refused.
 - A task created by hand that names a document, or a change to a task's type or document, is refused; a task changed that way before the rule never acts on its document.

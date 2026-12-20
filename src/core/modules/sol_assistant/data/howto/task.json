@@ -152,8 +152,8 @@
         "other": "Shown only on a task waiting in the person's queue; a testing task also needs the person to be authorized for its parameter."
       },
       "roles": ["tester", "head-of-department", "sample-delivery-staff"],
-      "result": "The task is assigned to the person, leaves the queue, and claiming one task opens its document.",
-      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_claim", "sol_laboratory/models/tasks/task_authorization.py:action_claim"],
+      "result": "The task is assigned to the person, leaves the queue, and claiming one task opens its document. Claiming selected tasks from the list claims those waiting in the person's queues, names the skipped ones and reloads the list.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_claim", "sol_laboratory/models/tasks/task_authorization.py:action_claim", "sol_laboratory/models/tasks/task_bulk.py:action_claim_selected"],
       "verified": false,
       "operation": ""
     },

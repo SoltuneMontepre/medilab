@@ -12,9 +12,9 @@
                 decoration-muted="status in ('done', 'cancelled')"
             >
                 <header>
-                    <button name="action_claim" type="object" string="Claim" class="btn-primary" />
-                    <button name="action_start" type="object" string="Start" class="btn-primary" />
-                    <button name="action_done" type="object" string="Mark Done" class="btn-success" />
+                    <button name="action_claim_selected" type="object" string="Claim" class="btn-primary" invisible="not context.get('selection_can_claim')" />
+                    <button name="action_start_selected" type="object" string="Start" class="btn-primary" invisible="not context.get('selection_can_start')" />
+                    <button name="action_done_selected" type="object" string="Mark Done" class="btn-success" invisible="not context.get('selection_can_done')" />
                     <button
                         name="%(action_medilab_task_reassign)d"
                         type="action"
@@ -23,11 +23,12 @@
                         groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <button
-                        name="action_cancel"
+                        name="action_cancel_selected"
                         type="object"
                         string="Cancel"
                         class="btn-danger"
                         confirm="Cancel the selected tasks?"
+                        invisible="not context.get('selection_can_cancel')"
                         groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                     />
                 </header>
@@ -59,6 +60,7 @@
                     column_invisible="context.get('hide_assignee')"
                 />
                 <field name="deadline" widget="medilab_task_deadline" width="125" invisible="status in ('done', 'cancelled')" />
+                <field name="create_date" string="Created" widget="medilab_task_created" optional="show" width="125" />
                 <field name="planned_start" optional="hide" width="130" options="{'hide_when_empty': True}" />
                 <field name="planned_end" optional="hide" width="130" options="{'hide_when_empty': True}" />
                 <field name="booked_machine_id" optional="hide" options="{'hide_when_empty': True}" />
@@ -150,9 +152,9 @@
                 records_draggable="0"
             >
                 <header>
-                    <button name="action_claim" type="object" string="Claim" class="btn-primary" />
-                    <button name="action_start" type="object" string="Start" class="btn-primary" />
-                    <button name="action_done" type="object" string="Mark Done" class="btn-success" />
+                    <button name="action_claim_selected" type="object" string="Claim" class="btn-primary" invisible="not context.get('selection_can_claim')" />
+                    <button name="action_start_selected" type="object" string="Start" class="btn-primary" invisible="not context.get('selection_can_start')" />
+                    <button name="action_done_selected" type="object" string="Mark Done" class="btn-success" invisible="not context.get('selection_can_done')" />
                     <button
                         name="%(action_medilab_task_reassign)d"
                         type="action"
@@ -635,6 +637,7 @@
                     <filter name="group_queue" string="Queue" context="{'group_by': 'queue_name'}" />
                     <filter name="group_assignee" string="Assignee" context="{'group_by': 'assignee_id'}" />
                     <filter name="group_done_date" string="Completion Date" context="{'group_by': 'done_at:day'}" />
+                    <filter name="group_created" string="Creation Date" context="{'group_by': 'create_date:day'}" />
                 </group>
             </search>
         </field>
@@ -647,7 +650,7 @@
         <field name="view_mode">list,kanban,calendar,timeline,form</field>
         <field name="view_id" ref="view_medilab_task_list" />
         <field name="domain">[('is_mine', '=', True), ('status', 'in', ('assigned', 'in_progress'))]</field>
-        <field name="context">{'hide_assignee': True, 'search_default_group_status': 1, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
+        <field name="context">{'hide_assignee': True, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No task is assigned to you</p>
             <p>A task assigned to you or claimed from your queues shows here until it is done.</p>
