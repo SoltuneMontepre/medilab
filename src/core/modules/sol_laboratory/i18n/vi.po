@@ -29916,6 +29916,26 @@ msgid "Permission: assistant.limit.request.read.all"
 msgstr "Quyền: assistant.limit.request.read.all"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_archive_all
+msgid "Permission: assistant.starter.archive.all"
+msgstr "Quyền: assistant.starter.archive.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_create_all
+msgid "Permission: assistant.starter.create.all"
+msgstr "Quyền: assistant.starter.create.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_delete_all
+msgid "Permission: assistant.starter.delete.all"
+msgstr "Quyền: assistant.starter.delete.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_edit_all
+msgid "Permission: assistant.starter.edit.all"
+msgstr "Quyền: assistant.starter.edit.all"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__source__assistant
 msgid "Assistant"
 msgstr "Trợ Lý"
