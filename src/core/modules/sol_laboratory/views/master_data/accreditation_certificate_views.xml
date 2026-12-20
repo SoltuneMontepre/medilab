@@ -76,11 +76,15 @@
                         <group>
                             <field name="kind" />
                             <field name="issuing_body" />
-                            <field name="report_mark" placeholder="(*)" />
                         </group>
                         <group>
-                            <field name="valid_from" />
-                            <field name="valid_until" />
+                            <label for="valid_from" />
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="valid_from" nolabel="1" />
+                                <span class="text-muted">→</span>
+                                <field name="valid_until" nolabel="1" />
+                            </div>
+                            <field name="report_mark" placeholder="(*)" />
                         </group>
                     </group>
                     <div class="o_medilab_document_pane">
@@ -128,6 +132,8 @@
                                         widget="badge"
                                         decoration-warning="to_confirm"
                                         nolabel="1"
+                                        class="text-nowrap"
+                                        invisible="not method_id or not to_confirm"
                                     />
                                 </list>
                             </field>
