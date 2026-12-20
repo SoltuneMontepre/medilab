@@ -109,6 +109,30 @@ class TestRegistrationMigration(MasterDataCase):
         self.assertFalse(offered.to_confirm)
         self.assertTrue((lines - offered).to_confirm)
 
+    def test_a_taken_fallback_number_is_told_apart_again(self):
+        _designation_id, duplicate_id = self.old_registrations()
+        self.env.cr.execute(
+            "INSERT INTO medilab_accreditation_certificate (code, active) VALUES (%s, TRUE)",
+            [f"VILAS 9001 ({duplicate_id})"],
+        )
+
+        self.migrate()
+
+        duplicate = self.env[MODEL_ACCREDITATION_CERTIFICATE].search([("name", "=", "Same number")])
+        self.assertEqual(duplicate.code, f"VILAS 9001 ({duplicate_id}-2)")
+
+    def test_a_warning_already_sent_keeps_its_key_under_the_certificate(self):
+        designation_id, _duplicate_id = self.old_registrations()
+        message = self.env["mail.message"].create(
+            {"body": "Expires soon", "notification_key": f"quality_registration:{designation_id}:2030-01-01:soon"}
+        )
+
+        self.migrate()
+
+        designation = self.env[MODEL_ACCREDITATION_CERTIFICATE].search([("code", "=", "007/2025/HN-KNTP")])
+        message.invalidate_recordset()
+        self.assertEqual(message["notification_key"], f"certificate:{designation.id}:2030-01-01:soon")
+
     def test_a_registration_keeps_its_external_id_and_a_taken_number_is_told_apart(self):
         _designation_id, duplicate_id = self.old_registrations()
 

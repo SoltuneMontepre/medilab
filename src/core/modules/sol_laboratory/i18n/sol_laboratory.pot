@@ -30920,3 +30920,9 @@ msgid ""
 "until quality assurance approves an accreditation risk assessment naming the"
 " renewed certificate."
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s."
+msgstr ""

@@ -110,6 +110,14 @@ class TestAccreditationLapse(ReportCase):
         with self.assertRaisesRegex(UserError, "not valid today"):
             self.as_person(self.assessment(tomorrow), self.quality).action_approve()
 
+    def test_only_an_accreditation_renews_a_lapsed_accreditation(self):
+        registration = self.renew()
+        registration.kind = "testing_registration"
+
+        with self.assertRaisesRegex(UserError, "is not an accreditation"):
+            self.as_person(self.assessment(registration), self.quality).action_approve()
+        self.assertTrue(self.lapsed.renewal_pending)
+
     def test_a_new_assessment_holds_nothing_until_a_certificate_is_chosen(self):
         assessment = self.env[MODEL_ACCREDITATION_RISK_ASSESSMENT].new({})
         self.assertFalse(assessment.held_report_ids)

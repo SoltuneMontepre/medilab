@@ -31860,3 +31860,9 @@ msgid ""
 "until quality assurance approves an accreditation risk assessment naming the"
 " renewed certificate."
 msgstr "Công nhận này đang gia hạn. Các phép thử của nó vẫn làm, không bị khóa nhưng không được công nhận, và phiếu kết quả của các kết quả nhập lúc này được giữ lại, chưa gửi khách hàng cho đến khi bộ phận đảm bảo chất lượng duyệt đánh giá rủi ro gián đoạn công nhận có ghi giấy chứng nhận gia hạn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
+msgid "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s."
+msgstr "%(renewed)s không phải là công nhận nên không thể gia hạn công nhận %(lapsed)s."
