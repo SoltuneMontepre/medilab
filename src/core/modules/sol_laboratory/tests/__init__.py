@@ -431,6 +431,7 @@ from . import (
     test_translations,
     test_tree_filters,
     test_uninstall,
+    test_unit_factor_lock,
     test_unit_wf02,
     test_unit_wf03,
     test_unit_wf04,

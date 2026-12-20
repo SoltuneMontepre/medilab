@@ -418,6 +418,10 @@ class MachineBooking(models.Model, MachineBookingBase):
     def _open(self):
         return self.filtered(lambda booking: booking.status in OPEN_STATUSES)
 
+    def _in_use_domain(self):
+        # A booking keeps its machine, method and tester in use until it is done or cancelled.
+        return Domain("status", "in", OPEN_STATUSES)
+
     @api.model
     def _is_lab_head(self):
         """Whether the user decides as the Lab Head, who edits the bookings of every department."""

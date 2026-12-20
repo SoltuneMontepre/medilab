@@ -373,6 +373,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/master_data/subcontractor_contact.py:0
+msgid "%(person)s is not a contact person of %(subcontractor)s."
+msgstr "%(person)s không phải là người liên hệ của %(subcontractor)s."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_authorization.py:0
 msgid "%(person)s is not authorized to test %(parameter)s."
 msgstr "%(person)s không được phép thử %(parameter)s."
@@ -6764,6 +6770,7 @@ msgstr "Đăng nhập và bảo mật"
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_res_partner
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__contact_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__contact_id
 msgid "Contact"
 msgstr "Liên Hệ"
 
@@ -13675,6 +13682,16 @@ msgstr "Máy và Hóa Chất"
 #: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "Machines for %s"
 msgstr "Máy cho %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine.py:0
+msgid ""
+"Machines in use cannot be deleted: %s. Mark them under repair or retired "
+"first, or archive them."
+msgstr ""
+"Không thể xóa máy đang sử dụng: %s. Hãy chuyển sang đang sửa chữa hoặc "
+"ngừng sử dụng trước, hoặc lưu trữ máy."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__made_available_at
@@ -21659,6 +21676,16 @@ msgid "Results to Enter"
 msgstr "Kết quả cần nhập"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/measurement_unit.py:0
+msgid ""
+"Results use %s, so its factor is locked. Add a replacement unit with the new"
+" factor instead."
+msgstr ""
+"Đã có kết quả dùng %s, nên hệ số bị khóa. Hãy thêm đơn vị thay thế với hệ "
+"số mới."
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__resume_line_ids
 msgid "Resume lines"
 msgstr "Dòng CV"
@@ -22593,6 +22620,7 @@ msgstr "Thứ Bảy"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
 msgid "Save"
 msgstr "Lưu"
 
@@ -31239,6 +31267,11 @@ msgstr "Người Thực Hiện"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Edit Result"
 msgstr "Sửa kết quả"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontractor_contact_edit
+msgid "Edit a Contact Person"
+msgstr "Sửa người liên hệ"
 
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_sample_test_step_edit_all

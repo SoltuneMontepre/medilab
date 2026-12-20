@@ -94,6 +94,14 @@
                                     <field name="function" />
                                     <field name="phone" />
                                     <field name="email" />
+                                    <button
+                                        name="%(action_medilab_subcontractor_contact_edit)d"
+                                        type="action"
+                                        icon="edit"
+                                        title="Edit"
+                                        context="{'default_subcontractor_id': parent.id, 'default_contact_id': id}"
+                                        groups="sol_laboratory.group_permission_subcontractor_edit_all"
+                                    />
                                 </list>
                             </field>
                         </page>

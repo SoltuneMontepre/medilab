@@ -351,6 +351,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/master_data/subcontractor_contact.py:0
+msgid "%(person)s is not a contact person of %(subcontractor)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_authorization.py:0
 msgid "%(person)s is not authorized to test %(parameter)s."
 msgstr ""
@@ -6475,6 +6481,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_res_partner
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__contact_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__contact_id
 msgid "Contact"
 msgstr ""
 
@@ -13300,6 +13307,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "Machines for %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine.py:0
+msgid ""
+"Machines in use cannot be deleted: %s. Mark them under repair or retired "
+"first, or archive them."
 msgstr ""
 
 #. module: sol_laboratory
@@ -21140,6 +21155,14 @@ msgid "Results to Enter"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/measurement_unit.py:0
+msgid ""
+"Results use %s, so its factor is locked. Add a replacement unit with the new"
+" factor instead."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__resume_line_ids
 msgid "Resume lines"
 msgstr ""
@@ -22058,6 +22081,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
 msgid "Save"
 msgstr ""
 
@@ -30311,6 +30335,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Edit Result"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontractor_contact_edit
+msgid "Edit a Contact Person"
 msgstr ""
 
 #. module: sol_laboratory

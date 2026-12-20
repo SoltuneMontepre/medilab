@@ -157,6 +157,14 @@ class TestArchivingAndDeleting(MasterDataCase):
         with self.assertRaises(UserError):
             self.machine.unlink()
 
+    def test_machine_in_use_cannot_be_deleted(self):
+        with self.assertRaisesRegex(UserError, "in use"), self.env.cr.savepoint():
+            self.machine.unlink()
+
+        self.machine.status = "retired"
+        self.machine.unlink()
+        self.assertFalse(self.machine.exists())
+
     def test_machine_of_active_testing_method_cannot_be_archived_or_deleted(self):
         self.env[MODEL_MACHINE_METHOD].create(
             {"method_id": self.pair.method_id.id, "machine_id": self.machine.id, "duration_minutes": 30}
