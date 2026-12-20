@@ -26,6 +26,8 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
     _description = "Testing Method Step"
     _order = "method_id, sequence"
     _permission_actions = ("create", "edit", "delete")
+    # step_number is an editable alias of the stored, audited sequence field.
+    _audit_exclude = ("step_number",)
 
     if not TYPE_CHECKING:
         # The testing method the step belongs to.
