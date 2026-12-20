@@ -39,3 +39,15 @@ class TestTaskTestRequest(SchedulingCase):
         )
 
         self.assertFalse(task.test_request_id)
+
+    def test_a_requests_summary_counts_its_done_tasks_whatever_the_filter(self):
+        task = self.testing_task(self.test, assignee=self.tester)
+        request = self.test.sample_id.request_id
+        request.committed_date = "2030-01-15"
+        task.write({"status": "done"})
+
+        summary = self.env[MODEL_TASK].test_request_summary([request.id])[request.id]
+
+        self.assertEqual((summary["done"], summary["total"]), (1, 1))
+        self.assertEqual(summary["due"], "2030-01-15")
+        self.assertTrue(summary["can_open"])

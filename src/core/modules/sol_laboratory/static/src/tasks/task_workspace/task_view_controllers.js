@@ -1,4 +1,5 @@
-import { onMounted, onWillUnmount, proxy } from "@odoo/owl";
+import { onMounted, onWillUnmount, proxy, useEffect } from "@odoo/owl";
+import { deserializeDate, formatDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { rpc } from "@web/core/network/rpc";
@@ -10,12 +11,14 @@ import { calendarView } from "@web/views/calendar/calendar_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { ListController } from "@web/views/list/list_controller";
+import { ListRenderer } from "@web/views/list/list_renderer";
 import { listView } from "@web/views/list/list_view";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { TimelineController } from "../../views/timeline/timeline_controller";
 import { timelineView } from "../../views/timeline/timeline_view";
 import { TaskDrawer } from "./task_drawer";
 
+const { DateTime } = luxon;
 const TASK_MODEL = "medilab.task";
 const REASSIGN_ACTION = "sol_laboratory.action_medilab_task_reassign";
 
@@ -198,6 +201,92 @@ function attachTaskDrawer(controller, getIds, reloadView) {
     controller.onDrawerMutate = refresh;
 }
 
+const TEST_REQUEST_FIELD = "test_request_id";
+const TEST_REQUEST_MODEL = "medilab.test.request";
+
+// A test request's group tells how many of its tasks are done, counting the done ones a filter hides, when the request
+// is due and when it was made, and opens the request.
+export class TaskListRenderer extends ListRenderer {
+    static groupRowTemplate = "sol_laboratory.TaskListRenderer.GroupRow";
+
+    setup() {
+        super.setup();
+        this.orm = useService("orm");
+        this.actionService = useService("action");
+        this.requestSummary = proxy({});
+        let loadedKey = "";
+        useEffect(() => {
+            const key = this.requestGroupKey();
+            if (key && key !== loadedKey) {
+                loadedKey = key;
+                this.loadRequestSummary(this.requestGroups().map((group) => group.value));
+            }
+        });
+    }
+
+    requestGroups() {
+        return (this.props.list.groups || []).filter(
+            (group) => group.groupByField?.name === TEST_REQUEST_FIELD && group.value,
+        );
+    }
+
+    // Changes when a request's group or a status in it changes, so the counts follow the list's actions.
+    requestGroupKey() {
+        return this.requestGroups()
+            .map((group) => {
+                const statuses = (group.list?.records || []).map((record) => record.data.status).join("");
+                return `${group.value}:${group.count}:${statuses}`;
+            })
+            .join(",");
+    }
+
+    async loadRequestSummary(ids) {
+        Object.assign(this.requestSummary, await this.orm.call(TASK_MODEL, "test_request_summary", [ids]));
+    }
+
+    requestInfo(group) {
+        if (group.groupByField?.name !== TEST_REQUEST_FIELD || !group.value) {
+            return null;
+        }
+        const summary = this.requestSummary[group.value];
+        if (!summary) {
+            return null;
+        }
+        const today = DateTime.now().startOf("day");
+        const due = summary.due ? deserializeDate(summary.due) : null;
+        const dueDays = due ? Math.round(due.diff(today, "days").days) : null;
+        let dueText = "";
+        let dueTone = "";
+        if (due && dueDays < 0) {
+            dueText = _t("Overdue %s days", -dueDays);
+            dueTone = "overdue";
+        } else if (due && dueDays === 0) {
+            dueText = _t("Due today");
+            dueTone = "today";
+        } else if (due) {
+            dueText = _t("Due in %s days", dueDays);
+        }
+        return {
+            progress: _t("%(done)s/%(total)s done", { done: summary.done, total: summary.total }),
+            complete: summary.total > 0 && summary.done === summary.total,
+            dueText,
+            dueTone,
+            dueFull: due ? formatDate(due) : "",
+            requested: summary.requested ? formatDate(deserializeDate(summary.requested)) : "",
+            canOpen: summary.can_open,
+        };
+    }
+
+    openRequest(group) {
+        this.actionService.doAction({
+            type: "ir.actions.act_window",
+            res_model: TEST_REQUEST_MODEL,
+            res_id: group.value,
+            views: [[false, "form"]],
+        });
+    }
+}
+
 export class TaskListController extends ListController {
     static template = "sol_laboratory.TaskListView";
     static components = {
@@ -313,6 +402,7 @@ export class TaskTimelineController extends TimelineController {
 registry.category("views").add("medilab_task_list", {
     ...listView,
     Controller: TaskListController,
+    Renderer: TaskListRenderer,
 });
 
 registry.category("views").add("medilab_task_kanban", {

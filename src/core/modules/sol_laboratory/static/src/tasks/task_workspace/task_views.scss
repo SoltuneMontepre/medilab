@@ -1268,3 +1268,38 @@ $ml-tw-avatar-palettes: (
 .o_ml_tw_bulk_notice .o_notification_content {
     white-space: pre-line;
 }
+
+.o_ml_tw_request_meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: $text-muted;
+    white-space: nowrap;
+
+    .o_ml_tw_request_progress {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_ml_tw_request_complete {
+        color: $o-success;
+    }
+
+    .o_ml_tw_request_due_today {
+        color: $o-warning;
+    }
+
+    .o_ml_tw_request_due_overdue {
+        color: $o-danger;
+    }
+
+    .o_ml_tw_request_open {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        padding: 0;
+        font-size: inherit;
+    }
+}

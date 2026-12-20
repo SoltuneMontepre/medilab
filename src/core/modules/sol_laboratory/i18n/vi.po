@@ -9215,8 +9215,10 @@ msgid "Due soon"
 msgstr "Sắp đến hạn"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/overview.py:0
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
 msgid "Due today"
 msgstr "Đến hạn hôm nay"
 
@@ -21425,6 +21427,7 @@ msgstr "Yêu cầu thay đổi"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_change_request__status__requested
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_search
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
 msgid "Requested"
 msgstr "Đã yêu cầu"
 
@@ -32040,3 +32043,27 @@ msgstr "Bỏ qua %s:"
 #: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
 msgid "and %s more."
 msgstr "và %s nhiệm vụ khác."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "%(done)s/%(total)s done"
+msgstr "Đã xong %(done)s/%(total)s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Overdue %s days"
+msgstr "Quá hạn %s ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Due in %s days"
+msgstr "Còn %s ngày"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
+msgid "Open Test Request"
+msgstr "Mở Yêu Cầu Thử Nghiệm"

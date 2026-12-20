@@ -35,6 +35,35 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
         for task in self:
             task.test_request_id = task._document_test_request()
 
+    @api.model
+    def test_request_summary(self, request_ids):
+        """What a test request's group in a task list tells: how many of the tasks the person sees are done out of
+        those not cancelled, whatever the list's filter, and, when the person may open the request, its due date and
+        the date it was made. {request id: {done, total, due, requested, can_open}}"""
+        summary = {
+            request_id: {"done": 0, "total": 0, "due": False, "requested": False, "can_open": False}
+            for request_id in request_ids
+        }
+        groups = self._read_group(
+            [("test_request_id", "in", list(request_ids)), ("status", "!=", "cancelled")],
+            ["test_request_id", "status"],
+            ["__count"],
+        )
+        for request, status, count in groups:
+            summary[request.id]["total"] += count
+            if status == "done":
+                summary[request.id]["done"] += count
+        requests = self.env[MODEL_TEST_REQUEST].browse(list(request_ids)).exists()._filtered_access("read")
+        for request in requests:
+            summary[request.id].update(
+                {
+                    "due": fields.Date.to_string(request.committed_date or request.requested_date),
+                    "requested": fields.Date.to_string(request.request_date),
+                    "can_open": True,
+                }
+            )
+        return summary
+
     def _document_test_request(self):
         """The test request the task's document belongs to: a sample test's or a sample's, or the request itself."""
         if not self.document_id:
