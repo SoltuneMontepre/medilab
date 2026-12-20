@@ -6,14 +6,12 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
 from odoo.addons.sol_assistant.operations.task_assignment import assignee_of
 from odoo.addons.sol_assistant.operations.task_changes import me
+from odoo.addons.sol_assistant.operations.task_many import MANY_LIMIT, label, named_tasks
 from odoo.addons.sol_assistant.services.actions import REFUSALS, refusal_text
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
-from odoo.addons.sol_assistant.services.parts.chips import chip_code
 from odoo.addons.sol_assistant.services.parts.summaries import lines
 from odoo.addons.sol_assistant.services.summaries import change
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
-
-MANY_LIMIT = 20
 
 _lt = LazyTranslate(__name__)
 
@@ -21,23 +19,13 @@ _lt = LazyTranslate(__name__)
 USES = [(MODEL_TASK, name) for name in ("_assign_from_phone", "_assignable_people", "assignee_id")]
 
 
-def label(task):
-    """A task as its chip names it: the code of its document with what the task is about, or else its name."""
-    return chip_code(task) or task.name or ""
-
-
 def assigning(env, arguments):
     """The tasks named, among those the person may read, and the person they go to."""
-    ids = list(dict.fromkeys(arguments["task_ids"]))
-    if len(ids) > MANY_LIMIT:
-        raise OperationRefused(env._("At most %s tasks are assigned at once.", MANY_LIMIT))
-    tasks = env[MODEL_TASK].search([("id", "in", ids)])
-    if not tasks or len(tasks) != len(ids):
-        raise OperationRefused(env._("A task named was not found among those you may read."))
+    tasks = named_tasks(env, arguments)
     assignee = assignee_of(env, arguments)
     if not assignee:
         raise OperationRefused(env._("Say who takes the tasks."))
-    return tasks.sorted(lambda task: ids.index(task.id)), assignee
+    return tasks, assignee
 
 
 def assign_many_tier(env, arguments):

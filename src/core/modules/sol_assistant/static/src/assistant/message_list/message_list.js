@@ -27,6 +27,7 @@ export class AssistantMessageList extends Component {
 
   setup() {
     this.actionService = useService("action");
+    this.assistant = useService("sol_assistant");
     // Whether the person reads the end of the list, which it then keeps in view.
     this.atEnd = true;
     useEffect(() => {

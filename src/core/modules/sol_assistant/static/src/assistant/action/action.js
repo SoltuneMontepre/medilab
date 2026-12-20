@@ -195,6 +195,12 @@ export class AssistantAction extends Component {
     return ["proposed", "waiting"].includes(this.action.state);
   }
 
+  // Whether Do it has something to make: on a plan card, a change the person kept ticked.
+  get chosen() {
+    const chosen = this.assistant.chosenOf(this.action);
+    return !chosen || chosen.length > 0;
+  }
+
   async decide(verb) {
     this.local.busy = true;
     try {

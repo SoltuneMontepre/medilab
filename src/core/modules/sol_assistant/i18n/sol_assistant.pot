@@ -23,6 +23,18 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%(done)s of %(total)s made"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%(kept)s of %(total)s changes"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "%(name)s is larger than %(size)s MB."
@@ -155,7 +167,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
-msgid "Ask about your tasks and your day, such as “What should I do first today?”"
+msgid "Ask about your tasks and your day, or start with one of these."
 msgstr ""
 
 #. module: sol_assistant
@@ -182,6 +194,7 @@ msgid "Assigned a task"
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_assignment.py:0
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
@@ -345,6 +358,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_uid
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__create_uid
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
 msgid "Created by"
 msgstr ""
@@ -356,6 +370,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_date
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__create_date
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
 msgid "Created on"
 msgstr ""
@@ -390,6 +405,7 @@ msgid "Day"
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 #: code:addons/sol_assistant/operations/task_update.py:0
@@ -434,6 +450,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name
@@ -541,6 +558,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id
@@ -590,6 +608,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_uid
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__write_uid
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
 msgid "Last Updated by"
 msgstr ""
@@ -601,6 +620,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_date
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__write_date
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -613,6 +633,7 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__log_ids
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__log_ids
 msgid "Log"
 msgstr ""
 
@@ -636,8 +657,14 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.xml:0
+msgid "Make this change"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
-msgid "Makes changes to your own work; asks before others'"
+msgid "Makes the changes you may make without asking"
 msgstr ""
 
 #. module: sol_assistant
@@ -720,6 +747,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "None of these"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Not attempted: a change it depends on was not made."
 msgstr ""
 
 #. module: sol_assistant
@@ -968,6 +1001,7 @@ msgid "Starting a task"
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/assistant_limits.py:0
 #: code:addons/sol_assistant/operations/booking_changes.py:0
@@ -1041,24 +1075,28 @@ msgid "Task %(task)s was given to %(to)s."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s is done."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s is now yours."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s was cancelled."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s was started."
@@ -1157,6 +1195,13 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/controllers/actions.py:0
+#: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
+msgid "The ticked changes were not understood."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/lookup.py:0
 msgid "Their name"
 msgstr ""
@@ -1212,6 +1257,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__file_ids
 msgid "Files"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Tick at least one change to make."
 msgstr ""
 
 #. module: sol_assistant
@@ -1446,6 +1497,12 @@ msgstr ""
 #: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "You left this change out."
 msgstr ""
 
 #. module: sol_assistant
@@ -3123,6 +3180,7 @@ msgid "The note was added to task %s."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Task %(task)s is now due %(when)s."
@@ -3159,6 +3217,7 @@ msgid "You cannot edit task %s."
 msgstr ""
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
 msgid "The deadline"
@@ -4574,12 +4633,14 @@ msgid "Removed master data"
 msgstr ""
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__active
 #. odoo-python
 #: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Active"
 msgstr ""
 
 #. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_starter_search
 #. odoo-python
 #: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archived"
@@ -8852,12 +8913,7 @@ msgid "%(amount)s has more decimals than %(currency)s, which has %(digits)s. Giv
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/task_assign_many.py:0
-msgid "At most %s tasks are assigned at once."
-msgstr ""
-
-#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
 msgid "A task named was not found among those you may read."
@@ -9273,4 +9329,196 @@ msgstr ""
 msgid ""
 "%s gives numbers: give the value as written, or below_loq or not_detected, "
 "never a text."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_starter
+msgid "Assistant Starter"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.actions.act_window,name:sol_assistant.action_medilab_assistant_starter
+#: model:ir.ui.menu,name:sol_assistant.menu_assistant_starter
+msgid "Assistant Starters"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__name
+msgid "Message"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.actions.act_window,help:sol_assistant.action_medilab_assistant_starter
+msgid "Add a message a new conversation with the assistant offers"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.actions.act_window,help:sol_assistant.action_medilab_assistant_starter
+msgid "The first six show as buttons in a new conversation, in the order of this list."
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.assistant.starter,name:sol_assistant.assistant_starter_prioritize
+msgid "Help me prioritize my tasks"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.assistant.starter,name:sol_assistant.assistant_starter_today
+msgid "What are my tasks today?"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.assistant.starter,name:sol_assistant.assistant_starter_unclaimed
+msgid "Which tasks are unclaimed?"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_create_all
+msgid "Create assistant starters"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_edit_all
+msgid "Edit assistant starters"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_archive_all
+msgid "Archive assistant starters"
+msgstr ""
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_delete_all
+msgid "Delete assistant starters"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "At most %s tasks are changed at once."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s are now yours."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not claimed: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s were started."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not started: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s are done."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not finished: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s were cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not cancelled: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %(tasks)s are now due %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not rescheduled: %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Claiming tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Claimed tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Starting tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Started tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Finishing tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Finished tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Cancelling tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Cancelled tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Rescheduling tasks"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Rescheduled tasks"
 msgstr ""

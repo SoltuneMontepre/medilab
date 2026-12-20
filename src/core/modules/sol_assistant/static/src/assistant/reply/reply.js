@@ -1,5 +1,8 @@
 import { Component, t, useProps } from "@odoo/owl";
 
+import { useService } from "@web/core/utils/hooks";
+
+
 import { AssistantAction } from "../action/action";
 import { AssistantGuide } from "../guide/guide";
 import { AssistantLimit } from "../limit/limit";
@@ -49,12 +52,12 @@ function isGuideEcho(part, previous) {
 
 // The blocks a reply shows, in order: its timeline where its plan, first steps or plan card is, its cards, guides,
 // documents to sign and texts, then its questions; a text that is blank, leads in to what follows or speaks for a card
-// is left out. A plan card is drawn in its timeline.
-export function replyBlocks(reply, records = [], shownRecords = []) {
+// is left out. A plan card is drawn in its timeline, with the changes the person unticked, `leftOut` by card id.
+export function replyBlocks(reply, records = [], shownRecords = [], leftOut = {}) {
   const parts = reply.parts;
   const shown = new Set(shownRecords.map(recordKey));
   const card = parts.find((part) => part.action?.actions?.length)?.action;
-  const timeline = timelineOf(reply, card);
+  const timeline = timelineOf(reply, card, card ? leftOut[card.id] || [] : []);
   const blocks = [];
   const questions = [];
   let placed = !timeline;
@@ -127,7 +130,11 @@ export class AssistantReply extends Component {
   static components = { AssistantAction, AssistantGuide, AssistantLimit, AssistantQuestion, AssistantSign, AssistantTimeline, MarkdownText };
   props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
 
+  setup() {
+    this.assistant = useService("sol_assistant");
+  }
+
   get blocks() {
-    return replyBlocks(this.props.reply, this.props.records, this.props.shown);
+    return replyBlocks(this.props.reply, this.props.records, this.props.shown, this.assistant.state.leftOut);
   }
 }

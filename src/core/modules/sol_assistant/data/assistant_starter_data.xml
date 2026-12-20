@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="assistant_starter_prioritize" model="medilab.assistant.starter">
+        <field name="name">Help me prioritize my tasks</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="assistant_starter_today" model="medilab.assistant.starter">
+        <field name="name">What are my tasks today?</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="assistant_starter_unclaimed" model="medilab.assistant.starter">
+        <field name="name">Which tasks are unclaimed?</field>
+        <field name="sequence">30</field>
+    </record>
+</odoo>

@@ -11,7 +11,7 @@ import { Badge, type BadgeTone } from "../shared/Badge";
 import { Button } from "../shared/Button";
 import { Icon } from "../shared/Icon";
 import { ChangeSummary } from "./ChangeSummary";
-import { PlanLines } from "./PlanLines";
+import { PlanLines, toggledLeftOut } from "./PlanLines";
 import { RecordChip } from "./RecordChip";
 import type { ShownAction } from "./reducer";
 import { recordPath } from "./records";
@@ -35,7 +35,8 @@ const UNNAMED_KINDS = new Set(["schedule", "files"]);
  * bookings a schedule moves, or, for a plan's card, each of its changes with its state; its state, the warnings the
  * person ticks, Do it and Wait while the person decides, a spinner while it is made, then the records it created or
  * changed as chips, unless its confirmation under the card names them, and when the person made it. Do it stays off
- * until each warning to acknowledge is ticked, and sends the positions of those ticked. */
+ * until each warning to acknowledge is ticked, and sends the positions of those ticked; on a plan's card it stays off
+ * while no change is ticked, and sends the ids of those ticked. */
 export function ActionCard({
   action,
   busy,
@@ -45,16 +46,18 @@ export function ActionCard({
   action: ShownAction;
   busy: boolean;
   sending: boolean;
-  onDecide: (verb: "do" | "wait", acknowledged: number[]) => void;
+  onDecide: (verb: "do" | "wait", acknowledged: number[], chosen?: number[]) => void;
 }>) {
   const t = useT();
   const { language } = useSession();
   const [ticked, setTicked] = useState<number[]>([]);
+  const [leftOut, setLeftOut] = useState<number[]>([]);
   const summary = action.summary ?? {};
   const warnings = summary.warnings ?? [];
   const acknowledged = warnings.every((warning, index) => !warning.acknowledge || ticked.includes(index));
   const lines = action.actions ?? [];
   const open = action.state === "proposed" || action.state === "waiting";
+  const chosen = lines.map((line) => line.id).filter((id) => !leftOut.includes(id));
   const confirmed = action.state === "done" && Boolean(action.confirmation);
   const named = !action.records.length && !lines.length && !UNNAMED_KINDS.has(summary.kind ?? "");
   const document = named ? summary.document : null;
@@ -81,7 +84,15 @@ export function ActionCard({
         </Pressable>
       )}
       <ChangeSummary summary={summary} />
-      {lines.length > 0 && <PlanLines lines={lines} open={open} confirmed={confirmed} />}
+      {lines.length > 0 && (
+        <PlanLines
+          lines={lines}
+          open={open}
+          confirmed={confirmed}
+          leftOut={leftOut}
+          onToggle={busy || sending ? undefined : (index) => setLeftOut((before) => toggledLeftOut(lines, before, index))}
+        />
+      )}
       {!!action.records.length && !action.confirmation && (
         <View style={styles.chips}>
           {action.records.map((record) => (
@@ -118,8 +129,14 @@ export function ActionCard({
             label={t("assistant.doIt")}
             tone="primary"
             compact
-            disabled={sending || !acknowledged}
-            onPress={() => onDecide("do", [...ticked].sort((first, second) => first - second))}
+            disabled={sending || !acknowledged || (lines.length > 0 && !chosen.length)}
+            onPress={() =>
+              onDecide(
+                "do",
+                [...ticked].sort((first, second) => first - second),
+                lines.length ? chosen : undefined,
+              )
+            }
           />
           {action.state === "proposed" && (
             <Button

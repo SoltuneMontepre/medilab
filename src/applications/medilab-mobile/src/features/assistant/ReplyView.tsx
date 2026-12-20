@@ -41,7 +41,7 @@ export function ReplyView({
   deciding: number | null;
   onAnswer: (text: string, records: AssistantRecord[]) => void;
   onWrite: () => void;
-  onDecide: (actionId: number, verb: "do" | "wait", acknowledged: number[]) => void;
+  onDecide: (actionId: number, verb: "do" | "wait", acknowledged: number[], chosen?: number[]) => void;
   onSign: (sign: AssistantSign) => void;
 }>) {
   const t = useT();
@@ -77,7 +77,7 @@ export function ReplyView({
               action={block.action}
               busy={deciding === block.action.id}
               sending={sending}
-              onDecide={(verb, acknowledged) => onDecide(block.action.id, verb, acknowledged)}
+              onDecide={(verb, acknowledged, chosen) => onDecide(block.action.id, verb, acknowledged, chosen)}
             />
           );
         }

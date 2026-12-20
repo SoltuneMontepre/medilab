@@ -8,3 +8,4 @@ access_medilab_assistant_limit_request_read_all,medilab.assistant.limit.request 
 access_medilab_assistant_limit_request_edit_all,medilab.assistant.limit.request edit all,medilab.assistant.limit.request,sol_laboratory.group_permission_assistant_limit_request_edit_all,ru,
 access_medilab_assistant_person_limit_administrator,medilab.assistant.person.limit administrator,medilab.assistant.person.limit,sol_laboratory.group_role_administrator,r,
 access_medilab_assistant_role_profile_administrator,medilab.assistant.role.profile administrator,medilab.assistant.role.profile,sol_laboratory.group_role_administrator,r,
+access_medilab_assistant_starter_user,medilab.assistant.starter user,medilab.assistant.starter,base.group_user,r,

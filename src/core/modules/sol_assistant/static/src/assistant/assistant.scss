@@ -421,6 +421,19 @@ $o-assistant-space-4: 16px;
     --oi-font-size: 17px;
 }
 
+// The tick of a plan card's change, in place of its dot, while the card waits for Do it; a change left out is muted.
+.o_assistant_tl_choose {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    margin: 2px 1px 0;
+}
+
+.o_assistant_tl_row_left_out .o_assistant_tl_body {
+    color: $ml-text-muted;
+    text-decoration: line-through;
+}
+
 .o_assistant_tl_dot_pending {
     color: $ml-border-strong;
 }
@@ -1450,4 +1463,30 @@ $o-assistant-status-tones: (
 
 .o_assistant_action_head .o_assistant_action_row_more.o_assistant_tl_head {
     margin-left: 0;
+}
+
+// The messages a new conversation offers to send, as buttons that wrap under one another.
+.o_assistant_starters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $o-assistant-space-2;
+}
+
+.o_assistant_starter {
+    padding: $o-assistant-space-1 $o-assistant-space-3;
+    border: 1px solid $ml-border-strong;
+    border-radius: 999px;
+    background: transparent;
+    color: $ml-text;
+    text-align: left;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        border-color: $primary;
+        color: $primary;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
 }
