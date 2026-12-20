@@ -249,6 +249,12 @@ class DocumentLock(models.Model, DocumentLockBase):
         self._active(documents)._own_edits()._release(reason)
 
     @api.model
+    def _release_edits_of_user(self, reason):
+        """Release every editing lock the current user holds, on whichever document."""
+        locks = self.sudo().search([("user_id", "=", self.env.uid), ("kind", "=", "edit"), ("status", "=", "active")])
+        locks._release(reason)
+
+    @api.model
     def _cleanup_domain(self, cutoff):
         """The locks the cleanup job removes: released or expired before the cutoff."""
         return [("status", "!=", "active"), ("released_at", "<", cutoff)]

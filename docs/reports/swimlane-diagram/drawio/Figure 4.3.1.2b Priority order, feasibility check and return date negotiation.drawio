@@ -1,0 +1,162 @@
+<mxfile host="Electron">
+  <diagram id="4.3.1.2b" name="SF-07 Result dates and priority orders">
+    <mxGraphModel dx="2461" dy="1907" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f" parent="1" style="swimlane;startSize=40;container=1;collapsible=0;html=0;fillColor=#FFFFFF;fontColor=#000000;strokeColor=#000000;strokeWidth=2;swimlaneFillColor=#FFFFFF;fontStyle=1;fontSize=15;fontFamily=Helvetica;align=left;spacingLeft=12;" value="SF-07 Result dates and priority orders" vertex="1">
+          <mxGeometry height="1225" width="960" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane0" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="Customer" vertex="1">
+          <mxGeometry height="1185" width="240" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane1" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="Sales" vertex="1">
+          <mxGeometry height="1185" width="240" x="240" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane2" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="System" vertex="1">
+          <mxGeometry height="1185" width="240" x="480" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lane3" parent="f" style="swimlane;startSize=30;container=0;collapsible=0;html=0;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="Head of Department" vertex="1">
+          <mxGeometry height="1185" width="240" x="720" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_in_c1" parent="f" style="ellipse;html=0;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="110" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_in_c1_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=bottom;" value="WF-01: Fill a cart from the catalog" vertex="1">
+          <mxGeometry height="42" width="200" x="20" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_in_s1" parent="f" style="ellipse;html=0;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="350" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_in_s1_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=bottom;" value="WF-01, WF-03, SF-10" vertex="1">
+          <mxGeometry height="42" width="200" x="260" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_c1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Request a return date or priority" vertex="1">
+          <mxGeometry height="48" width="170" x="35" y="246" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_s1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Estimate every branch plus safety margin without reserving" vertex="1">
+          <mxGeometry height="63" width="170" x="275" y="348" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_s2" parent="f" style="rhombus;whiteSpace=wrap;html=1;spacingLeft=30;spacingRight=30;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Requested date feasible?" vertex="1">
+          <mxGeometry height="80" width="170" x="275" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_s3" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Offer earliest feasible date" vertex="1">
+          <mxGeometry height="48" width="170" x="275" y="576" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_c2" parent="f" style="rhombus;whiteSpace=wrap;html=1;spacingLeft=30;spacingRight=30;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Accept the proposed feasible date?" vertex="1">
+          <mxGeometry height="80" width="215" x="12.5" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_cancel" parent="f" style="shape=sumEllipse;perimeter=ellipsePerimeter;html=0;fillColor=#FFFFFF;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="22" width="22" x="109" y="809" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_cancel_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=top;" value="→ SF-02" vertex="1">
+          <mxGeometry height="42" width="200" x="20" y="835" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_s4" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Record the requested date, the committed date and any accepted priority" vertex="1">
+          <mxGeometry height="78" width="170" x="275" y="781" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_urgent" parent="f" style="shape=sumEllipse;perimeter=ellipsePerimeter;html=0;fillColor=#FFFFFF;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="22" width="22" x="349" y="919" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_urgent_label" parent="f" style="text;whiteSpace=wrap;html=1;align=center;fontSize=11;fontFamily=Helvetica;fontColor=#000000;spacing=0;verticalAlign=top;" value="→ SF-10" vertex="1">
+          <mxGeometry height="42" width="200" x="260" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_dates" parent="f" style="rounded=1;arcSize=18;dashed=1;dashPattern=5 3;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Recalculate automatic dates and preserve overrides" vertex="1">
+          <mxGeometry height="63" width="170" x="515" y="898" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_h1" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Review internal due dates and feasibility" vertex="1">
+          <mxGeometry height="48" width="170" x="755" y="1016" as="geometry" />
+        </mxCell>
+        <mxCell id="f_f_SF07_h2" parent="f" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fontSize=12;fontFamily=Helvetica;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;" value="Keep a manual override with reason and risk flag when infeasible" vertex="1">
+          <mxGeometry height="78" width="170" x="755" y="1111" as="geometry" />
+        </mxCell>
+        <mxCell id="f_edge0" edge="1" parent="f" source="f_f_SF07_c1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_s1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge1" edge="1" parent="f" source="f_f_SF07_s1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_s2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge2" edge="1" parent="f" source="f_f_SF07_s2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_s4" value="yes">
+          <mxGeometry relative="1" x="-0.6198" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="466" y="490" />
+              <mxPoint x="466" y="596.8" />
+              <mxPoint x="466" y="709.76" />
+              <mxPoint x="359.61" y="709.76" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge3" edge="1" parent="f" source="f_f_SF07_s2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_s3" value="no">
+          <mxGeometry relative="1" x="-0.3043" y="-1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge4" edge="1" parent="f" source="f_f_SF07_s3" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_c2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge5" edge="1" parent="f" source="f_f_SF07_c2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=none;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_s4" value="yes">
+          <mxGeometry relative="1" x="-0.8707" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="360" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge6" edge="1" parent="f" source="f_f_SF07_c2" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_cancel" value="no, the committed date cannot be met">
+          <mxGeometry relative="1" x="-0.0929" y="4" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge7" edge="1" parent="f" source="f_f_SF07_s4" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;flowAnimation=0;followTerminals=0;" target="f_f_SF07_dates" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge8" edge="1" parent="f" source="f_f_SF07_dates" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_h1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="930" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge9" edge="1" parent="f" source="f_f_SF07_h1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_h2" value="override needed">
+          <mxGeometry relative="1" x="-0.2055" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge10" edge="1" parent="f" source="f_f_SF07_s4" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_urgent" value="priority accepted">
+          <mxGeometry relative="1" x="-0.2" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge11" edge="1" parent="f" source="f_f_SF07_in_c1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_c1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_edge12" edge="1" parent="f" source="f_f_SF07_in_s1" style="edgeStyle=none;rounded=1;arcSize=12;html=1;endArrow=block;endFill=1;endSize=6;jumpStyle=arc;jumpSize=10;strokeColor=#000000;strokeWidth=1.4;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="f_f_SF07_s1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

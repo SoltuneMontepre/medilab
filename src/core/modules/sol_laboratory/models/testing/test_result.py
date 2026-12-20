@@ -819,7 +819,7 @@ class TestResult(models.Model, TestResultBase):
 
     def _approval_process_completed(self):
         # The head's approval or rejection is final: a rejected result stays on record and a retest adds a new one.
-        # Only the lab head's rejection of the report sends an approved result back.
+        # Only the lab head's rejection of the report withdraws the approval of an approved result.
         return self.status in (STATE_APPROVED, STATE_REJECTED)
 
     def _change_request_open(self):
@@ -872,13 +872,17 @@ class TestResult(models.Model, TestResultBase):
                     # The retest is measured in a new booking, which the department's plan proposes to the head.
                     self.env[MODEL_MACHINE_BOOKING]._plan(task.department_id)
 
-    def _send_back(self, note):
-        """The lab head sends approved results back to the department that tested them: their signatures are withdrawn,
-        and a new testing task with the note waits unassigned in the department's queue."""
+    def _send_back(self, reason):
+        """The lab head sends approved results back to their head of department's approval: only their approvals are
+        withdrawn, so the signature that sent each result stands, and the head is told the reason."""
         for result in self.sudo():
-            result._approval_restart()
-            test = result.sample_test_id
-            test._open_testing_task(test._testing_department(), note)
+            sending = result._approval_sending_level()
+            approvals = result._approval_open_rows().filtered(lambda row: row.level_id not in sending)
+            approvals._record_withdrawal()
+            for approval in approvals:
+                result._audit("withdraw", approval.level_name)
+            result._approval_set_state(STATE_REQUESTED)
+            result._notify_sent_back(approvals, reason)
 
     def _approval_notify_rejected(self, reason):
         self.ensure_one()
