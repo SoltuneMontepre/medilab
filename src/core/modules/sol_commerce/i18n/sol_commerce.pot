@@ -10424,3 +10424,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__advance_due
 msgid "Advance to Pay"
 msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__assignee_id
+msgid "Collected By"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sample_collection_start_form
+msgid "Any sample delivery staff"
+msgstr ""
+
+#. module: sol_commerce
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:622
+msgid "The sample collection task was given to %s."
+msgstr ""
+
+#. module: sol_commerce
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:586
+msgid "%(person)s is not in the role of %(role)s."
+msgstr ""
+
+#. module: sol_commerce
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:589
+msgid "Choose who collects the samples for one order at a time."
+msgstr ""

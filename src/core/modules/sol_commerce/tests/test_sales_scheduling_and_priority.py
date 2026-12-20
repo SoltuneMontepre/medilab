@@ -234,7 +234,7 @@ class TestSalesSchedulingAndPriority(OrderCase):
                 }
             )
         )
-        self.assertEqual(good_wiz.staff_availability, staff.name)
+        self.assertEqual(good_wiz.available_staff_ids, staff.user_id)
         good_wiz.action_start()
 
         created_task = self.collection_tasks(order)

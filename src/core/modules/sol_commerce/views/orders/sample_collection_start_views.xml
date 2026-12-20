@@ -22,10 +22,13 @@
                         <field name="appointment" />
                         <field name="duration_minutes" />
                         <field name="appointment_end" readonly="1" invisible="not appointment_end" />
-                        <field name="staff_availability" readonly="1" invisible="not staff_availability" />
+                        <field name="available_staff_ids" invisible="1" />
+                        <field name="assignee_id" widget="many2one_avatar_user" options="{'no_create': True, 'no_open': True}" placeholder="Any sample delivery staff" />
                     </group>
                 </group>
-                <field name="samples_summary_html" nolabel="1" invisible="not samples_summary_html" />
+                <div class="d-block w-100" invisible="not samples_summary_html">
+                    <field name="samples_summary_html" nolabel="1" class="d-block w-100" style="width: 100%" />
+                </div>
                 <footer>
                     <button name="action_start" type="object" string="Start sample collection" class="btn-success" />
                     <button special="cancel" string="Discard" class="btn-secondary" />

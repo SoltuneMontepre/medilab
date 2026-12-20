@@ -32,6 +32,7 @@ from odoo.addons.sol_commerce.constants.orders import (
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CUSTOMER,
     MODEL_MAIL_MESSAGE,
+    MODEL_PERSON,
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TEST_REQUEST,
@@ -523,7 +524,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         if appointment < fields.Datetime.now():
             raise UserError(self.env._("Agree a sample collection appointment that is still to come."))
         committed = self.committed_date
-        if not (committed and self.turnaround_days):
+        # An accepted priority is a return date Sales confirmed with the customer, whatever the usual turnaround.
+        if not (committed and self.turnaround_days) or self.priority:
             return
         zone = ZoneInfo(self.env.company.tz or "UTC")
         day = appointment.replace(tzinfo=ZoneInfo("UTC")).astimezone(zone).date()
@@ -540,10 +542,15 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             )
 
     def action_start_sample_collection(
-        self, appointment: datetime | bool = False, address: str | bool = False, duration_minutes: int = 60
+        self,
+        appointment: datetime | bool = False,
+        address: str | bool = False,
+        duration_minutes: int = 60,
+        assignee=False,
     ):
-        """Queue one unassigned sample collection task of the confirmed order's test request for sample delivery
-        staff, due at the appointment Sales agreed with the customer, at the address given or else the customer's."""
+        """Queue one sample collection task of the confirmed order's test request for sample delivery staff, due at the
+        appointment Sales agreed with the customer, at the address given or else the customer's. It waits unassigned
+        for one of them to claim it, or goes to the person Sales chose."""
         self.check_access("write")
         appointment = fields.Datetime.to_datetime(appointment) or False
         if appointment and duration_minutes <= 0:
@@ -573,12 +580,20 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             )
         tasks = self.env[MODEL_TASK].sudo()
         planned_end = appointment + timedelta(minutes=duration_minutes) if appointment else False
+        user_id = getattr(assignee, "id", assignee)
+        assignee = self.env[MODEL_PERSON].sudo().search([("user_id", "=", user_id)], limit=1) if user_id else False
+        if assignee and assignee not in task_type.role_id.person_ids:
+            raise UserError(
+                self.env._("%(person)s is not in the role of %(role)s.", person=assignee.name, role=task_type.role_id.name)
+            )
+        if assignee and len(self) != 1:
+            raise UserError(self.env._("Choose who collects the samples for one order at a time."))
         for order in self:
             request = order.sudo().test_request_id
             document = Domain("document_model", "=", request._name) & Domain("document_id", "=", request.id)
             if tasks.search_count(document & Domain("type_id", "=", task_type.id) & tasks._in_use_domain(), limit=1):
                 raise UserError(self.env._("Order %s already has an open sample collection task.", order.name))
-            tasks.create(
+            task = tasks.create(
                 {
                     "type_id": task_type.id,
                     "name": in_every_language(
@@ -596,11 +611,21 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                     "planned_end": planned_end,
                 }
             )
+            if assignee:
+                task.write(
+                    {
+                        "assignee_id": assignee.id,
+                        "assigned_by_id": self.env[MODEL_PERSON]._current().id,
+                        "status": "assigned",
+                    }
+                )
+        message = (
+            self.env._("The sample collection task was given to %s.", assignee.name)
+            if assignee
+            else self.env._("The sample collection task waits in the queue of sample delivery staff.")
+        )
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
-            "params": {
-                "type": "success",
-                "message": self.env._("The sample collection task waits in the queue of sample delivery staff."),
-            },
+            "params": {"type": "success", "message": message},
         }

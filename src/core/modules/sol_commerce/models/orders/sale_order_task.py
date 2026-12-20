@@ -94,9 +94,13 @@ class SaleOrder(models.Model, SaleOrderBase):
         return result
 
     def action_start_sample_collection(
-        self, appointment: datetime | bool = False, address: str | bool = False, duration_minutes: int = 60
+        self,
+        appointment: datetime | bool = False,
+        address: str | bool = False,
+        duration_minutes: int = 60,
+        assignee=False,
     ):
-        result = super().action_start_sample_collection(appointment, address, duration_minutes)
+        result = super().action_start_sample_collection(appointment, address, duration_minutes, assignee)
         self.invalidate_recordset(["has_open_collection"])
         self.filtered("has_open_collection")._close_collection_start_task()
         # The value has no dependencies, so it is not kept: receiving the samples later ends the collection.
