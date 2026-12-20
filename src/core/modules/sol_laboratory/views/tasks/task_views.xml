@@ -713,6 +713,9 @@
             <field name="type_id" position="attributes">
                 <attribute name="optional">hide</attribute>
             </field>
+            <field name="deadline" position="before">
+                <field name="create_date" string="Created on" optional="show" />
+            </field>
         </field>
     </record>
 
