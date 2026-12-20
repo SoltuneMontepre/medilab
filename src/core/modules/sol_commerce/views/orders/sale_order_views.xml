@@ -756,7 +756,23 @@
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
-                    <group class="mt-4">
+                    <div class="d-flex align-items-center gap-2 mt-4" invisible="order_status in ('confirmed', 'completed', 'cancelled')">
+                        <button
+                            name="action_fill_parties_from_customer"
+                            type="object"
+                            string="Copy from Customer"
+                            icon="content_copy"
+                            class="btn-secondary"
+                        />
+                        <button
+                            name="action_copy_report_party_to_invoice"
+                            type="object"
+                            string="Same as Report Party"
+                            icon="arrow_forward"
+                            class="btn-secondary"
+                        />
+                    </div>
+                    <group class="mt-2">
                         <group string="On the Report">
                             <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
