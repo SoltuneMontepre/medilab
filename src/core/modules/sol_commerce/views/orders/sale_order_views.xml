@@ -740,14 +740,18 @@
                     <group string="Customer Request">
                         <group>
                             <field name="testing_fields" readonly="1" />
-                            <field name="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <label for="delivery_method" />
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="delivery_method" required="1" nolabel="1" class="flex-fill" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                                <label for="printed_copies" class="text-muted small mb-0 text-nowrap" />
+                                <field name="printed_copies" nolabel="1" style="width: 4.5rem;" class="flex-shrink-0 text-center" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            </div>
                             <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="printed_copies" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
@@ -756,7 +760,7 @@
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
-                    <div class="d-flex align-items-center gap-2 mt-4" invisible="order_status in ('confirmed', 'completed', 'cancelled')">
+                    <div class="d-flex align-items-center gap-2 mt-4 mb-2 px-1" invisible="order_status in ('confirmed', 'completed', 'cancelled')">
                         <button
                             name="action_fill_parties_from_customer"
                             type="object"
