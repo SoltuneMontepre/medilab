@@ -79,7 +79,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
           .should("match", /^Cadmium \(Cd\) – SMEWW 3120:2023 \(.+\)$/);
         cy.get("button[name=action_outsource]").click();
       });
-      step("Phương Bắc tests it, and the customer's accepted way stays");
+      step("Giang Sơn tests it, and the customer's accepted way stays");
       // Outsourcing writes the dispatch's documents, which can take a while before its form opens.
       cy.location("pathname", { timeout: 90000 }).should("match", /medilab\.subcontract\.dispatch\/\d+$/);
       refAs(ADMINISTRATOR, PARAMETERS.cadmium.way).then((northern) =>
@@ -96,14 +96,14 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
 
   it("TC-F38-02 never shows the customer a way of testing or the subcontractor in the cart", () => {
     clearCarts(CUSTOMERS.nuocSach);
-    step("The customer adds cadmium, which Chemistry and Phương Bắc both test by ICP-OES");
+    step("The customer adds cadmium, which Chemistry and Giang Sơn both test by ICP-OES");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
     addToCart("Cadmium (Cd)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     step("The cart names no way of testing and no subcontractor");
     cy.get("select[name=parameter_method_id]").should("not.exist");
-    cy.get("main").should("not.contain", "Phương Bắc");
+    cy.get("main").should("not.contain", "Giang Sơn");
   });
 
   it("TC-F38-03 refuses to cancel a dispatch whose tests have results", () => {

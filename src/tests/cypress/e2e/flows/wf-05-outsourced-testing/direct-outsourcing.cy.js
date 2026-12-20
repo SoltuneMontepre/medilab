@@ -21,7 +21,7 @@ describe("F-39 Direct outsourcing", () => {
       step("The head of department opens a test whose customer accepted a method no subcontractor tests");
       cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
-      // Phương Bắc tests cadmium in domestic water only by ICP-OES, not by GF-AAS, the method the customer accepted.
+      // Giang Sơn tests cadmium in domestic water only by ICP-OES, not by GF-AAS, the method the customer accepted.
       cy.get(".o_form_view").should("contain", "outsourcing it with another method needs a revised quotation the customer accepts.");
       cy.contains(`${ACTIONS} button`, "Outsource").should("not.exist");
       step("Outsourcing it with another method is refused, and it keeps its accepted way");

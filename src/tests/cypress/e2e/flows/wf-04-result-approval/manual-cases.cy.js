@@ -32,11 +32,16 @@ function assignedRegulatedLead() {
   });
 }
 
-// Enters a value, or a text with `text: true`, for the sample test through its form and saves the result.
-function enterResult(test, value, { text = false } = {}) {
+// Enters a value, or reports the result as the kind with its label such as Not Detected, for the sample test through
+// its form and saves the result.
+function enterResult(test, value, { kind } = {}) {
   cy.openRecord(test);
   cy.signRecord("action_enter_result");
-  cy.get(`.o_field_widget[name=${text ? "value_text" : "value"}] input`).clear().type(value).blur();
+  if (kind) {
+    cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").click();
+    cy.contains(".o_select_menu_item", kind).click();
+  }
+  else cy.get(".o_field_widget[name=value] input").clear().type(value).blur();
   save();
 }
 
@@ -207,11 +212,11 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.get(".o_field_widget[name=booking_ids] .o_data_row button[name=action_done]").should("be.visible");
       step("The tester enters 0.010 as Pass; the form shows its limit and Medilab Mobile the warning, before sending");
       cy.signRecord("action_enter_result");
-      cy.contains("Enter the result as a number or as a text.").should("be.visible");
+      cy.contains("Enter the measured value: the kind follows the LOD and LOQ").should("be.visible");
       cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
       cy.expectRefusal({
         action: () => cy.get(".o_form_button_save").click(),
-        message: "Enter the result as a number or as a text.",
+        message: "Enter the measured value, or report the result below the LOQ or not detected.",
         read: () => results(test),
       });
       cy.get(".o_error_dialog .btn-close").click();
@@ -247,7 +252,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
     });
   });
 
-  it("MTC-WF04-024 warns only on and within the limit margin, above the limit, and never of a text result", () => {
+  it("MTC-WF04-024 warns only on and within the limit margin, above the limit, and never of a not detected result", () => {
     const cases = [
       ["0.006", null],
       ["0.0089", null],
@@ -267,10 +272,10 @@ describe("WF-04 manual test cases: unusual result warning", () => {
           results(test).then(([result]) => limitWarnings(result).should("deep.equal", expected ? [expected] : []));
         });
       });
-      step("The tester enters the text Không phát hiện");
+      step("The tester reports the result as not detected");
       assignedSample({ regulation: QCVN_01_1 }).then(({ test }) => {
-        enterResult(test, "Không phát hiện", { text: true });
-        cy.get(".o_form_view .o_field_widget[name=value_text] input").should("have.value", "Không phát hiện");
+        enterResult(test, null, { kind: "Not Detected" });
+        cy.get(".o_form_view .o_field_widget[name=result_kind] .o_select_menu_toggler").should("have.value", "Not Detected");
         results(test).then(([result]) => {
           phoneWarnings(phone, result).should("be.empty");
           cy.readRecord(result, ["check_preview"]).its("check_preview").should("eq", false);
