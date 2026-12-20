@@ -21,6 +21,7 @@ from . import (
     task_mobile,
     task_mobile_collection,
     task_proposed_slot,
+    task_queue_language,
     task_queue_notice,
     task_reassign,
     task_role,
