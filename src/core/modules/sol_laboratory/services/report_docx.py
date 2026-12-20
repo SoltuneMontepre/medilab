@@ -15,7 +15,10 @@ from odoo.addons.sol_laboratory.services.report_stamp import (
     BOX_HEIGHT_TWIPS,
     BOX_WIDTH_TWIPS,
     MARKER_HALF_POINTS,
-    START_MARKER,
+    MARKER_PREFIX,
+    START_MARKER_DIGITS,
+    START_MARKER_PREFIX,
+    start_marker,
 )
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -51,6 +54,7 @@ PAGE = {"w": "11906", "h": "16838"}
 MARGIN = "1134"
 # The width between the margins, which the columns of a table share.
 CONTENT_WIDTH = 9638
+START_MARKER_PATTERN = re.compile(rf"{START_MARKER_PREFIX}[0-9A-F]{{{START_MARKER_DIGITS}}}")
 LABEL_WIDTH = 3000
 # The column of the letterhead holding the logo.
 LOGO_WIDTH = 1400
@@ -162,6 +166,7 @@ def fill(docx, values, images=None, leave_out_empty=False):
     or the paragraph whose bindings all print nothing and whose other text is only their label."""
     parts = _parts(docx)
     media = _Media(images or {})
+    marker = start_marker(hashlib.sha256(docx).hexdigest())
     for filename, root in parts.items():
         empty, approvers, boxes = [], [], []
         for name, control in list(_controls(root)):
@@ -177,7 +182,7 @@ def fill(docx, values, images=None, leave_out_empty=False):
         for control in empty:
             _leave_out(control, empty)
         for control in boxes:
-            _mark_signing_start(control, approvers)
+            _mark_signing_start(control, approvers, marker)
     _number_drawings(parts.values())
     return _write(docx, parts, media)
 
@@ -186,18 +191,30 @@ def with_signatures_on_new_page(docx):
     """The document with a new page starting where fill() marked the start of its approvers and of the box of its
     signatures, so they print on one page."""
     parts = _parts(docx)
-    for line in parts[BODY].iter(_w("p")):
-        kept = line.find("w:pPr/w:keepNext", NS)
-        if _text(line) == START_MARKER and kept is not None:
-            kept.addnext(etree.Element(_w("pageBreakBefore")))
-            break
+    line = next(_start_marker_lines(parts[BODY]), None)
+    if line is not None:
+        _keep_with_next(line).addnext(etree.Element(_w("pageBreakBefore")))
     return _write(docx, parts)
 
 
-def bottom_margin(docx):
-    """The bottom margin of the document's pages, in points."""
-    margin = _parts(docx)[BODY].find("w:body/w:sectPr/w:pgMar", NS)
-    return int(margin.get(_w("bottom"), "0")) / 20 if margin is not None else 0.0
+def signing_marker(docx):
+    """The marker fill() printed where the approvers and the box of the document's signatures start, or None when the
+    document has none."""
+    line = next(_start_marker_lines(_parts(docx)[BODY]), None)
+    return _text(line) if line is not None else None
+
+
+def box_bottom_margin(docx):
+    """The bottom margin, in points, of the pages of the section printing the box of the document's signatures."""
+    in_section = False
+    for node in _parts(docx)[BODY].iter(_w("t"), _w("sectPr")):
+        if node.tag == _w("t"):
+            in_section = in_section or (node.text or "").startswith(MARKER_PREFIX)
+        elif in_section:
+            # A section's properties end it: in its last paragraph, or at the end of the body for the last one.
+            margin = node.find("w:pgMar", NS)
+            return int(margin.get(_w("bottom"), "0")) / 20 if margin is not None else 0.0
+    return 0.0
 
 
 def with_block(docx, name, label):
@@ -479,15 +496,15 @@ def _set(control, value, media=None):
         content.append(_run(text, style))
 
 
-def _mark_signing_start(box, approvers):
-    """Marks where the box of a report's signatures starts with the lines above it: its heading and, when they print
-    right above it, the approvers and their heading. The lines stay with what follows them, and the marker shows in
-    the converted PDF which page they start on."""
+def _mark_signing_start(box, approvers, marker):
+    """Marks where the box of a report's signatures starts with the lines above it: its heading and, when only lines
+    without a binding print between them, the approvers and their heading. The lines stay with what follows them, and
+    the marker shows in the converted PDF which page they start on."""
     if box.getparent() is None:
         return
     first = _with_heading(box)
     above = first.getprevious()
-    while above is not None and above.tag == _w("p") and _text(above) != START_MARKER:
+    while above is not None and above.tag == _w("p") and not _is_start_marker(above) and not any(_controls(above)):
         above = above.getprevious()
     if above is not None and any(above is control for control in approvers):
         first = _with_heading(above)
@@ -497,8 +514,22 @@ def _mark_signing_start(box, approvers):
             _keep_with_next(line)
         line = line.getnext()
     marked = first.getprevious()
-    if marked is None or _text(marked) != START_MARKER:
-        first.addprevious(_marker_line(START_MARKER))
+    if marked is None or not _is_start_marker(marked):
+        first.addprevious(_marker_line(marker))
+
+
+def _is_start_marker(line):
+    """Whether the element is a line fill() made of a start marker alone: a paragraph outside every content control,
+    so no value of a binding is taken for it."""
+    return (
+        line.tag == _w("p")
+        and START_MARKER_PATTERN.fullmatch(_text(line)) is not None
+        and next(line.iterancestors(_w("sdt")), None) is None
+    )
+
+
+def _start_marker_lines(root):
+    return (line for line in root.iter(_w("p")) if _is_start_marker(line))
 
 
 def _with_heading(control):
@@ -508,14 +539,17 @@ def _with_heading(control):
 
 
 def _keep_with_next(line):
-    """Keeps the paragraph on the page of what follows it."""
+    """Keeps the paragraph on the page of what follows it, and returns the property that does."""
     properties = line.find("w:pPr", NS)
     if properties is None:
         properties = etree.Element(_w("pPr"))
         line.insert(0, properties)
-    if properties.find("w:keepNext", NS) is None:
+    kept = properties.find("w:keepNext", NS)
+    if kept is None:
         # The format orders a paragraph's properties: only its style comes before this one.
-        properties.insert(1 if properties.find("w:pStyle", NS) is not None else 0, etree.Element(_w("keepNext")))
+        kept = etree.Element(_w("keepNext"))
+        properties.insert(1 if properties.find("w:pStyle", NS) is not None else 0, kept)
+    return kept
 
 
 def _marker_line(text):
