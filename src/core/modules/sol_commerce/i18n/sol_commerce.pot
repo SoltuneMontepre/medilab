@@ -10341,3 +10341,19 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "You pay the amount still needed."
 msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/jump_to_lines.xml:0
+msgid "Show the lines"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_request_form
+msgid "Online Transactions"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_request_form
+msgid "Amounts"
+msgstr ""

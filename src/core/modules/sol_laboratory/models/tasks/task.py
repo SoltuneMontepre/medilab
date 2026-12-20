@@ -117,8 +117,14 @@ class Task(models.Model, TaskBase):
             default="open",
             readonly=True,
         )
+        # When the task was first assigned to a person, by claiming or by an assignment.
+        claimed_at = fields.Datetime(readonly=True, copy=False)
         # When the task was done.
         done_at = fields.Datetime(readonly=True)
+        # Minutes from the first claim to the task being done; empty until both are known.
+        duration_minutes = fields.Integer(
+            string="Duration (min)", compute="_compute_duration_minutes", store=True, aggregator="avg"
+        )
         # Machine bookings made for the task.
         booking_ids = fields.One2many(MODEL_MACHINE_BOOKING, "task_id", string="Bookings")
         # Steps of the testing method of a testing task's sample test; empty for any other task.
@@ -175,6 +181,12 @@ class Task(models.Model, TaskBase):
             task.method_step_ids = steps.browse(steps_by_test.get(test_id, []))
             task.sampling_location_id = locations.browse(location_by_test.get(test_id) or [])
 
+    def _get_read_group_order(self, dict_order, groupby, aggregates):
+        """Groups by completion day come newest first, whichever column the list is sorted by."""
+        if groupby and groupby[0].startswith("done_at") and "done_at" not in dict_order:
+            dict_order = {"done_at": "DESC", **dict_order}
+        return super()._get_read_group_order(dict_order, groupby, aggregates)
+
     @api.depends("place", "sampling_location_id")
     def _compute_location_display(self):
         for task in self:
@@ -220,6 +232,13 @@ class Task(models.Model, TaskBase):
     def _compute_closed_by_system(self):
         for task in self:
             task.closed_by_system = task.type_id.trigger != MANUAL_TRIGGER
+
+    @api.depends("claimed_at", "done_at")
+    def _compute_duration_minutes(self):
+        for task in self:
+            task.duration_minutes = (
+                round((task.done_at - task.claimed_at).total_seconds() / 60) if task.claimed_at and task.done_at else 0
+            )
 
     def _compute_is_mine(self):
         person = self.env[MODEL_PERSON]._current()
@@ -328,6 +347,7 @@ class Task(models.Model, TaskBase):
             if not vals.get("deadline") and task_type.deadline_hours:
                 vals["deadline"] = fields.Datetime.now() + timedelta(hours=task_type.deadline_hours)
             if vals.get("assignee_id"):
+                vals.setdefault("claimed_at", fields.Datetime.now())
                 vals.setdefault("status", "assigned")
                 if not self.env.su:
                     vals.setdefault("assigned_by_id", person.id)
@@ -359,6 +379,8 @@ class Task(models.Model, TaskBase):
         )
         left = moved_out.sudo().department_id
         result = super().write(vals)
+        if vals.get("assignee_id"):
+            self.filtered(lambda task: not task.claimed_at).sudo().claimed_at = fields.Datetime.now()
         person = self.env[MODEL_PERSON]._current()
         if moved_out and person and not self.env.su:
             # Full rights: the person no longer changes a task that waits in another department's queue.
@@ -442,8 +464,12 @@ class Task(models.Model, TaskBase):
         return self._claimed_action()
 
     def _claimed_action(self):
-        """Claiming one task goes on to its document, as opening it from the to-do list does."""
-        return self.action_open_document() if len(self) == 1 else True
+        """Claiming stays where it was done and says so; the document opens from its link or the line."""
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"message": self.env._("Task claimed."), "type": "success"},
+        }
 
     def action_start(self):
         tasks = self._own_tasks()
