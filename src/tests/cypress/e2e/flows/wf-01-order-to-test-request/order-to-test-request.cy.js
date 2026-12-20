@@ -33,10 +33,10 @@ describe("WF-01 Order to confirmed test request", () => {
     step("Customer fills a cart from the catalog");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     cy.location("pathname").should("eq", "/cart");
     step("Customer submits the order on the sample type chosen; Sales chooses the way of testing");
-    cy.contains(".o_medilab_samples_to_hand_over", "Bottled water").should("be.visible");
+    cy.contains(".o_medilab_samples_to_hand_over", "Domestic water").should("be.visible");
     cy.get("select[name=parameter_method_id]").should("not.exist");
     continueToDetails();
     cy.get("form[action='/cart/submit'] button[type=submit]").click();
@@ -60,14 +60,14 @@ describe("WF-01 Order to confirmed test request", () => {
 
         step("Sales opens the order, which keeps the sample type the customer chose");
         callAs("demo.sales", "sale.order", "write", [[order.id], { expected_collection_date: pickupDay() }]);
-        refAs("demo.sales", "sol_demo.demo_sample_type_bottled_water").then((bottled) =>
+        refAs("demo.sales", "sol_demo.demo_sample_type_domestic_water").then((domestic) =>
           callAs("demo.sales", "sale.order.line", "search_read", [
             [
               ["order_id", "=", order.id],
               ["linked_line_id", "=", false],
               ["display_type", "=", false],
             ],
-          ], { fields: ["sample_type_id"] }).should((lines) => expect(lines.map((line) => line.sample_type_id[0])).to.deep.equal([bottled.id])),
+          ], { fields: ["sample_type_id"] }).should((lines) => expect(lines.map((line) => line.sample_type_id[0])).to.deep.equal([domestic.id])),
         );
         openMenu(MENU.sales, MENU.orders);
         openRow(submitted.name);
@@ -163,7 +163,7 @@ describe("WF-01 Order to confirmed test request", () => {
     const email = `visitor.${Date.now()}@example.com`;
     step("A visitor who is not signed in adds Lead (Pb) to a cart");
     becomeVisitor();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     step("The visitor gives a name and an e-mail address and submits the cart");
     continueToDetails();
     cy.intercept("POST", "/cart/details/save").as("saveDetails");

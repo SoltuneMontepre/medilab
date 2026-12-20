@@ -12,10 +12,11 @@ export const PARAMETERS = {
   lead: "sol_demo.demo_test_parameter_lead",
   cadmium: "sol_demo.demo_test_parameter_cadmium",
   ph: "sol_demo.demo_test_parameter_ph",
+  coliforms: "sol_demo.demo_test_parameter_coliforms",
 };
 
-// A passing value of each parameter, within QCVN 6-1, which does not limit pH.
-const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.cadmium]: 0.001, [PARAMETERS.ph]: 7.2 };
+// A passing value of each parameter, within QCVN 01-1:2024/BYT.
+const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.cadmium]: 0.001, [PARAMETERS.ph]: 7.2, [PARAMETERS.coliforms]: 0 };
 
 // Resolves external IDs as the administrator into `{ xmlId: id }`.
 function refs(xmlIds) {
@@ -92,7 +93,7 @@ export const approveTests = helper("approveTests", function approveTests(testIds
 });
 
 // A test request of Nước Uống Sạch whose results are all approved, with its draft report, as `{ request, report }`.
-// `samples` lists the parameters of each bottled water sample; `cancel` names parameters whose test the head of
+// `samples` lists the parameters of each domestic water sample; `cancel` names parameters whose test the head of
 // department cancels instead. MediLab then prepares the report's PDF in the background; `reviewPdf` waits for it.
 export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.cadmium]], cancel = [] } = {}) {
   let ids;
@@ -104,9 +105,9 @@ export const draftReport = helper("draftReport", function draftReport({ samples 
       return confirmedRequest({
         customer: "sol_demo.demo_customer_nuoc_sach",
         samples: samples.map((parameters, index) => ({
-          name: `Nước đóng chai ${index + 1}`,
-          sampleType: "sol_demo.demo_sample_type_bottled_water",
-          regulation: "sol_demo.demo_regulation_qcvn_6_1",
+          name: `Nước sinh hoạt ${index + 1}`,
+          sampleType: "sol_demo.demo_sample_type_domestic_water",
+          regulation: "sol_demo.demo_regulation_qcvn_01_1_2024",
           tests: parameters.map((parameter) => ({ parameter })),
         })),
       });

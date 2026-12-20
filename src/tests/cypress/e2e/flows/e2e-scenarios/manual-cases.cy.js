@@ -76,7 +76,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
     step("The customer fills a cart with Lead (Pb) and submits the order");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
     cy.get("form[action='/cart/submit'] button[type=submit]").click();

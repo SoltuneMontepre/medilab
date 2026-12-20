@@ -11,7 +11,7 @@ import {
   shownDate,
   wayParts,
 } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, PARAMETERS, draftReport, reportHtml } from "../wf-06-report-release/setup";
+import { ADMIN, PARAMETERS, draftReport, reportHtml } from "../wf-06-report-release/setup";
 
 // A new accreditation certificate valid until `validUntil`.
 function newCertificate(validUntil = "2099-12-31") {
@@ -155,12 +155,15 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
     );
   });
 
-  it("TC-F42-01 prints the mark of a valid quality registration after the parameter it covers", () => {
-    cy.signInAs("lab_head");
-    refAs(ADMIN, BY_EMAIL).then((report) => reportHtml(report).should("match", /Lead \(Pb\)\s*\(\*\)/));
+  it("TC-F42-01 prints the mark of a valid designation after the parameter it covers", () => {
+    // The designation covers coliforms by membrane filtration, which the issued demo reports hold none of.
+    draftReport({ samples: [[PARAMETERS.coliforms]] }).then(({ report }) => {
+      cy.signInAs("lab_head");
+      reportHtml(report).should("match", /Coliforms\s*\(b\)/);
+    });
   });
 
-  it("TC-F42-03 prints no mark of a quality registration past its last valid day", () => {
+  it("TC-F42-03 prints no mark of a registration past its last valid day", () => {
     refAs(ADMIN, "sol_demo.demo_quality_registration_expired").then((registration) =>
       callAs(ADMIN, "medilab.quality.registration", "read", [[registration.id], ["valid_until", "report_mark"]]).then(([expired]) => {
         expect(new Date(expired.valid_until), "last valid day").to.be.below(new Date());

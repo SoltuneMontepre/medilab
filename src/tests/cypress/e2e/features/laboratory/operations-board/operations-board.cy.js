@@ -16,8 +16,8 @@ function overdueOrder(parameters = ["sol_demo.demo_test_parameter_lead"]) {
     customer: "sol_demo.demo_customer_green_farm",
     samples: [
       {
-        name: `Nước đóng chai ${Date.now()}`,
-        sampleType: "sol_demo.demo_sample_type_bottled_water",
+        name: `Nước sinh hoạt ${Date.now()}`,
+        sampleType: "sol_demo.demo_sample_type_domestic_water",
         tests: parameters.map((parameter) => ({ parameter })),
       },
     ],

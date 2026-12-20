@@ -60,7 +60,7 @@ const time = (value) => new Date(`${value}Z`).getTime();
 beforeEach(resetFixtures);
 afterEach(releaseFixtures);
 
-// A heavy metal tested by Chemistry on bottled water in a way of 7 minutes whose method needs no machine, which the
+// A heavy metal tested by Chemistry on domestic water in a way of 7 minutes whose method needs no machine, which the
 // tester may test. Yields the parameter's id and its way's id.
 function noMachineParameter() {
   const stamp = Date.now();
@@ -69,7 +69,7 @@ function noMachineParameter() {
     department: "sol_demo.demo_hr_department_chemistry",
     field: "sol_demo.demo_testing_field_chemistry",
     group: "sol_demo.demo_parameter_group_heavy_metals",
-    water: "sol_demo.demo_sample_type_bottled_water",
+    water: "sol_demo.demo_sample_type_domestic_water",
     unit: "sol_demo.demo_measurement_unit_mg_l",
     millilitre: "sol_demo.demo_measurement_unit_ml",
     tax: "sol_demo.demo_tax_vat10",

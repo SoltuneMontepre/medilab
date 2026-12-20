@@ -10,10 +10,11 @@ export const OTHER_TESTER = "demo.chemistry_tester";
 export const ADMINISTRATOR = "demo.administrator";
 const LAB_HEAD = "demo.lab_head";
 
-// Parameters that sol_demo seeds: lead runs on the Chemistry machines, pH in Chemistry without one, coliforms in
+// Parameters that sol_demo seeds: lead runs on the atomic absorption spectrometers, cadmium also on the ICP-OES, pH in Chemistry without one, coliforms in
 // Microbiology, and nitrite on the UV-Vis spectrophotometer alone, on domestic or ground water.
 export const PARAMETERS = {
   lead: "sol_demo.demo_test_parameter_lead",
+  cadmium: "sol_demo.demo_test_parameter_cadmium",
   ph: "sol_demo.demo_test_parameter_ph",
   coliforms: "sol_demo.demo_test_parameter_coliforms",
   nitrite: "sol_demo.demo_test_parameter_nitrite",
@@ -21,12 +22,12 @@ export const PARAMETERS = {
 
 // Sample types that sol_demo seeds, with the name a customer gives such a sample.
 export const WATERS = {
-  bottled: { sampleType: "sol_demo.demo_sample_type_bottled_water", name: "Nước đóng chai" },
+  domestic: { sampleType: "sol_demo.demo_sample_type_domestic_water", name: "Nước sinh hoạt" },
   domestic: { sampleType: "sol_demo.demo_sample_type_domestic_water", name: "Nước sinh hoạt" },
 };
 
 // A fresh confirmed order's received sample and its queued testing tasks.
-export const receivedOrderSample = helper("receivedOrderSample", function receivedOrderSample(parameters, water = WATERS.bottled) {
+export const receivedOrderSample = helper("receivedOrderSample", function receivedOrderSample(parameters, water = WATERS.domestic) {
   return orderAt("confirmed", { sampleType: water.sampleType, lines: parameters.map((parameter) => [parameter, 1]) })
     .then((order) => callAs("demo.sales", "sale.order", "read", [[order.id], ["test_request_id"]]))
     .then(([order]) => callAs(ADMINISTRATOR, "medilab.sample", "search_read", [[["request_id", "=", order.test_request_id[0]]]], {
@@ -113,12 +114,12 @@ export const testingTasks = helper("testingTasks", function testingTasks(sample)
   );
 });
 
-// A sample of the water, bottled by default, received in good condition, whose tests, in the order of the parameters,
+// A sample of the water, domestic by default, received in good condition, whose tests, in the order of the parameters,
 // wait as testing tasks in the queues of their departments. Each parameter is given by its external ID or its id. Its
 // results are promised `days` from today, so its tests are due that many days less the safety margin.
 export const receivedSample = helper("receivedSample", function receivedSample(
   parameters = [PARAMETERS.lead],
-  { days = 30, water = WATERS.bottled } = {},
+  { days = 30, water = WATERS.domestic } = {},
 ) {
   const sample = { model: "medilab.sample" };
   const parameterIds = [];
