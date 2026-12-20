@@ -385,6 +385,7 @@ from . import (
     test_subcontractor_notice_portal,
     test_subcontractor_notices,
     test_subcontractor_selection,
+    test_subcontractor_ways,
     test_task_activities,
     test_task_assignment_notice,
     test_task_claiming,

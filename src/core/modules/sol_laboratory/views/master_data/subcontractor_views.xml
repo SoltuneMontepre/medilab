@@ -63,11 +63,27 @@
                     <field name="contact_person_archived" invisible="1" />
                     <notebook>
                         <page string="Parameters" name="parameters">
+                            <button
+                                name="%(action_medilab_parameter_method_subcontracted)d"
+                                type="action"
+                                string="Add a Parameter"
+                                class="btn-secondary mb-2"
+                                context="{'default_subcontractor_id': id}"
+                                invisible="not id or not active"
+                                groups="sol_laboratory.group_permission_parameter_method_create_all"
+                            />
                             <field name="parameter_method_ids" readonly="1">
                                 <list>
                                     <field name="parameter_id" />
                                     <field name="method_id" />
                                     <field name="turnaround_days" />
+                                    <button
+                                        name="action_edit_subcontracted"
+                                        type="object"
+                                        icon="edit"
+                                        title="Edit"
+                                        groups="sol_laboratory.group_permission_parameter_method_edit_all"
+                                    />
                                 </list>
                             </field>
                         </page>

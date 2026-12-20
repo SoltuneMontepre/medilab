@@ -11,7 +11,7 @@ The administrator keeps master data in the Master Data app; quotations, the port
 - **Location** (vị trí): any place in the premises, in a tree, optionally a department's and bookable.
 - **Machine** (máy) and its **service records** (lịch sử bảo trì máy): the machine with its status, the methods it runs, and each calibration, maintenance or repair.
 - **Chemical** (hóa chất): its identity, storage conditions and the methods that use it.
-- **Subcontractor** (thầu phụ, `TP.0001`): an outside laboratory, with its contract, contact and accreditation.
+- **Subcontractor** (thầu phụ, `TP.0001`): an outside laboratory, with its contract, contact and accreditation. Its Parameters tab lists the ways of testing it tests; whoever may create or edit ways of testing adds and changes them there.
 - **Customer** (khách hàng, `KH.0001`): a company or an individual.
 - **Report template** (mẫu biểu mẫu): the versioned layout of a printed document, such as the test report.
 - **Service package** (gói dịch vụ): the parameters one regulation limits, ordered together.

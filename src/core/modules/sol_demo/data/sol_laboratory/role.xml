@@ -309,6 +309,8 @@
                 Command.link(ref('sol_laboratory.permission_test_parameter_edit_all')),
                 Command.link(ref('sol_laboratory.permission_parameter_method_create_all')),
                 Command.link(ref('sol_laboratory.permission_parameter_method_edit_all')),
+                Command.link(ref('sol_laboratory.permission_parameter_method_sample_type_create_all')),
+                Command.link(ref('sol_laboratory.permission_parameter_method_sample_type_edit_all')),
             ]}]"
     />
     <function

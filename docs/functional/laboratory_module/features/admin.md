@@ -186,7 +186,7 @@ A subcontractor is a company contact with the details the laboratory needs to se
 | Turnaround            | A subcontracted way of testing states its turnaround in days, transport and processing included. A dispatch's expected date is the date sent plus the longest turnaround of its ways of testing; the head may change it once the dispatch is sent. |
 | Contact person        | A subcontractor has a default contact person, usually one of its people; any person contact is allowed. People with the subcontractor permission create and edit the subcontractor's own contact people. Archiving the default contact warns, and a draft dispatch to that subcontractor cannot be sent until another default contact is chosen. |
 | Two roles             | A company may be both a customer and a subcontractor; a test of its own test request is never outsourced to it. |
-| Parameters            | A subcontractor's form lists the parameters it tests in its Parameters tab: each of its ways of testing in use, by parameter, method and turnaround. The list is read-only; ways are added and changed on the parameter form. |
+| Parameters            | A subcontractor's form lists the parameters it tests in its Parameters tab: each of its ways of testing in use, by parameter, method and turnaround. On a saved subcontractor in use, whoever may create ways of testing adds one with Add a Parameter: a dialog opens the way with the subcontractor set and not changeable, to choose the parameter and method and enter the turnaround, negative results and sample types. Whoever may edit ways of testing opens a way of the list in the same dialog to change it. Both save only the way, so neither needs the permission to edit the subcontractor; everyone else reads the list. Ways are also added and changed on the parameter form. |
 | Contract              | The laboratory keeps only a subcontractor's contract reference; contracts, their values and expiry are not managed. |
 | Choosing the tester | Sales chooses a way of testing before quotation acceptance; otherwise its sample type's default is used. The customer sees a way on the quotation by its parameter and method only, never whether a department or a subcontractor performs it. Once accepted, changing the method requires a revised quotation and customer agreement; the head of department may outsource the test to a subcontracted way with the same parameter and method without the customer. When a department and a subcontractor test the parameter and sample type with the same method, the order keeps the default way if it uses that method, otherwise the in-house way. No portal page, quotation or report marks a test as performed by a subcontractor. Scheduling chooses resources for the agreed way. |
 
@@ -194,6 +194,8 @@ Acceptance criteria:
 
 - A subcontractor in use can be chosen on a parameter and method pair whatever its accreditation expiry date.
 - An archived subcontractor does not appear in selection lists, and saving a pair with one is refused with a message naming it.
+- A person who may create and edit ways of testing, but not edit subcontractors, adds a parameter from a subcontractor's Parameters tab and then changes its turnaround there; the subcontractor's form lists the way with the new turnaround.
+- A person without those permissions sees the Parameters tab without Add a Parameter and cannot open a way of it for editing.
 
 ### 4. People and signing (US-AD13 to US-AD16)
 
