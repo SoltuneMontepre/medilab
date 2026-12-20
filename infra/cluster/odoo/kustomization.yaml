@@ -10,6 +10,7 @@ resources:
   - brevo.yaml
   - bedrock.yaml
   - vnpt-smartca.yaml
+  - method-texts.yaml
   - release-catalog.yaml
   - pre-sync-backup.yaml
   - upgrade-job.yaml

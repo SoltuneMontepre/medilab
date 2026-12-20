@@ -17,6 +17,7 @@ from . import (
     test_demo_language_migration,
     test_demo_mandatory_notices,
     test_demo_master_data,
+    test_demo_method_texts,
     test_demo_notification_recipients,
     test_demo_outsourcing_showcase,
     test_demo_paid_order_invoices,
