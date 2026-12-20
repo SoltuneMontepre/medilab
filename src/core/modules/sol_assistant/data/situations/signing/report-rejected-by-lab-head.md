@@ -5,7 +5,8 @@ Keywords: report rejected, rejected report, results to check again, named result
 The Lab Head reviews an unissued report, a first version or a replacement, and rejects it with a reason, naming the results to check again.
 
 ## What MediLab does by itself
-- The approvals of the named results are withdrawn, and their sample tests, samples and test request wait for approval again.
+- The approvals of the named results are withdrawn while the signatures that sent them stand, so no result is entered or sent again and no testing task is opened. Their sample tests, samples and test request wait for approval again.
+- The head of department of each named result is told the Lab Head's reason.
 - The waiting PDF becomes obsolete, and the report stays in draft. Its signing task stays open, also for a replacement whose request is already reported or sent.
 - Once every named result is approved again, MediLab prepares a new PDF, which the Lab Head reviews in the same signing task.
 
