@@ -24029,9 +24029,7 @@ msgstr "Nhiệm vụ được giao"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
-#. odoo-python
 #. odoo-javascript
-#: code:addons/sol_laboratory/models/tasks/task.py:0
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
 msgid "Task claimed."
 msgstr "Đã nhận nhiệm vụ."

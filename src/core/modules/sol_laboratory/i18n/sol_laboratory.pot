@@ -23471,9 +23471,7 @@ msgid "Task assigned"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
 #. odoo-javascript
-#: code:addons/sol_laboratory/models/tasks/task.py:0
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
 msgid "Task claimed."
 msgstr ""
