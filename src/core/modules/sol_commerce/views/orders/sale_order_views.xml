@@ -741,7 +741,6 @@
                         <group>
                             <field name="testing_fields" readonly="1" />
                             <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
@@ -751,6 +750,9 @@
                                 <label for="printed_copies" class="text-muted small mb-0 text-nowrap" />
                                 <field name="printed_copies" nolabel="1" style="width: 4.5rem;" class="flex-shrink-0 text-center" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             </div>
+                        </group>
+                        <group invisible="not return_untested and delivery_method == 'in_person'" colspan="2">
+                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
