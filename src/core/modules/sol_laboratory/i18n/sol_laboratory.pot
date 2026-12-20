@@ -23151,6 +23151,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__sequence
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__step_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__sequence
 msgid "Step"
 msgstr ""

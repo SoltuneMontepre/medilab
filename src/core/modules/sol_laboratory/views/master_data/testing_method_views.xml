@@ -55,9 +55,10 @@
                     </div>
                     <notebook>
                         <page string="Steps" name="steps">
-                            <field name="step_ids">
+                            <field name="step_ids" context="{'default_method_id': id}">
                                 <list editable="bottom" class="o_medilab_wrap_text">
-                                    <field name="sequence" />
+                                    <field name="sequence" widget="handle" />
+                                    <field name="step_number" />
                                     <field name="duration_minutes" />
                                     <field name="instruction" />
                                     <field name="location_id" />

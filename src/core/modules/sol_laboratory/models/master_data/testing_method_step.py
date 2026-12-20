@@ -32,6 +32,8 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
         method_id = fields.Many2one(MODEL_TESTING_METHOD, string="Testing Method", required=True, ondelete="cascade")
         # Step number; steps are shown in this order.
         sequence = fields.Integer(string="Step", required=True)
+        # Read-only copy of the step number shown beside the drag handle.
+        step_number = fields.Integer(related="sequence", string="Step", readonly=True)
         # Minutes the step takes.
         duration_minutes = fields.Integer(string="Minutes", required=True)
         # What to do in the step.
@@ -47,8 +49,28 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
     _sequence_positive = models.Constraint("CHECK(sequence > 0)", "A step number must be 1 or more.")
     _duration_positive = models.Constraint("CHECK(duration_minutes > 0)", "A step takes at least one minute.")
 
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if "sequence" in fields_list and not values.get("sequence") and values.get("method_id"):
+            values["sequence"] = self._next_sequence(values["method_id"])
+        return values
+
+    def _next_sequence(self, method_id):
+        last = self.sudo().search([("method_id", "=", method_id)], order="sequence desc", limit=1)
+        return (last.sequence if last else 0) + 1
+
     @api.model_create_multi
     def create(self, vals_list):
+        next_by_method = {}
+        for vals in vals_list:
+            method_id = vals.get("method_id")
+            if method_id and not vals.get("sequence"):
+                next_seq = next_by_method.get(method_id)
+                if next_seq is None:
+                    next_seq = self._next_sequence(method_id)
+                vals["sequence"] = next_seq
+                next_by_method[method_id] = next_seq + 1
         steps = super().create(vals_list)
         steps.method_id._close_completed_setup_of_ways()
         return steps

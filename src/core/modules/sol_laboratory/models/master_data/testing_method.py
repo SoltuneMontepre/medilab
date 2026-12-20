@@ -144,10 +144,38 @@ class TestingMethod(models.Model, TestingMethodBase):
 
     def write(self, vals):
         self._refuse_certificate_ids(vals)
+        if "step_ids" in vals:
+            self._park_reordered_steps(vals["step_ids"])
         result = super().write(vals)
         if {"origin", "reference_standard"} & set(vals):
             self._clear_standard_references()
         return result
+
+    def _park_reordered_steps(self, commands):
+        """Move steps whose sequence is being rewritten out of the way so swapping two steps satisfies
+        UNIQUE(method_id, sequence) and CHECK(sequence > 0)."""
+        step_ids = [
+            command[1]
+            for command in commands
+            if isinstance(command, (list, tuple))
+            and len(command) == 3
+            and command[0] == 1
+            and isinstance(command[2], dict)
+            and "sequence" in command[2]
+        ]
+        if len(step_ids) < 2:
+            return
+        self.env.flush_all()
+        self.env.cr.execute(
+            """
+            UPDATE medilab_testing_method_step
+               SET sequence = 1000000 + id
+             WHERE id = ANY(%s)
+               AND method_id = ANY(%s)
+            """,
+            (step_ids, self.ids),
+        )
+        self.env.invalidate_all()
 
     def _clear_standard_references(self):
         """A standard is its own reference: the reference standard typed while it was in-house is dropped. It is written
