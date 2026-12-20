@@ -23,7 +23,6 @@ export const PARAMETERS = {
 // Sample types that sol_demo seeds, with the name a customer gives such a sample.
 export const WATERS = {
   domestic: { sampleType: "sol_demo.demo_sample_type_domestic_water", name: "Nước sinh hoạt" },
-  domestic: { sampleType: "sol_demo.demo_sample_type_domestic_water", name: "Nước sinh hoạt" },
 };
 
 // A fresh confirmed order's received sample and its queued testing tasks.

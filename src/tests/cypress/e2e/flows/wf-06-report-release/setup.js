@@ -12,11 +12,10 @@ export const PARAMETERS = {
   lead: "sol_demo.demo_test_parameter_lead",
   cadmium: "sol_demo.demo_test_parameter_cadmium",
   ph: "sol_demo.demo_test_parameter_ph",
-  coliforms: "sol_demo.demo_test_parameter_coliforms",
 };
 
 // A passing value of each parameter, within QCVN 01-1:2024/BYT.
-const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.cadmium]: 0.001, [PARAMETERS.ph]: 7.2, [PARAMETERS.coliforms]: 0 };
+const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.cadmium]: 0.001, [PARAMETERS.ph]: 7.2 };
 
 // Resolves external IDs as the administrator into `{ xmlId: id }`.
 function refs(xmlIds) {

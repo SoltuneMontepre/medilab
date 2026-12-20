@@ -99,6 +99,11 @@ describe("Accreditation by method, parameter and sample type", () => {
     refAs(ADMINISTRATOR, "sol_demo.demo_sample_test_lead_room_booked").then(({ id }) =>
       accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([true])),
     );
+    // H114 is on the certificate for food, which holds cabbage, but not for heptachlor.
+    accredited("medilab.parameter.method.sample.type", [["parameter_id.name", "ilike", "heptachlor"]]).then((marks) => {
+      expect(marks, "heptachlor ways").not.to.be.empty;
+      expect(marks).not.to.include(true);
+    });
     // A subcontracted test is outside the laboratory's scope.
     refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_lead_aas_subcontracted").then(({ id }) =>
       accredited("medilab.sample.test", [["parameter_method_id", "=", id]]).then((marks) => {

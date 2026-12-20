@@ -255,7 +255,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
 
   it("MTC-E2E-003 runs an outsourced lead test to the issued report while the customer never sees the outsourcing", () => {
     clearDrafts("lead");
-    step("The customer orders Lead (Pb), which Sales quotes by ICP-OES, pays the advance, and Sales confirms the order");
+    step("The customer orders Lead (Pb), which Sales quotes by GF-AAS, pays the advance, and Sales confirms the order");
     confirmedOrder({ way: LEAD_WAYS.sameMethod }).then(({ order, request }) => {
       const [sample] = request.samples;
       const test = sample.tests[0];
