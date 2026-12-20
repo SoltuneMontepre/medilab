@@ -75,8 +75,8 @@ def store_client(settings):
 
 def method_texts():
     """The manifest's texts: file name, size, SHA-256 and the XML ids of the methods each belongs to."""
-    with file_open(MANIFEST, "r", encoding="utf-8") as file:
-        return json.load(file)["texts"]
+    with file_open(MANIFEST, "rb") as file:
+        return json.loads(file.read())["texts"]
 
 
 def seed_method_texts(env):

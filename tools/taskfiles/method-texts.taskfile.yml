@@ -3,6 +3,8 @@ version: "3"
 vars:
   METHOD_TEXTS_DOPPLER_CONFIG: infra
   METHOD_TEXTS_SOURCE: .local/method-texts
+  # Only the store's settings leave Doppler, so no other secret of infra reaches the scripts or a local container.
+  METHOD_TEXTS_SECRETS: METHOD_TEXTS_ADDRESS,METHOD_TEXTS_BUCKET,METHOD_TEXTS_ACCESS_KEY,METHOD_TEXTS_SECRET_KEY
 
 tasks:
   method-texts:upload:
@@ -12,7 +14,7 @@ tasks:
       - sh: doppler --version
         msg: "doppler not found. Install: https://docs.doppler.com/docs/install-cli"
     cmds:
-      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.METHOD_TEXTS_DOPPLER_CONFIG}} -- uv --project src/core run python tools/scripts/method_texts.py upload "{{.SOURCE | default .METHOD_TEXTS_SOURCE}}"
+      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.METHOD_TEXTS_DOPPLER_CONFIG}} --only-secrets {{.METHOD_TEXTS_SECRETS}} -- uv --project src/core run python tools/scripts/method_texts.py upload "{{.SOURCE | default .METHOD_TEXTS_SOURCE}}"
 
   method-texts:check:
     desc: "Read every method text from the private store with its key and check that a request without a key is refused"
@@ -21,7 +23,7 @@ tasks:
       - sh: doppler --version
         msg: "doppler not found. Install: https://docs.doppler.com/docs/install-cli"
     cmds:
-      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.METHOD_TEXTS_DOPPLER_CONFIG}} -- uv --project src/core run python tools/scripts/method_texts.py check
+      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.METHOD_TEXTS_DOPPLER_CONFIG}} --only-secrets {{.METHOD_TEXTS_SECRETS}} -- uv --project src/core run python tools/scripts/method_texts.py check
 
   method-texts:attach:
     desc: "Attach the private store's method texts to the demo methods of this checkout's local database that have no file; DATABASE=<name> names another"
@@ -30,4 +32,4 @@ tasks:
       - sh: doppler --version
         msg: "doppler not found. Install: https://docs.doppler.com/docs/install-cli"
     cmds:
-      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.METHOD_TEXTS_DOPPLER_CONFIG}} -- python tools/scripts/method_texts.py attach {{.DATABASE | default "medilab"}}
+      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.METHOD_TEXTS_DOPPLER_CONFIG}} --only-secrets {{.METHOD_TEXTS_SECRETS}} -- python tools/scripts/method_texts.py attach {{.DATABASE | default "medilab"}}

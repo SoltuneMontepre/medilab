@@ -177,7 +177,7 @@ class TestDemoMethodTexts(TransactionCase):
                 with self.assertRaises(AccessError):
                     self.pesticides.with_user(user).read(["document_file"])
                 with self.assertRaises(AccessError):
-                    attachment.with_user(user).read(["datas"])
+                    attachment.with_user(user).check_access("read")
         employee = new_test_user(self.env, "method.text.employee", groups="base.group_user")
         self.assertEqual(self.pesticides.with_user(employee).document_filename, "TCVN-9333-2012.pdf")
 
