@@ -4,7 +4,7 @@ from odoo import fields
 from odoo.tools import SQL
 
 from .demo_results import _enter, _received_request, _test
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING
+from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_SAMPLE_TEST, MODEL_TASK
 
 SAMPLE_NAMES = tuple(f"Nước máy sau bể chứa, điểm lấy BC-{point}" for point in range(61, 66))
 
@@ -96,6 +96,13 @@ def seed_statistics(env):
         )
     )
     env.invalidate_all()
+    # The database moved them without a write, so their queues are named after Microbiology here.
+    moved = (
+        env[MODEL_TASK]
+        .sudo()
+        .search([("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", (late.id, retested.id))])
+    )
+    env.add_to_compute(moved._fields["queue_name"], moved)
 
     chemistry_tester = env.ref("sol_demo.demo_person_tester")
     microbiology_tester = env.ref("sol_demo.demo_person_microbiology_tester")
