@@ -6,6 +6,17 @@ NEW = "medilab.accreditation.certificate"
 
 
 def migrate(cr, _version):
+    # The setting of the expiry warning is renamed; the stored settings view still names the old field, which the
+    # upgrade would refuse while it checks the views before loading the new one.
+    cr.execute(
+        """
+        UPDATE ir_ui_view v
+           SET arch_db = replace(v.arch_db::text, 'quality_registration_warning_days', 'certificate_warning_days')::jsonb
+          FROM ir_model_data d
+         WHERE d.module = 'sol_laboratory' AND d.model = 'ir.ui.view' AND d.res_id = v.id
+           AND d.name = 'res_config_settings_view_form_master_data'
+        """
+    )
     cr.execute("SELECT to_regclass('medilab_quality_registration')")
     if not cr.fetchone()[0]:
         return
