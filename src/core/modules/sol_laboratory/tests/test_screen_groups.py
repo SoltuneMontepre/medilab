@@ -100,7 +100,13 @@ class TestScreenGroups(HttpCase):
         own_menus = self.env["ir.model.data"].search(
             [("model", "=", "ir.ui.menu"), ("module", "=", "sol_laboratory"), ("res_id", "in", menus.ids)]
         )
-        models = [menu.action.res_model for menu in menus.browse(own_menus.mapped("res_id")) if menu.action]
+        actions = [menu.action for menu in menus.browse(own_menus.mapped("res_id")) if menu.action]
+        models = [
+            action.res_model
+            for action in self.env[MODEL_IR_ACTIONS_ACT_WINDOW].browse(
+                [action.id for action in actions if action._name == MODEL_IR_ACTIONS_ACT_WINDOW]
+            )
+        ]
         permissions = self.env[MODEL_PERMISSION].search(
             [("document_model", "in", models), ("action", "in", ["create", "edit"]), ("scope", "=", "all")]
         )

@@ -7231,6 +7231,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_review__create_date
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_queue_list
 msgid "Created on"
 msgstr ""
 

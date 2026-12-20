@@ -2,7 +2,9 @@ from lxml import etree
 
 from odoo.exceptions import AccessError
 from odoo.tests import Form, new_test_user, tagged
+from odoo.tests.form import O2MProxy
 
+from .assertions import assert_instance
 from .common import MasterDataCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD, MODEL_SAMPLE_TYPE, MODEL_SUBCONTRACTOR
 
@@ -49,7 +51,7 @@ class TestSubcontractorWays(MasterDataCase):
             form.parameter_id = self.parameter
             form.method_id = self.method
             form.turnaround_days = 7
-            with form.applicability_ids.new() as applicability:
+            with assert_instance(form.applicability_ids, O2MProxy).new() as applicability:
                 applicability.sample_type_id = self.sample_type
                 applicability.unit_id = self.unit
         way = form.record
@@ -60,7 +62,7 @@ class TestSubcontractorWays(MasterDataCase):
 
         edit = way.with_user(self.way_keeper).action_edit_subcontracted()
         self.assertEqual((edit["res_model"], edit["res_id"], edit["target"]), (MODEL_PARAMETER_METHOD, way.id, "new"))
-        with Form(ways.with_context(edit["context"]).browse(way.id)) as form:
+        with Form(ways.with_context(edit["context"]).browse(assert_instance(way.id, int))) as form:
             form.turnaround_days = 10
         self.assertEqual(way.turnaround_days, 10)
         self.assertEqual(self.subcontractor.write_uid, self.env.user)
