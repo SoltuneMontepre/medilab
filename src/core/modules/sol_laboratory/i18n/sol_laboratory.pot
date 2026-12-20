@@ -610,6 +610,14 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid ""
+"%(value)s is outside the regulation limit, so it cannot pass; assess it as "
+"fail or insufficient basis."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
 msgid "%(value)s is within %(margin)s%% of the regulation limit %(limit)s."
 msgstr ""
 
@@ -942,6 +950,12 @@ msgstr ""
 msgid ""
 "%s has teams of its own or records that name it as their department, so it "
 "cannot become a team."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "%s have no department left in common to hand them over to."
 msgstr ""
 
 #. module: sol_laboratory
@@ -1320,6 +1334,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s to claim"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%s today"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1714,10 +1734,25 @@ msgid "<span class=\"o_stat_text\">Timeline</span>"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"o_test_result_chip o_chip_success\" invisible=\"not is_reported\">\n"
+"                                    Reported Result\n"
+"                                </span>"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form_interruption
 msgid ""
 "<span class=\"o_test_result_chip o_chip_warning\" invisible=\"not "
 "is_interrupted\">Interrupted</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"o_test_result_chip\" invisible=\"not "
+"is_replaced\">Replaced</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1747,6 +1782,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "<span>Retest assigned to</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Version</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -2862,6 +2902,11 @@ msgid "Accreditation Number"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_accreditation_scope_line
+msgid "Accreditation Scope Line"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__scope_line_ids
 msgid "Accreditation Scope Lines"
 msgstr ""
@@ -3260,6 +3305,12 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "All statuses"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "All testers"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3686,6 +3737,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__archive_file_ids
 #: model:ir.ui.menu,name:sol_laboratory.menu_archive_file
 msgid "Archive Files"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_certificate_archive_all
+msgid "Archive accreditation certificates"
 msgstr ""
 
 #. module: sol_laboratory
@@ -5230,6 +5286,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Cancel this test request with its samples and sample tests?"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Cancellation"
 msgstr ""
@@ -6518,6 +6579,11 @@ msgid "Create OverTime of their department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_certificate_create_all
+msgid "Create accreditation certificates"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_accreditation_scope_line_create_all
 msgid "Create accreditation scope lines"
 msgstr ""
@@ -7267,6 +7333,11 @@ msgid "Delete OverTime of their department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_certificate_delete_all
+msgid "Delete accreditation certificates"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_accreditation_scope_line_delete_all
 msgid "Delete accreditation scope lines"
 msgstr ""
@@ -7611,6 +7682,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_department_receipt
 msgid "Department receipt"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Departments today"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8382,6 +8459,11 @@ msgid "Edit OverTime of their department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_accreditation_certificate_edit_all
+msgid "Edit accreditation certificates"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_accreditation_scope_line_edit_all
 msgid "Edit accreditation scope lines"
 msgstr ""
@@ -9058,6 +9140,14 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid ""
 "Enter the number of physical samples received for %s and their packaging."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid ""
+"Enter the number of physical samples received, their packaging and the "
+"condition of %s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -13501,6 +13591,12 @@ msgid "Notes"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Nothing booked today."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/controllers/laboratory_api_notification_preferences.py:0
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
@@ -17737,6 +17833,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Pressing"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__preview
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__preview_attachment_id
@@ -18700,6 +18802,11 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_count
 msgid "Received Samples"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
+msgid "Received at Laboratory"
 msgstr ""
 
 #. module: sol_laboratory
@@ -21153,6 +21260,13 @@ msgid "Sign test results"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"Sign the prepared PDF you reviewed? The last signature issues it once its "
+"PDF is stored."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "Sign this device in: the call has no key."
@@ -21774,6 +21888,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "Stored content is never deleted."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_storekeeper
+msgid "Storekeeper"
 msgstr ""
 
 #. module: sol_laboratory
@@ -23411,6 +23530,12 @@ msgid "The laboratory sent you a dispatch of sample tests"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "The laboratory today"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
 msgid "The laboratory's data is incomplete. Ask the administrator."
@@ -23561,6 +23686,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_report_code_unique
 msgid "The number of a test report must be unique."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_accreditation_certificate_code_unique
+msgid "The number of an accreditation certificate must be unique."
 msgstr ""
 
 #. module: sol_laboratory
@@ -25816,6 +25946,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<strong>Check this value before sending. You may still send it.</strong>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "<strong>Warning recorded when sent</strong>"
 msgstr ""
 
@@ -26594,6 +26730,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "running)"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "sample"
 msgstr ""
 
@@ -26749,6 +26891,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Affected orders:"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "All Departments"
 msgstr ""
 
@@ -26775,6 +26923,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Conflict / Bottleneck"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "Current earliest:"
 msgstr ""
 
 #. module: sol_laboratory
@@ -27118,6 +27272,30 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "decision"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "decisions"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "machines available"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "machines down"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "maintenance"
 msgstr ""
 
@@ -27320,6 +27498,61 @@ msgid "Confirm that the sample is now sufficient for testing."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Confirm that sufficient sample has been received?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
+msgid "Create the Raw Data and Results folders for this sample?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__delivering_to
+msgid "Delivering To"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form_signing
+msgid ""
+"Sign this version? Your signature belongs to this version and its content."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Take this result back to draft?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Waiting for"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "to receive the sample."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid ""
+"Cancel this test request? All its samples and sample tests will be "
+"cancelled."
+msgstr ""
+
+#. module: sol_laboratory
+#: code:addons/sol_laboratory/views/tasks/task_views.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Start collecting the samples shown here?"
+msgstr ""
+
+#. module: sol_laboratory
+#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Request another collection of this sample?"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
 msgid "%(file)s was not uploaded: %(code)s"
@@ -27434,6 +27667,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Grid"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Unlink"
 msgstr ""
 
 #. module: sol_laboratory
@@ -28077,6 +28316,15 @@ msgid "The system records the lapsed certificate of a result."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid ""
+"This certificate's renewal is pending. Its tests go on unlocked but not "
+"accredited, and the reports of results entered now are held from customers "
+"until quality assurance approves an accreditation risk assessment naming the"
+" renewed certificate."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_accreditation_risk_assessment
 msgid ""
 "When a certificate's renewal is pending, write here how the lapse affects the results entered during it.\n"
@@ -28105,6 +28353,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Set by</span>"
 msgstr ""
 
 #. module: sol_laboratory

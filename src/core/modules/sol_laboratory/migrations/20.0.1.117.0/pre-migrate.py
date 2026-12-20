@@ -3,6 +3,16 @@
 # types the way applies to, and a line without one is left to confirm.
 OLD = "medilab.quality.registration"
 NEW = "medilab.accreditation.certificate"
+# The registration expiry becomes the certificate expiry: its records keep their history under their new external ids.
+RENAMED_IDS = {
+    "ir_cron_quality_registration_expiry": "ir_cron_certificate_expiry",
+    "ir_cron_quality_registration_expiry_ir_actions_server": "ir_cron_certificate_expiry_ir_actions_server",
+    "scheduled_job_quality_registration_expiry": "scheduled_job_certificate_expiry",
+    "event_quality_registration_expiry": "event_certificate_expiry",
+    "event_recipient_quality_registration_expiry": "event_recipient_certificate_expiry",
+}
+OLD_KEY = "quality_registration.expiry"
+NEW_KEY = "certificate.expiry"
 
 
 def migrate(cr, _version):
@@ -17,6 +27,7 @@ def migrate(cr, _version):
            AND d.name = 'res_config_settings_view_form_master_data'
         """
     )
+    _rename_expiry(cr)
     cr.execute("SELECT to_regclass('medilab_quality_registration')")
     if not cr.fetchone()[0]:
         return
@@ -148,6 +159,25 @@ def _repoint(cr):
             """,
             {"old": OLD, "new": NEW},
         )
+
+
+def _rename_expiry(cr):
+    """Give the cron, scheduled job, event and recipient of the registration expiry the external ids and keys of the
+    certificate expiry, and drop the warnings still queued for registrations."""
+    for old, new in RENAMED_IDS.items():
+        cr.execute(
+            """
+            UPDATE ir_model_data SET name = %s
+             WHERE module = 'sol_laboratory' AND name = %s
+               AND NOT EXISTS (SELECT 1 FROM ir_model_data WHERE module = 'sol_laboratory' AND name = %s)
+            """,
+            [new, old, new],
+        )
+    cr.execute("UPDATE medilab_scheduled_job SET key = %s WHERE key = %s", [NEW_KEY, OLD_KEY])
+    cr.execute("UPDATE ir_act_server SET code = replace(code, %s, %s) WHERE code LIKE %s", [OLD_KEY, NEW_KEY, f"%{OLD_KEY}%"])
+    cr.execute(
+        "UPDATE mail_message_subtype SET code = %s, res_model = %s WHERE code = %s", [NEW_KEY, NEW, OLD_KEY]
+    )
     cr.execute(
         "DELETE FROM medilab_job_item WHERE document_model = %s OR item_key LIKE %s",
         [OLD, "quality_registration:%"],

@@ -2018,6 +2018,12 @@ msgstr "Báo giá của đơn hàng %s đang được sửa đổi; hãy gửi l
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "Ask the person how the customer pays and how much of it in advance; neither is filled in."
+msgstr "Hãy hỏi người dùng khách hàng thanh toán bằng cách nào và tạm ứng bao nhiêu; cả hai đều chưa được điền."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Ask the person for the advance's percentage or amount."
 msgstr "Hãy hỏi người dùng tỷ lệ hoặc số tiền tạm ứng."
 
@@ -8968,6 +8974,12 @@ msgstr "Xem lại tệp PDF của phiếu %s và ký"
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Digital signature of %s"
 msgstr "Ký số phiếu %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Orders are not available here."
+msgstr "Không dùng được đơn hàng ở đây."
 
 #. module: sol_assistant
 #. odoo-python

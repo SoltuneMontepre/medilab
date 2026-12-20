@@ -19,15 +19,8 @@ REPLACED_PERMISSIONS = {
     "sol_laboratory.permission_quality_registration_archive_all": "sol_laboratory.permission_accreditation_certificate_archive_all",
     "sol_laboratory.permission_quality_registration_delete_all": "sol_laboratory.permission_accreditation_certificate_delete_all",
 }
-# Records of registrations and their expiry that load without updates, or whose model is gone; the certificate expiry
-# replaces them, and registrations take the number of a certificate.
-LEFTOVERS = (
-    "sol_laboratory.event_recipient_quality_registration_expiry",
-    "sol_laboratory.event_quality_registration_expiry",
-    "sol_laboratory.scheduled_job_quality_registration_expiry",
-    "sol_laboratory.ir_cron_quality_registration_expiry",
-    "sol_laboratory.sequence_quality_registration",
-)
+# The sequence of registration codes, which loads without updates; a registration takes the number of a certificate.
+LEFTOVERS = ("sol_laboratory.sequence_quality_registration",)
 # The permissions on certificates now name registrations and designations. They load without updates, so their new
 # English name is written here; their Vietnamese is loaded again with that of the renamed screen and menu.
 RENAMED = {
