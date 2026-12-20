@@ -127,7 +127,7 @@ class TestingMethod(models.Model, TestingMethodBase):
             [("method_id", "in", self.ids), ("subcontractor_id", "!=", False)]
         )
         for method in self:
-            subcontractors = ways.filtered(lambda way: way.method_id == method).subcontractor_id
+            subcontractors = ways.filtered(lambda way, method=method: way.method_id == method).subcontractor_id
             method.subcontractor_ids = subcontractors.with_env(self.env)
 
     def _refuse_certificate_ids(self, vals):

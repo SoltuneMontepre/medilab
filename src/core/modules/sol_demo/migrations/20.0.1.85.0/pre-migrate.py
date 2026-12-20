@@ -39,21 +39,29 @@ def _adopt(env, record, keys):
     if data.search_count([("module", "=", "sol_demo"), ("name", "=", xml_id)]):
         return
     model = env[record.get("model")].with_context(active_test=False)
-    domain = []
-    for key in keys:
-        node = record.find(f"field[@name='{key}']")
-        if node is None:
-            return
-        if ref := node.get("ref"):
-            target = env.ref(ref if "." in ref else f"sol_demo.{ref}", raise_if_not_found=False)
-            if not target:
-                return
-            domain.append((key, "=", target.id))
-        else:
-            value = node.text or ""
-            domain.append((key, "=", int(value) if model._fields[key].type == "integer" else value))
+    domain = _key_domain(env, model, record, keys)
+    if domain is None:
+        return
     existing = model.search(domain, limit=1)
     if existing:
         data.create(
             {"module": "sol_demo", "name": xml_id, "model": model._name, "res_id": existing.id, "noupdate": True}
         )
+
+
+def _key_domain(env, model, record, keys):
+    """The domain that finds the record holding the XML record's key; None when a key field is missing or unresolved."""
+    domain = []
+    for key in keys:
+        node = record.find(f"field[@name='{key}']")
+        if node is None:
+            return None
+        if ref := node.get("ref"):
+            target = env.ref(ref if "." in ref else f"sol_demo.{ref}", raise_if_not_found=False)
+            if not target:
+                return None
+            domain.append((key, "=", target.id))
+        else:
+            value = node.text or ""
+            domain.append((key, "=", int(value) if model._fields[key].type == "integer" else value))
+    return domain
