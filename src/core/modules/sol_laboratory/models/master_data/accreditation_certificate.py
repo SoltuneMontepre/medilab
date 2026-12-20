@@ -42,7 +42,7 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         MODEL_LEGAL_RECORD_FILE_MIXIN,
         MODEL_AUDIT_MIXIN,
     ]
-    # The file is left out of the trail, which notes its replacement by the file name.
+    # The file is left out of the trail, which notes its replacement by the file's checksum.
     _audit_exclude = ("document_file",)
     _description = "Accreditation, Registration or Designation"
     _order = "kind, code"

@@ -25543,8 +25543,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The subcontractor of a test is archived or its accreditation has expired."
+msgid "The subcontractor of a test is archived."
 msgstr ""
 
 #. module: sol_laboratory
