@@ -148,7 +148,7 @@ def _repoint(cr):
     )
     for table, model_column, id_column in (
         ("mail_message", "model", "res_id"),
-        ("mail_followers", "res_model", "res_id"),
+        ("mail_activity", "res_model", "res_id"),
         ("medilab_audit_entry", "document_model", "document_id"),
     ):
         cr.execute(
@@ -159,6 +159,34 @@ def _repoint(cr):
             """,
             {"old": OLD, "new": NEW},
         )
+    cr.execute(
+        "UPDATE mail_activity SET res_model_id = (SELECT id FROM ir_model WHERE model = %s) WHERE res_model = %s",
+        [NEW, NEW],
+    )
+    # A follower already on the certificate keeps that place; the registration's own is then dropped with it.
+    cr.execute(
+        f"""
+        UPDATE mail_followers f SET res_model = %(new)s, res_id = m.certificate_id
+          FROM ({mapping}) m
+         WHERE f.res_model = %(old)s AND f.res_id = m.registration_id
+           AND NOT EXISTS (
+               SELECT 1 FROM mail_followers o
+                WHERE o.res_model = %(new)s AND o.res_id = m.certificate_id AND o.partner_id = f.partner_id)
+        """,
+        {"old": OLD, "new": NEW},
+    )
+    cr.execute("DELETE FROM mail_followers WHERE res_model = %s", [OLD])
+    cr.execute("UPDATE ir_filters SET model_id = %s WHERE model_id = %s", [NEW, OLD])
+    # The trail of a registration names its authority by the certificate's field.
+    cr.execute(
+        f"""
+        UPDATE medilab_audit_change c SET field_name = 'issuing_body'
+          FROM medilab_audit_entry e, ({mapping}) m
+         WHERE c.entry_id = e.id AND e.document_model = %s AND e.document_id = m.certificate_id
+           AND c.field_name = 'issuing_authority'
+        """,
+        [NEW],
+    )
 
 
 def _rename_expiry(cr):
