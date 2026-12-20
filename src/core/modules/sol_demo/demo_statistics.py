@@ -6,7 +6,7 @@ from odoo.tools import SQL
 from .demo_results import _enter, _received_request, _test
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING
 
-SAMPLE_NAMES = tuple(f"Nước khoáng Vĩnh Hảo 500 mL, lô {lot}" for lot in range(1001, 1006))
+SAMPLE_NAMES = tuple(f"Nước máy sau bể chứa, điểm lấy BC-{point}" for point in range(61, 66))
 
 
 def seed_statistics(env):

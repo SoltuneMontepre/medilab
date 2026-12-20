@@ -470,7 +470,7 @@ class TestReport(models.Model, TestReportBase):
         return samples
 
     def _print_marks(self, ways):
-        """The marks of the quality registrations valid on the report date, by the ways of testing they cover."""
+        """The marks of the registrations and designations valid on the report date, by the ways of testing they cover."""
         registrations = (
             self.env[MODEL_QUALITY_REGISTRATION]
             .sudo()

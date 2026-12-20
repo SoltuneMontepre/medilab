@@ -504,7 +504,7 @@
                 <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
                 <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
-                    <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation or quality registration mark.
+                    <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation mark or the mark of a registration or designation.
                 </div>
                 <div class="text-warning" colspan="2" groups="base.group_user" invisible="not waiting_agreement_count">
                     <field name="waiting_agreement_count" class="d-inline" /> tests wait for the customer's agreement to a later date; they would finish on <field name="waiting_agreement_day" class="d-inline" />.

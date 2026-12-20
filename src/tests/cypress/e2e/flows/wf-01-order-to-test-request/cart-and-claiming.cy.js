@@ -42,7 +42,7 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
 
   it("TC-F04-03 refuses a cart submitted without an e-mail address", () => {
     becomeVisitor();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     continueToDetails();
     cy.get("form[action='/cart/submit'] input[name=email]").should("have.attr", "required");
     // The browser asks for the address first; the server refuses a form sent without it all the same.
@@ -57,7 +57,7 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
 
   it("TC-F04-04 keeps the cart after refusing a date that is too early, and the details the visitor entered", () => {
     becomeVisitor().then(() => {
-      addToCart("Lead (Pb)", "Bottled water");
+      addToCart("Lead (Pb)", "Domestic water");
       cy.location("pathname").should("eq", "/cart");
       // The calendar offers no earlier day; the server refuses one sent all the same.
       cy.get("#requested_date_none").invoke("val", "2020-01-01");
@@ -85,9 +85,9 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
 
   it("TC-F08-04 tells the customer that a date before the standard return date is a priority request", () => {
     becomeVisitor().then(() => {
-      // Lead (Pb) on bottled water is accredited, so customers order it, and takes three working days, longer than the
+      // Lead (Pb) on domestic water is accredited, so customers order it, and takes three working days, longer than the
       // shortest priority turnaround.
-      addToCart("Lead (Pb)", "Bottled water");
+      addToCart("Lead (Pb)", "Domestic water");
       cy.location("pathname").should("eq", "/cart");
       cy.get(".o_medilab_priority_notice").should("not.be.visible");
       cy.get(".o_medilab_requested_date").then(($picker) => {

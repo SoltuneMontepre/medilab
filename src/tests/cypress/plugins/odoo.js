@@ -121,6 +121,8 @@ function odooTasks(baseUrl, password) {
     const shown = await requestAs(login, page);
     const body = new URLSearchParams({ ...form, csrf_token: csrfToken(await shown.text(), page) });
     const response = await requestAs(login, path, { method: "POST", body });
+    // An unread body leaves the connection half closed, which can crash the config process when Odoo ends it.
+    await response.arrayBuffer();
     const location = new URL(response.headers.get("location") || path, baseUrl);
     if (response.status >= 400 || location.pathname === "/my" || location.searchParams.has("error")) {
       throw new Error(`${login}: posting ${path} was refused (${response.status} ${location.pathname}${location.search}).`);

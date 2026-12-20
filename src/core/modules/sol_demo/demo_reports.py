@@ -30,30 +30,30 @@ def seed_reports(env):
         "draft": _completed_request(
             env,
             (
-                ("Nước khoáng Thạch Bích 500 mL, lô 1001", (lead, cadmium)),
-                ("Nước tinh khiết Ion Life 19 L, lô 1002", (lead, cadmium)),
+                ("Nước máy sau bể chứa, điểm lấy BC-41", (lead, cadmium)),
+                ("Nước sau hệ thống lọc RO, điểm lấy RO-42", (lead, cadmium)),
             ),
             cancelled=((1, cadmium),),
             by_head=((1, lead),),
         ),
-        "rejected": _completed_request(env, (("Nước tinh khiết Dasani 1 L, lô 1003", (lead, cadmium)),)),
+        "rejected": _completed_request(env, (("Nước máy vòi bếp, điểm lấy NB-43", (lead, cadmium)),)),
         "by_post": _completed_request(
             env,
-            (("Nước khoáng Thạch Bích 330 mL, lô 1004", (lead, cadmium)),),
+            (("Nước máy khu văn phòng, điểm lấy VP-44", (lead, cadmium)),),
             report_language="vi",
             delivery_method="post",
             delivery_note="Gửi bưu điện đến 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
         ),
         "by_email": _completed_request(
             env,
-            (("La Vie mineral water 500 mL, lot 1005", (lead, cadmium)),),
+            (("Tap water after the storage tank, sampling point BC-45", (lead, cadmium)),),
             report_language="en",
             delivery_method="email",
             report_recipient_id=env.ref("sol_demo.demo_res_partner_hoa").id,
         ),
-        "in_person": _completed_request(env, (("Nước tinh khiết Vĩnh Hảo 5 L, lô 1006", (lead, cadmium)),)),
-        "pending": _completed_request(env, (("Nước khoáng Thạch Bích 1,5 L, lô 1007", (lead, cadmium)),)),
-        "handed_over": _completed_request(env, (("Nước khoáng La Vie 1,5 L, lô 1008", (lead, cadmium)),)),
+        "in_person": _completed_request(env, (("Nước sau bể lọc tổng, điểm lấy BL-46", (lead, cadmium)),)),
+        "pending": _completed_request(env, (("Nước máy hộ gia đình, điểm lấy HGĐ-47", (lead, cadmium)),)),
+        "handed_over": _completed_request(env, (("Nước máy sau đồng hồ tổng, điểm lấy ĐH-48", (lead, cadmium)),)),
     }
     reports = {
         name: env[MODEL_TEST_REPORT].search([("request_id", "=", request.id)]) for name, request in requests.items()

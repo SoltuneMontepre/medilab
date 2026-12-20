@@ -25,7 +25,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
     _inherit = MODEL_SCHEDULED_JOB
 
     def _quality_registration_window(self):
-        """Today in the laboratory and the last day whose dossiers are warned."""
+        """Today in the laboratory and the last day whose registrations and designations are warned."""
         today = self.env[MODEL_ACCREDITATION_CERTIFICATE]._laboratory_today()
         days = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("quality_registration_warning_days")
         return today, today + timedelta(days=days)
@@ -37,7 +37,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             .sudo()
             .search([("valid_until", ">=", today), ("valid_until", "<=", horizon)])
         )
-        # One item for the warning before and one for the warning on each last valid day, so a renewed dossier is
+        # One item for the warning before and one for the warning on each last valid day, so a renewed registration is
         # warned again however often the job runs.
         for registration in registrations:
             kind = "today" if registration.valid_until == today else "soon"
@@ -57,14 +57,14 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             date = format_date(env, registration.valid_until)
             if kind == "today":
                 return env._(
-                    "The quality registration %(name)s expires today, %(date)s. From tomorrow its mark is no longer "
-                    "printed on reports.",
+                    "The registration or designation %(name)s expires today, %(date)s. From tomorrow its mark is no "
+                    "longer printed on reports.",
                     name=registration.display_name,
                     date=date,
                 )
             return env._(
-                "The quality registration %(name)s expires on %(date)s. Renew it before then, or its mark is no "
-                "longer printed on reports.",
+                "The registration or designation %(name)s expires on %(date)s. Renew it before then, or its mark "
+                "is no longer printed on reports.",
                 name=registration.display_name,
                 date=date,
             )

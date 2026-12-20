@@ -209,7 +209,7 @@ Acceptance criteria:
 - A package cannot be added with no parameter ticked.
 - **Buy now** adds the package with the chosen parameters and opens the cart.
 - Adding a parameter that can be ordered on several sample types without choosing one is refused; the cart asks for no way of testing, which Sales chooses before sending the quotation.
-- A cart with Lead twice and Coliforms once on bottled water lists two samples to hand over: the first with the containers of both tests, the second with the container of Lead only.
+- A cart with Cadmium twice and Coliforms once on bottled water lists two samples to hand over: the first with the containers of both tests, the second with the container of Cadmium only.
 - The customer never sees whether a test is outsourced or which subcontractor performs it.
 - An unavailable default is never silently substituted.
 - A portal priority request reaches Sales for acceptance or refusal on the quotation.

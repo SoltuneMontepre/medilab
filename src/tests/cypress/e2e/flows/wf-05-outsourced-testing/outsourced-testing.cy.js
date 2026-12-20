@@ -20,8 +20,8 @@ import {
   workingDaysAfter,
 } from "./setup";
 
-// A sample of bottled water compared with QCVN 6-1, which limits lead to 10 µg/L.
-const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_6_1" };
+// A sample of domestic water compared with QCVN 01-1:2024/BYT, which limits cadmium to 3 µg/L.
+const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_01_1_2024" };
 
 // Chooses an assessment of the open result and saves it.
 function assess(label) {
@@ -32,8 +32,8 @@ function assess(label) {
 const SERVICE = "Viettel Post";
 const TRACKING = "VTP 8402 1157 2210";
 const FAILURE = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh.";
-// Days Phương Bắc takes to test Lead by its way of testing, which sets when a dispatch expects the results back.
-const NORTHERN_TURNAROUND = 3;
+// Days Phương Bắc takes to test Cadmium by its way of testing, which sets when a dispatch expects the results back.
+const NORTHERN_TURNAROUND = 6;
 
 // A date as an English list shows it, such as "Nov 4"; another year follows it.
 function listedDate(date) {
@@ -269,13 +269,13 @@ describe("WF-05 Outsourced testing", () => {
   });
 
   it("TC-WF05-E5 lets the head assess a compared subcontractor result before approving it, as a pass outside the limit only with a reason", () => {
-    resultAwaitingApproval("lead", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
+    resultAwaitingApproval("cadmium", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
       step("The subcontractor's result waits for approval with its warning and no assessment");
       expect(result.status).to.equal("requested");
       cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
       cy.get(".o_test_result_display").should("contain.text", "46.0");
-      cy.get(".o_test_result_assessment").should("contain.text", "Fail").and("contain.text", "≤ 0.010 mg/L");
+      cy.get(".o_test_result_assessment").should("contain.text", "Fail").and("contain.text", "≤ 0.003 mg/L");
       step("The head cannot approve it before assessing it");
       callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
         "eq",

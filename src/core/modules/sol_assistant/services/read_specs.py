@@ -333,11 +333,13 @@ DOCUMENT_TYPES = (
     master(
         "quality_registration",
         "medilab.quality.registration",
-        "a quality registration dossier of ways of testing",
-        ("code", "name", "issuing_authority", "valid_from", "valid_until", "report_mark", "document_missing"),
+        "a registration or designation of ways of testing, such as a testing activity registration or a designation "
+        "by a ministry",
+        ("code", "name", "kind", "issuing_authority", "valid_from", "valid_until", "report_mark", "document_missing"),
         (
             "code",
             "name",
+            "kind",
             "issuing_authority",
             "report_mark",
             "valid_from",
@@ -465,12 +467,17 @@ DOCUMENT_TYPES = (
     master(
         "testing_method",
         "medilab.testing.method",
-        "a testing method, such as a standard",
-        ("code", "name", "field_id"),
+        "a testing method: a published standard or an in-house method, with where its official text is found",
+        ("code", "name", "field_id", "origin", "source_missing"),
         (
             "code",
             "name",
             "field_id",
+            "origin",
+            "reference_standard",
+            "official_url",
+            "document_filename",
+            "source_missing",
             "step_ids",
             "sampling_requirement_ids",
             "chemical_ids",
@@ -482,6 +489,7 @@ DOCUMENT_TYPES = (
             ("chemical_id", "chemical_ids", "a chemical it uses"),
             ("certificate_id", "certificate_ids", "a certificate whose scope names it"),
         ),
+        flags=(("source_missing", "source_missing", "it has no official text, reference standard or file"),),
     ),
     master(
         "testing_method_step",

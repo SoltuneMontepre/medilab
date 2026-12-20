@@ -36,7 +36,7 @@ function sampleRow(sample) {
   return cy.get(REQUEST_TESTS).should("have.length", 1);
 }
 
-// The outsource dialog of a sample test as a login fills it with a reason, through lead's subcontracted way.
+// The outsource dialog of a sample test as a login fills it with a reason, through cadmium's subcontracted way.
 function outsourceDialogAs(login, test) {
   return refAs(login, PARAMETERS[test.kind].way).then((way) =>
     callAs(login, "medilab.sample.test.outsource", "create", [{ sample_test_id: test.id, parameter_method_id: way.id, reason: REASON }]),
@@ -58,14 +58,14 @@ function startedBooking(test) {
 describe("WF-05 Sending a test to a subcontractor", () => {
   it("MTC-WF05-038 lets the lab head outsource straight away, with a reason, a test of a department they do not belong to from its test request", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30 }).then((test) =>
+    assignedTest("cadmium", { days: 30 }).then((test) =>
       recordsOf(test).then(({ request }) => {
         callAs(LAB_HEAD, "medilab.sample.test", "read", [[test.id], ["outsourcing_suggested", "can_outsource"]]).should(([read]) => {
           expect(read.outsourcing_suggested, "no outsourcing suggestion").to.equal(false);
           expect(read.can_outsource, "the lab head may outsource it").to.equal(true);
         });
 
-        step("The head of Microbiology, which does not test lead, cannot outsource it straight away");
+        step("The head of Microbiology, which does not test cadmium, cannot outsource it straight away");
         callAs(MICROBIOLOGY_HEAD, "medilab.sample.test", "read", [[test.id], ["can_outsource"]]).its("0.can_outsource").should("eq", false);
         cy.signInAs("head_of_microbiology");
         outsourceDialogAs(MICROBIOLOGY_HEAD, test).then((wizard) =>
@@ -100,7 +100,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
   });
 
   it("MTC-WF05-039 offers Outsource on the test's rows of its test request and sample only until the test has a result", () => {
-    assignedTest("lead", { days: 30 }).then((test) =>
+    assignedTest("cadmium", { days: 30 }).then((test) =>
       recordsOf(test).then(({ request, sample }) => {
         // Only people who read test requests, such as the lab head, open the test request; a head of department works
         // from the sample.
@@ -145,7 +145,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
 
   it("MTC-WF05-043 lets the head outsource a started test without a result, which ends its measurement and testing task", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30 }).then((test) =>
+    assignedTest("cadmium", { days: 30 }).then((test) =>
       startedBooking(test).then((booking) => {
         callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["status", "result_ids", "can_outsource"]]).should(([read]) => {
           expect(read.status).to.equal("testing");
@@ -189,7 +189,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
 
   it("MTC-WF05-040 shows the lab head Outsource among the ways out of a test on any department's planning board", () => {
     clearDrafts();
-    suggestedTest("lead").then((test) =>
+    suggestedTest("cadmium").then((test) =>
       refAs(LAB_HEAD, "sol_demo.demo_hr_department_chemistry").then((chemistry) => {
         step("The lab head opens the Chemistry planning board and the card of the test");
         cy.signInAs("lab_head");
@@ -251,7 +251,7 @@ describe("WF-05 Sending a test to a subcontractor", () => {
   });
 
   it("MTC-WF05-042 never shows Outsource to a tester on the test or its sample, and never opens its test request", () => {
-    assignedTest("lead", { days: 30 }).then((test) =>
+    assignedTest("cadmium", { days: 30 }).then((test) =>
       recordsOf(test).then(({ request, sample }) => {
         callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["can_outsource"]]).its("0.can_outsource").should("eq", true);
 

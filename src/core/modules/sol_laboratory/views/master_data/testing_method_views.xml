@@ -4,10 +4,13 @@
         <field name="name">medilab.testing.method.list</field>
         <field name="model">medilab.testing.method</field>
         <field name="arch" type="xml">
-            <list duplicate="0" decoration-warning="not has_steps">
+            <list duplicate="0" decoration-warning="not has_steps or source_missing">
+                <field name="source_missing" column_invisible="1" />
                 <field name="code" />
                 <field name="name" />
                 <field name="field_id" />
+                <field name="origin" optional="show" />
+                <field name="reference_standard" optional="show" />
                 <field name="has_steps" string="Steps" widget="boolean" />
             </list>
         </field>
@@ -24,14 +27,32 @@
                     <div class="alert alert-warning py-2" role="alert" invisible="has_steps or not id">
                         This method has no steps. Testers see no procedure for it until steps are added.
                     </div>
+                    <field name="source_missing" invisible="1" />
+                    <div class="alert alert-warning py-2" role="alert" invisible="not source_missing or origin != 'standard' or not id">
+                        This method has no official text or file. Add the address of its official text or upload its PDF.
+                    </div>
+                    <div class="alert alert-warning py-2" role="alert" invisible="not source_missing or origin != 'in_house' or not id">
+                        This method has no reference standard or file. Name the standard it refers to or upload its PDF.
+                    </div>
                     <div class="oe_title">
                         <label for="code" />
                         <h1><field name="code" /></h1>
                     </div>
-                    <group>
-                        <field name="name" />
-                        <field name="field_id" />
-                    </group>
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <group>
+                                <field name="name" />
+                                <field name="field_id" />
+                                <field name="origin" />
+                                <field name="reference_standard" invisible="origin != 'in_house'" placeholder="TCVN 10912:2015" />
+                                <field name="official_url" widget="url" placeholder="https://" />
+                            </group>
+                        </div>
+                        <div class="col-lg-5">
+                            <field name="document_filename" invisible="1" />
+                            <field name="document_file" widget="pdf_viewer" filename="document_filename" />
+                        </div>
+                    </div>
                     <notebook>
                         <page string="Steps" name="steps">
                             <field name="step_ids">
@@ -75,6 +96,16 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Subcontractors" name="subcontractors" invisible="not subcontractor_ids">
+                            <field name="subcontractor_ids" readonly="1">
+                                <list>
+                                    <field name="code" />
+                                    <field name="name" />
+                                    <field name="accreditation_number" />
+                                    <field name="accreditation_expiry" />
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
@@ -89,9 +120,15 @@
                 <field name="display_name" string="Name" />
                 <field name="field_id" />
                 <field name="chemical_ids" />
+                <field name="reference_standard" />
+                <filter name="standard" string="Standard Methods" domain="[('origin', '=', 'standard')]" />
+                <filter name="in_house" string="In-house Methods" domain="[('origin', '=', 'in_house')]" />
+                <separator />
                 <filter name="without_steps" string="Without Steps" domain="[('has_steps', '=', False)]" />
+                <filter name="source_missing" string="Without Official Text" domain="[('source_missing', '=', True)]" />
                 <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
                 <filter name="group_by_field" string="Testing Field" context="{'group_by': 'field_id'}" />
+                <filter name="group_by_origin" string="Origin" context="{'group_by': 'origin'}" />
             </search>
         </field>
     </record>

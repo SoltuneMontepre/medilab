@@ -44,7 +44,7 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Number and QR | The report number and the verification QR follow [Reports and change requests](../overview.md#reports-and-change-requests): the number has the form `00001.2612/KQ-VTT`, and the QR on the first page opens the report's own verification page. |
 | Issued | Before PDF review, reserve the report number as specified in [Test reports](../../../specs/test-reports.md#preparing-the-pdf). After the final approval, digitally sign the prepared PDF when signing is on, store it, then issue the report and make its number official. When signing is off, store the approved prepared PDF and issue it without a digital signature. |
 | Pending digital signing | A VNPT SmartCA failure preserves the approvals and leaves the report unissued while signing is retried; a signing the certificate holder refused in the VNPT SmartCA app waits until someone retries it. It cannot be delivered or downloaded by the customer, sends no release notification and does not replace an earlier report. |
-| Change request | An issued report keeps its signed file while a change request is processed. Result corrections automatically create or link the report correction. After its required approvals and all corrected results are approved, create a replacement draft and a new signing task. Only issuing the signed replacement marks the old report replaced and notifies the customer that the new PDF is ready. |
+| Change request | An issued report keeps its signed file while a change request is processed, and its results, on the web and on Medilab Mobile, stay the versions that file prints. Result corrections automatically create or link the report correction. After its required approvals and all corrected results are approved, create a replacement draft and a new signing task. Only issuing the signed replacement marks the old report replaced and notifies the customer that the new PDF is ready. |
 | Regulation basis | Before issue, check regulation validity for every requested comparison. If a regulation expired during testing, the Lab Head confirms the applicable basis; testing may continue, but comparison is never silently dropped or switched. Sales obtains agreement for a changed comparison scope. |
 | Pending corrections | Before applying a result correction, stop the report's pending signing and return it to draft. Rebuild it and create a fresh signing task once all corrected results are approved, including replacement reports. Old tasks cannot sign obsolete content. |
 | Mobile | On [Medilab Mobile](../applications/medilab-mobile.md#signing-reports-and-change-requests-us-lh01-us-lh02-us-lh03), the lab head views a report's PDF, signs a report with a confirmation, rejects it with a reason and the results to check again, and approves or rejects change requests. |
@@ -71,6 +71,7 @@ Acceptance criteria:
 - Scanning the QR on an issued report opens its verification page without signing in and shows the issued PDF; scanning the QR of a replaced report warns that it was replaced and gives the replacement's number.
 - A digital-signing outage preserves the approvals; only a successful retry on the still-approved candidate permits issue, customer notification and replacement of an earlier report.
 - A corrected report is issued only after its corrected results and required change requests are approved and the Lab Head signs the replacement. The previous report is kept and marked replaced on issue.
+- A report issued with 0.008 still lists 0.008 among its results after that result is corrected and after its replacement is issued with the corrected value.
 - Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported or sent.
 
 ### 2. Parameter authorization (US-LH04)
@@ -261,7 +262,7 @@ Acceptance criteria:
 
 ### 13. Tests outside accreditation (US-LH18)
 
-Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44).
+Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45).
 
 | Rule | Description |
 | --- | --- |
@@ -270,7 +271,7 @@ Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28
 | Planning inside the scope | When the plan chooses a test's way of testing, it chooses only among ways that keep the test accredited, while one exists. A test the Lab Head unlocked may be planned on any way. |
 | Unlock | Only the Lab Head and the administrator, who holds every permission, unlock, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |
 | Still not accredited | Unlocking lets the work go ahead; it does not accredit the test. Its report prints no accreditation mark for it, and the customer never sees the lock or the reason. |
-| Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44); a way with another method after the quotation was accepted needs a revised quotation. |
+| Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45); a way with another method after the quotation was accepted needs a revised quotation. |
 | Order | Confirming an order is not held by its Not accredited lines; their sample tests are locked when created. |
 
 Acceptance criteria:
@@ -285,7 +286,7 @@ Acceptance criteria:
 
 ### 14. Accreditation lapse (US-LH19)
 
-Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44).
+Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45).
 
 | Rule | Description |
 | --- | --- |

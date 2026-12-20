@@ -5,7 +5,8 @@
         <field name="method_id" ref="demo_testing_method_smeww_3113b" />
         <field name="duration_minutes">30</field>
     </record>
-    <!-- The autosampler loads 20 samples, which ICP-OES measures for lead, cadmium and arsenic together. -->
+    <!-- The autosampler loads 20 samples, which ICP-OES measures for cadmium, copper, chromium, manganese and nickel
+         together. -->
     <record id="demo_machine_method_icpoes_metals" model="medilab.machine.method">
         <field name="machine_id" ref="demo_machine_icpoes" />
         <field name="method_id" ref="demo_testing_method_smeww_3120" />
@@ -65,12 +66,12 @@
          slot once its sample is received, and outsourcing is suggested. -->
     <record id="demo_machine_method_gc_pesticides" model="medilab.machine.method">
         <field name="machine_id" ref="demo_machine_gc" />
-        <field name="method_id" ref="demo_testing_method_en_15662" />
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
         <field name="duration_minutes">180</field>
     </record>
     <record id="demo_machine_method_hplc_pesticides" model="medilab.machine.method">
         <field name="machine_id" ref="demo_machine_hplc" />
-        <field name="method_id" ref="demo_testing_method_en_15662" />
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
         <field name="duration_minutes">120</field>
     </record>
     <!-- The E. coli colony count incubates its plates for a day on either incubator. -->

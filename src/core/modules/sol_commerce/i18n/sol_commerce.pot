@@ -9337,7 +9337,9 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "tests print without the accreditation or quality registration mark."
+msgid ""
+"tests print without the accreditation mark or the mark of a registration or "
+"designation."
 msgstr ""
 
 #. module: sol_commerce

@@ -16,7 +16,7 @@ export const RESULT_CHAIN = "sol_demo.demo_approval_chain_test_result_signing";
 // The level a test adds after the head of department's, so a result both signed is still in its process.
 export const FINAL_LEVEL = "Final approval";
 
-// A confirmed request of Nước Uống Sạch with one bottled water sample tested for the parameter, ordered and confirmed
+// A confirmed request of Nước Uống Sạch with one domestic water sample tested for the parameter, ordered and confirmed
 // as WF-01 does, received in good condition and whose testing task the head of department assigned to the tester. The
 // sample is named `name` and, when `regulation` gives one by its XML ID, compared with that regulation. Yields the ids of
 // its sample test and request.
@@ -25,7 +25,7 @@ export function assignedTest(parameterId, { name, regulation } = {}) {
   refAs(HEAD, "sol_demo.demo_person_tester").then(({ id }) => (ids.tester = id));
   return confirmedRequest({
     customer: "sol_demo.demo_customer_nuoc_sach",
-    samples: [{ name, sampleType: "sol_demo.demo_sample_type_bottled_water", regulation, tests: [{ parameter: parameterId }] }],
+    samples: [{ name, sampleType: "sol_demo.demo_sample_type_domestic_water", regulation, tests: [{ parameter: parameterId }] }],
   })
     .then((request) => {
       ids.request = request.id;
@@ -66,7 +66,7 @@ export function assignedTest(parameterId, { name, regulation } = {}) {
 export function sentResult() {
   let request;
   return refAs(RECEPTION, "sol_demo.demo_test_parameter_lead")
-    .then(({ id }) => assignedTest(id, { name: "Nước uống đóng chai lô 1109" }))
+    .then(({ id }) => assignedTest(id, { name: "Nước sinh hoạt lô 1109" }))
     .then((assigned) => {
       request = assigned.request;
       return callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: assigned.test, value: LEAD_VALUE, value_decimals: 3 }]);

@@ -7,7 +7,7 @@ from .demo_laboratory_content import content_writer
 from odoo.addons.sol_laboratory.constants.laboratory_files import SYNCED
 from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_FILE
 
-# The working files of the bottled water sample: their paths and their first content.
+# The working files of the domestic water sample: their paths and their first content.
 FILES = {
     "calibration": ("HPLC/duong-chuan-Pb.csv", "nong_do_ppb,dien_tich\n0,0\n5,1520\n10,3045"),
     "concentration": ("tinh-toan-nong-do-Pb.csv", "mau,dien_tich,nong_do_ppb\nLAB-26-0415,912,3.0"),
@@ -15,7 +15,7 @@ FILES = {
 
 
 def seed_laboratory_file_locks(env):
-    """The tester's lock on the calibration curve of the bottled water sample, and on its concentration worksheet a
+    """The tester's lock on the calibration curve of the domestic water sample, and on its concentration worksheet a
     lock of the chemistry tester that expired two hours ago and a lock of the tester the administrator released, after
     which the chemistry tester saved the worksheet again. The tester's lock expires like any other, 30 minutes after
     it is seeded."""

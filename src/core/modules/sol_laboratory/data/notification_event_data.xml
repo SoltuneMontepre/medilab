@@ -352,8 +352,8 @@
     </record>
 
     <record id="event_quality_registration_expiry" model="mail.message.subtype">
-        <field name="name">Quality registration expiry</field>
-        <field name="description">A quality registration expires soon or expires today</field>
+        <field name="name">Registration and designation expiry</field>
+        <field name="description">A registration or designation expires soon or expires today</field>
         <field name="code">quality_registration.expiry</field>
         <field name="res_model">medilab.quality.registration</field>
         <field name="internal" eval="True" />

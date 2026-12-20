@@ -70,8 +70,8 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
 
         Returns can_perform and in_time, each yes, no or unknown with its reason group when not yes, the causes of
         can_perform's reason group, the earliest date the laboratory can return the results or False, the number of
-        tests that print without the accreditation or quality registration mark, and for each item its reason groups
-        and slot. Nothing names a machine, a parameter, a tester or a time."""
+        tests that print without the accreditation mark or the mark of a registration or designation, and for each
+        item its reason groups and slot. Nothing names a machine, a parameter, a tester or a time."""
         today = fields.Date.context_today(self)
         details = []
         perform = set()
@@ -221,8 +221,8 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
 
     @api.model
     def _unmarked_count(self, items):
-        """How many of the tests print without the laboratory's accreditation mark or the quality registration mark of
-        their way: outside the accreditation scope, or with a registration that has expired."""
+        """How many of the tests print without the laboratory's accreditation mark or the mark of the registration or
+        designation of their way: outside the accreditation scope, or with a registration that has expired."""
         today = fields.Date.context_today(self)
         ways = self.env[MODEL_PARAMETER_METHOD].concat(way for _key, way, _sample_type in items)
         registrations = (

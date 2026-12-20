@@ -13,11 +13,16 @@ TRANSLATED_COLUMNS = {
     "ir.model.fields": ("ir_model_fields", ("field_description", "help")),
     "ir.model.fields.selection": ("ir_model_fields_selection", ("name",)),
     "ir.ui.view": ("ir_ui_view", ("arch_db",)),
+    "ir.ui.menu": ("ir_ui_menu", ("name",)),
+    "ir.actions.act_window": ("ir_act_window", ("name",)),
+    "ir.actions.server": ("ir_act_server", ("name",)),
     "mail.message.subtype": ("mail_message_subtype", ("name", "description")),
     "res.groups": ("res_groups", ("name", "comment")),
     "medilab.role": ("medilab_role", ("name",)),
     "medilab.approval.level": ("medilab_approval_level", ("name",)),
     "medilab.location": ("medilab_location", ("name",)),
+    "medilab.permission": ("medilab_permission", ("name",)),
+    "medilab.scheduled.job": ("medilab_scheduled_job", ("name",)),
 }
 
 
