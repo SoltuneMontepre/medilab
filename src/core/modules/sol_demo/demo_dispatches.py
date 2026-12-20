@@ -28,7 +28,7 @@ AGREED_SAMPLE = ("Nước kênh Đông xã Tân Thạnh Đông",)
 IN_HOUSE_SAMPLE = ("Nước máy trạm cấp nước xã Phước Vĩnh An, điểm lấy PVA-02",)
 SAME_METHOD_SAMPLE = ("Nước máy sau bể chứa, điểm lấy BC-81",)
 SAME_METHOD_REASON = (
-    "Các máy AAS đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp SMEWW 3113B khách hàng đã chấp nhận."
+    "Các máy AAS đang hiệu chuẩn lại; Giang Sơn thử chì cùng phương pháp SMEWW 3113B khách hàng đã chấp nhận."
 )
 REPORT_NAME = "PKQ-NTL-2026-0412.pdf"
 SURFACE_WATER = ("surface_water", "liquid")
@@ -94,7 +94,7 @@ def seed_dispatches(env):
 
 
 def seed_agreed_outsourcing(env):
-    """A lead test the customer accepted on the subcontracted way, in Phương Bắc's draft dispatch through it, and a
+    """A lead test the customer accepted on the subcontracted way, in Giang Sơn's draft dispatch through it, and a
     cadmium test of domestic water accepted in-house by GF-AAS, a method no subcontractor tests cadmium by, which is not
     outsourced until a revised quotation; the dispatch received with the subcontractor's result keeps its report."""
     if env.ref("sol_demo.demo_sample_test_lead_agreed_subcontracted", raise_if_not_found=False):
@@ -107,7 +107,7 @@ def seed_agreed_outsourcing(env):
     _accept(head, agreed, northern)
     changed = _received_tests(env, "nuoc_sach", DOMESTIC_WATER, "cadmium", IN_HOUSE_SAMPLE, BOTTLES, way=in_house)
     changed.outsourcing_suggested = False
-    # A blank page stands for the report Công ty TNHH Kiểm nghiệm Phương Bắc returned.
+    # A blank page stands for the report Công ty TNHH Môi trường Khoa học & Công nghệ Giang Sơn returned.
     report = PdfFileWriter()
     report.add_blank_page(width=595, height=842)
     stream = io.BytesIO()
@@ -121,7 +121,7 @@ def seed_agreed_outsourcing(env):
 
 def seed_same_method_outsourcing(env):
     """A domestic water lead test the customer accepted in-house by GF-AAS, which the head outsources straight away to
-    Phương Bắc, a subcontractor with the same method, without asking the customer."""
+    Giang Sơn, a subcontractor with the same method, without asking the customer."""
     if env.ref("sol_demo.demo_sample_test_lead_same_method_outsourced", raise_if_not_found=False):
         return
     head = env.ref(HEAD_OF_DEPARTMENT)

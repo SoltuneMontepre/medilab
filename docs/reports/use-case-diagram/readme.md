@@ -143,7 +143,7 @@ The Laboratory and E-commerce features of the administrator share one actor. Ope
 | Configure Code Formats | Manage Catalog | US-AD05 |  |
 | Delete or Archive Master Data | Manage Catalog | US-AD06 |  |
 | Manage Regulations | Manage Catalog | US-AD07 |  |
-| Manage Quality Registrations | Manage Catalog | US-AD08 |  |
+| Manage Registrations | Manage Catalog | US-AD08 |  |
 | Define Method Steps | Manage Catalog | US-AD26 |  |
 | Manage Locations | Manage Catalog | US-AD27 |  |
 | Record Accreditation Certificates | Manage Catalog | US-AD28 |  |

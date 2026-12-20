@@ -3,28 +3,28 @@
     <record id="demo_subcontractor_northern_testing" model="medilab.subcontractor">
         <field name="partner_id" ref="demo_res_partner_northern_testing" />
         <field name="contact_person_id" ref="demo_res_partner_northern_testing_contact" />
-        <field name="accreditation_number">VILAS 9002</field>
-        <field name="accreditation_expiry" eval="(DateTime.today() + relativedelta(years=2)).strftime('%Y-%m-%d')" />
+        <field name="accreditation_number">VILAS 1257</field>
+        <field name="accreditation_expiry">2030-12-19</field>
         <field name="contract_reference">HD-2026/01</field>
     </record>
     <record id="demo_subcontractor_coastal_analytics" model="medilab.subcontractor">
         <field name="partner_id" ref="demo_res_partner_coastal_analytics" />
         <field name="contact_person_id" ref="demo_res_partner_coastal_analytics_contact" />
-        <field name="accreditation_number">VILAS 9003</field>
-        <field name="accreditation_expiry" eval="(DateTime.today() - relativedelta(months=3)).strftime('%Y-%m-%d')" />
+        <field name="accreditation_number">VILAS 1250</field>
+        <field name="accreditation_expiry">2031-11-08</field>
         <field name="contract_reference">HD-2024/07</field>
     </record>
     <record id="demo_subcontractor_southern_residue" model="medilab.subcontractor">
         <field name="partner_id" ref="demo_res_partner_southern_residue" />
         <field name="contact_person_id" ref="demo_res_partner_southern_residue_contact" />
-        <field name="accreditation_number">VILAS 9004</field>
+        <field name="accreditation_number">VILAS 238</field>
+        <field name="accreditation_expiry">2029-11-15</field>
         <field name="contract_reference">HD-2025/09</field>
-        <field name="note">Accreditation without expiry date.</field>
     </record>
     <record id="demo_subcontractor_mekong_food_testing" model="medilab.subcontractor">
         <field name="partner_id" ref="demo_res_partner_mekong_food_testing" />
-        <field name="accreditation_number">VILAS 9005</field>
-        <field name="accreditation_expiry" eval="(DateTime.today() + relativedelta(years=1)).strftime('%Y-%m-%d')" />
+        <field name="accreditation_number">VILAS 278</field>
+        <field name="accreditation_expiry">2030-10-02</field>
         <field name="contract_reference">HD-2023/11</field>
         <field name="note">No longer used by the laboratory.</field>
         <field name="active" eval="False" />

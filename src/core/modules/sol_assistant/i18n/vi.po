@@ -27,7 +27,6 @@ msgid "%(name)s is larger than %(size)s MB."
 msgstr "%(name)s lớn hơn %(size)s MB."
 
 #. module: sol_assistant
-#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/intake.py:0
 msgid "%s is not a PNG, JPEG, GIF or WebP image."
@@ -182,7 +181,10 @@ msgstr "Đã giao nhiệm vụ"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
+#: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Assignee"
 msgstr "Người thực hiện"
 
@@ -285,6 +287,9 @@ msgstr "Đang hủy nhiệm vụ"
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Change"
 msgstr "Thay đổi"
@@ -332,12 +337,24 @@ msgid "Created a task"
 msgstr "Đã tạo nhiệm vụ"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -348,6 +365,7 @@ msgid "Creating a task"
 msgstr "Đang tạo nhiệm vụ"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__daily_tokens
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_daily_tokens
 msgid "Daily Assistant Tokens"
 msgstr "Token Trợ Lý Mỗi Ngày"
@@ -363,13 +381,16 @@ msgid "Daily Tokens per Person"
 msgstr "Token Mỗi Ngày Của Mỗi Nhân Sự"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__day
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__day
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
 msgid "Day"
 msgstr "Ngày"
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Deadline"
 msgstr "Hạn chót"
 
@@ -388,19 +409,36 @@ msgstr "Xóa cuộc trò chuyện “%s”? Không thể khôi phục lại."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Department"
 msgstr "Phòng Ban"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
 #: code:addons/sol_assistant/services/lookup.py:0
+#: code:addons/sol_assistant/services/parts/resolve.py:0
 msgid "Did you mean %s?"
 msgstr "Có phải bạn muốn nói %s?"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_approval_mixin__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_signing_confirmation__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -469,6 +507,7 @@ msgstr "Lịch sử"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/lookup.py:0
+#: code:addons/sol_assistant/services/parts/resolve.py:0
 msgid "I couldn't find %s. Did you mean:"
 msgstr "Tôi không tìm thấy %s. Có phải bạn muốn nói:"
 
@@ -491,8 +530,22 @@ msgid "I stopped here, because the answer took too long. Ask me to go on."
 msgstr "Tôi dừng ở đây vì câu trả lời mất quá nhiều thời gian. Hãy bảo tôi tiếp tục."
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_approval_mixin__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_signing_confirmation__id
+#: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -529,12 +582,24 @@ msgid "Key"
 msgstr "Khóa"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -545,6 +610,7 @@ msgstr "Dùng Lần Cuối"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__log_ids
 msgid "Log"
 msgstr "Nhật Ký"
 
@@ -614,6 +680,11 @@ msgstr "Thứ Hai tuần sau"
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "No"
 msgstr "Không"
@@ -638,6 +709,7 @@ msgstr "Không tìm thấy người %s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/document_reads.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "No record %(id)s was found among those you may read."
 msgstr "Không tìm thấy bản ghi %(id)s trong các bản ghi bạn được xem."
@@ -650,7 +722,10 @@ msgstr "Không phải các mục này"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/overrun_review.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+#: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Note"
 msgstr "Ghi chú"
 
@@ -678,6 +753,7 @@ msgid "Output Tokens"
 msgstr "Token Đầu Ra"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__own_limit
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_own_limit
 msgid "Own Assistant Limit"
 msgstr "Giới Hạn Trợ Lý Riêng"
@@ -689,8 +765,14 @@ msgid "Pending"
 msgstr "Đang chờ"
 
 #. module: sol_assistant
-#: model:ir.model,name:sol_assistant.model_medilab_person model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
+#: model:ir.model,name:sol_assistant.model_medilab_person
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__user_id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_person_limit__person_id
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
 msgid "Person"
 msgstr "Nhân Sự"
 
@@ -752,7 +834,23 @@ msgstr "Đọc và giải thích; không thay đổi gì"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+#: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+#: code:addons/sol_assistant/operations/sample_assignment.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__reason
 msgid "Reason"
 msgstr "Lý do"
 
@@ -781,6 +879,9 @@ msgid "Rename"
 msgstr "Đổi tên"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+#: code:addons/sol_assistant/operations/results.py:0
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__result
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
@@ -788,7 +889,9 @@ msgid "Result"
 msgstr "Kết quả"
 
 #. module: sol_assistant
-#: model:ir.model,name:sol_assistant.model_medilab_role model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+#: model:ir.model,name:sol_assistant.model_medilab_role
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__role
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__role_id
 msgid "Role"
 msgstr "Vai Trò"
 
@@ -864,10 +967,35 @@ msgstr "Đang bắt đầu nhiệm vụ"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
-#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: code:addons/sol_assistant/operations/assistant_limits.py:0
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/cancellation_requests.py:0
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+#: code:addons/sol_assistant/operations/invoices.py:0
+#: code:addons/sol_assistant/operations/laboratory_devices.py:0
+#: code:addons/sol_assistant/operations/laboratory_folders.py:0
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+#: code:addons/sol_assistant/operations/payment_entry.py:0
+#: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/priority_review_changes.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+#: code:addons/sol_assistant/operations/report_template_changes.py:0
+#: code:addons/sol_assistant/operations/results.py:0
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+#: code:addons/sol_assistant/operations/support.py:0
+#: code:addons/sol_assistant/operations/task_changes.py:0
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_limit_request__state
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_search
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -880,6 +1008,7 @@ msgstr "Tóm Tắt"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Task"
 msgstr "Nhiệm Vụ"
@@ -904,6 +1033,7 @@ msgstr "Đã tạo công việc %(task)s cho bạn, hạn %(when)s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/task_assign_many.py:0
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Task %(task)s was given to %(to)s."
 msgstr "Đã giao công việc %(task)s cho %(to)s."
@@ -956,12 +1086,15 @@ msgstr "Tham số %(name)s quá nhỏ."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "The argument %(name)s must be a %(type)s."
 msgstr "Tham số %(name)s phải là %(type)s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+#: code:addons/sol_assistant/operations/sample_tests.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "The argument %(name)s must be one of %(values)s."
 msgstr "Tham số %(name)s phải là một trong %(values)s."
@@ -1147,12 +1280,14 @@ msgstr "Thứ tự trong kế hoạch"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/replies.py:0
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Looking something up"
 msgstr "Đang tra cứu"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/replies.py:0
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Looked something up"
 msgstr "Đã tra cứu"
@@ -1202,6 +1337,7 @@ msgstr "Không tìm thấy thay đổi này."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/dispatch.py:0
+#: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This conversation is in Read only, so nothing is changed."
 msgstr "Cuộc trò chuyện này ở chế độ Chỉ Đọc nên không có gì bị thay đổi."
 
@@ -1259,6 +1395,7 @@ msgstr "Không khả dụng"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
 #: code:addons/sol_assistant/services/operations.py:0
 msgid "Unknown arguments: %s."
 msgstr "Tham số không xác định: %s."
@@ -1300,6 +1437,11 @@ msgstr "Đang viết"
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
 msgstr "Có"
@@ -1348,16 +1490,21 @@ msgid "tomorrow at %s"
 msgstr "ngày mai lúc %s"
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__accountant
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__accountant
 msgid "Accountant"
 msgstr "Kế Toán"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/next_steps.py:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__administrator
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__administrator
 msgid "Administrator"
 msgstr "Quản Trị Viên"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_role_profile__profile
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_role__assistant_profile
 msgid "Assistant Profile"
 msgstr "Hồ Sơ Trợ Lý"
@@ -1373,6 +1520,7 @@ msgid "Guide Tokens per Conversation"
 msgstr "Token Hướng Dẫn Mỗi Cuộc Trò Chuyện"
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__head-of-department
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__head-of-department
 msgid "Head of Department"
 msgstr "Trưởng bộ phận"
@@ -1383,6 +1531,7 @@ msgid "How much of the application guide a conversation may be given beyond its 
 msgstr "Phần hướng dẫn sử dụng một cuộc trò chuyện được nhận thêm ngoài phần cốt lõi và hướng dẫn theo vai trò."
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__lab-head
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__lab-head
 msgid "Lab Head"
 msgstr "Giám Đốc"
@@ -1424,16 +1573,23 @@ msgid "Reading the guide"
 msgstr "Đang đọc hướng dẫn"
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__sales
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sales
 msgid "Sales"
 msgstr "Nhân Viên Kinh Doanh"
 
 #. module: sol_assistant
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__sample-delivery-staff
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__sample-delivery-staff
 msgid "Sample Delivery Staff"
 msgstr "Nhân Viên Giao Nhận Mẫu"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/results.py:0
+#: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_role_profile__profile__tester
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_role__assistant_profile__tester
 msgid "Tester"
 msgstr "Thử Nghiệm Viên"
@@ -1521,6 +1677,7 @@ msgstr "Nội dung tóm tắt"
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_limit_request_list
 msgid "Time"
 msgstr "Thời gian"
 
@@ -1574,7 +1731,10 @@ msgstr "Đã đọc việc chờ bạn"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/orders.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
+#: code:addons/sol_assistant/services/document_reads.py:0
 msgid "A date must be written as YYYY-MM-DD."
 msgstr "Ngày phải được viết theo dạng YYYY-MM-DD."
 
@@ -1832,6 +1992,7 @@ msgstr "Đơn hàng %(order)s không có dòng %(line)s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/customers.py:0
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Nothing to change was given."
 msgstr "Chưa có thay đổi nào được đưa ra."
@@ -1853,12 +2014,6 @@ msgstr "Bạn đã nhận phụ trách đơn hàng %s."
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "The quotation of order %s is being revised; send it again once it is ready."
 msgstr "Báo giá của đơn hàng %s đang được sửa đổi; hãy gửi lại khi đã sẵn sàng."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Ask the person how the customer pays and how much of it in advance; neither is filled in."
-msgstr "Hãy hỏi người dùng khách hàng thanh toán bằng cách nào và tạm ứng bao nhiêu; cả hai đều chưa được điền."
 
 #. module: sol_assistant
 #. odoo-python
@@ -1971,6 +2126,7 @@ msgstr "Gửi tới"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Total"
@@ -1993,6 +2149,7 @@ msgstr "Hạn thanh toán"
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
 #: code:addons/sol_assistant/operations/order_templates.py:0
+#: code:addons/sol_assistant/operations/payments.py:0
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "Customer"
 msgstr "Khách hàng"
@@ -2019,6 +2176,7 @@ msgstr "Đang sửa đổi"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
 #: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Approval"
 msgstr "Phê duyệt"
@@ -2103,12 +2261,14 @@ msgstr "Đã đọc khoản thanh toán"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Reading invoices"
 msgstr "Đang đọc hóa đơn"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Read invoices"
 msgstr "Đã đọc hóa đơn"
@@ -2139,12 +2299,14 @@ msgstr "Đã từ chối khoản thanh toán"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Recording a payment"
 msgstr "Đang ghi nhận khoản thanh toán"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Recorded a payment"
 msgstr "Đã ghi nhận khoản thanh toán"
@@ -2181,24 +2343,31 @@ msgstr "Nhập số tiền lớn hơn 0."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/reconciliation.py:0
 msgid "Amount"
 msgstr "Số tiền"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/test_report_delivery.py:0
 msgid "Method"
 msgstr "Hình thức"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Received"
 msgstr "Thời điểm nhận"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/payment_entry.py:0
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Reference"
 msgstr "Mã tham chiếu"
@@ -2613,6 +2782,7 @@ msgstr "%(test)s được nhập theo %(unit)s, không phải %(written)s. Hãy 
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "%s is outside the regulation limit, so it cannot pass."
 msgstr "%s nằm ngoài giới hạn quy chuẩn nên không thể đạt."
@@ -2649,6 +2819,8 @@ msgstr "Kết quả bị gián đoạn chỉ được gửi khi trưởng phòng
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Machine"
 msgstr "Máy"
@@ -2691,6 +2863,7 @@ msgstr "%s không thấp hơn LOD hoặc LOQ nên biểu mẫu không gợi ý c
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Way of testing"
 msgstr "Cách thử"
@@ -2703,6 +2876,8 @@ msgstr "%(written)s, %(decimals)s chữ số thập phân"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
+#: code:addons/sol_assistant/operations/result_approval.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Sample test"
 msgstr "Chỉ tiêu của mẫu"
@@ -2727,6 +2902,7 @@ msgstr "Giới hạn quy chuẩn"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "Conclusion"
 msgstr "Kết luận"
@@ -2763,7 +2939,10 @@ msgstr "Đã đọc lịch đặt của bạn"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "The start"
 msgstr "Thời điểm bắt đầu"
 
@@ -2836,6 +3015,7 @@ msgstr "Dời một lịch đã giữ cần xin Giám đốc, kèm lý do. Hãy 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/overrun_review.py:0
 msgid "The estimated end"
 msgstr "Giờ kết thúc ước tính"
 
@@ -2866,18 +3046,23 @@ msgstr "Không kiểm tra được khung giờ."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Start"
 msgstr "Bắt đầu"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Slot"
 msgstr "Khung giờ"
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/overrun_review.py:0
 msgid "Overrun"
 msgstr "Quá giờ"
 
@@ -3280,6 +3465,7 @@ msgstr "Máy này không gắn với phương pháp của %(booking)s; các máy
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "The slot could not be checked."
 msgstr "Không kiểm tra được khung giờ."
@@ -3298,6 +3484,7 @@ msgstr "Lý do của thử nghiệm viên"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Pinned"
 msgstr "Đã ghim"
@@ -3396,6 +3583,7 @@ msgstr "Số chỉ tiêu cần giao"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_options.py:0
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "nobody yet"
 msgstr "chưa có ai"
@@ -3546,6 +3734,9 @@ msgstr "Hạn hoàn thành của %s chưa từng được đổi bằng tay."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/machine_breakdown.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "The end"
 msgstr "Thời điểm kết thúc"
@@ -3594,6 +3785,8 @@ msgstr "Làm thêm giờ cho"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "End"
 msgstr "Kết thúc"
@@ -3834,6 +4027,8 @@ msgstr "Thay đổi"
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 msgid "Removed"
 msgstr "Bỏ đi"
@@ -4336,145 +4531,145 @@ msgstr "Đã đọc bản ghi chờ duyệt"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Creating master data"
 msgstr "Đang tạo danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Created master data"
 msgstr "Đã tạo danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give a time as YYYY-MM-DD HH:MM; %s is not one."
 msgstr "Hãy đưa thời gian dạng YYYY-MM-DD HH:MM; %s không đúng dạng."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give a date as YYYY-MM-DD; %s is not one."
 msgstr "Hãy đưa ngày dạng YYYY-MM-DD; %s không đúng dạng."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was created."
 msgstr "Đã tạo %s."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Changing master data"
 msgstr "Đang sửa danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Changed master data"
 msgstr "Đã sửa danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Removing master data"
 msgstr "Đang xóa danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Removed master data"
 msgstr "Đã xóa danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Active"
 msgstr "Đang dùng"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archived"
 msgstr "Đã lưu trữ"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archiving master data"
 msgstr "Đang lưu trữ danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Unarchiving master data"
 msgstr "Đang bỏ lưu trữ danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Archived master data"
 msgstr "Đã lưu trữ danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Unarchived master data"
 msgstr "Đã bỏ lưu trữ danh mục"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give at least one value to change."
 msgstr "Hãy đưa ít nhất một giá trị cần sửa."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was changed."
 msgstr "Đã sửa %s."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Record"
 msgstr "Bản ghi"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was removed."
 msgstr "Đã xóa %s."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was archived."
 msgstr "Đã lưu trữ %s."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "%s was unarchived."
 msgstr "Đã bỏ lưu trữ %s."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "The argument %s must be a number."
 msgstr "Đối số %s phải là một số."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Give the records of %s by their ids."
 msgstr "Hãy đưa các bản ghi của %s bằng id của chúng."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/master_data_changes.py:0
+#: code:addons/sol_assistant/services/master_data_edits.py:0
 msgid "Some records of %s were not found among those you may read."
 msgstr "Một số bản ghi của %s không có trong số bạn được đọc."
 
@@ -4540,6 +4735,8 @@ msgstr "Không tìm thấy hồ sơ nào"
 
 #. module: sol_assistant
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/intake.py:0
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "A message holds at most %s documents."
 msgstr "Một tin nhắn chứa tối đa %s tài liệu."
@@ -4654,6 +4851,7 @@ msgstr "Vẫn đang chờ, cho lần lấy mẫu khác: %s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
 #: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "None"
 msgstr "Không có"
@@ -4812,6 +5010,7 @@ msgstr "%(record)s là bản nháp đính chính %(corrected)s; hãy sửa chỗ
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
 msgid "Test request"
 msgstr "Yêu cầu thử nghiệm"
 
@@ -4888,7 +5087,6 @@ msgstr "Một biên bản nháp mới với cùng các mẫu"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
 msgid "Samples"
 msgstr "Mẫu"
 
@@ -5053,222 +5251,6 @@ msgstr "Đang nhận thêm mẫu"
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Received more of a sample"
 msgstr "Đã nhận thêm mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Asking for a sample again"
-msgstr "Đang yêu cầu lấy lại mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Asked for a sample again"
-msgstr "Đã yêu cầu lấy lại mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "You may not record the arrival of %s."
-msgstr "Bạn không được ghi nhận mẫu %s về đến đơn vị."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%(sample)s is %(status)s; only an expected sample is received."
-msgstr "%(sample)s đang ở trạng thái %(status)s; chỉ mẫu đang chờ mới được nhận."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Ask the person whether %s is solid, liquid, gas or semi-solid."
-msgstr "Hãy hỏi người dùng %s là rắn, lỏng, khí hay bán rắn."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Ask the person why %s cannot be tested."
-msgstr "Hãy hỏi người dùng vì sao %s không thử được."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is received at the laboratory."
-msgstr "%s đã về đến đơn vị."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is rejected as unusable; its tests are cancelled."
-msgstr "%s bị từ chối vì không dùng được; các chỉ tiêu của mẫu đã bị hủy."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is on hold as insufficient; the heads of its departments are told."
-msgstr "%s được tạm giữ vì không đủ lượng; trưởng các bộ phận thử mẫu đã được báo."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is not on hold; only a sample on hold receives more sample."
-msgstr "%s không ở trạng thái tạm giữ; chỉ mẫu tạm giữ mới nhận thêm mẫu."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is received at the laboratory; it is no longer on hold."
-msgstr "%s đã về đến đơn vị; mẫu không còn tạm giữ."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Only the head of a department that tests %s asks for it again, while it is on hold and not asked for yet, or after its delivery to a subcontractor failed."
-msgstr "Chỉ trưởng bộ phận thử %s mới yêu cầu lấy lại mẫu, khi mẫu đang tạm giữ và chưa được yêu cầu, hoặc sau khi giao mẫu cho thầu phụ thất bại."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "%s is asked for again; its collection task waits for sample delivery staff."
-msgstr "%s đã được yêu cầu lấy lại; công việc lấy mẫu đang chờ nhân viên giao nhận mẫu."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "The heads of the departments that test it are told."
-msgstr "Trưởng các bộ phận thử mẫu này được báo."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Collection"
-msgstr "Lấy mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "A collection task for sample delivery staff"
-msgstr "Một công việc lấy mẫu cho nhân viên giao nhận mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_receipt.py:0
-msgid "Its tests are cancelled and it gets no testing task."
-msgstr "Các chỉ tiêu của mẫu bị hủy và mẫu không có công việc thử nghiệm."
-
-#. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
-msgid "Show %s more"
-msgstr "Hiện thêm %s"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Sign the result of %s in its signing dialog to approve it."
-msgstr "Ký kết quả %s trong hộp thoại ký để duyệt."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Finding the results waiting for your approval"
-msgstr "Đang tìm các kết quả chờ bạn duyệt"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Found the results waiting for your approval"
-msgstr "Đã tìm các kết quả chờ bạn duyệt"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Reading a result"
-msgstr "Đang đọc một kết quả"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Read a result"
-msgstr "Đã đọc một kết quả"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "The result of %s was approved."
-msgstr "Kết quả %s đã được duyệt."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Approving a result"
-msgstr "Đang duyệt một kết quả"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Approved a result"
-msgstr "Đã duyệt một kết quả"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "The result of %s does not wait for approval."
-msgstr "Kết quả %s không chờ duyệt."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "You may not approve the result of %s."
-msgstr "Bạn không được duyệt kết quả %s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/result_approval.py:0
-msgid "Entered by"
-msgstr "Người nhập"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Cancelling a sample test"
-msgstr "Đang hủy một chỉ tiêu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Cancelled a sample test"
-msgstr "Đã hủy một chỉ tiêu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Give a reason for cancelling the test."
-msgstr "Nhập lý do hủy chỉ tiêu."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Only a waiting, assigned or testing sample test can be cancelled: %s"
-msgstr "Chỉ hủy được chỉ tiêu của mẫu đang chờ, đã phân công hoặc đang thử nghiệm: %s"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "Only the Lab Head or the department testing %s can cancel it."
-msgstr "Chỉ Giám Đốc hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
-msgid "%s was cancelled."
-msgstr "Đã hủy %s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Finding the reports waiting for your signature"
-msgstr "Đang tìm các phiếu kết quả chờ bạn ký"
 
 #. module: sol_assistant
 #. odoo-python
@@ -5826,6 +5808,7 @@ msgstr "Còn nợ"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/invoices.py:0
 #: code:addons/sol_assistant/operations/order_templates.py:0
 msgid "Quantity"
 msgstr "Số lượng"
@@ -6689,6 +6672,7 @@ msgstr "%s phút"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Length"
 msgstr "Thời lượng"
 
@@ -6700,7 +6684,9 @@ msgstr "Hãy đưa giờ bắt đầu hoặc giờ kết thúc mà người dùn
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/booking_changes.py:0
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Give the start or the end the person asked for."
 msgstr "Hãy đưa giờ bắt đầu hoặc giờ kết thúc mà người dùng yêu cầu."
 
@@ -6719,18 +6705,21 @@ msgstr "%(booking)s mất %(length)s, nên để kết thúc %(end)s thì phải
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "from %(start)s, ending %(end)s"
 msgstr "từ %(start)s, kết thúc %(end)s"
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%(why)s No free slot was found in the next %(days)s days. Tell the person; nothing was moved."
 msgstr "%(why)s Không tìm thấy khung giờ trống nào trong %(days)s ngày tới. Hãy báo cho người dùng; chưa có gì được dời."
 
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/bookings.py:0
+#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%(why)s Free instead: %(choices)s. Ask the person which they want, as a question with these choices; nothing was moved."
 msgstr "%(why)s Khung giờ trống thay thế: %(choices)s. Hãy hỏi người dùng muốn chọn khung nào, bằng một câu hỏi với các lựa chọn này; chưa có gì được dời."
 
@@ -8485,8 +8474,7 @@ msgid "Write why the request is declined."
 msgstr "Hãy ghi lý do từ chối yêu cầu."
 
 #. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/models/assistant/assistant_limit_request.py:0
+#: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_limit_request_open_unique
 msgid "A person has one open request for more of the assistant a day."
 msgstr "Mỗi người chỉ có một yêu cầu thêm giới hạn trợ lý đang mở trong một ngày."
 
@@ -8983,9 +8971,58 @@ msgstr "Ký số phiếu %s"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Orders are not available here."
-msgstr "Không dùng được đơn hàng ở đây."
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%(sample)s is %(status)s; only an expected sample is received."
+msgstr "%(sample)s đang ở trạng thái %(status)s; chỉ mẫu đang chờ mới được nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid ""
+"%s is asked for again; its collection task waits for sample delivery staff."
+msgstr "%s đã được yêu cầu lấy lại; công việc lấy mẫu đang chờ nhân viên giao nhận mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is not on hold; only a sample on hold receives more sample."
+msgstr "%s không ở trạng thái tạm giữ; chỉ mẫu tạm giữ mới nhận thêm mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is on hold as insufficient; the heads of its departments are told."
+msgstr "%s được tạm giữ vì không đủ lượng; trưởng các bộ phận thử mẫu đã được báo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is received at the laboratory."
+msgstr "%s đã về đến đơn vị."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is received at the laboratory; it is no longer on hold."
+msgstr "%s đã về đến đơn vị; mẫu không còn tạm giữ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%s is rejected as unusable; its tests are cancelled."
+msgstr "%s bị từ chối vì không dùng được; các chỉ tiêu của mẫu đã bị hủy."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "%s was cancelled."
+msgstr "Đã hủy %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "A collection task for sample delivery staff"
+msgstr "Một công việc lấy mẫu cho nhân viên giao nhận mẫu"
 
 #. module: sol_assistant
 #: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_person_limit_person_unique
@@ -9003,6 +9040,42 @@ msgid "Approval by Signatures"
 msgstr "Phê duyệt bằng chữ ký"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approved a result"
+msgstr "Đã duyệt một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approving a result"
+msgstr "Đang duyệt một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Ask the person whether %s is solid, liquid, gas or semi-solid."
+msgstr "Hãy hỏi người dùng %s là rắn, lỏng, khí hay bán rắn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Ask the person why %s cannot be tested."
+msgstr "Hãy hỏi người dùng vì sao %s không thử được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Asked for a sample again"
+msgstr "Đã yêu cầu lấy lại mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Asking for a sample again"
+msgstr "Đang yêu cầu lấy lại mẫu"
+
+#. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_assistant_person_limit
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_person__assistant_limit_ids
 msgid "Assistant Person Limit"
@@ -9015,9 +9088,138 @@ msgid "Assistant Role Profile"
 msgstr "Hồ Sơ Trợ Lý Của Vai Trò"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Cancelled a sample test"
+msgstr "Đã hủy một chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Cancelling a sample test"
+msgstr "Đang hủy một chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Collection"
+msgstr "Lấy mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Entered by"
+msgstr "Người nhập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_reports.py:0
+msgid "Finding the reports waiting for your signature"
+msgstr "Đang tìm các phiếu kết quả chờ bạn ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Finding the results waiting for your approval"
+msgstr "Đang tìm các kết quả chờ bạn duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Found the results waiting for your approval"
+msgstr "Đã tìm các kết quả chờ bạn duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Give a reason for cancelling the test."
+msgstr "Nhập lý do hủy chỉ tiêu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Its tests are cancelled and it gets no testing task."
+msgstr "Các chỉ tiêu của mẫu bị hủy và mẫu không có công việc thử nghiệm."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Only a waiting, assigned or testing sample test can be cancelled: %s"
+msgstr "Chỉ hủy được chỉ tiêu của mẫu đang chờ, đã phân công hoặc đang thử nghiệm: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Only the Lab Head or the department testing %s can cancel it."
+msgstr "Chỉ Giám Đốc hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid ""
+"Only the head of a department that tests %s asks for it again, while it is "
+"on hold and not asked for yet, or after its delivery to a subcontractor "
+"failed."
+msgstr "Chỉ trưởng bộ phận thử %s mới yêu cầu lấy lại mẫu, khi mẫu đang tạm giữ và chưa được yêu cầu, hoặc sau khi giao mẫu cho thầu phụ thất bại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Read a result"
+msgstr "Đã đọc một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Reading a result"
+msgstr "Đang đọc một kết quả"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.js:0
+msgid "Show %s more"
+msgstr "Hiện thêm %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Sign the result of %s in its signing dialog to approve it."
+msgstr "Ký kết quả %s trong hộp thoại ký để duyệt."
+
+#. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_signing_confirmation
 msgid "Signing Confirmation"
 msgstr "Xác nhận ký"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "The heads of the departments that test it are told."
+msgstr "Trưởng các bộ phận thử mẫu này được báo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s does not wait for approval."
+msgstr "Kết quả %s không chờ duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was approved."
+msgstr "Kết quả %s đã được duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "You may not approve the result of %s."
+msgstr "Bạn không được duyệt kết quả %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "You may not record the arrival of %s."
+msgstr "Bạn không được ghi nhận mẫu %s về đến đơn vị."
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__idempotency_key

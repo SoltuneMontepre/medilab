@@ -22,7 +22,7 @@ MAX_SIZE = 20_000
 
 @tagged("post_install", "-at_install")
 class TestDemoShowcaseFiles(TransactionCase):
-    """The files of the draft lead result of the outsourcing request, and the report Phương Bắc's person uploaded on the
+    """The files of the draft lead result of the outsourcing request, and the report Giang Sơn's person uploaded on the
     portal. Both are seeded only when the laboratory files bucket answers."""
 
     def user(self, person):

@@ -4,16 +4,48 @@
         <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_accreditation_certificate_valid.pdf" />
         <field name="document_filename">accreditation_certificate_valid.pdf</field>
         <field name="code">VILAS 9001</field>
+        <field name="name">Accreditation of the testing laboratory to ISO/IEC 17025:2017</field>
+        <field name="kind">accreditation</field>
         <field name="issuing_body">BoA</field>
         <field name="valid_from">2025-11-03</field>
         <field name="valid_until">2030-11-03</field>
     </record>
-    <record id="demo_accreditation_certificate_expired" model="medilab.accreditation.certificate">
-        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_accreditation_certificate_expired.pdf" />
-        <field name="document_filename">accreditation_certificate_expired.pdf</field>
-        <field name="code">VILAS 9000</field>
-        <field name="issuing_body">BoA</field>
-        <field name="valid_from">2020-11-03</field>
-        <field name="valid_until">2025-11-02</field>
+    <!-- A registration of testing activities, issued by the city People's Committee for five years under Decree
+         22/2026/NĐ-CP, Articles 43, 45 and 67. -->
+    <record id="demo_certificate_testing_registration" model="medilab.accreditation.certificate">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_certificate_testing_registration.pdf" />
+        <field name="document_filename">certificate_testing_registration.pdf</field>
+        <field name="code">0125/2026/ĐKTN-HN</field>
+        <field name="name">Certificate of registration of testing activities</field>
+        <field name="kind">testing_registration</field>
+        <field name="issuing_body">Hanoi People's Committee</field>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(months=6)).strftime('%Y-%m-%d')" />
+        <field name="valid_until" eval="(DateTime.today() + relativedelta(months=54)).strftime('%Y-%m-%d')" />
+    </record>
+    <!-- A designation of the provincial Department of Health, valid for three years, which lists designated food
+         tests; bottled drinking water is food under the Ministry of Health. -->
+    <record id="demo_certificate_designation" model="medilab.accreditation.certificate">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_certificate_designation.pdf" />
+        <field name="document_filename">certificate_designation.pdf</field>
+        <field name="code">007/2025/HN-KNTP</field>
+        <field name="name">Designation as a food testing laboratory serving state management</field>
+        <field name="kind">designation</field>
+        <field name="issuing_body">Hanoi Department of Health</field>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(years=1)).strftime('%Y-%m-%d')" />
+        <field name="valid_until" eval="(DateTime.today() + relativedelta(years=2)).strftime('%Y-%m-%d')" />
+        <field name="report_mark">(b)</field>
+    </record>
+    <!-- A VIMCERTS certificate of environmental monitoring, valid for 36 months, which lapsed while no certificate is
+         issued or renewed. -->
+    <record id="demo_certificate_environmental_monitoring" model="medilab.accreditation.certificate">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_certificate_environmental_monitoring.pdf" />
+        <field name="document_filename">certificate_environmental_monitoring.pdf</field>
+        <field name="code">VIMCERTS 9001</field>
+        <field name="name">Certificate of eligibility for environmental monitoring services</field>
+        <field name="kind">environmental_monitoring</field>
+        <field name="issuing_body">Ministry of Natural Resources and Environment</field>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(months=40)).strftime('%Y-%m-%d')" />
+        <field name="valid_until" eval="(DateTime.today() - relativedelta(months=4)).strftime('%Y-%m-%d')" />
+        <field name="report_mark">(c)</field>
     </record>
 </odoo>

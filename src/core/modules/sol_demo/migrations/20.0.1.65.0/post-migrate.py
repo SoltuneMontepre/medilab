@@ -7,7 +7,6 @@ from odoo.tools.binary import BinaryBytes
 from odoo.addons.sol_commerce.constants.models import MODEL_SERVICE_PACKAGE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_REGULATION,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
@@ -18,15 +17,18 @@ PACKAGE_REGULATIONS = {
     "demo_service_package_bottled_water_microbiology": "demo_regulation_qcvn_6_1",
     "demo_service_package_heavy_metals_water": "demo_regulation_qcvn_01_1",
 }
-# The demo regulations, quality registrations and accreditation certificates that keep a PDF.
+# The demo regulations and certificates, registrations among them, that keep a PDF.
 REGULATIONS = (
     "demo_regulation_qcvn_6_1",
     "demo_regulation_qcvn_8_2",
     "demo_regulation_qcvn_01_1",
     "demo_regulation_qcvn_08",
 )
-QUALITY_REGISTRATIONS = ("demo_quality_registration_valid", "demo_quality_registration_expired")
-CERTIFICATES = ("demo_accreditation_certificate_valid", "demo_accreditation_certificate_expired")
+CERTIFICATES = (
+    "demo_certificate_designation",
+    "demo_certificate_environmental_monitoring",
+    "demo_accreditation_certificate_valid",
+)
 
 
 def migrate(cr, _version):
@@ -45,7 +47,6 @@ def migrate(cr, _version):
             package.invalidate_recordset(["regulation_id"])
     for model, record_ids in (
         (env[MODEL_REGULATION], REGULATIONS),
-        (env[MODEL_QUALITY_REGISTRATION], QUALITY_REGISTRATIONS),
         (env[MODEL_ACCREDITATION_CERTIFICATE], CERTIFICATES),
     ):
         for record_id in record_ids:

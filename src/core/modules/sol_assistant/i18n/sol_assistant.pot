@@ -2020,12 +2020,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_changes.py:0
-msgid "Ask the person how the customer pays and how much of it in advance; neither is filled in."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
 msgid "Ask the person for the advance's percentage or amount."
 msgstr ""
 
@@ -8975,12 +8969,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_reports.py:0
 msgid "Digital signature of %s"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_reports.py:0
-msgid "Orders are not available here."
 msgstr ""
 
 #. module: sol_assistant

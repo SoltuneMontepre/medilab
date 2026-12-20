@@ -1,0 +1,143 @@
+# Registrations and designations become records of the accreditation certificate model with their kind. Their tables
+# are read here, before the model is gone; each covered in-house way of testing becomes a scope line with the sample
+# types the way applies to, and a line without one is left to confirm.
+OLD = "medilab.quality.registration"
+NEW = "medilab.accreditation.certificate"
+
+
+def migrate(cr, _version):
+    cr.execute("SELECT to_regclass('medilab_quality_registration')")
+    if not cr.fetchone()[0]:
+        return
+    cr.execute(
+        """
+        ALTER TABLE medilab_accreditation_certificate
+            ADD COLUMN IF NOT EXISTS name jsonb,
+            ADD COLUMN IF NOT EXISTS kind varchar,
+            ADD COLUMN IF NOT EXISTS report_mark varchar
+        """
+    )
+    cr.execute("UPDATE medilab_accreditation_certificate SET kind = 'accreditation' WHERE kind IS NULL")
+    cr.execute(
+        """
+        CREATE TABLE IF NOT EXISTS medilab_registration_certificate_map (
+            registration_id integer PRIMARY KEY,
+            certificate_id integer NOT NULL
+        )
+        """
+    )
+    cr.execute(
+        """
+        SELECT r.id FROM medilab_quality_registration r
+         WHERE NOT EXISTS (SELECT 1 FROM medilab_registration_certificate_map m WHERE m.registration_id = r.id)
+         ORDER BY r.id
+        """
+    )
+    for (registration_id,) in cr.fetchall():
+        cr.execute(
+            """
+            INSERT INTO medilab_accreditation_certificate (
+                code, name, kind, issuing_body, report_mark, valid_from, valid_until, active, renewal_pending,
+                document_filename, document_checksum, document_missing, create_uid, create_date, write_uid, write_date
+            )
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM medilab_accreditation_certificate c WHERE c.code = r.code)
+                        THEN r.code || ' (' || r.id || ')' ELSE r.code END,
+                   r.name, COALESCE(r.kind, 'other'), r.issuing_authority, r.report_mark, r.valid_from, r.valid_until,
+                   COALESCE(r.active, TRUE), FALSE, r.document_filename, r.document_checksum, r.document_missing,
+                   r.create_uid, r.create_date, r.write_uid, r.write_date
+              FROM medilab_quality_registration r
+             WHERE r.id = %s
+            RETURNING id
+            """,
+            [registration_id],
+        )
+        certificate_id = cr.fetchone()[0]
+        cr.execute(
+            "INSERT INTO medilab_registration_certificate_map (registration_id, certificate_id) VALUES (%s, %s)",
+            [registration_id, certificate_id],
+        )
+        _copy_scope(cr, registration_id, certificate_id)
+    _repoint(cr)
+
+
+def _copy_scope(cr, registration_id, certificate_id):
+    """One scope line per covered in-house way: its method, its parameter and the sample types it applies to."""
+    cr.execute(
+        """
+        SELECT way.id, way.method_id, way.parameter_id
+          FROM medilab_quality_registration_parameter_method_rel rel
+          JOIN medilab_parameter_method way ON way.id = rel.parameter_method_id
+         WHERE rel.registration_id = %s AND way.subcontractor_id IS NULL
+         ORDER BY way.id
+        """,
+        [registration_id],
+    )
+    for way_id, method_id, parameter_id in cr.fetchall():
+        cr.execute(
+            """
+            SELECT DISTINCT sample_type_id FROM medilab_parameter_method_sample_type
+             WHERE parameter_method_id = %s AND sample_type_id IS NOT NULL
+            """,
+            [way_id],
+        )
+        sample_type_ids = [row[0] for row in cr.fetchall()]
+        cr.execute(
+            """
+            INSERT INTO medilab_accreditation_scope_line (certificate_id, method_id, to_confirm, create_date, write_date)
+            VALUES (%s, %s, %s, now() at time zone 'UTC', now() at time zone 'UTC')
+            RETURNING id
+            """,
+            [certificate_id, method_id, not parameter_id or not sample_type_ids],
+        )
+        line_id = cr.fetchone()[0]
+        if parameter_id:
+            cr.execute(
+                "INSERT INTO medilab_accreditation_scope_line_parameter_rel (line_id, parameter_id) VALUES (%s, %s)",
+                [line_id, parameter_id],
+            )
+        for sample_type_id in sample_type_ids:
+            cr.execute(
+                """
+                INSERT INTO medilab_accreditation_scope_line_sample_type_rel (line_id, sample_type_id)
+                VALUES (%s, %s)
+                """,
+                [line_id, sample_type_id],
+            )
+
+
+def _repoint(cr):
+    """Point what referred to a registration at its certificate: external ids, files, chatter and the audit trail."""
+    mapping = "SELECT registration_id, certificate_id FROM medilab_registration_certificate_map"
+    cr.execute(
+        f"""
+        UPDATE ir_model_data d SET model = %(new)s, res_id = m.certificate_id
+          FROM ({mapping}) m
+         WHERE d.model = %(old)s AND d.res_id = m.registration_id
+        """,
+        {"old": OLD, "new": NEW},
+    )
+    cr.execute(
+        f"""
+        UPDATE ir_attachment a SET res_model = %(new)s, res_id = m.certificate_id
+          FROM ({mapping}) m
+         WHERE a.res_model = %(old)s AND a.res_id = m.registration_id
+        """,
+        {"old": OLD, "new": NEW},
+    )
+    for table, model_column, id_column in (
+        ("mail_message", "model", "res_id"),
+        ("mail_followers", "res_model", "res_id"),
+        ("medilab_audit_entry", "document_model", "document_id"),
+    ):
+        cr.execute(
+            f"""
+            UPDATE {table} t SET {model_column} = %(new)s, {id_column} = m.certificate_id
+              FROM ({mapping}) m
+             WHERE t.{model_column} = %(old)s AND t.{id_column} = m.registration_id
+            """,
+            {"old": OLD, "new": NEW},
+        )
+    cr.execute(
+        "DELETE FROM medilab_job_item WHERE document_model = %s OR item_key LIKE %s",
+        [OLD, "quality_registration:%"],
+    )
