@@ -12054,6 +12054,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_job_item
 #: model:ir.ui.menu,name:sol_laboratory.menu_job_item
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_graph
 msgid "Job Items"
 msgstr ""
 
@@ -12075,6 +12076,8 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_job_run
 #: model:ir.ui.menu,name:sol_laboratory.menu_job_run
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_graph
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_pivot
 msgid "Job Runs"
 msgstr ""
 

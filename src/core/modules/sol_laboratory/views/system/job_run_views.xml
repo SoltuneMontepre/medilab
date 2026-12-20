@@ -1,18 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_medilab_job_run_graph" model="ir.ui.view">
+        <field name="name">medilab.job.run.graph</field>
+        <field name="model">medilab.job.run</field>
+        <field name="arch" type="xml">
+            <graph string="Job Runs" type="bar" sample="1">
+                <field name="job_id" />
+                <field name="done_count" type="measure" />
+                <field name="failed_count" type="measure" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_medilab_job_run_pivot" model="ir.ui.view">
+        <field name="name">medilab.job.run.pivot</field>
+        <field name="model">medilab.job.run</field>
+        <field name="arch" type="xml">
+            <pivot string="Job Runs" sample="1">
+                <field name="job_id" type="row" />
+                <field name="status" type="col" />
+                <field name="done_count" type="measure" />
+                <field name="failed_count" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
     <record id="view_medilab_job_run_list" model="ir.ui.view">
         <field name="name">medilab.job.run.list</field>
         <field name="model">medilab.job.run</field>
         <field name="arch" type="xml">
-            <list duplicate="0" create="0" edit="0" delete="0">
+            <list duplicate="0" create="0" edit="0" delete="0" decoration-danger="status == 'failed'" decoration-warning="status == 'partly_failed'" decoration-info="status == 'running'">
                 <field name="job_id" />
                 <field name="started_at" />
                 <field name="ended_at" />
-                <field name="status" />
+                <field
+                    name="status"
+                    widget="badge"
+                    decoration-info="status == 'running'"
+                    decoration-success="status == 'succeeded'"
+                    decoration-warning="status == 'partly_failed'"
+                    decoration-danger="status == 'failed'"
+                />
                 <field name="duration" string="Duration (s)" />
                 <field name="done_count" />
-                <field name="failed_count" />
-                <field name="triggered_by_id" />
+                <field name="failed_count" decoration-danger="failed_count" decoration-bf="failed_count" />
+                <field name="triggered_by_id" optional="show" />
             </list>
         </field>
     </record>
@@ -26,22 +58,45 @@
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
+                    <div class="oe_title mb-3">
+                        <h1 class="mb-1"><field name="job_id" readonly="1" /></h1>
+                        <div class="text-muted small"><field name="started_at" readonly="1" nolabel="1" /></div>
+                    </div>
+
+                    <div class="d-flex align-items-center flex-wrap gap-3 mb-4 text-nowrap">
+                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                            <span class="fw-bold fs-5"><field name="done_count" nolabel="1" /></span>
+                            <label for="done_count" class="text-muted small mb-0" />
+                        </div>
+                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                            <span class="fw-bold fs-5 text-danger" invisible="not failed_count">
+                                <field name="failed_count" nolabel="1" />
+                            </span>
+                            <span class="fw-bold fs-5" invisible="failed_count">
+                                <field name="failed_count" nolabel="1" />
+                            </span>
+                            <label for="failed_count" class="text-muted small mb-0" />
+                        </div>
+                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                            <span class="fw-bold fs-5"><field name="duration" nolabel="1" /></span>
+                            <label for="duration" string="Duration (s)" class="text-muted small mb-0" />
+                        </div>
+                    </div>
+
                     <group>
                         <group>
-                            <field name="job_id" />
                             <field name="started_at" />
                             <field name="ended_at" />
-                            <field name="duration" string="Duration (s)" />
                         </group>
                         <group>
-                            <field name="done_count" />
-                            <field name="failed_count" />
                             <field name="triggered_by_id" />
                         </group>
                     </group>
-                    <group string="Log" name="log">
-                        <field name="log" nolabel="1" colspan="2" />
-                    </group>
+
+                    <separator string="Log" />
+                    <div class="border rounded bg-light p-3 font-monospace small">
+                        <field name="log" nolabel="1" readonly="1" />
+                    </div>
                 </sheet>
             </form>
         </field>
@@ -65,6 +120,6 @@
         <field name="name">Job Runs</field>
         <field name="res_model">medilab.job.run</field>
         <field name="path">job-runs</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,graph,pivot,form</field>
     </record>
 </odoo>
