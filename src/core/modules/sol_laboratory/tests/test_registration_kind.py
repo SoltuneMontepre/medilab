@@ -1,3 +1,5 @@
+from typing import cast
+
 from lxml import etree
 
 from odoo.tests import TransactionCase, tagged
@@ -22,7 +24,7 @@ class TestRegistrationKind(TransactionCase):
                 self.assertTrue(arch.xpath("//field[@name='kind']"))
         search = etree.fromstring(views["views"]["search"]["arch"])
         self.assertEqual(
-            sorted(search.xpath("//filter[contains(@domain, \"'kind'\")]/@name")),
+            sorted(cast("list[str]", search.xpath("//filter[contains(@domain, \"'kind'\")]/@name"))),
             ["designation", "environmental_monitoring", "other", "testing_registration"],
         )
         self.assertTrue(search.xpath("//filter[contains(@context, \"'group_by': 'kind'\")]"))

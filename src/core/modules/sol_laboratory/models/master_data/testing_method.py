@@ -152,7 +152,7 @@ class TestingMethod(models.Model, TestingMethodBase):
     def _clear_standard_references(self):
         """A standard is its own reference: the reference standard typed while it was in-house is dropped. It is written
         with full rights, so a role that may create a method but not edit one still saves it."""
-        standards = self.filtered(lambda method: method.origin == ORIGIN_STANDARD and method.reference_standard)
+        standards = self.filtered(lambda method: method.origin == ORIGIN_STANDARD and bool(method.reference_standard))
         if standards:
             super(TestingMethod, standards.sudo()).write({"reference_standard": False})
 
