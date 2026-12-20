@@ -275,7 +275,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       step("The tester reports the result as not detected");
       assignedSample({ regulation: QCVN_01_1 }).then(({ test }) => {
         enterResult(test, null, { kind: "Not Detected" });
-        cy.get(".o_form_view .o_field_widget[name=result_kind] .o_select_menu_toggler").should("contain", "Not Detected");
+        cy.get(".o_form_view .o_field_widget[name=result_kind] .o_select_menu_toggler").should("have.value", "Not Detected");
         results(test).then(([result]) => {
           phoneWarnings(phone, result).should("be.empty");
           cy.readRecord(result, ["check_preview"]).its("check_preview").should("eq", false);
