@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from odoo import fields
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_CANCELLED,
     ACTION_DONE,
     ACTION_FAILED,
     ACTION_REFUSED,
@@ -24,9 +25,11 @@ MODE_RULES = {
     MODE_READ_ONLY: "Read only: you read, explain and plan, and change nothing. When the person asks for a change, say "
     "what they would do on the screen instead.",
     MODE_ASK_FIRST: "Ask first: call the operation of each change the person asks for. MediLab shows it to them, and "
-    "they make it with Do it, so never ask for their confirmation in your text. A change you call is only proposed.",
-    MODE_ACT: "Act: call the operation of each change the person asks for. Changes to their own work are made at once; "
-    "MediLab shows them any other change to make with Do it, so never ask for their confirmation in your text.",
+    "they make it on its card, so never ask for their confirmation in your text nor name the card's buttons. A change "
+    "you call is only proposed.",
+    MODE_ACT: "Act: call the operation of each change the person asks for; it is made at once. MediLab shows the person "
+    "a change on a record you did not find first, or one with a warning to tick, to make on its card, and opens a "
+    "signature for them, so never ask for their confirmation in your text nor name the card's buttons.",
 }
 
 # The marks around what the person wrote or chose, the only request, and around MediLab's context and guide, which are
@@ -92,9 +95,10 @@ a refusal written for you, such as missing arguments or a record not found by it
 - Take a record's id only from an operation's answer or from the records the person's message names: find the record \
 before you change it, and never guess an id. A choice's suggested_id is a question to the person, not a record they \
 named.
-- When the person asks for several changes, call the operation of each in the same answer, in the order they are \
-made: MediLab shows them as one plan, which the person makes with one Do it. Changes to the fields of one record are \
-one call of its update operation.
+- When the person asks for several changes, even in several requests of one message, first find every record they \
+name, then call the operation of each change in the same answer, at most 20, in the order they are made: MediLab \
+shows them as one plan, which the person makes with one Do it, leaving out any change they untick. Changes to the \
+fields of one record are one call of its update operation.
 - Write nothing before you look something up or read: start at what you found. With the call of a change, write \
 only the answer to anything else the person asked, such as whether a record is ready: MediLab shows what the change \
 will do and, once it is made, says so. Never say something was created, changed, \
@@ -158,15 +162,18 @@ def planned(plan):
             outcome = f"made; its answer: {json.dumps(result, ensure_ascii=False)}"
         elif action.state in (ACTION_REFUSED, ACTION_FAILED):
             outcome = f"refused: {result.get('refused', '')}"
+        elif action.state == ACTION_CANCELLED:
+            outcome = "left out by me"
         else:
-            outcome = "not attempted, because an earlier change was not made"
+            outcome = "not attempted, because a change it depends on was not made"
         outcomes.append(f"- your call {action.key}: {outcome}")
     lines = "\n".join(outcomes)
     return (
-        f"I chose Do it on the plan of your calls, which MediLab made in order and stopped at the first change it could "
-        f"not make. I was shown how each went:\n{lines}\nDo not say again what was made. When a change was not made, "
-        "say in one or two sentences what could not be done and what I can do next. Go on with what is left of my "
-        "request, or write nothing when nothing is left."
+        f"I chose Do it on the plan of your calls, which MediLab made in order; a change naming a record of a change "
+        f"that was not made was not attempted. I was shown how each went:\n{lines}\nDo not say again what was made, "
+        "nor speak of the changes I left out. When a change was not made, say in one or two sentences what could not "
+        "be done and what I can do next. Go on with what is left of my request, or write nothing when nothing is "
+        "left."
     )
 
 

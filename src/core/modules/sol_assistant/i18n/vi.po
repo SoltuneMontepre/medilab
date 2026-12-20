@@ -21,6 +21,18 @@ msgstr "%(day)s lúc %(time)s"
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%(done)s of %(total)s made"
+msgstr "Đã thực hiện %(done)s/%(total)s"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.js:0
+msgid "%(kept)s of %(total)s changes"
+msgstr "%(kept)s/%(total)s thay đổi"
+
+#. module: sol_assistant
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/intake.py:0 code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "%(name)s is larger than %(size)s MB."
@@ -154,8 +166,8 @@ msgstr "SHA-256 Của Tham Số"
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
-msgid "Ask about your tasks and your day, such as “What should I do first today?”"
-msgstr "Hỏi về nhiệm vụ và ngày làm việc của bạn, như “Hôm nay tôi nên làm gì trước?”"
+msgid "Ask about your tasks and your day, or start with one of these."
+msgstr "Hỏi về nhiệm vụ và ngày làm việc của bạn, hoặc bắt đầu với một trong các gợi ý sau."
 
 #. module: sol_assistant
 #: model:ir.module.module,summary:base.module_sol_assistant
@@ -181,6 +193,7 @@ msgid "Assigned a task"
 msgstr "Đã giao nhiệm vụ"
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0 code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Assignee"
@@ -332,12 +345,12 @@ msgid "Created a task"
 msgstr "Đã tạo nhiệm vụ"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__create_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__create_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -368,6 +381,7 @@ msgid "Day"
 msgstr "Ngày"
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Deadline"
@@ -400,6 +414,7 @@ msgstr "Có phải bạn muốn nói %s?"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_person__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_role__display_name model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__display_name model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__display_name
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -492,6 +507,7 @@ msgstr "Tôi dừng ở đây vì câu trả lời mất quá nhiều thời gia
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_ir_http__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_answer__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__id model:ir.model.fields,field_description:sol_assistant.field_medilab_person__id model:ir.model.fields,field_description:sol_assistant.field_medilab_role__id model:ir.model.fields,field_description:sol_assistant.field_medilab_scheduled_job__id model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__id
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_audit_entry__id
 msgid "ID"
 msgstr "ID"
@@ -529,12 +545,12 @@ msgid "Key"
 msgstr "Khóa"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__write_uid model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
 #. module: sol_assistant
-#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__write_date model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -545,6 +561,7 @@ msgstr "Dùng Lần Cuối"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__log_ids
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__log_ids
 msgid "Log"
 msgstr "Nhật Ký"
 
@@ -568,9 +585,15 @@ msgstr "Đang tìm bản ghi"
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/timeline/timeline.xml:0
+msgid "Make this change"
+msgstr "Thực hiện thay đổi này"
+
+#. module: sol_assistant
+#. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
-msgid "Makes changes to your own work; asks before others'"
-msgstr "Tự thay đổi công việc của bạn; hỏi trước khi thay đổi việc của người khác"
+msgid "Makes the changes you may make without asking"
+msgstr "Tự thực hiện các thay đổi bạn được phép làm, không hỏi trước"
 
 #. module: sol_assistant
 #. odoo-javascript
@@ -647,6 +670,12 @@ msgstr "Không tìm thấy bản ghi %(id)s trong các bản ghi bạn được 
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "None of these"
 msgstr "Không phải các mục này"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Not attempted: a change it depends on was not made."
+msgstr "Chưa thực hiện: một thay đổi mà nó phụ thuộc chưa được thực hiện."
 
 #. module: sol_assistant
 #. odoo-python
@@ -863,6 +892,7 @@ msgid "Starting a task"
 msgstr "Đang bắt đầu nhiệm vụ"
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
@@ -909,24 +939,28 @@ msgid "Task %(task)s was given to %(to)s."
 msgstr "Đã giao công việc %(task)s cho %(to)s."
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s is done."
 msgstr "Công việc %s đã hoàn thành."
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s is now yours."
 msgstr "Công việc %s giờ là của bạn."
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s was cancelled."
 msgstr "Công việc %s đã bị hủy."
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Task %s was started."
@@ -1022,6 +1056,13 @@ msgstr "Thao tác thất bại, lỗi %s."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/controllers/actions.py:0
+#: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
+msgid "The ticked changes were not understood."
+msgstr "Không đọc được các thay đổi đã đánh dấu."
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/lookup.py:0
 msgid "Their name"
 msgstr "Tên của người đó"
@@ -1078,6 +1119,12 @@ msgstr "Tệp"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__file_ids
 msgid "Files"
 msgstr "Tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Tick at least one change to make."
+msgstr "Hãy đánh dấu ít nhất một thay đổi để thực hiện."
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_understand_model
@@ -1303,6 +1350,12 @@ msgstr "Đang viết"
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
 msgstr "Có"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "You left this change out."
+msgstr "Bạn đã bỏ qua thay đổi này."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2930,6 +2983,7 @@ msgid "The note was added to task %s."
 msgstr "Ghi chú đã được thêm vào công việc %s."
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
 msgid "Task %(task)s is now due %(when)s."
@@ -2966,6 +3020,7 @@ msgid "You cannot edit task %s."
 msgstr "Bạn không thể sửa công việc %s."
 
 #. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_update.py:0
 msgid "The deadline"
@@ -4371,12 +4426,14 @@ msgid "Removed master data"
 msgstr "Đã xóa danh mục"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__active
 #. odoo-python
 #: code:addons/sol_assistant/operations/master_data_changes.py:0
 msgid "Active"
 msgstr "Đang dùng"
 
 #. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_starter_search
 #. odoo-python
 #: code:addons/sol_assistant/operations/master_data_changes.py:0
 msgid "Archived"
@@ -8856,12 +8913,7 @@ msgid "%(amount)s has more decimals than %(currency)s, which has %(digits)s. Giv
 msgstr "%(amount)s có nhiều chữ số thập phân hơn %(currency)s, vốn có %(digits)s. Hãy ghi số tiền dưới dạng số thuần, không có dấu chấm hay dấu phẩy ngăn cách hàng nghìn."
 
 #. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/task_assign_many.py:0
-msgid "At most %s tasks are assigned at once."
-msgstr "Mỗi lần giao tối đa %s nhiệm vụ."
-
-#. module: sol_assistant
+#: code:addons/sol_assistant/operations/task_many.py:0
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assign_many.py:0
 msgid "A task named was not found among those you may read."
@@ -9064,3 +9116,195 @@ msgid ""
 msgstr ""
 "%s cho kết quả dạng số: hãy cho giá trị như đã viết, hoặc below_loq hay "
 "not_detected, không bao giờ dạng chữ."
+
+#. module: sol_assistant
+#: model:ir.model,name:sol_assistant.model_medilab_assistant_starter
+msgid "Assistant Starter"
+msgstr "Gợi Ý Mở Đầu Trợ Lý"
+
+#. module: sol_assistant
+#: model:ir.actions.act_window,name:sol_assistant.action_medilab_assistant_starter
+#: model:ir.ui.menu,name:sol_assistant.menu_assistant_starter
+msgid "Assistant Starters"
+msgstr "Gợi Ý Mở Đầu Trợ Lý"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__name
+msgid "Message"
+msgstr "Tin nhắn"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_starter__sequence
+msgid "Sequence"
+msgstr "Thứ tự"
+
+#. module: sol_assistant
+#: model_terms:ir.actions.act_window,help:sol_assistant.action_medilab_assistant_starter
+msgid "Add a message a new conversation with the assistant offers"
+msgstr "Thêm một tin nhắn mà cuộc trò chuyện mới với trợ lý gợi ý"
+
+#. module: sol_assistant
+#: model_terms:ir.actions.act_window,help:sol_assistant.action_medilab_assistant_starter
+msgid "The first six show as buttons in a new conversation, in the order of this list."
+msgstr "Sáu gợi ý đầu tiên hiện thành nút trong cuộc trò chuyện mới, theo thứ tự của danh sách này."
+
+#. module: sol_assistant
+#: model:medilab.assistant.starter,name:sol_assistant.assistant_starter_prioritize
+msgid "Help me prioritize my tasks"
+msgstr "Giúp tôi sắp xếp ưu tiên nhiệm vụ"
+
+#. module: sol_assistant
+#: model:medilab.assistant.starter,name:sol_assistant.assistant_starter_today
+msgid "What are my tasks today?"
+msgstr "Hôm nay tôi có nhiệm vụ gì?"
+
+#. module: sol_assistant
+#: model:medilab.assistant.starter,name:sol_assistant.assistant_starter_unclaimed
+msgid "Which tasks are unclaimed?"
+msgstr "Nhiệm vụ nào chưa có người nhận?"
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_create_all
+msgid "Create assistant starters"
+msgstr "Tạo gợi ý mở đầu trợ lý"
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_edit_all
+msgid "Edit assistant starters"
+msgstr "Sửa gợi ý mở đầu trợ lý"
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_archive_all
+msgid "Archive assistant starters"
+msgstr "Lưu trữ gợi ý mở đầu trợ lý"
+
+#. module: sol_assistant
+#: model:medilab.permission,name:sol_assistant.permission_assistant_starter_delete_all
+msgid "Delete assistant starters"
+msgstr "Xóa gợi ý mở đầu trợ lý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "At most %s tasks are changed at once."
+msgstr "Mỗi lần chỉ thay đổi tối đa %s nhiệm vụ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s are now yours."
+msgstr "Các nhiệm vụ %s giờ là của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not claimed: %s"
+msgstr "Chưa nhận: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s were started."
+msgstr "Đã bắt đầu các nhiệm vụ %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not started: %s"
+msgstr "Chưa bắt đầu: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s are done."
+msgstr "Các nhiệm vụ %s đã xong."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not finished: %s"
+msgstr "Chưa hoàn thành: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %s were cancelled."
+msgstr "Đã hủy các nhiệm vụ %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not cancelled: %s"
+msgstr "Chưa hủy: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Tasks %(tasks)s are now due %(when)s."
+msgstr "Các nhiệm vụ %(tasks)s giờ có hạn %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Not rescheduled: %s"
+msgstr "Chưa đổi hạn: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Claiming tasks"
+msgstr "Đang nhận nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Claimed tasks"
+msgstr "Đã nhận nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Starting tasks"
+msgstr "Đang bắt đầu nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Started tasks"
+msgstr "Đã bắt đầu nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Finishing tasks"
+msgstr "Đang hoàn thành nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Finished tasks"
+msgstr "Đã hoàn thành nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Cancelling tasks"
+msgstr "Đang hủy nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Cancelled tasks"
+msgstr "Đã hủy nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Rescheduling tasks"
+msgstr "Đang đổi hạn nhiệm vụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_many.py:0
+msgid "Rescheduled tasks"
+msgstr "Đã đổi hạn nhiệm vụ"

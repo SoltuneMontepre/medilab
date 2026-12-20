@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ACTIONS_REPORT,
     MODEL_IR_ASSET,
     MODEL_IR_MAIL_SERVER,
+    MODEL_IR_MODULE_MODULE,
     MODEL_IR_SEQUENCE,
     MODEL_IR_UI_MENU,
     MODEL_IR_UI_VIEW,
@@ -92,8 +93,8 @@ class TestAuditAccess(AuditCase):
         # changes of laboratory files, each the new current version a version's own entry describes, and their stored
         # content, which the versions and uploads holding it describe. Failed sign-ins of laboratory files are counted,
         # not audited, as Odoo's log records them.
-        # Users keep their personal data on their contact and get their access from their person's roles. Views,
-        # menus, window actions and reports change when modules are installed, sequences only number documents,
+        # Users keep their personal data on their contact and get their access from their person's roles. Modules,
+        # views, menus, window actions and reports change when modules are installed, sequences only number documents,
         # accesses follow from permissions, groups from roles and permissions, and the mail server comes from the
         # environment. Currencies only write their amounts in words. Conversations and their members are Odoo's Discuss
         # records, whose messages are not audited either. Calendar attendees are Odoo's, extended only so that bookings
@@ -129,6 +130,7 @@ class TestAuditAccess(AuditCase):
             MODEL_IR_ACTIONS_REPORT,
             MODEL_IR_ASSET,
             MODEL_IR_MAIL_SERVER,
+            MODEL_IR_MODULE_MODULE,
             MODEL_IR_SEQUENCE,
         }
 

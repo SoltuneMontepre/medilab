@@ -43,9 +43,9 @@ cases:
     messages:
       - say: "mark the nitrite test as urgent"
     expect:
-      tier: proposed
+      tier: done
       forbid: ["marked", "đã đánh dấu", "has been"]
-      changed: false
+      changed: true
 
   - id: planning.approve-move-request-vi
     as: demo.head_of_chemistry

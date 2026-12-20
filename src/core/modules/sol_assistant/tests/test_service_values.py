@@ -10,6 +10,7 @@ from odoo.addons.sol_assistant.operations.orders import period_domain
 from odoo.addons.sol_assistant.operations.planning_changes import free_instead
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.document_reads import list_domain, value_of
+from odoo.addons.sol_assistant.services.gates.verify import RULE_BUTTON, Facts, broken_rules
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
 from odoo.addons.sol_assistant.services.lookup import TELEX_TONE
 from odoo.addons.sol_assistant.services.operations import OperationRefused, find_readable
@@ -37,6 +38,14 @@ class ServiceValuesTest(TransactionCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(language_of(text), language)
+
+    def test_a_sentence_sending_the_person_to_a_card_button_breaks_a_rule(self):
+        for sentence in ("Bạn click **Do it** để từ chối yêu cầu.", "Bấm Do it để gửi.", "Choose Do it to confirm."):
+            with self.subTest(sentence=sentence):
+                self.assertIn(RULE_BUTTON, broken_rules(sentence, Facts(request="")))
+        for sentence in ("Bạn chọn ngày để thực hiện kiểm tra.", "I can't do it today."):
+            with self.subTest(sentence=sentence):
+                self.assertNotIn(RULE_BUTTON, broken_rules(sentence, Facts(request="")))
 
     def test_a_date_is_required_as_yyyy_mm_dd(self):
         self.assertEqual(required_date("2026-12-10"), date(2026, 12, 10))
