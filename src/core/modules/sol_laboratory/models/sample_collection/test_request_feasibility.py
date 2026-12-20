@@ -187,7 +187,7 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
             CAUSE_NOBODY_AUTHORIZED: _("Nobody in the testing department is authorized for a test of the order yet."),
             CAUSE_NO_DURATION: _("A test of the order has no testing time set yet, so it cannot be scheduled."),
             CAUSE_NO_USABLE_MACHINE: _("No machine for a test of the order is in use with a valid calibration."),
-            CAUSE_SUBCONTRACTOR: _("The subcontractor of a test is archived or its accreditation has expired."),
+            CAUSE_SUBCONTRACTOR: _("The subcontractor of a test is archived."),
         }
         return texts.get(cause, False)
 

@@ -10341,3 +10341,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "You pay the amount still needed."
 msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Copy from Customer"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Same as Report Party"
+msgstr ""

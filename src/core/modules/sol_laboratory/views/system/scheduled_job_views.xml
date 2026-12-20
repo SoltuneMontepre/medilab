@@ -1,19 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_medilab_scheduled_job_kanban" model="ir.ui.view">
+        <field name="name">medilab.scheduled.job.kanban</field>
+        <field name="model">medilab.scheduled.job</field>
+        <field name="arch" type="xml">
+            <kanban create="0" delete="0" sample="1">
+                <field name="cron_active" />
+                <field name="last_run_status" />
+                <field name="pending_count" />
+                <field name="failed_count" />
+                <field name="interval_number" />
+                <field name="interval_type" />
+                <field name="nextcall" />
+                <field name="last_run_duration" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <div class="fw-bold fs-6 text-truncate">
+                                <field name="name" />
+                            </div>
+                            <field
+                                name="last_run_status"
+                                widget="badge"
+                                decoration-info="last_run_status == 'running'"
+                                decoration-success="last_run_status == 'succeeded'"
+                                decoration-warning="last_run_status == 'partly_failed'"
+                                decoration-danger="last_run_status == 'failed'"
+                            />
+                        </div>
+                        <div class="text-muted font-monospace small mb-2 text-truncate">
+                            <field name="key" />
+                        </div>
+                        <div class="d-flex align-items-center flex-wrap gap-2 small text-muted mb-2">
+                            <span class="badge text-bg-light border">
+                                <field name="interval_number" />
+                                <field name="interval_type" />
+                            </span>
+                            <field name="nextcall" />
+                        </div>
+                        <footer class="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 small">
+                                <span class="badge rounded-pill text-bg-light border text-nowrap">
+                                    <field name="pending_count" />
+                                </span>
+                                <span
+                                    t-if="record.failed_count.raw_value"
+                                    class="badge rounded-pill text-bg-danger text-nowrap"
+                                >
+                                    <field name="failed_count" />
+                                </span>
+                            </div>
+                            <field name="cron_active" widget="boolean_toggle" />
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="view_medilab_scheduled_job_list" model="ir.ui.view">
         <field name="name">medilab.scheduled.job.list</field>
         <field name="model">medilab.scheduled.job</field>
         <field name="arch" type="xml">
-            <list duplicate="0" create="0" delete="0">
+            <list duplicate="0" create="0" delete="0" decoration-danger="failed_count" decoration-muted="not cron_active">
                 <field name="name" />
-                <field name="key" />
+                <field name="key" optional="hide" />
                 <field name="interval_number" string="Every" />
                 <field name="interval_type" />
                 <field name="nextcall" />
-                <field name="last_run_status" />
+                <field
+                    name="last_run_status"
+                    widget="badge"
+                    decoration-info="last_run_status == 'running'"
+                    decoration-success="last_run_status == 'succeeded'"
+                    decoration-warning="last_run_status == 'partly_failed'"
+                    decoration-danger="last_run_status == 'failed'"
+                />
                 <field name="last_run_duration" string="Last Duration (s)" />
                 <field name="pending_count" />
-                <field name="failed_count" decoration-danger="failed_count" />
+                <field name="failed_count" decoration-danger="failed_count" decoration-bf="failed_count" />
                 <field name="cron_active" widget="boolean_toggle" />
             </list>
         </field>
@@ -25,71 +90,123 @@
         <field name="arch" type="xml">
             <form duplicate="0" create="0" delete="0">
                 <header>
-                    <button name="action_run" type="object" string="Run now" class="btn-primary" groups="sol_laboratory.group_permission_scheduled_job_edit_all" />
+                    <button
+                        name="action_run"
+                        type="object"
+                        string="Run now"
+                        icon="play_arrow"
+                        class="btn-primary"
+                        groups="sol_laboratory.group_permission_scheduled_job_edit_all"
+                    />
+                    <field
+                        name="last_run_status"
+                        widget="badge"
+                        decoration-info="last_run_status == 'running'"
+                        decoration-success="last_run_status == 'succeeded'"
+                        decoration-warning="last_run_status == 'partly_failed'"
+                        decoration-danger="last_run_status == 'failed'"
+                    />
                 </header>
                 <sheet>
-                    <div class="oe_title">
-                        <label for="name" />
-                        <h1><field name="name" /></h1>
+                    <div class="oe_title mb-3">
+                        <h1 class="mb-1"><field name="name" /></h1>
+                        <div class="text-muted font-monospace small">
+                            <field name="key" readonly="1" nolabel="1" />
+                        </div>
                     </div>
-                    <group>
+
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 text-nowrap">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5"><field name="pending_count" nolabel="1" /></span>
+                                <label for="pending_count" class="text-muted small mb-0" />
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5 text-danger" invisible="not failed_count">
+                                    <field name="failed_count" nolabel="1" />
+                                </span>
+                                <span class="fw-bold fs-5" invisible="failed_count">
+                                    <field name="failed_count" nolabel="1" />
+                                </span>
+                                <label for="failed_count" class="text-muted small mb-0" />
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5"><field name="progress_done" nolabel="1" /></span>
+                                <label for="progress_done" class="text-muted small mb-0" />
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5"><field name="last_run_duration" nolabel="1" /></span>
+                                <label for="last_run_duration" string="Duration (s)" class="text-muted small mb-0" />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex align-items-center gap-2 flex-shrink-0">
+                            <label for="cron_active" class="mb-0 text-muted small" />
+                            <field name="cron_active" widget="boolean_toggle" nolabel="1" />
+                        </div>
+                    </div>
+
+                    <group class="mb-4">
                         <group string="Schedule" name="schedule">
-                            <field name="key" readonly="1" />
-                            <field name="cron_active" widget="boolean_toggle" />
                             <label for="interval_number" string="Every" />
-                            <div class="o_row">
-                                <field name="interval_number" />
-                                <field name="interval_type" />
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="interval_number" class="flex-fill" />
+                                <field name="interval_type" class="flex-fill" />
                             </div>
                             <field name="nextcall" />
                             <field name="lastcall" />
+                            <field name="last_run_id" />
+                            <field name="run_requested_by_id" invisible="not run_requested_by_id" />
+                            <field name="run_requested_at" invisible="not run_requested_at" />
                         </group>
                         <group string="Limits" name="limits">
                             <field name="batch_size" />
                             <field name="max_attempts" />
                             <field name="claim_timeout_minutes" />
                             <field name="retry_delay_minutes" />
-                        </group>
-                        <group string="Last Run" name="last_run">
-                            <field name="last_run_id" />
-                            <field name="last_run_status" />
-                            <field name="last_run_duration" string="Duration (s)" />
-                            <field name="progress_done" />
-                            <field name="progress_remaining" />
-                        </group>
-                        <group string="Queue" name="queue">
-                            <field name="pending_count" />
-                            <field name="failed_count" />
-                            <field name="run_requested_by_id" invisible="not run_requested_by_id" />
-                            <field name="run_requested_at" invisible="not run_requested_at" />
+                            <field name="progress_remaining" invisible="not progress_remaining" />
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Items" name="items">
-                            <field name="item_ids">
-                                <list create="0" edit="0" delete="0">
-                                    <field name="item_key" />
-                                    <field name="status" />
-                                    <field name="attempts" />
-                                    <field name="next_attempt_at" />
-                                    <field name="claimed_at" />
-                                    <field name="done_at" />
-                                    <field name="last_error" />
-                                    <button name="action_retry" type="object" string="Retry" icon="refresh" invisible="status != 'failed'" groups="sol_laboratory.group_permission_job_item_edit_all" />
-                                    <button name="action_cancel" type="object" string="Cancel" icon="close" invisible="status not in ('pending', 'failed')" groups="sol_laboratory.group_permission_job_item_edit_all" />
+
+                    <notebook class="mt-4">
+                        <page string="Runs" name="runs">
+                            <field name="run_ids">
+                                <list create="0" edit="0" delete="0" decoration-danger="status == 'failed'" decoration-warning="status == 'partly_failed'" decoration-info="status == 'running'">
+                                    <field name="started_at" />
+                                    <field name="ended_at" optional="hide" />
+                                    <field
+                                        name="status"
+                                        widget="badge"
+                                        decoration-info="status == 'running'"
+                                        decoration-success="status == 'succeeded'"
+                                        decoration-warning="status == 'partly_failed'"
+                                        decoration-danger="status == 'failed'"
+                                    />
+                                    <field name="duration" string="Duration (s)" />
+                                    <field name="done_count" />
+                                    <field name="failed_count" decoration-danger="failed_count" />
+                                    <field name="triggered_by_id" optional="show" />
                                 </list>
                             </field>
                         </page>
-                        <page string="Runs" name="runs">
-                            <field name="run_ids">
-                                <list create="0" edit="0" delete="0">
-                                    <field name="started_at" />
-                                    <field name="ended_at" />
-                                    <field name="status" />
-                                    <field name="duration" string="Duration (s)" />
-                                    <field name="done_count" />
-                                    <field name="failed_count" />
-                                    <field name="triggered_by_id" />
+                        <page string="Items" name="items">
+                            <field name="item_ids">
+                                <list create="0" edit="0" delete="0" decoration-danger="status == 'failed'" decoration-muted="status == 'cancelled'" decoration-info="status == 'running'">
+                                    <field name="item_key" />
+                                    <field
+                                        name="status"
+                                        widget="badge"
+                                        decoration-info="status in ('pending', 'running')"
+                                        decoration-success="status == 'done'"
+                                        decoration-danger="status == 'failed'"
+                                        decoration-muted="status == 'cancelled'"
+                                    />
+                                    <field name="attempts" />
+                                    <field name="next_attempt_at" />
+                                    <field name="claimed_at" optional="hide" />
+                                    <field name="done_at" optional="show" />
+                                    <field name="last_error" optional="show" />
+                                    <button name="action_retry" type="object" string="Retry" icon="refresh" invisible="status != 'failed'" groups="sol_laboratory.group_permission_job_item_edit_all" />
+                                    <button name="action_cancel" type="object" string="Cancel" icon="close" invisible="status not in ('pending', 'failed')" groups="sol_laboratory.group_permission_job_item_edit_all" />
                                 </list>
                             </field>
                         </page>
@@ -116,6 +233,6 @@
         <field name="name">Scheduled Jobs</field>
         <field name="res_model">medilab.scheduled.job</field>
         <field name="path">scheduled-jobs</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 </odoo>

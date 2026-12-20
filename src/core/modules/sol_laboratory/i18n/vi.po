@@ -373,6 +373,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/master_data/subcontractor_contact.py:0
+msgid "%(person)s is not a contact person of %(subcontractor)s."
+msgstr "%(person)s không phải là người liên hệ của %(subcontractor)s."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_authorization.py:0
 msgid "%(person)s is not authorized to test %(parameter)s."
 msgstr "%(person)s không được phép thử %(parameter)s."
@@ -3302,6 +3308,12 @@ msgstr "Thêm chỉ tiêu cho"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
 msgid "Add a Contact Person"
 msgstr "Thêm người liên hệ"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_parameter_method_subcontracted
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
+msgid "Add a Parameter"
+msgstr "Thêm chỉ tiêu"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_subcontractor_contact
@@ -6234,6 +6246,11 @@ msgid "Cleanup"
 msgstr "Dọn dẹp"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid "Clear Renewal Pending"
+msgstr "Bỏ đánh dấu đang gia hạn"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
@@ -6758,6 +6775,7 @@ msgstr "Đăng nhập và bảo mật"
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_res_partner
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__contact_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__contact_id
 msgid "Contact"
 msgstr "Liên Hệ"
 
@@ -7506,6 +7524,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_unlock__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_review__create_date
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_queue_list
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -9334,6 +9353,7 @@ msgstr "Hạn sớm nhất trước"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__edit
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__action__edit
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
 msgid "Edit"
 msgstr "Sửa"
 
@@ -10415,6 +10435,7 @@ msgstr "Hết hạn các lần tải lên chưa hoàn tất của tệp phòng t
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__expired
 msgid "Expired"
 msgstr "Đã hết hạn"
 
@@ -11949,6 +11970,11 @@ msgid "In Department"
 msgstr "Phòng ban đã nhận"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__in_force
+msgid "In Force"
+msgstr "Còn hiệu lực"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__maintenance
 msgid "In Maintenance"
 msgstr "Đang bảo trì"
@@ -12399,6 +12425,7 @@ msgstr "Mục Tác Vụ"
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_job_item
 #: model:ir.ui.menu,name:sol_laboratory.menu_job_item
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_graph
 msgid "Job Items"
 msgstr "Mục Tác Vụ"
 
@@ -12420,6 +12447,8 @@ msgstr "Lượt Chạy Tác Vụ"
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_job_run
 #: model:ir.ui.menu,name:sol_laboratory.menu_job_run
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_graph
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_pivot
 msgid "Job Runs"
 msgstr "Lượt Chạy Tác Vụ"
 
@@ -13672,6 +13701,16 @@ msgid "Machines for %s"
 msgstr "Máy cho %s"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine.py:0
+msgid ""
+"Machines in use cannot be deleted: %s. Mark them under repair or retired "
+"first, or archive them."
+msgstr ""
+"Không thể xóa máy đang sử dụng: %s. Hãy chuyển sang đang sửa chữa hoặc "
+"ngừng sử dụng trước, hoặc lưu trữ máy."
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__made_available_at
 msgid "Made Available At"
 msgstr "Đưa Vào Dùng Lúc"
@@ -13826,6 +13865,11 @@ msgstr "Chưa rõ giờ kết thúc"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Mark Received"
 msgstr "Đánh dấu đã nhận"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+msgid "Mark Renewal Pending"
+msgstr "Đánh dấu đang gia hạn"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
@@ -15157,6 +15201,11 @@ msgstr "Chưa ký"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__waiting
 msgid "Not Started"
 msgstr "Chưa bắt đầu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__upcoming
+msgid "Not Yet in Force"
+msgstr "Chưa có hiệu lực"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_customer_form
@@ -20598,6 +20647,7 @@ msgstr "Người nhận: %s"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message_subtype__recipient_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_notification_event_form
 msgid "Recipients"
 msgstr "Người nhận"
 
@@ -21661,6 +21711,16 @@ msgid "Results to Enter"
 msgstr "Kết quả cần nhập"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/measurement_unit.py:0
+msgid ""
+"Results use %s, so its factor is locked. Add a replacement unit with the new"
+" factor instead."
+msgstr ""
+"Đã có kết quả dùng %s, nên hệ số bị khóa. Hãy thêm đơn vị thay thế với hệ "
+"số mới."
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__resume_line_ids
 msgid "Resume lines"
 msgstr "Dòng CV"
@@ -22595,6 +22655,7 @@ msgstr "Thứ Bảy"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
 msgid "Save"
 msgstr "Lưu"
 
@@ -23636,6 +23697,7 @@ msgstr "Thống kê"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__status
 msgid "Status"
 msgstr "Trạng thái"
@@ -23656,6 +23718,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__sequence
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__step_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_step__sequence
 msgid "Step"
 msgstr "Bước"
@@ -26264,9 +26327,8 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The subcontractor of a test is archived or its accreditation has expired."
-msgstr "Thầu phụ của một phép thử đã ngừng hoạt động hoặc hết hạn công nhận."
+msgid "The subcontractor of a test is archived."
+msgstr "Thầu phụ của một phép thử đã ngừng hoạt động."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -30506,6 +30568,7 @@ msgstr "Quyền: accreditation.risk.assessment.sign.all"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__renewal_pending
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_accreditation_certificate__status__renewal_pending
 msgid "Renewal Pending"
 msgstr "Đang Gia Hạn"
 
@@ -31263,6 +31326,11 @@ msgid "Edit Result"
 msgstr "Sửa kết quả"
 
 #. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontractor_contact_edit
+msgid "Edit a Contact Person"
+msgstr "Sửa người liên hệ"
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_sample_test_step_edit_all
 msgid "Edit sample test steps"
 msgstr "Sửa bước của chỉ tiêu của mẫu"
@@ -31992,3 +32060,19 @@ msgstr "Công nhận này đang gia hạn. Các phép thử của nó vẫn làm
 #: code:addons/sol_laboratory/models/master_data/accreditation_risk_assessment.py:0
 msgid "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s."
 msgstr "%(renewed)s không phải là công nhận nên không thể gia hạn công nhận %(lapsed)s."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
+msgid "Handling"
+msgstr "Xử lý mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__child_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_form
+msgid "Sub-types"
+msgstr "Loại con"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__factor_locked
+msgid "Factor Locked"
+msgstr "Hệ số bị khóa"

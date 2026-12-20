@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
-from odoo.tools import format_date
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import format_date, format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ARCHIVE_MIXIN,
@@ -118,6 +118,17 @@ class Machine(models.Model, MachineBase):
         if REPLAN_FIELDS & set(vals):
             self.env[MODEL_MACHINE_BOOKING]._replan_for_methods(methods | self.sudo().method_ids.method_id, self)
         return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_in_use_status(self):
+        in_use = self.filtered(lambda machine: machine.status == "in_use")
+        if in_use:
+            raise UserError(
+                self.env._(
+                    "Machines in use cannot be deleted: %s. Mark them under repair or retired first, or archive them.",
+                    format_list(self.env, in_use.mapped("display_name")),
+                )
+            )
 
     def _replan_deferred(self):
         # The links and services saved with the machine wait for the machine's own recalculation.

@@ -4,7 +4,12 @@ from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_ENTRY, MODEL_IR_ACTIONS_ACT_WINDOW, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_AUDIT_ENTRY,
+    MODEL_IR_ACTIONS_ACT_WINDOW,
+    MODEL_PERMISSION,
+    MODEL_TASK,
+)
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_GROUP
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 
@@ -87,3 +92,27 @@ class TestScreenGroups(HttpCase):
                 with self.assertRaisesRegex(JsonRpcException, "AccessError"):
                     self._load(self.staff, screen)
                 self.assertTrue(self._load(lab_user, screen))
+
+    def test_creating_or_editing_any_master_data_type_opens_the_master_data_app(self):
+        menus = self.env["ir.ui.menu"].search(
+            [("id", "child_of", self.env.ref("sol_laboratory.menu_master_data_root").id)]
+        )
+        own_menus = self.env["ir.model.data"].search(
+            [("model", "=", "ir.ui.menu"), ("module", "=", "sol_laboratory"), ("res_id", "in", menus.ids)]
+        )
+        actions = [menu.action for menu in menus.browse(own_menus.mapped("res_id")) if menu.action]
+        models = [
+            action.res_model
+            for action in self.env[MODEL_IR_ACTIONS_ACT_WINDOW].browse(
+                [action.id for action in actions if action._name == MODEL_IR_ACTIONS_ACT_WINDOW]
+            )
+        ]
+        permissions = self.env[MODEL_PERMISSION].search(
+            [("document_model", "in", models), ("action", "in", ["create", "edit"]), ("scope", "=", "all")]
+        )
+        work = self.env.ref("sol_laboratory.group_laboratory_work")
+
+        self.assertTrue(permissions)
+        self.assertFalse(
+            permissions.filtered(lambda permission: work not in permission.group_id.all_implied_ids).mapped("code")
+        )

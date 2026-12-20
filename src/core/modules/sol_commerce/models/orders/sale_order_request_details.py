@@ -108,6 +108,43 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
             self._ensure_request_parties()
         return res
 
+    @api.onchange("customer_id", "partner_id")
+    def _onchange_customer_fill_parties(self):
+        for order in self:
+            if not (order.customer_id or order.partner_id):
+                continue
+            values = order._party_values()
+            mapping = {
+                "name": values["name"],
+                "address": values["address"],
+                "vat": values["vat"],
+                "contact": values["contact_name"],
+                "phone": values["phone"],
+                "email": values["email"],
+            }
+            for prefix in ("report_party", "invoice_party"):
+                if not order[f"{prefix}_name"]:
+                    for suffix, value in mapping.items():
+                        order[f"{prefix}_{suffix}"] = value
+
+    def action_fill_parties_from_customer(self):
+        self.ensure_one()
+        self.check_access("write")
+        self._ensure_request_parties()
+        values = self._party_values()
+        for party in (self.report_party_id | self.invoice_party_id).sudo():
+            party.write(values)
+
+    def action_copy_report_party_to_invoice(self):
+        self.ensure_one()
+        self.check_access("write")
+        self._ensure_request_parties()
+        report = self.report_party_id.sudo()
+        values = {
+            name: report[name] for name in ("name", "address", "vat", "contact_name", "phone", "email")
+        }
+        self.invoice_party_id.sudo().write(values)
+
     def _party_values(self):
         """The details the order's parties take from its customer and contact."""
         self.ensure_one()

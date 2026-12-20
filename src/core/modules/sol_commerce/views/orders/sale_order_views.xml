@@ -450,7 +450,8 @@
                 <field name="collection_locked" invisible="1" />
                 <field name="collection_method" readonly="collection_locked" invisible="collection_locked and not collection_method" />
                 <field name="collection_address" readonly="collection_locked" invisible="collection_method != 'pickup'" />
-                <field name="collection_note" readonly="collection_locked" invisible="collection_locked and not collection_note" />
+                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
+                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <field name="show_unpaid_warning" invisible="1" />
                 <field name="can_invoice_credit_order" invisible="1" />
                 <field name="can_record_collection" invisible="1" />
@@ -501,8 +502,7 @@
                         </div>
                     </div>
                 </div>
-                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
-                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
+                <field name="collection_note" readonly="collection_locked" invisible="collection_locked and not collection_note" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation mark or the mark of a registration or designation.
                 </div>
@@ -740,19 +740,45 @@
                     <group string="Customer Request">
                         <group>
                             <field name="testing_fields" readonly="1" />
-                            <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <label for="delivery_method" />
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="delivery_method" required="1" nolabel="1" class="flex-fill" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                                <label for="printed_copies" class="text-muted small mb-0 text-nowrap" />
+                                <field name="printed_copies" nolabel="1" style="width: 4.5rem;" class="flex-shrink-0 text-center" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            </div>
+                        </group>
+                        <group invisible="not return_untested and delivery_method == 'in_person'" colspan="2">
+                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group>
+                            <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group>
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
-                    <group class="mt-4">
+                    <div class="d-flex align-items-center gap-2 mt-4 mb-2 px-1" invisible="order_status in ('confirmed', 'completed', 'cancelled')">
+                        <button
+                            name="action_fill_parties_from_customer"
+                            type="object"
+                            string="Copy from Customer"
+                            icon="content_copy"
+                            class="btn-secondary"
+                        />
+                        <button
+                            name="action_copy_report_party_to_invoice"
+                            type="object"
+                            string="Same as Report Party"
+                            icon="arrow_forward"
+                            class="btn-secondary"
+                        />
+                    </div>
+                    <group class="mt-2">
                         <group string="On the Report">
                             <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />

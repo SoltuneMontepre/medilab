@@ -93,3 +93,25 @@ class TestAccreditationCertificate(MasterDataCase):
 
     def test_complete_line_is_not_to_confirm(self):
         self.assertFalse(self.certificate.scope_line_ids.to_confirm)
+
+    def test_the_status_follows_the_validity_dates(self):
+        certificate = self.certificate
+        self.assertEqual(certificate.status, "in_force")
+
+        certificate.valid_from = self.today + timedelta(days=1)
+        self.assertEqual(certificate.status, "upcoming")
+        certificate.write(
+            {"valid_from": self.today - timedelta(days=30), "valid_until": self.today - timedelta(days=1)}
+        )
+        self.assertEqual(certificate.status, "expired")
+        certificate.write({"valid_from": False, "valid_until": False})
+        self.assertEqual(certificate.status, "in_force")
+
+    def test_marking_and_clearing_renewal_pending_changes_the_status(self):
+        certificate = self.certificate
+        certificate.valid_until = self.today - timedelta(days=1)
+
+        certificate.action_mark_renewal_pending()
+        self.assertEqual((certificate.renewal_pending, certificate.status), (True, "renewal_pending"))
+        certificate.action_clear_renewal_pending()
+        self.assertEqual((certificate.renewal_pending, certificate.status), (False, "expired"))

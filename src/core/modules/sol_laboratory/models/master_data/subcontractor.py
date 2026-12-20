@@ -80,6 +80,11 @@ class Subcontractor(models.Model, SubcontractorBase):
             subcontractor.contact_person_archived = bool(contact) and not contact.active
             subcontractor.contact_ids = company.partner_id.child_ids.filtered(lambda partner: not partner.is_company)
 
+    def _is_own_contact(self, person):
+        """True when the person is one of the subcontractor's own contact people, not its company or another's."""
+        self.ensure_one()
+        return bool(person) and not person.is_company and person.parent_id == self.partner_id
+
     def _can_be_chosen(self):
         """True for a subcontractor in use, which its contract lets the laboratory outsource to; False for none."""
         return bool(self.sudo().active)

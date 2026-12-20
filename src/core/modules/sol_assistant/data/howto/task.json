@@ -38,7 +38,7 @@
         "other": "The list also shows tasks with a machine booking proposal to approve."
       },
       "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff"],
-      "result": "The Department Queue list opens with the unclaimed tasks of the department and role queues the person sees.",
+      "result": "The Department Queue list opens with the unclaimed tasks of the department and role queues the person sees, each with when it was created.",
       "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/system/menus.xml"],
       "verified": false,
       "operation": ""

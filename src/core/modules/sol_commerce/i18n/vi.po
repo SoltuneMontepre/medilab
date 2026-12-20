@@ -10851,3 +10851,13 @@ msgstr "Chờ xác nhận"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "You pay the amount still needed."
 msgstr "Bạn thanh toán số tiền còn thiếu."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Copy from Customer"
+msgstr "Lấy từ khách hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Same as Report Party"
+msgstr "Giống bên trên phiếu kết quả"

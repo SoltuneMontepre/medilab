@@ -1,0 +1,49 @@
+// A record that keeps its document: on a wide window the fields and tabs take the left and the PDF the right, in view
+// while the left scrolls, so entries are checked against it. A narrow window stacks them, the PDF under the fields.
+@include media-breakpoint-up(lg) {
+  .o_form_view .o_medilab_document_sheet > .o_form_sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    // The last row takes the height the PDF has over the left side, so no gap opens between the left's blocks.
+    grid-template-rows: repeat(11, auto) 1fr;
+    column-gap: 1rem;
+
+    > * {
+      grid-column: 1;
+    }
+
+    > .o_medilab_document_pane {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: start;
+      position: sticky;
+      top: 0.5rem;
+
+      .o_field_pdf_viewer,
+      .o_field_pdf_viewer iframe {
+        width: 100%;
+      }
+
+      // The window less the menu bar, the breadcrumb, the header buttons and the file's own buttons.
+      .o_field_pdf_viewer iframe {
+        height: calc(100vh - 17rem);
+        min-height: 28rem;
+      }
+    }
+  }
+
+  // The header buttons stay at the top of the form, so the PDF stops under them.
+  .o_form_view .o_medilab_document_sheet:has(> .o_form_statusbar) > .o_form_sheet > .o_medilab_document_pane {
+    top: 4rem;
+  }
+}
+
+// Steps and other long texts of a line read in full.
+.o_form_view .o_field_x2many.o_medilab_wrap_text .o_list_table:not(.o_ml_record_cards) .o_data_row > td.o_data_cell.o_list_text:not(.o_list_button) {
+  &,
+  span {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: pre-wrap !important;
+  }
+}

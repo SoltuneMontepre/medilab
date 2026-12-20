@@ -5,13 +5,20 @@
         <field name="model">medilab.accreditation.certificate.import</field>
         <field name="arch" type="xml">
             <form string="Import Scope Lines">
+                <div class="mb-3">
+                    <div class="text-muted small"><label for="certificate_id" class="mb-0" /></div>
+                    <div class="fw-semibold fs-6"><field name="certificate_id" readonly="1" nolabel="1" /></div>
+                </div>
                 <group>
-                    <field name="certificate_id" readonly="1" />
-                    <field name="field_id" />
-                    <field name="lang" />
+                    <group>
+                        <field name="field_id" />
+                    </group>
+                    <group>
+                        <field name="lang" />
+                    </group>
                 </group>
-                <field name="line_ids">
-                    <list editable="bottom">
+                <field name="line_ids" class="mt-2">
+                    <list editable="bottom" class="o_medilab_wrap_text">
                         <field name="code" />
                         <field name="name" placeholder="The code when left empty" />
                         <field name="parameter_ids" widget="many2many_tags" />
@@ -19,7 +26,7 @@
                     </list>
                 </field>
                 <footer>
-                    <button name="action_import" type="object" string="Import" class="btn-success" />
+                    <button name="action_import" type="object" string="Import" icon="upload" class="btn-success" />
                     <button string="Cancel" special="cancel" />
                 </footer>
             </form>

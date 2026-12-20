@@ -34,7 +34,7 @@ describe("Onboarding", () => {
     currentStatus().should("contain", "Done");
 
     cy.visit("/odoo/staged-records");
-    cy.contains(".o_group_name", "Certificate").click();
+    cy.contains(".o_group_name", "Ready to Accept").should("be.visible");
     cy.contains(".o_data_row", CERTIFICATE).click();
     cy.get("button[name=action_accept]").click();
     cy.get(".modal .o_field_widget[name=field_id] input").type("Chemical");

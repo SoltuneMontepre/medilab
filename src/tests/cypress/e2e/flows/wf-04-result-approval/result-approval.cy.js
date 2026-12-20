@@ -312,7 +312,7 @@ describe("WF-04 feature acceptance criteria", () => {
         read: () => call("medilab.testing.method.step", "search_read", [[["method_id", "=", method.id]]], { fields: ["sequence", "write_date"] }),
         action: () => {
           addLine("step_ids");
-          cy.get(".o_selected_row [name=sequence] input").clear().type("1");
+          cy.get(".o_selected_row [name=step_number] input").clear().type("1");
           cy.get(".o_selected_row [name=duration_minutes] input").clear().type("10");
           cy.get(".o_selected_row [name=instruction] textarea").type("Tráng chén nung bằng axit nitric.");
           cy.get(".o_form_button_save").click();

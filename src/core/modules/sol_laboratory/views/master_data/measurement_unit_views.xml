@@ -22,7 +22,8 @@
                     <group>
                         <field name="name" />
                         <field name="category_id" />
-                        <field name="factor" />
+                        <field name="factor_locked" invisible="1" />
+                        <field name="factor" readonly="factor_locked" />
                     </group>
                 </sheet>
             </form>
