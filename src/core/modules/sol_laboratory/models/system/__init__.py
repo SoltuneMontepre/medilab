@@ -19,6 +19,7 @@ from . import (
     ir_config_parameter,
     ir_http,
     ir_mail_server,
+    ir_module_module,
     ir_qweb_field,
     ir_sequence,
     ir_ui_menu,

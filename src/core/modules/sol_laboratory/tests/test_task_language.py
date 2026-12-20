@@ -1,9 +1,10 @@
 from datetime import timedelta
 
 from odoo.tests import tagged
+from odoo.tools import SQL
 
 from .task_case import SIGNATURE_REQUESTED, TaskCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_RES_LANG
+from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_RES_LANG
 
 ENGLISH = "en_US"
 VIETNAMESE = "vi_VN"
@@ -36,6 +37,31 @@ class TestTaskLanguage(TaskCase):
         self.assertEqual(tasks.with_context(lang=ENGLISH).mapped("queue_name"), [english, "Signer"])
         groups = self.tasks.with_context(lang=VIETNAMESE)._read_group([("id", "in", tasks.ids)], ["queue_name"])
         self.assertEqual(sorted(name for (name,) in groups), ["Hóa học", "Người ký"])
+
+    def test_queues_follow_the_translations_a_module_loads(self):
+        task = self.receive_sample(self.chemistry)
+        self.env["ir.model.data"].create(
+            {
+                "module": "sol_laboratory",
+                "name": "test_department_chemistry",
+                "model": MODEL_DEPARTMENT,
+                "res_id": self.chemistry.id,
+            }
+        )
+        # As loading a module's terms names its records: in the database, without a write.
+        self.env.cr.execute(
+            SQL(
+                "UPDATE hr_department SET name = name || jsonb_build_object(%s, %s) WHERE id = %s",
+                VIETNAMESE,
+                "Hóa học",
+                self.chemistry.id,
+            )
+        )
+        self.env.invalidate_all()
+
+        self.env.ref("base.module_sol_laboratory")._update_translations()
+
+        self.assertEqual(task.with_context(lang=VIETNAMESE).queue_name, "Hóa học")
 
     def test_a_name_a_person_edits_reads_the_same_in_every_language(self):
         task = self.receive_sample(self.chemistry)
