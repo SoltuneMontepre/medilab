@@ -49,11 +49,11 @@
                             </group>
                         </page>
                         <page string="Sampling Requirements of Methods" name="sampling_requirements">
-                            <field name="sampling_requirement_ids" readonly="1">
-                                <list>
-                                    <field name="method_id" />
+                            <field name="sampling_requirement_ids">
+                                <list editable="bottom">
+                                    <field name="method_id" options="{'no_create': True}" />
                                     <field name="amount" />
-                                    <field name="unit_id" />
+                                    <field name="unit_id" options="{'no_create': True}" />
                                     <field name="container_type" />
                                     <field name="preservation" />
                                 </list>
