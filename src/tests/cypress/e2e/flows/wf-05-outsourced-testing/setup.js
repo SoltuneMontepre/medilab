@@ -10,11 +10,11 @@ export const TESTER = "demo.tester";
 const SUBCONTRACTOR = "demo.subcontractor";
 export const ADMINISTRATOR = "demo.administrator";
 
-// Parameters that sol_demo seeds with a subcontracted way of testing: lead and cadmium by Công ty TNHH Kiểm nghiệm Phương
-// Bắc, whose person signs in as demo.subcontractor, and chlorpyrifos by Trung tâm Phân tích Dư lượng Miền Nam. Both are tested
-// in-house by Chemistry.
+// Parameters that sol_demo seeds with a subcontracted way of testing: lead and cadmium by Công ty TNHH Môi trường Khoa
+// học & Công nghệ Giang Sơn, whose person signs in as demo.subcontractor, and chlorpyrifos by Công ty TNHH Eurofins Sắc
+// Ký Hải Đăng. All are tested in-house by Chemistry.
 export const PARAMETERS = {
-  // Lead is tested in-house on atomic absorption spectrometers, and by Phương Bắc with the same method.
+  // Lead is tested in-house on atomic absorption spectrometers, and by Giang Sơn with the same method.
   lead: {
     parameter: "sol_demo.demo_test_parameter_lead",
     way: "sol_demo.demo_parameter_method_lead_aas_subcontracted",
@@ -23,12 +23,12 @@ export const PARAMETERS = {
     sampleType: "sol_demo.demo_sample_type_domestic_water",
     state: "liquid",
   },
-  // Cadmium is tested in-house by ICP-OES and GF-AAS, and by Phương Bắc by ICP-OES.
+  // Cadmium is tested in-house by ICP-OES and GF-AAS, and by Giang Sơn by ICP-OES.
   cadmium: {
     parameter: "sol_demo.demo_test_parameter_cadmium",
     way: "sol_demo.demo_parameter_method_cadmium_subcontracted",
     inHouse: "sol_demo.demo_parameter_method_cadmium_aas",
-    // Chemistry's way with the method of Phương Bắc's way, ICP-OES.
+    // Chemistry's way with the method of Giang Sơn's way, ICP-OES.
     sameMethod: "sol_demo.demo_parameter_method_cadmium_icpoes",
     sampleType: "sol_demo.demo_sample_type_domestic_water",
     state: "liquid",
@@ -51,15 +51,12 @@ export function openOutsource() {
   return cy.get(".modal:visible");
 }
 
-// The subcontractor sol_demo seeds with an expired accreditation.
-export const EXPIRED_SUBCONTRACTOR = "sol_demo.demo_subcontractor_coastal_analytics";
-
 // The subcontractor sol_demo seeds archived, which an external ID does not resolve to.
 export const archivedSubcontractor = helper("archivedSubcontractor", function archivedSubcontractor() {
   return callAs(ADMINISTRATOR, "medilab.subcontractor", "search", [
     [
       ["active", "=", false],
-      ["accreditation_number", "=", "VILAS 9005"],
+      ["accreditation_number", "=", "VILAS 278"],
     ],
   ]).then((ids) => {
     expect(ids, "archived subcontractor").to.have.length(1);
@@ -265,7 +262,7 @@ const spareIcpOes = helper("spareIcpOes", function spareIcpOes() {
 });
 
 // A cadmium test the scheduler does not suggest outsourcing, whose customer accepted the in-house way with the method of
-// Phương Bắc's way, ICP-OES. A measurement past its end holds sol_demo's only ICP-OES, so the administrator first puts
+// Giang Sơn's way, ICP-OES. A measurement past its end holds sol_demo's only ICP-OES, so the administrator first puts
 // a second one in use; `retireSpares` takes it out of use after the test.
 export const unsuggestedTest = helper("unsuggestedTest", function unsuggestedTest() {
   return spareIcpOes()
@@ -381,6 +378,13 @@ export const newSubcontractor = helper("newSubcontractor", function newSubcontra
   return callAs(ADMINISTRATOR, "medilab.subcontractor", "create", [
     { name, is_company: true, accreditation_number: "VILAS 909", accreditation_expiry: inDays(365) },
   ]).then((id) => ({ model: "medilab.subcontractor", id, name }));
+});
+
+// A subcontractor the administrator records whose accreditation expired yesterday.
+export const expiredSubcontractor = helper("expiredSubcontractor", function expiredSubcontractor() {
+  return newSubcontractor().then((subcontractor) =>
+    callAs(ADMINISTRATOR, "medilab.subcontractor", "write", [[subcontractor.id], { accreditation_expiry: inDays(-1) }]).then(() => subcontractor),
+  );
 });
 
 // A date as the English back office shows it.

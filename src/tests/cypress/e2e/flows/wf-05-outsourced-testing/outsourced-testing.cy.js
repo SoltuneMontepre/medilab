@@ -32,7 +32,7 @@ function assess(label) {
 const SERVICE = "Viettel Post";
 const TRACKING = "VTP 8402 1157 2210";
 const FAILURE = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh.";
-// Days Phương Bắc takes to test Cadmium by its way of testing, which sets when a dispatch expects the results back.
+// Days Giang Sơn takes to test Cadmium by its way of testing, which sets when a dispatch expects the results back.
 const NORTHERN_TURNAROUND = 6;
 
 // A date as an English list shows it, such as "Nov 4"; another year follows it.
@@ -110,9 +110,11 @@ describe("WF-05 Outsourced testing", () => {
           cy.contains("button", "Confirm Receipt").click();
           cy.contains("button", "Confirm Receipt").should("not.exist");
           cy.contains("main .badge", /Received|Đã nhận/).should("be.visible");
-          // A negative concentration is refused with the system's message, which the address never carries.
+          // A negative concentration reported as measured is refused with the system's message, which the address never
+          // carries; without a kind, a reading below the detection limit is reported as not detected instead.
           cy.contains("tr", test.code).within(() => {
             cy.get("input[name=value]").type("-1");
+            cy.get("select[name=result_kind]").select("measured");
             cy.get("button[type=submit]").click();
           });
           cy.get(".alert-danger").should("contain", "cannot be negative");
@@ -306,7 +308,7 @@ describe("WF-05 Outsourced testing", () => {
 
       step("The head puts the still outsourced test in a new dispatch");
       newRecord("/odoo/subcontract-dispatches");
-      pick("subcontractor_id", "Phương Bắc");
+      pick("subcontractor_id", "Giang Sơn");
       cy.get(".o_field_widget[name=sample_test_ids] .o_field_x2many_list_row_add button").click();
       cy.get(".modal:visible").within(() => {
         cy.get(".o_searchview_input").type(`${test.code}{enter}`);

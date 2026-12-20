@@ -3,8 +3,8 @@ import { call, callAs, callRefused, refAs } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import {
   ADMINISTRATOR,
-  EXPIRED_SUBCONTRACTOR,
   archivedSubcontractor,
+  expiredSubcontractor,
   inDays,
   newParameter,
   newSubcontractor,
@@ -12,6 +12,26 @@ import {
   wayParts,
 } from "../wf-05-outsourced-testing/setup";
 import { ADMIN, PARAMETERS, draftReport, reportHtml } from "../wf-06-report-release/setup";
+
+// A designation valid until `validUntil` that prints `mark` after lead on domestic water, which its one scope line covers.
+function leadDesignation(mark, validUntil = "2099-12-31") {
+  return refAs(ADMIN, "sol_demo.demo_testing_method_smeww_3113b").then((method) =>
+    refAs(ADMIN, PARAMETERS.lead).then((lead) =>
+      refAs(ADMIN, "sol_demo.demo_sample_type_domestic_water").then((water) =>
+        callAs(ADMIN, "medilab.accreditation.certificate", "create", [
+          {
+            code: `E2E-${Date.now()}`,
+            name: "Designation of the laboratory for lead",
+            kind: "designation",
+            valid_until: validUntil,
+            report_mark: mark,
+            scope_line_ids: [[0, 0, { method_id: method.id, parameter_ids: [[6, 0, [lead.id]]], sample_type_ids: [[6, 0, [water.id]]] }]],
+          },
+        ]),
+      ),
+    ),
+  );
+}
 
 // A new accreditation certificate valid until `validUntil`.
 function newCertificate(validUntil = "2099-12-31") {
@@ -21,11 +41,11 @@ function newCertificate(validUntil = "2099-12-31") {
 }
 
 describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-42)", () => {
-  // A registration a test creates, which no later report may keep printing the mark of.
-  let temporaryRegistration = null;
+  // A designation a test creates, which no later report may keep printing the mark of.
+  let temporaryDesignation = null;
   afterEach(() => {
-    if (temporaryRegistration) callAs(ADMIN, "medilab.quality.registration", "write", [[temporaryRegistration], { active: false }]);
-    temporaryRegistration = null;
+    if (temporaryDesignation) callAs(ADMIN, "medilab.accreditation.certificate", "write", [[temporaryDesignation], { active: false }]);
+    temporaryDesignation = null;
   });
 
   it("TC-F37-01 lets the administrator choose a subcontractor with a valid accreditation on a way of testing", () => {
@@ -36,11 +56,11 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
       pick("method_id", "SMEWW 3120");
       // With nothing typed, the suggestions start from the first subcontractor codes, the seeded ones.
       cy.get(".o_selected_row .o_field_widget[name=subcontractor_id] input").click();
-      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Phương Bắc").and("not.contain", "Duyên Hải").and("not.contain", "Mekong");
-      cy.contains(".o-autocomplete--dropdown-item a", "Phương Bắc").click();
+      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Giang Sơn").and("not.contain", "Intertek");
+      cy.contains(".o-autocomplete--dropdown-item a", "Giang Sơn").click();
       save();
       call("medilab.parameter.method", "search_read", [[["parameter_id", "=", parameter.id]]], { fields: ["subcontractor_id"] }).should(([way]) =>
-        expect(way.subcontractor_id[1]).to.contain("Phương Bắc"),
+        expect(way.subcontractor_id[1]).to.contain("Giang Sơn"),
       );
     });
   });
@@ -83,14 +103,17 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
       newParameter().then((parameter) => {
         const way = (subcontractor) => ({ parameter_id: parameter.id, method_id: methodId, subcontractor_id: subcontractor.id });
         cy.signInAs("administrator");
-        refAs(ADMINISTRATOR, EXPIRED_SUBCONTRACTOR).then((expired) =>
+        expiredSubcontractor().then((expired) =>
           callRefused("medilab.parameter.method", "create", [way(expired)]).should(
             "match",
-            /^The accreditation of Công ty CP Phân tích Duyên Hải expired on .+\. Renew it before choosing this subcontractor\.$/,
+            new RegExp(`^The accreditation of ${expired.name} expired on .+\\. Renew it before choosing this subcontractor\\.$`),
           ),
         );
         archivedSubcontractor().then((archived) =>
-          callRefused("medilab.parameter.method", "create", [way(archived)]).should("eq", "Công ty TNHH Kiểm nghiệm Thực phẩm Mekong is archived and cannot be chosen."),
+          callRefused("medilab.parameter.method", "create", [way(archived)]).should(
+            "eq",
+            "Công ty TNHH Intertek Việt Nam – Chi nhánh Cần Thơ is archived and cannot be chosen.",
+          ),
         );
         call("medilab.parameter.method", "search_count", [[["parameter_id", "=", parameter.id]]]).should("eq", 0);
       }),
@@ -163,40 +186,28 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
   });
 
   it("TC-F42-01 prints the mark of a valid designation after the parameter it covers", () => {
-    // The demo designation covers microbiology only, so the test covers the way Chemistry tests lead by with its own.
-    refAs(ADMIN, "sol_demo.demo_parameter_method_lead_aas").then((way) =>
-      callAs(ADMIN, "medilab.quality.registration", "create", [
-        {
-          code: `E2E-${Date.now()}`,
-          name: "Designation of the laboratory for lead",
-          kind: "designation",
-          valid_until: "2099-12-31",
-          report_mark: "(E2E)",
-          parameter_method_ids: [[6, 0, [way.id]]],
-        },
-      ]).then((registration) => {
-        temporaryRegistration = registration;
-        draftReport({ samples: [[PARAMETERS.lead]] }).then(({ report }) => {
-          cy.signInAs("lab_head");
-          reportHtml(report).should("match", /Lead \(Pb\)\s*\(E2E\)/);
-        });
-      }),
-    );
+    // The demo designation covers food tests only, so the test makes one that covers lead on domestic water.
+    leadDesignation("(E2E)").then((designation) => {
+      temporaryDesignation = designation;
+      draftReport({ samples: [[PARAMETERS.lead]] }).then(({ report }) => {
+        cy.signInAs("lab_head");
+        reportHtml(report).should("match", /Lead \(Pb\)\s*\(E2E\)/);
+      });
+    });
   });
 
-  it("TC-F42-03 prints no mark of a registration past its last valid day", () => {
-    refAs(ADMIN, "sol_demo.demo_quality_registration_expired").then((registration) =>
-      callAs(ADMIN, "medilab.quality.registration", "read", [[registration.id], ["valid_until", "report_mark"]]).then(([expired]) => {
-        expect(new Date(expired.valid_until), "last valid day").to.be.below(new Date());
-        // The expired registration covers pH, which no issued demo report holds.
-        draftReport({ samples: [[PARAMETERS.lead, PARAMETERS.ph]] }).then(({ report }) => {
-          cy.signInAs("lab_head");
-          reportHtml(report).should((html) => {
-            expect(html).to.contain("pH");
-            expect(html).not.to.contain(expired.report_mark);
-          });
+  it("TC-F42-03 prints no mark of a designation past its last valid day", () => {
+    const mark = "(E2X)";
+    leadDesignation(mark, inDays(-1)).then((designation) => {
+      temporaryDesignation = designation;
+      // The designation covers lead, which the report holds, and is valid no more.
+      draftReport({ samples: [[PARAMETERS.lead, PARAMETERS.ph]] }).then(({ report }) => {
+        cy.signInAs("lab_head");
+        reportHtml(report).should((html) => {
+          expect(html).to.contain("pH");
+          expect(html).not.to.contain(mark);
         });
-      }),
-    );
+      });
+    });
   });
 });
