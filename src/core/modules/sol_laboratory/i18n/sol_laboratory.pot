@@ -20830,12 +20830,6 @@ msgid "Report number"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
-msgid "Report of %(request)s rejected: %(reason)s"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_pickup_expected
 msgid "Report pickup expected"
 msgstr ""
@@ -21067,6 +21061,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__measurement_display
 msgid "Measured Result"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
+msgid ""
+"Result %(result)s waits for your approval again, as the lab head rejected "
+"its report: %(reason)s"
 msgstr ""
 
 #. module: sol_laboratory

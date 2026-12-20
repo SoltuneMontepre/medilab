@@ -177,7 +177,7 @@
         "other": "Every result of the request must be approved; the dialog needs a reason and at least one printed result to check again, and asks for no authenticator code."
       },
       "roles": ["lab-head"],
-      "result": "The named results lose their approvals and go back to their department with a new testing task carrying the reason; the prepared PDF becomes obsolete and the report is reviewed again in the same signing task once they are approved again.",
+      "result": "The named results lose their approvals and wait for their head of department's approval again, who is told the reason and approves each again or rejects it to the tester; the prepared PDF becomes obsolete and the report is reviewed again in the same signing task once they are approved again.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/views/testing/test_report_reject_views.xml",
