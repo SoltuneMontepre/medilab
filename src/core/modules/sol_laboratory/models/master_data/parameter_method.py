@@ -50,6 +50,8 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         method_id = fields.Many2one(
             MODEL_TESTING_METHOD, required=True, ondelete="restrict", index=True, string="Testing Method"
         )
+        # True when the method has at least one step.
+        method_has_steps = fields.Boolean(related="method_id.has_steps")
         # The subcontractor that tests it under its contract; empty when the laboratory tests it in-house. Only an active
         # subcontractor is offered, also where the list disables the active test to show archived ways of testing.
         subcontractor_id = fields.Many2one(
@@ -91,11 +93,12 @@ class ParameterMethod(models.Model, ParameterMethodBase):
             steps = way.method_id.step_ids
             if steps:
                 way.duration_minutes = sum(steps.mapped("duration_minutes"))
+
     _turnaround_not_negative = models.Constraint("CHECK(turnaround_days >= 0)", "A turnaround cannot be negative.")
     _capacity_positive = models.Constraint("CHECK(capacity >= 1)", "A way of testing holds at least one sample.")
 
     @api.depends("parameter_id", "method_id", "subcontractor_id")
-    @api.depends_context(WAY_BY_METHOD)
+    @api.depends_context(WAY_BY_METHOD, "lang")
     def _compute_display_name(self):
         by_method = self.env.context.get(WAY_BY_METHOD)
         for pair in self:
@@ -214,8 +217,10 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         reason = self._unavailable_reason()
         if reason:
             return reason
-        stated = self.env[MODEL_SAMPLING_REQUIREMENT].sudo().search_count(
-            [("method_id", "=", self.method_id.id), ("sample_type_id", "=", sample_type.id)], limit=1
+        stated = (
+            self.env[MODEL_SAMPLING_REQUIREMENT]
+            .sudo()
+            .search_count([("method_id", "=", self.method_id.id), ("sample_type_id", "=", sample_type.id)], limit=1)
         )
         if not stated:
             return self.env._(

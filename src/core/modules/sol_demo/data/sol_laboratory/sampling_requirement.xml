@@ -1,152 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Bottled water: coliforms and E. coli share the membrane filtration method and its sterile glass bottle, pH and
-         the metals share the polyethylene bottle with a different preservation. -->
     <record id="demo_sampling_requirement_membrane_bottled_water" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="amount">250</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Sterile glass bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="container_type">Sterile glass or plastic bottle; with sodium thiosulfate when the water was treated with an oxidant</field>
+        <field name="preservation">Cooled at 5 ± 3 °C, not frozen, away from sunlight; analyse within 12 h (18 h at most)</field>
     </record>
-    <record id="demo_sampling_requirement_ph_water_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_lead_aas_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="amount">500</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_metals_icpoes_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-
-    <!-- Surface water: the same containers as bottled water, with more for the metals. -->
-    <record id="demo_sampling_requirement_coliforms_mpn_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6187_2" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Sterile glass bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_e_coli_membrane_surface_water" model="medilab.sampling.requirement">
+    <record id="demo_sampling_requirement_tcvn_6187_1_domestic_water" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
         <field name="amount">250</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Sterile glass bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="container_type">Sterile bottle with sodium thiosulfate (0.1 mL of 18 mg/mL per 100 mL of bottle volume)</field>
+        <field name="preservation">Cooled at 5 ± 3 °C, not frozen, away from sunlight; analyse within 12 h (18 h at most)</field>
     </record>
-    <record id="demo_sampling_requirement_ph_water_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_lead_aas_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="amount">500</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_metals_icpoes_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-
-    <!-- Vegetables: metals and pesticides share a clean bag of the edible part, microbiology a sterile one. -->
-    <record id="demo_sampling_requirement_lead_aas_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
-        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_lead_aas_lettuce" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
-        <field name="sample_type_id" ref="demo_sample_type_lettuce" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_metals_icpoes_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_h157" />
-        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_chlorpyrifos_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_en_15662" />
-        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
-        <field name="amount">500</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_e_coli_colony_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
+    <record id="demo_sampling_requirement_tcvn_6848_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
         <field name="container_type">Sterile bag</field>
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
-    <!-- The other pairs on sale: water in bottles by what is measured, food in bags, and cosmetics, packaging and
-         veterinary drugs in the packaging they are sold in. -->
-    <record id="demo_sampling_requirement_tcvn_10780_1_animal_feed" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
-        <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
-        <field name="amount">250</field>
+    <record id="demo_sampling_requirement_tcvn_6848_health_supplements" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
+        <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_4326_animal_feed" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
-        <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_4328_1_animal_feed" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
-        <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="container_type">Original sealed packaging or sterile bag</field>
+        <field name="preservation">As labelled by the producer</field>
     </record>
     <record id="demo_sampling_requirement_tcvn_6848_animal_feed" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_tcvn_6848" />
         <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Sterile bag</field>
+        <field name="preservation">Cool and dry</field>
+    </record>
+    <record id="demo_sampling_requirement_e_coli_colony_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
+        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
         <field name="container_type">Sterile bag</field>
@@ -158,14 +54,14 @@
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
         <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="preservation">Cool and dry</field>
     </record>
-    <record id="demo_sampling_requirement_h114_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_h114" />
+    <record id="demo_sampling_requirement_tcvn_4882_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
-        <field name="amount">500</field>
+        <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
+        <field name="container_type">Sterile bag</field>
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
     <record id="demo_sampling_requirement_tcvn_10780_1_cabbage" model="medilab.sampling.requirement">
@@ -176,29 +72,213 @@
         <field name="container_type">Sterile bag</field>
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
-    <record id="demo_sampling_requirement_tcvn_12974_cabbage" model="medilab.sampling.requirement">
+    <record id="demo_sampling_requirement_tcvn_10780_1_health_supplements" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Original sealed packaging or sterile bag</field>
+        <field name="preservation">As labelled by the producer</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_10780_1_animal_feed" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Sterile bag</field>
+        <field name="preservation">Cool and dry</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_11039_3_food_additives" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sample_type_id" ref="demo_sample_type_food_additives" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Original sealed packaging or sterile bag</field>
+        <field name="preservation">As labelled by the producer</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_13638_cosmetics" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
+        <field name="sample_type_id" ref="demo_sample_type_cosmetics" />
+        <field name="amount">50</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Original packaging</field>
+        <field name="preservation">Room temperature; do not refrigerate or freeze</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_12974_cosmetics" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_tcvn_12974" />
-        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
-        <field name="amount">100</field>
+        <field name="sample_type_id" ref="demo_sample_type_cosmetics" />
+        <field name="amount">50</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
+        <field name="container_type">Original packaging</field>
+        <field name="preservation">Room temperature; do not refrigerate or freeze</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_6492_domestic_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene or glass bottle, filled completely and stoppered without air</field>
+        <field name="preservation">Chilled at 2–8 °C in the dark; measure as soon as possible</field>
+    </record>
+    <record id="demo_sampling_requirement_ph_water_surface_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene or glass bottle, filled completely and stoppered without air</field>
+        <field name="preservation">Chilled at 2–8 °C in the dark; measure as soon as possible</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_6492_ground_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene or glass bottle, filled completely and stoppered without air</field>
+        <field name="preservation">Chilled at 2–8 °C in the dark; measure as soon as possible</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_6492_wastewater" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sample_type_id" ref="demo_sample_type_wastewater" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene or glass bottle, filled completely and stoppered without air</field>
+        <field name="preservation">Chilled at 2–8 °C in the dark; measure as soon as possible</field>
+    </record>
+    <record id="demo_sampling_requirement_smeww_3112b_domestic_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Plastic or borosilicate glass bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; up to 6 months</field>
+    </record>
+    <record id="demo_sampling_requirement_smeww_3112b_ground_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Plastic or borosilicate glass bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; up to 6 months</field>
+    </record>
+    <record id="demo_sampling_requirement_smeww_3112b_wastewater" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sample_type_id" ref="demo_sample_type_wastewater" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Plastic or borosilicate glass bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; up to 6 months</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_6178_domestic_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Glass bottle</field>
+        <field name="preservation">Chilled at 2–5 °C; analyse within 24 h of sampling</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_6178_ground_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Glass bottle</field>
+        <field name="preservation">Chilled at 2–5 °C; analyse within 24 h of sampling</field>
+    </record>
+    <record id="demo_sampling_requirement_lead_aas_surface_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
+        <field name="amount">500</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene, polypropylene or FEP bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; up to 6 months for Pb and Cd</field>
+    </record>
+    <record id="demo_sampling_requirement_smeww_3113b_domestic_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="amount">500</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene, polypropylene or FEP bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; up to 6 months for Pb and Cd</field>
+    </record>
+    <record id="demo_sampling_requirement_smeww_3113b_ground_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
+        <field name="amount">500</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">Polyethylene, polypropylene or FEP bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; up to 6 months for Pb and Cd</field>
+    </record>
+    <record id="demo_sampling_requirement_metals_icpoes_bottled_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">High-density polyethylene or PTFE bottle (PFA/FEP for low levels)</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; 6 months for Cd, Cr, Cu, Pb; 1 month for Mn</field>
+    </record>
+    <record id="demo_sampling_requirement_smeww_3120_domestic_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="container_type">High-density polyethylene or PTFE bottle (PFA/FEP for low levels)</field>
+        <field name="preservation">Acidified with HNO₃ to pH 1–2; 6 months for Cd, Cr, Cu, Pb; 1 month for Mn</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_8122_fruit_jam" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sample_type_id" ref="demo_sample_type_fruit_jam" />
+        <field name="amount">200</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Original sealed packaging or clean closed container</field>
+        <field name="preservation">Keep unchanged during transport and storage</field>
+    </record>
+    <record id="demo_sampling_requirement_lead_aas_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
+        <field name="amount">200</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Clean polyethylene bag, edible part</field>
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
-    <record id="demo_sampling_requirement_tcvn_4882_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
-        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
-        <field name="amount">100</field>
+    <record id="demo_sampling_requirement_lead_aas_lettuce" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sample_type_id" ref="demo_sample_type_lettuce" />
+        <field name="amount">200</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
+        <field name="container_type">Clean polyethylene bag, edible part</field>
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
-    <record id="demo_sampling_requirement_tcvn_6848_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+    <record id="demo_sampling_requirement_metals_icpoes_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_h157" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
+        <field name="amount">200</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Clean polyethylene bag, edible part</field>
+        <field name="preservation">Chilled at 2–8 °C</field>
+    </record>
+    <record id="demo_sampling_requirement_h114_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
+        <field name="amount">1000</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Clean polyethylene bag, whole heads</field>
+        <field name="preservation">Chilled at 2–8 °C</field>
+    </record>
+    <record id="demo_sampling_requirement_h170_health_supplements" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
+        <field name="amount">200</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Original sealed packaging</field>
+        <field name="preservation">Room temperature, dry, as labelled</field>
+    </record>
+    <record id="demo_sampling_requirement_tcvn_8900_8_food_additives" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sample_type_id" ref="demo_sample_type_food_additives" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="container_type">Original sealed packaging or clean closed container</field>
+        <field name="preservation">Room temperature, dry, unchanged in transport</field>
     </record>
     <record id="demo_sampling_requirement_acm_tha_005_cosmetics" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_acm_tha_005" />
@@ -208,165 +288,21 @@
         <field name="container_type">Original packaging</field>
         <field name="preservation">Room temperature, away from light</field>
     </record>
-    <record id="demo_sampling_requirement_tcvn_12974_cosmetics" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
-        <field name="sample_type_id" ref="demo_sample_type_cosmetics" />
-        <field name="amount">50</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Original packaging</field>
-        <field name="preservation">Room temperature, away from light</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_13638_cosmetics" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
-        <field name="sample_type_id" ref="demo_sample_type_cosmetics" />
-        <field name="amount">50</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Original packaging</field>
-        <field name="preservation">Room temperature, away from light</field>
-    </record>
-    <record id="demo_sampling_requirement_smeww_3112b_domestic_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_smeww_3113b_domestic_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="amount">500</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_smeww_3120_domestic_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6178_domestic_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6187_1_domestic_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Sterile glass bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6492_domestic_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
-        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_11039_3_food_additives" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
-        <field name="sample_type_id" ref="demo_sample_type_food_additives" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_8900_8_food_additives" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
-        <field name="sample_type_id" ref="demo_sample_type_food_additives" />
+    <record id="demo_sampling_requirement_tcvn_4326_animal_feed" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
         <field name="amount">200</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="container_type">Airtight polyethylene bag</field>
+        <field name="preservation">Keep sealed so moisture does not change; room temperature or cool</field>
     </record>
-    <record id="demo_sampling_requirement_tcvn_8122_fruit_jam" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
-        <field name="sample_type_id" ref="demo_sample_type_fruit_jam" />
+    <record id="demo_sampling_requirement_tcvn_4328_1_animal_feed" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sample_type_id" ref="demo_sample_type_animal_feed" />
         <field name="amount">200</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
-        <field name="sample_type_id" ref="demo_sample_type_glass_ceramic_packaging" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Original packaging</field>
-        <field name="preservation">Room temperature, away from light</field>
-    </record>
-    <record id="demo_sampling_requirement_smeww_3112b_ground_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
-        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_smeww_3113b_ground_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
-        <field name="amount">500</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6178_ground_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
-        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6492_ground_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
-        <field name="sample_type_id" ref="demo_sample_type_ground_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_h170_health_supplements" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_h170" />
-        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
-        <field name="amount">200</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Polyethylene bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_10780_1_health_supplements" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
-        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6848_health_supplements" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
-        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_usp_2022_health_supplements" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_usp_2022" />
-        <field name="sample_type_id" ref="demo_sample_type_health_supplements" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_g" />
-        <field name="container_type">Sterile bag</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="container_type">Airtight polyethylene bag</field>
+        <field name="preservation">Keep sealed to avoid spoilage and change of composition</field>
     </record>
     <record id="demo_sampling_requirement_qcvn_12_1_plastic_packaging" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_qcvn_12_1" />
@@ -376,28 +312,28 @@
         <field name="container_type">Original packaging</field>
         <field name="preservation">Room temperature, away from light</field>
     </record>
+    <record id="demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sample_type_id" ref="demo_sample_type_glass_ceramic_packaging" />
+        <field name="amount">4</field>
+        <field name="unit_id" ref="demo_measurement_unit_piece" />
+        <field name="container_type">Original packaging, articles of the same size, shape, colour and decoration</field>
+        <field name="preservation">Room temperature; keep test surfaces clean and untouched</field>
+    </record>
+    <record id="demo_sampling_requirement_chlorpyrifos_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sample_type_id" ref="demo_sample_type_cabbage" />
+        <field name="amount">1000</field>
+        <field name="unit_id" ref="demo_measurement_unit_g" />
+        <field name="container_type">Clean polyethylene bag, whole heads</field>
+        <field name="preservation">Chilled at 2–8 °C</field>
+    </record>
     <record id="demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_ddvn_v_6_2" />
         <field name="sample_type_id" ref="demo_sample_type_veterinary_drugs" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="container_type">Original packaging</field>
-        <field name="preservation">Room temperature, away from light</field>
-    </record>
-    <record id="demo_sampling_requirement_smeww_3112b_wastewater" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
-        <field name="sample_type_id" ref="demo_sample_type_wastewater" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_tcvn_6492_wastewater" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
-        <field name="sample_type_id" ref="demo_sample_type_wastewater" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="preservation">Room temperature, away from light, as labelled</field>
     </record>
 </odoo>

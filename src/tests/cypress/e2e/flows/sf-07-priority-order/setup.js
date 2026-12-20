@@ -9,12 +9,12 @@ function inTwoWeeks() {
   return new Date(Date.now() + 14 * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 
-// A new request whose bottled water sample is tested for lead, which Chemistry tests; its due date comes from the
+// A new request whose domestic water sample is tested for lead, which Chemistry tests; its due date comes from the
 // safety margin.
 export function leadTest() {
   const ids = {};
   refAs(RECEPTION, "sol_demo.demo_customer_an_phu").then(({ id }) => (ids.customer = id));
-  refAs(RECEPTION, "sol_demo.demo_sample_type_bottled_water").then(({ id }) => (ids.sampleType = id));
+  refAs(RECEPTION, "sol_demo.demo_sample_type_domestic_water").then(({ id }) => (ids.sampleType = id));
   refAs(RECEPTION, "sol_demo.demo_test_parameter_lead").then(({ id }) => (ids.parameter = id));
   return cy
     .then(() =>

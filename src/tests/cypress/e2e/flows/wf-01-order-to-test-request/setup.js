@@ -1,9 +1,11 @@
-import { callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { callAs, frontendPath, portalPostAs, refAs } from "../../../support/odoo";
 import { helper } from "../../../support/steps";
 
 const SALES = "demo.sales";
 const HEAD_OF_SALES = "demo.head_of_sales";
 const ACCOUNTANT = "demo.accountant";
+const LAB_HEAD = "demo.lab_head";
+const UNLOCK_REASON = "The customer agreed in writing to testing outside the accreditation scope.";
 
 // Customers that sol_demo seeds, with the portal login of the contact who orders.
 export const CUSTOMERS = {
@@ -34,7 +36,7 @@ export function pickupDay(locale = "en-CA") {
   });
 }
 
-// Lead twice and E. coli three times on bottled water: Lead needs an acidified polyethylene bottle and E. coli a chilled
+// Lead twice and E. coli three times on domestic water: Lead needs an acidified polyethylene bottle and E. coli a chilled
 // sterile glass bottle, so there are 3 samples: the first two in two sampling groups and the last in one.
 export const SAMPLING_LINES = [
   ["sol_demo.demo_test_parameter_lead", 2],
@@ -53,6 +55,17 @@ export const parameterProduct = helper("parameterProduct", function parameterPro
     .then(([id]) => id);
 });
 
+// The Lab Head unlocks the request's tests outside the accreditation scope, as their customer agreed in writing, so the
+// flows that book and measure them can, as the demo data does with the tests it starts.
+export const unlockOutsideAccreditation = helper("unlockOutsideAccreditation", function unlockOutsideAccreditation(requestId) {
+  return callAs(LAB_HEAD, "medilab.sample.test", "search", [
+    [
+      ["sample_id.request_id", "=", requestId],
+      ["accreditation_locked", "=", true],
+    ],
+  ]).then((ids) => ids.length && callAs(LAB_HEAD, "medilab.sample.test", "action_unlock_accreditation", [ids, UNLOCK_REASON]));
+});
+
 // The latest quotation of an order, as sales reads it.
 export function latestQuotation(orderId) {
   return callAs(SALES, "medilab.quotation", "search_read", [[["order_id", "=", orderId]]], {
@@ -68,7 +81,7 @@ export function addToCart(name, sampleType) {
   cy.contains("form h3, .card h3", name)
     .then(($heading) => {
       const $productForm = $heading.closest("form");
-      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
+      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action$='/catalog/add']");
       cy.wrap($form).should("have.length", 1).within(() => {
         if (sampleType && $form.find("select[name=sample_type_id]").length) {
           cy.get("select[name=sample_type_id]").select(sampleType);
@@ -81,7 +94,7 @@ export function addToCart(name, sampleType) {
 // The customer goes on from the cart to the order's details, keeping the date chosen in the cart.
 export function continueToDetails() {
   cy.contains("button[form=o_medilab_cart_form]", "Continue").click();
-  cy.location("pathname").should("eq", "/cart/details");
+  cy.location("pathname").should("match", frontendPath("/cart/details"));
 }
 
 // Cancels drafts the customer left on the portal, which would otherwise become their cart.
@@ -99,7 +112,7 @@ export const clearCarts = helper("clearCarts", function clearCarts(customer) {
     .then((ids) => ids.length && callAs(HEAD_OF_SALES, "sale.order", "action_sales_cancel", [ids]));
 });
 
-function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water") {
+function addSample(order, sampleType = "sol_demo.demo_sample_type_domestic_water") {
   let sampleTypeId;
   return refAs(SALES, sampleType)
     .then(({ id }) => {
@@ -107,7 +120,7 @@ function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water"
       return callAs(SALES, "medilab.order.sample", "create", [
         {
           order_id: order.id,
-          customer_sample_name: `Bottled water ${order.id}`,
+          customer_sample_name: `Domestic water ${order.id}`,
           sample_type_id: id,
           physical_state: "liquid",
         },
@@ -250,10 +263,11 @@ function requestLines(samples) {
 
 // A confirmed test request, made the way the product makes one: Sales takes the order at the counter, the customer pays
 // the whole quotation in cash, the accountant confirms the payment and Sales confirms the order, which leaves no payment
-// hold on its samples or its report. `customer` is the laboratory's customer. Each sample is
-// `{ name, sampleType, state, regulation, tests }` and each of its tests `{ parameter, way }`, each record by external ID
-// or id; the regulation may also be a `{ model, id }`, and `way` is the way of testing the customer accepts. `returnDate` is the
-// expected return date Sales then records with the customer's agreement. Yields the request as `{ model, id, order }`.
+// hold on its samples or its report, and the Lab Head unlocks its tests outside the accreditation scope. `customer` is
+// the laboratory's customer. Each sample is `{ name, sampleType, state, regulation, tests }` and each of its tests
+// `{ parameter, way }`, each record by external ID or id; the regulation may also be a `{ model, id }`, and `way` is the
+// way of testing the customer accepts. `returnDate` is the expected return date Sales then records with the customer's
+// agreement. Yields the request as `{ model, id, order }`.
 export const confirmedRequest = helper("confirmedRequest", function confirmedRequest({ customer, samples, returnDate = false }) {
   const ids = new Map();
   const products = new Map();
@@ -325,6 +339,7 @@ export const confirmedRequest = helper("confirmedRequest", function confirmedReq
   onOrder(SALES, "action_confirm_order");
   return onOrder(SALES, "read", [["test_request_id"]]).then(([read]) => {
     const request = { model: "medilab.test.request", id: read.test_request_id[0], order };
+    unlockOutsideAccreditation(request.id);
     if (returnDate) {
       callAs(SALES, "medilab.committed.date.change", "create", [
         { request_id: request.id, new_date: returnDate, confirmation: "The customer agreed the date with Sales at the counter." },

@@ -40,9 +40,8 @@ function send() {
   cy.contains(".o_statusbar_status .o_arrow_button_current", "Sent").should("be.visible");
 }
 const SUBCONTRACT_DISPATCHES = "sol_laboratory.menu_subcontract_dispatch";
-const NORTHERN_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Kiểm nghiệm Phương Bắc)";
-const SAIGON_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Phân tích Sài Gòn)";
-const SAME_METHOD_REASON = "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận.";
+const NORTHERN_WAY = "Cadmium (Cd) – SMEWW 3120:2023 (Công ty TNHH Kiểm nghiệm Phương Bắc)";
+const SAME_METHOD_REASON = "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử cadmi cùng phương pháp ICP-OES khách hàng đã chấp nhận.";
 
 // Records a test changes outside its own data, restored after it whatever its result.
 let restore = [];
@@ -138,23 +137,20 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-003 offers only subcontracted ways with the test's parameter and method and a choosable subcontractor", () => {
     clearDrafts();
-    // Both subcontractors' ways use the accepted method and apply to surface water, including the expired accreditation.
-    assignedTest("lead", {
-      accepted: PARAMETERS.lead.way,
-      sample: { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" },
-    }).then((test) => {
-      step("The head of department opens the suggested lead test");
+    // Phương Bắc's way uses the accepted method and applies to domestic water.
+    assignedTest("cadmium", { accepted: PARAMETERS.cadmium.sameMethod }).then((test) => {
+      step("The head of department opens the suggested cadmium test");
       cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
       cy.openRecord(test);
-      step("The Way of Testing list of the outsource dialog offers only Phương Bắc's lead way");
+      step("The Way of Testing list of the outsource dialog offers only Phương Bắc's cadmium way");
       openOutsource().within(() => {
         cy.intercept("POST", "/web/dataset/call_kw/medilab.parameter.method/*").as("ways");
         cy.get(".o_field_widget[name=parameter_method_id] input").clear().type("{downArrow}");
         cy.wait("@ways");
       });
       offeredLabels().should((labels) => {
-        expect(labels, "ways of testing offered").to.deep.equal([NORTHERN_WAY, SAIGON_WAY]);
+        expect(labels, "ways of testing offered").to.deep.equal([NORTHERN_WAY]);
       });
       cy.get(".o_field_widget[name=parameter_method_id] input").type("{esc}");
       cy.get(".modal-header .btn-close").click();
@@ -188,11 +184,12 @@ describe("WF-05 manual test cases", () => {
     step("Empty: the expected date is the date sent plus the longest turnaround");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
-      refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((way) =>
+      refAs(ADMINISTRATOR, PARAMETERS.cadmium.way).then((way) =>
         callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["turnaround_days"]]).then(([{ turnaround_days: days }]) => {
           cy.signInAs("head_of_chemistry");
           cy.openRecord(dispatch);
-          cy.get(".o_field_widget[name=expected_date] input").should("have.value", "");
+          // A draft dispatch shows no dates until it is sent.
+          cy.get(".o_field_widget[name=expected_date]").should("not.exist");
           send();
           cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
             expect(read.status).to.equal("sent");
@@ -205,9 +202,8 @@ describe("WF-05 manual test cases", () => {
     step("Entered: the dispatch keeps the expected date entered");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: inDays(7) }]);
       cy.openRecord(dispatch);
-      setDate("expected_date", inDays(7));
-      save();
       send();
       cy.readRecord(dispatch, ["status", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
@@ -217,14 +213,13 @@ describe("WF-05 manual test cases", () => {
     step("Yesterday: sending is refused and the dispatch stays a draft; today: it is sent");
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: inDays(-1) }]);
       cy.openRecord(dispatch);
-      setDate("expected_date", inDays(-1));
-      save();
       cy.readRecord(dispatch, ["code"]).then(({ code }) =>
         sendingRefused(dispatch, `Enter when the results of ${code} are expected back, not before it is sent.`),
       );
-      setDate("expected_date", today);
-      save();
+      callAs(HEAD, DISPATCH, "write", [[dispatch.id], { expected_date: today }]);
+      cy.openRecord(dispatch);
       send();
       cy.readRecord(dispatch, ["status", "sent_date", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
@@ -258,7 +253,7 @@ describe("WF-05 manual test cases", () => {
     const contactName = `Người liên hệ ${Date.now()}`;
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
-      refAs(ADMINISTRATOR, PARAMETERS.lead.way)
+      refAs(ADMINISTRATOR, PARAMETERS.cadmium.way)
         .then((way) => callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["subcontractor_id"]]))
         .then(([way]) => callAs(ADMINISTRATOR, "medilab.subcontractor", "read", [[way.subcontractor_id[0]], ["name", "contact_person_id", "partner_id"]]))
         .then(([northern]) => {
@@ -354,7 +349,7 @@ describe("WF-05 manual test cases", () => {
       cy.get(".o_list_view").should("be.visible");
 
       step("Saving a second dispatch with the test is refused");
-      refAs(ADMINISTRATOR, PARAMETERS.lead.way)
+      refAs(ADMINISTRATOR, PARAMETERS.cadmium.way)
         .then((way) => callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way.id], ["subcontractor_id"]]))
         .then(([way]) =>
           answerOf(DISPATCH, "create", [{ subcontractor_id: way.subcontractor_id[0], sample_test_ids: [[6, 0, [test.id]]] }]).then((body) => {
@@ -448,7 +443,7 @@ describe("WF-05 manual test cases", () => {
   it("MTC-WF05-030 outsources a test accepted in-house straight away to a subcontractor with the same method", () => {
     clearDrafts();
     // A due date far ahead leaves time for the in-house ICP-OES, so the scheduler suggests no outsourcing.
-    assignedTest("lead", { days: 60, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
+    assignedTest("cadmium", { days: 60, accepted: PARAMETERS.cadmium.sameMethod }).then((test) => {
       cy.signInAs("head_of_chemistry");
       cy.readRecord(test, ["outsourcing_suggested", "accepted_method_id"]).then((before) => {
         expect(before.outsourcing_suggested, "no outsourcing suggestion").to.equal(false);
@@ -465,7 +460,7 @@ describe("WF-05 manual test cases", () => {
         step("The test is outsourced to Phương Bắc with the reason, keeping its accepted way");
         cy.openRecord(test);
         cy.contains(".o_form_view .o_group", "Emergency Outsourcing").should("contain", SAME_METHOD_REASON);
-        refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((northern) =>
+        refAs(ADMINISTRATOR, PARAMETERS.cadmium.way).then((northern) =>
           cy.readRecord(test, ["status", "parameter_method_id", "accepted_method_id", "subcontractor_id", "emergency_outsource_reason"]).should((read) => {
             expect(read.status).to.equal("outsourced");
             expect(read.parameter_method_id[0]).to.equal(northern.id);
@@ -481,7 +476,7 @@ describe("WF-05 manual test cases", () => {
   });
 
   it("MTC-WF05-031 never shows the outsourcing actions or dispatch menus to testers and sample delivery staff", () => {
-    assignedTest("lead", { days: 30 }).then((assigned) =>
+    assignedTest("cadmium", { days: 30 }).then((assigned) =>
       sentDispatch().then(({ test: moved, dispatch }) => {
         callAs(HEAD, DISPATCH, "action_cancel", [[dispatch.id]]);
         callAs(HEAD, "medilab.sample.test", "read", [[moved.id], ["can_move_subcontractor", "outsourcing_suggested"]]).should((read) => {
@@ -554,7 +549,7 @@ describe("WF-05 manual test cases", () => {
                 })
                   .its("body")
                   .then((shown) => new DOMParser().parseFromString(shown, "text/html").querySelector(".alert-danger")?.textContent || "")
-                  .should("contain", `The result of ${first.code} · Lead (Pb) is already entered.`);
+                  .should("contain", `The result of ${first.code} · Cadmium (Cd) is already entered.`);
               });
               reportedResult(first).its("value").should("eq", 0.008);
               step("The first row shows 0.008");

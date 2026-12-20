@@ -4,12 +4,16 @@
         <field name="name">medilab.accreditation.certificate.list</field>
         <field name="model">medilab.accreditation.certificate</field>
         <field name="arch" type="xml">
-            <list decoration-muted="valid_until and valid_until &lt; current_date" decoration-warning="document_missing">
+            <list decoration-muted="valid_until and valid_until &lt; current_date and not renewal_pending" decoration-warning="document_missing or renewal_pending">
                 <field name="document_missing" column_invisible="1" />
                 <field name="code" />
+                <field name="name" />
+                <field name="kind" />
                 <field name="issuing_body" />
                 <field name="valid_from" />
                 <field name="valid_until" />
+                <field name="report_mark" optional="show" />
+                <field name="renewal_pending" optional="show" invisible="kind != 'accreditation'" />
             </list>
         </field>
     </record>
@@ -32,19 +36,27 @@
                     <div class="alert alert-warning" role="alert" invisible="not document_missing">
                         The document's PDF is missing. The laboratory may not work under a document it cannot show: upload the file.
                     </div>
+                    <field name="lapsed" invisible="1" />
+                    <div class="alert alert-warning" role="alert" invisible="not lapsed">
+                        This accreditation's renewal is pending. Its tests go on unlocked but not accredited, and the reports of results entered now are held from customers until quality assurance approves an accreditation risk assessment naming the renewed certificate.
+                    </div>
                     <div class="oe_title">
                         <label for="code" />
                         <h1><field name="code" /></h1>
+                        <field name="name" placeholder="Name, such as the title of the registration" />
                     </div>
                     <div class="row">
                         <div class="col-lg-7">
                             <group>
                                 <group>
+                                    <field name="kind" />
                                     <field name="issuing_body" />
+                                    <field name="report_mark" />
                                 </group>
                                 <group>
                                     <field name="valid_from" />
                                     <field name="valid_until" />
+                                    <field name="renewal_pending" invisible="kind != 'accreditation'" />
                                 </group>
                             </group>
                         </div>
@@ -67,11 +79,17 @@
                                 </group>
                             </group>
                             <field name="scope_line_ids">
-                                <list editable="bottom" decoration-warning="to_confirm">
+                                <list editable="bottom">
+                                    <field name="to_confirm" column_invisible="1" />
                                     <field name="method_id" />
                                     <field name="parameter_ids" widget="many2many_tags" />
                                     <field name="sample_type_ids" widget="many2many_tags" />
-                                    <field name="to_confirm" optional="show" />
+                                    <field
+                                        name="confirm_warning"
+                                        widget="badge"
+                                        decoration-warning="to_confirm"
+                                        nolabel="1"
+                                    />
                                 </list>
                             </field>
                         </page>
@@ -86,11 +104,25 @@
         <field name="model">medilab.accreditation.certificate</field>
         <field name="arch" type="xml">
             <search>
-                <field name="display_name" string="Number" />
+                <field name="display_name" string="Number or Name" />
                 <field name="issuing_body" />
                 <field name="method_ids" />
                 <field name="scope_line_ids" string="Parameter" filter_domain="[('scope_line_ids.parameter_ids', 'ilike', self)]" />
                 <field name="scope_line_ids" string="Sample Type" filter_domain="[('scope_line_ids.sample_type_ids', 'ilike', self)]" />
+                <filter name="accreditation" string="Accreditations" domain="[('kind', '=', 'accreditation')]" />
+                <filter
+                    name="testing_registration"
+                    string="Testing Activity Registrations"
+                    domain="[('kind', '=', 'testing_registration')]"
+                />
+                <filter name="designation" string="Designations by a Ministry" domain="[('kind', '=', 'designation')]" />
+                <filter
+                    name="environmental_monitoring"
+                    string="Environmental Monitoring Eligibilities"
+                    domain="[('kind', '=', 'environmental_monitoring')]"
+                />
+                <filter name="other" string="Other" domain="[('kind', '=', 'other')]" />
+                <separator />
                 <filter
                     name="to_confirm"
                     string="Lines to Confirm"
@@ -101,14 +133,16 @@
                     string="Expired"
                     domain="[('valid_until', '&lt;', context_today().strftime('%Y-%m-%d'))]"
                 />
+                <filter name="renewal_pending" string="Renewal Pending" domain="[('renewal_pending', '=', True)]" />
                 <filter name="document_missing" string="Missing File" domain="[('document_missing', '=', True)]" />
                 <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
+                <filter name="group_by_kind" string="Kind" context="{'group_by': 'kind'}" />
             </search>
         </field>
     </record>
 
     <record id="action_medilab_accreditation_certificate" model="ir.actions.act_window">
-        <field name="name">Accreditation Certificates</field>
+        <field name="name">Accreditations, Registrations and Designations</field>
         <field name="res_model">medilab.accreditation.certificate</field>
         <field name="path">accreditation-certificates</field>
         <field name="view_mode">list,form</field>

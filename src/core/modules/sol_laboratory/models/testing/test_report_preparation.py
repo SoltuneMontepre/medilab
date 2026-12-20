@@ -17,15 +17,18 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
     MODEL_TEST_REPORT_CANDIDATE,
     MODEL_TEST_REPORT_DRAFT,
+    MODEL_TEST_REPORT_REVIEW,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import (
     ARCHIVED,
     AVAILABLE,
+    CANDIDATE_ISSUED,
     CANDIDATE_PRINT_CONTEXT,
     CANDIDATE_REVIEW,
     DOCUMENT_TEST_REPORT,
     ISSUE_BINDINGS,
+    REPLACEMENT_BINDING,
     REPORT_GENERATION_CONTEXT,
     REQUIRED_BINDINGS,
 )
@@ -34,7 +37,11 @@ from odoo.addons.sol_laboratory.constants.signing import (
     VERIFICATION_QR_PIXELS,
     VERIFY_PATH,
 )
-from odoo.addons.sol_laboratory.constants.xml_ids import REPORT_DRAFTS_FOLDER, TEST_REPORT_REPORT
+from odoo.addons.sol_laboratory.constants.xml_ids import (
+    REPORT_DRAFTS_FOLDER,
+    TEST_REPORT_REPORT,
+    TEST_RESULT_READER_GROUP,
+)
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, PRINT_LANGS, file_stem
 from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx, report_stamp
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_configured
@@ -55,7 +62,17 @@ else:
     TestReportBase = object
 
 # The details printed under a sample's heading, by their label keys; the sample's values use code for lab_code.
-SAMPLE_DETAILS = ("lab_code", "sample_type", "received_samples", "condition", "analysis_started", "conclusion")
+SAMPLE_DETAILS = (
+    "lab_code",
+    "sample_type",
+    "test_type",
+    "received_samples",
+    "condition",
+    "analysis_started",
+    "conclusion",
+    "basis",
+    "decision_rule",
+)
 # The share of the page width each column of a results table takes, and the columns printed centered.
 COLUMN_WEIGHTS = {"no": 8, "parameter": 23, "result": 12, "unit": 9, "limit": 13, "conclusion": 13, "method": 18}
 CENTERED_COLUMNS = ("no", "result", "unit", "limit", "conclusion")
@@ -94,6 +111,15 @@ class TestReport(models.Model, TestReportBase):
         # True when the installation has ONLYOFFICE, so the PDF is converted from a template version's DOCX; without
         # it, Odoo's own report renders the PDF and template versions do not apply.
         uses_templates = fields.Boolean(compute="_compute_uses_templates")
+        # The results the report shows: the versions its issued PDF prints once it is issued, so a later correction
+        # does not change what an issued version shows, and the reported results before.
+        printed_result_ids = fields.Many2many(
+            MODEL_TEST_RESULT,
+            string="Results",
+            compute="_compute_printed_result_ids",
+            compute_sudo=True,
+            groups=TEST_RESULT_READER_GROUP,
+        )
 
     _draft_file_unique = models.Constraint("UNIQUE(draft_file_id)", "A DOCX draft belongs to one test report.")
 
@@ -108,6 +134,14 @@ class TestReport(models.Model, TestReportBase):
 
     def _compute_uses_templates(self):
         self.uses_templates = is_editing_service_configured()
+
+    @api.depends("status", "result_ids", "candidate_ids.status", "candidate_ids.result_ids")
+    def _compute_printed_result_ids(self):
+        for report in self:
+            issued = report.candidate_ids.filtered(lambda candidate: candidate.status == CANDIDATE_ISSUED)[:1]
+            printed = issued.result_ids if report.status in ISSUED_STATUSES else issued.result_ids.browse()
+            # A report issued without a prepared PDF on record keeps no list of its own.
+            report.printed_result_ids = printed or report.result_ids
 
     def _candidate(self):
         """The prepared PDF waiting for review and signature; none once the report is issued."""
@@ -239,6 +273,11 @@ class TestReport(models.Model, TestReportBase):
             template = report_docx.with_block_after(
                 template, "verification_qr", labels["verification"], "report_number"
             )
+            if report.replaces_id:
+                # Every template version gets the note of a replacement under the report number.
+                template = report_docx.with_block_after(
+                    template, REPLACEMENT_BINDING, labels["replaces"], "report_number"
+                )
             filled = report_docx.fill(template, values, report._binding_images())
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(filled)
         except laboratory_bucket.BucketUnavailable:
@@ -361,12 +400,19 @@ class TestReport(models.Model, TestReportBase):
             )
 
     def action_open_candidate(self):
-        """Show the PDF waiting for review."""
+        """Show the PDF waiting for review, from where the lab head signs or rejects it."""
         self.ensure_one()
-        candidate = self._candidate()
-        if not candidate:
+        if not self._candidate():
             raise UserError(self.env._("The report has no PDF waiting for review."))
-        return candidate.with_env(self.env).action_open()
+        review = self.env[MODEL_TEST_REPORT_REVIEW].create({"report_id": self.id})
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Review the Report"),
+            "res_model": MODEL_TEST_REPORT_REVIEW,
+            "res_id": review.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     def action_reject(self, reason, results=None):
         result = super().action_reject(reason, results)
@@ -388,6 +434,8 @@ class TestReport(models.Model, TestReportBase):
             # The report's own signatures come after its PDF is prepared, so they are stamped in its box later.
             "approvers": report._approver_blocks(report._print_signers(report_signers=False)),
             "report_signatures": [signature_box(report._signature_box_marker())],
+            # Only a replacement prints it, so the first versions keep the business values their PDFs were made from.
+            **({REPLACEMENT_BINDING: [paragraph(report._replacement_note())]} if report.replaces_id else {}),
         }
 
     def _signature_box_marker(self):
@@ -409,10 +457,11 @@ class TestReport(models.Model, TestReportBase):
         report = self.sudo()
         env = report._print_env()
         results = report.result_ids.sorted("id")
-        marks = report._print_marks(results.parameter_method_id)
+        marks = report._print_marks(results)
         samples = []
         for sample, own in sorted(results.grouped("sample_id").items(), key=lambda item: item[0].code):
-            started = sorted(filter(None, own.mapped("started_at")))
+            # A result without a recorded start, such as one measured without a booking, started when it was entered.
+            starts = [start for result in own if (start := result.started_at or result.entered_at)]
             compared = any(own.mapped("comparison_requested"))
             samples.append(
                 {
@@ -421,6 +470,7 @@ class TestReport(models.Model, TestReportBase):
                     "sample_type": report._in_langs(
                         lambda lang_env, sample=sample: sample.with_env(lang_env).sample_type_id.name
                     ),
+                    "test_type": report._print_test_type(own),
                     "received_samples": report._in_langs(
                         lambda lang_env, sample=sample: sample.with_env(lang_env)._received_text()
                     ),
@@ -431,10 +481,12 @@ class TestReport(models.Model, TestReportBase):
                     )
                     if sample.condition
                     else "",
-                    "analysis_started": format_date(env, report._laboratory_day(started[0])) if started else "",
+                    "analysis_started": format_date(env, report._laboratory_day(min(starts))) if starts else "",
                     "conclusion": report._print_conclusion(own),
+                    "basis": report._print_basis(own),
+                    "decision_rule": report._print_decision_rule(own),
                     "rows": [
-                        report._print_row(result, marks.get(result.parameter_method_id, ""), env, compared)
+                        report._print_row(result, marks.get(result, ""), env, compared)
                         for result in own
                     ],
                 }
@@ -498,10 +550,20 @@ class TestReport(models.Model, TestReportBase):
             "name": example._("Bottled drinking water 500 mL, lot 1001"),
             "code": "PTN.26.01.0001",
             "sample_type": example._("Bottled drinking water"),
+            "test_type": f"{example._('Heavy metals')}, {example._('Physicochemical')}",
             "received_samples": f"2 × {example._('Bottle')}",
             "condition": example._("Good"),
             "analysis_started": format_date(example, today),
             "conclusion": example._("Meets %s for the compared parameters", "QCVN 6-1:2010/BYT"),
+            "basis": example._(
+                "%(regulation)s, issued by %(document)s",
+                regulation="QCVN 6-1:2010/BYT",
+                document="Circular 34/2010/TT-BYT",
+            ),
+            "decision_rule": example._(
+                "Each result passes when its measured value is within the limit; measurement uncertainty is not "
+                "taken into account."
+            ),
             "rows": [
                 {
                     "parameter": "Lead (Pb)",

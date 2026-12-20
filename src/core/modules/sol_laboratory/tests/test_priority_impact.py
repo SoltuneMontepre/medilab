@@ -59,6 +59,15 @@ class TestPriorityImpact(PlanProposesOnly, SchedulingCase):
         self.assertEqual(rows[0]["after"][1], MONDAY + RUN)
         self.assertEqual(booking.starts_at, MONDAY)
 
+    def test_a_proposal_left_in_the_past_does_not_count_as_moved_by_an_order_placed_after_it(self):
+        booking = self.propose(self.new_test())
+
+        with freeze_time(MONDAY + timedelta(hours=2)):
+            runs = self.requests._priority_runs([(0, self.pair)], MONDAY + timedelta(days=1))
+
+        self.assertEqual(runs["ahead_rows"], [])
+        self.assertEqual(booking.starts_at, MONDAY)
+
     def test_moving_work_past_its_internal_due_date_is_a_risk(self):
         booking = self.propose(self.new_test(due_date=MONDAY + RUN))
 

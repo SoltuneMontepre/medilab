@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_LEGAL_RECORD_FILE_MIXIN,
     MODEL_LOCK_MIXIN,
+    MODEL_OFFICIAL_TEXT_MIXIN,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_REGULATION,
@@ -32,6 +33,7 @@ class Regulation(models.Model, RegulationBase):
         MODEL_LOCK_MIXIN,
         MODEL_ARCHIVE_MIXIN,
         MODEL_LEGAL_RECORD_FILE_MIXIN,
+        MODEL_OFFICIAL_TEXT_MIXIN,
         MODEL_AUDIT_MIXIN,
     ]
     _description = "Regulation"
@@ -50,6 +52,12 @@ class Regulation(models.Model, RegulationBase):
         name = fields.Char(required=True, translate=True, index="trigram")
         # The ministry or body that issued the regulation.
         issuing_authority = fields.Char()
+        # The legal document that issues the regulation, such as Circular 41/2018/TT-BYT.
+        issuing_document = fields.Char()
+        # The regulation that replaces this one; empty while none does.
+        superseded_by_id = fields.Many2one(
+            MODEL_REGULATION, string="Replaced By", ondelete="restrict", index="btree_not_null"
+        )
         # First day the regulation is in force; empty means in force from any date.
         valid_from = fields.Date()
         # Last day the regulation is in force; empty means in force until any date.
@@ -132,6 +140,12 @@ class Regulation(models.Model, RegulationBase):
                         "The first valid day of regulation %s cannot be after its last valid day.", regulation.code
                     )
                 )
+
+    @api.constrains("superseded_by_id")
+    def _check_superseded_by(self):
+        for regulation in self:
+            if regulation.superseded_by_id == regulation:
+                raise ValidationError(self.env._("Regulation %s cannot replace itself.", regulation.code))
 
     @api.constrains("sample_type_ids")
     def _check_limit_scope(self):

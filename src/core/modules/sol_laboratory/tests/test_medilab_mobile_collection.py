@@ -202,7 +202,12 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         self.sign(record_id)
         self.answered(self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {}))
         later = self.env[MODEL_HANDOVER_RECORD].create(
-            {"request_id": self.request.id, "handed_over_by_name": "Tran Van Khach", "received_by_id": self.staff.id}
+            {
+                "request_id": self.request.id,
+                "handed_over_by_name": "Tran Van Khach",
+                "received_by_id": self.staff.id,
+                "sample_ids": [Command.create({"sample_id": self.sample.id})],
+            }
         )
 
         recorded = self.answered(self.at_site(later.id, self.sample, actual_count=1))

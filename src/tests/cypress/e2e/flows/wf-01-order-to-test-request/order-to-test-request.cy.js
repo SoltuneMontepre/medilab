@@ -1,6 +1,6 @@
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU, PORTAL_MENU } from "../../../support/menus";
-import { becomeVisitor, call, callAs, callRefused, refAs, resolveRecord, signIn } from "../../../support/odoo";
+import { becomeVisitor, frontendPath, call, callAs, callRefused, refAs, resolveRecord, signIn } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import {
   CUSTOMERS,
@@ -33,13 +33,13 @@ describe("WF-01 Order to confirmed test request", () => {
     step("Customer fills a cart from the catalog");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    addToCart("Lead (Pb)", "Bottled water");
-    cy.location("pathname").should("eq", "/cart");
+    addToCart("Lead (Pb)", "Domestic water");
+    cy.location("pathname").should("match", frontendPath("/cart"));
     step("Customer submits the order on the sample type chosen; Sales chooses the way of testing");
-    cy.contains(".o_medilab_samples_to_hand_over", "Bottled water").should("be.visible");
+    cy.contains(".o_medilab_samples_to_hand_over", "Domestic water").should("be.visible");
     cy.get("select[name=parameter_method_id]").should("not.exist");
     continueToDetails();
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     cy.contains("p", "is in the sales queue.")
       .invoke("text")
@@ -60,20 +60,19 @@ describe("WF-01 Order to confirmed test request", () => {
 
         step("Sales opens the order, which keeps the sample type the customer chose");
         callAs("demo.sales", "sale.order", "write", [[order.id], { expected_collection_date: pickupDay() }]);
-        refAs("demo.sales", "sol_demo.demo_sample_type_bottled_water").then((bottled) =>
+        refAs("demo.sales", "sol_demo.demo_sample_type_domestic_water").then((domestic) =>
           callAs("demo.sales", "sale.order.line", "search_read", [
             [
               ["order_id", "=", order.id],
               ["linked_line_id", "=", false],
               ["display_type", "=", false],
             ],
-          ], { fields: ["sample_type_id"] }).should((lines) => expect(lines.map((line) => line.sample_type_id[0])).to.deep.equal([bottled.id])),
+          ], { fields: ["sample_type_id"] }).should((lines) => expect(lines.map((line) => line.sample_type_id[0])).to.deep.equal([domestic.id])),
         );
         openMenu(MENU.sales, MENU.orders);
         openRow(submitted.name);
-        step("Sales asks for an online advance and sends the quotation");
+        step("Sales asks for an advance and sends the quotation");
         sendQuotationAndWait(() => {
-          choose("payment_method", "Trực tuyến");
           choose("advance_mode", "Phần trăm");
           cy.get(".modal:visible .o_field_widget[name=advance_value] input").clear().type("30");
         });
@@ -164,16 +163,16 @@ describe("WF-01 Order to confirmed test request", () => {
     const email = `visitor.${Date.now()}@example.com`;
     step("A visitor who is not signed in adds Lead (Pb) to a cart");
     becomeVisitor();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     step("The visitor gives a name and an e-mail address and submits the cart");
     continueToDetails();
-    cy.intercept("POST", "/cart/details/save").as("saveDetails");
-    cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
-    cy.get("form[action='/cart/submit'] input[name=email]").type(email);
+    cy.intercept("POST", "**/cart/details/save").as("saveDetails");
+    cy.get("form[action$='/cart/submit'] input[name=name]").type("Lê Văn Khách");
+    cy.get("form[action$='/cart/submit'] input[name=email]").type(email);
     cy.get("label[for=collection_method_drop_off]").click();
     // The page keeps the details a moment after the last change; the visitor submits once they are kept.
     cy.wait("@saveDetails").its("response.statusCode").should("eq", 204);
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     step("The order waits unclaimed in the sales queue");
     callAs("demo.head_of_sales", "sale.order", "search_read", [[["partner_id.email", "=", email]]], {
@@ -229,11 +228,11 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("customer");
       cy.visit(`/orders/${order.id}/quotation`);
       cy.get("[data-bs-target='#quotation_decline_dialog']").click();
-      // The dialog ignores being closed while it still fades in.
-      cy.get("#quotation_decline_dialog").should("be.visible").and("have.css", "opacity", "1");
+      // The dialog takes the focus once it has opened; until then it ignores being closed, and what is typed is lost.
+      cy.get("#quotation_decline_dialog").should("be.visible").and("have.focus");
       latestQuotation(order.id).then(({ code }) => cy.get("#quotation_decline_dialog").should("contain", code));
       cy.get("#quotation_decline_dialog").should("contain", "Sales will be notified and the order stays open.");
-      cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON);
+      cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON).should("have.value", REASON);
       cy.get("#quotation_decline_dialog [data-bs-dismiss=modal]").last().click();
       cy.get("#quotation_decline_dialog").should("not.be.visible");
       cy.get(".modal-backdrop").should("not.exist");
@@ -302,7 +301,6 @@ describe("WF-01 Order to confirmed test request", () => {
       cy.signInAs("head_of_sales");
       cy.openRecord(order);
       sendQuotationAndWait(() => {
-        choose("payment_method", "Cash");
         choose("advance_mode", "No advance");
       });
       cy.get(".modal", { timeout: 20000 }).should("not.exist");

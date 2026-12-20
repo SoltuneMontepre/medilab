@@ -61,6 +61,8 @@ SCALAR_BINDINGS = (
 )
 # Bindings holding paragraphs and tables, which a template places as paragraphs of their own.
 BLOCK_BINDINGS = ("samples", "approvers", "report_signatures", "verification_qr")
+# The block a report that replaces an issued one prints under its number, added to any template version.
+REPLACEMENT_BINDING = "replacement_note"
 # Every binding an available template version must hold.
 REQUIRED_BINDINGS = SCALAR_BINDINGS + BLOCK_BINDINGS
 # The labels the head of a test report prints its number and its test request's code under, in every language, as

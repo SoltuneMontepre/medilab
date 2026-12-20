@@ -56,7 +56,10 @@ class TestReportDeliveryStart(models.TransientModel, TestReportDeliveryStartBase
         method = request.delivery_method
         values.setdefault("delivery_method", method if method in START_DELIVERY_METHODS else "in_person")
         values.setdefault("recipient_id", report.recipient_id.id)
-        values.setdefault("postal_address", request.delivery_note or report.recipient_id._display_address())
+        values.setdefault(
+            "postal_address",
+            request.delivery_note or request.delivery_address or report.recipient_id._display_address(),
+        )
         return values
 
     @api.onchange("recipient_id")

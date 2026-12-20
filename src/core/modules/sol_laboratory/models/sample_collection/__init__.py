@@ -23,6 +23,7 @@ from . import (
     sample_handover_shortfall,
     sample_handover_task,
     sample_label,
+    sample_label_handover,
     sample_laboratory_folders,
     sample_mobile,
     sample_portion,
@@ -58,5 +59,6 @@ from . import (
     test_request_mobile,
     test_request_plan,
     test_request_preemption,
+    test_request_report_language,
     test_request_simulation,
 )

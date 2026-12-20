@@ -1,6 +1,8 @@
 import { onMounted, onWillUnmount, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { CalendarController } from "@web/views/calendar/calendar_controller";
 import { calendarView } from "@web/views/calendar/calendar_view";
@@ -137,7 +139,13 @@ function attachTaskDrawer(controller, getIds, reloadView) {
         if (!method) {
             return;
         }
-        const res = await orm.call(TASK_MODEL, method, [[id]]);
+        // As a form's button does, so the server completes the action it answers, such as a dialog's views.
+        const res = await rpc(`/web/dataset/call_button/${TASK_MODEL}/${method}`, {
+            model: TASK_MODEL,
+            method,
+            args: [[id]],
+            kwargs: { context: user.context },
+        });
         if (res && typeof res === "object") {
             if (actionKey === "claim" && res.res_model === TASK_MODEL) {
                 notification.add(_t("Task claimed."), { type: "success" });

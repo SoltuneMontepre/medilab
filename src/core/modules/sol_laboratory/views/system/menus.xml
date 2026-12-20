@@ -241,13 +241,16 @@
         </menuitem>
         <menuitem id="menu_master_data_legal" name="Legal Records Catalog" sequence="18">
             <menuitem id="menu_regulation" action="action_medilab_regulation" sequence="10" />
-            <menuitem id="menu_quality_registration" action="action_medilab_quality_registration" sequence="20" />
             <menuitem id="menu_accreditation_certificate" action="action_medilab_accreditation_certificate" sequence="30" />
+            <menuitem
+                id="menu_accreditation_risk_assessment"
+                action="action_medilab_accreditation_risk_assessment"
+                sequence="40"
+            />
         </menuitem>
         <menuitem id="menu_master_data_machines" name="Machines and Chemicals" sequence="20">
             <menuitem id="menu_machine" action="action_medilab_machine" sequence="10" />
             <menuitem id="menu_chemical" action="action_medilab_chemical" sequence="20" />
-            <menuitem id="menu_result_file_format" action="action_medilab_result_file_format" sequence="30" />
         </menuitem>
         <menuitem id="menu_location" action="action_medilab_location" sequence="25" />
         <menuitem id="menu_subcontractor" action="action_medilab_subcontractor" sequence="30" />

@@ -15,7 +15,7 @@ IDLE_HOURS = 13
 
 
 def seed_laboratory_editing(env):
-    """The lead results spreadsheet of the bottled water in testing, which the head of chemistry added the tester to:
+    """The lead results spreadsheet of the domestic water in testing, which the head of chemistry added the tester to:
     edited online by both testers and saved as a third version, after the signed first and the unsigned second, a
     session the chemistry tester left idle until it expired, and the session the tester has open now."""
     if env.ref("sol_demo.demo_laboratory_editing_session_lead_results_open", raise_if_not_found=False):

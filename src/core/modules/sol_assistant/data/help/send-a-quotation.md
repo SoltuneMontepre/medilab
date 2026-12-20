@@ -4,7 +4,7 @@ Before sending, the order needs: at least one parameter or service package; a sa
 
 1. Press **Send quotation**. If something is missing, such as the pickup day or a line's sample type, it is named and the dialog does not open.
 2. Check the dialog: the contact it goes to and their e-mail, the lines with prices and discounts, the totals, the advance, the balance due and the payment deadline.
-3. Choose the advance: the collection method (online, bank transfer, cash) and the amount (full, percentage or fixed).
+3. Choose the advance amount: full (the default), percentage or fixed. How the customer pays is asked only when you record received money.
 4. Choose when the balance is due: **at sample collection** or **before the report** (the default).
 5. Check the payment deadline: 3 days from sending by default; you can set another date.
 6. Preview the quotation PDF if needed, then send.

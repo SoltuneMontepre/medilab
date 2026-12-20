@@ -118,7 +118,7 @@
       "roles": [
         "sample-delivery-staff"
       ],
-      "result": "The sample becomes Received at Laboratory with who and when, its request moves to Sample Received, and the receiver gets a department handover task.",
+      "result": "The sample becomes Received with who and when, its request moves to Sample Received, and the receiver gets a department handover task.",
       "source": [
         "sol_laboratory/views/sample_collection/sample_views.xml",
         "sol_laboratory/models/sample_collection/sample.py:action_receive_entered",

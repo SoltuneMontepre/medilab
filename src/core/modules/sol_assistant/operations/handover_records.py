@@ -3,6 +3,7 @@ what was handed over of each sample recorded as Medilab Mobile records it at the
 by a new one. The customer's signature is never taken here: it stays on the staff member's screen or phone."""
 
 from odoo.exceptions import AccessError
+from odoo.fields import Command
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_WRITE
@@ -29,7 +30,6 @@ USES = [
         for name in (
             "_mobile_detail",
             "signing_notice",
-            "_list_samples",
             "_record_at_site_from_phone",
             "_correction_refusal",
             "_correct",
@@ -200,8 +200,9 @@ def create_summary(env, arguments):
 )
 def create_record(env, arguments):
     _request, samples, values = new_record(env, arguments)
-    record = env[MODEL_HANDOVER_RECORD].create(values)
-    record._list_samples(samples)
+    record = env[MODEL_HANDOVER_RECORD].create(
+        {**values, "sample_ids": [Command.create({"sample_id": sample.id}) for sample in samples]}
+    )
     return record_detail(record)
 
 

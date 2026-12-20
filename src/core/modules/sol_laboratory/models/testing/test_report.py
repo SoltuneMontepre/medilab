@@ -8,12 +8,13 @@ from odoo.tools import format_date, format_datetime
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_APPROVED
 from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ACCREDITATION_SCOPE_LINE,
+    MODEL_CHANGE_REQUEST,
     MODEL_CUSTOMER,
     MODEL_DIGITAL_SIGNING_MIXIN,
     MODEL_LOCK_MIXIN,
     MODEL_MAIL_MESSAGE,
     MODEL_PERMISSION_MIXIN,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_SCHEDULED_JOB,
     MODEL_SIGNATURE,
     MODEL_TASK,
@@ -31,6 +32,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
 from odoo.addons.sol_laboratory.constants.signing import VERIFY_PATH
 from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT, TEST_RESULT_READER_GROUP
+from odoo.addons.sol_laboratory.services.public_url import public_base_url
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -128,6 +130,7 @@ class TestReport(models.Model, TestReportBase):
     _replaces_unique = models.Constraint("UNIQUE(replaces_id)", "A report is replaced by one newer version.")
 
     @api.depends("code", "request_id.code")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for report in self:
             report.display_name = report.code or self.env._("Draft report of %s", report.sudo().request_id.code)
@@ -171,6 +174,20 @@ class TestReport(models.Model, TestReportBase):
         for report in reports:
             report._open_signing_task()
         return reports
+
+    @api.model
+    def _follow_request_language(self, requests):
+        """A draft report takes its request's new language, and its PDF is prepared again from a template of that
+        language. A report already in signing keeps the language its signers read."""
+        reports = (
+            self.sudo()
+            .search([("request_id", "in", requests.ids), ("status", "=", "draft")])
+            .filtered(lambda report: report.language != report.request_id.report_language)
+        )
+        for report in reports:
+            report.write({"language": report.request_id.report_language, "template_version_id": False})
+        if reports:
+            self.env[MODEL_SCHEDULED_JOB].sudo()._by_key(TEST_REPORT_PREPARE_JOB).cron_id.sudo()._trigger()
 
     def action_reject(self, reason, results=None):
         """The lab head rejects the report, naming the results to check again; they go back to their department."""
@@ -277,11 +294,21 @@ class TestReport(models.Model, TestReportBase):
         language. E-commerce releases the results of an order on the order, to its contact."""
         request = self.request_id
         partner = request.customer_id.partner_id
-        body = self.with_context(lang=partner.lang).env._(
-            "The results of test request %(request)s are ready. Download report %(report)s from your portal.",
-            request=request.code,
-            report=self.code,
-        )
+        env = self.with_context(lang=partner.lang).env
+        if self.replaces_id:
+            body = env._(
+                "Report %(report)s of test request %(request)s is revised and replaces report %(replaced)s, which is "
+                "no longer valid. Download the revised report from your portal.",
+                request=request.code,
+                report=self.code,
+                replaced=self.replaces_id.code,
+            )
+        else:
+            body = env._(
+                "The results of test request %(request)s are ready. Download report %(report)s from your portal.",
+                request=request.code,
+                report=self.code,
+            )
         return EVENT_TEST_REPORT_ISSUED, self, partner, body
 
     @api.model
@@ -310,6 +337,26 @@ class TestReport(models.Model, TestReportBase):
         """What read(env) gives in each language of the report, side by side."""
         return _side_by_side(read(self.sudo().with_context(lang=lang).env) for lang in self._print_langs())
 
+    def _replacement_note(self):
+        """What a report that replaces an issued one prints under its number: the report it replaces, when that was
+        issued and why it changed, in the report's languages; empty for a first version."""
+        self.ensure_one()
+        report = self.sudo()
+        replaced = report.replaces_id
+        if not replaced:
+            return ""
+        change = report.env[MODEL_CHANGE_REQUEST].search(
+            [("document_model", "=", report._name), ("new_document_id", "=", report.id)], limit=1
+        )
+        return report._in_langs(
+            lambda env: env._(
+                "This report replaces report %(report)s issued on %(date)s. Reason: %(reason)s",
+                report=replaced.code,
+                date=format_date(env, replaced._report_day()),
+                reason=change.reason or "",
+            )
+        )
+
     def _report_day(self):
         """The day the report was issued, or today for a draft, in the laboratory's time zone."""
         return self._laboratory_day(self.issued_at or fields.Datetime.now())
@@ -325,7 +372,7 @@ class TestReport(models.Model, TestReportBase):
     def _labels_in(self, langs):
         """The headings of a report, side by side in the languages."""
 
-        verify_url = f"{self.get_base_url()}{VERIFY_PATH}"
+        verify_url = f"{public_base_url(self.env)}{VERIFY_PATH}"
 
         def labels(env):
             return {
@@ -339,6 +386,8 @@ class TestReport(models.Model, TestReportBase):
                 "sample": env._("Sample"),
                 "lab_code": env._("Lab Code"),
                 "conclusion": env._("Conclusion"),
+                "basis": env._("Basis"),
+                "decision_rule": env._("Decision Rule"),
                 "parameter": env._("Parameter"),
                 "result": env._("Result"),
                 "unit": env._("Unit"),
@@ -347,8 +396,10 @@ class TestReport(models.Model, TestReportBase):
                 "signatures": env._("Approved By"),
                 "signed": env._("Signed By"),
                 "verification": env._("Verification QR"),
+                "replaces": env._("Replaced Report"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
+                "test_type": env._("Test Type"),
                 "received_samples": env._("Received Samples"),
                 "condition": env._("Condition"),
                 "analysis_started": env._("Analysis Started"),
@@ -399,45 +450,35 @@ class TestReport(models.Model, TestReportBase):
     def _print_samples(self):
         """Each sample the report covers, with its conclusion and one row per reported result."""
         results = self.sudo().result_ids.sorted("id")
-        marks = self._print_marks(results.parameter_method_id)
+        marks = self._print_marks(results)
         env = self._print_env()
         samples = []
         for sample, own in sorted(results.grouped("sample_id").items(), key=lambda item: item[0].code):
             compared = any(own.mapped("comparison_requested"))
-            rows = [self._print_row(result, marks.get(result.parameter_method_id, ""), env, compared) for result in own]
+            rows = [self._print_row(result, marks.get(result, ""), env, compared) for result in own]
             samples.append(
                 {
                     "name": sample.customer_sample_name,
                     "code": sample.code,
+                    "test_type": self._print_test_type(own),
                     "conclusion": self._print_conclusion(own),
+                    "basis": self._print_basis(own),
+                    "decision_rule": self._print_decision_rule(own),
                     "rows": rows,
                 }
             )
         return samples
 
-    def _print_marks(self, ways):
-        """The marks of the quality registrations valid on the report date, by the ways of testing they cover."""
-        registrations = (
-            self.env[MODEL_QUALITY_REGISTRATION]
-            .sudo()
-            .search(
-                [
-                    ("parameter_method_ids", "in", ways.ids),
-                    ("report_mark", "!=", False),
-                    "|",
-                    ("valid_until", "=", False),
-                    ("valid_until", ">=", self._report_day()),
-                ]
-            )
-        )
-        return {
-            way: " ".join(
-                registration.report_mark
-                for registration in registrations.filtered(lambda r, way=way: way in r.parameter_method_ids)
-                if registration.report_mark
-            )
-            for way in ways
+    def _print_marks(self, results):
+        """The marks of the records valid on the report date whose scope lines cover each in-house result's method,
+        parameter and sample type, by result."""
+        in_house = results.filtered(lambda result: not result.parameter_method_id.subcontractor_id)
+        keys = {
+            result: (result.parameter_method_id.method_id.id, result.parameter_id.id, result.sample_type_id.id)
+            for result in in_house
         }
+        marks = self.env[MODEL_ACCREDITATION_SCOPE_LINE]._marks(set(keys.values()), self._report_day())
+        return {result: marks.get(key, "") for result, key in keys.items()}
 
     def _print_conclusion(self, results):
         """The sample's conclusion within the requested comparison: any failure fails it, it passes only when every
@@ -452,6 +493,48 @@ class TestReport(models.Model, TestReportBase):
         if conclusions == {"pass"}:
             return self._in_langs(lambda env: env._("Meets %s for the compared parameters", codes))
         return self._in_langs(lambda env: env._("Insufficient basis to conclude against %s", codes))
+
+    def _print_test_type(self, results):
+        """The groups of the sample's reported parameters, such as Heavy metals, in the order of its results."""
+        return self._in_langs(
+            lambda env: ", ".join(dict.fromkeys(results.with_env(env).parameter_id.main_group_id.mapped("name")))
+        )
+
+    def _print_basis(self, results):
+        """What the sample's conclusion rests on: each compared regulation, the document that issued it and the clauses
+        that set its limits. Without a requested comparison it has none."""
+        compared = results.filtered("comparison_requested")
+        if not compared:
+            return ""
+
+        def basis(env):
+            parts = []
+            for regulation, own in compared.grouped("regulation_id").items():
+                if not regulation:
+                    continue
+                text = regulation.code or ""
+                if regulation.issuing_document:
+                    text = env._(
+                        "%(regulation)s, issued by %(document)s", regulation=text, document=regulation.issuing_document
+                    )
+                clauses = ", ".join(dict.fromkeys(filter(None, own.with_env(env).mapped("limit_clause"))))
+                if clauses:
+                    text = env._("%(regulation)s; limits set by %(clauses)s", regulation=text, clauses=clauses)
+                parts.append(text)
+            return ". ".join(parts)
+
+        return self._in_langs(basis)
+
+    def _print_decision_rule(self, results):
+        """How a compared result passes or fails, printed beside the sample's conclusion."""
+        if not results.filtered("comparison_requested"):
+            return ""
+        return self._in_langs(
+            lambda env: env._(
+                "Each result passes when its measured value is within the limit; measurement uncertainty is not "
+                "taken into account."
+            )
+        )
 
     def _print_row(self, result, marks, env, compared):
         """The result's row. A sample with a requested comparison also prints the limit and the assessment, empty for

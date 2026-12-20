@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_sample_test_unlock_form" model="ir.ui.view">
+        <field name="name">medilab.sample.test.unlock.form</field>
+        <field name="model">medilab.sample.test.unlock</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    These tests are outside the laboratory's accreditation scope. Unlocking lets them be planned, booked and tested; they stay not accredited and print without the accreditation mark.
+                </p>
+                <group>
+                    <field name="sample_test_ids" widget="many2many_tags" readonly="1" options="{'no_open': True}" />
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_unlock" type="object" string="Unlock" class="btn-primary" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medilab_sample_test_unlock" model="ir.actions.act_window">
+        <field name="name">Unlock Outside Accreditation</field>
+        <field name="res_model">medilab.sample.test.unlock</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_medilab_sample_test" />
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[Command.set([ref('group_permission_machine_booking_edit_all')])]" />
+    </record>
+</odoo>

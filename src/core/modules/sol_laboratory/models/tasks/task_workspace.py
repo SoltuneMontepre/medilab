@@ -118,7 +118,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
         # Primary task title separated from its category and related record code.
         display_title = fields.Char(string="Task", compute="_compute_workspace_display")
         # Secondary task category shown only when it differs from display_title.
-        display_category = fields.Char(string="Category", compute="_compute_workspace_display")
+        display_category = fields.Char(string="Task Type", compute="_compute_workspace_display")
         # Compact inline metadata summarizing booked equipment, schedule window or location.
         display_context = fields.Char(string="Schedule & Context", compute="_compute_workspace_display")
         # Compact identifier of the related business record, such as a sample code or order number.
@@ -338,16 +338,24 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                 "previous_start": fields.Datetime.to_string(task.proposed_previous_start),
             }
 
+        can_tick_steps = self.env["medilab.sample.test.step"].has_access("write")
+        logged = task.sudo().step_log_ids.sorted("sequence")
+        step_rows = (
+            [(line.id, line.method_step_id, line.done) for line in logged]
+            if logged
+            else [(step.id, step, None) for step in task.method_step_ids.sorted("sequence")]
+        )
         steps = [
             {
-                "id": step.id,
+                "id": row_id,
                 "sequence": step.sequence,
                 "minutes": step.duration_minutes,
                 "instruction": step.instruction or "",
                 "location": step.location_id.display_name or "",
-                "note": step.note or "",
+                "done": done,
+                "can_tick": can_tick_steps,
             }
-            for step in task.method_step_ids.sorted("sequence")
+            for row_id, step, done in step_rows
         ]
 
         bookings = []
@@ -361,8 +369,8 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "starts_at": fields.Datetime.to_string(booking.starts_at),
                     "ends_at": fields.Datetime.to_string(booking.ends_at),
                     "machine": booking.machine_id.display_name or "",
-                    "person": booking.person_id.name or "",
-                    "booked_by": booking.booked_by_id.name or "",
+                    "person": booking.sudo().person_id.name or "",
+                    "booked_by": booking.sudo().booked_by_id.name or "",
                     "status": booking.status or "",
                     "status_label": booking_statuses.get(booking.status or "", booking.status or ""),
                 }
@@ -456,6 +464,8 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
             "related_links": related_links,
             "lab_files": lab_files,
             "steps": steps,
+            "standards_html": task.standards_html or "",
+            "is_testing": bool(task.filtered_domain(task._testing_domain())),
             "bookings": bookings,
             "results": results,
             "activities": self._drawer_activities(task),
@@ -471,7 +481,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     and not task.is_collection
                     and status in ("assigned", "in_progress")
                 ),
-                "book_machine": bool(task.can_book_machine or task.can_propose_booking),
+                "book_machine": bool(task.can_book_machine or task.can_propose_booking or task.can_book_result_machine),
                 "trip_record": bool(task.can_open_trip_record),
                 "assign": bool(open_editable),
                 "assign_sample": bool(is_testing and open_editable),

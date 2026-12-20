@@ -381,6 +381,26 @@ export interface SampleTest {
   comparison_requested: boolean;
   can_enter_result: boolean;
   result: Result | null;
+  standards?: TestStandards;
+}
+
+/** The standards a sample test is done and compared under: its method, its accreditation, its sample's regulation with
+ * the limit for its parameter, its LOD and LOQ, and the warnings they give. */
+export interface TestStandards {
+  method_code: string;
+  method_name: string;
+  has_steps: boolean;
+  accreditation: "" | "accredited" | "subcontracted" | "unlocked" | "locked" | "lapsed" | "not_accredited";
+  accreditation_label: string;
+  certificates: { id: number; code: string; valid_until: string }[];
+  unlocked_by: string;
+  unlock_reason: string;
+  regulation_code: string;
+  comparison: boolean;
+  limit: string;
+  lod: string;
+  loq: string;
+  warnings: string[];
 }
 
 /** A person of the laboratory, for conversations and mentions. */
@@ -586,6 +606,25 @@ export interface TestReport extends TestReportSummary {
   rejection_reason: string;
   results: TestReportResult[];
   actions: { sign: boolean; reject: boolean };
+}
+
+/** The VNPT SmartCA transaction the holder confirms in the VNPT SmartCA app before it expires. */
+export interface SmartcaTransaction {
+  tran_code: string;
+  client_id: string;
+  expires_at: string;
+}
+
+/** A test report just signed: with the SmartCA transaction to confirm, while the holder must confirm it. */
+export interface SignedTestReport extends TestReport {
+  smartca?: SmartcaTransaction;
+}
+
+export type DigitalSigningState = "waiting" | "signed" | "refused" | "expired";
+
+/** A test report after MediLab checked its VNPT SmartCA transaction, with what the check found. */
+export interface CheckedTestReport extends TestReport {
+  digital_signing: { state: DigitalSigningState; message: string };
 }
 
 export interface TestReportPage {

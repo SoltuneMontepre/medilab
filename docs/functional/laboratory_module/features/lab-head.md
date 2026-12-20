@@ -22,6 +22,8 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH15** As a lab head, I want to preempt a lower-priority booking that has not started, with a reason, so that urgent work takes its slot at once and Sales follows up the customer whose date it puts at risk.
 - **US-LH16** As a lab head, I want to see what keeps an urgent or at-risk test from finishing in time, whether no usable machine, a full machine schedule, an unavailable room or the testers' hours, so that I know which resource to free.
 - **US-LH17** As a lab head, I want to plan OverTime, add a machine or preempt a lower-priority booking from a test whose schedule is full, so that urgent work finishes in time.
+- **US-LH18** As a lab head, I want an in-house test outside the accreditation scope locked until I unlock it with a reason, so that the laboratory works outside its scope only when someone answerable has decided to.
+- **US-LH19** As a lab head, I want testing to go on while an expired certificate's renewal is pending, and its reports held from customers until the renewed certificate is valid and quality assurance approves a risk assessment, so that the laboratory keeps working without releasing results its accreditation did not cover.
 
 ## II. Feature details
 
@@ -37,12 +39,12 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Authoring | ONLYOFFICE is optional. With it, generate the DOCX draft from an available template version and approved business data, then prepare its read-only PDF. Without it, render the read-only PDF with the system's built-in report, as **Print Draft** does, without the draft mark. Nobody edits the draft: its explanatory text comes from the template and the remarks of the approved results. Business values and approvers come from the structured records; their correction follows the result and report change rules. |
 | Review and freeze | Review the prepared PDF, its approved results and any requested regulation basis before signing. With ONLYOFFICE, the Lab Head may choose another available template version, which prepares a new PDF for review. A mismatch with approved data blocks signing. Approval binds the prepared PDF and its source versions as specified in [Test reports](../../../specs/test-reports.md). |
 | Draft correction | Before any signature, changing the template prepares a new PDF and requires a new review. Once signed at any level, the draft stays locked until signatures are withdrawn in the permitted order. After issue, a change request and replacement report are required. |
-| Content | The report identifies the customer, request, receipt and issue dates, report number, samples and lab codes. For each sample, print its sample type, received amount and condition, recorded analysis start and end dates, and report-relevant request or sample notes when provided. The result table prints parameter, measured result, unit and method. Comparison limits and conclusions appear only for the requested regulation scope, with wording limited to that scope and insufficient basis where applicable. Below-LOD/LOQ text prints the snapshot threshold and unit. Print the actual result approvers, including a Head of Department who approved their own result, and the report signer; tester signatures stay internal. Cancelled tests are excluded. |
+| Content | The report identifies the customer, request, receipt and issue dates, report number, samples and lab codes. For each sample, print its sample type, its test type as the groups of its reported parameters, received amount and condition, recorded analysis start and end dates, and report-relevant request or sample notes when provided. The result table prints parameter, measured result, unit and method. Comparison limits and conclusions appear only for the requested regulation scope, with wording limited to that scope and insufficient basis where applicable. Beside a sample's conclusion, print its basis, each compared regulation with the document that issued it and the clauses that set its limits, and the decision rule: a result passes when its measured value is within the limit, without taking measurement uncertainty into account. Below-LOD/LOQ text prints the snapshot threshold and unit. Print the actual result approvers, including a Head of Department who approved their own result, and the report signer; tester signatures stay internal. Cancelled tests are excluded. |
 | Rejection      | The lab head can reject a report with a reason, naming the results to check again. Those results go back to their head of department's approval: their approvals are withdrawn, and their sample tests, samples and request wait for approval again. The head approves each again, or rejects it to the tester, whose retest follows WF-04 Result entry and approval. The report waits until they are approved again; the lab head then reviews its new PDF in the same signing task. |
 | Number and QR | The report number and the verification QR follow [Reports and change requests](../overview.md#reports-and-change-requests): the number has the form `00001.2612/KQ-VTT`, and the QR on the first page opens the report's own verification page. |
 | Issued | Before PDF review, reserve the report number as specified in [Test reports](../../../specs/test-reports.md#preparing-the-pdf). After the final approval, digitally sign the prepared PDF when signing is on, store it, then issue the report and make its number official. When signing is off, store the approved prepared PDF and issue it without a digital signature. |
-| Pending digital signing | A VNPT SmartCA failure preserves the approvals and leaves the report unissued while signing is retried. It cannot be delivered or downloaded by the customer, sends no release notification and does not replace an earlier report. |
-| Change request | An issued report keeps its signed file while a change request is processed. Result corrections automatically create or link the report correction. After its required approvals and all corrected results are approved, create a replacement draft and a new signing task. Only issuing the signed replacement marks the old report replaced and notifies the customer that the new PDF is ready. |
+| Pending digital signing | A VNPT SmartCA failure preserves the approvals and leaves the report unissued while signing is retried; a signing the certificate holder refused in the VNPT SmartCA app waits until someone retries it. It cannot be delivered or downloaded by the customer, sends no release notification and does not replace an earlier report. |
+| Change request | An issued report keeps its signed file while a change request is processed, and its results, on the web and on Medilab Mobile, stay the versions that file prints. Result corrections automatically create or link the report correction. After its required approvals and all corrected results are approved, create a replacement draft and a new signing task. Only issuing the signed replacement marks the old report replaced and notifies the customer that the new PDF is ready. |
 | Regulation basis | Before issue, check regulation validity for every requested comparison. If a regulation expired during testing, the Lab Head confirms the applicable basis; testing may continue, but comparison is never silently dropped or switched. Sales obtains agreement for a changed comparison scope. |
 | Pending corrections | Before applying a result correction, stop the report's pending signing and return it to draft. Rebuild it and create a fresh signing task once all corrected results are approved, including replacement reports. Old tasks cannot sign obsolete content. |
 | Mobile | On [Medilab Mobile](../applications/medilab-mobile.md#signing-reports-and-change-requests-us-lh01-us-lh02-us-lh03), the lab head views a report's PDF, signs a report with a confirmation, rejects it with a reason and the results to check again, and approves or rejects change requests. |
@@ -69,6 +71,7 @@ Acceptance criteria:
 - Scanning the QR on an issued report opens its verification page without signing in and shows the issued PDF; scanning the QR of a replaced report warns that it was replaced and gives the replacement's number.
 - A digital-signing outage preserves the approvals; only a successful retry on the still-approved candidate permits issue, customer notification and replacement of an earlier report.
 - A corrected report is issued only after its corrected results and required change requests are approved and the Lab Head signs the replacement. The previous report is kept and marked replaced on issue.
+- A report issued with 0.008 still lists 0.008 among its results after that result is corrected and after its replacement is issued with the corrected value.
 - Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported or sent.
 
 ### 2. Parameter authorization (US-LH04)
@@ -142,11 +145,13 @@ Follows [Operations board](../../../specs/scheduling.md#operations-board).
 
 | Rule | Description |
 | --- | --- |
-| Laboratory board | The Tasks app opens on the laboratory's board: every machine in use with its bookings and state, the pressing tests of every department, and each department's runs, hours booked, busy testers and pressing tests today. |
-| Filters | The Lab Head filters the board by department and by tester. |
+| Laboratory board | The Tasks app opens on the laboratory's board: its figures and one list of what needs handling, most pressing first, and in tabs each department's load, every machine with its bookings and state, and the orders with their tests. |
+| Filters | The Lab Head filters the board by department and by tester, and the list by its figures. |
 
 Acceptance criteria:
 
+- The Lab Head's board shows the machines past their end without scrolling.
+- Selecting the overdue orders figure shows only the overdue orders; selecting it again shows the whole list.
 - The Lab Head's board shows the machines of every department, a machine under repair hatched as not usable.
 - Filtering by a department shows only its machines' bookings and its tests.
 
@@ -174,6 +179,7 @@ Follows [Planning board](../../../specs/scheduling.md#planning-board) and the he
 | --- | --- |
 | Any department | The Lab Head chooses the department to plan and has every action of its head there. |
 | No department | Tests whose parameter has no way of testing in any department for the sample's type are listed on the board; the Lab Head routes each by choosing an in-house way. |
+| Late bookings | The Lab Head drags a missed booking from the timeline's Late column onto its machine to reschedule it to the earliest free slot. |
 
 Acceptance criteria:
 
@@ -250,9 +256,55 @@ Follows [Bottlenecks](../../../specs/scheduling.md#bottlenecks) and [Machine cha
 
 Acceptance criteria:
 
-- An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's card and details.
+- An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's details.
 - From a full-schedule urgent test the Lab Head sees and opens Plan OverTime, Add machine and Preempt lower-priority booking; a head of department does not see Preempt, nor Add machine without the right to create machines.
 - Saving OverTime from the board recalculates the department's plan and places the urgent test when its machine has room in the OverTime.
+
+### 13. Tests outside accreditation (US-LH18)
+
+Follows [Accreditation](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45).
+
+| Rule | Description |
+| --- | --- |
+| Locked | Once the laboratory has recorded an accreditation, a testing activity registration or an environmental monitoring eligibility, archived ones included, an in-house sample test that no valid scope line of those kinds covers and that is not unlocked is locked: it is not planned, booking it is refused and Enter Result is not shown. Its sample test, testing task and planning board line show Locked: outside accreditation, naming the method, parameter and sample type that no valid scope line covers. The test is judged by its chosen way of testing, or by its sample type's default way before one is chosen. The sample test list has Outside Accreditation and Locked filters, and the Lab Head unlocks the selected tests from the list's actions. A subcontracted test is never locked. Until the laboratory records its first record of a kind that locks, no test is locked; a designation never locks. |
+| Becoming locked | A test that loses its accreditation while open, because a certificate expired, was archived or lost the scope line, or because its way changed to one no line covers, is locked from then. Its bookings that have not started go back to the plan. A result already sent for approval is approved as usual. A test that only an expired certificate whose renewal is pending covers is not locked ([Accreditation lapse](#14-accreditation-lapse-us-lh19)). |
+| Planning inside the scope | When the plan chooses a test's way of testing, it chooses only among ways that keep the test accredited, while one exists. A test the Lab Head unlocked may be planned on any way. |
+| Unlock | Only the Lab Head and the administrator, who holds every permission, unlock, from the sample test or several selected in the list, with a reason. The test records who unlocked it, when and why, and its history keeps it. An unlocked test stays unlocked whatever happens to the certificates afterwards. |
+| Still not accredited | Unlocking lets the work go ahead; it does not accredit the test. Its report prints no accreditation mark for it, and the customer never sees the lock or the reason. |
+| Other ways | Instead of unlocking, the head of department or the Lab Head can choose an accredited or a subcontracted way, by the rules of [Unavailable default](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45); a way with another method after the quotation was accepted needs a revised quotation. |
+| Order | Confirming an order is not held by its Not accredited lines; their sample tests are locked when created. |
+
+Acceptance criteria:
+
+- An in-house sample test whose method a valid certificate lists, but not for its parameter or sample type, is locked: the plan proposes no booking for it, booking it by hand is refused and its tester sees no Enter Result.
+- Unlocking without a reason is refused; with one, the test can be planned and booked, and shows who unlocked it, when and why.
+- A head of department cannot unlock a test; the administrator can.
+- Before the laboratory records any certificate, no test is locked; recording the first one locks the open in-house tests it does not cover.
+- An unlocked test prints on its report without the accreditation mark.
+- A certificate that expires while its test is booked for tomorrow locks the test and returns the booking to the plan; a test unlocked before stays unlocked.
+- A locked test changed to a subcontracted way is no longer locked, without an unlock.
+
+### 14. Accreditation lapse (US-LH19)
+
+Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45).
+
+| Rule | Description |
+| --- | --- |
+| Renewal pending | The administrator marks Renewal Pending on an active certificate whose last valid day has passed while its renewal is under way. Until then the certificate's lapse locks its open tests as any expiry does. |
+| Testing goes on | An open in-house test that no valid certificate covers but an active certificate with Renewal Pending covers is not locked: it is planned, booked and tested as usual. It is not accredited. Its sample test, testing task, booking and result show Accreditation lapsed: renewal pending, naming the certificate. |
+| During the lapse | A result entered while its test relies on a certificate with Renewal Pending records that certificate. |
+| Held report | A report with such a result is held for accreditation: once issued, its delivery cannot start, it cannot be recorded as delivered, the customer's portal does not offer it and the customer is not told it is ready. The report list shows its delivery as Held for Accreditation. Internal work on the report, its signing and issuing included, goes on as usual. |
+| Risk assessment | Quality assurance records a risk assessment for the lapsed certificate: the renewed certificate and how the lapse affects the results entered during it. It lists the reports it holds. Only a person whose role may approve risk assessments approves it, once the renewed certificate is active and valid that day. One approved assessment closes a lapse; an approved one cannot be changed. |
+| Release | Approving the assessment releases its reports that nothing else holds: the customer is told each issued one is ready, as on its issue. It also clears Renewal Pending on the lapsed certificate, so its open tests that the renewed certificate does not cover are locked from then. |
+| Accreditation mark | Releasing a report does not change whether its tests print as accredited; each test keeps the determination it had when it was approved. |
+
+Acceptance criteria:
+
+- An expired certificate marked Renewal Pending leaves its open tests unlocked and not accredited; without the mark they are locked.
+- A report with a result entered during the lapse is issued but cannot be delivered and is not in the customer's portal.
+- Approving a risk assessment is refused while its renewed certificate is not valid that day, and to a person whose role may not approve.
+- Approving it releases the held report, tells the customer, and clears Renewal Pending on the lapsed certificate.
+- A report whose results were all entered before the lapse is not held.
 
 ## III. Related documents
 

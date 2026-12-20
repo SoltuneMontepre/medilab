@@ -515,6 +515,13 @@
         &.o_field_boolean_toggle {
             min-height: 0;
         }
+
+        // Odoo pins a row's dropdown arrow to the cell's top edge with a longer selector than the form rule has, so the
+        // arrow spans the cell's height and sits in its middle.
+        .o_input_dropdown > .o_dropdown_button {
+            inset-block: 0 !important;
+            align-items: center;
+        }
     }
 
     .o_required_modifier::after {

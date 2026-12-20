@@ -59,7 +59,7 @@ function addFromCatalog(name) {
 // Submits the cart from the order's details and yields the order number the confirmation shows.
 function submitCart() {
   continueToDetails();
-  cy.get("form[action='/cart/submit'] button[type=submit]").click();
+  cy.get("form[action$='/cart/submit'] button[type=submit]").click();
   cy.contains("h1", "Order submitted");
   return cy
     .contains("p", "is in the sales queue.")
@@ -118,7 +118,7 @@ describe("SF-08 Laboratory setup", () => {
     save();
     openTab("sample_types");
     addRow("applicability_ids");
-    pick("sample_type_id", "Bottled water");
+    pick("sample_type_id", "Domestic water");
     pick("parameter_method_id", "SMEWW 3113B:2023");
     pick("unit_id", "mg/L");
     typeInRow("loq", "0.003");
@@ -130,21 +130,21 @@ describe("SF-08 Laboratory setup", () => {
     save();
     call("medilab.test.parameter", "search_read", [[["name", "=", name]]], { fields: ["code", "sample_type_ids"] }).then(([parameter]) => {
       expect(parameter.code, "code from the sequence").to.match(/^CT\.\d{4}$/);
-      expect(parameter.sample_type_ids, "offered on bottled water").to.have.length(1);
+      expect(parameter.sample_type_ids, "offered on domestic water").to.have.length(1);
       call("medilab.parameter.method.sample.type", "search_read", [[["parameter_id", "=", parameter.id]]], {
         fields: ["sample_type_id", "unit_id", "loq", "is_default"],
       }).should(([applicability]) => {
-        expect(applicability.sample_type_id[1]).to.equal("Bottled water");
+        expect(applicability.sample_type_id[1]).to.equal("Domestic water");
         expect(applicability.unit_id[1]).to.equal("mg/L");
         expect(applicability.loq).to.equal(0.003);
         expect(applicability.is_default, "default way").to.be.true;
       });
 
-      // The regulation of bottled water gets a limit for the new parameter.
+      // The regulation of domestic water gets a limit for the new parameter.
       cy.openRecord(REGULATION);
       addRow("limit_ids");
       pick("parameter_id", name);
-      pick("sample_type_id", "Bottled water");
+      pick("sample_type_id", "Domestic water");
       cy.get(".o_selected_row .o_field_widget[name=max_set] input").check();
       typeInRow("max_value", "0.01");
       pick("unit_id", "mg/L");
@@ -152,8 +152,8 @@ describe("SF-08 Laboratory setup", () => {
       call("medilab.regulation.limit", "search_read", [[["parameter_id", "=", parameter.id]]], {
         fields: ["regulation_id", "sample_type_id", "max_value", "unit_id"],
       }).should(([limit]) => {
-        expect(limit.regulation_id[1]).to.equal("QCVN 6-1:2010/BYT");
-        expect(limit.sample_type_id[1]).to.equal("Bottled water");
+        expect(limit.regulation_id[1]).to.equal("QCVN 01-1:2024/BYT");
+        expect(limit.sample_type_id[1]).to.equal("Domestic water");
         expect(limit.max_value).to.equal(0.01);
         expect(limit.unit_id[1]).to.equal("mg/L");
       });
@@ -169,7 +169,7 @@ describe("SF-08 Laboratory setup", () => {
         cy.openRecord(test);
         cy.get(`${BUTTONS} button[name=action_enter_result]:visible`).click();
         cy.get(".o_field_widget[name=value] input").clear().type("0.004");
-        // The limit comes from the regulation of bottled water, and the tester concludes against it.
+        // The limit comes from the regulation of domestic water, and the tester concludes against it.
         cy.get(".o_field_widget[name=limit_max]").should("contain", "0.01");
         cy.get(".o_field_widget[name=conclusion]").contains("label", "Pass").click();
         save();
@@ -208,7 +208,7 @@ describe("SF-08 Laboratory setup", () => {
     clearCarts();
     cy.signInAs("customer");
     addFromCatalog(name);
-    cy.get("form[action='/cart/line']").should("have.length", 1);
+    cy.get("form[action$='/cart/line']").should("have.length", 1);
     cartRow(name).invoke("text").should("match", amount(170));
     cy.contains("main .card-footer", "Total excluding VAT").invoke("text").should("match", amount(170));
     submitCart().then((order) =>
@@ -364,7 +364,7 @@ describe("SF-08 Laboratory setup", () => {
         },
         message: "This cannot be archived while these records use it:",
       });
-      cy.get(".o_error_dialog").should("contain", "Lead (Pb)").and("contain", "Bottled water");
+      cy.get(".o_error_dialog").should("contain", "Lead (Pb)").and("contain", "Domestic water");
     });
   });
 

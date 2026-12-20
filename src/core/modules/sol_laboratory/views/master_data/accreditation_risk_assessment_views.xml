@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_accreditation_risk_assessment_list" model="ir.ui.view">
+        <field name="name">medilab.accreditation.risk.assessment.list</field>
+        <field name="model">medilab.accreditation.risk.assessment</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="status == 'approved'">
+                <field name="lapsed_certificate_id" />
+                <field name="renewed_certificate_id" />
+                <field name="held_report_count" string="Held Reports" />
+                <field name="approved_by_id" optional="show" />
+                <field name="approved_at" optional="show" />
+                <field name="status" widget="badge" decoration-success="status == 'approved'" decoration-warning="status == 'draft'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_accreditation_risk_assessment_form" model="ir.ui.view">
+        <field name="name">medilab.accreditation.risk.assessment.form</field>
+        <field name="model">medilab.accreditation.risk.assessment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="can_approve" invisible="1" />
+                    <button
+                        name="action_approve"
+                        type="object"
+                        string="Approve"
+                        class="btn-primary"
+                        invisible="not can_approve or not id"
+                        confirm="Approve this risk assessment? The reports it holds are released to their customers, and the lapsed certificate's renewal is no longer pending."
+                    />
+                    <field name="status" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_held_reports" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not held_report_count">
+                            <field name="held_report_count" widget="statinfo" string="Held Reports" />
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="lapsed_certificate_id" readonly="status == 'approved'" options="{'no_create': True}" />
+                            <field name="renewed_certificate_id" readonly="status == 'approved'" options="{'no_create': True}" />
+                        </group>
+                        <group invisible="status != 'approved'">
+                            <field name="approved_by_id" />
+                            <field name="approved_at" />
+                        </group>
+                    </group>
+                    <label for="assessment" />
+                    <field
+                        name="assessment"
+                        readonly="status == 'approved'"
+                        placeholder="How the lapse affects the results entered during it, and what was checked or done about it."
+                    />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_medilab_accreditation_risk_assessment_search" model="ir.ui.view">
+        <field name="name">medilab.accreditation.risk.assessment.search</field>
+        <field name="model">medilab.accreditation.risk.assessment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lapsed_certificate_id" />
+                <field name="renewed_certificate_id" />
+                <filter name="draft" string="To Approve" domain="[('status', '=', 'draft')]" />
+                <filter name="approved" string="Approved" domain="[('status', '=', 'approved')]" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_medilab_accreditation_risk_assessment" model="ir.actions.act_window">
+        <field name="name">Accreditation Risk Assessments</field>
+        <field name="res_model">medilab.accreditation.risk.assessment</field>
+        <field name="path">accreditation-risk-assessments</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_draft': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No risk assessment waits for approval</p>
+            <p>
+                When a certificate's renewal is pending, write here how the lapse affects the results entered during it.
+                Approving it once the renewed certificate is valid releases the reports the lapse held.
+            </p>
+        </field>
+    </record>
+</odoo>

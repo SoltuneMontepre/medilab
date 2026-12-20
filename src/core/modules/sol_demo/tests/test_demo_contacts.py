@@ -1,7 +1,7 @@
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sol_commerce.constants.models import MODEL_NOTIFICATION_CONTACT, MODEL_SALE_ORDER
-from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_RES_PARTNER
+from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 
@@ -57,14 +57,14 @@ class TestDemoContacts(TransactionCase):
         self.assertFalse(self.env[MODEL_CUSTOMER].search([("partner_id", "=", person.id)])._contacts())
 
     def test_vietnamese_businesses_and_their_contacts_use_vietnamese(self):
-        # A business or contact who signs in keeps the language of the screens the browser tests read.
         for xml_id in ("demo_customer_nuoc_sach", "demo_customer_an_phu", "demo_customer_green_farm"):
             customer = self.customer(xml_id)
-            for partner in (customer.partner_id | customer._contacts()).filtered(lambda partner: not partner.user_ids):
+            for partner in customer.partner_id | customer._contacts():
                 with self.subTest(partner=partner.name):
                     self.assertEqual(partner.lang, "vi_VN")
 
-    def test_the_contacts_who_sign_in_use_english_screens(self):
-        for xml_id in ("demo_res_partner_hoa", "demo_res_partner_tai"):
-            with self.subTest(partner=xml_id):
-                self.assertEqual(reference_as(self.env[MODEL_RES_PARTNER], f"sol_demo.{xml_id}").lang, "en_US")
+    def test_every_demo_user_starts_in_vietnamese(self):
+        users = self.env["ir.model.data"].search([("module", "=", "sol_demo"), ("model", "=", "res.users")])
+        for user in self.env["res.users"].with_context(active_test=False).browse(users.mapped("res_id")):
+            with self.subTest(user=user.login):
+                self.assertEqual(user.lang, "vi_VN")

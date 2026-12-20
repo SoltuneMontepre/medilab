@@ -28,11 +28,11 @@ export function giveBackup() {
   return cy.then(() => callAs(ADMINISTRATOR, "medilab.role.grant", "create", [{ person_id: ids.person, role_id: ids.role, date_end: today() }]));
 }
 
-// A lead result the tester entered on a received bottled water sample, which Chemistry tests; sent when `sent`.
+// A lead result the tester entered on a received domestic water sample, which Chemistry tests; sent when `sent`.
 export function enteredResult({ sent = false } = {}) {
   const ids = {};
   refAs(RECEPTION, "sol_demo.demo_customer_an_phu").then(({ id }) => (ids.customer = id));
-  refAs(RECEPTION, "sol_demo.demo_sample_type_bottled_water").then(({ id }) => (ids.sampleType = id));
+  refAs(RECEPTION, "sol_demo.demo_sample_type_domestic_water").then(({ id }) => (ids.sampleType = id));
   refAs(RECEPTION, "sol_demo.demo_test_parameter_lead").then(({ id }) => (ids.parameter = id));
   refAs(HEAD, "sol_demo.demo_person_tester").then(({ id }) => (ids.tester = id));
   return cy

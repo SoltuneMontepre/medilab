@@ -13,6 +13,7 @@ from . import (
     laboratory_sample_folder_mixin,
     legal_record_file_mixin,
     lock_mixin,
+    official_text_mixin,
     permission_mixin,
     sampling_snapshot_mixin,
 )

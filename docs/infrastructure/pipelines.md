@@ -7,6 +7,7 @@ What each GitHub Actions workflow in `.github/workflows/` does. How workflows ar
 | Workflow        | Runs on                                                                                 | Does                                                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci-core`       | every pull request and every push to `main`                                             | Lints, builds and tests the Odoo modules, then SonarQube Cloud.                                                                        |
+| `ci-typecheck`  | every pull request and every push to `main`                                             | Runs `task typecheck` alone, as soon as the change is pushed.                                                                          |
 | `ci-infra`      | every pull request                                                                      | Checks Terraform, Ansible, origin isolation, cluster manifests, ONLYOFFICE contracts and CloudBeaver when their paths change.          |
 | `ci-tools`      | every pull request                                                                      | Runs the AI tooling tests, Ruff and the typecheck tooling tests when that tooling changes.                                             |
 | `ci-sync-app`   | every pull request                                                                      | Checks the format, lints, tests and builds the sync app when it changes.                                                               |
@@ -54,6 +55,15 @@ flowchart LR
 - `sonarqube` downloads the applicable coverage reports, installs Mobile dependencies with pinned Bun 1.4.4 and lifecycle scripts disabled so Expo tsconfig inheritance resolves, scans with SonarQube Cloud and waits for the quality gate. A failed gate, including on coverage, fails the pipeline. A pull request that changes only the AI tooling skips `lint`, `build`, the test runners and `coverage`; `sonarqube` then scans without a coverage report, which is enough because `tools/**` is excluded from coverage.
 - A pull request from a fork cannot read secrets, so `sonarqube` fails on it with a message. Contributors push a branch to the repository instead.
 - Static assets, the applications, the tests, the tools, module manifests and migration scripts are excluded from SonarQube coverage in `sonar-project.properties`, because no coverage report exists for them; Odoo reads manifests as data, and the tests install the modules fresh, so they never run the lines of either. SonarQube's coverage figure therefore does not include the typecheck scripts in `tools/typecheck`; `task test:typecheck` tests them in `lint`, and SonarQube still reports issues and security hotspots in `tools/`.
+
+## ci-typecheck
+
+Runs the same `task typecheck` as `ci-core`, in one job that starts at once instead of after `build`, and without the typecheck tooling tests, so the type check of a pull request reports on its own. `typecheck` is its check.
+
+- It does the work when a typing input changes: Python, XML, CSV and JSON under `src/core`, the module list, the Python lock, `odoo.conf`, `pyrightconfig.json`, the Dockerfile, the dev taskfile, `tools/typecheck`, the demo bootstrap scripts or the workflow. Otherwise it passes at once.
+- It loads the image from the GitHub Actions build cache, building what the cache lacks.
+- It keeps the prepared typing registry in the GitHub Actions cache, keyed on the same inputs. A run with the same inputs, such as a rerun, skips the typing database; typing preparation checks the restored registry against its inputs and image and prepares it again when they differ.
+- When the check fails, the Pyright report is uploaded.
 
 ## ci-tools
 

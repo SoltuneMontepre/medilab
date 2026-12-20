@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_ENTRY,
     MODEL_CHEMICAL,
     MODEL_MOBILE_DEVICE,
+    MODEL_REQUEST_PARTY,
     MODEL_RES_PARTNER,
 )
 from odoo.addons.sol_laboratory.models.mixins.audit_mixin import mask_text
@@ -47,6 +48,25 @@ class TestAuditMasking(AuditCase):
         self.assertEqual(changes["email"], (False, "a***@example.com"))
         self.assertEqual(changes["phone"], (False, "***567"))
         self.assertEqual(changes["street"], (False, "***Loi"))
+        self.assertEqual(changes["name"], (False, "Nguyen Van An"))
+
+    def test_the_party_a_document_is_made_out_to_keeps_its_details_only_in_part(self):
+        party = self.env[MODEL_REQUEST_PARTY].create(
+            {
+                "name": "Nguyen Van An",
+                "address": "12 Le Loi\nDa Lat",
+                "vat": "8012345678",
+                "phone": "0901234567",
+                "email": "an.nguyen@example.com",
+            }
+        )
+
+        changes = self.changes(self.entries(party, "create"))
+
+        self.assertEqual(changes["email"], (False, "a***@example.com"))
+        self.assertEqual(changes["phone"], (False, "***567"))
+        self.assertEqual(changes["vat"], (False, "***678"))
+        self.assertEqual(changes["address"], (False, "***Lat"))
         self.assertEqual(changes["name"], (False, "Nguyen Van An"))
 
     def test_values_recorded_before_their_field_was_masked_are_masked_on_upgrade(self):

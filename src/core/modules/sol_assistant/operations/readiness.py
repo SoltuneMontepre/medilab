@@ -146,7 +146,7 @@ def check(env, way, sample_type, staff):
     "on each it applies to. For each it answers whether it can be performed and why not (no usable machine, nobody "
     "authorized, no duration, not applicable to the sample type, subcontractor unavailable), whether it is offered on "
     "a quotation, whether it is accredited on the sample type and whether its results print with the accreditation "
-    "mark; an in-house way that is accredited but printed without the mark has an expired quality registration. "
+    "mark; an in-house way that is accredited but printed without the mark has an expired registration or designation. "
     "Overall it can be performed when every parameter checked has a way that can. Answers come from the same checks "
     "as an order's Can be performed.",
     {

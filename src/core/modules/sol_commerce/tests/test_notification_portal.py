@@ -107,3 +107,24 @@ class TestNotificationPortal(HttpCase):
         self.assertNotIn('id="notification-preferences"', page.text)
         self.assertNotIn("saved=1", saved.url)
         self.assertFalse(self.env["medilab.notification.preference"].search([("user_id", "=", user.id)]))
+
+    def test_a_subcontractors_person_is_sent_from_the_customers_pages_to_their_portal_home(self):
+        subcontractor = self.env[MODEL_SUBCONTRACTOR].create({"name": "Southern Testing Laboratory"})
+        contact = self.env["res.partner"].create({"name": "Tran Van Binh", "parent_id": subcontractor.partner_id.id})
+        user = self.env["res.users"].create(
+            {
+                "login": "binh.southern",
+                "partner_id": contact.id,
+                "group_ids": [(6, 0, self.env.ref("base.group_portal").ids)],
+            }
+        )
+        # A throwaway password, so no credential is written in the code.
+        secret = token_urlsafe(16)
+        user.password = secret
+        self.authenticate(user.login, secret)
+
+        for page in ("/catalog", "/cart", "/orders", "/support", "/support/new"):
+            self.assertTrue(self.url_open(page).url.endswith("/my"), page)
+
+        self.authenticate(None, None)
+        self.assertTrue(self.url_open("/catalog").url.endswith("/catalog"))

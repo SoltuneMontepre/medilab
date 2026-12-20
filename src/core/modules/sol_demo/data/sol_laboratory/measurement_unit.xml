@@ -76,4 +76,9 @@
         <field name="category_id" ref="demo_unit_category_presence" />
         <field name="factor">1</field>
     </record>
+    <record id="demo_measurement_unit_piece" model="medilab.measurement.unit">
+        <field name="name">pcs</field>
+        <field name="category_id" ref="demo_unit_category_count" />
+        <field name="factor">1</field>
+    </record>
 </odoo>

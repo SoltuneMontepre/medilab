@@ -6,9 +6,10 @@ from odoo.tests import TransactionCase, tagged
 from odoo.addons.sol_assistant.constants.commerce import MODEL_ORDER
 from odoo.addons.sol_assistant.operations import order_templates
 from odoo.addons.sol_assistant.operations.accreditation_changes import import_row
+from odoo.addons.sol_assistant.operations.order_reports import order_of_number, orders_reports_to_deliver
 from odoo.addons.sol_assistant.operations.orders import offered_ways
 from odoo.addons.sol_assistant.operations.readiness import way_pairs
-from odoo.addons.sol_assistant.services.operations import OperationRefused
+from odoo.addons.sol_assistant.services.operations import OperationRefused, coerced
 
 
 class Sortable(list):
@@ -31,6 +32,38 @@ class OperationValuesTest(TransactionCase):
         ):
             with self.subTest(given=given), self.assertRaisesRegex(OperationRefused, refusal):
                 import_row(self.env, 1, given)
+
+    def test_an_argument_is_taken_as_the_type_its_schema_wants_where_one_reading_is_possible(self):
+        numbers = {"type": "array", "items": {"type": "integer"}}
+        for expected, given, taken in (
+            ({"type": "integer"}, " 4 ", 4),
+            ({"type": "integer"}, "four", "four"),
+            ({"type": "boolean"}, "True", True),
+            ({"type": "boolean"}, "yes", "yes"),
+            ({"type": "string"}, 4, "4"),
+            ({"type": "string"}, False, False),
+            (numbers, "7", [7]),
+            (numbers, ["7", 8], [7, 8]),
+            (numbers, None, None),
+        ):
+            with self.subTest(expected=expected, given=given):
+                self.assertEqual(coerced(expected, given), taken)
+
+    def test_an_orders_report_delivery_is_read_by_the_orders_number(self):
+        if MODEL_ORDER not in self.env:
+            self.skipTest("Orders come with the commerce module.")
+        partner = self.env["res.partner"].create({"name": "Lake Co"})
+        order = self.env[MODEL_ORDER].create({"partner_id": partner.id})
+        number = str(order.name)
+
+        answer = orders_reports_to_deliver(self.env, {"order": f" {number.lower()} "})
+
+        self.assertEqual(order_of_number(self.env, number), order)
+        self.assertEqual((answer["count"], answer["orders"][0]["order"]), (1, number))
+        self.assertEqual(orders_reports_to_deliver(self.env, {"order_id": order.id})["orders"], answer["orders"])
+        self.assertNotIn(order.id, [row["id"] for row in orders_reports_to_deliver(self.env, {})["orders"]])
+        with self.assertRaisesRegex(OperationRefused, "No order S-none was found"):
+            orders_reports_to_deliver(self.env, {"order": "S-none"})
 
     def test_a_way_is_checked_on_the_sample_types_it_is_asked_about_or_applies_to(self):
         applied = SimpleNamespace(applicability_ids=SimpleNamespace(sample_type_id=["water", "soil"]))

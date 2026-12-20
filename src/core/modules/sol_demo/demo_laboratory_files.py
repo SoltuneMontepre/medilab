@@ -154,13 +154,13 @@ def seed_laboratory_file_restores(env):
     )
 
 
-# The saves of the lead results of the bottled water in testing, by the chemistry tester: the head of the department
+# The saves of the lead results of the domestic water in testing, by the chemistry tester: the head of the department
 # signs the first, and the second is newer and not signed.
 SAMPLE_RESULT_SAVES = (xlsx_content("Pb: 0,004 mg/L"), xlsx_content("Pb: 0,004 mg/L, lặp lại 0,005 mg/L"))
 
 
 def seed_sample_folders(env):
-    """The raw-data and result folders the head of chemistry created for the bottled water in testing, with the
+    """The raw-data and result folders the head of chemistry created for the domestic water in testing, with the
     chemistry tester as a member, and its lead results spreadsheet: the first version signed by the head, the second
     newer and not signed."""
     if env.ref("sol_demo.demo_laboratory_folder_bottled_water_testing_result", raise_if_not_found=False):

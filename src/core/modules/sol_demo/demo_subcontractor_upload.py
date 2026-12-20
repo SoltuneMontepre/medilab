@@ -16,7 +16,7 @@ RECEIVED_DISPATCH = "sol_demo.demo_subcontract_dispatch_received_subcontractor"
 
 
 def seed_subcontractor_upload(env):
-    """Phương Bắc's person uploads its test report from the portal page of the dispatch it received with the result it
+    """Giang Sơn's person uploads its test report from the portal page of the dispatch it received with the result it
     entered, so the page lists the file and the head of Chemistry finds it in the sample's result folder. Seeded once,
     while the dispatch is received, no file of the subcontractor's people is on it and the laboratory files bucket
     answers."""
@@ -38,8 +38,8 @@ def seed_subcontractor_upload(env):
         [
             f"{dispatch.subcontractor_id.partner_id.name}, {dispatch.subcontractor_id.accreditation_number}",
             f"Mẫu: {sample.code}, phiếu gửi {dispatch.code}",
-            "Chỉ tiêu: Chì (Pb), SMEWW 3120 B, ICP-OES",
-            "Kết quả: 4,6 µg/L (LOQ 3 µg/L)",
+            "Chỉ tiêu: Chì (Pb), SMEWW 3113B, GF-AAS",
+            "Kết quả: 0,006 mg/L (LOQ 0,003 mg/L)",
         ],
     )
     version = portal._portal_upload(sample.id, REPORT_NAME, report)

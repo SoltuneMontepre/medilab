@@ -1,0 +1,21 @@
+// Business actions (primary buttons) come first in a form header, then a divider, then the side actions.
+.o_form_statusbar .o_statusbar_buttons {
+  .btn-primary,
+  .btn-success {
+    order: 0;
+  }
+
+  .btn:not(.btn-primary):not(.btn-success) {
+    order: 2;
+  }
+
+  &:has(.btn-primary:not(.d-none), .btn-success:not(.d-none)):has(
+      .btn:not(.btn-primary):not(.btn-success):not(.d-none)
+    )::after {
+    content: "";
+    order: 1;
+    align-self: stretch;
+    margin: 0.25rem 0.5rem;
+    border-left: 1px solid #adb5bd;
+  }
+}

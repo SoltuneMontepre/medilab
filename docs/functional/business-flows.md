@@ -36,7 +36,7 @@ Every flow uses the features of three shared requirements: [F-44](../reports/fea
 - **Starts from:** a catalog with priced parameters and packages, and demo customers.
 - **Main path:** A customer orders on the portal; sales claims it, confirms the selected ways and expected sampling needs, obtains Head of Sales approval if its discount or total exceeds a configured threshold, and sends it with the sample pickup day agreed with the customer and an advance payment request, which is not an invoice; the customer pays the advance online and each verified payment posts its invoice; sales confirms the order, which creates and confirms its test request; the customer may hand over the samples, and sample collection can start. Each step that waits on sales is a task on the salesperson's to-do list, from the quotation through its follow-up and the order confirmation to the start of sample collection, so the order leaves their open tasks only once collection starts or the samples arrive. The balance payment request is collected in SF-01 Invoicing and payment collection and holds back no step of the test request.
 - **Alternative paths:**
-  - WF-01-A1: Sales creates the order for a customer who called or who brings samples to the laboratory, instead of the customer ordering on the portal. Sales shows or prints the quotation; the customer at the counter pays the advance Sales chose online by QR, or in cash that Sales records and the accountant confirms, and Sales confirms the order without the customer accepting it. Its balance is due before the report by default. The samples wait at reception until the advance is verified, or On credit.
+  - WF-01-A1: Sales creates the order for a customer who called or who brings samples to the laboratory, instead of the customer ordering on the portal. Sales shows or prints the quotation; the customer at the counter pays the advance online by QR, or in cash that Sales records and the accountant confirms, and Sales confirms the order without the customer accepting it. Its balance is due before the report by default. The samples wait at reception until the advance is verified, or On credit.
   - WF-01-A2: A visitor who is not signed in submits a cart with their details and e-mail address.
   - WF-01-A3: A returning customer reorders a completed order, or sales creates the order from the customer's template.
   - WF-01-A4: The customer pays the advance by bank transfer or in cash; sales records it as a pending payment and the accountant confirms it, which posts its invoice. While the payment is pending, Sales can draft a revision. Sending the revision, declining the quotation and cancelling the order must wait.
@@ -311,7 +311,7 @@ flowchart TD
   - WF-06-A7: Anyone holding the report scans its QR code and opens its verification page, which shows the issued PDF as stored, or that the report was replaced and by which number.
   - WF-06-A6: A customer collecting the report in person asks for the extra samples back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
 - **Exceptions:**
-  - WF-06-E1: VNPT SmartCA is unavailable or cannot complete signing: keep the internal approvals and the reviewed PDF, leave the report unissued and retry that same PDF. Issue and notify only after the signed PDF is stored; a replacement leaves the previous report current until then.
+  - WF-06-E1: VNPT SmartCA is unavailable or cannot complete signing: keep the internal approvals and the reviewed PDF, leave the report unissued and retry that same PDF; a signing the certificate holder refused in the VNPT SmartCA app is retried only when a person asks for it. Issue and notify only after the signed PDF is stored; a replacement leaves the previous report current until then.
   - WF-06-E2: The lab head rejects the report naming results and a reason; the head of department approves the named results again, or rejects them to the tester for a corrected result, and the lab head reviews the new PDF in the same signing task.
   - WF-06-E3: A regulation expires during testing: testing continues, but before issue the Lab Head confirms the comparison basis. Sales obtains customer agreement for a changed scope; no regulation is switched or dropped automatically.
   - WF-06-E4: A business-data mismatch or conversion outage blocks preparation. Once it is resolved, MediLab prepares a new PDF and the Lab Head reviews it again. An outage does not block delivery of an already issued PDF.
@@ -460,6 +460,7 @@ flowchart TD
 - **Main path:** A tester raises a change request on a completed result; the change-request chain signs it; a new version replaces the old one, which stays readable.
 - **Alternative paths:**
   - SF-03-A1: A change request on an issued report is approved by the lab head and creates a new report version.
+  - SF-03-A2: On a change request for a report, a person who may edit results ticks the results to correct in a table, with select all, and may say what to change in each; each becomes a change request of its own that joins the report's, and Raise stays unavailable until one is ticked. Other people ask for a change of the report itself. The request names the document it is about.
   - SF-03-A2: Before the process is completed, signers withdraw in the reverse order they signed and the document can be edited again.
   - SF-03-A3: Correcting a result in an issued report automatically creates or links that report's open change request. Wait for its required approvals and all corrected results to be approved, then prepare a replacement draft and fresh signing task. Complete WF-06, including required digital signing and PDF storage, before issuing the replacement, marking the previous report replaced and notifying the customer.
   - SF-03-A4: A result correction may be proposed while an initial or replacement report awaits internal or digital signing. Before applying it, stop pending signing and return the report to draft through the permitted signature withdrawals. Completed results retain their own change requests. After correction approval, create a fresh report signing task even if the request is already reported; old tasks cannot sign stale content.
@@ -578,33 +579,35 @@ flowchart TD
 
 ## SF-06 Accreditation and registration renewal
 
-- **Trigger:** the laboratory receives an accreditation certificate or registers a quality dossier, or one of them nears its expiry.
+- **Trigger:** the laboratory receives an accreditation, a registration or a designation, or one of them nears its expiry.
 - **Result:** reports carry the accredited and registered marks only while they are valid, and renewed dates restore them.
-- **Stories:** US-AD08, US-AD28.
-- **Features:** [F-41](../reports/feature-list/readme.md#f-41-accreditation-certificates), [F-42](../reports/feature-list/readme.md#f-42-quality-registrations-and-expiry-warning).
-- **States:** certificate or dossier valid → expired → valid again when renewed.
-- **Starts from:** accreditation certificates and quality dossiers near and past their expiry.
-- **Main path:** The administrator imports scope lines identifying methods, parameters and sample types. An in-house sample test is accredited only when a valid line covers all three, allowing an ancestor sample type for accreditation scope.
+- **Stories:** US-AD08, US-AD28, US-LH18, US-LH19.
+- **Features:** [F-41](../reports/feature-list/readme.md#f-41-accreditations-registrations-and-designations), [F-42](../reports/feature-list/readme.md#f-42-report-marks-and-expiry-warning).
+- **States:** accreditation, registration or designation valid → expired → valid again when renewed.
+- **Starts from:** accreditations, registrations and designations near and past their expiry.
+- **Main path:** The administrator records each accreditation, registration or designation with its kind in one list and imports its scope lines identifying methods, parameters and sample types. An in-house sample test is accredited only when a valid line of an accreditation covers all three, allowing an ancestor sample type. An in-house sample test that no valid line of an accreditation, a testing activity registration or an environmental monitoring eligibility covers is locked until the Lab Head unlocks it with a reason; a designation never locks.
 - **Alternative paths:**
-  - SF-06-A1: A quality dossier warns before and on its expiry day; after it, its mark is no longer printed; renewing it prints the mark again.
+  - SF-06-A1: A registration or designation warns before and on its expiry day; after it, its mark is no longer printed on the parameters its scope lines cover; renewing it prints the mark again.
   - SF-06-A3: Archiving or restoring a certificate recomputes accreditation for matching sample tests; validity dates still apply.
+  - SF-06-A4: An open test that loses its accreditation is locked and its bookings that have not started go back to the plan; once the Lab Head unlocks it, it is planned again and reported without the accreditation mark.
+  - SF-06-A5: While an expired certificate's renewal is pending, the administrator marks it Renewal Pending: its tests go on unlocked, and the reports of results entered during the lapse are held from the customer until quality assurance approves a risk assessment naming the renewed, valid certificate.
 - **Acceptance criteria:** See [Administrator](laboratory_module/features/admin.md). Importing a row without a code is refused; an omitted title defaults to its code. A subcontracted sample test is not within the laboratory's own accreditation scope. A method match alone is insufficient for an in-house sample test.
 
 ```mermaid
 flowchart TD
     subgraph lane30 ["Administrator"]
         a1[Import certificate scope lines]
-        a2[Record quality dossier]
+        a2[Record registration or designation]
         r1[Renew certificate dates]
-        r2[Renew dossier dates]
+        r2[Renew registration dates]
     end
     a1 --> c{Certificate valid and active?}
     c -->|yes| acc[Matching in-house sample tests accredited]
-    c -->|no| noacc[Recompute test accreditation from remaining valid certificates; method remains usable]
+    c -->|no| noacc[Recompute test accreditation from remaining valid certificates; uncovered in-house tests locked until the Lab Head unlocks them]
     noacc --> r1 --> c
-    a2 --> d{Dossier valid?}
-    d -->|yes| mark[Dossier mark printed on reports]
-    d -->|no| nomark[Dossier mark not printed]
+    a2 --> d{Registration valid?}
+    d -->|yes| mark[Registration mark printed on reports]
+    d -->|no| nomark[Registration mark not printed]
     nomark --> r2 --> d
 ```
 

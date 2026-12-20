@@ -840,7 +840,8 @@ class MachineBooking(models.Model, MachineBookingBase):
     @api.model
     def _slot_ways(self, test, department, method=None):
         """The department's ways of testing the test's parameter that apply to the sample's type, or only the way the
-        customer accepted, of the method when one is given and of the earlier measurement's for a retest."""
+        customer accepted, of the method when one is given and of the earlier measurement's for a retest. Ways that would
+        take the test outside the accreditation scope are left out while another keeps it inside."""
         sample = test.sudo().sample_id
         domain = Domain("parameter_id", "=", test.parameter_id.id) & Domain(
             "applicability_ids.sample_type_id", "=", sample.sample_type_id.id
@@ -858,7 +859,7 @@ class MachineBooking(models.Model, MachineBookingBase):
         measured = test.sudo().result_ids.booking_id.method_id
         if measured:
             domain &= Domain("method_id", "in", measured.ids)
-        return self.env[MODEL_PARAMETER_METHOD].sudo().search(domain)
+        return test._ways_in_scope(self.env[MODEL_PARAMETER_METHOD].sudo().search(domain))
 
     @api.model
     def _get_simulation_preload(self) -> SimulationPreload | None:

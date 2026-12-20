@@ -122,7 +122,7 @@ Each use case is a scheduled job (SH-09). A story that describes a job is drawn 
 | --- | --- | --- | --- |
 | Warn of Deadline Risk |  | US-T20 | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31) |
 | Remind of Retention End |  |  | [Tester §3](../../functional/laboratory_module/features/tester.md#3-samples-us-t10) |
-| Warn of Expiring Registrations |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) |
+| Warn of Expiring Registrations |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45) |
 | Warn of Expiring Certificate |  |  | [3. VNPT SmartCA (digital signature)](../../functional/shared.md#3-vnpt-smartca-digital-signature) |
 | Send Start Reminders |  | US-T04, US-SD02 | [SH-11](../../functional/shared.md#sh-11-schedules-and-reminders) |
 | Expire Unpaid Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
@@ -135,7 +135,7 @@ The Laboratory and E-commerce features of the administrator share one actor. Ope
 
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
-| Manage Catalog |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) |
+| Manage Catalog |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45) |
 | Manage Testing Master Data | Manage Catalog | US-AD01 |  |
 | Organise Parameter Groups | Manage Catalog | US-AD02 |  |
 | Organise Sample Types | Manage Catalog | US-AD03 |  |
@@ -143,7 +143,7 @@ The Laboratory and E-commerce features of the administrator share one actor. Ope
 | Configure Code Formats | Manage Catalog | US-AD05 |  |
 | Delete or Archive Master Data | Manage Catalog | US-AD06 |  |
 | Manage Regulations | Manage Catalog | US-AD07 |  |
-| Manage Quality Registrations | Manage Catalog | US-AD08 |  |
+| Manage Registrations | Manage Catalog | US-AD08 |  |
 | Define Method Steps | Manage Catalog | US-AD26 |  |
 | Manage Locations | Manage Catalog | US-AD27 |  |
 | Record Accreditation Certificates | Manage Catalog | US-AD28 |  |
@@ -302,7 +302,7 @@ The Lab Head inherits the use cases of the Head of Department, so its stories of
 | Move or Cancel Booking | Plan Testing Work | US-T03, US-T31 |  |
 | Mark Test Urgent | Plan Testing Work | US-T19 |  |
 | Check Machine Warnings | Plan Testing Work | US-T21 |  |
-| Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36) |
+| Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) |
 | Enter Result | Record Results | US-T05 |  |
 | Assess Regulation Limits | Record Results | US-T06 |  |
 | Send and Sign Result | Record Results | US-T07 |  |

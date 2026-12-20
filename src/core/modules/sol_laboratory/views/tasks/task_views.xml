@@ -48,7 +48,7 @@
                 <field name="can_propose_booking" column_invisible="1" />
                 <field name="document_model" column_invisible="1" />
                 <field name="name" string="Task" widget="medilab_task_hierarchy" width="[300]" />
-                <field name="type_id" string="Category" widget="medilab_task_category" optional="show" width="155" />
+                <field name="type_id" string="Task Type" widget="medilab_task_category" optional="show" width="155" />
                 <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
                 <field name="department_id" optional="show" width="130" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <field
@@ -93,6 +93,8 @@
                 />
                 <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_book_machine" />
                 <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_propose_booking" />
+                <field name="can_book_result_machine" column_invisible="1" />
+                <button name="action_book_machine" type="object" string="Book Machine" icon="event_available" class="btn-secondary btn-sm o_ml_tw_row_btn" invisible="not can_book_result_machine" />
                 <button
                     name="action_assign_sample"
                     type="object"
@@ -128,7 +130,7 @@
                 <field name="status" column_invisible="1" />
                 <field name="done_at" string="Completed" widget="medilab_task_completed" width="150" />
                 <field name="name" string="Completed Task" widget="medilab_task_hierarchy" width="[260]" />
-                <field name="type_id" string="Category" widget="medilab_task_category" optional="show" width="155" />
+                <field name="type_id" string="Task Type" widget="medilab_task_category" optional="show" width="155" />
                 <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <field name="assignee_id" widget="medilab_task_assignee" optional="hide" />
@@ -267,6 +269,10 @@
                     <field name="can_book_machine" invisible="1" />
                     <field name="can_propose_booking" invisible="1" />
                     <field name="is_collection" invisible="1" />
+                    <field name="is_department_handover" invisible="1" />
+                    <field name="has_labels_to_print" invisible="1" />
+                    <field name="has_labels_to_attach" invisible="1" />
+                    <field name="has_samples_to_hand_over" invisible="1" />
                     <field name="can_confirm_arrival" invisible="1" />
                     <field name="awaits_arrival" invisible="1" />
                     <field name="can_open_trip_record" invisible="1" />
@@ -303,6 +309,8 @@
                     />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_propose_booking" />
+                    <field name="can_book_result_machine" invisible="1" />
+                    <button name="action_book_machine" type="object" string="Book Machine" class="btn-primary" invisible="not can_book_result_machine" />
                     <button
                         name="action_open_trip_record"
                         type="object"
@@ -391,18 +399,74 @@
                         <field name="document_model" invisible="1" />
                         <field name="document_id" invisible="1" />
                     </group>
+                    <group string="Standards" invisible="not standards_html">
+                        <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
+                    </group>
+                    <div class="o_test_result_card o_test_steps" invisible="not step_log_ids">
+                        <h2 class="o_test_result_card_title">Steps <field name="step_progress" class="o_field_inline fw-normal" /></h2>
+                        <field name="step_log_ids" readonly="1" nolabel="1">
+                            <list create="0" delete="0" edit="0" decoration-muted="done">
+                                <field name="done" column_invisible="1" />
+                                <button name="action_toggle_done" type="object" icon="check_box_outline_blank" title="Tick as done" class="btn-link" invisible="done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
+                                <button name="action_toggle_done" type="object" icon="check_box" title="Untick" class="btn-link text-success" invisible="not done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
+                                <field name="sequence" />
+                                <field name="instruction" />
+                                <field name="duration_minutes" />
+                                <field name="location_id" />
+                                <field name="done_at" />
+                            </list>
+                        </field>
+                    </div>
                     <notebook>
                         <page string="Samples" name="collection_samples" invisible="not is_collection" groups="sol_laboratory.group_permission_sample_read_all">
+                            <div class="d-flex gap-2 mb-2" groups="sol_laboratory.group_permission_sample_handover_create_all">
+                                <button name="action_print_task_labels" type="object" string="Bulk Print Labels" class="btn-secondary" invisible="not has_labels_to_print" />
+                                <button name="action_attach_task_labels" type="object" string="Bulk Mark Attached" class="btn-secondary" invisible="not has_labels_to_attach" />
+                                <button name="action_hand_over_task_samples" type="object" string="Bulk Hand Over" class="btn-primary" invisible="not has_samples_to_hand_over" />
+                            </div>
                             <field name="collection_sample_ids" readonly="1">
                                 <list create="0" edit="0" delete="0">
                                     <field name="code" />
-                                    <field name="sample_type_id" />
-                                    <field name="status" widget="badge" />
+                                    <field name="sample_type_id" optional="hide" />
+                                    <field name="handover_step" column_invisible="1" />
+                                    <field name="status" widget="badge" decoration-muted="status in ('expected', 'collecting')" decoration-warning="status == 'received'" decoration-info="status == 'in_department'" decoration-primary="status == 'testing'" decoration-success="status in ('completed', 'reported')" decoration-danger="status in ('on_hold', 'rejected')" />
+                                    <field name="handover_departments" />
+                                    <field name="label_printed_at" optional="hide" />
+                                    <field name="label_attached_at" optional="hide" />
+                                    <button name="action_print_label_step" type="object" string="Print Label" class="btn-secondary btn-sm" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_attach_label" type="object" string="Mark Attached" class="btn-secondary btn-sm" invisible="handover_step != 'attach'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_hand_over_step" type="object" string="Hand Over" class="btn-primary btn-sm" invisible="handover_step != 'hand_over'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <field name="can_take_back_handover" column_invisible="1" />
+                                    <button name="action_take_back_handover" type="object" string="Take Back" class="btn-outline-danger btn-sm" invisible="not can_take_back_handover" confirm="Take the handover back from the departments that have not received the sample?" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Hand Over" name="department_handover_samples" invisible="not is_department_handover" groups="sol_laboratory.group_permission_sample_read_all">
+                            <div class="d-flex gap-2 mb-2" groups="sol_laboratory.group_permission_sample_handover_create_all">
+                                <button name="action_print_task_labels" type="object" string="Bulk Print Labels" class="btn-secondary" invisible="not has_labels_to_print" />
+                                <button name="action_attach_task_labels" type="object" string="Bulk Mark Attached" class="btn-secondary" invisible="not has_labels_to_attach" />
+                                <button name="action_hand_over_task_samples" type="object" string="Bulk Hand Over" class="btn-primary" invisible="not has_samples_to_hand_over" />
+                            </div>
+                            <field name="handover_sample_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="code" />
+                                    <field name="sample_type_id" optional="hide" />
+                                    <field name="handover_step" column_invisible="1" />
+                                    <field name="status" widget="badge" decoration-muted="status in ('expected', 'collecting')" decoration-warning="status == 'received'" decoration-info="status == 'in_department'" decoration-primary="status == 'testing'" decoration-success="status in ('completed', 'reported')" decoration-danger="status in ('on_hold', 'rejected')" />
+                                    <field name="handover_departments" />
+                                    <field name="label_printed_at" optional="hide" />
+                                    <field name="label_attached_at" optional="hide" />
+                                    <button name="action_print_label_step" type="object" string="Print Label" class="btn-secondary btn-sm" invisible="handover_step not in ('print', 'attach', 'hand_over')" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_attach_label" type="object" string="Mark Attached" class="btn-secondary btn-sm" invisible="handover_step != 'attach'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <button name="action_hand_over_step" type="object" string="Hand Over" class="btn-primary btn-sm" invisible="handover_step != 'hand_over'" groups="sol_laboratory.group_permission_sample_handover_create_all" />
+                                    <field name="can_take_back_handover" column_invisible="1" />
+                                    <button name="action_take_back_handover" type="object" string="Take Back" class="btn-outline-danger btn-sm" invisible="not can_take_back_handover" confirm="Take the handover back from the departments that have not received the sample?" groups="sol_laboratory.group_permission_sample_handover_create_all" />
                                 </list>
                             </field>
                         </page>
                         <page string="Method Steps" name="method_steps" invisible="document_model != 'medilab.sample.test'">
-                            <field name="method_step_ids" readonly="1">
+                            <p class="text-warning" invisible="method_step_ids">This method has no steps.</p>
+                            <field name="method_step_ids" readonly="1" invisible="step_log_ids">
                                 <list create="0" delete="0" edit="0">
                                     <field name="sequence" />
                                     <field name="duration_minutes" />

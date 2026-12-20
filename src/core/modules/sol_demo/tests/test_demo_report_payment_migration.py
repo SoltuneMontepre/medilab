@@ -5,7 +5,11 @@ from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.tests.report_delivery_case import start_as_sales
-from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_REGULATION
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ACCREDITATION_CERTIFICATE,
+    MODEL_CUSTOMER,
+    MODEL_REGULATION,
+)
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.tests.report_case import ReportCase
 
@@ -40,6 +44,10 @@ class TestDemoReportPaymentMigration(HttpCase, ReportCase, FreeDemoRegulationCod
         cls.foreign = new_test_user(cls.env, "farm.upgrade", groups="base.group_portal", partner_id=other.partner_id.id)
         cls.portal.password = cls.portal.login
         cls.foreign.password = cls.foreign.login
+        # The demo laboratory is accredited, so the case's lead test is tested inside its scope.
+        reference_as(
+            cls.env[MODEL_ACCREDITATION_CERTIFICATE], "sol_demo.demo_accreditation_certificate_valid"
+        ).scope_line_ids = [cls.scope_line(cls.method, cls.parameter, cls.sample_type)]
 
     def issue_report(self, delivery_method):
         self.request.delivery_method = delivery_method

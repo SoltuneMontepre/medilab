@@ -45,6 +45,14 @@ class TestReport(models.Model, TestReportBase):
                 order=order.name,
                 report=self.code,
             )
+        elif self.replaces_id:
+            body = env._(
+                "Report %(report)s of order %(order)s is revised and replaces report %(replaced)s, which is no longer "
+                "valid. Download the revised report from your portal.",
+                order=order.name,
+                report=self.code,
+                replaced=self.replaces_id.code,
+            )
         else:
             body = env._(
                 "The results of order %(order)s are ready. Download report %(report)s from your portal.",

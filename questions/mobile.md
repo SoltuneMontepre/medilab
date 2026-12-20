@@ -19,6 +19,7 @@
 - **Firebase credentials in production.** Decided: the Doppler `infra` config holds `FIREBASE_CREDENTIALS` and `FIREBASE_PROJECT_ID`, a service-account key of the Firebase project Medilab Mobile receives pushes through, and the Odoo pod gets them from the `firebase` Secret.
 - **Who signs a handover record.** Sample delivery staff fill in the name of the customer's person who hands the samples over, and the customer signs on the phone under that name. A different person may turn up at the customer's site. Should the customer type or correct their name on the phone before signing? Default: the confirmation step names the person on the record, and staff correct the name on the web before handing over the phone, so a signed record never carries a name the app changed. (blocks US-SD05)
 - **A scanned sample with no department left.** In the hand-over to departments, a sample every testing department already has is not added and the screen says so in the place of the notice of an added sample. Is it shown as a refusal, apart from that notice? (US-SD19)
+- **Receipt tasks for people who cannot receive.** A department's receipt task waits in the queue of everyone in the department, so a person who may not edit sample handovers, such as the backup signer, can claim it, and has no Scan tab. The task opens the sample, which then offers them no receipt. Should the receipt task wait only for the people who may record the receipt, as the Scan tab shows only to them? Default: it stays in the department's queue. (US-HD06)
 
 ## Related documents
 

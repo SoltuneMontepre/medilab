@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo.tests import tagged
 
-from .task_case import TaskCase
+from .task_case import SIGNATURE_REQUESTED, TaskCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_LANG
 
 ENGLISH = "en_US"
@@ -24,6 +24,18 @@ class TestTaskLanguage(TaskCase):
 
         self.assertEqual(task.name, f"Kiểm nghiệm chỉ tiêu: {self.chemistry.display_name}")
         self.assertEqual(task.with_context(lang=ENGLISH).name, f"Testing a parameter: {self.chemistry.display_name}")
+
+    def test_queues_are_named_and_grouped_in_each_readers_language(self):
+        self.env.company.partner_id.lang = ENGLISH
+        self.chemistry.update_field_translations("name", {VIETNAMESE: "Hóa học"})
+        self.signer_role.update_field_translations("name", {VIETNAMESE: "Người ký"})
+        tasks = self.receive_sample(self.chemistry) | self.tasks._create_for_event(SIGNATURE_REQUESTED)
+        english = self.chemistry.with_context(lang=ENGLISH).name
+
+        self.assertEqual(tasks.with_context(lang=VIETNAMESE).mapped("queue_name"), ["Hóa học", "Người ký"])
+        self.assertEqual(tasks.with_context(lang=ENGLISH).mapped("queue_name"), [english, "Signer"])
+        groups = self.tasks.with_context(lang=VIETNAMESE)._read_group([("id", "in", tasks.ids)], ["queue_name"])
+        self.assertEqual(sorted(name for (name,) in groups), ["Hóa học", "Người ký"])
 
     def test_a_name_a_person_edits_reads_the_same_in_every_language(self):
         task = self.receive_sample(self.chemistry)

@@ -3,12 +3,13 @@ order or test request, one report with its printed results and why its PDF is no
 in-person or postal delivery waits for sample delivery staff. Each report names its test request and order the same
 way, and says what it still needs before it is issued. Nobody edits a report, so nothing here changes one."""
 
+from odoo.tools.sql import escape_psql
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.commerce import MODEL_ORDER
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.operations.next_steps import chip, signer_steps
-from odoo.addons.sol_assistant.operations.orders import order_of, works_with_orders
+from odoo.addons.sol_assistant.operations.orders import works_with_orders
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.summaries import selection_label
 from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_REQUESTED
@@ -89,6 +90,7 @@ def listed_reports(env, arguments, data):
     """The listed reports, then the test requests and orders they belong to, so each shows as a chip."""
     reports = env[MODEL_TEST_REPORT].browse([row["id"] for row in data["reports"]])
     requests = reports.sudo().request_id.with_env(env)
+    requests |= env[MODEL_TEST_REQUEST].browse([row["id"] for row in data.get("test_requests", []) if row.get("id")])
     found = [reports, requests]
     if works_with_orders(env):
         found.append(env[MODEL_ORDER].search([("test_request_id", "in", requests.ids)]))
@@ -245,18 +247,34 @@ def waiting_reports(env, arguments):
     return {"count": len(waiting), "reports": report_rows(env, waiting[:LIST_LIMIT])}
 
 
+def requests_of_code(env, code):
+    """The test requests a code names: the request with that code, or the one created from the order with that number.
+    Found through sudo only to know which reports to search; the reports are then searched as the person."""
+    value = escape_psql(code.strip())
+    domain = ["|", ("code", "=ilike", value), ("order_number", "=ilike", value)]
+    requests = env[MODEL_TEST_REQUEST].sudo().search(domain)
+    if MODEL_ORDER in env:
+        requests |= env[MODEL_ORDER].sudo().search([("name", "=ilike", value)]).test_request_id
+    return requests
+
+
 @assistant_operation(
     "test_report.list",
     "The test reports of one order or one test request, and of no other, newest version first: number, test request "
     "and order, version, language, status, signing state, and what each still needs before it is issued and who does "
-    "it. A draft or signing report is not ready and not issued: say what it still needs. Give order_id or request_id, "
-    "never look an order's report up by the order's code.",
+    "it. For an order's or a request's report, call this with the order's number or the request's code as the person "
+    "gave it; do not look the order or the request up first. A draft or signing report is not ready and not issued: "
+    "say what it still needs. With no report, the request is not completed yet: give its status. An order's Result "
+    "Ready means its results are approved and paid, not that its report is issued.",
     {
         "type": "object",
         "properties": {
-            "order_id": {"type": "integer", "description": "The order's id, from record.find kind order"},
-            "request_id": {"type": "integer", "description": "The test request's id, from record.find"},
+            "code": {
+                "type": "string",
+                "description": "The order's number, such as S00004, or the test request's code, such as YC.26.12.0075",
+            },
         },
+        "required": ["code"],
         "additionalProperties": False,
     },
     TIER_READ,
@@ -267,21 +285,18 @@ def waiting_reports(env, arguments):
     category=CATEGORY,
 )
 def list_reports(env, arguments):
-    if bool(arguments.get("order_id")) == bool(arguments.get("request_id")):
-        raise OperationRefused(env._("Give either the order or the test request."))
-    if arguments.get("order_id"):
-        if not works_with_orders(env):
-            raise OperationRefused(env._("Orders are not available here."))
-        request = order_of(env, arguments).sudo().test_request_id
-    else:
-        request = find_readable(env, MODEL_TEST_REQUEST, arguments["request_id"])
-    if not request:
-        return {"count": 0, "reports": [], "test_request": None}
-    found = env[MODEL_TEST_REPORT].search([("request_id", "=", request.id)], order="version desc, id desc")
+    requests = requests_of_code(env, arguments["code"])
+    if not requests:
+        raise OperationRefused(env._("No order or test request %s was found.", arguments["code"]))
+    found = env[MODEL_TEST_REPORT].search([("request_id", "in", requests.ids)], order="version desc, id desc")
+    readable = requests.with_env(env)._filtered_access("read")
     return {
         "count": len(found),
         "reports": report_rows(env, found[:LIST_LIMIT]),
-        "test_request": chip(env, request),
+        "test_requests": [
+            {**(chip(env, request) or {}), "status": selection_label(request, "status", request.status)}
+            for request in readable
+        ],
     }
 
 

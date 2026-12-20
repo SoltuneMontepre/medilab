@@ -115,6 +115,7 @@ from . import (
     test_support_portal,
     test_support_portal_security,
     test_support_request,
+    test_support_request_correction,
     test_tax_archiving,
     test_tax_rates,
     test_uninstall,

@@ -67,7 +67,7 @@ def seed_demo(env):
     from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
     from .demo_result_files import require_raw_data, seed_result_files
-    from .demo_results import seed_assessments, seed_results, seed_warned_result
+    from .demo_results import seed_assessments, seed_results, seed_started_outside_accreditation, seed_warned_result
     from .demo_sample_portions import seed_sample_portions
     from .demo_signatures import close_signing_windows, seed_signatures
     from .demo_signing import seed_signing
@@ -75,12 +75,14 @@ def seed_demo(env):
     from .demo_statistics import seed_statistics
     from .demo_subcontractor_upload import seed_subcontractor_upload
     from .demo_support import seed_support
+    from .demo_task_names import name_testing_tasks
     from .demo_tracking import seed_tracking
 
     if not env.company.chart_template:
         # Order lines take their sales tax and advance invoices their journal from the chart of accounts, which a
         # fresh install loads only once every module is installed.
         env["account.chart.template"].try_loading("vn", env.company)
+    name_testing_tasks(env)
     seed_signatures(env)
     seed_handover_signatures(env)
     seed_sample_portions(env)
@@ -139,6 +141,7 @@ def seed_demo(env):
     seed_outsourcing_showcase(env)
     seed_draft_result_files(env)
     seed_subcontractor_upload(env)
+    seed_started_outside_accreditation(env)
     # Seeded results have no raw data file, and the planner books whichever machine is free, so the requirement comes
     # after every seed that sends a result.
     require_raw_data(env)

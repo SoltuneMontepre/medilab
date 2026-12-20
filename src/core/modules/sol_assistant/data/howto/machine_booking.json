@@ -1051,7 +1051,7 @@
         "head-of-department",
         "lab-head"
       ],
-      "result": "Push back the day, among the ways out of the test on the planning board, opens a dialog with the machine, start and minutes and a preview; Ask to Push Back proposes a plan revision the affected heads allow.",
+      "result": "Push back the day, among the ways out of the test on the planning board, opens a dialog with the machine, among those in use, start and minutes and a preview of what moves or stands in the way; once nothing does, Ask to Push Back proposes a plan revision the affected heads allow.",
       "source": [
         "sol_laboratory/views/testing/machine_booking_push_views.xml",
         "sol_laboratory/models/testing/machine_booking_push.py:action_request",

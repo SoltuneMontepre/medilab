@@ -155,15 +155,16 @@ class TestSubcontractDispatch(DispatchCase):
         self.assertEqual(result.status, "approved")
         self.assertEqual(self.test.status, "approved")
 
-    def test_an_out_of_limit_subcontractor_result_keeps_its_warning_and_cannot_be_approved_as_pass(self):
+    def test_an_out_of_limit_subcontractor_result_keeps_its_warning_and_passes_only_with_a_reason(self):
         dispatch = self.receive_dispatch(self.outsource())
 
         result = self.enter_on_portal(dispatch, "4.6")
 
         self.assertEqual(result.status, "requested")
         self.assertIn("above the regulation limit", result.check_warning or "")
+        self.assertEqual(result.system_assessment, "fail")
         self.as_person(result, self.head).conclusion = "pass"
-        with self.assertRaisesRegex(UserError, r"outside the regulation limit"):
+        with self.assertRaisesRegex(UserError, r"assessed 4.6 mg/g as Fail; give the reason"):
             self.approve(result)
         self.as_person(result, self.head).conclusion = "fail"
         self.approve(result)

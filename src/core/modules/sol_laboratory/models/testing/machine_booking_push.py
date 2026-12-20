@@ -40,7 +40,7 @@ class MachineBookingPush(models.TransientModel, MachineBookingPushBase):
     if not TYPE_CHECKING:
         # The urgent proposed booking to fit in.
         booking_id = fields.Many2one(MODEL_MACHINE_BOOKING, required=True, ondelete="cascade")
-        # Machines linked to the booking's testing method.
+        # Machines in use linked to the booking's testing method.
         available_machine_ids = fields.Many2many(MODEL_MACHINE, compute="_compute_available_machine_ids")
         # The machine whose day is pushed back.
         machine_id = fields.Many2one(MODEL_MACHINE, required=True, domain="[('id', 'in', available_machine_ids)]")
@@ -72,8 +72,9 @@ class MachineBookingPush(models.TransientModel, MachineBookingPushBase):
         return booking.method_id or booking.sample_test_id.way_id.method_id
 
     def _linked_machines(self, booking):
+        """The machines in use that run the urgent booking's method; one under repair or retired takes no booking."""
         links = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "=", self._urgent_method(booking).id)])
-        return links.machine_id
+        return links.machine_id.filtered(lambda machine: machine.status == "in_use")
 
     def _urgent_length(self, booking, machine):
         """How long the urgent test takes on the machine; None when the machine is not linked to its method."""

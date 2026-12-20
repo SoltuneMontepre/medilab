@@ -35,8 +35,6 @@ model TestParameter {
   scope_lines       AccreditationScopeLineParameter[]
   /// People the Lab Head authorized to test the parameter.
   authorizations    ParameterAuthorization[]
-  /// Result file columns holding the parameter's measured value.
-  result_file_columns ResultFileColumn[]
 
   @@index([main_group_id])
   @@map("medilab_test_parameter")
@@ -133,6 +131,12 @@ model Regulation {
   name              Json
   /// The ministry or body that issued the regulation.
   issuing_authority String?                @db.VarChar
+  /// The document that issued the regulation, such as Circular 41/2018/TT-BYT.
+  issuing_document  String?                @db.VarChar
+  /// Web address of the official text, starting with http:// or https://.
+  official_url      String?                @db.VarChar
+  /// The regulation that replaces this one; never the regulation itself.
+  superseded_by_id  Int?
   /// First day the regulation is in force; empty means in force from any date.
   valid_from        DateTime?              @db.Date
   /// Last day the regulation is in force; empty means in force until any date.
@@ -151,7 +155,12 @@ model Regulation {
   samples           Sample[]
   /// Results compared with the regulation.
   results           TestResult[]
+  /// The regulation that replaces this one.
+  superseded_by     Regulation?            @relation("RegulationReplacement", fields: [superseded_by_id], references: [id], onDelete: Restrict)
+  /// Regulations this one replaces.
+  replaces          Regulation[]           @relation("RegulationReplacement")
 
+  @@index([superseded_by_id])
   @@map("medilab_regulation")
 }
 
@@ -182,6 +191,8 @@ model RegulationLimit {
   decimals      Int?
   /// The limit as printed on the report when it is not a number, such as "Not detected", in each language.
   limit_text    Json?
+  /// Where the regulation sets the limit, such as "Table 1, item 12", in each language.
+  clause        Json?
   /// The regulation that sets the limit.
   regulation    Regulation      @relation(fields: [regulation_id], references: [id], onDelete: Cascade)
   /// The parameter the limit applies to.
@@ -214,14 +225,26 @@ model RegulationSampleType {
   @@map("medilab_regulation_sample_type_rel")
 }
 
-/// The procedure the laboratory follows to test a parameter. Trigram indexes on code and name serve search.
+/// The procedure the laboratory follows to test a parameter: a standard or an in-house method. Trigram indexes on code and name serve search.
 model TestingMethod {
   /// Row identifier.
   id         Int               @id @default(autoincrement())
-  /// Unique standard reference of the method, such as TCVN 6187-1:2009.
+  /// Unique reference of the method: the code of a standard, such as TCVN 6187-1:2009, or of an in-house procedure.
   code       String            @unique @db.VarChar
   /// Title of the standard in each language, such as "Water quality — Detection of coliforms".
   name       Json
+  /// standard, a method published by a standards body, or in_house, the laboratory's own procedure; standard by default.
+  origin             String    @default("standard") @db.VarChar
+  /// The published standard an in-house method refers to, such as TCVN 10912:2015; empty for a standard.
+  reference_standard String?   @db.VarChar
+  /// Web address of the method's official text, starting with http:// or https://.
+  official_url       String?   @db.VarChar
+  /// File name of the PDF of the method's text; the file itself is an attachment.
+  document_filename  String?   @db.VarChar
+  /// True while the method has no PDF of its text.
+  document_missing   Boolean?
+  /// True while a standard has neither its official text nor its PDF, or an in-house method has neither a reference standard nor its PDF.
+  source_missing     Boolean?
   /// The testing field the method belongs to.
   field_id   Int
   /// False when the method is archived.
@@ -261,10 +284,10 @@ model TestingMethodStep {
   sequence         Int
   /// Minutes the step takes.
   duration_minutes Int
-  /// What to do in the step.
-  instruction      String
-  /// Remark on the step, such as a precaution.
-  note             String?
+  /// What to do in the step, in each language.
+  instruction      Json
+  /// Remark on the step, such as a precaution, in each language.
+  note             Json?
   /// Where the step is done.
   location_id      Int?
   /// Where the step is done.
@@ -390,14 +413,20 @@ model LocationUnavailability {
   @@map("medilab_location_unavailability")
 }
 
-/// An ISO 17025 accreditation certificate of the laboratory (Giấy chứng nhận công nhận). Trigram index on code serves search.
+/// An accreditation, registration or designation of the laboratory (Công nhận, đăng ký và chỉ định), of a kind: an ISO 17025 accreditation, a testing activity registration, a designation by a ministry, an environmental monitoring eligibility or other. Trigram indexes on code and name serve search.
 model AccreditationCertificate {
   /// Row identifier.
   id           Int                             @id @default(autoincrement())
-  /// Certificate number, such as VILAS 123.
+  /// Number of the certificate, registration or decision, such as VILAS 123.
   code         String                          @unique @db.VarChar
-  /// The body that issued the certificate.
+  /// Name of the record in each language, such as the title of the registration; the number stands for it when empty.
+  name         Json?
+  /// accreditation, testing_registration, designation, environmental_monitoring or other; accreditation by default. Accreditation, testing_registration and environmental_monitoring lock the tests outside their scope.
+  kind         String                          @default("accreditation") @db.VarChar
+  /// The body or ministry that issued the certificate, registration or designation.
   issuing_body String?                         @db.VarChar
+  /// Mark printed after the name of each parameter a valid scope line of the record covers, such as (*).
+  report_mark  String?                         @db.VarChar
   /// First day the certificate is valid; empty means valid from any date.
   valid_from   DateTime?                       @db.Date
   /// Last day the certificate is valid; empty means valid until any date.
@@ -408,29 +437,67 @@ model AccreditationCertificate {
   document_missing  Boolean?
   /// False when the certificate is archived; an archived certificate accredits nothing.
   active       Boolean                         @default(true)
+  /// True while an accreditation's last valid day has passed and its renewal is under way: its open tests are not locked and the reports of results entered meanwhile are held until a risk assessment of the lapse is approved.
+  renewal_pending Boolean?
   /// Lines of the scope.
   scope_lines  AccreditationScopeLine[]
+  /// Risk assessments of the certificate's lapses.
+  risk_assessments AccreditationRiskAssessment[] @relation("RiskAssessmentLapsedCertificate")
+  /// Risk assessments that name the certificate as the renewal.
+  renewal_assessments AccreditationRiskAssessment[] @relation("RiskAssessmentRenewedCertificate")
+  /// Open tests that only this certificate, whose renewal is pending, covers.
+  lapsed_tests SampleTest[]
+  /// Results entered while the certificate's renewal was pending.
+  lapsed_results TestResult[]
 
+  @@index([kind])
   @@map("medilab_accreditation_certificate")
 }
 
-/// A line of an accreditation certificate's scope (Dòng phạm vi công nhận): one testing method with the parameters and sample types it is accredited for. A sample type covers its narrower types.
+/// Quality assurance's assessment of an accreditation lapse (Đánh giá rủi ro gián đoạn công nhận); approving it releases the reports the lapse held.
+model AccreditationRiskAssessment {
+  /// Row identifier.
+  id                      Int                      @id @default(autoincrement())
+  /// The certificate whose renewal was pending while the results were entered.
+  lapsed_certificate_id   Int
+  /// The certificate that renews it; it must be active and valid on the day of approval.
+  renewed_certificate_id  Int?
+  /// How the lapse affects the results entered during it, and what was done about it.
+  assessment              String                   @db.Text
+  /// draft or approved; an approved assessment cannot change.
+  status                  String                   @default("draft") @db.VarChar
+  /// The person who approved the assessment.
+  approved_by_id          Int?
+  /// When the assessment was approved.
+  approved_at             DateTime?                @db.Timestamp(6)
+  /// The lapsed certificate.
+  lapsed_certificate      AccreditationCertificate  @relation("RiskAssessmentLapsedCertificate", fields: [lapsed_certificate_id], references: [id], onDelete: Restrict)
+  /// The renewed certificate.
+  renewed_certificate     AccreditationCertificate? @relation("RiskAssessmentRenewedCertificate", fields: [renewed_certificate_id], references: [id], onDelete: Restrict)
+  /// The approver.
+  approved_by             Person?                  @relation("RiskAssessmentApprover", fields: [approved_by_id], references: [id], onDelete: Restrict)
+
+  @@index([lapsed_certificate_id])
+  @@map("medilab_accreditation_risk_assessment")
+}
+
+/// A line of the scope of an accreditation, registration or designation (Dòng phạm vi): one testing method with the parameters and sample types it covers. A sample type covers its narrower types.
 model AccreditationScopeLine {
   /// Row identifier.
   id             Int                                @id @default(autoincrement())
   /// The certificate whose scope the line belongs to.
   certificate_id Int
-  /// The testing method the line accredits.
+  /// The testing method the line covers.
   method_id      Int
-  /// True while the line names no parameter or no sample type, so it accredits nothing until an administrator completes it, as the method-only lines of earlier certificates do; worked out, never set by hand.
+  /// True while the line names no parameter or no sample type, so it covers nothing until an administrator completes it, as the method-only lines of earlier certificates and registrations do; worked out, never set by hand.
   to_confirm     Boolean                            @default(false)
   /// The certificate.
   certificate    AccreditationCertificate           @relation(fields: [certificate_id], references: [id], onDelete: Cascade)
   /// The testing method.
   method         TestingMethod                      @relation(fields: [method_id], references: [id], onDelete: Restrict)
-  /// Parameters the line accredits with its method.
+  /// Parameters the line covers with its method.
   parameters     AccreditationScopeLineParameter[]
-  /// Sample types the line accredits with its method.
+  /// Sample types the line covers with its method.
   sample_types   AccreditationScopeLineSampleType[]
 
   @@index([certificate_id])
@@ -566,8 +633,6 @@ model MeasurementUnit {
   expected_sampling ExpectedSampling[]
   /// Sample portions whose amount is in this unit.
   sample_portions   SamplePortion[]
-  /// Result file columns whose values are in the unit.
-  result_file_columns ResultFileColumn[]
 
   @@index([category_id])
   @@map("medilab_measurement_unit")
@@ -622,8 +687,6 @@ model ParameterMethod {
   subcontractor    Subcontractor?  @relation(fields: [subcontractor_id], references: [id], onDelete: Restrict)
   /// The department that tests it in-house.
   department       Department?     @relation(fields: [department_id], references: [id], onDelete: Restrict)
-  /// Quality registration dossiers that cover it.
-  registrations    QualityRegistrationParameterMethod[]
   /// Sample tests done this way.
   sample_tests     SampleTest[] @relation("SampleTestWay")
   /// Sample tests whose customer accepted it.
@@ -770,10 +833,6 @@ model Machine {
   active                Boolean                @default(true)
   /// True when a result measured on the machine is sent only once a file of its sample's folders is linked to it.
   raw_data_required     Boolean                @default(false)
-  /// The format of the files the machine saves, which a result's value is read from; empty when none is read.
-  result_file_format_id Int?
-  /// The format of the files the machine saves.
-  result_file_format    ResultFileFormat?      @relation(fields: [result_file_format_id], references: [id], onDelete: Restrict)
   /// Calibration, maintenance and repair records of the machine.
   services              MachineService[]
   /// Testing methods the machine runs, with the duration and capacity of each.
@@ -791,54 +850,7 @@ model Machine {
 
   @@index([next_calibration_date])
   @@index([location_id])
-  @@index([result_file_format_id])
   @@map("medilab_machine")
-}
-
-/// Định Dạng Tệp Kết Quả: how the table a machine saves as text is read: its separators, the column of the lab code and the column of each parameter.
-model ResultFileFormat {
-  /// Row identifier.
-  id                Int                @id @default(autoincrement())
-  /// Name of the format, unique, such as the instrument's export it reads.
-  name              String             @unique @db.VarChar
-  /// comma, semicolon or tab: the character between the columns of the file.
-  delimiter         String             @db.VarChar
-  /// point or comma: the character before the decimals of a number in the file.
-  decimal_separator String             @db.VarChar
-  /// Header of the column holding each row's lab code, compared without diacritics, letter case or punctuation.
-  sample_column     String             @db.VarChar
-  /// False when the format is archived.
-  active            Boolean            @default(true)
-  /// The column of each parameter the file holds.
-  columns           ResultFileColumn[]
-  /// The machines whose files are in this format.
-  machines          Machine[]
-
-  @@map("medilab_result_file_format")
-}
-
-/// Cột Tệp Kết Quả: the column of a result file format holding one parameter's measured value, and its unit.
-model ResultFileColumn {
-  /// Row identifier.
-  id           Int              @id @default(autoincrement())
-  /// The format the column belongs to.
-  format_id    Int
-  /// The parameter whose measured value the column holds.
-  parameter_id Int
-  /// Header of the column, compared without diacritics, letter case or punctuation, such as nong_do_ppb.
-  column       String           @db.VarChar
-  /// The unit of the values in the column; empty when they are in the unit of the result.
-  unit_id      Int?
-  /// The format the column belongs to.
-  format       ResultFileFormat @relation(fields: [format_id], references: [id], onDelete: Cascade)
-  /// The parameter whose value the column holds.
-  parameter    TestParameter    @relation(fields: [parameter_id], references: [id], onDelete: Restrict)
-  /// The unit of the values in the column.
-  unit         MeasurementUnit? @relation(fields: [unit_id], references: [id], onDelete: Restrict)
-
-  @@unique([format_id, parameter_id])
-  @@index([parameter_id])
-  @@map("medilab_result_file_column")
 }
 
 /// One calibration, maintenance or repair of a machine, done or planned. Only done records give the next calibration and maintenance dates.
@@ -977,51 +989,6 @@ model ChemicalMethod {
   @@id([chemical_id, method_id])
   @@index([method_id])
   @@map("medilab_chemical_method_rel")
-}
-
-/// A quality registration dossier with an authority that covers some ways of testing; its mark is printed after the parameter name on the report. Trigram indexes on code and name serve search.
-model QualityRegistration {
-  /// Row identifier.
-  id                Int                                  @id @default(autoincrement())
-  /// Unique code of the dossier; filled from a sequence when left empty.
-  code              String                               @unique @db.VarChar
-  /// Dossier name in each language.
-  name              Json
-  /// The ministry or body the dossier is registered with.
-  issuing_authority String?                              @db.VarChar
-  /// First day the registration is valid.
-  valid_from        DateTime?                            @db.Date
-  /// Last day the registration is valid; it counts as expired after this date.
-  valid_until       DateTime?                            @db.Date
-  /// File name of the PDF of the document; the file itself is an attachment.
-  document_filename String?                @db.VarChar
-  /// True while the record has no PDF of its document.
-  document_missing  Boolean?
-  /// Mark printed after the name of each covered parameter on the report, such as (*).
-  report_mark       String?                              @db.VarChar
-  /// False when the dossier is archived.
-  active            Boolean                              @default(true)
-  /// Parameter and method pairs the dossier covers.
-  parameter_methods QualityRegistrationParameterMethod[]
-
-  @@index([valid_until])
-  @@map("medilab_quality_registration")
-}
-
-/// Links quality registration dossiers to the parameter and method pairs they cover.
-model QualityRegistrationParameterMethod {
-  /// The dossier.
-  registration_id     Int
-  /// A parameter and method pair it covers.
-  parameter_method_id Int
-  /// The dossier.
-  registration        QualityRegistration @relation(fields: [registration_id], references: [id], onDelete: Cascade)
-  /// The parameter and method pair.
-  parameter_method    ParameterMethod     @relation(fields: [parameter_method_id], references: [id], onDelete: Restrict)
-
-  @@id([registration_id, parameter_method_id])
-  @@index([parameter_method_id])
-  @@map("medilab_quality_registration_parameter_method_rel")
 }
 
 /// A company or individual who asks the laboratory for tests. Their details and their people are their contact; people who use the customer portal have Odoo users.
@@ -1348,6 +1315,18 @@ model SampleTest {
   emergency_outsource_reason String?   @db.Text
   /// True while the test's way is in-house and a line of an active certificate valid that day, in the company time zone, covers its method, its parameter and its sample's type or one of that type's ancestors. Worked out again while the test is open; an approved or cancelled test keeps the mark it had then.
   is_accredited       Boolean          @default(false)
+  /// True while the laboratory has a certificate and no valid certificate, nor one whose renewal is pending, covers the test's in-house way; kept as it was once the test is approved or cancelled.
+  outside_accreditation Boolean?
+  /// True while the test is outside the accreditation scope, open and not unlocked: it is not planned, booked or measured.
+  accreditation_locked Boolean?
+  /// The Lab Head who unlocked the test outside the accreditation scope.
+  accreditation_unlocked_by_id Int?
+  /// When the Lab Head unlocked the test.
+  accreditation_unlocked_at DateTime? @db.Timestamp(6)
+  /// Why the Lab Head unlocked the test.
+  accreditation_unlock_reason String? @db.Text
+  /// The certificate whose renewal is pending that alone covers the open test; empty once a valid certificate covers it.
+  lapsed_certificate_id Int?
   /// Tester or head of department who marked the test urgent.
   marked_urgent_by_id Int?
   /// The sample tested.
@@ -1362,6 +1341,10 @@ model SampleTest {
   cancelled_by        Person?          @relation("SampleTestCanceller", fields: [cancelled_by_id], references: [id], onDelete: Restrict)
   /// Tester or head of department who marked the test urgent.
   marked_urgent_by    Person?          @relation("SampleTestUrgencyMarker", fields: [marked_urgent_by_id], references: [id], onDelete: Restrict)
+  /// The Lab Head who unlocked the test.
+  accreditation_unlocked_by Person?    @relation("SampleTestAccreditationUnlocker", fields: [accreditation_unlocked_by_id], references: [id], onDelete: Restrict)
+  /// The certificate whose lapse the test relies on.
+  lapsed_certificate  AccreditationCertificate? @relation(fields: [lapsed_certificate_id], references: [id], onDelete: SetNull)
   /// Results of the test, the latest entered first.
   results             TestResult[]
   /// Machine bookings for the test.
@@ -1379,6 +1362,9 @@ model SampleTest {
   @@index([status])
   @@index([outsourcing_suggested])
   @@index([tester_not_free])
+  @@index([outside_accreditation])
+  @@index([accreditation_locked])
+  @@index([lapsed_certificate_id])
   @@map("medilab_sample_test")
 }
 
@@ -1427,6 +1413,8 @@ model TestResult {
   limit_decimals Int?
   /// Limit as text, copied from the sample's regulation, in each language.
   limit_text     Json?
+  /// Clause that sets the limit, copied from the sample's regulation, in each language.
+  limit_clause   Json?
   /// The Odoo user who entered the result: a lab QA, or a subcontractor's user for an outsourced test.
   entered_by_id  Int
   /// When the result was entered, which is when the measurement counts as done.
@@ -1437,12 +1425,6 @@ model TestResult {
   machine_id     Int?
   /// When the measurement started, taken from the booking's start and correctable by the lab QA.
   started_at     DateTime?
-  /// The linked file version the value was read from; empty when the tester typed the value.
-  source_version_id Int?
-  /// The line of that file the value was read from, header first.
-  source_line    Int?
-  /// The file version the value was read from.
-  source_version LaboratoryFileVersion? @relation(fields: [source_version_id], references: [id], onDelete: Restrict)
   /// True when the machine broke down or lost calibration during the booking, so the result keeps the data recorded until then.
   is_interrupted Boolean          @default(false)
   /// usable, retest or more_sample: the head of department's assessment of an interrupted result; empty until assessed and for a result not interrupted.
@@ -1467,6 +1449,10 @@ model TestResult {
   is_replaced    Boolean          @default(false)
   /// The sample test measured. A result cannot be deleted through its sample test, sample or request.
   sample_test    SampleTest       @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
+  /// The certificate whose renewal was pending when the result was entered; empty when a valid certificate covered the test.
+  lapsed_certificate_id Int?
+  /// The lapsed certificate.
+  lapsed_certificate AccreditationCertificate? @relation(fields: [lapsed_certificate_id], references: [id], onDelete: Restrict)
   /// The Odoo user who entered the result.
   entered_by     User             @relation(fields: [entered_by_id], references: [id], onDelete: Restrict)
   /// The booking the measurement ran in.
@@ -1500,7 +1486,6 @@ model TestResult {
   @@index([booking_id])
   @@index([parameter_method_id])
   @@index([status])
-  @@index([source_version_id])
   @@map("medilab_test_result")
 }
 
@@ -1546,6 +1531,10 @@ model Person {
   cancelled_sample_tests SampleTest[] @relation("SampleTestCanceller")
   /// Sample tests the person marked urgent.
   urgent_marked_sample_tests SampleTest[] @relation("SampleTestUrgencyMarker")
+  /// Tests outside the accreditation scope the person unlocked.
+  accreditation_unlocked_sample_tests SampleTest[] @relation("SampleTestAccreditationUnlocker")
+  /// Accreditation risk assessments the person approved.
+  approved_accreditation_risk_assessments AccreditationRiskAssessment[] @relation("RiskAssessmentApprover")
   /// Machine bookings the person runs.
   bookings      MachineBooking[] @relation("BookingTester")
   /// Proposed bookings of unassigned tasks whose plan holds the person's time.
@@ -2006,7 +1995,9 @@ model SigningCertificate {
   /// When VNPT SmartCA last reported the certificate.
   checked_at         DateTime?
   /// The PDFs signed with the certificate.
-  digital_signatures DigitalSignature[]
+  digital_signatures   DigitalSignature[]
+  /// The signings with the certificate waiting for the certificate holder in the VNPT SmartCA app.
+  signing_transactions SigningTransaction[]
 
   @@index([fingerprint])
   @@map("medilab_signing_certificate")
@@ -2036,6 +2027,40 @@ model DigitalSignature {
 
   @@unique([document_model, document_id, document_version])
   @@map("medilab_digital_signature")
+}
+
+/// A signing transaction (giao dịch ký số) started on Medilab Mobile: sent to the certificate holder's VNPT SmartCA app, kept with what finishing it needs until the phone or the signing job checks it, then deleted. The prepared PDF is an Odoo attachment of the prepared_pdf field.
+/// Points to its document by document_model and document_id. Unique on (document_model, document_id, document_version).
+model SigningTransaction {
+  /// Row identifier.
+  id                Int                @id @default(autoincrement())
+  /// Technical name of the model of the document being signed, such as medilab.test.report.
+  document_model    String             @db.VarChar
+  /// Id of the document being signed.
+  document_id       Int
+  /// Version of the document whose PDF is being signed.
+  document_version  Int
+  /// SHA-256 of the unsigned PDF, which tells whether the document still signs the same PDF.
+  source_hash       String             @db.VarChar
+  /// The laboratory's certificate the signing names.
+  certificate_id    Int
+  /// Offset in the prepared PDF where the hexadecimal contents of the signature start.
+  contents_start    Int
+  /// Offset in the prepared PDF where the hexadecimal contents of the signature end.
+  contents_end      Int
+  /// DER of the CMS signed attributes whose SHA-256 VNPT SmartCA signs.
+  signed_attributes Bytes
+  /// The id MediLab gave the signing, which its status is checked by.
+  transaction_id    String             @db.VarChar
+  /// The code VNPT SmartCA gave the signing, which opens it in the VNPT SmartCA app.
+  tran_code         String             @db.VarChar
+  /// When VNPT SmartCA stops waiting for the certificate holder's confirmation.
+  expires_at        DateTime
+  /// The laboratory's certificate the signing names.
+  certificate       SigningCertificate @relation(fields: [certificate_id], references: [id], onDelete: Restrict)
+
+  @@unique([document_model, document_id, document_version])
+  @@map("medilab_signing_transaction")
 }
 
 /// A kind of task, such as sample collection or testing a parameter, and how its tasks are created and routed. Task types come with the modules; on the screen only their route, role and default deadline change. Trigram indexes on code and name serve search.
@@ -3639,8 +3664,6 @@ model LaboratoryFileVersion {
   restored_from      LaboratoryFileVersion? @relation("VersionRestore", fields: [restored_from_id], references: [id], onDelete: Restrict)
   /// Versions restored from this one.
   restores           LaboratoryFileVersion[] @relation("VersionRestore")
-  /// Results measured into this version.
-  results            TestResult[]
   /// The user who saved the version.
   user               User           @relation("VersionAuthor", fields: [user_id], references: [id], onDelete: Restrict)
   /// The device it came from.

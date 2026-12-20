@@ -152,6 +152,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/support/support_request.py:0
 #: code:addons/sol_commerce/models/support/support_request_mobile.py:0
+#: code:addons/sol_commerce/models/support/support_request_report.py:0
 msgid "%s is closed."
 msgstr ""
 
@@ -2320,6 +2321,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 msgid "Comment"
 msgstr ""
 
@@ -2707,6 +2709,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__customer_id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__customer_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
@@ -2821,6 +2824,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__date
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
 msgid "Date"
@@ -3204,6 +3208,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_ir_http__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3894,6 +3900,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__id
 #: model:ir.model.fields,field_description:sol_commerce.field_res_partner__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__id
+#: model:ir.model.fields,field_description:sol_commerce.field_ir_http__id
 msgid "ID"
 msgstr ""
 
@@ -4701,7 +4710,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
-msgid "Not accredited"
+msgid "Not accredited: waits for the Lab Head's unlock"
 msgstr ""
 
 #. module: sol_commerce
@@ -6482,6 +6491,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_rating_rating
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 msgid "Rating"
 msgstr ""
 
@@ -7184,6 +7194,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
@@ -7348,6 +7359,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Samples: %s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
+msgid "Satisfaction"
 msgstr ""
 
 #. module: sol_commerce
@@ -7749,6 +7765,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_support_request
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__support_request_id
 msgid "Support Request"
 msgstr ""
 
@@ -9320,7 +9337,9 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "tests print without the accreditation or quality registration mark."
+msgid ""
+"tests print without the accreditation mark or the mark of a registration or "
+"designation."
 msgstr ""
 
 #. module: sol_commerce
@@ -9528,6 +9547,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_code
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__report_code
 msgid "Report"
 msgstr ""
 
@@ -10225,4 +10245,99 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
 msgid "Post the missing payments before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_report.py:0
+msgid "Report %(report)s of order %(order)s is revised and replaces report %(replaced)s, which is no longer valid. Download the revised report from your portal."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/change_request_raise.py:0
+msgid "A support request asks for a correction of its order's report only."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__change_request_ids
+msgid "Change Requests"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/change_request_raise.py:0
+msgid ""
+"Change request %(code)s asks the laboratory to correct report %(report)s: "
+"%(change)s"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__correction_summary
+msgid "Corrections"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+msgid "Request Correction"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/support_request_report.py:0
+msgid "Support request %(request)s: %(subject)s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/support/support_request_report.py:0
+msgid "The order of this request has no issued report to correct."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_change_request
+msgid "Change Request"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_change_request_raise
+msgid "Raise a Change Request"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid ""
+"Choose a sample type in the Expected Samples tab for these items before sending the quotation:\n"
+"%s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Delivered to"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report delivery"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report language"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_search
+msgid "To Confirm"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "You pay the amount still needed."
 msgstr ""

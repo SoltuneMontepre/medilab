@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.signing import VERIFICATION_QR_PIXELS, VERIFICATION_TOKEN_BYTES, VERIFY_PATH
 from odoo.addons.sol_laboratory.models.testing.test_report import CURRENT_STATUSES, ISSUED_STATUSES, file_stem
+from odoo.addons.sol_laboratory.services.public_url import public_base_url
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -39,9 +40,9 @@ class TestReport(models.Model, TestReportBase):
         return super().create(vals_list)
 
     def _verification_url(self):
-        """The address of the report's verification page."""
+        """The public address of the report's verification page."""
         self.ensure_one()
-        return f"{self.get_base_url()}{VERIFY_PATH}/{self.sudo().verification_token}"
+        return f"{public_base_url(self.env)}{VERIFY_PATH}/{self.sudo().verification_token}"
 
     def _verification_qr(self):
         """The PNG of the QR code of the report's verification address."""

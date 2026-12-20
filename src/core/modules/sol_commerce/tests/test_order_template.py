@@ -99,7 +99,6 @@ class TestOrderTemplate(TemplateCase):
             "accepted_at",
             "confirmed_at",
             "payment_deadline",
-            "committed_date",
             "quotation_ids",
             "sample_ids",
             "invoice_ids",
@@ -108,6 +107,8 @@ class TestOrderTemplate(TemplateCase):
             "reordered_from_id",
         ):
             self.assertFalse(order[field], field)
+        # The lines get their only sample type, so the expected return date is estimated afresh, not copied.
+        self.assertEqual(order.committed_date, order._earliest_return_date())
         self.assertEqual(order._catalog_lines().mapped("discount"), [0, 0])
         self.assertEqual(order.quotation_sent_count, 0)
         self.assertEqual(counts, {model: dynamic_model(self.env, model).search_count([]) for model in counts})
@@ -175,4 +176,5 @@ class TestOrderTemplate(TemplateCase):
         order = self.env["sale.order"].browse(result["res_id"])
         self.assertEqual(order.state, "draft")
         self.assertGreater(assert_instance(order.date_order, _datetime_types.date).year, 2020)
-        self.assertFalse(order.advance_method or order.committed_date or order.payment_deadline)
+        self.assertFalse(order.advance_method or order.payment_deadline)
+        self.assertEqual(order.committed_date, order._earliest_return_date())

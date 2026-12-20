@@ -23,7 +23,7 @@ export function odooTime(milliseconds) {
   return new Date(milliseconds).toISOString().slice(0, 19).replace("T", " ");
 }
 
-// A sample of a confirmed order, of the water, bottled by default, with one test of the parameter, received and scanned
+// A sample of a confirmed order, of the water, domestic by default, with one test of the parameter, received and scanned
 // by its department, whose testing task the head of department assigned to a person. `accepted` is the external ID of
 // the way of testing the customer accepted, which the test keeps to; `regulation` is the external ID of the regulation
 // the sample is compared with. Yields the sample with its code and its test, which carries its testing task.
@@ -33,7 +33,7 @@ export const assignedSample = helper("assignedSample", function assignedSample({
   regulation,
   person = PEOPLE.tester,
   days = 30,
-  water = WATERS.bottled,
+  water = WATERS.domestic,
 } = {}) {
   const sample = { model: "medilab.sample" };
   confirmedRequest({

@@ -280,3 +280,94 @@ class TestDigitalSigning(SigningCase):
         self.assertFalse(self.issued_messages(report))
         with self.assertRaises(UserError):
             self.as_person(report, self.courier).action_retry_digital_signing()
+
+    def refusal(self, call):
+        """The error a call that meets a refusal shows. Odoo's assertRaises rolls back the separate transaction that
+        records the refusal, so the error is caught here."""
+        refusal = None
+        with self.registry_test_mode():
+            try:
+                call()
+            except UserError as error:
+                refusal = error
+        if refusal is None:
+            self.fail("The call did not fail.")
+        self.env.invalidate_all()
+        return str(refusal)
+
+    def refused_activity(self, report):
+        job = self.env.ref(SIGNING_JOB)
+        return self.env["mail.activity"].search(
+            [
+                ("res_model", "=", job._name),
+                ("res_id", "=", job.id),
+                ("summary", "like", self.signing_items(report).item_key),
+            ]
+        )
+
+    def test_the_app_shows_the_report_number_and_its_customer(self):
+        report = self.issue()
+
+        description = self.smartca.signings()[0][1]["transaction_desc"]
+        self.assertEqual(description, f"{report.code} – {self.customer.name}")
+        self.customer.name = "Công ty " + "Nước Uống Sạch " * 10
+        description = assert_instance(report._digital_signing_description(), str)
+        self.assertEqual(len(description), 100)
+        self.assertTrue(description.startswith(f"{report.code} – Công ty Nước Uống Sạch"))
+        self.assertTrue(description.endswith("…"))
+
+    def test_a_refused_signing_is_not_retried_by_the_job(self):
+        self.smartca.refusing = True
+
+        report = self.issue()
+
+        item = self.signing_items(report)
+        self.assertEqual((item.status, item.attempts), ("failed", 1))
+        self.assertIn("refused", item.last_error or "")
+        self.assertEqual(report.status, "pending_signing")
+        self.assertTrue(report.digital_signing_pending)
+        self.assertTrue(self.refused_activity(report))
+        self.env.ref(SIGNING_JOB)._run_batch()
+        self.assertEqual(len(self.smartca.signings()), 1)
+        self.assertEqual(item.status, "failed")
+
+    def test_the_job_gives_up_at_once_when_the_holder_refuses(self):
+        self.smartca.down = True
+        report = self.issue()
+        self.smartca.down = False
+        self.smartca.refusing = True
+
+        self.env.ref(SIGNING_JOB)._run_batch()
+
+        item = self.signing_items(report)
+        self.assertEqual((item.status, item.attempts), ("failed", 1))
+        self.assertTrue(self.refused_activity(report))
+        self.assertEqual(len(self.smartca.signings()), 1)
+        self.assertTrue(report.digital_signing_pending)
+
+    def test_a_refusal_while_printing_stops_the_queued_signing(self):
+        self.smartca.down = True
+        report = self.issue()
+        self.smartca.down = False
+        self.smartca.refusing = True
+
+        self.assertIn("refused", self.refusal(lambda: self.print_pdf(report, self.courier)))
+
+        self.assertEqual(self.signing_items(report).status, "failed")
+        self.env.ref(SIGNING_JOB)._run_batch()
+        self.assertEqual(len(self.smartca.signings()), 1)
+
+    def test_a_person_retries_a_refused_signing_by_hand(self):
+        self.smartca.refusing = True
+        report = self.issue()
+        retry = self.as_person(report, self.courier).action_retry_digital_signing
+
+        self.assertIn("refused", self.refusal(retry))
+        self.assertEqual((self.signing_items(report).status, self.signing_items(report).attempts), ("failed", 2))
+        self.smartca.refusing = False
+        retry()
+
+        self.assertEqual(len(self.smartca.signings()), 3)
+        self.assertEqual(report.status, "issued")
+        self.assertEqual(report.attachment_id, self.digital_signature(report).attachment_id)
+        self.assertEqual(len(self.issued_messages(report)), 1)

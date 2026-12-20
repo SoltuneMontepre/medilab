@@ -28,6 +28,8 @@ STATE_CALIBRATION = "calibration_overdue"
 STATE_REPAIR = "under_repair"
 STATE_RETIRED = "retired"
 STATE_AVAILABLE = "available"
+# The live states of a machine that is kept but cannot run tests.
+OUT_OF_USE_STATES = (STATE_MAINTENANCE, STATE_CALIBRATION, STATE_REPAIR)
 # The live states of a machine, worst first.
 STATE_ORDER = (
     STATE_OVERRUN,

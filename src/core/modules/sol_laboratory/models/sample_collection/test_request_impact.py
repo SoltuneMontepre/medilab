@@ -39,7 +39,8 @@ MOVE_COMMITMENT = "commitment"
 
 # Yêu Cầu Thử Nghiệm: what accepting a priority request would do to the laboratory's work. One simulation places the
 # order behind all held work, ahead of the work an urgent order goes before, and ahead of the scheduled bookings that may
-# move; comparing the three tells which work moves and whether it still finishes in time. It only reads.
+# move; comparing each with where the same work goes without the order tells which work moves and whether it still
+# finishes in time. It only reads.
 class TestRequestImpact(models.Model, TestRequestImpactBase):
     _inherit = MODEL_TEST_REQUEST
 
@@ -55,11 +56,12 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
                 return {"reason": REASON_LAB_DATA_INCOMPLETE}
         behind = self._impact_run(items, start, ahead=False)
         ahead = self._impact_run(items, start, ahead=True)
+        baseline = self._impact_run(items, start, ahead=True, with_order=False)
         runs = {
             "reason": False,
             "behind": self._impact_date(behind, start),
             "ahead": self._impact_date(ahead, start),
-            "ahead_rows": self._impact_rows(behind, ahead),
+            "ahead_rows": self._impact_rows(baseline, ahead),
             "lifted": False,
             "lifted_rows": [],
             "incoming": self._incoming_rows(behind),
@@ -69,7 +71,7 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
         if lift and ahead["lifted_candidates"]:
             lifted = self._impact_run(items, start, ahead=True, lift=True)
             runs["lifted"] = self._impact_date(lifted, start)
-            runs["lifted_rows"] = self._impact_rows(behind, lifted)
+            runs["lifted_rows"] = self._impact_rows(baseline, lifted)
             runs["lifted_incoming"] = self._incoming_rows(lifted)
         runs["ahead_incoming"] = self._incoming_rows(ahead)
         return runs
@@ -145,11 +147,12 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
         return self._return_date_after(max(days), margin)
 
     @api.model
-    def _impact_run(self, items, start, ahead, lift=False):
+    def _impact_run(self, items, start, ahead, lift=False, with_order=True):
         """Place the held work and the order's tests, as urgent work when ahead, in the order the plan would. Behind, every
         proposed booking holds its slot and every expected test comes first. Ahead, the order goes after urgent and
         pinned work, and the proposed bookings and expected tests that come after it are placed again behind it; with
         lift, so are the department's scheduled bookings that have not started, are not pinned and are not urgent.
+        Without the order, only the work Ahead places again is placed, where it would go if the order never came.
         Returns the latest in-house finish, the latest subcontracted return, the ways without a slot, the slot of each
         item, and for each other test placed again, the entry and its slot."""
         input_items = [(key, way.sudo()) for key, way in items]
@@ -179,11 +182,12 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
         before_items = sorted(before_items, key=self._held_key)
         entries = self._held_entries(before_items)
         way_map = {way.id: way for _test, way, _arrival in held_items}
-        for _key, way in input_items:
+        order_items = input_items if with_order else []
+        for _key, way in order_items:
             if not way.subcontractor_id:
                 way_map[way.id] = way
         samples = {}
-        for key, way in input_items:
+        for key, way in order_items:
             if way.subcontractor_id:
                 continue
             if key not in samples:
@@ -211,12 +215,9 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
         others = {}
         for index, (_kind, test, booking) in enumerate(trailing_refs, start=order_end):
             others[("booking", booking.id) if booking else ("test", test.id)] = (test, booking, placed[index])
-        if not ahead:
-            for index, (test, _way, _arrival) in enumerate(before_items):
-                others["test", test.id] = (test, False, placed[index])
         zone_day = self.env[MODEL_SAMPLE_TEST]._local_day(start)
         finish, returned, missing, slots = False, False, [], []
-        for _key, way in input_items:
+        for _key, way in order_items:
             if way.subcontractor_id:
                 returned = max(returned or date.min, self._date_after_working_days(zone_day, way.turnaround_days))
                 continue
@@ -296,16 +297,18 @@ class TestRequestImpact(models.Model, TestRequestImpactBase):
         ]
 
     @api.model
-    def _impact_rows(self, behind, ahead):
-        """A row for each other test that the ahead run places later than behind it: a scheduled booking it moves, a test
-        it moves past its internal due date when it was in time, or a test it shifts and that still finishes in time."""
+    def _impact_rows(self, baseline, ahead):
+        """A row for each other test that the ahead run places later than it would go without the order: a scheduled
+        booking it moves from its slot, a test it moves past its internal due date when it was in time, or a test it
+        shifts and that still finishes in time. A proposed booking or expected test is compared with the baseline run,
+        so one whose slot went by without starting is not counted as moved by the order."""
         rows = []
         for ref, (test, booking, slot) in ahead["others"].items():
-            if booking:
+            previous = baseline["others"].get(ref)
+            if booking and (booking.status == "scheduled" or not previous):
                 before = (booking.machine_id, booking.starts_at, booking.ends_at)
                 before_finish = booking._planned_finish()
             else:
-                previous = behind["others"].get(ref)
                 old = previous[2] if previous else False
                 before = (old.machine_id, old.starts_at, old.ends_at) if old else False
                 before_finish = old._planned_finish() if old else None

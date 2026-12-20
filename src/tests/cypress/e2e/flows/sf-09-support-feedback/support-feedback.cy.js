@@ -1,5 +1,5 @@
 import { openTab, search } from "../../../support/form";
-import { becomeVisitor, call, callAs, callRefused, randomId } from "../../../support/odoo";
+import { becomeVisitor, frontendPath, call, callAs, callRefused, randomId } from "../../../support/odoo";
 import { CUSTOMER, OTHER_CUSTOMER, SALES, openRequest, orderIn, rateOrder, unique } from "./setup";
 
 const REQUEST_FIELDS = ["code", "status", "handled_by_id"];
@@ -35,7 +35,7 @@ function signUp({ name, company, vat }) {
   cy.get("input[name=street]").type("1 Lê Lợi");
   cy.get("input[name=city]").type("Hồ Chí Minh");
   cy.get("form").filter(":has(input[name=confirm_password])").find("button[type=submit]").click();
-  cy.location("pathname").should("not.eq", "/web/signup");
+  cy.location("pathname").should("not.match", frontendPath("/web/signup"));
   return cy.wrap(login, { log: false });
 }
 
@@ -227,12 +227,20 @@ describe("SF-09 Customer support and feedback", () => {
       cy.signInAs("sales");
       cy.openRecord(order);
       openTab("feedback");
-      cy.get(".o_field_widget[name=feedback_rating] input").should("have.value", "4");
-      cy.get(".o_field_widget[name=feedback_comment] textarea").should("have.value", comment);
+      // The order shows the feedback read only, as the customer gave it.
+      cy.get(".o_field_widget[name=feedback_rating]").should("have.text", "4").find("input").should("not.exist");
+      cy.get(".o_field_widget[name=feedback_comment]").should("contain", comment).find("textarea").should("not.exist");
       // Management finds the newest feedback first.
       cy.signInAs("head_of_sales");
       cy.visit("/odoo/order-feedback");
       cy.get(".o_data_row").first().should("contain", order.name);
+      // Feedback cannot change once given, so it opens read only.
+      cy.get(".o_data_row").first().click();
+      cy.get(".o_form_sheet .o_field_widget[name=res_name]").should("contain", order.name);
+      cy.get(".o_form_sheet .o_field_widget[name=rating]").should("have.text", "4");
+      cy.get(".o_form_sheet .o_field_widget[name=feedback]").should("contain", comment);
+      cy.get(".o_form_sheet").find("input, textarea").should("not.exist");
+      cy.get(".o_form_sheet").should("not.contain", "Parent Holder").and("not.contain", "Rated Operator");
     });
   });
 

@@ -84,6 +84,7 @@ class TestSampleReturn(RequestCase):
         self.assertEqual(self.sample.status, "reported")
         self.assertEqual(len(self.sample.return_ids), 2)
         self.assertEqual(self.sample.returnable, "extras")
+        self.assertEqual(self.sample.can_return, "yes")
 
     def test_only_what_a_signed_record_lists_beyond_the_expected_samples_is_returned(self):
         self.hand_over()
@@ -94,6 +95,7 @@ class TestSampleReturn(RequestCase):
         with self.assertRaises(UserError):
             self.give_back()
         self.assertFalse(self.sample.returnable)
+        self.assertEqual(self.sample.can_return, "no")
 
     def test_a_retained_sample_cannot_be_returned_before_its_retention_ends(self):
         self.sample.write({"status": "retained", "retained_until": self.today + timedelta(days=1)})

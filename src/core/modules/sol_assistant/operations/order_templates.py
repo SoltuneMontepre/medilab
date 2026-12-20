@@ -153,8 +153,8 @@ def created(env, data):
 @assistant_operation(
     "order.from_template",
     "Create a draft order from one of a customer's order templates, found with order_template.list, as the template's "
-    "Create order button does: its selections that can still be ordered are added, the others left out. Each line's "
-    "sample type is then set with order.update.",
+    "Create order button does: its selections that can still be ordered are added, the others left out. A line that "
+    "can be ordered on only one sample type gets it; any other line's sample type is then set with order.update.",
     {
         "type": "object",
         "properties": {

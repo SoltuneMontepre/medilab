@@ -35,8 +35,12 @@ class SampleReturns(models.Model, SampleReturnsBase):
         # when nothing.
         returnable = fields.Selection(
             RETURN_KINDS,
-            string="Can Return",
+            string="Return Kind",
             compute="_compute_returnable",
+        )
+        # Yes when the sample can return something now, No otherwise.
+        can_return = fields.Selection(
+            [("yes", "Yes"), ("no", "No")], string="Can Return", compute="_compute_returnable"
         )
 
     @api.depends(
@@ -53,6 +57,7 @@ class SampleReturns(models.Model, SampleReturnsBase):
                 sample.returnable = EXTRAS
             else:
                 sample.returnable = False
+            sample.can_return = "yes" if sample.returnable else "no"
 
     def _extras_kept(self):
         """True when a signed handover record lists extra samples of the sample, which testing never uses and the sample

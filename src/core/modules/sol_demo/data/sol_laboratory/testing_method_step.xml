@@ -1,107 +1,946 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Illustrative steps that show how a procedure is laid out; they are not the text of the methods. -->
 <odoo noupdate="1">
-    <record id="demo_testing_method_step_smeww_3113b_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+    <record id="demo_testing_method_step_tcvn_6187_1_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="sequence">1</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Shake the sample and transfer the test portion into a digestion vessel.</field>
+        <field name="instruction">Mix the sample well; if the count may exceed the countable range, filter a smaller volume or a dilution, never less than 10 mL.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3113b_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+    <record id="demo_testing_method_step_tcvn_6187_1_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="sequence">2</field>
-        <field name="duration_minutes">60</field>
-        <field name="instruction">Digest the test portion with nitric acid on the hot plate.</field>
-        <field name="note">Do not let the digest boil dry.</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Filter 100 mL of sample, 250 mL for bottled water, through a sterile 0.45 µm membrane.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3113b_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+    <record id="demo_testing_method_step_tcvn_6187_1_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="sequence">3</field>
-        <field name="duration_minutes">30</field>
-        <field name="instruction">Cool the digest and make it up to volume with reagent water.</field>
-        <field name="location_id" ref="demo_location_water_point" />
+        <field name="duration_minutes">1260</field>
+        <field name="instruction">Lay the membrane on chromogenic coliform agar without trapping air, invert the dish and incubate at (36 ± 2) °C for (21 ± 3) h.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3113b_4" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+    <record id="demo_testing_method_step_tcvn_6187_1_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="sequence">4</field>
-        <field name="duration_minutes">45</field>
-        <field name="instruction">Calibrate the spectrometer with the lead standard solutions.</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Count dark-blue to violet colonies as E. coli and pink to red colonies as presumptive coliforms other than E. coli.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3113b_5" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+    <record id="demo_testing_method_step_tcvn_6187_1_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Confirm the pink to red colonies, all or at least 10, with the oxidase test; coliforms are oxidase-negative.</field>
+        <field name="note">Colonies too small or crowded are first subcultured on tryptone soya agar for (21 ± 3) h at (36 ± 2) °C.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6187_1_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Calculate E. coli and coliforms, the oxidase-negative pink to red colonies plus all blue to violet ones, per 100 mL following TCVN 9716 (ISO 8199).</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6848_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Prepare the test portion, initial suspension and decimal dilutions as TCVN 6507 (ISO 6887) describes for the product.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6848_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Pipette 1 mL of the sample or of each chosen dilution into the centre of two Petri dishes.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6848_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Pour about 15 mL of VRBL agar at 44–47 °C within 15 min of making the suspension; mix, let set, then add an overlay of about 4 mL VRBL.</field>
+        <field name="note">Include a sterility control plate.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6848_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Invert the plates and incubate at 30 °C or 37 °C as agreed for (24 ± 2) h; use 30 °C for milk products.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6848_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
         <field name="sequence">5</field>
         <field name="duration_minutes">20</field>
-        <field name="instruction">Measure the test solution and the blank, then calculate the lead content.</field>
+        <field name="instruction">On plates with 10 to 150 colonies, count purplish-red colonies of at least 0.5 mm as typical coliforms.</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
-        <field name="sequence">1</field>
+    <record id="demo_testing_method_step_tcvn_6848_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Confirm atypical colonies, five of each kind, in brilliant green lactose bile broth at the same temperature for (24 ± 2) h; gas production means coliform.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6848_7" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6848" />
+        <field name="sequence">7</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Homogenise the sample and weigh the test portion into a clean crucible.</field>
+        <field name="instruction">Calculate coliforms per g or mL from the retained plates following TCVN 6404 (ISO 7218).</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
-        <field name="sequence">2</field>
-        <field name="duration_minutes">480</field>
-        <field name="instruction">Dry and ash the test portion in the muffle furnace.</field>
-        <field name="note">Raise the furnace temperature gradually so the sample does not catch fire.</field>
-    </record>
-    <record id="demo_testing_method_step_aoac_999_11_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
-        <field name="sequence">3</field>
+    <record id="demo_testing_method_step_tcvn_7924_2_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
+        <field name="sequence">1</field>
         <field name="duration_minutes">30</field>
-        <field name="instruction">Dissolve the ash in acid and make the solution up to volume.</field>
-        <field name="location_id" ref="demo_location_water_point" />
+        <field name="instruction">Prepare the test portion, the initial suspension (10⁻¹) and further decimal dilutions as TCVN 6507-1 (ISO 6887-1) describes.</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_4" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7924_2_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Transfer 1 mL of the liquid sample or of the initial suspension, and of each further dilution, into two sterile Petri dishes, with a fresh pipette per dilution.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_7924_2_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Pour about 15 mL of TBX agar cooled to 44–47 °C into each dish within 15 min of inoculation, mix and let set on a cool level surface.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_7924_2_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
         <field name="sequence">4</field>
-        <field name="duration_minutes">45</field>
-        <field name="instruction">Calibrate the spectrometer with the lead and cadmium standard solutions.</field>
+        <field name="duration_minutes">1260</field>
+        <field name="instruction">Incubate the plates at (44 ± 1) °C for 18 h to 24 h; when stressed cells are suspected, first hold them about 4 h at 37 °C.</field>
+        <field name="note">Never exceed 45 °C.</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_5" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7924_2_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
         <field name="sequence">5</field>
         <field name="duration_minutes">20</field>
-        <field name="instruction">Measure the test solution and the blank, then calculate the content of each element.</field>
+        <field name="instruction">Count the typical blue colonies on plates with fewer than 150 typical and fewer than 300 total colonies.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3120_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
-        <field name="sequence">1</field>
+    <record id="demo_testing_method_step_tcvn_7924_2_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
+        <field name="sequence">6</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Filter the sample and acidify it with nitric acid.</field>
+        <field name="instruction">Calculate CFU per g or mL from two successive dilutions with at least one plate of 15 or more blue colonies, applying the low-count rules when fewer, and report to two significant figures.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3120_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+    <record id="demo_testing_method_step_tcvn_4882_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Prepare the test portion, initial suspension and enough decimal dilutions for the last one to give negative tubes, as TCVN 6507 describes.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4882_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
         <field name="sequence">2</field>
-        <field name="duration_minutes">60</field>
-        <field name="instruction">Digest the test portion in the microwave digester.</field>
-        <field name="note">Let the vessels cool before opening them.</field>
-        <field name="location_id" ref="demo_location_preparation_room" />
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Inoculate three double-strength lauryl sulfate tryptose broth tubes with 10 mL each, three single-strength tubes with 1 mL each, and three single-strength tubes per further dilution.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3120_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+    <record id="demo_testing_method_step_tcvn_4882_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Incubate at the agreed 30 °C or 37 °C for (24 ± 2) h and read for gas; give single-strength tubes without gas a further 24 h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4882_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Subculture every tube showing gas or masking turbidity into brilliant green lactose bile broth with a Durham tube.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4882_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Incubate the confirmation tubes at the same temperature for (24 ± 2) h, a further 24 h when no gas has formed.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4882_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4882" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Count the gas-positive confirmation tubes per dilution and read the MPN per g or mL from the TCVN 6404 tables; for detection, report presence or absence in the stated quantity.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Mix 25 g of test portion with 225 mL buffered peptone water at room temperature.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">1080</field>
+        <field name="instruction">Pre-enrich at 34–38 °C for (18 ± 2) h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Enrich selectively for (24 ± 3) h: 0.1 mL into 10 mL RVS broth, or onto MSRV agar, at 41.5 °C, and 1 mL into 10 mL MKTTn broth at 37 °C.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Streak each enrichment onto XLD agar and a second selective agar of the laboratory's choice; incubate XLD at 37 °C for (24 ± 3) h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Purify at least one typical colony per plate, up to four more if the first is negative, on nutrient agar at 34–38 °C for (24 ± 3) h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Confirm biochemically on TSI agar, urea agar and lysine decarboxylation medium at 37 °C for (24 ± 3) h; β-galactosidase and indole tests are optional.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_7" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">7</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Check self-agglutination in saline, then slide-agglutinate with polyvalent O, Vi and H antisera.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_10780_1_8" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="sequence">8</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Interpret the combined results and report Salmonella detected or not detected in the test portion.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Weigh 10 g into 90 mL Butterfield phosphate buffer, shake, rest a few minutes, shake again, and make further tenfold dilutions.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Inoculate 1 mL into each of three LST tubes for three consecutive dilutions, within 15 min of mixing.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">2880</field>
+        <field name="instruction">Incubate the LST tubes at 35 °C for (48 ± 2) h, reading gas at 24 h and 48 h, for presumptive coliforms.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">2880</field>
+        <field name="instruction">Transfer each gas-positive LST tube to BGLB broth at 35 °C for (48 ± 2) h; gas confirms coliforms.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">2880</field>
+        <field name="instruction">For E. coli, transfer the gas-positive LST tubes to EC broth in a 45.5 °C water bath and read gas at 24 h and 48 h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">2520</field>
+        <field name="instruction">Streak the gas-positive EC tubes on L-EMB agar at 35 °C for 18–24 h, then move typical dark-centred colonies to PCA slants at 35 °C for 18–24 h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_7" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">7</field>
+        <field name="duration_minutes">5760</field>
+        <field name="instruction">Gram-stain and run the IMViC tests, indole, Voges-Proskauer, methyl red and citrate, and gas from lactose; E. coli shows biotype ++-- or -+--.</field>
+        <field name="note">The citrate test takes the longest, (96 ± 2) h; the tests run in parallel.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_11039_3_8" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_11039_3" />
+        <field name="sequence">8</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Calculate the coliform MPN from the confirmed tubes and report coliforms and E. coli.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_13638_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Make the initial suspension, normally 1:10, from at least 1 g or 1 mL of mixed product in neutralising diluent, with polysorbate 80 for products not miscible with water; plate within 45 min.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_13638_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Make decimal dilutions as needed, normally with at least two dishes per dilution.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_13638_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
         <field name="sequence">3</field>
         <field name="duration_minutes">20</field>
-        <field name="instruction">Measure the digest and the blank on the ICP-OES.</field>
+        <field name="instruction">Plate by pour plate (1 mL with 15–20 mL SCDA at no more than 48 °C), spread plate (at least 0.1 mL) or membrane filtration (0.45 µm or less).</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_13638_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">4320</field>
+        <field name="instruction">Incubate the plates inverted and aerobically at (32.5 ± 2.5) °C for (72 ± 6) h; read at once or hold them refrigerated for at most 24 h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_13638_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Count plates with 30–300 colonies, membranes with 15–150.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_13638_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_13638" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Calculate CFU per g or mL, rounded to two significant figures; with no colonies report less than 1/(d × V × S).</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_12974_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Disperse at least 1 g or 1 mL of the mixed product in at least 9 mL of enrichment broth containing a validated neutraliser; use a dispersant such as polysorbate 80 for products not miscible with water and membrane filtration for filterable ones.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_12974_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">1200</field>
+        <field name="instruction">Incubate the enrichment broth at (32.5 ± 2.5) °C for at least 20 h and at most 72 h.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_12974_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Streak a loopful onto MacConkey agar and incubate it inverted at (32.5 ± 2.5) °C for 24–48 h; look for brick-red colonies.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_12974_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Gram-stain suspect colonies to confirm Gram-negative rods.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_12974_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Subculture suspect colonies on Levine EMB agar at (32.5 ± 2.5) °C for 24–48 h; a metallic sheen or a blue-black appearance indicates E. coli, confirmed by biochemical tests if needed.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_12974_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_12974" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Report E. coli present or absent in the quantity tested, with the neutraliser and the proof of method suitability.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6492_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Bring the sample bottle and the buffer solutions to the same temperature and record it; prepare the electrode as its maker instructs.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6492_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Calibrate the pH meter at two points with buffers that bracket the expected sample pH, starting with the pH 7 buffer and rinsing the electrode between buffers.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6492_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Check the calibration on fresh portions of buffer; accept it only if the reading is within 0.03 pH of the set value, and record zero point and slope.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6492_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Measure the sample, preferably in its sampling bottle, under the same conditions as the calibration, after a short stir with the stirrer stopped for the reading.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6492_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6492" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">5</field>
+        <field name="instruction">Rinse the electrode with deionised water between samples and report the pH with the measuring temperature.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3112b_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Prepare fresh mercury standards of 0 to 5 µg/L in water acidified with nitric acid, and set the spectrometer to 253.7 nm with air flowing at 2 L/min through the absorption cell.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3112b_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Put 100 mL of sample, or a dilution with no more than 5 µg/L Hg, the standards and a blank into reaction flasks and add sulfuric and nitric acids.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3112b_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">150</field>
+        <field name="instruction">Oxidise with potassium permanganate for at least 15 min, add potassium persulfate and heat for 2 h in a 95 °C water bath, then cool.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3112b_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">40</field>
+        <field name="instruction">One flask at a time, reduce the excess permanganate with sodium chloride–hydroxylamine sulfate, add stannous chloride, connect the flask to the aeration train at once and record the peak.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3112b_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3112b" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Plot peak height against the mercury standards and read the sample concentration from the curve.</field>
     </record>
     <record id="demo_testing_method_step_tcvn_6178_1" model="medilab.testing.method.step">
         <field name="method_id" ref="demo_testing_method_tcvn_6178" />
         <field name="sequence">1</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Prepare the water sample, blank and nitrite calibration solutions.</field>
+        <field name="instruction">Settle or glass-wool filter turbid samples, then pipette up to 40 mL into a 50 mL volumetric flask and bring it to 40 ± 2 mL with water; prepare a water blank the same way.</field>
     </record>
     <record id="demo_testing_method_step_tcvn_6178_2" model="medilab.testing.method.step">
         <field name="method_id" ref="demo_testing_method_tcvn_6178" />
         <field name="sequence">2</field>
-        <field name="duration_minutes">30</field>
-        <field name="instruction">Add the colour reagent and develop the sample, blank and calibration solutions together.</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Prepare the calibration series from the 1.00 mg/L nitrite working standard, 0 to 10 mL in nine flasks, each adjusted to 40 mL.</field>
         <field name="location_id" ref="demo_location_colorimetry_room" />
     </record>
     <record id="demo_testing_method_step_tcvn_6178_3" model="medilab.testing.method.step">
         <field name="method_id" ref="demo_testing_method_tcvn_6178" />
         <field name="sequence">3</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Measure the absorbance and calculate the nitrite concentration.</field>
+        <field name="instruction">Add 1.0 mL colour reagent to every flask, make up to the mark, mix and check that the pH is 1.9 ± 0.1; for coloured samples run a duplicate with phosphoric acid instead of the reagent.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6178_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Wait at least 20 min, then read the absorbance at about 540 nm against water in a cell of suitable path length.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_6178_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Subtract the blank and the colour correction, read nitrite nitrogen from the linear calibration graph and convert it to the reporting form.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3113b_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">90</field>
+        <field name="instruction">Rinse glassware with 1+1 nitric acid and water, then digest a shaken portion of the sample for total recoverable metals as Section 3030 prescribes.</field>
+        <field name="note">Do not let the digest boil dry.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3113b_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Transfer the digest to a 100 mL volumetric flask, add the matrix modifier for lead or cadmium, ammonium phosphate with magnesium nitrate, and make up to volume.</field>
+        <field name="location_id" ref="demo_location_water_point" />
+    </record>
+    <record id="demo_testing_method_step_smeww_3113b_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Set up the graphite furnace with background correction and optimise the drying, charring and atomising temperatures for each element.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3113b_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Calibrate with a blank and at least three fresh standards matched to the sample acid, each injected in triplicate.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3113b_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">40</field>
+        <field name="instruction">Inject each sample at least in duplicate; use standard additions unless known-addition recoveries of 85–115% show the matrix is free of interference, and dilute samples above the top standard.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3113b_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Calculate the concentration from the curve or the standard-additions plot, times the dilution factor.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3120_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">For dissolved metals filter and acidify the sample; for total metals digest it as Section 3030 prescribes.</field>
+        <field name="note">Let digestion vessels cool before opening them.</field>
+        <field name="location_id" ref="demo_location_preparation_room" />
+    </record>
+    <record id="demo_testing_method_step_smeww_3120_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Prepare mixed calibration standards, a calibration blank and a method blank in the same nitric and hydrochloric acid matrix, and an instrument check standard at 2 mg/L.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3120_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Warm up the ICP for 30 min, check torch and optical alignment, and calibrate with the standards and blank, rinsing at least 60 s between solutions.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3120_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">40</field>
+        <field name="instruction">Confirm that the instrument check standard reads within ±5%, then run the calibration blank, the method blank and the samples alternating with blanks.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3120_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Run the check standard again every 10 samples and the quality control samples each run; test new matrices by serial dilution or post-digestion addition.</field>
+    </record>
+    <record id="demo_testing_method_step_smeww_3120_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Correct the results for blank, dilution and spectral interference.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8122_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Homogenise the sample; dilute concentrates back to their original strength.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8122_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Dilute 5–10 mL of sample in about 75 mL of ammonium acetate buffer–methanol extraction solution in a 100 mL flask and sonicate for at least 10 min.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8122_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Clarify cloudy samples with Carrez I and II; make up to volume at 20 °C and filter through folded paper, then a 0.45 µm membrane.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8122_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Inject calibration standards of 10, 25 and 50 mg/L on a reversed-phase C8 column with UV detection at 235 nm and build the calibration curve.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8122_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">40</field>
+        <field name="instruction">Inject the test solution under the same conditions and identify benzoic and sorbic acid by their retention times against the standards.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8122_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8122" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Calculate the concentration by external standard and report it to one decimal.</field>
+    </record>
+    <record id="demo_testing_method_step_aoac_999_11_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Homogenise with non-contaminating equipment and weigh 10–20 g into an acid-cleaned quartz or platinum crucible; dry at 100 °C if the sample could boil during ashing.</field>
+    </record>
+    <record id="demo_testing_method_step_aoac_999_11_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">480</field>
+        <field name="instruction">Ash in the furnace, raising the temperature from at most 100 °C to 450 °C by no more than 50 °C/h, and hold at least 8 h or overnight.</field>
+        <field name="note">Raise the furnace temperature gradually so the sample does not catch fire.</field>
+    </record>
+    <record id="demo_testing_method_step_aoac_999_11_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">120</field>
+        <field name="instruction">If the ash is not white or grey, wet it with water, dry and ash it again at 450 °C for 1–2 h; repeat until it is fully ashed.</field>
+    </record>
+    <record id="demo_testing_method_step_aoac_999_11_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">90</field>
+        <field name="instruction">Add 5 mL 6 M hydrochloric acid, evaporate to dryness, dissolve the residue in 10–30 mL 0.1 M nitric acid, cover and leave 1–2 h, then transfer to a plastic bottle; treat two blanks alike per batch.</field>
+        <field name="location_id" ref="demo_location_water_point" />
+    </record>
+    <record id="demo_testing_method_step_aoac_999_11_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Determine Pb at 283.3 nm and Cd at 228.8 nm by graphite furnace AAS with background correction, always by the method of additions and by peak area.</field>
+    </record>
+    <record id="demo_testing_method_step_aoac_999_11_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Calculate mg/kg from the test and blank solution concentrations, volume and mass, and report replicates to two significant figures.</field>
+    </record>
+    <record id="demo_testing_method_step_h157_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h157" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">90</field>
+        <field name="instruction">Homogenise the edible part and digest a test portion under pressure with nitric acid as TCVN 9525 (EN 13805) prescribes.</field>
+    </record>
+    <record id="demo_testing_method_step_h157_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h157" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Dilute the digest to a fixed volume with water, keeping the nitric acid strength the same as in the calibration solutions.</field>
+    </record>
+    <record id="demo_testing_method_step_h157_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h157" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Prepare at least three fresh multi-element calibration solutions and a blank in matching nitric acid on the day of use.</field>
+    </record>
+    <record id="demo_testing_method_step_h157_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h157" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Calibrate the ICP-OES, measure the test solutions, and check a blank and a calibration standard every five to ten samples; each must read within ±10%.</field>
+    </record>
+    <record id="demo_testing_method_step_h157_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h157" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Check matrix effects with a known addition; if the recovery differs by more than ±10%, calibrate by standard additions.</field>
+    </record>
+    <record id="demo_testing_method_step_h157_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h157" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Calculate mg/kg from the solution concentration, digest volume, dilution factor and test portion mass.</field>
+    </record>
+    <record id="demo_testing_method_step_h114_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Comminute the laboratory sample (more than 1 kg) and homogenise a subsample; weigh 15 g into a 50 mL FEP centrifuge tube.</field>
+    </record>
+    <record id="demo_testing_method_step_h114_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Add 15 mL 1% acetic acid in acetonitrile and the internal standard, then 6 g anhydrous magnesium sulfate and 1.5 g sodium acetate; shake hard by hand for 1 min.</field>
+    </record>
+    <record id="demo_testing_method_step_h114_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Centrifuge above 1500 g for 1 min.</field>
+    </record>
+    <record id="demo_testing_method_step_h114_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Clean up the acetonitrile layer by dispersive SPE with PSA and magnesium sulfate, mix for 30 s and centrifuge for 1 min.</field>
+    </record>
+    <record id="demo_testing_method_step_h114_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Transfer the extract to a vial with triphenyl phosphate, or exchange it into toluene when large-volume injection is not available.</field>
+    </record>
+    <record id="demo_testing_method_step_h114_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h114" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">240</field>
+        <field name="instruction">Run GC/MS with matrix-matched calibration standards, a reagent blank and a spiked quality control sample in the sequence, and quantify against the matrix-matched curve.</field>
+    </record>
+    <record id="demo_testing_method_step_h170_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">90</field>
+        <field name="instruction">Grind capsules, tablets or powder, homogenise and digest a test portion under pressure with nitric acid as TCVN 9525 (EN 13805) prescribes.</field>
+    </record>
+    <record id="demo_testing_method_step_h170_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Dilute the digest to a fixed volume with water, keeping the nitric acid strength the same as in the calibration solutions.</field>
+    </record>
+    <record id="demo_testing_method_step_h170_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Prepare at least three fresh multi-element calibration solutions and a blank in matching nitric acid on the day of use.</field>
+    </record>
+    <record id="demo_testing_method_step_h170_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Calibrate the ICP-OES, measure the test solutions, and check a blank and a calibration standard every five to ten samples; each must read within ±10%.</field>
+    </record>
+    <record id="demo_testing_method_step_h170_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Check matrix effects with a known addition; if the recovery differs by more than ±10%, calibrate by standard additions.</field>
+    </record>
+    <record id="demo_testing_method_step_h170_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_h170" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Calculate mg/kg from the solution concentration, digest volume, dilution factor and test portion mass.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8900_8_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Clean all ware with a hot dilute hydrochloric–nitric acid mixture and rinse it with water just before use.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8900_8_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Weigh about 2.5 g; if it dissolves in dilute acids, dissolve it in 10% sulfuric acid and 10% hydrochloric acid and make up to 50 mL.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8900_8_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">120</field>
+        <field name="instruction">Otherwise wet-digest 2.5 g in a Kjeldahl flask with nitric and sulfuric acid, and perchloric acid if still coloured, until pale; fume off, take up in 5 N hydrochloric acid and make up to 50 mL.</field>
+        <field name="note">Work in a fume hood.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8900_8_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Set the graphite furnace for Cd at 228.8 nm and Pb at 283.3 nm with argon, with the ashing and atomising temperatures of Table 1 tuned to the instrument.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8900_8_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Have the autosampler inject 5–20 µL of working standard with modifier and blank to 25 µL to build the curve, then inject 10 µL of each test solution in triplicate.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_8900_8_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_8900_8" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Calculate mg/kg from the reading in ng, the injected volume, the flask volume and the mass.</field>
+    </record>
+    <record id="demo_testing_method_step_acm_tha_005_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_acm_tha_005" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Weigh 0.15–0.20 g of sample in duplicate into a 50 mL quartz or TFM vessel; add 3 mL concentrated nitric acid and 1 mL 30% hydrogen peroxide, plus 1 mL hydrochloric acid if talc or pigment is present, and prepare a reagent blank.</field>
+    </record>
+    <record id="demo_testing_method_step_acm_tha_005_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_acm_tha_005" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">75</field>
+        <field name="instruction">Close the vessel, let it stand about 15 min, then digest it in the microwave system with the program for the sample type.</field>
+    </record>
+    <record id="demo_testing_method_step_acm_tha_005_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_acm_tha_005" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Cool, add 20 mL deionised water, rinse vessel and lid, filter through Whatman No. 1 into a 50 mL flask and make up to volume.</field>
+    </record>
+    <record id="demo_testing_method_step_acm_tha_005_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_acm_tha_005" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Calibrate the GF-AAS with Pb standards of 5–50 µg/L and Cd standards of 0.5–5 µg/L in 0.5% nitric acid, using the magnesium nitrate–ammonium phosphate modifier.</field>
+    </record>
+    <record id="demo_testing_method_step_acm_tha_005_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_acm_tha_005" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">40</field>
+        <field name="instruction">Inject the sample solutions, diluted into range if needed, and calculate µg/g from the solution concentration, volume and mass.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4326_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Prepare the test sample as TCVN 6952 (ISO 6498) prescribes.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4326_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Dry the empty dish with its lid at 103 °C for 30 min, cool it in a desiccator and weigh it to 1 mg.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4326_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Weigh about 5 g of test sample into the dish and spread it evenly; use 10 g with sand and a glass rod for liquid, pasty or fatty feeds.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4326_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">270</field>
+        <field name="instruction">Dry at 103 °C for 4 h with no more than one dish per litre of oven volume, then cool in the desiccator and weigh.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4326_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">150</field>
+        <field name="instruction">Dry another 2 h and weigh again; a loss above 0.2% of the test portion signals a chemical reaction, and the test is then repeated in the vacuum oven at 80 °C.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4326_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4326" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Run two determinations, check that they agree within 0.2%, and report the mean to 0.1% (m/m).</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4328_1_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Weigh a test portion holding 0.005–0.2 g nitrogen, 0.5–2.0 g of dry homogeneous feed, to 1 mg into a Kjeldahl flask.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4328_1_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">60</field>
+        <field name="instruction">Add 15 g potassium sulfate, the copper catalyst and 25 mL sulfuric acid, plus 6–12 mL for each further gram of dry matter; heat gently until charring and foaming stop, then boil.</field>
+        <field name="note">Work in a fume hood.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4328_1_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">150</field>
+        <field name="instruction">Once the digest is clear blue-green, keep heating for 2 h more, then cool.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4328_1_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Dissolve the sulfates in 250–350 mL water, add boiling aids and 100 mL 33% sodium hydroxide, and distil about 150 mL into standard sulfuric acid or boric acid with mixed indicator within 30 min.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4328_1_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Titrate to the end point; run a sucrose blank and an acetanilide or tryptophan recovery check of at least 99.5% or 99.0%.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_4328_1_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Calculate nitrogen in g/kg and crude protein as 6.25 × nitrogen, and report to 0.01 g/kg or 0.1%.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_1_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_1" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Weigh 1.0 g of the plastic to 1 mg into a platinum, quartz or heat-resistant glass dish and add 2 mL sulfuric acid.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_1_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_1" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">360</field>
+        <field name="instruction">Heat slowly until white fumes stop and the sample is largely charred, then ash in an electric furnace at 450 °C; repeat the acid addition and ashing on the residue.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_1_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_1" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Add 5 mL hydrochloric acid (1→2) to the residue and evaporate on a water bath; dissolve in 20 mL 0.1 mol/L nitric acid and filter off insoluble matter to give the test solution.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_1_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_1" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Prepare cadmium and lead stock solutions of 1 mg/mL and working solutions of 5 µg/mL in 0.1 mol/L nitric acid.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_1_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_1" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Measure cadmium and lead in the test solution by graphite furnace atomic absorption and compare with the 100 µg/g limit.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_4_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Take at least four articles, wash them with acid-free detergent at 40 °C, rinse with tap and distilled water and dry them without touching the test surface.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_4_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">For flat articles trace and measure the reference surface area in dm²; seal articles that cannot be filled with silicone or paraffin as needed.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_4_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">1440</field>
+        <field name="instruction">Fill each article with 4% acetic acid to 1 mm below the overflow for deep articles or 6 mm for flat ones, cover, and leave 24 h at (22 ± 2) °C, in the dark when cadmium is determined.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_4_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Mix the leachate without abrading the surface, pipette a portion into a suitable container and analyse it promptly.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_4_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">45</field>
+        <field name="instruction">Calibrate with lead and cadmium standards in 4% acetic acid and measure the leachate by graphite furnace atomic absorption.</field>
+    </record>
+    <record id="demo_testing_method_step_qcvn_12_4_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_qcvn_12_4" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Report mg/L for deep articles and mg/dm² for flat articles and compare with the QCVN 12-4 limits for the article type.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_9333_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Comminute the laboratory sample (more than 1 kg) and homogenise a subsample; weigh 15 g into a 50 mL FEP centrifuge tube.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_9333_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Add 15 mL 1% acetic acid in acetonitrile and the internal standard, then 6 g anhydrous magnesium sulfate and 1.5 g sodium acetate; shake hard by hand for 1 min.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_9333_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Centrifuge above 1500 g for 1 min.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_9333_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Clean up the acetonitrile layer by dispersive SPE with PSA and magnesium sulfate, mix for 30 s and centrifuge for 1 min.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_9333_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">30</field>
+        <field name="instruction">Run a reagent blank and a control sample spiked at 200 ng/g through the same extraction and clean-up.</field>
+    </record>
+    <record id="demo_testing_method_step_tcvn_9333_6" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_9333" />
+        <field name="sequence">6</field>
+        <field name="duration_minutes">240</field>
+        <field name="instruction">Analyse the extracts by GC-MS or LC-MS/MS against matrix-matched calibration standards and quantify each residue.</field>
+    </record>
+    <record id="demo_testing_method_step_ddvn_v_6_2_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_ddvn_v_6_2" />
+        <field name="sequence">1</field>
+        <field name="duration_minutes">20</field>
+        <field name="instruction">Prepare the sample solution or suspension and the buffers with carbon-dioxide-free water, and bring all to the same temperature, 20–25 °C unless the monograph says otherwise.</field>
+    </record>
+    <record id="demo_testing_method_step_ddvn_v_6_2_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_ddvn_v_6_2" />
+        <field name="sequence">2</field>
+        <field name="duration_minutes">15</field>
+        <field name="instruction">Calibrate with the potassium hydrogen phthalate buffer first, then set the slope with a second buffer of Table 6.2.2.</field>
+    </record>
+    <record id="demo_testing_method_step_ddvn_v_6_2_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_ddvn_v_6_2" />
+        <field name="sequence">3</field>
+        <field name="duration_minutes">5</field>
+        <field name="instruction">Check with a third buffer between the two; it must read within 0.05 pH of its table value.</field>
+    </record>
+    <record id="demo_testing_method_step_ddvn_v_6_2_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_ddvn_v_6_2" />
+        <field name="sequence">4</field>
+        <field name="duration_minutes">10</field>
+        <field name="instruction">Immerse the electrodes in the sample at the calibration temperature and read the pH; use an alkali-resistant electrode above pH 10.</field>
+    </record>
+    <record id="demo_testing_method_step_ddvn_v_6_2_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_ddvn_v_6_2" />
+        <field name="sequence">5</field>
+        <field name="duration_minutes">5</field>
+        <field name="instruction">Measure the calibration buffer again at the end; if it differs by more than 0.05, repeat the measurements.</field>
     </record>
 </odoo>

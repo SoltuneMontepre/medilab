@@ -228,6 +228,48 @@
       "operation": ""
     },
     {
+      "id": "support_request.request_correction",
+      "phrasings": {
+        "en": [
+          "the customer says the report is wrong",
+          "ask the laboratory to correct the report from this support request",
+          "request a correction of the customer's report"
+        ],
+        "vi": [
+          "khách báo kết quả sai",
+          "khach bao ket qua sai",
+          "yêu cầu sửa phiếu kết quả từ yêu cầu hỗ trợ",
+          "yeu cau sua phieu ket qua tu yeu cau ho tro",
+          "yêu cầu phòng thí nghiệm sửa phiếu",
+          "yeu cau phong thi nghiem sua phieu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_request_correction"
+      },
+      "conditions": {
+        "states": [
+          "open",
+          "answered"
+        ],
+        "permission": "edit",
+        "who": "The request's salesperson, any salesperson while nobody handles it, and the Head of Sales.",
+        "other": "Shown when the request's order has an issued or sent report; refused while that report has an open change request or an unissued replacement."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "Asks what to change, with the request's code and subject as the reason, and raises a change request on the order's report in your name. Its code and status show in the request's Corrections field and in its chatter. The Lab Head approves or rejects it; once the replacement is issued, the customer is told the report is revised.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request_report.py:action_request_correction",
+        "sol_commerce/models/support/change_request_raise.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "support_request.reply",
       "phrasings": {
         "en": [
