@@ -803,9 +803,13 @@ class TestResult(models.Model, TestResultBase):
         return self._approval_levels()[-1:]
 
     def _approval_department(self):
-        # The department the test belongs to, also once its testing task is done, for the change requests on it, and
-        # before it has one, such as a test outsourced before a department received its sample.
-        return self.sample_test_id._testing_department()
+        # The department that sent the test to its subcontractor; else the department the test belongs to, also once its
+        # testing task is done, for the change requests on it, and before it has one, such as a test the Lab Head
+        # outsourced before a department received its sample.
+        test = self.sample_test_id
+        if test.subcontractor_id and test.outsourced_by_department_id:
+            return test.outsourced_by_department_id
+        return test._testing_department()
 
     def _approval_department_matches(self, department, person):
         # A result whose test belongs to no department, such as one the customer accepted on a subcontracted way that no

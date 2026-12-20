@@ -32114,3 +32114,13 @@ msgstr "%s việc chờ bạn"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Waiting for Me"
 msgstr "Chờ tôi xử lý"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__outsourced_by_id
+msgid "Outsourced By"
+msgstr "Người gửi thầu phụ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__outsourced_by_department_id
+msgid "Outsourcing Department"
+msgstr "Phòng ban gửi thầu phụ"

@@ -32,15 +32,16 @@ class TestResultTask(models.Model, TestResultTaskBase):
         return return_value
 
     def _open_approval_task(self):
-        """Put an approval task in the queue of the department that tests the result's way, or of the first
-        department when the test belongs to none."""
+        """Put an approval task in the queue of the department that approves the result: the one that outsourced the
+        test, else the one the test belongs to, or the first department when there is none. The person who outsourced
+        the test is given it when they may approve the result."""
         self.ensure_one()
         result = self.sudo()
         test = result.sample_test_id
-        department = test._testing_department() or self.env[MODEL_DEPARTMENT].sudo().search(
+        department = result._approval_department() or self.env[MODEL_DEPARTMENT].sudo().search(
             safe_eval(DEPARTMENT_DOMAIN), limit=1
         )
-        return self.env[MODEL_TASK]._create_for_event(
+        tasks = self.env[MODEL_TASK]._create_for_event(
             OUTSOURCED_RESULT_TRIGGER,
             document=result,
             department=department,
@@ -54,3 +55,7 @@ class TestResultTask(models.Model, TestResultTaskBase):
                 ),
             ),
         )
+        reviewer = test.outsourced_by_id
+        if reviewer.user_id and result.with_user(reviewer.user_id).approval_can_sign:
+            tasks.write({"assignee_id": reviewer.id, "assigned_by_id": reviewer.id, "status": "assigned"})
+        return tasks
