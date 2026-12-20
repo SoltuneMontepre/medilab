@@ -1,8 +1,8 @@
 # The demo registration and designation are certificates now, under names of their kind. Their records load without
 # updates, so their external ids are renamed here; the laboratory's upgrade already moved them to the certificate model.
 RENAMED = {
-    "demo_quality_registration_valid": "demo_certificate_designation",
-    "demo_quality_registration_expired": "demo_certificate_environmental_monitoring",
+    "demo_quality_registration_valid": "demo_accreditation_certificate_designation",
+    "demo_quality_registration_expired": "demo_accreditation_certificate_environmental_monitoring",
 }
 
 

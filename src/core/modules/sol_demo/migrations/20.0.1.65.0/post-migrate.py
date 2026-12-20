@@ -25,8 +25,8 @@ REGULATIONS = (
     "demo_regulation_qcvn_08",
 )
 CERTIFICATES = (
-    "demo_certificate_designation",
-    "demo_certificate_environmental_monitoring",
+    "demo_accreditation_certificate_designation",
+    "demo_accreditation_certificate_environmental_monitoring",
     "demo_accreditation_certificate_valid",
 )
 

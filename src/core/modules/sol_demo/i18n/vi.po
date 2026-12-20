@@ -1328,13 +1328,13 @@ msgstr ""
 "1 × 250 mL: 1 đến 2 vi khuẩn thì kiểm tra lần thứ hai; trên 2 thì loại bỏ"
 
 #. module: sol_demo
-#: model:medilab.accreditation.certificate,name:sol_demo.demo_certificate_designation
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_designation
 msgid "Designation as a food testing laboratory serving state management"
 msgstr ""
 "Quyết định chỉ định cơ sở kiểm nghiệm thực phẩm phục vụ quản lý nhà nước"
 
 #. module: sol_demo
-#: model:medilab.accreditation.certificate,name:sol_demo.demo_certificate_environmental_monitoring
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_environmental_monitoring
 msgid "Certificate of eligibility for environmental monitoring services"
 msgstr "Giấy chứng nhận đủ điều kiện hoạt động dịch vụ quan trắc môi trường"
 
@@ -2599,6 +2599,6 @@ msgid "Accreditation of the testing laboratory to ISO/IEC 17025:2017"
 msgstr "Công nhận phòng thử nghiệm phù hợp ISO/IEC 17025:2017"
 
 #. module: sol_demo
-#: model:medilab.accreditation.certificate,name:sol_demo.demo_certificate_testing_registration
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_testing_registration
 msgid "Certificate of registration of testing activities"
 msgstr "Giấy chứng nhận đăng ký hoạt động thử nghiệm"

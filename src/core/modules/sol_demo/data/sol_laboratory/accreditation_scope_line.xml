@@ -263,22 +263,22 @@
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_glass_ceramic_packaging')])]" />
     </record>
     <!-- The registered tests, within the accreditation: coliforms and E. coli in food by colony count. -->
-    <record id="demo_certificate_testing_registration_line_coliforms" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_testing_registration" />
+    <record id="demo_accreditation_scope_line_testing_registration_coliforms" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_testing_registration" />
         <field name="method_id" ref="demo_testing_method_tcvn_6848" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_coliforms')])]" />
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_food')])]" />
     </record>
-    <record id="demo_certificate_testing_registration_line_e_coli" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_testing_registration" />
+    <record id="demo_accreditation_scope_line_testing_registration_e_coli" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_testing_registration" />
         <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_e_coli')])]" />
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_food')])]" />
     </record>
     <!-- The designated food tests: coliforms in bottled and domestic water by membrane filtration, and E. coli and
          Salmonella in food. -->
-    <record id="demo_certificate_designation_line_coliforms_membrane" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_designation" />
+    <record id="demo_accreditation_scope_line_designation_coliforms_membrane" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_designation" />
         <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_coliforms')])]" />
         <field
@@ -286,21 +286,21 @@
             eval="[Command.set([ref('demo_sample_type_bottled_water'), ref('demo_sample_type_domestic_water')])]"
         />
     </record>
-    <record id="demo_certificate_designation_line_e_coli_colony" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_designation" />
+    <record id="demo_accreditation_scope_line_designation_e_coli_colony" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_designation" />
         <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_e_coli')])]" />
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_food')])]" />
     </record>
-    <record id="demo_certificate_designation_line_salmonella" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_designation" />
+    <record id="demo_accreditation_scope_line_designation_salmonella" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_designation" />
         <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_salmonella')])]" />
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_food')])]" />
     </record>
     <!-- The environmental monitoring of water the lapsed VIMCERTS certificate covered: pH, mercury and lead. -->
-    <record id="demo_certificate_environmental_monitoring_line_ph" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_environmental_monitoring" />
+    <record id="demo_accreditation_scope_line_environmental_monitoring_ph" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_environmental_monitoring" />
         <field name="method_id" ref="demo_testing_method_tcvn_6492" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_ph')])]" />
         <field
@@ -312,8 +312,8 @@
             ])]"
         />
     </record>
-    <record id="demo_certificate_environmental_monitoring_line_metals" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_environmental_monitoring" />
+    <record id="demo_accreditation_scope_line_environmental_monitoring_metals" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_environmental_monitoring" />
         <field name="method_id" ref="demo_testing_method_smeww_3112b" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_mercury')])]" />
         <field
@@ -321,8 +321,8 @@
             eval="[Command.set([ref('demo_sample_type_surface_water'), ref('demo_sample_type_ground_water')])]"
         />
     </record>
-    <record id="demo_certificate_environmental_monitoring_line_lead" model="medilab.accreditation.scope.line">
-        <field name="certificate_id" ref="demo_certificate_environmental_monitoring" />
+    <record id="demo_accreditation_scope_line_environmental_monitoring_lead" model="medilab.accreditation.scope.line">
+        <field name="certificate_id" ref="demo_accreditation_certificate_environmental_monitoring" />
         <field name="method_id" ref="demo_testing_method_smeww_3113b" />
         <field name="parameter_ids" eval="[Command.set([ref('demo_test_parameter_lead')])]" />
         <field
