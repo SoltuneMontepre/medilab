@@ -7,7 +7,6 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import RESTORED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_IR_ATTACHMENT,
-    MODEL_LABORATORY_CONTENT,
     MODEL_LABORATORY_FILE_VERSION,
     MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
@@ -156,12 +155,13 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
             data = docx.content_id._read_bytes()
             self._check_bindings(data)
             example = version.template_id._example_binding_values()
-            content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(report_docx.fill(data, example))
+            _content, pdf = self.env[MODEL_TEST_REPORT_CANDIDATE]._convert_report(
+                report_docx.fill(data, example), f"{name}.docx"
+            )
         except laboratory_bucket.BucketUnavailable:
             raise UserError(
                 self.env._("The laboratory files storage is unavailable; preview the version later.")
             ) from None
-        pdf = self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, f"{name}.docx")
         attachment = (
             self.env[MODEL_IR_ATTACHMENT]
             .sudo()
