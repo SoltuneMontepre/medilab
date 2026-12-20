@@ -32,6 +32,7 @@
             .medilab_document .medilab_ruled th { background-color: #d9d9d9; text-align: center; font-weight: bold; }
             .medilab_ruled tr { page-break-inside: avoid; }
             .medilab_center { text-align: center; }
+            .medilab_signing { page-break-inside: avoid; }
             .medilab_signatures { margin-top: 10mm; page-break-inside: avoid; }
             .medilab_signatures td { width: 33%; text-align: center; vertical-align: top; padding: 0 2mm; }
             .medilab_signatures .medilab_role { font-weight: bold; text-transform: uppercase; }

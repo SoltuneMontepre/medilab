@@ -16,6 +16,11 @@ from odoo.tools.pdf import PdfFileReader, PdfFileWriter, PdfReadError, generic
 
 # The marker of a report's box: this prefix and the report's id.
 MARKER_PREFIX = "MEDILABSIGNATURES"
+# The marker a filled DOCX prints, in tiny white text on a line of its own, where the approvers and the box of the
+# report's signatures start; it shows the page they start on and is removed from the prepared PDF.
+START_MARKER = "MEDILABSIGNING"
+# The longest a marker prints, in points.
+MARKER_WIDTH = 80.0
 # The box, in twentieths of a point as the DOCX gives it: 8.5 cm wide and 4 cm high.
 BOX_WIDTH_TWIPS = 4819
 BOX_HEIGHT_TWIPS = 2268
@@ -54,18 +59,60 @@ def box_size():
 def find_box(pdf, report_marker):
     """The page index and the rectangle (left, bottom, right, top), in points, of the box with the marker."""
     try:
-        reader = PdfFileReader(io.BytesIO(pdf), strict=False)
-        pages = list(reader.pages)
+        found = _find_marker(_pages(pdf), report_marker)
     except (PdfReadError, ValueError, KeyError, TypeError) as error:
         raise SignatureBoxMissing(str(error)) from None
+    if not found:
+        raise SignatureBoxMissing(report_marker)
+    index, x, y = found
     width, height = box_size()
+    left, top = x - MARKER_LEFT, y + MARKER_TOP
+    return index, (round(left, 2), round(top - height, 2), round(left + width, 2), round(top, 2))
+
+
+def start_page(pdf):
+    """The index of the page the approvers and the box of the report's signatures start on, or None when the PDF does
+    not mark it."""
+    try:
+        found = _find_marker(_pages(pdf), START_MARKER)
+    except (PdfReadError, ValueError, KeyError, TypeError):
+        return None
+    return found[0] if found else None
+
+
+def without_start_marker(pdf):
+    """The PDF without the text of the marker of where its signatures start; the same PDF when it has none or cannot
+    be read."""
+    try:
+        pages = _pages(pdf)
+        found = _find_marker(pages, START_MARKER)
+        if not found:
+            return pdf
+        index, x, y = found
+        writer = PdfFileWriter()
+        for number, page in enumerate(pages):
+            if number == index:
+                # The marker has a line of its own, so nothing else is drawn there.
+                _clear_box_text(page, (x - 0.5, y - 0.5, x + MARKER_WIDTH, y + 0.5))
+            writer.add_page(page)
+        output = io.BytesIO()
+        writer.write(output)
+        return output.getvalue()
+    except (PdfReadError, IndexError, OSError, ValueError, KeyError, TypeError):
+        return pdf
+
+
+def _pages(pdf):
+    return list(PdfFileReader(io.BytesIO(pdf), strict=False).pages)
+
+
+def _find_marker(pages, marker_text):
+    """The page index and the position, in points, of where the marker starts, or None when no page prints it."""
     for index, page in enumerate(pages):
-        found = _marker_position(page, report_marker)
+        found = _marker_position(page, marker_text)
         if found:
-            x, y = found
-            left, top = x - MARKER_LEFT, y + MARKER_TOP
-            return index, (round(left, 2), round(top - height, 2), round(left + width, 2), round(top, 2))
-    raise SignatureBoxMissing(report_marker)
+            return index, *found
+    return None
 
 
 def _marker_position(page, report_marker):

@@ -308,6 +308,7 @@ from . import (
     test_report_preparation,
     test_report_sent_migration,
     test_report_signature_stamp,
+    test_report_signatures_page,
     test_report_templates,
     test_report_verification,
     test_request_feasibility,
