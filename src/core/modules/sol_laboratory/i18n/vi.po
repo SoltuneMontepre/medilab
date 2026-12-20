@@ -29669,12 +29669,8 @@ msgstr "Tạo nhiệm vụ thu lại mẫu này? Mã PTN và các phép thử đ
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_start_form
-msgid ""
-"The expected samples move to Collecting. All samples listed here appear on "
-"the draft handover record."
-msgstr ""
-"Mẫu đang chờ sẽ chuyển sang Đang đi lấy mẫu tại khách hàng. Mọi mẫu trong "
-"danh sách sẽ có trong biên bản giao nhận nháp."
+msgid "These samples go on the draft handover record."
+msgstr "Các mẫu này sẽ có trong biên bản giao nhận nháp."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form
@@ -32247,4 +32243,9 @@ msgstr "Hệ số bị khóa"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_request_due
 msgid "Test Request Due"
 msgstr "Hạn trả kết quả của yêu cầu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_amount
+msgid "Expected"
+msgstr "Dự kiến"
 

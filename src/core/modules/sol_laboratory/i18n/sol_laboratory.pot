@@ -28833,9 +28833,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_start_form
-msgid ""
-"The expected samples move to Collecting. All samples listed here appear on "
-"the draft handover record."
+msgid "These samples go on the draft handover record."
 msgstr ""
 
 #. module: sol_laboratory
@@ -31289,5 +31287,10 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_request_due
 msgid "Test Request Due"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_amount
+msgid "Expected"
 msgstr ""
 
