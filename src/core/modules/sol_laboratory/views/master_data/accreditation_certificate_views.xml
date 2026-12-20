@@ -32,12 +32,6 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button
-                        name="action_import_scope"
-                        type="object"
-                        string="Import Scope Lines"
-                        class="btn-primary"
-                    />
                     <field name="renewal_pending" invisible="1" />
                     <button
                         name="action_mark_renewal_pending"
@@ -82,7 +76,7 @@
                         <group>
                             <field name="kind" />
                             <field name="issuing_body" />
-                            <field name="report_mark" />
+                            <field name="report_mark" placeholder="(*)" />
                         </group>
                         <group>
                             <field name="valid_from" />
@@ -96,16 +90,33 @@
                     </div>
                     <notebook>
                         <page string="Scope" name="scope">
-                            <group name="scope_summary">
-                                <group>
-                                    <field name="scope_line_count" />
-                                    <field name="scope_method_count" />
-                                </group>
-                                <group>
-                                    <field name="scope_parameter_count" />
-                                    <field name="scope_sample_type_count" />
-                                </group>
-                            </group>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
+                                        <span class="fw-bold fs-5"><field name="scope_line_count" nolabel="1" /></span>
+                                        <label for="scope_line_count" class="text-muted small mb-0" />
+                                    </div>
+                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
+                                        <span class="fw-bold fs-5"><field name="scope_method_count" nolabel="1" /></span>
+                                        <label for="scope_method_count" class="text-muted small mb-0" />
+                                    </div>
+                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
+                                        <span class="fw-bold fs-5"><field name="scope_parameter_count" nolabel="1" /></span>
+                                        <label for="scope_parameter_count" class="text-muted small mb-0" />
+                                    </div>
+                                    <div class="border rounded px-3 py-1 bg-view d-flex align-items-baseline gap-2">
+                                        <span class="fw-bold fs-5"><field name="scope_sample_type_count" nolabel="1" /></span>
+                                        <label for="scope_sample_type_count" class="text-muted small mb-0" />
+                                    </div>
+                                </div>
+                                <button
+                                    name="action_import_scope"
+                                    type="object"
+                                    string="Import Scope Lines"
+                                    icon="upload"
+                                    class="btn-primary"
+                                />
+                            </div>
                             <field name="scope_line_ids">
                                 <list editable="bottom">
                                     <field name="to_confirm" column_invisible="1" />
