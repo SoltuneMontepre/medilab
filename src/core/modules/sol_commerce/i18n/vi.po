@@ -4078,6 +4078,7 @@ msgstr "Hóa đơn"
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_move.py:0
 msgid "Invoice %(name)s is attached."
+#: model:ir.model.fields,field_description:sol_commerce.field_account_payment__invoice_link_id
 msgstr "Hóa đơn %(name)s được đính kèm."
 
 #. module: sol_commerce
@@ -5216,6 +5217,7 @@ msgstr "Thông tin bổ sung"
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__product_line_ids
 msgid "Order Lines"
+#: model:ir.model.fields,field_description:sol_commerce.field_account_payment__order_id
 msgstr "Dòng Đơn Hàng"
 
 #. module: sol_commerce

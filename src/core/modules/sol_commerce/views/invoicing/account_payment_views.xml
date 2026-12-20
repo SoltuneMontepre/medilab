@@ -59,6 +59,7 @@
                     required="not invoice_ids"
                     invisible="state != 'draft' and not payment_request_id"
                 />
+                <field name="order_id" invisible="not order_id" />
                 <field
                     name="invoice_ids"
                     string="Invoice"
@@ -67,8 +68,9 @@
                     options="{'no_create': True}"
                     readonly="state != 'draft' or payment_request_id"
                     required="not payment_request_id"
-                    invisible="state == 'draft' and payment_request_id or state != 'draft' and not invoice_ids"
+                    invisible="state != 'draft' or payment_request_id"
                 />
+                <field name="invoice_link_id" invisible="state == 'draft' or not invoice_link_id" />
             </xpath>
             <field name="amount" position="attributes">
                 <attribute name="class">fs-5 fw-bold</attribute>
