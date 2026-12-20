@@ -330,6 +330,14 @@ export type ResultStatus = "none" | "requested" | "approved" | "rejected";
 
 export type Conclusion = "pass" | "fail" | "insufficient";
 
+/** Whether a way of testing gives numbers or descriptions. */
+export type ResultNature = "quantitative" | "descriptive";
+
+/** How a number of a quantitative way is reported; MediLab writes the printed text from it. */
+export type QuantitativeKind = "measured" | "below_loq" | "not_detected";
+
+export type ResultKind = QuantitativeKind | "descriptive";
+
 /** A result as the list of results waiting for the person's signature shows it. */
 export interface ResultSummary {
   id: number;
@@ -348,9 +356,12 @@ export interface Result extends ResultSummary {
   sample_test_id: number;
   way: string;
   value: number | null;
+  kind: ResultKind | null;
+  nature: ResultNature;
+  lod: number | null;
+  loq: number | null;
   value_text: string;
   decimals: number;
-  value_suggestion: string;
   comparison_requested: boolean;
   conclusion: Conclusion | null;
   conclusion_label: string;
@@ -377,6 +388,9 @@ export interface SampleTest {
   status: string;
   unit: string;
   decimals: number;
+  nature: ResultNature;
+  lod: number | null;
+  loq: number | null;
   regulation: string;
   comparison_requested: boolean;
   can_enter_result: boolean;

@@ -31,6 +31,14 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT_REJECTED
+from odoo.addons.sol_laboratory.constants.results import (
+    KIND_BELOW_LOQ,
+    KIND_DESCRIPTIVE,
+    KIND_MEASURED,
+    KIND_NOT_DETECTED,
+    NATURE_DESCRIPTIVE,
+    RESULT_KINDS,
+)
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_READER_GROUP
 from odoo.addons.sol_laboratory.fields.nullable_float import NullableFloat
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES
@@ -83,8 +91,9 @@ TEST_STATUS_BY_STATE = {
     STATE_APPROVED: "approved",
     STATE_REJECTED: "testing",
 }
-# What only a draft result changes: the measured value, its decimals, the text and when the measurement started.
-DRAFT_MEASUREMENT_FIELDS = frozenset({"value", "value_decimals", "value_text", "started_at"})
+# What only a draft result changes: the measured value, its decimals, its kind, the description and when the measurement
+# started.
+DRAFT_MEASUREMENT_FIELDS = frozenset({"value", "value_decimals", "result_kind", "value_text", "started_at"})
 # What the tester enters, and what was copied with it: edits stop once a signature stands.
 CONTENT_FIELDS = frozenset(
     {
@@ -142,20 +151,26 @@ class TestResult(models.Model, TestResultBase):
         comparison_requested = fields.Boolean(compute="_compute_limit", store=True)
         # True for the result reported to the customer: the latest one entered for the sample test.
         is_reported = fields.Boolean(string="Reported Result", readonly=True, copy=False)
-        # Measured value in the unit, stored exactly; empty until the tester enters it, which is not zero, and for a
-        # text result without a measured number.
+        # Number the tester read in the unit, stored exactly, also below the LOQ or LOD; empty until the tester enters it,
+        # which is not zero, and for a descriptive result or a result reported below a limit without a reading.
         value = NullableFloat(min_display_digits=1)
         # Decimals the value shows, such as 3 for 0.010; copied from the way of testing and correctable by the tester.
         value_decimals = fields.Integer(
             string="Decimals", compute="_compute_value_decimals", store=True, readonly=False
         )
-        # The result as text when it is not a number, such as "Not detected", in each language.
-        value_text = fields.Char(string="Text Result", translate=True)
-        # The result as shown: its text, or its value with its decimals.
+        # How the result is reported: a measured value, below the LOQ or not detected for a quantitative way, suggested
+        # from the value and the copied LOD and LOQ and changeable by the tester; a description for a descriptive way;
+        # empty until a result is entered.
+        result_kind = fields.Selection(
+            RESULT_KINDS, string="Result Kind", compute="_compute_result_kind", store=True, readonly=False, copy=True
+        )
+        # Whether the way of testing gives numbers or descriptions, which decides the kinds offered.
+        result_nature = fields.Selection(related="parameter_method_id.result_nature")
+        # The tester's description of a descriptive result, such as "Colourless", in each language.
+        value_text = fields.Char(string="Description", translate=True)
+        # The result as printed, written by the system from its kind: the value with its decimals, "< 3 mg/L" below the
+        # LOQ, "ND (LOD = 1 mg/L)" or "ND" when not detected, or the description.
         value_display = fields.Char(string="Result", compute="_compute_value_display")
-        # Text suggested for a value below the LOD or LOQ, such as "<0.05 mg/L (below LOQ)", for the tester to confirm;
-        # empty otherwise.
-        value_suggestion = fields.Char(string="Suggested Text", compute="_compute_value_suggestion")
         # The unit of the value, copied from the way of testing on the sample type.
         unit_id = fields.Many2one(
             MODEL_MEASUREMENT_UNIT, string="Unit", compute="_compute_source", store=True, ondelete="restrict"
@@ -392,20 +407,23 @@ class TestResult(models.Model, TestResultBase):
             start = result.booking_id.starts_at
             result.started_at = min(start, result.entered_at) if start and result.entered_at else start
 
-    @api.depends("value", "value_decimals", "value_text")
+    # Only the value is a dependency, so a later change of the way's result type leaves the kind as it was.
+    @api.depends("value")
+    def _compute_result_kind(self):
+        for result in self:
+            if result.sudo().parameter_method_id.result_nature == NATURE_DESCRIPTIVE:
+                result.result_kind = KIND_DESCRIPTIVE
+            elif result.value is not False and result.value is not None:
+                result.result_kind = result._suggested_kind()
+            elif result.result_kind not in (KIND_BELOW_LOQ, KIND_NOT_DETECTED):
+                # A kind chosen without a reading stays; a measured value without its number is no result yet.
+                result.result_kind = False
+
+    @api.depends("result_kind", "value", "value_decimals", "value_text", "lod", "loq", "unit_id")
     @api.depends_context("lang")
     def _compute_value_display(self):
         for result in self:
-            result.value_display = result.value_text or (
-                result.value is not False
-                and formatLang(self.env, result.value, digits=result.value_decimals, rounding_method="HALF-UP")
-            )
-
-    @api.depends("value", "value_text", "lod", "loq", "unit_id")
-    @api.depends_context("lang")
-    def _compute_value_suggestion(self):
-        for result in self:
-            result.value_suggestion = not result.value_text and result._below_threshold_text(self.env)
+            result.value_display = result._printed_text(self.env) or False
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -454,14 +472,49 @@ class TestResult(models.Model, TestResultBase):
             if result.machine_id and result.subcontractor_id:
                 raise ValidationError(self.env._("An outsourced result has no machine: %s", result.display_name))
 
-    @api.constrains("value", "value_text")
+    @api.constrains("value", "result_kind")
     def _check_not_negative(self):
         # A new version is the system's copy of a result already accepted, so it is not checked again.
         for result in self.filtered(lambda result: not result.replaces_id):
-            if result.value < 0 and not result.value_text and not result.sudo().parameter_method_id.allows_negative:
+            if (
+                result.result_kind == KIND_MEASURED
+                and result.value < 0
+                and not result.sudo().parameter_method_id.allows_negative
+            ):
                 raise ValidationError(
                     self.env._(
-                        '%s cannot be negative; enter a measurement below the LOD as a text, such as "< LOD".',
+                        "%s cannot be negative; report a reading under the detection limit as not detected.",
+                        result.display_name,
+                    )
+                )
+
+    # Only a kind entered or suggested is checked, so a free text result from before kinds existed, kept as a
+    # description on a quantitative way, stays as it was until its kind changes; a new version is checked once its kind
+    # differs from the one it copied.
+    @api.constrains("result_kind")
+    def _check_result_kind(self):
+        for result in self.filtered(
+            lambda result: bool(result.result_kind) and result.result_kind != result.replaces_id.result_kind
+        ):
+            descriptive = result.sudo().parameter_method_id.result_nature == NATURE_DESCRIPTIVE
+            if descriptive != (result.result_kind == KIND_DESCRIPTIVE):
+                if descriptive:
+                    raise ValidationError(
+                        self.env._(
+                            "%s takes a description: its way of testing gives descriptive results.", result.display_name
+                        )
+                    )
+                raise ValidationError(
+                    self.env._(
+                        "%s is reported as a measured value, below the LOQ or not detected: its way of testing gives "
+                        "quantitative results.",
+                        result.display_name,
+                    )
+                )
+            if result.result_kind == KIND_BELOW_LOQ and result.loq is False:
+                raise ValidationError(
+                    self.env._(
+                        "%s cannot be reported below the LOQ: its way of testing states no LOQ on the sample's type.",
                         result.display_name,
                     )
                 )
@@ -535,8 +588,8 @@ class TestResult(models.Model, TestResultBase):
                 )
             if not self.is_reported:
                 raise UserError(self.env._("Only the reported result of a sample test is sent for approval."))
-            if self.value is False and not self.value_text:
-                raise UserError(self.env._("Enter the result as a number or as a text."))
+            if not self._is_entered():
+                raise UserError(self._entry_missing_message())
             if self.comparison_requested and not self.conclusion:
                 raise UserError(
                     self.env._(
@@ -596,16 +649,6 @@ class TestResult(models.Model, TestResultBase):
         action["context"] = {"active_model": MODEL_TASK, "active_ids": self.retest_task_id.ids}
         return action
 
-    def action_use_suggestion(self):
-        """The tester confirms the text suggested for a value below the LOD or LOQ, in each language the report may be
-        printed in; the measured value stays."""
-        langs = [code for code, _name in self.env["res.lang"].get_installed()]
-        for result in self.filtered(lambda result: result.status == STATE_NONE and bool(result.value_suggestion)):
-            result.value_text = result.value_suggestion
-            result.update_field_translations(
-                "value_text", {lang: result._below_threshold_text(result.with_context(lang=lang).env) for lang in langs}
-            )
-
     def action_withdraw(self):
         """A sent result taken back by its tester gives them their testing task again."""
         withdrawn = super().action_withdraw()
@@ -649,19 +692,70 @@ class TestResult(models.Model, TestResultBase):
             return self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE]
         return self.parameter_method_id.sudo()._applicability(self.sample_type_id)
 
-    def _below_threshold_text(self, env):
-        """The text for a value below the LOD, or else below the LOQ, with the copied threshold and unit in the
-        language of env, such as "<0.05 mg/L (below LOQ)"; False without a value or when it is not below either."""
+    def _suggested_kind(self):
+        """The kind the value suggests: not detected below the copied LOD, below the LOQ below the copied LOQ, and a
+        measured value otherwise; without an LOD only below the LOQ is suggested."""
         self.ensure_one()
-        if self.value is False:
+        if self.lod is not False and self.value < self.lod:
+            return KIND_NOT_DETECTED
+        if self.loq is not False and self.value < self.loq:
+            return KIND_BELOW_LOQ
+        return KIND_MEASURED
+
+    def _below_threshold(self):
+        """True when the value is below the copied LOD or LOQ, whatever kind the tester chose."""
+        self.ensure_one()
+        if self.value is False or self.value is None:
             return False
-        for threshold, which in ((self.lod, env._("below LOD")), (self.loq, env._("below LOQ"))):
-            if threshold is not False and self.value < threshold:
-                digits = max(self.value_decimals or 0, plain_digits(threshold))
-                shown = formatLang(env, threshold, digits=digits, rounding_method="HALF-UP")
-                unit = self.unit_id.with_env(env).name
-                return f"<{shown} {unit} ({which})" if unit else f"<{shown} ({which})"
-        return False
+        return any(threshold is not False and self.value < threshold for threshold in (self.lod, self.loq))
+
+    def _is_measured(self):
+        """True for a measured number, which is compared with the regulation limit and the past results."""
+        self.ensure_one()
+        return self.result_kind == KIND_MEASURED and self.value is not False and self.value is not None
+
+    def _is_entered(self):
+        """True when the result says something to send: a measured value, below the LOQ, not detected, or a
+        description."""
+        self.ensure_one()
+        if self.result_kind == KIND_DESCRIPTIVE:
+            return bool((self.value_text or "").strip())
+        return self.result_kind in (KIND_BELOW_LOQ, KIND_NOT_DETECTED) or self._is_measured()
+
+    def _entry_missing_message(self):
+        if self.result_nature == NATURE_DESCRIPTIVE or self.result_kind == KIND_DESCRIPTIVE:
+            return self.env._("Describe the result.")
+        return self.env._("Enter the measured value, or report the result below the LOQ or not detected.")
+
+    def _shows_unit(self):
+        """True when the result prints its unit apart: a measured value; the other kinds print it in their text."""
+        self.ensure_one()
+        return self.result_kind not in (KIND_BELOW_LOQ, KIND_NOT_DETECTED, KIND_DESCRIPTIVE)
+
+    def _printed_text(self, env):
+        """The result as the report prints it in the language of env, written from its kind: the value with its
+        decimals, "< 3 mg/L" below the LOQ, "ND (LOD = 1 mg/L)" not detected, or "ND" without an LOD, or the
+        description; empty before anything is entered."""
+        self.ensure_one()
+        if self.result_kind == KIND_DESCRIPTIVE:
+            return self.with_env(env).value_text or ""
+        if self.result_kind == KIND_BELOW_LOQ:
+            return f"< {self._threshold_text(env, self.loq)}"
+        if self.result_kind == KIND_NOT_DETECTED:
+            if self.lod is False:
+                return env._("ND")
+            return env._("ND (LOD = %s)", self._threshold_text(env, self.lod))
+        if self.value is False or self.value is None:
+            return ""
+        return formatLang(env, self.value, digits=self.value_decimals, rounding_method="HALF-UP")
+
+    def _threshold_text(self, env, threshold):
+        """The copied LOD or LOQ with the decimals it is stated with and the unit, in the language of env."""
+        if threshold is False:
+            return ""
+        shown = formatLang(env, threshold, digits=plain_digits(threshold), rounding_method="HALF-UP")
+        unit = self.unit_id.with_env(env).sudo().name
+        return f"{shown} {unit}" if unit else shown
 
     def _copy_limit_translations(self):
         # The computed copy holds one language; the report needs the limit text and clause in each.

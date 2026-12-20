@@ -302,13 +302,17 @@ class SampleTest(models.Model, SampleTestBase):
             )
 
     @api.depends(
-        "result_ids.value_display", "result_ids.is_replaced", "result_ids.limit_display", "result_ids.outside_limit"
+        "result_ids.value_display",
+        "result_ids.result_kind",
+        "result_ids.is_replaced",
+        "result_ids.limit_display",
+        "result_ids.outside_limit",
     )
     def _compute_result_display(self):
         for test in self:
             result = test.result_ids.filtered(lambda line: not line.is_replaced)[:1]
             value = result.value_display
-            unit = not result.value_text and (result.unit_id.name or test.unit_id.name)
+            unit = (result.unit_id.name or test.unit_id.name) if result and result._shows_unit() else False
             test.result_display = value and " ".join(part for part in (value, unit) if part)
             test.result_limit = result.limit_display
             test.result_outside_limit = result.outside_limit

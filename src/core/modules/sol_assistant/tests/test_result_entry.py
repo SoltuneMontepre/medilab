@@ -74,22 +74,30 @@ class ResultEntryTest(ResultCase):
                 self.as_tester(), {"entries": [{"sample_test_id": arsenic.id, "value": "0.1", "conclusion": "pass"}]}
             )
 
-    def test_a_text_result_is_kept_as_written(self):
-        result = self.enter(text="Không phát hiện", conclusion="pass")
-        self.assertEqual(result.value_text, "Không phát hiện")
+    def test_a_number_is_never_entered_as_a_text_on_a_quantitative_way(self):
+        with self.assertRaisesRegex(OperationRefused, "never a text"):
+            self.card(text="Không phát hiện", conclusion="pass")
 
-    def test_a_value_below_the_loq_is_entered_as_the_forms_suggested_text(self):
+    def test_a_text_is_refused_on_a_quantitative_way_also_over_a_numeric_draft(self):
+        self.enter(value="0.008", conclusion="pass")
+        with self.assertRaisesRegex(OperationRefused, "never a text"):
+            self.card(text="Không phát hiện")
+
+    def test_a_value_below_the_loq_is_reported_below_the_loq_by_the_system(self):
         self.applicability.loq = 0.005
-        card = self.card(value="0.001", below_limit_text=True, conclusion="pass")
-        self.assertIn("0.005", str(card))
-        result = self.enter(value="0.001", below_limit_text=True, conclusion="pass")
-        self.assertIn("0.005", result.value_text or "")
+        card = self.card(value="0.001", conclusion="pass")
+        self.assertIn("< 0.005", str(card))
+        result = self.enter(value="0.001", conclusion="pass")
+        self.assertEqual((result.result_kind, result.value_display), ("below_loq", "< 0.005 mg/g"))
         self.assertAlmostEqual(result.value, 0.001)
 
-    def test_below_limit_text_is_refused_when_the_value_is_above_the_limits(self):
-        self.applicability.loq = 0.005
-        with self.assertRaisesRegex(OperationRefused, "not below the LOD or LOQ"):
-            self.card(value="0.008", below_limit_text=True)
+    def test_the_person_may_report_a_result_not_detected_without_a_value(self):
+        result = self.enter(kind="not_detected", conclusion="pass")
+        self.assertEqual((result.result_kind, result.value), ("not_detected", False))
+
+    def test_an_unknown_kind_is_refused(self):
+        with self.assertRaisesRegex(OperationRefused, "must be one of"):
+            self.card(value="0.008", kind="descriptive")
 
     def test_another_testers_test_is_not_entered(self):
         other_env = self.env(user=self.other_tester.user_id)

@@ -146,10 +146,10 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertEqual(result.unit_id, self.unit)
         self.assertEqual(result.value_display, "0.01")
 
-    def test_a_text_result_shows_its_text(self):
-        result = self.enter(value_text="Not detected")
+    def test_a_result_not_detected_shows_the_text_the_system_writes(self):
+        result = self.enter(value=False, result_kind="not_detected")
 
-        self.assertEqual(result.value_display, "Not detected")
+        self.assertEqual(result.value_display, "ND")
 
     def test_a_retest_adds_a_reported_result_and_keeps_the_earlier_one(self):
         first = self.enter()

@@ -204,6 +204,7 @@
         <field name="duration_minutes">60</field>
         <field name="parameter_id" ref="demo_test_parameter_salmonella" />
         <field name="method_id" ref="demo_testing_method_tcvn_10780_1" />
+        <field name="result_nature">descriptive</field>
         <field name="department_id" ref="demo_hr_department_microbiology" />
     </record>
     <record id="demo_parameter_method_aerobic_bacteria_colony" model="medilab.parameter.method">

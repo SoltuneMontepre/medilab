@@ -157,48 +157,55 @@
                     <div class="o_test_result_cards">
                     <div class="o_test_result_card o_test_result_entry">
                         <h2 class="o_test_result_card_title">Result</h2>
-                        <div class="o_test_result_inputs" invisible="status != 'none' or value_text">
-                            <div class="o_test_result_value" invisible="value_text">
+                        <field name="result_nature" invisible="1" />
+                        <div class="o_test_result_inputs" invisible="status != 'none' or result_kind == 'descriptive'">
+                            <div class="o_test_result_value">
                                 <label for="value" />
                                 <field
                                     name="value"
                                     widget="nullable_float"
                                     options="{'decimals_field': 'value_decimals'}"
-                                    required="status == 'none' and not value_text"
+                                    required="status == 'none' and (not result_kind or result_kind == 'measured')"
                                     decoration-danger="outside_limit"
                                     decoration-warning="outside_usual_range and not outside_limit"
                                     decoration-success="within_limit and not outside_usual_range"
                                 />
                             </div>
-                            <div class="o_test_result_unit" invisible="value_text">
+                            <div class="o_test_result_unit">
                                 <label for="unit_id" />
                                 <field name="unit_id" />
                             </div>
-                            <div class="o_test_result_decimals" invisible="value_text">
+                            <div class="o_test_result_decimals">
                                 <label for="value_decimals" />
                                 <field name="value_decimals" readonly="status != 'none'" />
                             </div>
                         </div>
-                        <div class="o_test_result_text" invisible="status != 'none'">
+                        <div class="o_test_result_kind" invisible="status != 'none' or result_nature == 'descriptive'">
+                            <label for="result_kind" />
+                            <field
+                                name="result_kind"
+                                widget="filterable_selection"
+                                options="{'blacklisted_values': ['descriptive']}"
+                            />
+                        </div>
+                        <div class="o_test_result_text" invisible="status != 'none' or result_kind != 'descriptive'">
                             <label for="value_text" />
-                            <field name="value_text" />
+                            <field name="value_text" required="status == 'none' and result_kind == 'descriptive'" />
                         </div>
                         <p class="small text-muted mb-0 mt-2" invisible="status != 'none' or measurement_display">
-                            Enter the result as a number or as a text.
+                            <span invisible="result_nature == 'descriptive'">
+                                Enter the measured value: the kind follows the LOD and LOQ, and you may report the result
+                                below the LOQ or not detected instead.
+                            </span>
+                            <span invisible="result_nature != 'descriptive'">Describe the result.</span>
                         </p>
                         <div
                             class="alert alert-info mb-0 d-flex flex-wrap align-items-center gap-2"
                             role="status"
-                            invisible="status != 'none' or value_text or not value_suggestion"
+                            invisible="status != 'none' or result_kind not in ('below_loq', 'not_detected')"
                         >
-                            <span>Below the detection or quantification limit, report it as</span>
-                            <field name="value_suggestion" class="fw-bold" />
-                            <button
-                                name="action_use_suggestion"
-                                type="object"
-                                string="Use This Text"
-                                class="btn-secondary btn-sm"
-                            />
+                            <span>Printed on the report as</span>
+                            <field name="value_display" class="fw-bold" />
                         </div>
                         <div class="o_test_result_display" invisible="status == 'none'">
                             <label for="measurement_display" string="Result" />
@@ -246,7 +253,7 @@
                                     </span>
                                 </span>
                                 <span class="text-muted small" invisible="system_assessment != 'review'">
-                                    The system never passes a text or a value below the LOD or LOQ; the laboratory concludes.
+                                    The system never passes a result below the LOQ, not detected or described, nor a value below the LOD or LOQ; the laboratory concludes.
                                 </span>
                                 <span class="text-muted small" invisible="system_assessment != 'insufficient'">
                                     The regulation gives no usable limit for this value.

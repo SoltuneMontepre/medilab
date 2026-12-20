@@ -29,6 +29,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     REPORT_NUMBER_LABEL,
     REQUEST_CODE_LABEL,
 )
+from odoo.addons.sol_laboratory.constants.results import KIND_DESCRIPTIVE, KIND_NOT_DETECTED
 from odoo.addons.sol_laboratory.constants.signing import VERIFY_PATH
 from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT, TEST_RESULT_READER_GROUP
@@ -542,8 +543,7 @@ class TestReport(models.Model, TestReportBase):
         parameter = self._in_langs(lambda lang_env: result.with_env(lang_env).parameter_id.name)
         row = {
             "parameter": f"{parameter} {marks}".strip(),
-            "result": self._in_langs(lambda lang_env: result.with_env(lang_env).value_text)
-            or result.with_env(env).value_display,
+            "result": self._print_result(result, env),
             "unit": result.unit_id.name or "",
         }
         if compared:
@@ -555,6 +555,13 @@ class TestReport(models.Model, TestReportBase):
             )
         row["method"] = result.parameter_method_id.method_id.code or ""
         return row
+
+    def _print_result(self, result, env):
+        """The result's printed text: a result not detected or described in each language of the report, a number in
+        the first one's format."""
+        if result.result_kind in (KIND_NOT_DETECTED, KIND_DESCRIPTIVE):
+            return self._in_langs(lambda lang_env: result.with_env(lang_env).value_display)
+        return result.with_env(env).value_display or ""
 
     def _print_limit(self, result, env):
         if not result.comparison_requested:

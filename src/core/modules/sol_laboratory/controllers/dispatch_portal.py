@@ -66,14 +66,18 @@ class MedilabDispatchPortal(CustomerPortal):
     @http.route(
         f"{DISPATCHES_PAGE}/<int:dispatch_id>/results", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE
     )
-    def portal_enter_result(self, dispatch_id, sample_test_id="", value=None, value_text=None, **kwargs):
+    def portal_enter_result(
+        self, dispatch_id, sample_test_id="", value=None, value_text=None, result_kind=None, **kwargs
+    ):
         dispatch = self._dispatches(dispatch_id)
         if not dispatch:
             return request.redirect(DISPATCHES_PAGE)
         try:
             # A check after the result is written refuses it too, so the savepoint takes the result back.
             with request_env().cr.savepoint():
-                dispatch._portal_enter_result(int(sample_test_id) if sample_test_id.isdigit() else 0, value, value_text)
+                dispatch._portal_enter_result(
+                    int(sample_test_id) if sample_test_id.isdigit() else 0, value, value_text, result_kind
+                )
         except UserError as error:
             # Kept in the session, not the address: the page shows only the system's own message.
             request.session[ERROR_KEY] = str(error)

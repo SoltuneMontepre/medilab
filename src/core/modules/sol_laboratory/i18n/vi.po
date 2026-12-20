@@ -795,14 +795,6 @@ msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-msgid ""
-"%s cannot be negative; enter a measurement below the LOD as a text, such as "
-"\"< LOD\"."
-msgstr "%s không được âm; kết quả đo dưới LOD hãy nhập dạng chữ, ví dụ \"< LOD\"."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
 msgid "%s cannot be scheduled for now:"
 msgstr "%s chưa thể lên lịch lúc này:"
@@ -1902,11 +1894,6 @@ msgstr ""
 "                        Máy đã dừng trong lúc đo. Hãy ghi dữ liệu đã đo được; trưởng phòng đánh giá kết quả\n"
 "                        trước khi gửi.\n"
 "                    </span>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "<span>Below the detection or quantification limit, report it as</span>"
-msgstr "<span>Dưới giới hạn phát hiện hoặc định lượng, báo cáo là</span>"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
@@ -8398,6 +8385,8 @@ msgstr "Trẻ em phụ thuộc"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_text
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "Description"
 msgstr "Mô tả"
 
@@ -10138,15 +10127,6 @@ msgid ""
 msgstr ""
 "Nhập trạng thái vật lý, số mẫu nhận, bao bì và tình trạng mẫu ở mục Tiếp "
 "nhận, rồi bấm Tiếp nhận."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid "Enter the result as a number or as a text."
-msgstr "Nhập kết quả dạng số hoặc dạng chữ."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -15131,7 +15111,6 @@ msgstr "Không có ai tại địa điểm; mẫu chưa sẵn sàng."
 #. odoo-python
 #: code:addons/sol_laboratory/models/conversations/mail_thread_tracking.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
-#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
 msgid "None"
 msgstr "Không có"
 
@@ -23828,11 +23807,6 @@ msgid "Such as the email or call the customer agreed in"
 msgstr "Ví dụ email hoặc cuộc gọi khách hàng đã đồng ý"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_suggestion
-msgid "Suggested Text"
-msgstr "Văn Bản Đề Xuất"
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Suggested: %s"
@@ -24502,16 +24476,6 @@ msgstr "Phép thử đã nhận và hoàn thành. Bấm vào một cột để x
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "Tests received, completed or in progress"
 msgstr "Chỉ tiêu đã nhận, hoàn thành hoặc đang thực hiện"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_text
-msgid "Text Result"
-msgstr "Kết quả dạng chữ"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Text result"
-msgstr "Kết quả dạng chữ"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__country_code
@@ -27564,11 +27528,6 @@ msgid "Use Automatic Due Date"
 msgstr "Dùng hạn hoàn thành tự động"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Use This Text"
-msgstr "Dùng nội dung này"
-
-#. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__barcode
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__barcode
 msgid "Use a barcode to identify this contact."
@@ -28781,18 +28740,6 @@ msgstr ""
 "cho khách hàng này"
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-msgid "below LOD"
-msgstr "dưới LOD"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-msgid "below LOQ"
-msgstr "dưới LOQ"
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "by"
@@ -28883,11 +28830,6 @@ msgstr "chưa có lượt đặt"
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "of %s in progress"
 msgstr "trên %s đang thực hiện"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "or a text, such as Not detected"
-msgstr "hoặc dạng chữ, ví dụ Không phát hiện"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -31103,23 +31045,6 @@ msgid "<span class=\"o_test_signal_label\">Set by</span>"
 msgstr "<span class=\"o_test_signal_label\">Quy định bởi</span>"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid ""
-"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
-"                                    The system never passes a text or a value below the LOD or LOQ; the laboratory concludes.\n"
-"                                </span>\n"
-"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
-"                                    The regulation gives no usable limit for this value.\n"
-"                                </span>"
-msgstr ""
-"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
-"                                    Hệ thống không bao giờ đánh giá đạt cho kết quả dạng chữ hoặc giá trị dưới LOD hay LOQ; phòng thí nghiệm kết luận.\n"
-"                                </span>\n"
-"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
-"                                    Quy chuẩn không có giới hạn dùng được cho giá trị này.\n"
-"                                </span>"
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 msgid "<strong>Condition</strong>"
 msgstr "<strong>Tình trạng</strong>"
@@ -31787,6 +31712,178 @@ msgstr "Chỉ định của bộ quản lý"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 msgid "Environmental Monitoring Eligibilities"
 msgstr "Đủ điều kiện quan trắc môi trường"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"%s cannot be negative; report a reading under the detection limit as not "
+"detected."
+msgstr ""
+"%s không được âm; hãy báo cáo số đọc dưới giới hạn phát hiện là không phát "
+"hiện."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"%s cannot be reported below the LOQ: its way of testing states no LOQ on the"
+" sample's type."
+msgstr ""
+"%s không thể báo cáo dưới ngưỡng định lượng: cách thử không có LOQ cho loại "
+"mẫu này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"%s is reported as a measured value, below the LOQ or not detected: its way "
+"of testing gives quantitative results."
+msgstr ""
+"%s được báo cáo là số đo, dưới ngưỡng định lượng hoặc không phát hiện: cách "
+"thử cho kết quả định lượng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "%s takes a description: its way of testing gives descriptive results."
+msgstr "%s được nhập dạng mô tả: cách thử cho kết quả mô tả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Printed on the report as</span>"
+msgstr "<span>In trên phiếu kết quả là</span>"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__below_loq
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Below LOQ"
+msgstr "Dưới ngưỡng định lượng"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+msgid "Choose a measured value, below the LOQ or not detected."
+msgstr "Chọn số đo, dưới ngưỡng định lượng hoặc không phát hiện."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "Describe the result."
+msgstr "Hãy mô tả kết quả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Description, such as Colourless"
+msgstr "Mô tả, ví dụ Không màu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_parameter_method__result_nature__descriptive
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__descriptive
+msgid "Descriptive"
+msgstr "Mô tả"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Enter the measured value, or report the result below the LOQ or not "
+"detected."
+msgstr ""
+"Nhập số đo, hoặc báo cáo kết quả dưới ngưỡng định lượng hay không phát hiện."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Kind suggested from the value"
+msgstr "Loại kết quả theo giá trị"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__measured
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Measured Value"
+msgstr "Số đo"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "ND"
+msgstr "KPH"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "ND (LOD = %s)"
+msgstr "KPH (LOD = %s)"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__not_detected
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Not Detected"
+msgstr "Không phát hiện"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid "Not detected: below the detection limit (LOD)"
+msgstr "Không phát hiện: dưới giới hạn phát hiện (LOD)"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_parameter_method__result_nature__quantitative
+msgid "Quantitative"
+msgstr "Định lượng"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__result_kind
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Result Kind"
+msgstr "Loại kết quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__result_nature
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__result_nature
+msgid "Result Type"
+msgstr "Kiểu kết quả"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid ""
+"Results use %s, so whether its results are numbers or descriptions is "
+"locked."
+msgstr ""
+"Đã có kết quả dùng %s, nên không đổi được kết quả của nó là số hay mô tả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
+"                                    The system never passes a result below the LOQ, not detected or described, nor a value below the LOD or LOQ; the laboratory concludes.\n"
+"                                </span>\n"
+"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
+"                                    The regulation gives no usable limit for this value.\n"
+"                                </span>"
+msgstr ""
+"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
+"                                    Hệ thống không bao giờ đánh giá đạt cho kết quả dưới ngưỡng định lượng, không phát hiện hoặc mô tả, hay giá trị dưới LOD hoặc LOQ; phòng thí nghiệm kết luận.\n"
+"                                </span>\n"
+"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
+"                                    Quy chuẩn không có giới hạn dùng được cho giá trị này.\n"
+"                                </span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span invisible=\"result_nature == 'descriptive'\">\n"
+"                                Enter the measured value: the kind follows the LOD and LOQ, and you may report the result\n"
+"                                below the LOQ or not detected instead.\n"
+"                            </span>\n"
+"                            <span invisible=\"result_nature != 'descriptive'\">Describe the result.</span>"
+msgstr ""
+"<span invisible=\"result_nature == 'descriptive'\">\n"
+"                                Nhập số đo: loại kết quả theo LOD và LOQ, và bạn có thể báo cáo kết quả\n"
+"                                dưới ngưỡng định lượng hoặc không phát hiện thay vào đó.\n"
+"                            </span>\n"
+"                            <span invisible=\"result_nature != 'descriptive'\">Hãy mô tả kết quả.</span>"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_accreditation_certificate

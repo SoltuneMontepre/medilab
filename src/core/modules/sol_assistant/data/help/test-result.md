@@ -4,7 +4,7 @@ A result (kết quả thử nghiệm) is one measurement of a sample test, with 
 
 How it moves:
 
-1. The tester the testing task is assigned to enters the value, a number or a text. A value that stands out from earlier approved results, or is near or outside a regulation limit, shows a warning the approver also sees.
+1. The tester the testing task is assigned to enters the result by the way of testing's result type: a number, reported as a measured value, below the LOQ or not detected, or a description. A value that stands out from earlier approved results, or is near or outside a regulation limit, shows a warning the approver also sees.
 2. The tester assesses any regulation comparison the customer asked for, then sends and signs the result for approval. Until the approver acts, the tester may withdraw it.
 3. The head of department approves it, which completes it, or rejects it with a reason, which opens a new testing task for a retest.
 4. When signing the report, the Lab Head can send approved results back to be checked again.

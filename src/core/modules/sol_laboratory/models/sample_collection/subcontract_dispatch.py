@@ -19,6 +19,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.portal import DISPATCHES_PAGE
+from odoo.addons.sol_laboratory.constants.results import NATURE_DESCRIPTIVE, QUANTITATIVE_KINDS
 from odoo.addons.sol_laboratory.constants.settings import SAMPLE_DELIVERY_ROLE_PARAMETER
 from odoo.addons.sol_laboratory.constants.xml_ids import DISPATCH_READER_GROUP
 from odoo.addons.sol_laboratory.services.number_text import plain_digits
@@ -247,19 +248,25 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         domain = self._portal_domain(user, status)
         return self.with_user(user).sudo().search(domain & Domain("id", "=", dispatch_id) if dispatch_id else domain)
 
-    def _portal_enter_result(self, sample_test_id, value, value_text):
-        """A subcontractor's person enters the result of a test of the dispatch, as a number or as a text; it goes
+    def _portal_enter_result(self, sample_test_id, value, value_text, kind=None):
+        """A subcontractor's person enters the result of a test of the dispatch by its way's result type: a number,
+        whose kind the system suggests unless they choose below the LOQ or not detected, or a description; it goes
         straight to the head of department for approval."""
         self.ensure_one()
         test = self._portal_open_test(sample_test_id)
-        text = (value_text or "").strip()
-        number = (value or "").strip().replace(",", ".")
-        if not text and not number:
-            raise UserError(self.env._("Enter the result as a number or as a text."))
-        vals: dict[str, object] = {"sample_test_id": test.id, "value_text": text or False}
-        if not text:
-            vals.update(self._portal_number_values(test, number, value))
+        vals: dict[str, object] = {"sample_test_id": test.id}
+        if test.sudo().way_id.result_nature == NATURE_DESCRIPTIVE:
+            vals["value_text"] = (value_text or "").strip() or False
+        else:
+            if kind and kind not in QUANTITATIVE_KINDS:
+                raise UserError(self.env._("Choose a measured value, below the LOQ or not detected."))
+            number = (value or "").strip().replace(",", ".")
+            if number:
+                vals.update(self._portal_number_values(test, number, value))
+            if kind:
+                vals["result_kind"] = kind
         result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
+        result._check_entered(result)
         result._send_from_portal()
         return result
 

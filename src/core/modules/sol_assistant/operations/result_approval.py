@@ -41,7 +41,6 @@ USES = [
     (MODEL_TEST_RESULT, "approval_can_sign"),
     (MODEL_TEST_RESULT, "check_warning"),
     (MODEL_TEST_RESULT, "conclusion"),
-    (MODEL_TEST_RESULT, "value_text"),
     (MODEL_TEST_RESULT, "entered_by_id"),
     (MODEL_TEST_RESULT, "sample_test_id"),
     (MODEL_TEST_RESULT, "status"),
@@ -101,7 +100,7 @@ def result_to_approve(env, arguments):
     result._check_signable()
     if not result._mobile_actions()["sign"]:
         raise OperationRefused(env._("You may not approve the result of %s.", name))
-    if result.conclusion == "pass" and not result.value_text and result._outside_limits():
+    if result.conclusion == "pass" and result._outside_limits():
         raise OperationRefused(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()))
     return result
 

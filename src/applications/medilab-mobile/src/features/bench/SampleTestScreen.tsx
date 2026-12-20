@@ -58,7 +58,15 @@ export function SampleTestScreen() {
           </RecordHead>
           {test.can_enter_result && (
             <Sheet title={t("test.enterResult")}>
-              <ResultForm unit={test.unit} comparisonRequested={test.comparison_requested} busy={busy} onSubmit={enter} />
+              <ResultForm
+                unit={test.unit}
+                nature={test.nature}
+                lod={test.lod}
+                loq={test.loq}
+                comparisonRequested={test.comparison_requested}
+                busy={busy}
+                onSubmit={enter}
+              />
               <ActionProblem problem={problem?.load ?? null} gone={t("test.gone")} onRetry={() => problem?.retry()} />
             </Sheet>
           )}

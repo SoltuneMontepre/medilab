@@ -134,12 +134,12 @@ class TestResultSanityCheck(SanityCheckCase):
 
         self.assertIn("regulation limit 10 ug/g", text(result.check_preview))
 
-    def test_a_text_result_and_approved_text_results_are_not_checked(self):
-        self.approved_results(value_text="Not detected")
+    def test_a_result_not_detected_and_approved_ones_are_not_checked(self):
+        self.approved_results(result_kind="not_detected")
         self.approved_results(PAST_VALUES[:9])
 
-        text = self.enter(value_text="< 0.002 mg/g (below LOD)")
-        self.assertFalse(text.check_preview)
+        not_detected = self.enter(value=0.0001, result_kind="not_detected")
+        self.assertFalse(not_detected.check_preview)
         far = self.enter(value=0.0062)
         self.assertFalse(far.check_preview)
 

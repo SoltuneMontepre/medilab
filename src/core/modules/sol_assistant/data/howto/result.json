@@ -77,42 +77,45 @@
       "operation": ""
     },
     {
-      "id": "result.enter_text_result",
+      "id": "result.enter_description",
       "phrasings": {
-        "en": ["enter the result as text", "write Not detected as the result", "the result is not a number"],
-        "vi": ["nhập kết quả dạng chữ", "nhap ket qua dang chu", "ghi kết quả không phát hiện", "ghi ket qua khong phat hien", "kết quả không phải số", "ket qua khong phai so"]
+        "en": ["enter a descriptive result", "describe the result", "the result is a description, not a number"],
+        "vi": ["nhập kết quả mô tả", "nhap ket qua mo ta", "mô tả kết quả", "mo ta ket qua", "kết quả không phải số", "ket qua khong phai so"]
       },
       "target": {"kind": "field", "name": "value_text"},
       "conditions": {
         "states": ["none"],
         "permission": "edit",
         "who": "Whoever may edit results, on a draft result",
-        "other": "A text result hides the value, unit and decimals; the text is kept in each language."
+        "other": "Only a way of testing whose results are descriptive takes a description; a quantitative way's result is a number, below the LOQ or not detected, never a typed text."
       },
       "roles": ["tester", "head-of-department", "lab-head"],
-      "result": "The text is the result shown and printed in place of a number.",
-      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py"],
+      "result": "The description, such as \"Colourless\", is the result shown and printed.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:_check_result_kind"
+      ],
       "verified": false,
       "operation": ""
     },
     {
-      "id": "result.use_suggested_text",
+      "id": "result.choose_result_kind",
       "phrasings": {
-        "en": ["the value is below the LOQ", "report it as below the detection limit", "use the suggested text"],
-        "vi": ["kết quả dưới LOQ", "ket qua duoi LOQ", "dùng nội dung này", "dung noi dung nay", "dưới giới hạn phát hiện", "duoi gioi han phat hien"]
+        "en": ["the value is below the LOQ", "report the result as not detected", "change the result kind"],
+        "vi": ["kết quả dưới LOQ", "ket qua duoi LOQ", "dưới ngưỡng định lượng", "duoi nguong dinh luong", "không phát hiện", "khong phat hien", "đổi loại kết quả", "doi loai ket qua"]
       },
-      "target": {"kind": "button", "name": "action_use_suggestion"},
+      "target": {"kind": "field", "name": "result_kind"},
       "conditions": {
         "states": ["none"],
         "permission": "edit",
         "who": "Whoever may edit results, on a draft result",
-        "other": "Use This Text shows only when the value is below the LOD or LOQ and no text is entered."
+        "other": "Shown for a quantitative way of testing. Typing the value suggests the kind from the LOD and LOQ: not detected below the LOD, below LOQ under the LOQ, and a measured value otherwise; without an LOD only below LOQ is suggested. Below LOQ needs an LOQ on the way; not detected may be chosen without a value."
       },
       "roles": ["tester", "head-of-department", "lab-head"],
-      "result": "The suggested text, such as \"<0.05 mg/L (below LOQ)\", becomes the result in every language and the measured value stays.",
+      "result": "The system writes the printed text, such as \"< 3 mg/L\" below the LOQ or \"KPH (LOD = 1 mg/L)\" not detected, and the value typed stays.",
       "source": [
         "sol_laboratory/views/testing/test_result_views.xml",
-        "sol_laboratory/models/testing/test_result.py:action_use_suggestion"
+        "sol_laboratory/models/testing/test_result.py:_compute_result_kind"
       ],
       "verified": false,
       "operation": ""

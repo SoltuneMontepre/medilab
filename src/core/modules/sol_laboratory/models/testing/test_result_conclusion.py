@@ -8,6 +8,7 @@ from odoo.tools import float_compare
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.results import KIND_BELOW_LOQ, KIND_DESCRIPTIVE, KIND_NOT_DETECTED
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_result as TestResultConclusionBase
@@ -30,8 +31,8 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
     if not TYPE_CHECKING:
         # What the system finds when the value is compared with the copied regulation limit: pass or fail for a numeric
         # value against a numeric limit, insufficient basis when there is no usable limit, and needs assessment for a
-        # text or a value below the LOD or LOQ; empty outside the requested comparison. The laboratory's conclusion
-        # never overwrites it.
+        # result below the LOQ, not detected or described, or a value below the LOD or LOQ; empty outside the requested
+        # comparison. The laboratory's conclusion never overwrites it.
         system_assessment = fields.Selection(ASSESSMENTS, compute="_compute_system_assessment", store=True)
         # Why the laboratory concluded differently from the system's assessment.
         conclusion_reason = fields.Text()
@@ -44,7 +45,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
 
     @api.depends(
         "value",
-        "value_text",
+        "result_kind",
         "lod",
         "loq",
         "unit_id",
@@ -61,9 +62,11 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 result.system_assessment = False
             elif result.limit_missing:
                 result.system_assessment = "insufficient"
-            elif result.value_text or (result.value is not False and result._below_threshold_text(self.env)):
+            elif result.result_kind in (KIND_BELOW_LOQ, KIND_NOT_DETECTED, KIND_DESCRIPTIVE) or (
+                result._is_measured() and result._below_threshold()
+            ):
                 result.system_assessment = "review"
-            elif result.value is False or result.value is None:
+            elif not result._is_measured():
                 result.system_assessment = False
             elif not result._converted_limits():
                 result.system_assessment = "review" if result.limit_text else "insufficient"
@@ -71,12 +74,18 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 result.system_assessment = "fail" if result._outside_limits() else "pass"
 
     def write(self, vals):
-        """A draft result whose measured value changes loses the text and the conclusion given for the value before,
-        unless the same save gives them again."""
+        """A draft result whose value or kind changes loses the text and the conclusion given for what it reported
+        before, unless the same save gives them again, so a changed result is assessed again."""
         changed = self.browse()
         if "value" in vals:
             changed = self.filtered(
                 lambda result: result.status == STATE_NONE and not self._same_value(result.value, vals["value"])
+            )
+        if "result_kind" in vals:
+            changed |= self.filtered(
+                lambda result: (
+                    result.status == STATE_NONE and (result.result_kind or False) != (vals["result_kind"] or False)
+                )
             )
         stale = {
             field: False
@@ -102,13 +111,13 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 and result.conclusion != result.system_assessment
             )
 
-    @api.depends("value", "value_text", "lod", "loq")
+    @api.depends("value", "result_kind", "lod", "loq")
     def _compute_detection_note(self):
         for result in self:
             note = False
-            if not result.value_text and result.value is not False and result.value is not None:
+            if result.result_kind != KIND_DESCRIPTIVE and result.value is not False and result.value is not None:
                 if result.lod and result.value < result.lod:
-                    note = self.env._("None")
+                    note = self.env._("Not detected: below the detection limit (LOD)")
                 elif result.loq and result.value < result.loq:
                     note = self.env._("Detected but not reliably quantified: below the quantification limit (LOQ)")
             result.detection_note = note
@@ -116,6 +125,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
     @api.depends(
         "conclusion",
         "value",
+        "result_kind",
         "value_text",
         "value_decimals",
         "unit_id",
@@ -126,7 +136,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
     @api.depends_context("lang")
     def _compute_conclusion_preview(self):
         for result in self:
-            shown = result.value_text or result.measurement_display
+            shown = result.measurement_display
             if not shown:
                 result.conclusion_preview = False
                 continue
@@ -150,7 +160,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 )
             result.conclusion_preview = row + Markup("<div class='text-muted'>{}</div>").format(wording)
 
-    @api.onchange("value", "value_text")
+    @api.onchange("value", "result_kind", "value_text")
     def _onchange_suggest_conclusion(self):
         """Follow the system's assessment while the laboratory has given no reason for departing from it."""
         for result in self:
@@ -168,7 +178,7 @@ class TestResultConclusion(models.Model, TestResultConclusionBase):
                 raise UserError(
                     self.env._(
                         "The system assessed %(value)s as %(assessment)s; give the reason for concluding otherwise.",
-                        value=result._shown_value(),
+                        value=result.measurement_display,
                         assessment=dict(ASSESSMENTS)[result.system_assessment or ""],
                     )
                 )

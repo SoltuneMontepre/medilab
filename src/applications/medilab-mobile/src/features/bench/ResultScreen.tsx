@@ -76,6 +76,9 @@ export function ResultScreen() {
             <Sheet title={t("result.change")}>
               <ResultForm
                 unit={result.unit}
+                nature={result.nature}
+                lod={result.lod}
+                loq={result.loq}
                 comparisonRequested={result.comparison_requested}
                 result={result}
                 busy={busy}
