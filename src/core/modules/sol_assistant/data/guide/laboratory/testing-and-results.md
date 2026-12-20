@@ -1,7 +1,7 @@
 # Testing and results
 
 - **Sample test** (chỉ tiêu của mẫu): one way of testing applied to one sample, with its internal due date. Statuses: waiting, assigned, testing, result entered, approved; or outsourced (sent to a subcontractor), or cancelled.
-- **Result** (kết quả thử nghiệm): one measurement of a sample test, with its unit and LOD/LOQ copied when created. Entered, sent and signed for approval by the tester, approved or rejected by the head of department. A retest adds a new result; rejected and interrupted results stay on record. Results are never deleted.
+- **Result** (kết quả thử nghiệm): one measurement of a sample test, with its unit and LOD/LOQ copied when created. A way of testing gives numbers or descriptions; a number's result kind is a measured value, below the LOQ or not detected, suggested from the LOD and LOQ, and the system writes its printed text, such as "< 3 mg/L" or "KPH (LOD = 1 mg/L)". Entered, sent and signed for approval by the tester, approved or rejected by the head of department. A retest adds a new result; rejected and interrupted results stay on record. Results are never deleted.
 
 ## Flow
 
@@ -17,5 +17,6 @@ Medilab Sync keeps the laboratory's files in step with the laboratory's computer
 - **Kết quả**, **kết quả thử nghiệm** and **kết quả kiểm nghiệm** all mean a result; a test report is a phiếu kết quả.
 - **Chỉ tiêu của mẫu** and **phép thử** both mean a sample test.
 - **Retest** (thử lại): a new result of the same sample test after a rejected or interrupted one.
+- **Result kind** (loại kết quả): **Số đo** (measured value), **Dưới ngưỡng định lượng** (below LOQ), **Không phát hiện** (not detected), printed **KPH**, or ND in English, and **Mô tả** (descriptive).
 - **Interrupted result**: the data a booking recorded before a fault ended it.
 - **Testing statistics** (thống kê thử nghiệm): the measures of a period by department and person: completed sample tests, the share completed on time, receipt-to-approval time, overdue sample tests, retests and booked workload.

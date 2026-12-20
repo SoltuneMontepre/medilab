@@ -2602,12 +2602,6 @@ msgstr "Thời điểm bắt đầu đo"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/results.py:0
-msgid "Give the result of %s as a number or a text."
-msgstr "Hãy cho kết quả của %s dưới dạng số hoặc chữ."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
 msgid "%(test)s is entered in %(unit)s, not %(written)s. Ask the person for the value in %(unit)s."
 msgstr "%(test)s được nhập theo %(unit)s, không phải %(written)s. Hãy hỏi người dùng giá trị theo %(unit)s."
 
@@ -2622,12 +2616,6 @@ msgstr "%s nằm ngoài giới hạn quy chuẩn nên không thể đạt."
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "The regulation sets no limit for it on the sample's type: only insufficient basis."
 msgstr "Quy chuẩn không đặt giới hạn cho chỉ tiêu này với loại mẫu: chỉ có thể kết luận không đủ cơ sở."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
-msgid "The value is below a detection limit; the form suggests %s."
-msgstr "Giá trị thấp hơn giới hạn phát hiện; biểu mẫu gợi ý %s."
 
 #. module: sol_assistant
 #. odoo-python
@@ -2682,12 +2670,6 @@ msgstr "Bạn không được sửa kết quả nháp của %s."
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "No result can be entered for %s now."
 msgstr "Hiện chưa thể nhập kết quả cho %s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
-msgid "%s is not below the LOD or LOQ, so the form suggests no text."
-msgstr "%s không thấp hơn LOD hoặc LOQ nên biểu mẫu không gợi ý chữ nào."
 
 #. module: sol_assistant
 #. odoo-python
@@ -9048,3 +9030,20 @@ msgid ""
 " in."
 msgstr ""
 "Hãy hỏi người dùng khách hàng tạm ứng bao nhiêu; mục này chưa được điền."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"Give the result of %s as a number, below the LOQ, not detected or a "
+"description."
+msgstr ""
+"Hãy cho kết quả của %s dạng số, dưới ngưỡng định lượng, không phát hiện hoặc"
+" mô tả."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The value is below a detection limit, so it is reported as %s."
+msgstr ""
+"Giá trị dưới giới hạn phát hiện hoặc định lượng, nên được báo cáo là %s."

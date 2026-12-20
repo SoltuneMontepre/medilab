@@ -28,7 +28,7 @@ class TestResultSteps(models.Model, TestResultStepsBase):
 
     def write(self, vals):
         written = super().write(vals)
-        if "value" in vals or "value_text" in vals:
+        if {"value", "result_kind", "value_text"} & set(vals):
             self._tick_all_steps()
         return written
 

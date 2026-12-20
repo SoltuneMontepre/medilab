@@ -37,16 +37,16 @@ describe("SampleTestScreen", () => {
     expect(mediLab.sent[1]).toMatchObject({
       method: "POST",
       url: `${API}/sample-tests/4/results`,
-      body: { value: 0.008, decimals: 4, value_text: null, conclusion: "pass" },
+      body: { value: 0.008, decimals: 4, kind: "measured", conclusion: "pass" },
     });
     expect(mediLab.sent[1].headers["Idempotency-Key"]).toBeTruthy();
     expect(router.replace).toHaveBeenCalledWith({ pathname: "/results/[id]", params: { id: "31" } });
   });
 
-  it("enters a text result and refuses a value that is not a number", async () => {
+  it("suggests below the LOQ from the value and prints the LOQ, and refuses a value that is not a number", async () => {
     const mediLab = fakeMediLab(
       { status: 200, body: sampleTest({ comparison_requested: false, regulation: "" }) },
-      { status: 200, body: result({ value: null, value_text: "Không phát hiện" }) },
+      { status: 200, body: result({ value: 0.001, kind: "below_loq", value_display: "< 0,003 mg/L" }) },
     );
     await renderSignedIn(<SampleTestScreen />);
 
@@ -54,11 +54,54 @@ describe("SampleTestScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Lưu kết quả" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Nhập một số, ví dụ 0,010.");
     expect(screen.queryByRole("radio", { name: "Đạt" })).toBeNull();
-    await fireEvent.press(screen.getByRole("radio", { name: "Chữ" }));
-    await fireEvent.changeText(screen.getByLabelText("Kết quả dạng chữ"), " Không phát hiện ");
+    await fireEvent.changeText(screen.getByLabelText("Giá trị (mg/L)"), "0,001");
+    expect(screen.getByRole("radio", { name: "Dưới ngưỡng định lượng" })).toBeChecked();
+    expect(screen.getByTestId("result-printed")).toHaveTextContent("In trên phiếu: < 0,003 mg/L");
     await fireEvent.press(screen.getByRole("button", { name: "Lưu kết quả" }));
 
-    expect(mediLab.sent[1].body).toEqual({ value_text: "Không phát hiện" });
+    expect(mediLab.sent[1].body).toEqual({ value: 0.001, decimals: 3, kind: "below_loq" });
+  });
+
+  it("reports not detected without a value, printed without an LOD as KPH", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: sampleTest({ comparison_requested: false, regulation: "" }) },
+      { status: 200, body: result({ value: null, kind: "not_detected", value_display: "KPH" }) },
+    );
+    await renderSignedIn(<SampleTestScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Lưu kết quả" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Nhập số đo, hoặc chọn dưới ngưỡng định lượng hay không phát hiện.",
+    );
+    await fireEvent.press(screen.getByRole("radio", { name: "Không phát hiện" }));
+    expect(screen.getByTestId("result-printed")).toHaveTextContent("In trên phiếu: KPH");
+    await fireEvent.press(screen.getByRole("button", { name: "Lưu kết quả" }));
+
+    expect(mediLab.sent[1].body).toEqual({ value: null, kind: "not_detected" });
+  });
+
+  it("offers no below the LOQ when the way states no LOQ", async () => {
+    fakeMediLab({ status: 200, body: sampleTest({ loq: null }) });
+    await renderSignedIn(<SampleTestScreen />);
+    await screen.findByLabelText("Giá trị (mg/L)");
+    expect(screen.queryByRole("radio", { name: "Dưới ngưỡng định lượng" })).toBeNull();
+  });
+
+  it("enters a description for a descriptive way", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: sampleTest({ nature: "descriptive", comparison_requested: false, regulation: "" }) },
+      { status: 200, body: result({ value: null, kind: "descriptive", value_text: "Không màu" }) },
+    );
+    await renderSignedIn(<SampleTestScreen />);
+
+    expect(await screen.findByLabelText("Mô tả")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Giá trị (mg/L)")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Lưu kết quả" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nhập mô tả kết quả.");
+    await fireEvent.changeText(screen.getByLabelText("Mô tả"), " Không màu ");
+    await fireEvent.press(screen.getByRole("button", { name: "Lưu kết quả" }));
+
+    expect(mediLab.sent[1].body).toEqual({ value_text: "Không màu" });
   });
 
   it("shows MediLab's refusal and keeps the entry", async () => {

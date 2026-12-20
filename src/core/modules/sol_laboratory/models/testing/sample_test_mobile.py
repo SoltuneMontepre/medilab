@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.results import NATURE_QUANTITATIVE
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_results import phone_result_values
@@ -27,8 +28,9 @@ class SampleTestMobile(models.Model, SampleTestMobileBase):
     _inherit = MODEL_SAMPLE_TEST
 
     def _mobile_detail(self):
-        """The test with its lab code, parameter, way of testing and due date, the unit and decimals of the way on the
-        sample's type, whether the sample's regulation is compared, its reported result and its standards."""
+        """The test with its lab code, parameter, way of testing and due date, the unit, decimals and detection limits of
+        the way on the sample's type and whether it gives numbers or descriptions, whether the sample's regulation is
+        compared, its reported result and its standards."""
         self.ensure_one()
         test = self
         # The way and the regulation are read with full rights, as the web's result form shows them to a tester. Until
@@ -49,6 +51,9 @@ class SampleTestMobile(models.Model, SampleTestMobileBase):
             "status": statuses.get(test.status or "", ""),
             "unit": applicability.unit_id.name or "",
             "decimals": applicability.result_decimals,
+            "nature": way.result_nature or NATURE_QUANTITATIVE,
+            "lod": None if applicability.lod is False else applicability.lod,
+            "loq": None if applicability.loq is False else applicability.loq,
             "regulation": sample.regulation_id.display_name or "",
             "comparison_requested": test._comparison_requested(),
             "can_enter_result": test._may_enter_from_phone(reported),
@@ -88,6 +93,8 @@ class SampleTestMobile(models.Model, SampleTestMobileBase):
                 )
             return created
         try:
-            return results._create_once(device, key, {"sample_test_id": self.id, **entered})
+            result = results._create_once(device, key, {"sample_test_id": self.id, **entered})
         except AccessError as error:
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
+        result._check_entered(result)
+        return result

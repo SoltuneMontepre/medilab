@@ -746,14 +746,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-msgid ""
-"%s cannot be negative; enter a measurement below the LOD as a text, such as "
-"\"< LOD\"."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
 msgid "%s cannot be scheduled for now:"
 msgstr ""
@@ -1767,11 +1759,6 @@ msgid ""
 "                        The machine stopped during this measurement. Record the data measured so far; the head of\n"
 "                        department assesses it before it is sent.\n"
 "                    </span>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "<span>Below the detection or quantification limit, report it as</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8114,6 +8101,8 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_text
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "Description"
 msgstr ""
 
@@ -9849,15 +9838,6 @@ msgstr ""
 msgid ""
 "Enter the physical state, the number of physical samples received, their packaging and the\n"
 "                        condition under Receipt, then press Receive."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-msgid "Enter the result as a number or as a text."
 msgstr ""
 
 #. module: sol_laboratory
@@ -14759,7 +14739,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/conversations/mail_thread_tracking.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
-#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
 msgid "None"
 msgstr ""
 
@@ -23349,11 +23328,6 @@ msgid "Such as the email or call the customer agreed in"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_suggestion
-msgid "Suggested Text"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Suggested: %s"
@@ -24011,16 +23985,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "Tests received, completed or in progress"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_text
-msgid "Text Result"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Text result"
 msgstr ""
 
 #. module: sol_laboratory
@@ -26855,11 +26819,6 @@ msgid "Use Automatic Due Date"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Use This Text"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__barcode
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__barcode
 msgid "Use a barcode to identify this contact."
@@ -28034,18 +27993,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-msgid "below LOD"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
-msgid "below LOQ"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "by"
@@ -28135,11 +28082,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "of %s in progress"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "or a text, such as Not detected"
 msgstr ""
 
 #. module: sol_laboratory
@@ -30258,17 +30200,6 @@ msgid "<span class=\"o_test_signal_label\">Set by</span>"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid ""
-"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
-"                                    The system never passes a text or a value below the LOD or LOQ; the laboratory concludes.\n"
-"                                </span>\n"
-"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
-"                                    The regulation gives no usable limit for this value.\n"
-"                                </span>"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 msgid "<strong>Condition</strong>"
 msgstr ""
@@ -30926,4 +30857,157 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_search
 msgid "Environmental Monitoring Eligibilities"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"%s cannot be negative; report a reading under the detection limit as not "
+"detected."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"%s cannot be reported below the LOQ: its way of testing states no LOQ on the"
+" sample's type."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"%s is reported as a measured value, below the LOQ or not detected: its way "
+"of testing gives quantitative results."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "%s takes a description: its way of testing gives descriptive results."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Printed on the report as</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__below_loq
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Below LOQ"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+msgid "Choose a measured value, below the LOQ or not detected."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "Describe the result."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Description, such as Colourless"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_parameter_method__result_nature__descriptive
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__descriptive
+msgid "Descriptive"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Enter the measured value, or report the result below the LOQ or not "
+"detected."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Kind suggested from the value"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__measured
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Measured Value"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "ND"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "ND (LOD = %s)"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__result_kind__not_detected
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Not Detected"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
+msgid "Not detected: below the detection limit (LOD)"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_parameter_method__result_nature__quantitative
+msgid "Quantitative"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__result_kind
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Result Kind"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__result_nature
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__result_nature
+msgid "Result Type"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid ""
+"Results use %s, so whether its results are numbers or descriptions is "
+"locked."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span class=\"text-muted small\" invisible=\"system_assessment != 'review'\">\n"
+"                                    The system never passes a result below the LOQ, not detected or described, nor a value below the LOD or LOQ; the laboratory concludes.\n"
+"                                </span>\n"
+"                                <span class=\"text-muted small\" invisible=\"system_assessment != 'insufficient'\">\n"
+"                                    The regulation gives no usable limit for this value.\n"
+"                                </span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"<span invisible=\"result_nature == 'descriptive'\">\n"
+"                                Enter the measured value: the kind follows the LOD and LOQ, and you may report the result\n"
+"                                below the LOQ or not detected instead.\n"
+"                            </span>\n"
+"                            <span invisible=\"result_nature != 'descriptive'\">Describe the result.</span>"
 msgstr ""

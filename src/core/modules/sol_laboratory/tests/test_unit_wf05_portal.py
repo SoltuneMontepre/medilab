@@ -34,7 +34,7 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
             self.fail("The portal page has no CSRF token.")
         return token.group(1)
 
-    def post_result(self, dispatch, value="", value_text=""):
+    def post_result(self, dispatch, value="", value_text="", kind=""):
         return self.url_open(
             f"/my/dispatches/{dispatch.id}/results",
             data={
@@ -42,6 +42,7 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
                 "sample_test_id": str(self.test.id),
                 "value": value,
                 "value_text": value_text,
+                "result_kind": kind,
             },
         )
 
@@ -94,15 +95,27 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
         self.assertIn("0.008", self.plain(page))
         self.assert_entered(page, result)
 
-    def test_a_text_result_entered_on_the_portal_is_shown(self):
+    def test_a_result_reported_not_detected_on_the_portal_is_shown_as_the_system_writes_it(self):
         dispatch = self.receive_dispatch(self.outsource())
         self.sign_in()
+        self.assertNotIn('name="value_text"', self.page(dispatch).text)
 
-        page = self.post_result(dispatch, "", "Not detected")
+        page = self.post_result(dispatch, "", "", "not_detected")
 
         result = self.results()
-        self.assertEqual(result.value_text, "Not detected")
-        self.assertIn("Not detected", self.plain(page))
+        self.assertEqual((result.result_kind, result.value_display), ("not_detected", "ND"))
+        self.assert_entered(page, result)
+
+    def test_a_description_is_entered_on_the_portal_for_a_descriptive_way(self):
+        self.northern_way.result_nature = "descriptive"
+        dispatch = self.receive_dispatch(self.outsource())
+        self.sign_in()
+        self.assertNotIn('name="value"', self.page(dispatch).text)
+
+        page = self.post_result(dispatch, "", "Colourless")
+
+        result = self.results()
+        self.assertEqual((result.result_kind, result.value_text), ("descriptive", "Colourless"))
         self.assert_entered(page, result)
 
     def test_a_value_that_is_not_a_number_is_refused_on_the_portal(self):
@@ -120,7 +133,9 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
 
         refused = self.post_result(dispatch)
 
-        self.assert_refused(refused, dispatch, "Enter the result as a number or as a text.")
+        self.assert_refused(
+            refused, dispatch, "Enter the measured value, or report the result below the LOQ or not detected."
+        )
         self.assertFalse(self.results())
 
     def test_a_second_result_is_refused_on_the_portal_and_the_first_is_kept(self):

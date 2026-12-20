@@ -84,7 +84,7 @@
                         </div>
                         <div class="small text-danger text-break">
                             <t t-out="row['result'].value_display" />
-                            <t t-out="row['result'].unit_id.name if not row['result'].value_text else ''" />:
+                            <t t-out="row['result'].unit_id.name if row['result'].result_kind not in ('below_loq', 'not_detected', 'descriptive') else ''" />:
                             <t t-out="row['reason']" />
                         </div>
                     </div>

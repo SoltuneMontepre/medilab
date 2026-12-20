@@ -662,6 +662,8 @@ model ParameterMethod {
   department_id    Int?
   /// True when its results may be negative, such as a redox potential or a temperature in °C.
   allows_negative  Boolean         @default(false)
+  /// Whether its results are numbers (quantitative) or descriptions (descriptive); locked once a result uses the way.
+  result_nature    String          @default("quantitative")
   /// Minutes a booking of the way takes when its method is linked to no machine, covering preparation, measurement and time to repeat a failed measurement; rounded up to 15-minute slots. Empty when the method has a machine, whose link gives the duration; an in-house way without either cannot be booked.
   duration_minutes Int?
   /// Standard turnaround: the working days its results take from sample receipt; for a subcontracted way it covers transport and the subcontractor's processing. A quotation with a way without it cannot be sent.
@@ -1421,11 +1423,13 @@ model TestResult {
   sample_test_id Int
   /// True for the result reported to the customer: the latest one entered for the sample test.
   is_reported    Boolean          @default(false)
-  /// Measured value, in unit_id, stored exactly; empty until the tester enters it, which is not zero, and for a text result without a measured number.
+  /// Number the tester read, in unit_id, stored exactly, also below the LOQ or LOD; empty until the tester enters it, which is not zero, and for a description or a result reported below a limit without a reading.
   value          Decimal? @db.Decimal
+  /// How the result is reported: measured, below_loq or not_detected for a quantitative way, suggested from the value and the copied LOD and LOQ; descriptive for a descriptive way and for a free text result entered before kinds existed. Empty until a result is entered. The printed text is written from it.
+  result_kind    String?
   /// Decimals the value shows, between 0 and 15, such as 2 for 0.50, copied from the way of testing and correctable by the lab QA.
   value_decimals Int?
-  /// Result as text when it is not a number, such as "Not detected" or a confirmed suggestion for a value below the LOD or LOQ, such as "<0.05 mg/L (below LOQ)", in each language. The measured value stays in value.
+  /// The tester's description of a descriptive result, such as "Colourless", in each language.
   value_text     Json?
   /// The way of testing the result is measured by, copied from the sample test when the result is created; a new version copies it from the version it replaces.
   parameter_method_id Int?

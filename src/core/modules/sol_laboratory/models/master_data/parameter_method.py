@@ -24,8 +24,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLING_REQUIREMENT,
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_PARAMETER,
+    MODEL_TEST_RESULT,
     MODEL_TESTING_METHOD,
 )
+from odoo.addons.sol_laboratory.constants.results import NATURE_QUANTITATIVE, RESULT_NATURES
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_parameter_method as ParameterMethodBase
@@ -61,6 +63,11 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         department_id = fields.Many2one(MODEL_DEPARTMENT, ondelete="restrict", index=True, domain=DEPARTMENT_DOMAIN)
         # True when its results may be negative, such as a redox potential or a temperature in °C.
         allows_negative = fields.Boolean(string="Negative Results")
+        # Whether its results are numbers, entered as a measured value, below the LOQ or not detected, or descriptions,
+        # such as a colour or an odour; locked once a result uses the way.
+        result_nature = fields.Selection(
+            RESULT_NATURES, string="Result Type", required=True, default=NATURE_QUANTITATIVE
+        )
         # Minutes a booking of the way takes when its method is linked to no machine, covering preparation, measurement
         # and time to repeat a failed measurement; empty when a machine link gives it. It follows the total of its
         # method's steps and can be adjusted. An in-house way whose method has no machine cannot be booked without it.
@@ -144,6 +151,8 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         # Saved from the parameter, another way may become the default in the same save, so the parameter checks it.
         if vals.get("active") is False and self.env.context.get(DEFAULTS_CHECKED_BY_PARAMETER) is not DEFAULTS_CHECKED:
             self._refuse_archiving_defaults()
+        if "result_nature" in vals:
+            self._refuse_nature_change(vals["result_nature"])
         result = super().write(vals)
         if "active" in vals:
             # The unique index only counts active ways, so an archived way must be saved before a replacement is; a
@@ -170,6 +179,20 @@ class ParameterMethod(models.Model, ParameterMethodBase):
             "Ways of testing are archived, never deleted: %s. Archive them with their Active toggle instead.",
             format_list(self.env, self.mapped("display_name")),
         )
+
+    def _refuse_nature_change(self, nature):
+        # Results are entered by the way's type, so it changes only while no result uses the way.
+        changed = self.filtered(lambda way: way.result_nature != nature)
+        used = changed and self.env[MODEL_TEST_RESULT].sudo().search_fetch(
+            [("parameter_method_id", "in", changed.ids)], ["parameter_method_id"]
+        )
+        if used:
+            raise UserError(
+                self.env._(
+                    "Results use %s, so whether its results are numbers or descriptions is locked.",
+                    format_list(self.env, used.parameter_method_id.mapped("display_name")),
+                )
+            )
 
     def _refuse_archiving_defaults(self):
         defaults = self.applicability_ids.filtered("is_default")

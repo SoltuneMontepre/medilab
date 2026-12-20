@@ -262,7 +262,7 @@
         "lab head",
         "head of department"
       ],
-      "tokens": 494,
+      "tokens": 511,
       "foundation": true,
       "with_categories": [
         "master-data",
@@ -641,14 +641,21 @@
         "thử lại",
         "thu lai",
         "thống kê thử nghiệm",
-        "thong ke thu nghiem"
+        "thong ke thu nghiem",
+        "loại kết quả",
+        "loai ket qua",
+        "dưới ngưỡng định lượng",
+        "duoi nguong dinh luong",
+        "không phát hiện",
+        "khong phat hien",
+        "KPH"
       ],
       "roles": [
         "tester",
         "head of department",
         "lab head"
       ],
-      "tokens": 538
+      "tokens": 648
     },
     {
       "id": "scheduling-and-machines",

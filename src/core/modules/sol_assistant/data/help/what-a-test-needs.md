@@ -5,7 +5,7 @@ A parameter can be offered, scheduled and tested only when its chain of master d
 What the chain needs, for each sample type:
 
 1. **A testing method** with a sampling requirement for that sample type: the amount, container and preservation it needs.
-2. **A way of testing**: the parameter by that method, in-house by a department or by a subcontractor, applying to the sample type with its unit and, if known, LOD and LOQ.
+2. **A way of testing**: the parameter by that method, in-house by a department or by a subcontractor, applying to the sample type with its unit and, if known, LOD and LOQ, and saying whether its results are numbers or descriptions.
 3. **An authorized person**: for an in-house way, at least one person of its department whom the Lab Head authorized for the parameter.
 4. **A machine**, when the method is linked to one: a machine in use with a valid calibration. A method linked to no machine needs none; its way has its own duration.
 5. **An active subcontractor**, for a subcontracted way.

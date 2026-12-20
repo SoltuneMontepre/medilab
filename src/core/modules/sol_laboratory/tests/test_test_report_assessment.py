@@ -56,11 +56,25 @@ class TestTestReportAssessment(ReportCase):
         self.assertEqual(sample["conclusion"], "")
         self.assertEqual(list(sample["rows"][0]), ["parameter", "result", "unit", "method"])
 
-    def test_a_below_lod_text_prints_as_the_tester_entered_it(self):
-        self.applicability.lod = 0.002
-        result = self.enter(value=0.001)
-        self.as_person(result, self.tester).value_text = "<0.002 mg/g (below LOD)"
-        self.send(result)
-        self.approve(result)
+    def test_a_result_below_the_loq_prints_the_copied_loq_and_its_unit(self):
+        self.applicability.write({"lod": 0.002, "loq": 0.006})
+        self.complete(value=0.004, conclusion="pass")
 
-        self.assertEqual(self.printed()["rows"][0]["result"], "<0.002 mg/g (below LOD)")
+        self.assertEqual(self.printed()["rows"][0]["result"], "< 0.006 mg/g")
+
+    def test_a_result_not_detected_prints_nd_with_the_lod_in_english_and_kph_in_vietnamese(self):
+        self.applicability.lod = 0.002
+        self.complete(value=0.001, conclusion="pass")
+
+        self.assertEqual(self.printed()["rows"][0]["result"], "ND (LOD = 0.002 mg/g)")
+        self.report().sudo().language = "vi"
+        self.assertEqual(self.printed()["rows"][0]["result"], "KPH (LOD = 0,002 mg/g)")
+        self.report().sudo().language = "bilingual"
+        self.assertEqual(self.printed()["rows"][0]["result"], "KPH (LOD = 0,002 mg/g) / ND (LOD = 0.002 mg/g)")
+
+    def test_a_result_not_detected_without_an_lod_prints_nd_alone(self):
+        self.complete(value=False, result_kind="not_detected", conclusion="pass")
+
+        self.assertEqual(self.printed()["rows"][0]["result"], "ND")
+        self.report().sudo().language = "vi"
+        self.assertEqual(self.printed()["rows"][0]["result"], "KPH")

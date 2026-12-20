@@ -314,6 +314,7 @@ from . import (
     test_result_assessment,
     test_result_book_machine,
     test_result_files,
+    test_result_kind_migration,
     test_result_machine_booking,
     test_result_raw_data,
     test_result_sanity_check,

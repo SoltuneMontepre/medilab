@@ -47,7 +47,8 @@
                             <field name="method_id" />
                             <field name="department_id" invisible="subcontractor_id" required="not subcontractor_id" />
                             <field name="subcontractor_id" invisible="department_id" />
-                            <field name="allows_negative" />
+                            <field name="result_nature" />
+                            <field name="allows_negative" invisible="result_nature == 'descriptive'" />
                         </group>
                         <group>
                             <field name="turnaround_days" />

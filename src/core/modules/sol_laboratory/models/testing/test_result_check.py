@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
     MODEL_WORKFLOW_CONFIRMATION,
 )
+from odoo.addons.sol_laboratory.constants.results import KIND_MEASURED
 from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
@@ -59,7 +60,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         # The regulation and the place in it that set the copied limit, such as "QCVN 01-1:2024/BYT, Article 4, item 17".
         limit_basis = fields.Char(string="Set By", compute="_compute_limit_basis")
 
-    @api.depends("value", "value_text", "value_decimals", "status", "parameter_method_id", "sample_type_id")
+    @api.depends("value", "result_kind", "value_decimals", "status", "parameter_method_id", "sample_type_id")
     @api.depends_context("lang")
     def _compute_check_preview(self):
         for result in self:
@@ -78,7 +79,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
 
     @api.depends(
         "value",
-        "value_text",
+        "result_kind",
         "conclusion",
         "system_assessment",
         "comparison_requested",
@@ -92,12 +93,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             result.outside_limit = bool(result._outside_limits()) or (
                 result.conclusion == "fail" and result.system_assessment not in ("pass", "fail")
             )
-            compared = (
-                result.comparison_requested
-                and not result.value_text
-                and result.value is not False
-                and bool(result._converted_limits())
-            )
+            compared = result.comparison_requested and result._is_measured() and bool(result._converted_limits())
             result.within_limit = not result.outside_limit and (result.conclusion == "pass" or compared)
 
     @api.depends("regulation_id", "limit_clause", "limit_display")
@@ -107,16 +103,14 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             parts = (result.sudo().regulation_id.code, result.limit_clause) if result.limit_display else ()
             result.limit_basis = ", ".join(part for part in parts if part) or False
 
-    @api.depends("value", "value_text", "value_decimals", "unit_id")
+    @api.depends("result_kind", "value", "value_text", "value_decimals", "unit_id", "lod", "loq")
     @api.depends_context("lang")
     def _compute_measurement_display(self):
         for result in self:
-            if result.value_text:
-                result.measurement_display = result.value_text
-            elif result.value is not False:
+            if result._is_measured():
                 result.measurement_display = result._shown_value()
             else:
-                result.measurement_display = False
+                result.measurement_display = result.value_display or False
 
     def _review_measurement(self) -> str:
         self.ensure_one()
@@ -125,13 +119,17 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         return f"{name}\n{value}" if value else name
 
     def web_save(self, vals, specification, next_id=None):
-        results = self or self.new(self.default_get(["value", "value_text"]))
+        """Refuse a form saved with no result in it; the refusal undoes the save."""
+        if not self:
+            self._check_entered(self.new(vals))
+        saved = super().web_save(vals, specification, next_id=next_id)
+        self._check_entered(self)
+        return saved
+
+    def _check_entered(self, results):
         for result in results:
-            value = vals.get("value", result.value)
-            value_text = vals.get("value_text", result.value_text)
-            if (value is False or value is None) and not (value_text or "").strip():
-                raise UserError(self.env._("Enter the result as a number or as a text."))
-        return super().web_save(vals, specification, next_id=next_id)
+            if not result._is_entered():
+                raise UserError(result._entry_missing_message())
 
     def action_request_sign(self):
         if not self.env.context.get("review_signature"):
@@ -182,15 +180,16 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         return super().action_sign()
 
     def _check_warnings(self) -> list[str]:
-        """Why the numeric result is unusual: far from the approved results of its way of testing on its sample type,
-        or close to its regulation limit. A text result, or one without a value yet, is not checked. The warnings never
+        """Why the measured value is unusual: far from the approved results of its way of testing on its sample type,
+        or close to its regulation limit. A result below the LOQ, not detected or described, or one without a value
+        yet, is not checked. The warnings never
         name a customer or a sample."""
         self.ensure_one()
-        if self.value_text or self.value is False:
+        if not self._is_measured():
             return []
         return [warning for warning in (self._spread_warning(), *self._limit_warnings()) if warning]
 
-    @api.depends("value", "value_text", "value_decimals", "unit_id", "parameter_method_id", "sample_type_id")
+    @api.depends("value", "result_kind", "value_decimals", "unit_id", "parameter_method_id", "sample_type_id")
     @api.depends_context("lang")
     def _compute_usual_range(self):
         for result in self:
@@ -205,8 +204,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             result.usual_range = self.env._(
                 "%(low)s – %(high)s%(unit)s", low=low, high=high, unit=f" {unit}" if unit else ""
             )
-            numeric = not result.value_text and result.value is not False
-            result.outside_usual_range = numeric and abs(result.value - mean) > allowed
+            result.outside_usual_range = result._is_measured() and abs(result.value - mean) > allowed
 
     def _spread(self):
         """The mean of the approved results of the way of testing on the sample type, the distance from it the allowed
@@ -221,7 +219,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             & Domain("sample_type_id", "=", result.sample_type_id.id)
             & Domain("status", "=", STATE_APPROVED)
             & Domain("is_replaced", "=", False)
-            & Domain("value_text", "=", False)
+            & Domain("result_kind", "=", KIND_MEASURED)
             & Domain("id", "!=", self._origin.id),
             ["value"],
         )
@@ -291,8 +289,8 @@ class TestResultCheck(models.Model, TestResultCheckBase):
 
     def _outside_limits(self) -> set[str]:
         """The sides, min or max, of the copied limit that the numeric value is beyond; empty outside the requested
-        comparison, for a text result or without a value."""
-        if not self.comparison_requested or self.value_text or self.value is False:
+        comparison, and for a result that is not a measured value."""
+        if not self.comparison_requested or not self._is_measured():
             return set()
         return {
             side
