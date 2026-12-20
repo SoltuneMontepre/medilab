@@ -21,16 +21,6 @@
         <field name="model">medilab.subcontractor</field>
         <field name="arch" type="xml">
             <form>
-                <header>
-                    <button
-                        name="%(action_medilab_subcontractor_contact)d"
-                        type="action"
-                        string="Add a Contact Person"
-                        context="{'default_subcontractor_id': id}"
-                        invisible="not id"
-                        groups="sol_laboratory.group_permission_subcontractor_edit_all"
-                    />
-                </header>
                 <div class="alert alert-warning mb-0" role="alert" invisible="not contact_person_archived">
                     The default contact person is archived: choose another before a dispatch to this subcontractor is sent.
                 </div>
@@ -88,6 +78,15 @@
                             </field>
                         </page>
                         <page string="Contact People" name="contact_people">
+                            <button
+                                name="%(action_medilab_subcontractor_contact)d"
+                                type="action"
+                                string="Add a Contact Person"
+                                class="btn-secondary mb-2"
+                                context="{'default_subcontractor_id': id}"
+                                invisible="not id or not active"
+                                groups="sol_laboratory.group_permission_subcontractor_edit_all"
+                            />
                             <field name="contact_ids" readonly="1">
                                 <list>
                                     <field name="name" />
