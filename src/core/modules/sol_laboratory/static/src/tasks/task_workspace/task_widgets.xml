@@ -4,7 +4,7 @@
     <t t-name="sol_laboratory.TaskHierarchyField">
         <div class="o_ml_tw_task_cell" t-att-class="{ o_ml_tw_task_done: this.isFinished }">
             <div class="o_ml_tw_task_line1">
-                <span t-if="this.taskCode" class="o_ml_tw_task_id" t-out="this.taskCode"/>
+                <div t-if="this.taskCode" class="o_ml_tw_task_id" t-out="this.taskCode"/>
                 <span class="o_ml_tw_task_title" t-out="this.title"/>
             </div>
             <div t-if="this.contextMeta" class="o_ml_tw_task_line2">

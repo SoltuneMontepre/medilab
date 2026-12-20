@@ -44,11 +44,13 @@ class TestTaskTestRequest(SchedulingCase):
         task = self.testing_task(self.test, assignee=self.tester)
         request = self.test.sample_id.request_id
         request.committed_date = "2030-01-15"
+        before = self.env[MODEL_TASK].test_request_summary([request.id])[request.id]
         task.write({"status": "done"})
 
         summary = self.env[MODEL_TASK].test_request_summary([request.id])[request.id]
 
-        self.assertEqual((summary["done"], summary["total"]), (1, 1))
+        self.assertEqual(summary["done"], before["done"] + 1)
+        self.assertEqual(summary["total"], before["total"])
         self.assertEqual(summary["due"], "2030-01-15")
         self.assertTrue(summary["can_open"])
 
@@ -71,3 +73,11 @@ class TestTaskTestRequest(SchedulingCase):
         self.assertEqual(requests(None), [newest, oldest])
         self.assertEqual(requests("oldest"), [oldest, newest])
         self.assertEqual(requests("urgent"), [oldest, newest])
+
+    def test_assigned_task_waits_for_its_assignee(self):
+        self.testing_task(self.test, assignee=self.tester)
+        request = self.test.sample_id.request_id
+
+        waiting = self.env[MODEL_TASK].with_user(self.tester.user_id).test_request_summary([request.id])[request.id]["waiting"]
+
+        self.assertGreaterEqual(waiting, 1)

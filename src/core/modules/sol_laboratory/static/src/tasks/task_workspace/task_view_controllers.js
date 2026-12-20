@@ -288,6 +288,8 @@ export class TaskListRenderer extends ListRenderer {
             dueFull: due ? _t("Expected return %s", formatDate(due)) : "",
             requested: requested ? requested.toFormat("dd/MM") : "",
             requestedFull: requested ? _t("Requested %s", formatDate(requested)) : "",
+            waiting: summary.waiting,
+            waitingLabel: _t("%s waiting for you", summary.waiting),
             canOpen: summary.can_open,
             openLabel: _t("Open %s", group.displayName),
         };

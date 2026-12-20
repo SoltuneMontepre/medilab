@@ -84,6 +84,10 @@
                         t-on-click.stop="() => this.openRequest(group)">
                     <i class="oi" data-icon="north_east" aria-hidden="true"/>
                 </button>
+                <span t-if="request.waiting" class="o_ml_tw_req_waiting" t-att-data-tooltip="request.waitingLabel">
+                    <i class="oi" data-icon="notifications_active" aria-hidden="true"/>
+                    <span t-out="request.waitingLabel"/>
+                </span>
                 <span class="o_ml_tw_req_progress" t-att-class="{ o_ml_tw_req_complete: request.complete }"
                       t-att-data-tooltip="request.progressLabel">
                     <span class="o_ml_tw_req_bar" role="progressbar" t-att-aria-label="request.progressLabel"

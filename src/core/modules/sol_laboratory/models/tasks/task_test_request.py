@@ -1,15 +1,17 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
-    MODEL_SAMPLE,
-    MODEL_SAMPLE_TEST,
     MODEL_TASK,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.models.tasks.task import OPEN_STATUSES
 
 REQUEST_GROUPBY = "test_request_id"
+# Paths from a task's document to its test request, tried in turn.
+REQUEST_PATHS = (("request_id",), ("sample_test_id", "sample_id", "request_id"), ("sample_id", "request_id"))
 # The context key the task list sends with the Requests option it shows while grouped by test request.
 REQUEST_GROUP_ORDER_KEY = "request_group_order"
 REQUEST_GROUP_DEFAULT = "recent"
@@ -71,9 +73,10 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
     def test_request_summary(self, request_ids):
         """What a test request's group in a task list tells: how many of the tasks the person sees are done out of
         those not cancelled, whatever the list's filter, and, when the person may open the request, its due date and
-        the date it was made. {request id: {done, total, due, requested, can_open}}"""
+        the date it was made, and how many of its tasks wait for the person. {request id: {done, total, waiting, due,
+        requested, can_open}}"""
         summary = {
-            request_id: {"done": 0, "total": 0, "due": False, "requested": False, "can_open": False}
+            request_id: {"done": 0, "total": 0, "waiting": 0, "due": False, "requested": False, "can_open": False}
             for request_id in request_ids
         }
         groups = self._read_group(
@@ -85,6 +88,13 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
             summary[request.id]["total"] += count
             if status == "done":
                 summary[request.id]["done"] += count
+        waiting = self._read_group(
+            Domain("test_request_id", "in", list(request_ids)) & self._waiting_for_me_domain(),
+            ["test_request_id"],
+            ["__count"],
+        )
+        for request, count in waiting:
+            summary[request.id]["waiting"] = count
         requests = self.env[MODEL_TEST_REQUEST].browse(list(request_ids)).exists()._filtered_access("read")
         for request in requests:
             summary[request.id].update(
@@ -96,14 +106,29 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
             )
         return summary
 
+    @api.model
+    def _waiting_for_me_domain(self):
+        """The tasks that wait for the current person: their own open ones and the ones they can claim."""
+        return (Domain("is_mine", "=", True) & Domain("status", "in", OPEN_STATUSES)) | Domain(
+            "in_my_queue", "=", True
+        )
+
     def _document_test_request(self):
-        """The test request the task's document belongs to: a sample test's or a sample's, or the request itself."""
-        if not self.document_id:
-            return self.env[MODEL_TEST_REQUEST]
-        if self.document_model == MODEL_SAMPLE_TEST:
-            return self.env[MODEL_SAMPLE_TEST].browse(self.document_id).exists().sample_id.request_id
-        if self.document_model == MODEL_SAMPLE:
-            return self.env[MODEL_SAMPLE].browse(self.document_id).exists().request_id
-        if self.document_model == MODEL_TEST_REQUEST:
-            return self.env[MODEL_TEST_REQUEST].browse(self.document_id).exists()
-        return self.env[MODEL_TEST_REQUEST]
+        """The test request the task's document belongs to: the request itself, or the request its document names
+        directly or through its sample test or sample, such as a result to approve, a report to sign or a sample to
+        receive."""
+        requests = self.env[MODEL_TEST_REQUEST]
+        if not self.document_model or not self.document_id or self.document_model not in self.env:
+            return requests
+        document = self.env[self.document_model].browse(self.document_id).exists()
+        if not document:
+            return requests
+        if document._name == MODEL_TEST_REQUEST:
+            return document
+        for path in REQUEST_PATHS:
+            field = document._fields.get(path[0])
+            if field and field.type == "many2one":
+                request = document.mapped(".".join(path))
+                if request._name == MODEL_TEST_REQUEST:
+                    return request[:1]
+        return requests

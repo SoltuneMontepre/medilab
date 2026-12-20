@@ -131,6 +131,11 @@ $ml-tw-avatar-palettes: (
     white-space: nowrap;
 }
 
+// Odoo's list cell rule turns the tag into a block for its ellipsis: centre the text by line height.
+.o_ml_tw_category_tag {
+    line-height: calc(1.35rem - 2px);
+}
+
 .o_ml_tw_task_line2 {
     display: flex;
     align-items: center;
@@ -1352,4 +1357,15 @@ $ml-tw-avatar-palettes: (
         color: $text-muted;
         font-weight: 600;
     }
+}
+
+.o_ml_tw_req_waiting {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 1rem;
+    background: rgba($o-action, 0.12);
+    color: $o-action;
+    font-weight: 600;
 }

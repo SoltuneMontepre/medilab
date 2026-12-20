@@ -617,6 +617,11 @@
                 <field name="test_request_id" />
                 <filter name="mine" string="My Tasks" domain="[('is_mine', '=', True)]" />
                 <filter name="my_queue" string="My Queue" domain="[('in_my_queue', '=', True)]" />
+                <filter
+                    name="waiting_for_me"
+                    string="Waiting for Me"
+                    domain="['|', '&amp;', ('is_mine', '=', True), ('status', 'in', ('assigned', 'in_progress')), ('in_my_queue', '=', True)]"
+                />
                 <separator />
                 <filter name="unfinished" string="Not Finished" domain="[('status', 'not in', ('done', 'cancelled'))]" />
                 <filter name="unassigned" string="Unassigned" domain="[('status', '=', 'open')]" />

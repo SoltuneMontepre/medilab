@@ -32103,3 +32103,14 @@ msgstr "Cũ nhất"
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
 msgid "Order of the test requests"
 msgstr "Thứ tự các yêu cầu thử nghiệm"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "%s waiting for you"
+msgstr "%s việc chờ bạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
+msgid "Waiting for Me"
+msgstr "Chờ tôi xử lý"
