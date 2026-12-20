@@ -29,7 +29,7 @@ def seed_portal_bell(env):
 
 
 def _seed_subcontractor_bell(env):
-    """A dispatch Phương Bắc received, whose lead result the subcontractor's person entered and the head of department
+    """A dispatch Giang Sơn received, whose lead result the subcontractor's person entered and the head of department
     rejected."""
     head = env.ref(HEAD_OF_DEPARTMENT)
     person = env.ref("sol_demo.demo_res_users_subcontractor")

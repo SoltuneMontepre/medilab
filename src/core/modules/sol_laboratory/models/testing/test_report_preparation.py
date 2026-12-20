@@ -457,7 +457,7 @@ class TestReport(models.Model, TestReportBase):
         report = self.sudo()
         env = report._print_env()
         results = report.result_ids.sorted("id")
-        marks = report._print_marks(results.parameter_method_id)
+        marks = report._print_marks(results)
         samples = []
         for sample, own in sorted(results.grouped("sample_id").items(), key=lambda item: item[0].code):
             # A result without a recorded start, such as one measured without a booking, started when it was entered.
@@ -486,7 +486,7 @@ class TestReport(models.Model, TestReportBase):
                     "basis": report._print_basis(own),
                     "decision_rule": report._print_decision_rule(own),
                     "rows": [
-                        report._print_row(result, marks.get(result.parameter_method_id, ""), env, compared)
+                        report._print_row(result, marks.get(result, ""), env, compared)
                         for result in own
                     ],
                 }

@@ -184,7 +184,7 @@ While the order is a draft or its quotation is sent, it shows two answers from t
 | Waiting for agreement | Once confirmed, the order shows how many of its tests a plan revision holds back until the customer agrees to a later date, and the day the last would finish. Sales reads no plan revision. |
 | Displaced for priority work | Once confirmed, the order warns when the Head of Laboratory gave the booking of one of its tests to higher-priority work and the test can no longer finish by its expected return date: how many tests, and the earliest return date the laboratory can give, with **Change return date** beside it. The order's salesperson is told on the order. The warning clears once a later expected return date, or new capacity, brings the tests back in time. |
 | Changed date | Once confirmed, the order shows In time again when its expected return date changes: no while one of its tests is at risk of missing it. It never refuses anything. |
-| Accreditation | Tests outside the laboratory's accreditation scope, or whose registration or designation expired, do not change the answers; the order says how many print without the mark. |
+| Accreditation | Tests outside the laboratory's accreditation scope, or covered only by a registration or designation that expired, do not change the answers; the order says how many print without the mark. |
 | Timeline | The order's timeline shows days only: pickup or receipt, testing finished, the safety margin, the standard turnaround when it decides the date, the expected return date and whether it meets the requested date. |
 
 Acceptance criteria:

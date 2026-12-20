@@ -51,9 +51,6 @@
     <record id="action_medilab_regulation" model="ir.actions.act_window">
         <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
     </record>
-    <record id="action_medilab_quality_registration" model="ir.actions.act_window">
-        <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
-    </record>
     <record id="action_medilab_accreditation_certificate" model="ir.actions.act_window">
         <field name="group_ids" eval="[Command.set([ref('group_laboratory_work')])]" />
     </record>

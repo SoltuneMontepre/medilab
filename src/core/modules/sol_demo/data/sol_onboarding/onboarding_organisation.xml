@@ -9,15 +9,6 @@
         <field name="url">https://www.boa.gov.vn/vi/timkiem/tochuc/9901</field>
         <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
-    <record id="demo_onboarding_organisation_phuong_nam" model="medilab.onboarding.organisation">
-        <field name="source_id" ref="demo_onboarding_source_boa" />
-        <field name="external_key">9902</field>
-        <field name="name">Trung tâm Phân tích Thực phẩm Phương Nam</field>
-        <field name="tax_id">0319990456</field>
-        <field name="accreditation_code">VILAS 9902</field>
-        <field name="url">https://www.boa.gov.vn/vi/timkiem/tochuc/9902</field>
-        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
-    </record>
     <!-- The demo's real laboratory, keyed as the BoA refresh keys it; a database that refreshed BoA lists it already. -->
     <record id="demo_onboarding_organisation_live" model="medilab.onboarding.organisation" forcecreate="False">
         <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
@@ -25,6 +16,48 @@
         <field name="name">Phòng Thí Nghiệm Thực Phẩm C.P. Miền Nam – Trung Tâm Chẩn Đoán và Cố Vấn Thú Y (Công ty Cổ phần chăn nuôi C.P. Việt Nam)</field>
         <field name="accreditation_code">VILAS 605</field>
         <field name="url">https://www.boa.gov.vn/vi/phong-thi-nghiem-thuc-pham-cp-mien-nam-trung-tam-chan-doan-va-co-van-thu-y</field>
+        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
+    <!-- Laboratories BoA lists, keyed as the BoA refresh keys them, which the demo subcontractors are: their accreditation
+         numbers are found in the list. A database that refreshed BoA lists them already. -->
+    <record id="demo_onboarding_organisation_giang_son" model="medilab.onboarding.organisation" forcecreate="False">
+        <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
+        <field name="external_key">cong-ty-tnhh-moi-truong-khoa-hoc-cong-nghe-giang-son</field>
+        <field name="name">Công ty TNHH Môi trường Khoa học &amp; Công nghệ Giang Sơn</field>
+        <field name="accreditation_code">VILAS 1257</field>
+        <field name="url">https://www.boa.gov.vn/vi/cong-ty-tnhh-moi-truong-khoa-hoc-cong-nghe-giang-son</field>
+        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
+    <record id="demo_onboarding_organisation_globalcert" model="medilab.onboarding.organisation" forcecreate="False">
+        <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
+        <field name="external_key">phong-thu-nghiem-cong-ty-co-phan-chung-nhan-globalcert</field>
+        <field name="name">Phòng thử nghiệm Công ty Cổ phần Chứng nhận Globalcert</field>
+        <field name="accreditation_code">VILAS 1250</field>
+        <field name="url">https://www.boa.gov.vn/vi/phong-thu-nghiem-cong-ty-co-phan-chung-nhan-globalcert</field>
+        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
+    <record id="demo_onboarding_organisation_eurofins_hai_dang" model="medilab.onboarding.organisation" forcecreate="False">
+        <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
+        <field name="external_key">cong-ty-tnhh-eurofins-sac-ky-hai-dang</field>
+        <field name="name">Công ty TNHH Eurofins Sắc Ký Hải Đăng</field>
+        <field name="accreditation_code">VILAS 238</field>
+        <field name="url">https://www.boa.gov.vn/vi/cong-ty-tnhh-eurofins-sac-ky-hai-dang</field>
+        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
+    <record id="demo_onboarding_organisation_intertek_can_tho" model="medilab.onboarding.organisation" forcecreate="False">
+        <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
+        <field name="external_key">cong-ty-tnhh-intertek-viet-nam-chi-nhanh-can-tho</field>
+        <field name="name">Công ty TNHH Intertek Việt Nam – Chi nhánh Cần Thơ</field>
+        <field name="accreditation_code">VILAS 278</field>
+        <field name="url">https://www.boa.gov.vn/vi/cong-ty-tnhh-intertek-viet-nam-chi-nhanh-can-tho</field>
+        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
+    <record id="demo_onboarding_organisation_vinacontrol_hai_phong" model="medilab.onboarding.organisation" forcecreate="False">
+        <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
+        <field name="external_key">phong-thi-nghiem-vinacontrol-hai-phong-chi-nhanh-cong-ty-co-phan-tap-doan-vinacontrol-hai-phong</field>
+        <field name="name">Phòng thí nghiệm Vinacontrol Hải Phòng – Chi nhánh Công ty cổ phần Tập đoàn Vinacontrol Hải Phòng</field>
+        <field name="accreditation_code">VILAS 196</field>
+        <field name="url">https://www.boa.gov.vn/vi/phong-thi-nghiem-vinacontrol-hai-phong-chi-nhanh-cong-ty-co-phan-tap-doan-vinacontrol-hai-phong</field>
         <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
 </odoo>

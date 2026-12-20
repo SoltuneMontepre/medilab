@@ -85,7 +85,6 @@ class TestDemoMasterData(TransactionCase):
                 self.assertRegex(subcontractor.contact_person_id.email or "", r"\.example$")
         coastal = self.ref(MODEL_SUBCONTRACTOR, "demo_subcontractor_coastal_analytics")
         self.assertRegex(coastal.email or "", r"\.example$")
-        self.assertFalse(self.ref(MODEL_SUBCONTRACTOR, "demo_subcontractor_southern_residue").accreditation_expiry)
         self.assertFalse(self.ref(MODEL_SUBCONTRACTOR, "demo_subcontractor_mekong_food_testing").active)
 
     def test_every_person_has_a_job_title(self):
@@ -154,9 +153,9 @@ class TestDemoMasterDataMigration(TransactionCase):
 
     @classmethod
     def _older_saigon_way(cls):
-        """The Sài Gòn lead way as the earlier demo created it: no cost, and its company and contact without e-mail."""
+        """The Vinacontrol lead way as the earlier demo created it: no cost, and its company and contact without e-mail."""
         env = cls.env
-        company = env[MODEL_RES_PARTNER].create({"name": "Công ty TNHH Phân tích Sài Gòn (older)", "is_company": True})
+        company = env[MODEL_RES_PARTNER].create({"name": "Phòng thí nghiệm Vinacontrol Hải Phòng (older)", "is_company": True})
         contact = env[MODEL_RES_PARTNER].create({"name": "Trần Văn Khoa", "parent_id": company.id})
         saigon = env[MODEL_SUBCONTRACTOR].create(
             {"partner_id": company.id, "contact_person_id": contact.id, "accreditation_number": "VILAS 9006"}

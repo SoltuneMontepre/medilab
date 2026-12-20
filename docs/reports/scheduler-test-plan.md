@@ -140,7 +140,7 @@ These are not defects; each needs a test that asserts the rule.
 | Runs | The 1-hour and 14-day window; another department's booking and a run without a machine stay; the tester, room and machine are checked at the destination; one sample's bookings move together; the order of runs; `machine_booking.moved` sent once per tester |
 | Revisions | Two concurrent approvals of one tester on two machines; apply racing a recalculation; a machine losing calibration or a tester on leave before apply; a booking started before apply; a tester reading or deciding a revision |
 | Due dates | A public holiday inside the margin; an override refused once the result is entered; the "tester not free" reason; no feasible day within 30 days |
-| Sales | Sample type not applicable; expired quality registration; a line without a sample type or way; a draft answers for its requested date or else its expected return date; refusal under Refuse names no machine, tester or time, also through the API |
+| Sales | Sample type not applicable; expired registration or designation; a line without a sample type or way; a draft answers for its requested date or else its expected return date; refusal under Refuse names no machine, tester or time, also through the API |
 
 ## Related documents
 

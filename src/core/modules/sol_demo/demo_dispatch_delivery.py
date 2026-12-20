@@ -1,6 +1,4 @@
-from datetime import timedelta
-
-from odoo import fields
+from datetime import date
 
 from .demo_dispatches import BOTTLES, SURFACE_WATER, _accept, _received_tests
 from .demo_orders import _xml_id
@@ -14,13 +12,16 @@ DRAFT_SAMPLE = ("Nước kênh Nhiêu Lộc cầu Thị Nghè",)
 TURNAROUNDS = {"demo_parameter_method_lead_aas_subcontracted": 6, "demo_parameter_method_chlorpyrifos_ug": 9}
 SAIGON_EMAIL = "contact@saigon-analytical.example"
 SAIGON_CONTACT_EMAIL = "khoa.tran@saigon-analytical.example"
-# Cost of one lead test by SMEWW 3113B at Sài Gòn, excluding VAT, a little below Phương Bắc's for the same method.
+# Cost of one lead test by SMEWW 3113B at Vinacontrol Hải Phòng, excluding VAT, a little below Giang Sơn's for the same
+# method.
 SAIGON_LEAD_COST = 175000
+# Last valid day of the accreditation BoA lists for Vinacontrol Hải Phòng, VILAS 196.
+VINACONTROL_EXPIRY = date(2029, 2, 23)
 
 
 def seed_dispatch_delivery(env):
-    """The turnaround of the subcontracted ways, a sent lead dispatch to Phương Bắc whose delivery failed, and a draft
-    dispatch to Công ty TNHH Phân tích Sài Gòn holding a lead test."""
+    """The turnaround of the subcontracted ways, a sent lead dispatch to Giang Sơn whose delivery failed, and a draft
+    dispatch to Vinacontrol Hải Phòng holding a lead test."""
     if env.ref("sol_demo.demo_subcontract_dispatch_failed_delivery", raise_if_not_found=False):
         return
     for xml_id, days in TURNAROUNDS.items():
@@ -30,7 +31,6 @@ def seed_dispatch_delivery(env):
     head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     courier = env.ref("sol_demo.demo_person_sample_delivery_staff")
     northern = env.ref("sol_demo.demo_parameter_method_lead_aas_subcontracted")
-    today = fields.Date.today()
 
     failed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", FAILED_SAMPLE, BOTTLES)
     dispatch = _accept(head, failed, northern)
@@ -41,9 +41,9 @@ def seed_dispatch_delivery(env):
 
     company = env["res.partner"].create(
         {
-            "name": "Công ty TNHH Phân tích Sài Gòn",
+            "name": "Phòng thí nghiệm Vinacontrol Hải Phòng",
             "is_company": True,
-            "city": "Hồ Chí Minh",
+            "city": "Hải Phòng",
             "phone": "028 3822 4455",
             "email": SAIGON_EMAIL,
         }
@@ -55,8 +55,8 @@ def seed_dispatch_delivery(env):
         {
             "partner_id": company.id,
             "contact_person_id": contact.id,
-            "accreditation_number": "VILAS 9006",
-            "accreditation_expiry": today + timedelta(days=30),
+            "accreditation_number": "VILAS 196",
+            "accreditation_expiry": VINACONTROL_EXPIRY,
             "contract_reference": "HD-2025/03",
         }
     )
@@ -80,7 +80,7 @@ def seed_dispatch_delivery(env):
 
 
 def complete_saigon(env):
-    """Give Công ty TNHH Phân tích Sài Gòn and its contact person their e-mail addresses and its lead way the cost of
+    """Give Vinacontrol Hải Phòng and its contact person their e-mail addresses and its lead way the cost of
     one test, as the other subcontractors have. A value already set is kept, and a way with a cost gets no other."""
     saigon = reference_as(
         env[MODEL_SUBCONTRACTOR], "sol_demo.demo_subcontractor_saigon_analytical", raise_if_not_found=False

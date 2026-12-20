@@ -126,11 +126,15 @@ DOCUMENT_TYPES = (
     master(
         "accreditation_certificate",
         "medilab.accreditation.certificate",
-        "an accreditation certificate of the laboratory",
-        ("code", "issuing_body", "valid_from", "valid_until", "document_missing"),
+        "an accreditation, registration or designation of the laboratory, such as an ISO/IEC 17025 accreditation, a "
+        "testing activity registration or a designation by a ministry",
+        ("code", "name", "kind", "issuing_body", "valid_from", "valid_until", "report_mark", "document_missing"),
         (
             "code",
+            "name",
+            "kind",
             "issuing_body",
+            "report_mark",
             "valid_from",
             "valid_until",
             "document_missing",
@@ -329,29 +333,6 @@ DOCUMENT_TYPES = (
             ("parameter_id", "parameter_id", "the parameter"),
             ("way_id", "parameter_method_id", "the way of testing"),
         ),
-    ),
-    master(
-        "quality_registration",
-        "medilab.quality.registration",
-        "a registration or designation of ways of testing, such as a testing activity registration or a designation "
-        "by a ministry",
-        ("code", "name", "kind", "issuing_authority", "valid_from", "valid_until", "report_mark", "document_missing"),
-        (
-            "code",
-            "name",
-            "kind",
-            "issuing_authority",
-            "report_mark",
-            "valid_from",
-            "valid_until",
-            "document_missing",
-            "document_filename",
-            "parameter_method_ids",
-            "active",
-        ),
-        date="valid_until",
-        related=(("way_id", "parameter_method_ids", "a way of testing it registers"),),
-        flags=(("document_missing", "document_missing", "the document is missing"),),
     ),
     master(
         "regulation",

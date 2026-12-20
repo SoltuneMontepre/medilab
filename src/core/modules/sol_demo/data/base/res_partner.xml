@@ -167,9 +167,10 @@
         <field name="vat">8012345678</field>
         <field name="lang">vi_VN</field>
     </record>
+    <!-- The subcontractors are laboratories BoA lists under these names and VILAS numbers; their contact details, people
+         and contracts are made up for the demo. -->
     <record id="demo_res_partner_northern_testing" model="res.partner">
-        <field name="name">Công ty TNHH Kiểm nghiệm Phương Bắc</field>
-        <field name="street">12 Trần Hưng Đạo</field>
+        <field name="name">Công ty TNHH Môi trường Khoa học &amp; Công nghệ Giang Sơn</field>
         <field name="city">Hà Nội</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 24 3826 0001</field>
@@ -182,8 +183,7 @@
         <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_coastal_analytics" model="res.partner">
-        <field name="name">Công ty CP Phân tích Duyên Hải</field>
-        <field name="street">45 Bạch Đằng</field>
+        <field name="name">Phòng thử nghiệm Công ty Cổ phần Chứng nhận Globalcert</field>
         <field name="city">Đà Nẵng</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 236 382 0002</field>
@@ -195,8 +195,7 @@
         <field name="email">minh.tran@coastal-analytics.example</field>
     </record>
     <record id="demo_res_partner_southern_residue" model="res.partner">
-        <field name="name">Trung tâm Phân tích Dư lượng Miền Nam</field>
-        <field name="street">88 Nguyễn Huệ</field>
+        <field name="name">Công ty TNHH Eurofins Sắc Ký Hải Đăng</field>
         <field name="city">Hồ Chí Minh</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 28 3829 0003</field>
@@ -208,8 +207,7 @@
         <field name="email">hoa.le@southern-residue.example</field>
     </record>
     <record id="demo_res_partner_mekong_food_testing" model="res.partner">
-        <field name="name">Công ty TNHH Kiểm nghiệm Thực phẩm Mekong</field>
-        <field name="street">21 Hòa Bình</field>
+        <field name="name">Công ty TNHH Intertek Việt Nam – Chi nhánh Cần Thơ</field>
         <field name="city">Cần Thơ</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 292 383 0004</field>
