@@ -363,9 +363,6 @@
                 Command.link(ref('sol_laboratory.permission_subcontractor_create_all')),
                 Command.link(ref('sol_laboratory.permission_subcontractor_edit_all')),
                 Command.link(ref('sol_laboratory.permission_subcontractor_archive_all')),
-                Command.link(ref('sol_assistant.permission_assistant_action_read_all')),
-                Command.link(ref('sol_assistant.permission_assistant_limit_request_read_all')),
-                Command.link(ref('sol_assistant.permission_assistant_limit_request_edit_all')),
             ]}]"
     />
     <function
