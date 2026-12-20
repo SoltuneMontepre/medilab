@@ -45,7 +45,7 @@ class TestTaskLifecycle(TaskCase):
 
     def test_assigning_a_task_again_keeps_its_first_claim(self):
         task = self.create_by_hand(self.chemist)
-        first = task.claimed_at
+        first = assert_instance(task.claimed_at, datetime)
 
         with freeze_time(first + timedelta(hours=1)):
             task.sudo().write({"assignee_id": self.creator.id, "reassign_reason": "Covering leave"})

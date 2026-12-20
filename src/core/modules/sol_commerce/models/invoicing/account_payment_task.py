@@ -100,7 +100,7 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
         """A draft payment has no number, so the breadcrumb and links name it by its reference instead of 'Draft
         Payment'."""
         super()._compute_display_name()
-        for payment in self.filtered(lambda item: item.state == "draft" and item.id):
+        for payment in self.filtered(lambda item: item.state == "draft" and bool(item.id)):
             code = payment._document_code()
             if code:
                 payment.display_name = code
@@ -114,10 +114,7 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
         if self.state != "draft" and number and number != "/":
             return number
         reference = (
-            (self.memo or "").strip()
-            or self.payment_request_id.sudo().display_name
-            or self.invoice_ids[:1].name
-            or ""
+            (self.memo or "").strip() or self.payment_request_id.sudo().display_name or self.invoice_ids[:1].name or ""
         )
         ident = f"#{self.id}" if self.id else ""
         return f"{reference} {ident}".strip()

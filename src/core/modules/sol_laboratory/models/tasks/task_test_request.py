@@ -184,11 +184,11 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
         if not document:
             return requests
         if document._name == MODEL_TEST_REQUEST:
-            return document
+            return requests.browse(document.ids)
         for path in REQUEST_PATHS:
             field = document._fields.get(path[0])
             if field and field.type == "many2one":
-                request = document.mapped(".".join(path))
-                if request._name == MODEL_TEST_REQUEST:
-                    return request[:1]
+                linked = document.mapped(".".join(path))
+                if isinstance(linked, models.BaseModel) and linked._name == MODEL_TEST_REQUEST:
+                    return requests.browse(linked.ids[:1])
         return requests
