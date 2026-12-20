@@ -579,15 +579,15 @@ flowchart TD
 
 ## SF-06 Accreditation and registration renewal
 
-- **Trigger:** the laboratory receives an accreditation certificate or a registration or designation, or one of them nears its expiry.
+- **Trigger:** the laboratory receives an accreditation, a registration or a designation, or one of them nears its expiry.
 - **Result:** reports carry the accredited and registered marks only while they are valid, and renewed dates restore them.
 - **Stories:** US-AD08, US-AD28, US-LH18, US-LH19.
-- **Features:** [F-41](../reports/feature-list/readme.md#f-41-accreditation-certificates), [F-42](../reports/feature-list/readme.md#f-42-quality-registrations-and-expiry-warning).
-- **States:** certificate, registration or designation valid → expired → valid again when renewed.
-- **Starts from:** accreditation certificates, registrations and designations near and past their expiry.
-- **Main path:** The administrator imports scope lines identifying methods, parameters and sample types. An in-house sample test is accredited only when a valid line covers all three, allowing an ancestor sample type for accreditation scope. An in-house sample test no valid line covers is locked until the Lab Head unlocks it with a reason.
+- **Features:** [F-41](../reports/feature-list/readme.md#f-41-accreditations-registrations-and-designations), [F-42](../reports/feature-list/readme.md#f-42-report-marks-and-expiry-warning).
+- **States:** accreditation, registration or designation valid → expired → valid again when renewed.
+- **Starts from:** accreditations, registrations and designations near and past their expiry.
+- **Main path:** The administrator records each accreditation, registration or designation with its kind in one list and imports its scope lines identifying methods, parameters and sample types. An in-house sample test is accredited only when a valid line of an accreditation covers all three, allowing an ancestor sample type. An in-house sample test that no valid line of an accreditation, a testing activity registration or an environmental monitoring eligibility covers is locked until the Lab Head unlocks it with a reason; a designation never locks.
 - **Alternative paths:**
-  - SF-06-A1: A registration or designation warns before and on its expiry day; after it, its mark is no longer printed; renewing it prints the mark again.
+  - SF-06-A1: A registration or designation warns before and on its expiry day; after it, its mark is no longer printed on the parameters its scope lines cover; renewing it prints the mark again.
   - SF-06-A3: Archiving or restoring a certificate recomputes accreditation for matching sample tests; validity dates still apply.
   - SF-06-A4: An open test that loses its accreditation is locked and its bookings that have not started go back to the plan; once the Lab Head unlocks it, it is planned again and reported without the accreditation mark.
   - SF-06-A5: While an expired certificate's renewal is pending, the administrator marks it Renewal Pending: its tests go on unlocked, and the reports of results entered during the lapse are held from the customer until quality assurance approves a risk assessment naming the renewed, valid certificate.

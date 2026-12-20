@@ -4,7 +4,7 @@ The texts the demo catalog of `sol_demo` was written from, read on 20-12-2026. A
 
 ## Legal record files
 
-The PDFs of the demo regulations, as published by the Official Gazette and the Government portal. The files of the registrations and designations and of the accreditation certificates are illustrative pages, as those records belong to the fictional demo laboratory.
+The PDFs of the demo regulations, as published by the Official Gazette and the Government portal. The files of the accreditation, registrations and designations are illustrative pages, as those records belong to the fictional demo laboratory.
 
 | File | Document | Source |
 | --- | --- | --- |
@@ -13,12 +13,25 @@ The PDFs of the demo regulations, as published by the Official Gazette and the G
 | `demo_regulation_qcvn_01_1.pdf` | Circular 41/2018/TT-BYT, which contains QCVN 01-1:2018/BYT | <https://congbao.chinhphu.vn/noi-dung-van-ban-so-41-2018-tt-byt-27933?cbid=24939> |
 | `demo_regulation_qcvn_08.pdf` | QCVN 08:2023/BTNMT | <https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/3/01-btnmt-qc08.pdf> |
 
+## Subcontractors and listed organisations
+
+The demo subcontractors and the organisations of the BoA list are laboratories BoA lists, under the name, VILAS number and last valid day of their pages, read on 20-12-2026; their contact details, contact people, contracts and prices are made up for the demo.
+
+| Laboratory | VILAS | Valid until | Page |
+| --- | --- | --- | --- |
+| Công ty TNHH Môi trường Khoa học & Công nghệ Giang Sơn | 1257 | 19-12-2030 | <https://www.boa.gov.vn/vi/cong-ty-tnhh-moi-truong-khoa-hoc-cong-nghe-giang-son> |
+| Phòng thử nghiệm Công ty Cổ phần Chứng nhận Globalcert | 1250 | 08-11-2031 | <https://www.boa.gov.vn/vi/phong-thu-nghiem-cong-ty-co-phan-chung-nhan-globalcert> |
+| Công ty TNHH Eurofins Sắc Ký Hải Đăng | 238 | 15-11-2029 | <https://www.boa.gov.vn/vi/cong-ty-tnhh-eurofins-sac-ky-hai-dang> |
+| Công ty TNHH Intertek Việt Nam – Chi nhánh Cần Thơ | 278 | 02-10-2030 | <https://www.boa.gov.vn/vi/cong-ty-tnhh-intertek-viet-nam-chi-nhanh-can-tho> |
+| Phòng thí nghiệm Vinacontrol Hải Phòng – Chi nhánh Công ty cổ phần Tập đoàn Vinacontrol Hải Phòng | 196 | 23-02-2029 | <https://www.boa.gov.vn/vi/phong-thi-nghiem-vinacontrol-hai-phong-chi-nhanh-cong-ty-co-phan-tap-doan-vinacontrol-hai-phong> |
+
 ## Regulation limits
 
 Each limit is the value its regulation prints, at the clause the limit names: QCVN 6-1:2010/BYT Appendix II for the metals of bottled drinking water and Appendix III for E. coli and coliforms on one 250 mL sample; QCVN 8-2:2011/BYT sections 1 to 4 for arsenic, cadmium, lead and mercury; QCVN 01-1:2018/BYT and QCVN 01-1:2024/BYT Article 4; QCVN 08:2023/BTNMT Table 1. QCVN 01:2009/BYT was in force until 30-06-2021, Circular 41/2018/TT-BYT, Article 3.3.
 
-## Registrations and designations
+## Accreditations, registrations and designations
 
+- The testing activity registration: Decree 22/2026/NĐ-CP of 16-01-2026, in force on signing (Article 69.1), which repeals Decree 107/2016/NĐ-CP (Article 69.2.c). Its Articles 42 to 45 set the conditions, dossier and certificate of a testing laboratory's registration, valid for at most five years (Article 45), issued by the chair of the provincial People's Committee (Article 67.3.a), <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-22-2026-nd-cp-468794.htm>, <https://vanban.chinhphu.vn/?docid=216688&pageid=27160>. A laboratory may register a scope wider than its accreditation; the demo registers a part of it. Testing outside the registered field is an administrative violation under the decree on penalties in standards, metrology and product quality. Its number is fictional.
 - The valid record is a designation of a food testing laboratory serving state management: Joint Circular 20/2013/TTLT-BYT-BCT-BNNPTNT, Article 9 (three years) and Article 11 (code and report marking), <https://vanban.vcci.com.vn/thong-tu-lien-tich-202013ttlt-byt-bct-bnnptnt-cua-bo-y-te-bo-cong-thuong-bo-nong-nghiep-va-phat-trien-nong-thon-ve-viec-quy-dinh-dieu-kien-trinh-tu-thu-tuc-chi-dinh-co-so-kiem-nghiem-thuc-pham-phuc-vu-quan-ly-nha-nuoc>, issued by the provincial health department since Decree 148/2025/NĐ-CP, Article 29, whose Form 11 gives the code format, <https://hethongphapluat.com/nghi-dinh-148-2025-nd-cp-quy-dinh-ve-phan-quyen-phan-cap-trong-linh-vuc-y-te>. Bottled drinking water is food under the Ministry of Health, Decree 15/2018/NĐ-CP, Appendix II, item 1. Its number is fictional.
 - The expired record is a certificate of eligibility for environmental monitoring services (VIMCERTS): Decree 08/2022/NĐ-CP, Articles 91, 92 (36 months) and 95.5, <https://hethongphapluat.com/nghi-dinh-08-2022-nd-cp-huong-dan-luat-bao-ve-moi-truong>; Resolution 66.19/2026/NQ-CP stops new certificates from 18-05-2026 to 28-02-2027. Its number is fictional, above any number issued.
 

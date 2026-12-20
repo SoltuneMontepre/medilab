@@ -28,7 +28,6 @@
         "data/sol_laboratory/sampling_requirement.xml",
         "data/sol_laboratory/regulation.xml",
         "data/sol_laboratory/regulation_limit.xml",
-        "data/sol_laboratory/quality_registration.xml",
         "data/sol_laboratory/accreditation_certificate.xml",
         "data/sol_laboratory/accreditation_scope_line.xml",
         "data/sol_laboratory/machine.xml",

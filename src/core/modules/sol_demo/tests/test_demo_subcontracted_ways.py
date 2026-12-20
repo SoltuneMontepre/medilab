@@ -11,7 +11,7 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 @tagged("post_install", "-at_install")
 class TestDemoSubcontractedWays(TransactionCase):
-    """Công ty TNHH Kiểm nghiệm Phương Bắc tests lead, cadmium, coliforms and E. coli in water with methods the
+    """Công ty TNHH Môi trường Khoa học & Công nghệ Giang Sơn tests lead, cadmium, coliforms and E. coli in water with methods the
     laboratory runs in-house, so a test the customer accepted on the default way of its method can be outsourced."""
 
     def way(self, name):

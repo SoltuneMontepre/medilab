@@ -22,7 +22,6 @@ from . import (
     parameter_method_sample_type,
     parameter_method_setup,
     portal_wizard_user,
-    quality_registration,
     regulation,
     regulation_limit,
     res_config_settings,

@@ -16,8 +16,8 @@ CANCELLED_SAMPLE = ("Nước kênh Ba Bò xã Bình Chuẩn",)
 def seed_dispatch_notices(env):
     """demo.subcontractor's notices: the dispatch the sample delivery staff carry to Công ty TNHH Kiểm nghiệm Phương
     Bắc is sent with its notice; a lead dispatch sent ten days ago, whose results were expected three days ago and
-    whose samples Phương Bắc has not confirmed, is overdue with the notice the daily job sends; and a sent lead dispatch
-    whose test request the customer cancelled tells Phương Bắc its test is cancelled. Of the sent notices only the newest
+    whose samples Giang Sơn has not confirmed, is overdue with the notice the daily job sends; and a sent lead dispatch
+    whose test request the customer cancelled tells Giang Sơn its test is cancelled. Of the sent notices only the newest
     dispatch's is unread, beside the overdue, cancelled test and rejected result notices. The two dispatches' requests
     get their orders, as every demo request does."""
     env.ref("sol_demo.demo_subcontract_dispatch_courier")._notify_sent()
@@ -37,7 +37,7 @@ def seed_dispatch_notices(env):
 
 
 def _read_older_sent_notices(env, newest):
-    """demo.subcontractor has read the notices of the dispatches sent to Phương Bắc before the newest one."""
+    """demo.subcontractor has read the notices of the dispatches sent to Giang Sơn before the newest one."""
     person = env.ref("sol_demo.demo_res_users_subcontractor")
     notices = env[MODEL_MAIL_NOTIFICATION].sudo()
     notices.search(
@@ -48,8 +48,8 @@ def _read_older_sent_notices(env, newest):
 
 
 def _sent_alone(env, names, sent_date, expected_date):
-    """A lead test of a received surface water sample, outsourced to Phương Bắc and sent in a dispatch of its own with
-    the sample delivery staff, so Phương Bắc's draft dispatch keeps its tests."""
+    """A lead test of a received surface water sample, outsourced to Giang Sơn and sent in a dispatch of its own with
+    the sample delivery staff, so Giang Sơn's draft dispatch keeps its tests."""
     head = env.ref(HEAD_OF_DEPARTMENT)
     way = env.ref(NORTHERN_WAY)
     test = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", names, BOTTLES)
