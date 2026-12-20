@@ -184,7 +184,7 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
     def _laboratory_has_certificate(self, kinds=LOCKING_KINDS):
         """Whether the laboratory recorded a record of one of the kinds, archived ones included. Until it records one
         whose scope locks, nothing is locked as outside its scope."""
-        domain = [("kind", "in", list(kinds))]
+        domain = Domain("kind", "in", list(kinds))
         return bool(self.sudo().with_context(active_test=False).search_count(domain, limit=1))
 
     @api.model_create_multi

@@ -13,6 +13,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SUBCONTRACTOR,
 )
 from odoo.addons.sol_laboratory.constants.settings import CERTIFICATE_WARNING_PARAMETER
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.117.0"
 PRE_MIGRATE = MIGRATIONS / "pre-migrate.py"
@@ -112,7 +114,7 @@ class TestRegistrationMigration(MasterDataCase):
 
         self.migrate()
 
-        designation = self.env.ref("sol_demo.demo_registration_migrated")
+        designation = reference_as(self.env[MODEL_ACCREDITATION_CERTIFICATE], "sol_demo.demo_registration_migrated")
         self.assertEqual(designation._name, MODEL_ACCREDITATION_CERTIFICATE)
         self.assertEqual(designation.code, "007/2025/HN-KNTP")
         duplicate = self.env[MODEL_ACCREDITATION_CERTIFICATE].search([("name", "=", "Same number")])
@@ -166,7 +168,7 @@ class TestCertificateExpiryMigration(MasterDataCase):
         self.upgrade()
 
         self.env.cr.execute("SELECT arch_db::text FROM ir_ui_view WHERE id = %s", [view.id])
-        arch = self.env.cr.fetchone()[0]
+        arch = assert_instance(self.env.cr.fetchone(), tuple)[0]
         self.assertIn("certificate_warning_days", arch)
         self.assertNotIn("quality_registration_warning_days", arch)
 
@@ -177,11 +179,12 @@ class TestCertificateExpiryMigration(MasterDataCase):
         self.upgrade()
 
         self.assertEqual(self.env.ref("sol_laboratory.scheduled_job_certificate_expiry"), job)
-        self.assertEqual(job.key, "certificate.expiry")
+        self.assertEqual(job["key"], "certificate.expiry")
         self.assertTrue(runs)
         self.assertEqual(self.env[MODEL_JOB_RUN].search([("job_id", "=", job.id)]), runs)
         self.assertEqual(self.env.ref("sol_laboratory.event_certificate_expiry").code, "certificate.expiry")
-        self.assertIn('"certificate.expiry"', self.env.ref("sol_laboratory.ir_cron_certificate_expiry").code)
+        cron_code = assert_instance(self.env.ref("sol_laboratory.ir_cron_certificate_expiry")["code"], str)
+        self.assertIn('"certificate.expiry"', cron_code)
 
     def test_the_warning_days_move_to_the_certificate_setting(self):
         self.old_expiry()
