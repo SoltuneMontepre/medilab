@@ -109,43 +109,43 @@
                 </header>
                 <sheet>
                     <div class="oe_title mb-3">
-                        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-1">
-                            <h1 class="mb-0 flex-grow-1"><field name="name" /></h1>
-                            <div class="d-flex align-items-center gap-2">
-                                <label for="cron_active" class="mb-0 text-muted small" />
-                                <field name="cron_active" widget="boolean_toggle" nolabel="1" />
-                            </div>
-                        </div>
+                        <h1 class="mb-1"><field name="name" /></h1>
                         <div class="text-muted font-monospace small">
                             <field name="key" readonly="1" nolabel="1" />
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center flex-wrap gap-3 mb-4 text-nowrap">
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5"><field name="pending_count" nolabel="1" /></span>
-                            <label for="pending_count" class="text-muted small mb-0" />
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 text-nowrap">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5"><field name="pending_count" nolabel="1" /></span>
+                                <label for="pending_count" class="text-muted small mb-0" />
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5 text-danger" invisible="not failed_count">
+                                    <field name="failed_count" nolabel="1" />
+                                </span>
+                                <span class="fw-bold fs-5" invisible="failed_count">
+                                    <field name="failed_count" nolabel="1" />
+                                </span>
+                                <label for="failed_count" class="text-muted small mb-0" />
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5"><field name="progress_done" nolabel="1" /></span>
+                                <label for="progress_done" class="text-muted small mb-0" />
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
+                                <span class="fw-bold fs-5"><field name="last_run_duration" nolabel="1" /></span>
+                                <label for="last_run_duration" string="Duration (s)" class="text-muted small mb-0" />
+                            </div>
                         </div>
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5 text-danger" invisible="not failed_count">
-                                <field name="failed_count" nolabel="1" />
-                            </span>
-                            <span class="fw-bold fs-5" invisible="failed_count">
-                                <field name="failed_count" nolabel="1" />
-                            </span>
-                            <label for="failed_count" class="text-muted small mb-0" />
-                        </div>
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5"><field name="progress_done" nolabel="1" /></span>
-                            <label for="progress_done" class="text-muted small mb-0" />
-                        </div>
-                        <div class="d-inline-flex align-items-center gap-2 border rounded px-3 py-2 bg-view">
-                            <span class="fw-bold fs-5"><field name="last_run_duration" nolabel="1" /></span>
-                            <label for="last_run_duration" string="Duration (s)" class="text-muted small mb-0" />
+                        <div class="d-inline-flex align-items-center gap-2 flex-shrink-0">
+                            <label for="cron_active" class="mb-0 text-muted small" />
+                            <field name="cron_active" widget="boolean_toggle" nolabel="1" />
                         </div>
                     </div>
 
-                    <group>
+                    <group class="mb-4">
                         <group string="Schedule" name="schedule">
                             <label for="interval_number" string="Every" />
                             <div class="d-flex align-items-center gap-2">
@@ -167,12 +167,12 @@
                         </group>
                     </group>
 
-                    <notebook class="mt-3">
+                    <notebook class="mt-4">
                         <page string="Runs" name="runs">
                             <field name="run_ids">
                                 <list create="0" edit="0" delete="0" decoration-danger="status == 'failed'" decoration-warning="status == 'partly_failed'" decoration-info="status == 'running'">
                                     <field name="started_at" />
-                                    <field name="ended_at" />
+                                    <field name="ended_at" optional="hide" />
                                     <field
                                         name="status"
                                         widget="badge"
@@ -184,7 +184,7 @@
                                     <field name="duration" string="Duration (s)" />
                                     <field name="done_count" />
                                     <field name="failed_count" decoration-danger="failed_count" />
-                                    <field name="triggered_by_id" />
+                                    <field name="triggered_by_id" optional="show" />
                                 </list>
                             </field>
                         </page>
