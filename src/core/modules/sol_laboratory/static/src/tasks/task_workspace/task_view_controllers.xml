@@ -115,18 +115,24 @@
     </t>
 
     <t t-name="sol_laboratory.TaskListRenderer.Rows" t-inherit="web.ListRenderer.Rows" t-inherit-mode="primary">
+        <xpath expr="//t[@t-foreach='list.records']/t[@t-call]" position="attributes">
+            <attribute name="t-if">!(run and this.isRunFolded(run))</attribute>
+        </xpath>
         <xpath expr="//t[@t-foreach='list.records']/t[@t-call]" position="before">
             <t t-set="run" t-value="this.requestRuns(list)[record.id]"/>
-            <tr t-if="run and run.first" class="o_ml_tw_req_head">
-                <td t-att-colspan="this.nbCols">
-                    <div class="o_ml_tw_req_head_line">
-                        <i class="oi o_ml_tw_req_head_icon" data-icon="science" aria-hidden="true"/>
+            <tr t-if="run and run.first" class="o_group_header o_group_has_content cursor-pointer o_ml_tw_req_head"
+                t-att-class="{ o_group_open: !this.isRunFolded(run) }"
+                t-on-click="() => this.toggleRun(run)">
+                <th class="o_group_name fs-6 fw-bold" tabindex="0" t-att-colspan="this.nbCols"
+                    t-att-aria-expanded="this.isRunFolded(run) ? 'false' : 'true'"
+                    t-on-keydown="(ev) => this.onRunKeydown(ev, run)">
+                    <div class="d-flex align-items-center">
+                        <span class="o_group_caret oi oi-fw me-1" t-att-data-icon="this.isRunFolded(run) ? 'arrow_right' : 'arrow_drop_down'"/>
                         <t t-set="request" t-value="this.requestInfo(run.id, run.name)"/>
-                        <span class="o_ml_tw_req_head_name" t-out="request?.name or run.name"/>
-                        <span class="o_ml_tw_req_head_count" t-out="this.requestTaskCount(run)"/>
+                        <span t-out="request?.name or run.name"/>
                         <t t-if="request" t-call="sol_laboratory.TaskListRenderer.RequestChips"/>
                     </div>
-                </td>
+                </th>
             </tr>
         </xpath>
     </t>

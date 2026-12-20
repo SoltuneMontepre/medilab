@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_MODEL,
     MODEL_MACHINE_BOOKING,
     MODEL_MAIL_MESSAGE,
+    MODEL_SAMPLE,
     MODEL_TASK,
     MODEL_TEST_RESULT,
 )
@@ -108,6 +109,36 @@ def _split_task_title(raw_name: str, category: str, doc_identifier: str, doc_dis
     return title or category or doc_identifier, show_category
 
 
+def _document_subject(document) -> list[str]:
+    """What a task's document is about, so tasks of one type tell apart: the sample's name or type and the customer."""
+    sample = _first_record(document, ("sample_id",)) if document._name != MODEL_SAMPLE else document
+    parts = []
+    if sample:
+        parts.append(sample.customer_sample_name or sample.sample_type_id.display_name or "")
+    customer = _first_record(
+        document,
+        ("customer_id",),
+        ("partner_id",),
+        ("request_id", "customer_id"),
+        ("sample_id", "request_id", "customer_id"),
+        ("order_id", "partner_id"),
+    )
+    if customer:
+        parts.append(customer.display_name or "")
+    return [part for part in parts if part]
+
+
+def _first_record(document, *paths):
+    """The record the first path that applies to the document leads to, or an empty value."""
+    for path in paths:
+        field = document._fields.get(path[0])
+        if field and field.type == "many2one":
+            record = document.mapped(".".join(path))
+            if record:
+                return record[:1]
+    return None
+
+
 # Nhiệm Vụ: structured hierarchy fields, generic related-record metadata and side-drawer details for task views.
 class TaskWorkspace(models.Model, TaskWorkspaceBase):
     _inherit = MODEL_TASK
@@ -179,6 +210,9 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
             doc_code = doc["identifier"] if doc else ""
             doc_display = doc["display_name"] if doc else ""
             title, show_category = _split_task_title(raw_name, category, doc_code, doc_display)
+            extra = [part for part in (doc["subject"] if doc else []) if part.casefold() not in title.casefold()]
+            if extra:
+                title = " · ".join([title, *extra])
 
             context_parts = []
             if task.booked_machine_id:
@@ -297,6 +331,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "model_label": model_labels.get(model_name, model_name),
                     "icon": icon,
                     "readable": sudo_doc.id in readable_ids,
+                    "subject": _document_subject(sudo_doc) if sudo_doc.id in readable_ids else [],
                 }
         return resolved
 

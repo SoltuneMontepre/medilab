@@ -5,7 +5,7 @@
         <div class="o_ml_tw_task_cell" t-att-class="{ o_ml_tw_task_done: this.isFinished }">
             <div class="o_ml_tw_task_line1">
                 <div t-if="this.taskCode" class="o_ml_tw_task_id" t-out="this.taskCode"/>
-                <span class="o_ml_tw_task_title" t-out="this.title"/>
+                <span class="o_ml_tw_task_title" t-att-data-tooltip="this.title" t-out="this.title"/>
             </div>
             <div t-if="this.contextMeta" class="o_ml_tw_task_line2">
                 <i class="oi o_ml_tw_meta_icon" data-icon="schedule" aria-hidden="true"/>

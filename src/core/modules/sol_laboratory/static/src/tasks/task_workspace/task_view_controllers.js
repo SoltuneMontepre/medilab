@@ -220,6 +220,7 @@ export class TaskListRenderer extends ListRenderer {
         this.orm = useService("orm");
         this.actionService = useService("action");
         this.requestSummary = proxy({});
+        this.foldedRuns = proxy({});
         let loadedKey = "";
         useEffect(() => {
             const key = this.requestKey();
@@ -277,8 +278,19 @@ export class TaskListRenderer extends ListRenderer {
         return runs;
     }
 
-    requestTaskCount(run) {
-        return _t("%s tasks", run.records.length);
+    isRunFolded(run) {
+        return Boolean(this.foldedRuns[run.id]);
+    }
+
+    toggleRun(run) {
+        this.foldedRuns[run.id] = !this.foldedRuns[run.id];
+    }
+
+    onRunKeydown(ev, run) {
+        if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            this.toggleRun(run);
+        }
     }
 
     // Changes when a request's rows or a status in them change, so the counts follow the list's actions.
