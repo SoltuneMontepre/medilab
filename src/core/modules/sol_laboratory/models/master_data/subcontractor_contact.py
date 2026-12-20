@@ -66,7 +66,7 @@ class SubcontractorContact(models.TransientModel, SubcontractorContactBase):
         )
         if self.make_default:
             subcontractor.contact_person_id = person
-        return person
+        return {"type": "ir.actions.act_window_close"}
 
     def action_save(self):
         """Change a contact person of the subcontractor's company with the same permission as adding one."""
@@ -85,7 +85,7 @@ class SubcontractorContact(models.TransientModel, SubcontractorContactBase):
         person.write(self._person_values())
         if self.make_default:
             subcontractor.contact_person_id = person
-        return person
+        return {"type": "ir.actions.act_window_close"}
 
     def _person_values(self):
         return {name: self[name] for name in PERSON_FIELDS}

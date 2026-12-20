@@ -189,12 +189,12 @@ class TestDispatchDelivery(DispatchCase):
 
     def test_people_with_the_subcontractor_permission_add_its_contact_people(self):
         self.grant(self.head, *SUBCONTRACTOR_PERMISSIONS)
-        person = (
-            self.as_person(self.env[MODEL_SUBCONTRACTOR_CONTACT], self.head)
-            .create({"subcontractor_id": self.northern.id, "name": "Pham Van Duc", "make_default": True})
-            .action_add()
-        )
+        self.as_person(self.env[MODEL_SUBCONTRACTOR_CONTACT], self.head).create(
+            {"subcontractor_id": self.northern.id, "name": "Pham Van Duc", "make_default": True}
+        ).action_add()
+        person = self.northern.contact_person_id
 
+        self.assertEqual(person.name, "Pham Van Duc")
         self.assertEqual(person.parent_id, self.northern.partner_id)
         self.assertEqual(self.northern.contact_person_id, person)
         self.assertIn(person, self.northern.contact_ids)
