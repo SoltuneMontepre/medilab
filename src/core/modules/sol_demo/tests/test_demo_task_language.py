@@ -27,16 +27,18 @@ class TestDemoTaskLanguage(TransactionCase):
         self.assertNotEqual(task.queue_name, task.with_context(lang="en_US").queue_name)
 
     def test_the_tasks_written_by_hand_are_named_in_vietnamese(self):
-        names = {
-            "demo_task_standard_solutions": "Pha dung dịch chuẩn chì",
-            "demo_task_ph_meter_log": "Kiểm tra nhật ký hiệu chuẩn máy đo pH",
-            "demo_task_sample_collection_planned": "Lấy mẫu nước ao tại trang trại của Phạm Văn Long",
-            "demo_task_sample_test_coliforms": "Coliform trên mẫu nước sạch",
-        }
-        tasks = self.env[MODEL_TASK].with_context(lang=VIETNAMESE)
-        for xml_id, name in names.items():
-            with self.subTest(task=xml_id):
-                self.assertEqual(tasks.browse(self.env.ref(f"sol_demo.{xml_id}").id).name, name)
+        names = (
+            (self.env.ref("sol_demo.demo_task_standard_solutions"), "Pha dung dịch chuẩn chì"),
+            (self.env.ref("sol_demo.demo_task_ph_meter_log"), "Kiểm tra nhật ký hiệu chuẩn máy đo pH"),
+            (
+                self.env.ref("sol_demo.demo_task_sample_collection_planned"),
+                "Lấy mẫu nước ao tại trang trại của Phạm Văn Long",
+            ),
+            (self.env.ref("sol_demo.demo_task_sample_test_coliforms"), "Coliform trên mẫu nước sạch"),
+        )
+        for task, name in names:
+            with self.subTest(task=name):
+                self.assertEqual(task.with_context(lang=VIETNAMESE).name, name)
 
     def test_a_task_note_written_by_hand_reads_in_vietnamese(self):
         task = self.env.ref("sol_demo.demo_task_internal_audit").with_context(lang=VIETNAMESE)
