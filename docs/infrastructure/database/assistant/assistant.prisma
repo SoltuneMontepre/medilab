@@ -19,6 +19,8 @@ model AssistantConversation {
   last_used_at DateTime           @db.Timestamp(6)
   /// The ids of the guide's categories the conversation is given, oldest first.
   guide_categories Json?
+  /// Whether the person stopped the answer being written.
+  stop_requested Boolean?
   /// Creation and last-write audit columns.
   create_uid   Int?
   create_date  DateTime?          @db.Timestamp(6)

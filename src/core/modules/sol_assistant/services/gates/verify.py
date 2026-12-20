@@ -97,6 +97,11 @@ DETAIL = re.compile(
 HOW = re.compile(
     r"\b(?:how (?:do|can|should|to)|where (?:do|can) i|lam (?:the nao|sao|cach nao)|huong dan|cach (?:nao|de))\b"
 )
+# A request for a change or to complete a record, compared without accents, which a reply does not stop short of.
+CHANGE_REQUEST = re.compile(
+    r"\b(?:finish|complete|start|confirm|create|make|set|fill|book|assign|add|change|update|schedule"
+    r"|hoan (?:thanh|tat)|bat dau|xac nhan|tao|dat|giao|them|sua|doi|cap nhat|len lich)\b"
+)
 WORDS = re.compile(r"[^\W\d_]+")
 # A text that says what the model will do next, compared without accents.
 LEAD_IN = re.compile(
@@ -206,6 +211,11 @@ class Facts:
     def asked_steps(self):
         """Whether the person asked how to do something."""
         return bool(HOW.search(fold(self.request)))
+
+    @property
+    def asked_change(self):
+        """Whether the person asked for a change or to complete a record."""
+        return bool(CHANGE_REQUEST.search(fold(self.request)))
 
     def learn(self, text):
         """Remember the names and codes in a text the conversation gave, such as an answer's data."""

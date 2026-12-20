@@ -1,7 +1,6 @@
 """One call of the model, streamed: its text, its calls, why it stopped and the tokens it used are collected. The text
 is not passed on as it is written: the turn checks it first."""
 
-import time
 from dataclasses import dataclass, field
 
 from odoo.addons.sol_assistant.services.bedrock_client import STOP_CALLS
@@ -24,8 +23,9 @@ class Round:
         return self.stop == STOP_CALLS and bool(self.calls)
 
 
-def stream_round(client, system, messages, operations, timeout, deadline):
-    """Yield that the model writes, once it starts to, and return its Round."""
+def stream_round(client, system, messages, operations, timeout, out_of_time):
+    """Yield that the model writes, once it starts to, and return its Round; it stops reading the model once
+    `out_of_time()` says the turn's time ran out or the person stopped it."""
     answered = Round()
     for event in client.converse_stream(system, messages, operations, timeout):
         if "text" in event:
@@ -38,7 +38,7 @@ def stream_round(client, system, messages, operations, timeout, deadline):
             answered.stop = event["stop"]
         elif "usage" in event:
             answered.usage = {**NO_USAGE, **event["usage"]}
-        if time.monotonic() >= deadline:
+        if out_of_time():
             answered.stop = None
             break
     return answered

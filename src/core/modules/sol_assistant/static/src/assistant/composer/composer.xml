@@ -77,7 +77,10 @@
                     <t t-call="sol_assistant.AssistantUsageRing"/>
                 </button>
                 <span t-elif="this.usage" class="me-2 d-inline-flex"><t t-call="sol_assistant.AssistantUsageRing"/></span>
-                <button type="button" class="btn btn-primary rounded-circle o_assistant_send" title="Send" t-att-disabled="this.state.sending or !this.canSend" t-on-click="() => this.send()">
+                <button t-if="this.state.sending" type="button" class="btn btn-primary rounded-circle o_assistant_send o_assistant_stop" title="Stop" t-att-disabled="this.state.stopping" t-on-click="() => this.assistant.stop()">
+                    <i class="oi" data-icon="stop" role="img" aria-label="Stop"/>
+                </button>
+                <button t-else="" type="button" class="btn btn-primary rounded-circle o_assistant_send" title="Send" t-att-disabled="!this.canSend" t-on-click="() => this.send()">
                     <i class="oi" data-icon="arrow_upward" role="img" aria-label="Send"/>
                 </button>
             </div>

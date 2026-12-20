@@ -25,6 +25,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ROLE_ASSISTANT,
     ROLE_OPERATION,
     ROLE_PERSON,
+    STOP_READ_SECONDS,
     TURN_ROUNDS,
     TURN_SECONDS,
 )
@@ -231,6 +232,9 @@ class Turn:
         self.limit_reached = None
         self.raw = {}
         self.deadline = time.monotonic() + TURN_SECONDS
+        # Whether the person stopped the turn, and when it last read whether they did.
+        self.stopped_by_person = False
+        self.stop_read_at = 0.0
 
     @contextmanager
     def environment(self, commit=True):
@@ -572,7 +576,28 @@ class Turn:
         return None
 
     def left(self):
+        """The seconds the turn has left; none once the person stopped it."""
+        if self.stopped() or self.stopped_by_person:
+            return 0
         return self.deadline - time.monotonic()
+
+    def clear_stop(self):
+        """Forget a stop the person asked before this turn."""
+        with self.environment() as env:
+            # sudo: the field is the turn's; the conversation is found as the person's own.
+            self.conversation(env).sudo().stop_requested = False
+
+    def stopped(self):
+        """Whether the person stopped the turn, read at most once every STOP_READ_SECONDS."""
+        now = time.monotonic()
+        if self.stopped_by_person or now - self.stop_read_at < STOP_READ_SECONDS:
+            return self.stopped_by_person
+        self.stop_read_at = now
+        with self.environment(commit=False) as env:
+            # sudo: the conversation was found as the person's own when the turn started.
+            conversation = env[MODEL_ASSISTANT_CONVERSATION].sudo().browse(self.conversation_id).exists()
+            self.stopped_by_person = bool(conversation.stop_requested)
+        return self.stopped_by_person
 
     def run(self) -> Iterator[dict]:
         """The turn's events, each worked out inside `assistant_turn()`, so that nothing signs while the turn runs."""
@@ -581,6 +606,11 @@ class Turn:
     def stream(self) -> Iterator[dict]:
         """The turn's events: its title, the answer's text as it is written, the operations it runs, an error, and its
         end. A turn after Do it starts with the action's card, and goes on only when it made the action."""
+        try:
+            self.clear_stop()
+        except TurnRefused as refused:
+            yield events.error(str(refused))
+            return
         if self.action_id is not None:
             try:
                 going_on = yield from self.decide()
@@ -632,7 +662,9 @@ class Turn:
         elif stopped or not self.shown:
             with self.environment(commit=False) as env:
                 env = spoken_in(env, self.facts.language)
-                if stopped:
+                if self.stopped_by_person:
+                    note = env._("Stopped.")
+                elif stopped:
                     note = env._("I stopped here, because the answer took too long. Ask me to go on.")
                 else:
                     _logger.warning("The assistant's answer showed nothing again: %s", self.raw)
@@ -703,7 +735,7 @@ class Turn:
         timeout = max(1, min(CALL_SECONDS, int(self.left())))
         started = time.monotonic()
         answered = yield from stream_round(
-            self.client, system, messages, list(self.offered.values()), timeout, self.deadline
+            self.client, system, messages, list(self.offered.values()), timeout, lambda: self.left() <= 0
         )
         stages.log_call(stages.STAGE_ACT, getattr(self.client, "model", ""), answered.usage, started)
         return answered
@@ -726,10 +758,12 @@ class Turn:
             interface_language=self.facts.interface_language,
             asked_detail=self.facts.asked_detail,
             asked_steps=self.facts.asked_steps,
+            asked_change=self.facts.asked_change,
             help_answer=self.help_answer(called),
             has_guide_block=GUIDE_WHERE in called,
             has_question_block=QUESTION_ASK in called,
             has_next_step=self.proposed or bool(lines and lines[-1].item),
+            has_change=bool(self.proposed or self.facts.changed),
             administrator=self.facts.administrator,
         )
 
