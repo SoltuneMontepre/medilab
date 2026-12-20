@@ -1369,3 +1369,39 @@ $ml-tw-avatar-palettes: (
     color: $o-action;
     font-weight: 600;
 }
+
+// A test request's tasks next to each other in a list that is not grouped.
+.o_ml_tw_req_head > td {
+    padding: 0.55rem 0.75rem 0.35rem !important;
+    background: rgba($o-action, 0.04);
+    border-top: 1px solid $o-gray-200;
+}
+
+.o_ml_tw_req_head_line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_ml_tw_req_head_icon {
+    color: $o-action;
+}
+
+.o_ml_tw_req_head_name {
+    font-weight: 700;
+    color: $o-main-headings-color;
+}
+
+.o_ml_tw_req_head_count {
+    color: $o-gray-600;
+    font-size: 0.8rem;
+}
+
+.o_data_row.o_ml_tw_req_member > td:first-child {
+    box-shadow: inset 3px 0 0 rgba($o-action, 0.45);
+}
+
+.o_data_row.o_ml_tw_req_member_last > td {
+    border-bottom: 1px solid $o-gray-300;
+}

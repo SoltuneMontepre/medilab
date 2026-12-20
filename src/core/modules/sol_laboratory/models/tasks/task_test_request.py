@@ -1,3 +1,4 @@
+from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -12,7 +13,7 @@ from odoo.addons.sol_laboratory.models.tasks.task import OPEN_STATUSES
 REQUEST_GROUPBY = "test_request_id"
 # Paths from a task's document to its test request, tried in turn.
 REQUEST_PATHS = (("request_id",), ("sample_test_id", "sample_id", "request_id"), ("sample_id", "request_id"))
-# The context key the task list sends with the Requests option it shows while grouped by test request.
+# The context key the task list sends with the order option the person chose for its test requests.
 REQUEST_GROUP_ORDER_KEY = "request_group_order"
 REQUEST_GROUP_DEFAULT = "recent"
 # The order of the request groups for each option; tasks on no request come last.
@@ -21,6 +22,24 @@ REQUEST_GROUP_ORDERS = {
     "urgent": "test_request_due:min ASC NULLS LAST, test_request_id:max DESC NULLS LAST",
     "oldest": "test_request_date:max ASC NULLS LAST, test_request_id:max ASC NULLS LAST",
 }
+
+
+def _created(task):
+    return task.create_date.timestamp()
+
+
+# How tasks, and the groups of a request's tasks by their first task, sort for each Requests option.
+def _recent_key(task):
+    return -_created(task), -task.id
+
+
+def _urgent_key(task):
+    return not task.deadline, task.deadline.timestamp() if task.deadline else 0, -_created(task), -task.id
+
+
+def _oldest_key(task):
+    return _created(task), task.id
+
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task as TaskTestRequestBase
@@ -70,14 +89,56 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
         return super()._get_read_group_order(dict_order, groupby, aggregates)
 
     @api.model
+    def web_search_read(self, domain, specification, offset=0, limit=None, order=None, count_limit=None):
+        """A task list the person has not sorted by a column lists the tasks of a test request together when it shows
+        more than one of them, in the order its Requests option asks for; a request's single task lists on its own."""
+        mode = self.env.context.get(REQUEST_GROUP_ORDER_KEY)
+        if order or mode not in REQUEST_GROUP_ORDERS:
+            return super().web_search_read(domain, specification, offset, limit, order, count_limit)
+        ids = self._request_cluster_ids(domain, mode)
+        page = self.browse(ids[offset : offset + limit if limit else None])
+        values = page.web_read(specification) if page else []
+        return self._format_web_search_read_results(domain, values, offset, limit, count_limit)
+
+    @api.model
+    def _request_cluster_ids(self, domain, mode):
+        """The ids of the tasks the domain finds, a test request's tasks next to each other when there are several:
+        newest first by each request's latest task, most urgent first by its earliest deadline, or oldest first by its
+        first task."""
+        tasks = self.search_fetch(domain, ["create_date", "deadline", "test_request_id"], order="id")
+        by_request = defaultdict(list)
+        clusters = []
+        for task in tasks:
+            if task.test_request_id:
+                by_request[task.test_request_id.id].append(task)
+            else:
+                clusters.append([task])
+        for members in by_request.values():
+            clusters.extend([members] if len(members) > 1 else [[member] for member in members])
+
+        task_key = {"urgent": _urgent_key, "oldest": _oldest_key}.get(mode, _recent_key)
+        for members in clusters:
+            members.sort(key=task_key)
+        clusters.sort(key=lambda members: task_key(members[0]))
+        return [task.id for members in clusters for task in members]
+
+    @api.model
     def test_request_summary(self, request_ids):
         """What a test request's group in a task list tells: how many of the tasks the person sees are done out of
         those not cancelled, whatever the list's filter, and, when the person may open the request, its due date and
-        the date it was made, and how many of its tasks wait for the person. {request id: {done, total, waiting, due,
-        requested, can_open}}"""
+        the date it was made, and how many of its tasks wait for the person. {request id: {name, done, total, waiting,
+        due, requested, can_open}}"""
         summary = {
-            request_id: {"done": 0, "total": 0, "waiting": 0, "due": False, "requested": False, "can_open": False}
-            for request_id in request_ids
+            request.id: {
+                "name": request.display_name,
+                "done": 0,
+                "total": 0,
+                "waiting": 0,
+                "due": False,
+                "requested": False,
+                "can_open": False,
+            }
+            for request in self.env[MODEL_TEST_REQUEST].sudo().browse(list(request_ids)).exists()
         }
         groups = self._read_group(
             [("test_request_id", "in", list(request_ids)), ("status", "!=", "cancelled")],
@@ -109,9 +170,7 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
     @api.model
     def _waiting_for_me_domain(self):
         """The tasks that wait for the current person: their own open ones and the ones they can claim."""
-        return (Domain("is_mine", "=", True) & Domain("status", "in", OPEN_STATUSES)) | Domain(
-            "in_my_queue", "=", True
-        )
+        return (Domain("is_mine", "=", True) & Domain("status", "in", OPEN_STATUSES)) | Domain("in_my_queue", "=", True)
 
     def _document_test_request(self):
         """The test request the task's document belongs to: the request itself, or the request its document names

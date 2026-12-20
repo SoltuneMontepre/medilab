@@ -19,9 +19,7 @@ class TestTaskTestRequest(SchedulingCase):
         second = self.testing_task(other, assignee=self.other_tester)
         tasks = first | second
 
-        groups = self.env[MODEL_TASK]._read_group(
-            [("id", "in", tasks.ids)], ["test_request_id"], ["__count"]
-        )
+        groups = self.env[MODEL_TASK]._read_group([("id", "in", tasks.ids)], ["test_request_id"], ["__count"])
 
         self.assertEqual(
             sorted((request.id, count) for request, count in groups),
@@ -78,6 +76,23 @@ class TestTaskTestRequest(SchedulingCase):
         self.testing_task(self.test, assignee=self.tester)
         request = self.test.sample_id.request_id
 
-        waiting = self.env[MODEL_TASK].with_user(self.tester.user_id).test_request_summary([request.id])[request.id]["waiting"]
+        summary = self.env[MODEL_TASK].with_user(self.tester.user_id).test_request_summary([request.id])
+        waiting = summary[request.id]["waiting"]
 
         self.assertGreaterEqual(waiting, 1)
+
+    def test_a_requests_tasks_list_together_by_its_newest_and_a_single_task_on_its_own(self):
+        first = self.testing_task(self.test)
+        other = self.testing_task(self.new_test())
+        request = self.test.sample_id.request_id
+        second = first.copy({"document_model": request._name, "document_id": request.id})
+        domain = [("id", "in", (first | other | second).ids)]
+
+        def listed(option, order=None):
+            tasks = self.env[MODEL_TASK].with_context(request_group_order=option)
+            return [row["id"] for row in tasks.web_search_read(domain, {"id": {}}, order=order)["records"]]
+
+        self.assertEqual(second.test_request_id, request)
+        self.assertEqual(listed("recent"), [second.id, first.id, other.id])
+        self.assertEqual(listed("oldest"), [first.id, second.id, other.id])
+        self.assertEqual(listed("recent", order="id desc"), [second.id, other.id, first.id])

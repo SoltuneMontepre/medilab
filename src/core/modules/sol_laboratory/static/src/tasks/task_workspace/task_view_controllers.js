@@ -208,10 +208,12 @@ const REQUEST_ORDER_KEY = "request_group_order";
 const REQUEST_ORDER_STORAGE = "sol_laboratory.task_request_group_order";
 const REQUEST_ORDERS = ["recent", "urgent", "oldest"];
 
-// A test request's group tells how many of its tasks are done, counting the done ones a filter hides, when the request
-// is due and when it was made, and opens the request.
+// A test request's tasks list under a row that tells how many of its tasks are done, counting the done ones a filter
+// hides, how many wait for the person, when the request is due and when it was made, and opens the request: as a group
+// while grouped by test request, or above the request's tasks next to each other in a list that is not grouped.
 export class TaskListRenderer extends ListRenderer {
     static groupRowTemplate = "sol_laboratory.TaskListRenderer.GroupRow";
+    static rowsTemplate = "sol_laboratory.TaskListRenderer.Rows";
 
     setup() {
         super.setup();
@@ -220,27 +222,69 @@ export class TaskListRenderer extends ListRenderer {
         this.requestSummary = proxy({});
         let loadedKey = "";
         useEffect(() => {
-            const key = this.requestGroupKey();
+            const key = this.requestKey();
             if (key && key !== loadedKey) {
                 loadedKey = key;
-                this.loadRequestSummary(this.requestGroups().map((group) => group.value));
+                this.loadRequestSummary([...new Set(this.shownRequests().map((shown) => shown.id))]);
             }
         });
     }
 
-    requestGroups() {
-        return (this.props.list.groups || []).filter(
-            (group) => group.groupByField?.name === TEST_REQUEST_FIELD && group.value,
-        );
+    // The requests whose rows the list shows, with the tasks under each.
+    shownRequests() {
+        const list = this.props.list;
+        if (list.isGrouped) {
+            return (list.groups || [])
+                .filter((group) => group.groupByField?.name === TEST_REQUEST_FIELD && group.value)
+                .map((group) => ({ id: group.value, count: group.count, records: group.list?.records || [] }));
+        }
+        return Object.values(this.requestRuns(list)).filter((run) => run.first);
     }
 
-    // Changes when a request's group or a status in it changes, so the counts follow the list's actions.
-    requestGroupKey() {
-        return this.requestGroups()
-            .map((group) => {
-                const statuses = (group.list?.records || []).map((record) => record.data.status).join("");
-                return `${group.value}:${group.count}:${statuses}`;
-            })
+    // The runs of two or more tasks of one request next to each other: {record id: {id, name, first, records}}.
+    requestRuns(list) {
+        if (list.orderBy?.length) {
+            return {};
+        }
+        const records = list.records || [];
+        const key = records.map((record) => `${record.id}:${record.data[TEST_REQUEST_FIELD]?.id || ""}`).join(",");
+        this.runsCache ||= new WeakMap();
+        const cached = this.runsCache.get(list);
+        if (cached?.key === key) {
+            return cached.runs;
+        }
+        const runs = {};
+        let start = 0;
+        while (start < records.length) {
+            const requestId = records[start].data[TEST_REQUEST_FIELD]?.id;
+            let end = start + 1;
+            while (requestId && end < records.length && records[end].data[TEST_REQUEST_FIELD]?.id === requestId) {
+                end++;
+            }
+            if (end - start > 1) {
+                const run = {
+                    id: requestId,
+                    name: records[start].data[TEST_REQUEST_FIELD].display_name,
+                    records: records.slice(start, end),
+                };
+                run.records.forEach((record, index) => {
+                    runs[record.id] = { ...run, first: index === 0, last: index === end - start - 1 };
+                });
+            }
+            start = end;
+        }
+        this.runsCache.set(list, { key, runs });
+        return runs;
+    }
+
+    requestTaskCount(run) {
+        return _t("%s tasks", run.records.length);
+    }
+
+    // Changes when a request's rows or a status in them change, so the counts follow the list's actions.
+    requestKey() {
+        return this.shownRequests()
+            .map((shown) => `${shown.id}:${shown.records.map((record) => record.data.status).join("")}`)
             .join(",");
     }
 
@@ -248,11 +292,27 @@ export class TaskListRenderer extends ListRenderer {
         Object.assign(this.requestSummary, await this.orm.call(TASK_MODEL, "test_request_summary", [ids]));
     }
 
-    requestInfo(group) {
+    getRowClass(record) {
+        const run = this.requestRuns(this.props.list)[record.id];
+        const classes = [super.getRowClass(record)];
+        if (run) {
+            classes.push("o_ml_tw_req_member");
+            if (run.last) {
+                classes.push("o_ml_tw_req_member_last");
+            }
+        }
+        return classes.join(" ");
+    }
+
+    groupRequestInfo(group) {
         if (group.groupByField?.name !== TEST_REQUEST_FIELD || !group.value) {
             return null;
         }
-        const summary = this.requestSummary[group.value];
+        return this.requestInfo(group.value, group.displayName);
+    }
+
+    requestInfo(requestId, name) {
+        const summary = this.requestSummary[requestId];
         if (!summary) {
             return null;
         }
@@ -277,6 +337,8 @@ export class TaskListRenderer extends ListRenderer {
         const percent = summary.total ? Math.round((summary.done / summary.total) * 100) : 0;
         const requested = summary.requested ? deserializeDate(summary.requested) : null;
         return {
+            id: requestId,
+            name: summary.name || name,
             done: summary.done,
             total: summary.total,
             percent,
@@ -291,15 +353,15 @@ export class TaskListRenderer extends ListRenderer {
             waiting: summary.waiting,
             waitingLabel: _t("%s waiting for you", summary.waiting),
             canOpen: summary.can_open,
-            openLabel: _t("Open %s", group.displayName),
+            openLabel: _t("Open %s", summary.name || name),
         };
     }
 
-    openRequest(group) {
+    openRequest(requestId) {
         this.actionService.doAction({
             type: "ir.actions.act_window",
             res_model: TEST_REQUEST_MODEL,
-            res_id: group.value,
+            res_id: requestId,
             views: [[false, "form"]],
         });
     }
@@ -329,6 +391,15 @@ export class TaskListController extends ListController {
         };
     }
 
+    // Without a default order of its own, the list keeps the requests' order instead of the latest changed first.
+    get modelParams() {
+        const params = super.modelParams;
+        if (!this.archInfo.defaultOrder?.length) {
+            params.defaultOrderBy = [];
+        }
+        return params;
+    }
+
     get requestOrderOptions() {
         return [
             { value: "recent", label: _t("Newest"), icon: "schedule" },
@@ -337,16 +408,24 @@ export class TaskListController extends ListController {
         ];
     }
 
-    get isGroupedByRequest() {
-        return this.model.root?.groupBy?.[0]?.split(":")[0] === TEST_REQUEST_FIELD;
+    // Grouped by test request, or not grouped: where the requests' order applies.
+    get showsRequestOrder() {
+        const groupBy = this.model.root?.groupBy || [];
+        return !groupBy.length || groupBy[0].split(":")[0] === TEST_REQUEST_FIELD;
+    }
+
+    // A column the person sorts by replaces the requests' order until they choose one again.
+    get requestOrderActive() {
+        return Boolean(this.model.root?.groupBy?.length) || !this.model.root?.orderBy?.length;
     }
 
     async setRequestOrder(value) {
-        if (value === this.requestOrder.value) {
+        if (value === this.requestOrder.value && this.requestOrderActive) {
             return;
         }
         this.requestOrder.value = value;
         browser.localStorage.setItem(REQUEST_ORDER_STORAGE, value);
+        this.model.config.orderBy = [];
         await this.model.load();
     }
 

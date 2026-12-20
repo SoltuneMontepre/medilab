@@ -48,6 +48,7 @@
                 <field name="can_book_machine" column_invisible="1" />
                 <field name="can_propose_booking" column_invisible="1" />
                 <field name="document_model" column_invisible="1" />
+                <field name="test_request_id" column_invisible="1" />
                 <field name="name" string="Task" widget="medilab_task_hierarchy" width="[300]" />
                 <field name="type_id" string="Task Type" widget="medilab_task_category" optional="show" width="155" />
                 <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
