@@ -82,19 +82,27 @@ class TestMedilabMobileResults(SanityCheckCase, PhoneCalls):
         self.assertEqual(test["result"]["id"], first["id"])
         self.assertFalse(test["can_enter_result"])
 
-    def test_a_text_result_is_entered_and_a_draft_is_changed(self):
-        result = self.answered(self.enter_on_phone(self.tester, {"value_text": "Not detected", "conclusion": "pass"}))
-        self.assertEqual((result["value"], result["value_text"]), (None, "Not detected"))
+    def test_a_result_not_detected_is_entered_and_a_draft_is_changed_to_a_measured_value(self):
+        result = self.answered(self.enter_on_phone(self.tester, {"kind": "not_detected", "conclusion": "pass"}))
+        self.assertEqual((result["value"], result["kind"], result["value_display"]), (None, "not_detected", "ND"))
+        self.assertEqual((result["nature"], result["lod"]), ("quantitative", None))
 
         changed = self.answered(
-            self.on_phone(
-                self.tester, "PATCH", f"/results/{result['id']}", {"value_text": None, "value": 0.0042, "decimals": 4}
-            )
+            self.on_phone(self.tester, "PATCH", f"/results/{result['id']}", {"value": 0.0042, "decimals": 4})
         )
 
         self.assertEqual(
-            (changed["value"], changed["value_text"], changed["value_display"]), (0.0042, "", "0.0042 mg/g")
+            (changed["value"], changed["kind"], changed["value_display"]), (0.0042, "measured", "0.0042 mg/g")
         )
+
+    def test_a_kind_chosen_without_a_value_or_a_description_on_a_quantitative_way_is_refused(self):
+        self.assertApiRefused(
+            ACTION_REFUSED, self.enter_on_phone(self.tester, {"kind": "measured", "conclusion": "pass"})
+        )
+        self.assertApiRefused(
+            ACTION_REFUSED, self.enter_on_phone(self.tester, {"value_text": "Not detected", "conclusion": "pass"})
+        )
+        self.assertFalse(self.test.result_ids)
 
     def test_a_result_without_a_value_or_with_an_unknown_field_is_invalid(self):
         self.assertApiRefused(INVALID_REQUEST, self.enter_on_phone(self.tester, {"conclusion": "pass"}))

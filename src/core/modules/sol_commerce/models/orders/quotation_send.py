@@ -49,8 +49,7 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
         currency_id = fields.Many2one(related="order_id.currency_id")
         # The quotation's totals before tax, of tax and with tax.
         tax_totals = fields.Json(related="order_id.tax_totals")
-        # How the customer pays, how much of it in advance, and when the rest is due.
-        payment_method = fields.Selection(related="order_id.payment_method", readonly=False)
+        # How much of the order the customer pays in advance, and when the rest is due.
         advance_mode = fields.Selection(related="order_id.advance_mode", readonly=False)
         advance_value = fields.Float(related="order_id.advance_value", readonly=False)
         balance_due = fields.Selection(related="order_id.balance_due", readonly=False)
@@ -145,6 +144,8 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
         order = self.env[MODEL_SALE_ORDER].browse(values.get("order_id"))
+        if order and "advance_mode" in fields_list and not order.advance_mode and not order.on_credit:
+            values["advance_mode"] = ADVANCE_FULL
         if not order or "payment_deadline" not in fields_list:
             return values
         now = fields.Datetime.now()

@@ -39,9 +39,7 @@
         <field name="checksum">01fd62a1038b8da09646763238370b22d8fe2f824813eb395a802a2cc9b7f0d0</field>
         <field name="source_values" eval="{'code': 'VILAS 9000', 'issuing_body': 'BoA', 'valid_from': '2020-11-03', 'valid_until': '2025-11-02'}" />
         <field name="lang">vi_VN</field>
-        <field name="action">link</field>
-        <field name="record_model">medilab.accreditation.certificate</field>
-        <field name="record_id" eval="ref('demo_accreditation_certificate_expired')" />
+        <field name="action">create</field>
         <field name="state">rejected</field>
         <field name="reject_reason">Giấy chứng nhận đã hết hiệu lực từ 02/11/2025.</field>
         <field name="reviewed_by_id" ref="demo_res_users_administrator" />

@@ -76,10 +76,10 @@ describe("Cross-workflow end-to-end scenarios", () => {
     step("The customer fills a cart with Lead (Pb) and submits the order");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     cy.contains("p", "is in the sales queue.")
       .invoke("text")
@@ -255,7 +255,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
 
   it("MTC-E2E-003 runs an outsourced lead test to the issued report while the customer never sees the outsourcing", () => {
     clearDrafts("lead");
-    step("The customer orders Lead (Pb), which Sales quotes by ICP-OES, pays the advance, and Sales confirms the order");
+    step("The customer orders Lead (Pb), which Sales quotes by GF-AAS, pays the advance, and Sales confirms the order");
     confirmedOrder({ way: LEAD_WAYS.sameMethod }).then(({ order, request }) => {
       const [sample] = request.samples;
       const test = sample.tests[0];

@@ -14,13 +14,6 @@
         <field name="padding">4</field>
     </record>
 
-    <record id="sequence_quality_registration" model="ir.sequence">
-        <field name="name">Quality Registration</field>
-        <field name="code">medilab.quality.registration</field>
-        <field name="prefix">HS.</field>
-        <field name="padding">4</field>
-    </record>
-
     <record id="sequence_handover_record" model="ir.sequence">
         <field name="name">Handover Record</field>
         <field name="code">medilab.handover.record</field>

@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.result_files import PHONE_SIGNING_CONTEXT
+from odoo.addons.sol_laboratory.constants.results import NATURE_QUANTITATIVE
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_results import phone_result_values
@@ -79,7 +80,7 @@ class TestResultMobile(models.Model, TestResultMobileBase):
     def _mobile_value(self):
         """The result as shown, with its unit when it is a number."""
         unit = self.sudo().unit_id.name
-        if self.value_text or not unit or not self.value_display:
+        if not self._shows_unit() or not unit or not self.value_display:
             return self.value_display or ""
         return f"{self.value_display} {unit}"
 
@@ -94,10 +95,13 @@ class TestResultMobile(models.Model, TestResultMobileBase):
             **result._mobile_values()[0],
             "sample_test_id": result.sample_test_id.id,
             "way": result.sudo().parameter_method_id.display_name or "",
-            "value": None if result.value_text or result.value is False else result.value,
+            "value": None if result.value is False or result.value is None else result.value,
+            "kind": result.result_kind or None,
+            "nature": result.sudo().parameter_method_id.result_nature or NATURE_QUANTITATIVE,
+            "lod": None if result.lod is False else result.lod,
+            "loq": None if result.loq is False else result.loq,
             "value_text": result.value_text or "",
             "decimals": result.value_decimals,
-            "value_suggestion": result.value_suggestion or "",
             "comparison_requested": result.comparison_requested,
             "conclusion": result.conclusion or None,
             "conclusion_label": conclusions.get(result.conclusion or "", ""),
@@ -141,6 +145,7 @@ class TestResultMobile(models.Model, TestResultMobileBase):
             self.write(phone_result_values(values))
         except AccessError as error:
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
+        self._check_entered(self)
 
     def _sign_from_phone(self, values):
         """Send or approve the result as the web's form does. A draft the sanity check warns about is sent only once

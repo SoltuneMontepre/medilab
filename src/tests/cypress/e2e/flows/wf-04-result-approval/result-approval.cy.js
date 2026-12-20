@@ -20,8 +20,8 @@ import {
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const CANCELLATION = "Mẫu không đủ thể tích để phân tích chì.";
-// Lead in bottled water compared with QCVN 6-1:2010/BYT, which limits it there.
-const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_6_1" };
+// Lead in domestic water compared with QCVN 01-1:2024/BYT, which limits it there.
+const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_01_1_2024" };
 // Arsenic in cabbage compared with QCVN 8-2:2011/BYT, which limits arsenic on bottled water but not on cabbage.
 const CABBAGE_WITHOUT_LIMIT = {
   parameter: "sol_demo.demo_test_parameter_arsenic",
@@ -34,6 +34,12 @@ const CABBAGE_WITHOUT_LIMIT = {
 function assess(label) {
   cy.get(".o_field_widget[name=conclusion]").contains("label", label).click();
   save();
+}
+
+// Chooses the kind of the open result by its label, such as Not Detected.
+function chooseKind(label) {
+  cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").click();
+  cy.contains(".o_select_menu_item", label).click();
 }
 
 // Enters a value on the open form of a sample test and saves the result.
@@ -163,18 +169,19 @@ describe("WF-04 Result entry and approval", () => {
     });
   });
 
-  it("TC-WF04-A1 lets the tester assess and send a value below the LOD, keeping the measured value", () => {
+  it("TC-WF04-A1 lets the tester assess and send a value below the LOQ, keeping the measured value", () => {
     assignedTest("lead", { days: 7, sample: COMPARED_WATER }).then((test) => {
-      step("A new result has no value and suggests no text until the tester enters one");
+      step("A new result has no value and prints no text until the tester enters one");
       cy.signInAs("tester");
       cy.openRecord(test);
       cy.signRecord("action_enter_result");
       cy.get(".o_field_widget[name=value] input").should("have.value", "");
-      cy.get(".o_field_widget[name=value_suggestion]").should("not.exist");
+      cy.contains(".o_form_view .alert-info:visible", "Printed on the report as").should("not.exist");
       cy.get(".o_field_widget[name=value] input").type("0").blur();
       cy.get(".o_field_widget[name=value] input").invoke("val").should("match", /^0[.,]000$/);
-      cy.get(".o_field_widget[name=value_suggestion]").should("contain", "LOD");
-      step("The tester enters a value below the LOD, and the regulation's limit shows");
+      cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").should("have.value", "Below LOQ");
+      cy.get(".o_form_view .alert-info").should("contain", "Printed on the report as").and("contain", "mg/L");
+      step("The tester enters a value below the LOQ, and the regulation's limit shows");
       cy.get(".o_field_widget[name=value] input").clear().type("0.0005");
       cy.get(".o_field_widget[name=limit_max]").should("contain", "0.01");
       cy.get(".o_field_widget[name=limit_unit_id]").should("contain", "mg/L");
@@ -198,6 +205,9 @@ describe("WF-04 Result entry and approval", () => {
       cy.signInAs("tester");
       cy.openRecord(test);
       enterResultOnForm("0.25", false);
+      cy.get(".o_form_view .o_field_widget[name=system_assessment]").should("contain", "Insufficient Basis");
+      // The regulation card, folded under the result, says why.
+      cy.contains(".o_form_view details.o_test_result_more summary", "Regulation").click();
       cy.contains(".o_form_view .alert-warning", "can only be assessed as insufficient basis").should("be.visible");
       assess("Insufficient Basis");
       results(test).then(([result]) => {
@@ -214,21 +224,25 @@ describe("WF-04 Result entry and approval", () => {
     });
   });
 
-  it("TC-WF04-A1 lets the tester enter and send a plain text result on a sample without a regulation", () => {
+  it("TC-WF04-A1 lets the tester enter and send a not detected result on a sample without a regulation", () => {
     assignedTest("lead", { days: 7 }).then((test) => {
-      step("The tester enters a plain text result on a sample without a regulation");
+      step("The tester reports the result as not detected on a sample without a regulation");
       cy.signInAs("tester");
       cy.openRecord(test);
       cy.signRecord("action_enter_result");
       cy.get(".o_field_widget[name=conclusion]").should("not.exist");
-      cy.get(".o_field_widget[name=value_text] input").type("Not detected").blur();
-      cy.get(".o_field_widget[name=value]").should("not.exist");
+      chooseKind("Not Detected");
+      cy.get(".o_form_view .alert-info").should("contain", "Printed on the report as").and("contain", "ND");
       save();
-      step("The tester sends the text result for approval");
+      step("The tester sends the not detected result for approval");
       cy.signRecord();
       cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
       results(test).then(([result]) =>
-        cy.readRecord(result, ["status", "value_display"]).should("deep.include", { status: "requested", value_display: "Not detected" }),
+        cy.readRecord(result, ["status", "result_kind", "value_display"]).should("deep.include", {
+          status: "requested",
+          result_kind: "not_detected",
+          value_display: "ND",
+        }),
       );
     });
   });
@@ -317,11 +331,13 @@ describe("WF-04 feature acceptance criteria", () => {
       cy.get(".o_field_widget[name=step_ids] .o_field_x2many_list_row_add").should("not.exist");
     });
     resolveRecord("sol_demo.demo_testing_method_step_smeww_3113b_1").then((step) => {
-      callRefused("medilab.testing.method.step", "write", [[step.id], { duration_minutes: 20 }]).should(
-        "match",
-        /^You are not allowed to Edit these records: /,
-      );
-      cy.readRecord(step, ["duration_minutes"]).its("duration_minutes").should("eq", 15);
+      cy.readRecord(step, ["duration_minutes"]).its("duration_minutes").then((minutes) => {
+        callRefused("medilab.testing.method.step", "write", [[step.id], { duration_minutes: minutes + 5 }]).should(
+          "match",
+          /^You are not allowed to Edit these records: /,
+        );
+        cy.readRecord(step, ["duration_minutes"]).its("duration_minutes").should("eq", minutes);
+      });
     });
   });
 
@@ -336,7 +352,7 @@ describe("WF-04 feature acceptance criteria", () => {
             action: () => {
               addLine("limit_ids");
               pick("parameter_id", "Lead (Pb)");
-              pick("sample_type_id", "Bottled water");
+              pick("sample_type_id", "Domestic water");
               cy.get(".o_selected_row [name=limit_text] input").type("Không phát hiện");
               cy.get(".o_form_button_save").click();
             },

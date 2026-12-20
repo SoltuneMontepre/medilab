@@ -68,8 +68,8 @@ The script stops without writing when the tables are inconsistent, feature and d
 | [F-38](#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches) | Outsourcing suggestions, urgent outsourcing and dispatches | Head of department, Sample delivery staff | WF-05      | Yes       | Lê Nguyễn Hoàng Anh | [DS-03c](#demo-scenarios), [DS-05a](#demo-scenarios), [DS-05c](#demo-scenarios), [DS-05d](#demo-scenarios)                           |
 | [F-39](#f-39-direct-outsourcing)                                        | Direct outsourcing                                         | Head of department                        | WF-05      | No        |                     | [DS-05d](#demo-scenarios)                                                                                                            |
 | [F-40](#f-40-subcontractor-results)                                     | Subcontractor results                                      | Subcontractor                             | WF-05      | Yes       | Lê Nguyễn Hoàng Anh | [DS-05a](#demo-scenarios), [DS-05b](#demo-scenarios)                                                                                 |
-| [F-41](#f-41-accreditation-certificates)                                | Accreditation certificates                                 | Administrator                             | SF-06      | No        |                     |                                                                                                                                      |
-| [F-42](#f-42-quality-registrations-and-expiry-warning)                  | Quality registrations and expiry warning                   | Administrator                             | SF-06      | No        |                     |                                                                                                                                      |
+| [F-41](#f-41-accreditations-registrations-and-designations)                                | Accreditations, registrations and designations            | Administrator                             | SF-06      | No        |                     |                                                                                                                                      |
+| [F-42](#f-42-report-marks-and-expiry-warning)                  | Report marks and expiry warning                            | Administrator                             | SF-06      | No        |                     |                                                                                                                                      |
 | [F-43](#f-43-report-signing-and-digital-signature)                      | Report signing and digital signature                       | Lab head                                  | WF-06      | Yes       | Phạm Anh Kiệt       | [DS-06a](#demo-scenarios), [DS-06b](#demo-scenarios), [DS-06c](#demo-scenarios)                                                      |
 | [F-44](#f-44-document-locking)                                          | Document locking                                           | Every user                                | Every flow | No        |                     |                                                                                                                                      |
 | [F-45](#f-45-report-delivery-and-download)                              | Report delivery and download                               | Sales, Sample delivery staff, Customer    | WF-06      | Yes       | Phạm Anh Kiệt       | [DS-06a](#demo-scenarios)                                                                                                            |
@@ -368,17 +368,17 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F40-03 Exception: A subcontractor user sees only its own dispatches and never a sample's customer.
 - TC-F40-04 Main: Sending a dispatch notifies the subcontractor's people in the portal bell and by e-mail; choosing the notice opens the dispatch, and the notice never names the customer.
 
-### F-41 Accreditation certificates
+### F-41 Accreditations, registrations and designations
 
 - TC-F41-01 Main: Importing 30 scope rows links existing methods unchanged or creates missing methods, and retains each row's method, parameters and sample types on the certificate.
-- TC-F41-02 Rule: An in-house sample test is accredited only while a valid certificate scope line covers its method, parameter and exact or ancestor sample type; subcontracted tests remain outside the laboratory's accreditation scope.
+- TC-F41-02 Rule: An in-house sample test is accredited only while a valid scope line of an accreditation covers its method, parameter and exact or ancestor sample type; it is locked while no valid line of an accreditation, a testing activity registration or an environmental monitoring eligibility covers it, and a designation never locks; subcontracted tests remain outside the laboratory's accreditation scope.
 - TC-F41-03 Exception: Importing a row without a code refuses the whole import and creates nothing; an omitted title defaults to the code.
 
-### F-42 Quality registrations and expiry warning
+### F-42 Report marks and expiry warning
 
-- TC-F42-01 Main: A covered parameter prints the dossier's mark on the report.
-- TC-F42-02 Rule: Administrators are warned the configured days before a dossier expires and on the day it does.
-- TC-F42-03 Exception: After its last valid day a dossier's mark is no longer printed.
+- TC-F42-01 Main: A parameter that a valid scope line of a record covers on the sample's type prints the record's mark on the report.
+- TC-F42-02 Rule: Administrators are warned the configured days before a registration or designation expires and on the day it does.
+- TC-F42-03 Exception: After its last valid day a registration's mark is no longer printed.
 
 ### F-43 Report signing and digital signature
 

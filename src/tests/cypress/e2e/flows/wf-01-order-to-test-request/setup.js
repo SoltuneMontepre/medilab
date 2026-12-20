@@ -1,4 +1,4 @@
-import { callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { callAs, frontendPath, portalPostAs, refAs } from "../../../support/odoo";
 import { helper } from "../../../support/steps";
 
 const SALES = "demo.sales";
@@ -36,7 +36,7 @@ export function pickupDay(locale = "en-CA") {
   });
 }
 
-// Lead twice and E. coli three times on bottled water: Lead needs an acidified polyethylene bottle and E. coli a chilled
+// Lead twice and E. coli three times on domestic water: Lead needs an acidified polyethylene bottle and E. coli a chilled
 // sterile glass bottle, so there are 3 samples: the first two in two sampling groups and the last in one.
 export const SAMPLING_LINES = [
   ["sol_demo.demo_test_parameter_lead", 2],
@@ -81,7 +81,7 @@ export function addToCart(name, sampleType) {
   cy.contains("form h3, .card h3", name)
     .then(($heading) => {
       const $productForm = $heading.closest("form");
-      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
+      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action$='/catalog/add']");
       cy.wrap($form).should("have.length", 1).within(() => {
         if (sampleType && $form.find("select[name=sample_type_id]").length) {
           cy.get("select[name=sample_type_id]").select(sampleType);
@@ -94,7 +94,7 @@ export function addToCart(name, sampleType) {
 // The customer goes on from the cart to the order's details, keeping the date chosen in the cart.
 export function continueToDetails() {
   cy.contains("button[form=o_medilab_cart_form]", "Continue").click();
-  cy.location("pathname").should("eq", "/cart/details");
+  cy.location("pathname").should("match", frontendPath("/cart/details"));
 }
 
 // Cancels drafts the customer left on the portal, which would otherwise become their cart.
@@ -112,7 +112,7 @@ export const clearCarts = helper("clearCarts", function clearCarts(customer) {
     .then((ids) => ids.length && callAs(HEAD_OF_SALES, "sale.order", "action_sales_cancel", [ids]));
 });
 
-function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water") {
+function addSample(order, sampleType = "sol_demo.demo_sample_type_domestic_water") {
   let sampleTypeId;
   return refAs(SALES, sampleType)
     .then(({ id }) => {
@@ -120,7 +120,7 @@ function addSample(order, sampleType = "sol_demo.demo_sample_type_bottled_water"
       return callAs(SALES, "medilab.order.sample", "create", [
         {
           order_id: order.id,
-          customer_sample_name: `Bottled water ${order.id}`,
+          customer_sample_name: `Domestic water ${order.id}`,
           sample_type_id: id,
           physical_state: "liquid",
         },

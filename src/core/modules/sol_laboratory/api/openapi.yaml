@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.27.0
+  version: 1.29.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -1868,7 +1868,7 @@ paths:
     post:
       operationId: enterSampleTestResult
       tags: [Results]
-      summary: Enters a result of the sample test, as a number or a text, with its conclusion.
+      summary: Enters a result of the sample test, as a number, a kind or a description, with its conclusion.
       description: |
         The result is entered with the person's rights, so its unit, its copied limit, its machine and its start are
         worked out as on the web, and it becomes the test's reported result. A test that takes no result now is refused
@@ -5548,6 +5548,9 @@ components:
         - status
         - unit
         - decimals
+        - nature
+        - lod
+        - loq
         - regulation
         - comparison_requested
         - can_enter_result
@@ -5576,6 +5579,14 @@ components:
         decimals:
           description: The decimals a result shows unless the tester sets others.
           type: integer
+        nature:
+          $ref: "#/components/schemas/ResultNature"
+        lod:
+          description: The way's limit of detection on the sample's type, in the unit; null when it states none.
+          type: [number, "null"]
+        loq:
+          description: The way's limit of quantification on the sample's type, in the unit; null when it states none.
+          type: [number, "null"]
         regulation:
           description: The sample's regulation; empty when it has none.
           type: string
@@ -5613,6 +5624,7 @@ components:
         - regulation_name
         - comparison
         - limit
+        - limit_clause
         - lod
         - loq
         - warnings
@@ -5665,6 +5677,9 @@ components:
         limit:
           description: The regulation's limit for the parameter on the sample's type; empty when not compared.
           type: string
+        limit_clause:
+          description: The clause of the regulation that sets the limit; empty when not compared or the limit names none.
+          type: string
         lod:
           type: string
         loq:
@@ -5680,10 +5695,19 @@ components:
       minProperties: 1
       properties:
         value:
-          description: The measured value in the unit; kept beside a text, such as a value below the LOD.
-          type: number
+          description: The number read in the unit, also below the LOQ or LOD; null clears it.
+          type: [number, "null"]
+        kind:
+          description: |
+            How a result of a quantitative way is reported. Left out while a value is sent, it follows the value and
+            the way's LOD and LOQ. A descriptive way's result is always `descriptive`. An entry or a change must leave a
+            complete result: a measured value with its number, below the LOQ, not detected, or a description;
+            otherwise it is refused with `action_refused`.
+          oneOf:
+            - $ref: "#/components/schemas/ResultKind"
+            - type: "null"
         value_text:
-          description: The result as a text when it is not a number, such as "Not detected"; null clears it.
+          description: The description of a result of a descriptive way, such as "Colourless"; null clears it.
           type: [string, "null"]
           maxLength: 500
         decimals:
@@ -5695,12 +5719,21 @@ components:
           description: The assessment against the regulation limit, only for a requested comparison; null clears it.
           enum: [pass, fail, insufficient, null]
     NewResult:
-      description: A result entered as a number or as a text.
+      description: A result entered as a number, a kind chosen without one, or a description.
       allOf:
         - $ref: "#/components/schemas/ResultChange"
         - anyOf:
             - required: [value]
+            - required: [kind]
             - required: [value_text]
+    ResultNature:
+      description: Whether the way of testing gives numbers (`quantitative`) or descriptions (`descriptive`).
+      enum: [quantitative, descriptive]
+    ResultKind:
+      description: |
+        A measured value (`measured`), below the LOQ (`below_loq`), not detected (`not_detected`), or a description
+        (`descriptive`). The system writes the printed text from the kind.
+      enum: [measured, below_loq, not_detected, descriptive]
     ResultSignature:
       type: object
       additionalProperties: false
@@ -5748,7 +5781,9 @@ components:
         parameter:
           type: string
         value_display:
-          description: The result as shown, its text or its value with its decimals and its unit.
+          description: |
+            The result as printed with its unit: a value with its decimals, "< 3 µg/L" below the LOQ, "ND (LOD = 1 µg/L)"
+            or "ND" not detected, in the person's language, or the description.
           type: string
         unit:
           type: string
@@ -5779,9 +5814,12 @@ components:
         - sample_test_id
         - way
         - value
+        - kind
+        - nature
+        - lod
+        - loq
         - value_text
         - decimals
-        - value_suggestion
         - comparison_requested
         - conclusion
         - conclusion_label
@@ -5817,15 +5855,26 @@ components:
         way:
           type: string
         value:
-          description: The measured value; null for a text result.
+          description: The number read; null when none was entered.
+          type: [number, "null"]
+        kind:
+          description: How the result is reported; null before a result is entered.
+          oneOf:
+            - $ref: "#/components/schemas/ResultKind"
+            - type: "null"
+        nature:
+          $ref: "#/components/schemas/ResultNature"
+        lod:
+          description: The LOD copied when the result was entered, in the unit; null when the way states none.
+          type: [number, "null"]
+        loq:
+          description: The LOQ copied when the result was entered, in the unit; null when the way states none.
           type: [number, "null"]
         value_text:
+          description: The description of a descriptive result; empty otherwise.
           type: string
         decimals:
           type: integer
-        value_suggestion:
-          description: The text suggested for a value below the LOD or LOQ; empty otherwise.
-          type: string
         comparison_requested:
           type: boolean
         conclusion:

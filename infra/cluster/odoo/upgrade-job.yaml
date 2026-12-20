@@ -33,6 +33,10 @@ spec:
           envFrom:
             - secretRef:
                 name: filestore-bucket
+            # Optional: without the method texts store the demo installs with only its bundled method texts.
+            - secretRef:
+                name: method-texts
+                optional: true
           env:
             - name: HOST
               value: medilab-db-rw

@@ -58,7 +58,8 @@
         <field name="official_url">https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/3/01-btnmt-qc08.pdf</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_surface_water')])]" />
     </record>
-    <!-- Replaced by QCVN 01-1:2018/BYT, so it is no longer in force. It keeps no file, to show the missing-file warning. -->
+    <!-- Replaced by QCVN 01-1:2018/BYT; Circular 41/2018/TT-BYT, Article 3.3, kept it in force until 30 June 2021. It
+         keeps no file, to show the missing-file warning. -->
     <record id="demo_regulation_qcvn_01_2009" model="medilab.regulation">
         <field name="code">QCVN 01:2009/BYT</field>
         <field name="name">National technical regulation on drinking water quality</field>
@@ -66,7 +67,7 @@
         <field name="issuing_document">Circular 04/2009/TT-BYT</field>
         <field name="superseded_by_id" ref="demo_regulation_qcvn_01_1" />
         <field name="valid_from">2009-12-01</field>
-        <field name="valid_until">2019-06-14</field>
+        <field name="valid_until">2021-06-30</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_domestic_water')])]" />
     </record>
 </odoo>

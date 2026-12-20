@@ -2779,12 +2779,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/results.py:0
-msgid "Give the result of %s as a number or a text."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
 msgid "%(test)s is entered in %(unit)s, not %(written)s. Ask the person for the value in %(unit)s."
 msgstr ""
 
@@ -2799,12 +2793,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "The regulation sets no limit for it on the sample's type: only insufficient basis."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
-msgid "The value is below a detection limit; the form suggests %s."
 msgstr ""
 
 #. module: sol_assistant
@@ -2861,12 +2849,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "No result can be entered for %s now."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
-msgid "%s is not below the LOD or LOQ, so the form suggests no text."
 msgstr ""
 
 #. module: sol_assistant
@@ -9254,4 +9236,41 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/controllers/laboratory_api_assistant.py:0
 msgid "This Idempotency-Key was already sent with another request."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid ""
+"Ask the person how much of it the customer pays in advance; it is not filled"
+" in."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"Give the result of %s as a number, below the LOQ, not detected or a "
+"description."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The value is below a detection limit, so it is reported as %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"%s gives descriptive results: give the description as the person wrote it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid ""
+"%s gives numbers: give the value as written, or below_loq or not_detected, "
+"never a text."
 msgstr ""

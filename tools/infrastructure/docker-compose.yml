@@ -34,6 +34,12 @@ services:
       VNPT_SMARTCA_USER_ID:
       VNPT_SMARTCA_PASSWORD:
       VNPT_SMARTCA_TOTP_SECRET:
+      # The private store of the demo methods' paid standard texts; empty leaves those methods without a file.
+      METHOD_TEXTS_ADDRESS:
+      METHOD_TEXTS_BUCKET:
+      METHOD_TEXTS_REGION:
+      METHOD_TEXTS_ACCESS_KEY:
+      METHOD_TEXTS_SECRET_KEY:
       <<: *laboratory-bucket
       BUCKET_LABORATORY_ADDRESS: http://garage:3900
       BUCKET_LABORATORY_PUBLIC_ADDRESS: ${BUCKET_LABORATORY_PUBLIC_ADDRESS:-http://localhost:3900}

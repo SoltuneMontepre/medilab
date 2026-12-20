@@ -1,4 +1,4 @@
-import { becomeVisitor, call, callAs, callRefused, refAs } from "../../../support/odoo";
+import { becomeVisitor, frontendPath, call, callAs, callRefused, refAs } from "../../../support/odoo";
 import { openMenu, openRow } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { CUSTOMERS, addToCart, clearCarts, continueToDetails, orderAt } from "./setup";
@@ -9,9 +9,9 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
     cy.signInAs("customer");
     cy.visit("/catalog");
     addToCart("Bottled water basic", "Bottled water");
-    cy.location("pathname").should("eq", "/cart");
-    cy.get("form[action='/cart/line']").should("have.length", 1);
-    cy.contains(".list-group-item", "Bottled water basic").find("form[action='/cart/line']").should("exist");
+    cy.location("pathname").should("match", frontendPath("/cart"));
+    cy.get("form[action$='/cart/line']").should("have.length", 1);
+    cy.contains(".list-group-item", "Bottled water basic").find("form[action$='/cart/line']").should("exist");
     refAs("demo.head_of_sales", CUSTOMERS.nuocSach.company)
       .then(({ id }) =>
         callAs(
@@ -42,53 +42,53 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
 
   it("TC-F04-03 refuses a cart submitted without an e-mail address", () => {
     becomeVisitor();
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     continueToDetails();
-    cy.get("form[action='/cart/submit'] input[name=email]").should("have.attr", "required");
+    cy.get("form[action$='/cart/submit'] input[name=email]").should("have.attr", "required");
     // The browser asks for the address first; the server refuses a form sent without it all the same.
-    cy.get("form[action='/cart/submit'] input[name=email]").invoke("removeAttr", "required");
-    cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
+    cy.get("form[action$='/cart/submit'] input[name=email]").invoke("removeAttr", "required");
+    cy.get("form[action$='/cart/submit'] input[name=name]").type("Lê Văn Khách");
     cy.get("label[for=collection_method_drop_off]").click();
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
-    cy.location("pathname").should("eq", "/cart/details");
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
+    cy.location("pathname").should("match", frontendPath("/cart/details"));
     cy.contains(".alert-danger", "Enter an e-mail address.");
-    cy.get("form[action='/cart/submit']").should("exist");
+    cy.get("form[action$='/cart/submit']").should("exist");
   });
 
   it("TC-F04-04 keeps the cart after refusing a date that is too early, and the details the visitor entered", () => {
     becomeVisitor().then(() => {
-      addToCart("Lead (Pb)", "Bottled water");
-      cy.location("pathname").should("eq", "/cart");
+      addToCart("Lead (Pb)", "Domestic water");
+      cy.location("pathname").should("match", frontendPath("/cart"));
       // The calendar offers no earlier day; the server refuses one sent all the same.
       cy.get("#requested_date_none").invoke("val", "2020-01-01");
       cy.get("label[for=requested_date_none]").click();
       cy.contains("button[form=o_medilab_cart_form]", "Continue").click();
-      cy.location("pathname").should("eq", "/cart");
+      cy.location("pathname").should("match", frontendPath("/cart"));
       cy.contains(".alert-danger", "Choose a date on or after");
       cy.contains(".list-group-item", "Lead (Pb)").should("exist");
 
       cy.get("label[for=requested_date_none]").click();
       continueToDetails();
-      cy.intercept("POST", "/cart/details/save").as("saveDetails");
-      cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
-      cy.get("form[action='/cart/submit'] input[name=email]").type("priority@example.test");
-      cy.get("form[action='/cart/submit'] input[name=phone]").type("0901234567");
+      cy.intercept("POST", "**/cart/details/save").as("saveDetails");
+      cy.get("form[action$='/cart/submit'] input[name=name]").type("Lê Văn Khách");
+      cy.get("form[action$='/cart/submit'] input[name=email]").type("priority@example.test");
+      cy.get("form[action$='/cart/submit'] input[name=phone]").type("0901234567");
       cy.wait("@saveDetails").its("response.statusCode").should("eq", 204);
 
       cy.visit("/cart");
       continueToDetails();
-      cy.get("form[action='/cart/submit'] input[name=name]").should("have.value", "Lê Văn Khách");
-      cy.get("form[action='/cart/submit'] input[name=email]").should("have.value", "priority@example.test");
-      cy.get("form[action='/cart/submit'] input[name=phone]").should("have.value", "0901234567");
+      cy.get("form[action$='/cart/submit'] input[name=name]").should("have.value", "Lê Văn Khách");
+      cy.get("form[action$='/cart/submit'] input[name=email]").should("have.value", "priority@example.test");
+      cy.get("form[action$='/cart/submit'] input[name=phone]").should("have.value", "0901234567");
     });
   });
 
   it("TC-F08-04 tells the customer that a date before the standard return date is a priority request", () => {
     becomeVisitor().then(() => {
-      // Lead (Pb) on bottled water is accredited, so customers order it, and takes three working days, longer than the
+      // Lead (Pb) on domestic water is accredited, so customers order it, and takes three working days, longer than the
       // shortest priority turnaround.
-      addToCart("Lead (Pb)", "Bottled water");
-      cy.location("pathname").should("eq", "/cart");
+      addToCart("Lead (Pb)", "Domestic water");
+      cy.location("pathname").should("match", frontendPath("/cart"));
       cy.get(".o_medilab_priority_notice").should("not.be.visible");
       cy.get(".o_medilab_requested_date").then(($picker) => {
         const standard = $picker.attr("data-standard");

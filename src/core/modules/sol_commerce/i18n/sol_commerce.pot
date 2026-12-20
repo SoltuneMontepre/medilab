@@ -2321,6 +2321,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 msgid "Comment"
 msgstr ""
 
@@ -2708,6 +2709,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__customer_id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__customer_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
@@ -2822,6 +2824,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__date
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
 msgid "Date"
@@ -3205,6 +3208,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_ir_http__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3897,6 +3902,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_res_partner__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__id
+#: model:ir.model.fields,field_description:sol_commerce.field_ir_http__id
 msgid "ID"
 msgstr ""
 
@@ -6485,6 +6491,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_rating_rating
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 msgid "Rating"
 msgstr ""
 
@@ -7187,6 +7194,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
@@ -7351,6 +7359,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Samples: %s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_form
+msgid "Satisfaction"
 msgstr ""
 
 #. module: sol_commerce
@@ -9324,7 +9337,9 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "tests print without the accreditation or quality registration mark."
+msgid ""
+"tests print without the accreditation mark or the mark of a registration or "
+"designation."
 msgstr ""
 
 #. module: sol_commerce
@@ -10287,4 +10302,42 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_change_request_raise
 msgid "Raise a Change Request"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid ""
+"Choose a sample type in the Expected Samples tab for these items before sending the quotation:\n"
+"%s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Delivered to"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report delivery"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "Report language"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_search
+msgid "To Confirm"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "You pay the amount still needed."
 msgstr ""

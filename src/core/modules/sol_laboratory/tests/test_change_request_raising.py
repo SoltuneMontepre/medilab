@@ -39,6 +39,24 @@ class TestChangeRequestRaising(ChangeRequestCase):
         with self.assertRaises(UserError):
             self.raise_on(result, person=self.other_tester)
 
+    def test_request_a_change_is_offered_only_while_no_change_request_is_open(self):
+        result = self.complete()
+        report = self.report()
+        self.sign(report)
+        result_as_tester = result.with_user(self.tester.user_id)
+        report_as_courier = report.with_user(self.courier.user_id)
+        self.assertTrue(result_as_tester.change_request_raisable)
+        self.assertTrue(report_as_courier.change_request_raisable)
+
+        # The correction of the result joins a new change request of the report that prints it.
+        self.raise_on(result)
+        self.env.invalidate_all()
+
+        self.assertFalse(result_as_tester.change_request_raisable)
+        self.assertFalse(report_as_courier.change_request_raisable)
+        with self.assertRaises(UserError):
+            self.raise_on(report, person=self.courier)
+
     def test_the_requester_follows_the_status_at_every_step(self):
         result = self.complete()
         request = self.raise_on(result)

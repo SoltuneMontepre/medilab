@@ -112,6 +112,22 @@ describe("TaskScreen", () => {
     expect(router.push).toHaveBeenLastCalledWith({ pathname: "/tasks/[id]/assign", params: { id: "11" } });
   });
 
+  it("opens the sample of a department receipt task, where the department records the receipt", async () => {
+    const receipt = detail({
+      name: "Phòng ban tiếp nhận mẫu: PTN.26.12.0013",
+      closed_by_system: true,
+      action: "receive",
+      document: { model: "medilab.sample", id: 42, code: "PTN.26.12.0013", screen: "sample" },
+      actions: { ...NO_ACTIONS, claim: true },
+    });
+    fakeMediLab({ status: 200, body: receipt });
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Mở PTN.26.12.0013" }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/samples/[id]", params: { id: "42" } });
+    expect(screen.getByRole("header", { name: "PTN.26.12.0013" })).toBeTruthy();
+  });
+
   it("opens the result entry of the testing task the person works on", async () => {
     fakeMediLab(
       { status: 200, body: { ...QUEUED, status: "in_progress", actions: { ...NO_ACTIONS, done: false } } },

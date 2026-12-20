@@ -40,6 +40,21 @@ class MachineBookingPull(models.Model, MachineBookingPullBase):
         if self.status == "done":
             self._release_rooms()
 
+    def _sync_schedule(self):
+        synced = super()._sync_schedule()
+        for booking in self.sudo().filtered(lambda booking: booking.status == "done"):
+            booking._release_event()
+        return synced
+
+    def _release_event(self):
+        """Drop the tester's event of a booking whose measurement finished before its slot began, such as one whose
+        result was entered early: it never ran in that slot."""
+        event = self.calendar_event_id.with_context(**{CALENDAR_SYNC_CONTEXT: CALENDAR_SYNC_TOKEN})
+        finished = self.finished_at
+        if event and finished and event.start and event.start > finished:
+            self._set({"calendar_event_id": False})
+            event.unlink()
+
     def _release_rooms(self):
         """Free the rooms the booking's interval reserved after its measurements finished, once none of its bookings
         runs: a step running then ends at the finish and a later step is dropped."""

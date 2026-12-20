@@ -8,13 +8,13 @@ from odoo.tools import format_date, format_datetime
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_APPROVED
 from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_CHANGE_REQUEST,
     MODEL_CUSTOMER,
     MODEL_DIGITAL_SIGNING_MIXIN,
     MODEL_LOCK_MIXIN,
     MODEL_MAIL_MESSAGE,
     MODEL_PERMISSION_MIXIN,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_SCHEDULED_JOB,
     MODEL_SIGNATURE,
     MODEL_TASK,
@@ -29,6 +29,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     REPORT_NUMBER_LABEL,
     REQUEST_CODE_LABEL,
 )
+from odoo.addons.sol_laboratory.constants.results import KIND_DESCRIPTIVE, KIND_NOT_DETECTED
 from odoo.addons.sol_laboratory.constants.signing import VERIFY_PATH
 from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT, TEST_RESULT_READER_GROUP
@@ -130,6 +131,7 @@ class TestReport(models.Model, TestReportBase):
     _replaces_unique = models.Constraint("UNIQUE(replaces_id)", "A report is replaced by one newer version.")
 
     @api.depends("code", "request_id.code")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for report in self:
             report.display_name = report.code or self.env._("Draft report of %s", report.sudo().request_id.code)
@@ -449,12 +451,12 @@ class TestReport(models.Model, TestReportBase):
     def _print_samples(self):
         """Each sample the report covers, with its conclusion and one row per reported result."""
         results = self.sudo().result_ids.sorted("id")
-        marks = self._print_marks(results.parameter_method_id)
+        marks = self._print_marks(results)
         env = self._print_env()
         samples = []
         for sample, own in sorted(results.grouped("sample_id").items(), key=lambda item: item[0].code):
             compared = any(own.mapped("comparison_requested"))
-            rows = [self._print_row(result, marks.get(result.parameter_method_id, ""), env, compared) for result in own]
+            rows = [self._print_row(result, marks.get(result, ""), env, compared) for result in own]
             samples.append(
                 {
                     "name": sample.customer_sample_name,
@@ -468,29 +470,16 @@ class TestReport(models.Model, TestReportBase):
             )
         return samples
 
-    def _print_marks(self, ways):
-        """The marks of the quality registrations valid on the report date, by the ways of testing they cover."""
-        registrations = (
-            self.env[MODEL_QUALITY_REGISTRATION]
-            .sudo()
-            .search(
-                [
-                    ("parameter_method_ids", "in", ways.ids),
-                    ("report_mark", "!=", False),
-                    "|",
-                    ("valid_until", "=", False),
-                    ("valid_until", ">=", self._report_day()),
-                ]
-            )
-        )
-        return {
-            way: " ".join(
-                registration.report_mark
-                for registration in registrations.filtered(lambda r, way=way: way in r.parameter_method_ids)
-                if registration.report_mark
-            )
-            for way in ways
+    def _print_marks(self, results):
+        """The marks of the records valid on the report date whose scope lines cover each in-house result's method,
+        parameter and sample type, by result."""
+        in_house = results.filtered(lambda result: not result.parameter_method_id.subcontractor_id)
+        keys = {
+            result: (result.parameter_method_id.method_id.id, result.parameter_id.id, result.sample_type_id.id)
+            for result in in_house
         }
+        marks = self.env[MODEL_ACCREDITATION_SCOPE_LINE]._marks(set(keys.values()), self._report_day())
+        return {result: marks.get(key, "") for result, key in keys.items()}
 
     def _print_conclusion(self, results):
         """The sample's conclusion within the requested comparison: any failure fails it, it passes only when every
@@ -554,8 +543,7 @@ class TestReport(models.Model, TestReportBase):
         parameter = self._in_langs(lambda lang_env: result.with_env(lang_env).parameter_id.name)
         row = {
             "parameter": f"{parameter} {marks}".strip(),
-            "result": self._in_langs(lambda lang_env: result.with_env(lang_env).value_text)
-            or result.with_env(env).value_display,
+            "result": self._print_result(result, env),
             "unit": result.unit_id.name or "",
         }
         if compared:
@@ -567,6 +555,13 @@ class TestReport(models.Model, TestReportBase):
             )
         row["method"] = result.parameter_method_id.method_id.code or ""
         return row
+
+    def _print_result(self, result, env):
+        """The result's printed text: a result not detected or described in each language of the report, a number in
+        the first one's format."""
+        if result.result_kind in (KIND_NOT_DETECTED, KIND_DESCRIPTIVE):
+            return self._in_langs(lambda lang_env: result.with_env(lang_env).value_display)
+        return result.with_env(env).value_display or ""
 
     def _print_limit(self, result, env):
         if not result.comparison_requested:

@@ -54,4 +54,28 @@ describe("Testing statistics", () => {
     });
     statistics(LAB_HEAD, [["department_id.name", "=", "Chemistry"]]).then((filtered) => statistics(HEAD).should("deep.equal", filtered));
   });
+
+  it("TC-F1124-1 fits the Testing Dashboard in the window on a desktop, a tablet and a phone", () => {
+    const sizes = [
+      ["lab_head", 1440, 900],
+      ["lab_head", 1366, 768],
+      ["head_of_microbiology", 900, 860],
+      ["head_of_microbiology", 400, 860],
+    ];
+    for (const [role, width, height] of sizes) {
+      cy.signInAs(role);
+      cy.viewport(width, height);
+      cy.visit("/odoo/testing-dashboard");
+      cy.get(".o_ml_dash .o_ml_kpi .o_ml_kpi_value").should("have.length.at.least", 1);
+      cy.get(".o_ml_dash").should(($dash) => {
+        const dash = $dash[0];
+        const right = dash.ownerDocument.documentElement.clientWidth;
+        expect(dash.getBoundingClientRect().right, `${role} at ${width} px: the page`).to.be.at.most(right + 1);
+        expect(dash.scrollWidth, `${role} at ${width} px: its content`).to.be.at.most(dash.clientWidth + 1);
+        for (const element of dash.querySelectorAll(".o_ml_dash_tools > *, .o_ml_kpi")) {
+          expect(element.getBoundingClientRect().right, `${role} at ${width} px: ${element.className}`).to.be.at.most(right + 1);
+        }
+      });
+    }
+  });
 });

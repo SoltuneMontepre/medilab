@@ -351,11 +351,11 @@
         <field name="enabled" eval="True" />
     </record>
 
-    <record id="event_quality_registration_expiry" model="mail.message.subtype">
-        <field name="name">Quality registration expiry</field>
-        <field name="description">A quality registration expires soon or expires today</field>
-        <field name="code">quality_registration.expiry</field>
-        <field name="res_model">medilab.quality.registration</field>
+    <record id="event_certificate_expiry" model="mail.message.subtype">
+        <field name="name">Registration and designation expiry</field>
+        <field name="description">A registration or designation expires soon or expires today</field>
+        <field name="code">certificate.expiry</field>
+        <field name="res_model">medilab.accreditation.certificate</field>
         <field name="internal" eval="True" />
         <field name="default" eval="False" />
         <field name="mandatory" eval="True" />
@@ -445,8 +445,8 @@
             <field name="event_id" ref="event_signing_certificate_alert" />
             <field name="role_id" ref="role_administrator" />
         </record>
-        <record id="event_recipient_quality_registration_expiry" model="medilab.notification.event.recipient">
-            <field name="event_id" ref="event_quality_registration_expiry" />
+        <record id="event_recipient_certificate_expiry" model="medilab.notification.event.recipient">
+            <field name="event_id" ref="event_certificate_expiry" />
             <field name="role_id" ref="role_administrator" />
         </record>
         <record id="event_recipient_task_role_unstaffed" model="medilab.notification.event.recipient">

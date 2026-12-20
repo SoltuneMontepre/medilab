@@ -17,6 +17,9 @@ patches:
       - op: replace
         path: /spec/routes/2/match
         value: Host(`lims.soltunemontepre.tech`) && !PathPrefix(`/medilab/laboratory-files/callback/`)
+      - op: replace
+        path: /spec/routes/5/match
+        value: Host(`staging.soltunemontepre.tech`) && !PathPrefix(`/medilab/laboratory-files/callback/`)
 replacements:
   - source:
       kind: Deployment

@@ -71,7 +71,7 @@ export function bookedLead() {
     .then((lead) => book(lead).then(() => lead));
 }
 
-// A bottled water sample whose lead and pH tests are assigned to the tester. The lead test is booked on its machine
+// A domestic water sample whose lead and pH tests are assigned to the tester. The lead test is booked on its machine
 // and started, so it is in testing with its booking; pH, which no machine runs, waits assigned.
 export const leadInTesting = helper("leadInTesting", function leadInTesting() {
   return receivedSample([PARAMETERS.lead, PARAMETERS.ph]).then((sample) => {
@@ -112,10 +112,10 @@ export const newParameter = helper("newParameter", function newParameter() {
     .then((id) => Object.assign(parameter, { id }));
 });
 
-// A regulation for bottled water the administrator adds, limiting lead in it to at most `max` mg/L.
+// A regulation for domestic water the administrator adds, limiting lead in it to at most `max` mg/L.
 export const newRegulation = helper("newRegulation", function newRegulation(max) {
   const ids = {};
-  refAs(ADMINISTRATOR, "sol_demo.demo_sample_type_bottled_water").then(({ id }) => (ids.sampleType = id));
+  refAs(ADMINISTRATOR, "sol_demo.demo_sample_type_domestic_water").then(({ id }) => (ids.sampleType = id));
   refAs(ADMINISTRATOR, PARAMETERS.lead).then(({ id }) => (ids.lead = id));
   refAs(ADMINISTRATOR, "sol_demo.demo_measurement_unit_mg_l").then(({ id }) => (ids.unit = id));
   return cy
@@ -123,7 +123,7 @@ export const newRegulation = helper("newRegulation", function newRegulation(max)
       callAs(ADMINISTRATOR, "medilab.regulation", "create", [
         {
           code: `QCVN ${Date.now()}/BYT`,
-          name: "Quy chuẩn nước đóng chai của khách hàng",
+          name: "Quy chuẩn nước sinh hoạt của khách hàng",
           sample_type_ids: [[6, 0, [ids.sampleType]]],
           limit_ids: [
             [0, 0, { parameter_id: ids.lead, sample_type_id: ids.sampleType, unit_id: ids.unit, max_set: true, max_value: max, decimals: 3 }],

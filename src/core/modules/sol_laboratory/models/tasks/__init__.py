@@ -15,6 +15,7 @@ from . import (
     task_collection_failure,
     task_collection_travel,
     task_collection_trip,
+    task_department_handover,
     task_laboratory_files,
     task_link_review,
     task_mobile,

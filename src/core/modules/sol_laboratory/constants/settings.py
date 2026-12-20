@@ -33,8 +33,8 @@ DEFAULT_SIGNING_CERTIFICATE_ALERT_DAYS = 30
 SIGNING_CONFIRMATION_PARAMETER = "sol_laboratory.signing_confirmation_hours"
 DEFAULT_SIGNING_CONFIRMATION_HOURS = 12
 SIGNING_CONFIRMATION_LIMITS = (1, 24)
-QUALITY_REGISTRATION_WARNING_PARAMETER = "sol_laboratory.quality_registration_warning_days"
-DEFAULT_QUALITY_REGISTRATION_WARNING_DAYS = 30
+CERTIFICATE_WARNING_PARAMETER = "sol_laboratory.certificate_warning_days"
+DEFAULT_CERTIFICATE_WARNING_DAYS = 30
 # Set once by the migration that adds the portal columns: the portal shows the mandatory notices written after it by code
 # that does not know the columns. Nothing is shown from this rule when it is missing.
 NOTICE_PORTAL_SINCE_PARAMETER = "sol_laboratory.notice_portal_since"

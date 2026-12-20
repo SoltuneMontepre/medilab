@@ -115,7 +115,7 @@ describe("ResultScreen", () => {
     expect(mediLab.sent[1]).toMatchObject({
       method: "PATCH",
       url: `${API}/results/31`,
-      body: { value: 0.009, decimals: 3, value_text: null, conclusion: "pass" },
+      body: { value: 0.009, decimals: 3, kind: "measured", conclusion: "pass" },
     });
     expect(await screen.findByText("0,009 mg/L")).toBeOnTheScreen();
   });

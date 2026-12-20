@@ -148,7 +148,7 @@ class Sample(models.Model, SampleBase):
             [
                 ("expected", "Expected"),
                 ("collecting", "Collecting"),
-                ("received", "Received at Laboratory"),
+                ("received", "Received"),
                 ("in_department", "In Department"),
                 ("testing", "Testing"),
                 ("awaiting_approval", "Awaiting Approval"),
@@ -555,18 +555,20 @@ class Sample(models.Model, SampleBase):
             raise UserError(self.env._("Choose the packaging the samples arrived in."))
 
     def action_receive_entered(self):
+        """Receive each sample with the entered receipt; the count defaults to the expected one and the condition to good."""
         for sample in self:
-            if not sample.received_count or not sample.packaging_type_id or not sample.condition:
+            count = sample.received_count or sample.expected_sample_count
+            if not count or not sample.packaging_type_id:
                 raise UserError(
                     self.env._(
-                        "Enter the number of physical samples received, their packaging and the condition of %s.",
+                        "Enter the number of physical samples received and their packaging for %s.",
                         sample.code,
                     )
                 )
             sample.action_receive(
-                sample.received_count,
+                count,
                 sample.packaging_type_id,
-                sample.condition,
+                sample.condition or "good",
                 sample.condition_note,
                 sample.storage_location,
             )

@@ -671,6 +671,73 @@
       "module": "sol_laboratory"
     },
     {
+      "file": "legal-record-files.md",
+      "title": "How do I keep the official text and the file of a legal record or a testing method?",
+      "keywords": [
+        "legal record",
+        "document file",
+        "PDF",
+        "missing file",
+        "official text",
+        "regulation",
+        "accreditation",
+        "registration",
+        "designation",
+        "accreditation certificate",
+        "testing method",
+        "standard",
+        "in-house method",
+        "reference standard",
+        "file văn bản",
+        "thiếu file",
+        "văn bản gốc",
+        "quy chuẩn",
+        "đăng ký và chỉ định",
+        "chỉ định",
+        "giấy chứng nhận công nhận",
+        "phương pháp thử",
+        "tiêu chuẩn",
+        "phương pháp nội bộ",
+        "tiêu chuẩn viện dẫn"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "understand-result-assessment.md",
+      "title": "What do LOD, LOQ, the limit, the system assessment and the conclusion mean on a result?",
+      "keywords": [
+        "LOD",
+        "LOQ",
+        "limit of detection",
+        "limit of quantification",
+        "QCVN",
+        "regulation limit",
+        "acceptance limit",
+        "system assessment",
+        "conclusion",
+        "override",
+        "reason",
+        "usual range",
+        "past results",
+        "below LOQ",
+        "not detected",
+        "needs assessment",
+        "giới hạn phát hiện",
+        "giới hạn định lượng",
+        "quy chuẩn",
+        "đánh giá của hệ thống",
+        "kết luận"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "enter-test-result.md",
       "title": "How do I enter and send a test result?",
       "keywords": [
@@ -692,6 +759,13 @@
         "đạt",
         "không đạt",
         "giới hạn quy chuẩn",
+        "result kind",
+        "below LOQ",
+        "not detected",
+        "KPH",
+        "loại kết quả",
+        "dưới ngưỡng định lượng",
+        "không phát hiện",
         "standards panel",
         "LOQ above limit",
         "no limit",
@@ -1604,16 +1678,21 @@
         "scope line",
         "accreditation scope",
         "accreditation certificate",
+        "registration",
+        "designation",
         "accredited",
         "not accredited",
         "Lines to Confirm",
+        "Missing parameter or sample type",
         "import from certificate",
         "ISO 17025",
         "VILAS",
-        "dòng phạm vi công nhận",
+        "dòng phạm vi",
         "phạm vi công nhận",
         "giấy chứng nhận công nhận",
-        "công nhận"
+        "công nhận",
+        "đăng ký",
+        "chỉ định"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/admin.md",
@@ -1821,6 +1900,7 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
         "docs/glossaries.md"
       ],
       "module": "sol_laboratory"

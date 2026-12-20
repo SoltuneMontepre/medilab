@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from freezegun import freeze_time
 
 from odoo.exceptions import AccessError, UserError
@@ -24,6 +26,19 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertEqual(result.started_at, MONDAY)
         self.send(result)
         self.assertEqual(booking.status, "done")
+
+    def test_a_result_entered_before_its_booking_starts_takes_its_entry_as_the_start(self):
+        booking = self.schedule(self.test, self.tester)
+        entered = booking.starts_at - timedelta(hours=11)
+
+        with freeze_time(entered):
+            result = self.enter()
+            self.send(result)
+
+        self.assertEqual((result.booking_id, result.started_at), (booking, entered))
+        self.assertEqual((booking.status, booking.finished_at), ("done", entered))
+        # The measurement never used the slot, so the tester's calendar shows nothing of it.
+        self.assertFalse(booking.calendar_event_id | booking.room_event_ids)
 
     def test_a_result_saved_with_its_start_keeps_the_booking_and_machine(self):
         # The result form sends the start the tester may correct, which must not empty the booking and machine.
@@ -106,7 +121,7 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
 
         with self.assertRaises(UserError):
             self.send(result)
-        result.conclusion = "fail"
+        result.conclusion = "pass"
         self.send(result)
         self.assertEqual(result.status, "requested")
         self.assertEqual(self.test.status, "result_entered")
@@ -131,10 +146,10 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertEqual(result.unit_id, self.unit)
         self.assertEqual(result.value_display, "0.01")
 
-    def test_a_text_result_shows_its_text(self):
-        result = self.enter(value_text="Not detected")
+    def test_a_result_not_detected_shows_the_text_the_system_writes(self):
+        result = self.enter(value=False, result_kind="not_detected")
 
-        self.assertEqual(result.value_display, "Not detected")
+        self.assertEqual(result.value_display, "ND")
 
     def test_a_retest_adds_a_reported_result_and_keeps_the_earlier_one(self):
         first = self.enter()

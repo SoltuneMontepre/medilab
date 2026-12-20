@@ -33,6 +33,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.results import (
+    KIND_BELOW_LOQ,
+    KIND_NOT_DETECTED,
+    NATURE_DESCRIPTIVE,
+    QUANTITATIVE_KINDS,
+)
 
 # A number as a result form takes it: digits with one decimal comma or point, and a sign.
 NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
@@ -46,13 +52,15 @@ ENTRY_PROPERTIES = {
     "unit": {"type": "string", "description": "The unit as the person wrote it, when they gave one"},
     "text": {
         "type": "string",
-        "description": "The result as a text when it is not a number, such as Not detected, as the person wrote it; "
-        "empty to clear it",
+        "description": "The description of a result of a descriptive way of testing, such as Colourless, as the person "
+        "wrote it; empty to clear it. A number is never given as a text",
     },
-    "below_limit_text": {
-        "type": "boolean",
-        "description": "True when the person reports a value below the LOD or LOQ as the form's suggested text, such "
-        "as <0.05 mg/L (below LOQ); the measured value stays",
+    "kind": {
+        "type": "string",
+        "enum": list(QUANTITATIVE_KINDS),
+        "description": "How a result of a quantitative way is reported, only when the person says so: measured, "
+        "below_loq or not_detected. Left out, the kind follows the value and the way's LOD and LOQ; the printed text, "
+        "such as < 3 mg/L or ND, is always written by the system",
     },
     "conclusion": {"type": "string", "enum": list(CONCLUSIONS), "description": "Against the regulation"},
     "measured_from": {
@@ -82,27 +90,32 @@ USES = [
             "action_claim_testing_task",
             "is_mine",
             "parameter_id",
+            "way_id",
         )
     ),
     *(
         (MODEL_TEST_RESULT, name)
         for name in (
+            "_check_entered",
             "_check_signable",
             "_check_warnings",
+            "_entry_missing_message",
+            "_is_entered",
             "_mobile_actions",
             "_mobile_detail",
             "_mobile_value",
             "_outside_limits",
             "_shown_value",
-            "action_use_suggestion",
             "comparison_requested",
             "conclusion",
             "interruption_assessment",
             "is_interrupted",
             "limit_missing",
             "sample_test_id",
+            "result_kind",
+            "result_nature",
             "status",
-            "value_suggestion",
+            "value_display",
             "value_text",
         )
     ),
@@ -244,12 +257,11 @@ def checked_entries(env, arguments):
                 raise OperationRefused(
                     env._("The argument %(name)s must be a %(type)s.", name=name, type=ENTRY_PROPERTIES[name]["type"])
                 )
-        if entry.get("conclusion") and entry["conclusion"] not in CONCLUSIONS:
-            raise OperationRefused(
-                env._(
-                    "The argument %(name)s must be one of %(values)s.", name="conclusion", values=", ".join(CONCLUSIONS)
+        for name, allowed in (("conclusion", CONCLUSIONS), ("kind", QUANTITATIVE_KINDS)):
+            if entry.get(name) and entry[name] not in allowed:
+                raise OperationRefused(
+                    env._("The argument %(name)s must be one of %(values)s.", name=name, values=", ".join(allowed))
                 )
-            )
         if entry["sample_test_id"] < 1 or entry["sample_test_id"] in seen:
             raise OperationRefused(env._("Give each sample test once, by an id from sample_test.find."))
         seen.add(entry["sample_test_id"])
@@ -294,12 +306,17 @@ def entry_values(env, entry, test, draft):
         values["value"], values["value_decimals"] = number_of(env, entry["value"])
     if "text" in entry:
         values["value_text"] = entry["text"].strip() or False
+    if "kind" in entry:
+        values["result_kind"] = entry["kind"]
     if "conclusion" in entry:
         values["conclusion"] = entry["conclusion"]
     if "measured_from" in entry:
         values["started_at"] = local_utc(env, entry["measured_from"], env._("When the measurement started"))
-    if not values and not entry.get("below_limit_text"):
-        raise OperationRefused(env._("Give the result of %s as a number or a text.", test.display_name))
+    if not values:
+        raise OperationRefused(
+            env._("Give the result of %s as a number, below the LOQ, not detected or a description.", test.display_name)
+        )
+    check_nature(env, entry, test, draft)
     unit = draft.sudo().unit_id.name if draft else test._mobile_detail()["unit"]
     if entry.get("unit") and unit and fold(entry["unit"]) != fold(unit):
         raise OperationRefused(
@@ -311,6 +328,24 @@ def entry_values(env, entry, test, draft):
             )
         )
     return values
+
+
+def check_nature(env, entry, test, draft):
+    """Refuse a description for a way of testing that gives numbers, and a number or a kind for one that gives
+    descriptions, also when a draft already holds a result."""
+    nature = draft.result_nature if draft else test.sudo().way_id.result_nature
+    if nature == NATURE_DESCRIPTIVE:
+        if "value" in entry or "kind" in entry:
+            raise OperationRefused(
+                env._("%s gives descriptive results: give the description as the person wrote it.", test.display_name)
+            )
+    elif "text" in entry:
+        raise OperationRefused(
+            env._(
+                "%s gives numbers: give the value as written, or below_loq or not_detected, never a text.",
+                test.display_name,
+            )
+        )
 
 
 def previewed(env, test, draft, values):
@@ -341,10 +376,10 @@ def check_conclusion(env, result, test):
 
 def warnings_of(env, result, entry):
     """What the result form would warn about: the sanity check and a value outside the limit assessed as a pass, which
-    the person acknowledges, and a missing limit and a value below the LOD or LOQ whose suggested text is not used,
-    which only inform."""
+    the person acknowledges, and a missing limit and a value the system reports below the LOQ or not detected, which
+    only inform."""
     found = [warning(text, True) for text in result._check_warnings()]
-    if result.conclusion == "pass" and not result.value_text and result._outside_limits():
+    if result.conclusion == "pass" and result._outside_limits():
         found.append(
             warning(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()), True)
         )
@@ -352,10 +387,10 @@ def warnings_of(env, result, entry):
         found.append(
             warning(env._("The regulation sets no limit for it on the sample's type: only insufficient basis."), False)
         )
-    if result.value_suggestion and not entry.get("below_limit_text") and not result.value_text:
+    if "kind" not in entry and "value" in entry and result.result_kind in (KIND_BELOW_LOQ, KIND_NOT_DETECTED):
         found.append(
             warning(
-                env._("The value is below a detection limit; the form suggests %s.", result.value_suggestion), False
+                env._("The value is below a detection limit, so it is reported as %s.", result.value_display), False
             )
         )
     return found
@@ -369,14 +404,9 @@ def entry_card(env, entry, test):
     result = previewed(env, test, draft, values)
     if entry.get("conclusion"):
         check_conclusion(env, result, test)
-    if entry.get("below_limit_text"):
-        if not result.value_suggestion:
-            raise OperationRefused(
-                env._("%s is not below the LOD or LOQ, so the form suggests no text.", test.display_name)
-            )
-        shown = result.value_suggestion
-    else:
-        shown = result._mobile_value()
+    if not result._is_entered():
+        raise OperationRefused(result._entry_missing_message())
+    shown = result._mobile_value()
     rejected = test._reported_result().filtered(lambda reported: reported.status == STATE_REJECTED)
     changes = [
         change(env._("Way of testing"), "", result.sudo().parameter_method_id.display_name),
@@ -468,8 +498,7 @@ def enter_results(env, arguments):
             result = draft
         else:
             result = results.create({"sample_test_id": test.id, **values})
-        if entry.get("below_limit_text"):
-            result.action_use_suggestion()
+        result._check_entered(result)
         results |= result
     return {"results": [result._mobile_detail() for result in results]}
 
@@ -487,7 +516,7 @@ def draft_to_send(env, arguments):
         raise OperationRefused(
             env._("An interrupted result is sent only once the head of department assesses it as usable.")
         )
-    if result.conclusion == "pass" and not result.value_text and result._outside_limits():
+    if result.conclusion == "pass" and result._outside_limits():
         raise OperationRefused(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()))
     return test, result
 

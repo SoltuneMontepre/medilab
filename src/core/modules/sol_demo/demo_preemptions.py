@@ -16,9 +16,7 @@ def seed_preemptions(env):
     _seed_scenario(
         env,
         5,
-        "Profenofos",
-        "LAB-GC-05",
-        "Foods of plant origin — Determination of profenofos residues by gas chromatography",
+        "gamma-BHC",
         "Lý Thị Hồng",
         ("Bắp cải VinEco 1 kg, lô 2501", "Bắp cải VinEco 1 kg, lô 2502", "Bắp cải VinEco 1 kg, lô 2503"),
         False,

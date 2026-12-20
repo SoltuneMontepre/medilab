@@ -10,6 +10,7 @@ resources:
   - brevo.yaml
   - bedrock.yaml
   - vnpt-smartca.yaml
+  - method-texts.yaml
   - release-catalog.yaml
   - pre-sync-backup.yaml
   - upgrade-job.yaml
@@ -19,4 +20,4 @@ resources:
   - network-policy.yaml
 images:
   - name: ghcr.io/soltunemontepre/medilab
-    newTag: sha-b433f0ff101430123d3a1474738917e49b876461
+    newTag: sha-44313d7bf774a28e11c3900dd95b54be93704dab

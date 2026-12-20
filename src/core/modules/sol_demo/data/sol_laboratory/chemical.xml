@@ -2,14 +2,24 @@
 <odoo noupdate="1">
     <record id="demo_chemical_nitric_acid" model="medilab.chemical">
         <field name="code">HC-001</field>
-        <field name="name">Nitric acid 65%</field>
+        <field name="name">Nitric acid</field>
         <field name="cas_number">7697-37-2</field>
         <field name="formula">HNO3</field>
         <field name="grade">Suprapur</field>
         <field name="storage_conditions">Acid cabinet, away from organic substances</field>
         <field
             name="method_ids"
-            eval="[Command.set([ref('demo_testing_method_smeww_3113b'), ref('demo_testing_method_aoac_999_11'), ref('demo_testing_method_smeww_3120'), ref('demo_testing_method_h157')])]"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3112b'),
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_smeww_3120'),
+                ref('demo_testing_method_aoac_999_11'),
+                ref('demo_testing_method_h157'),
+                ref('demo_testing_method_h170'),
+                ref('demo_testing_method_tcvn_8900_8'),
+                ref('demo_testing_method_acm_tha_005'),
+                ref('demo_testing_method_qcvn_12_1'),
+            ])]"
         />
     </record>
     <record id="demo_chemical_lead_standard" model="medilab.chemical">
@@ -21,7 +31,15 @@
         <field name="storage_conditions">2–8 °C</field>
         <field
             name="method_ids"
-            eval="[Command.set([ref('demo_testing_method_smeww_3113b'), ref('demo_testing_method_aoac_999_11'), ref('demo_testing_method_smeww_3120'), ref('demo_testing_method_h157')])]"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_aoac_999_11'),
+                ref('demo_testing_method_h157'),
+                ref('demo_testing_method_h170'),
+                ref('demo_testing_method_tcvn_8900_8'),
+                ref('demo_testing_method_acm_tha_005'),
+                ref('demo_testing_method_qcvn_12_4'),
+            ])]"
         />
     </record>
     <record id="demo_chemical_sodium_chloride" model="medilab.chemical">
@@ -33,18 +51,18 @@
         <field name="storage_conditions">Dry place, room temperature</field>
         <field
             name="method_ids"
-            eval="[Command.set([ref('demo_testing_method_tcvn_6187_1'), ref('demo_testing_method_tcvn_6848'), ref('demo_testing_method_tcvn_7924_2')])]"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_10780_1'),
+                ref('demo_testing_method_smeww_3112b'),
+            ])]"
         />
     </record>
     <record id="demo_chemical_ph_buffer" model="medilab.chemical">
         <field name="code">HC-004</field>
-        <field name="name">pH buffer solution 7.00</field>
+        <field name="name">Certified pH buffer solutions</field>
         <field name="grade">Certified</field>
         <field name="storage_conditions">Room temperature, tightly closed</field>
-        <field
-            name="method_ids"
-            eval="[Command.set([ref('demo_testing_method_tcvn_6492'), ref('demo_testing_method_ddvn_v_6_2')])]"
-        />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6492')])]" />
     </record>
     <record id="demo_chemical_acetonitrile" model="medilab.chemical">
         <field name="code">HC-005</field>
@@ -55,23 +73,658 @@
         <field name="storage_conditions">Flammables cabinet</field>
         <field
             name="method_ids"
-            eval="[Command.set([ref('demo_testing_method_en_15662'), ref('demo_testing_method_tcvn_8122'), ref('demo_testing_method_h114')])]"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
         />
     </record>
     <record id="demo_chemical_sulfuric_acid" model="medilab.chemical">
         <field name="code">HC-006</field>
-        <field name="name">Sulfuric acid 97%</field>
+        <field name="name">Sulfuric acid</field>
         <field name="cas_number">7664-93-9</field>
         <field name="formula">H2SO4</field>
         <field name="grade">AR</field>
         <field name="storage_conditions">Acid cabinet, away from bases and water</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3112b'),
+                ref('demo_testing_method_tcvn_6178'),
+                ref('demo_testing_method_aoac_999_11'),
+                ref('demo_testing_method_tcvn_8900_8'),
+                ref('demo_testing_method_tcvn_4328_1'),
+                ref('demo_testing_method_qcvn_12_1'),
+            ])]"
+        />
     </record>
     <record id="demo_chemical_distilled_water" model="medilab.chemical">
         <field name="code">HC-007</field>
-        <field name="name">Double-distilled water</field>
+        <field name="name">Deionised water</field>
         <field name="cas_number">7732-18-5</field>
         <field name="formula">H2O</field>
-        <field name="grade">Laboratory grade</field>
         <field name="storage_conditions">Room temperature, tightly closed</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_6187_1'),
+                ref('demo_testing_method_tcvn_6492'),
+                ref('demo_testing_method_smeww_3112b'),
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_smeww_3120'),
+                ref('demo_testing_method_aoac_999_11'),
+                ref('demo_testing_method_acm_tha_005'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_hydrochloric_acid" model="medilab.chemical">
+        <field name="code">HC-008</field>
+        <field name="name">Hydrochloric acid</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_6178'),
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_smeww_3120'),
+                ref('demo_testing_method_aoac_999_11'),
+                ref('demo_testing_method_tcvn_8900_8'),
+                ref('demo_testing_method_acm_tha_005'),
+                ref('demo_testing_method_qcvn_12_1'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_cadmium_standard" model="medilab.chemical">
+        <field name="code">HC-009</field>
+        <field name="name">Cadmium standard solution 1000 mg/L</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_smeww_3120'),
+                ref('demo_testing_method_aoac_999_11'),
+                ref('demo_testing_method_h157'),
+                ref('demo_testing_method_h170'),
+                ref('demo_testing_method_tcvn_8900_8'),
+                ref('demo_testing_method_acm_tha_005'),
+                ref('demo_testing_method_qcvn_12_4'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_mercury_standard" model="medilab.chemical">
+        <field name="code">HC-010</field>
+        <field name="name">Mercury(II) chloride</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3112b')])]" />
+    </record>
+    <record id="demo_chemical_element_standards" model="medilab.chemical">
+        <field name="code">HC-011</field>
+        <field name="name">Element standard stock solutions 1000 mg/L</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3120'),
+                ref('demo_testing_method_h157'),
+                ref('demo_testing_method_h170'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_reference_standard" model="medilab.chemical">
+        <field name="code">HC-012</field>
+        <field name="name">Certified aqueous reference standard</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3120')])]" />
+    </record>
+    <record id="demo_chemical_argon" model="medilab.chemical">
+        <field name="code">HC-013</field>
+        <field name="name">Argon</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3120'),
+                ref('demo_testing_method_tcvn_8900_8'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_ammonium_phosphate" model="medilab.chemical">
+        <field name="code">HC-014</field>
+        <field name="name">Ammonium dihydrogen phosphate</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_tcvn_8900_8'),
+                ref('demo_testing_method_acm_tha_005'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_magnesium_nitrate" model="medilab.chemical">
+        <field name="code">HC-015</field>
+        <field name="name">Magnesium nitrate</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3113b'),
+                ref('demo_testing_method_acm_tha_005'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_potassium_chloride" model="medilab.chemical">
+        <field name="code">HC-016</field>
+        <field name="name">Potassium chloride solution 3 mol/L</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6492')])]" />
+    </record>
+    <record id="demo_chemical_potassium_permanganate" model="medilab.chemical">
+        <field name="code">HC-017</field>
+        <field name="name">Potassium permanganate</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_smeww_3112b'),
+                ref('demo_testing_method_tcvn_6178'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_potassium_persulfate" model="medilab.chemical">
+        <field name="code">HC-018</field>
+        <field name="name">Potassium persulfate</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3112b')])]" />
+    </record>
+    <record id="demo_chemical_hydroxylamine_sulfate" model="medilab.chemical">
+        <field name="code">HC-019</field>
+        <field name="name">Hydroxylamine sulfate</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3112b')])]" />
+    </record>
+    <record id="demo_chemical_stannous_chloride" model="medilab.chemical">
+        <field name="code">HC-020</field>
+        <field name="name">Tin(II) chloride</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3112b')])]" />
+    </record>
+    <record id="demo_chemical_phosphoric_acid" model="medilab.chemical">
+        <field name="code">HC-021</field>
+        <field name="name">Orthophosphoric acid</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_6178'),
+                ref('demo_testing_method_tcvn_8900_8'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_sulfanilamide" model="medilab.chemical">
+        <field name="code">HC-022</field>
+        <field name="name">4-Aminobenzenesulfonamide</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6178')])]" />
+    </record>
+    <record id="demo_chemical_naphthylethylenediamine" model="medilab.chemical">
+        <field name="code">HC-023</field>
+        <field name="name">N-(1-Naphthyl)ethylenediamine dihydrochloride</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6178')])]" />
+    </record>
+    <record id="demo_chemical_sodium_nitrite" model="medilab.chemical">
+        <field name="code">HC-024</field>
+        <field name="name">Sodium nitrite</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6178')])]" />
+    </record>
+    <record id="demo_chemical_acetic_acid" model="medilab.chemical">
+        <field name="code">HC-025</field>
+        <field name="name">Glacial acetic acid</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_8122'),
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_qcvn_12_4'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_methanol" model="medilab.chemical">
+        <field name="code">HC-026</field>
+        <field name="name">Methanol</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8122')])]" />
+    </record>
+    <record id="demo_chemical_ammonium_acetate" model="medilab.chemical">
+        <field name="code">HC-027</field>
+        <field name="name">Ammonium acetate</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8122')])]" />
+    </record>
+    <record id="demo_chemical_benzoic_acid" model="medilab.chemical">
+        <field name="code">HC-028</field>
+        <field name="name">Benzoic acid</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8122')])]" />
+    </record>
+    <record id="demo_chemical_sorbic_acid" model="medilab.chemical">
+        <field name="code">HC-029</field>
+        <field name="name">Sorbic acid</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8122')])]" />
+    </record>
+    <record id="demo_chemical_carrez_1" model="medilab.chemical">
+        <field name="code">HC-030</field>
+        <field name="name">Potassium hexacyanoferrate(II) trihydrate (Carrez I)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8122')])]" />
+    </record>
+    <record id="demo_chemical_carrez_2" model="medilab.chemical">
+        <field name="code">HC-031</field>
+        <field name="name">Zinc sulfate (Carrez II)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8122')])]" />
+    </record>
+    <record id="demo_chemical_gold_solution" model="medilab.chemical">
+        <field name="code">HC-032</field>
+        <field name="name">Gold solution</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h157'),
+                ref('demo_testing_method_h170'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_hydrogen_peroxide" model="medilab.chemical">
+        <field name="code">HC-033</field>
+        <field name="name">Hydrogen peroxide 30%</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h157'),
+                ref('demo_testing_method_h170'),
+                ref('demo_testing_method_acm_tha_005'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_magnesium_sulfate" model="medilab.chemical">
+        <field name="code">HC-034</field>
+        <field name="name">Anhydrous magnesium sulfate</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_sodium_acetate" model="medilab.chemical">
+        <field name="code">HC-035</field>
+        <field name="name">Anhydrous sodium acetate</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_psa" model="medilab.chemical">
+        <field name="code">HC-036</field>
+        <field name="name">PSA sorbent</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_toluene" model="medilab.chemical">
+        <field name="code">HC-037</field>
+        <field name="name">Toluene</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_triphenyl_phosphate" model="medilab.chemical">
+        <field name="code">HC-038</field>
+        <field name="name">Triphenyl phosphate</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_pesticide_standards" model="medilab.chemical">
+        <field name="code">HC-039</field>
+        <field name="name">Pesticide reference standards</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_h114'),
+                ref('demo_testing_method_tcvn_9333'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_perchloric_acid" model="medilab.chemical">
+        <field name="code">HC-040</field>
+        <field name="name">Perchloric acid 70%</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_8900_8')])]" />
+    </record>
+    <record id="demo_chemical_acid_washed_sand" model="medilab.chemical">
+        <field name="code">HC-041</field>
+        <field name="name">Acid-washed sand</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4326')])]" />
+    </record>
+    <record id="demo_chemical_desiccant" model="medilab.chemical">
+        <field name="code">HC-042</field>
+        <field name="name">Desiccant</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4326')])]" />
+    </record>
+    <record id="demo_chemical_calcium_oxide" model="medilab.chemical">
+        <field name="code">HC-043</field>
+        <field name="name">Calcium oxide</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4326')])]" />
+    </record>
+    <record id="demo_chemical_potassium_sulfate" model="medilab.chemical">
+        <field name="code">HC-044</field>
+        <field name="name">Potassium sulfate</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_copper_sulfate" model="medilab.chemical">
+        <field name="code">HC-045</field>
+        <field name="name">Copper(II) sulfate pentahydrate</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_paraffin_wax" model="medilab.chemical">
+        <field name="code">HC-046</field>
+        <field name="name">Paraffin wax</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_sucrose" model="medilab.chemical">
+        <field name="code">HC-047</field>
+        <field name="name">Sucrose</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_acetanilide" model="medilab.chemical">
+        <field name="code">HC-048</field>
+        <field name="name">Acetanilide</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_sodium_hydroxide" model="medilab.chemical">
+        <field name="code">HC-049</field>
+        <field name="name">Sodium hydroxide</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_boric_acid" model="medilab.chemical">
+        <field name="code">HC-050</field>
+        <field name="name">Boric acid</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_mixed_indicator" model="medilab.chemical">
+        <field name="code">HC-051</field>
+        <field name="name">Methyl red and methylene blue mixed indicator</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_4328_1')])]" />
+    </record>
+    <record id="demo_chemical_lead_nitrate" model="medilab.chemical">
+        <field name="code">HC-052</field>
+        <field name="name">Lead(II) nitrate</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_qcvn_12_1')])]" />
+    </record>
+    <record id="demo_chemical_cadmium_metal" model="medilab.chemical">
+        <field name="code">HC-053</field>
+        <field name="name">Cadmium metal</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_qcvn_12_1')])]" />
+    </record>
+    <record id="demo_chemical_detergent" model="medilab.chemical">
+        <field name="code">HC-054</field>
+        <field name="name">Acid-free detergent</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_qcvn_12_4')])]" />
+    </record>
+    <record id="demo_chemical_phthalate_buffer" model="medilab.chemical">
+        <field name="code">HC-055</field>
+        <field name="name">Potassium hydrogen phthalate buffer 0.05 M</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_ddvn_v_6_2')])]" />
+    </record>
+    <record id="demo_chemical_phosphate_buffer" model="medilab.chemical">
+        <field name="code">HC-056</field>
+        <field name="name">Phosphate buffer 0.025 M</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_ddvn_v_6_2')])]" />
+    </record>
+    <record id="demo_chemical_borate_buffer" model="medilab.chemical">
+        <field name="code">HC-057</field>
+        <field name="name">Sodium tetraborate buffer 0.01 M</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_ddvn_v_6_2')])]" />
+    </record>
+    <record id="demo_chemical_cca" model="medilab.chemical">
+        <field name="code">HC-058</field>
+        <field name="name">Chromogenic coliform agar (CCA)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6187_1')])]" />
+    </record>
+    <record id="demo_chemical_oxidase_reagent" model="medilab.chemical">
+        <field name="code">HC-059</field>
+        <field name="name">Oxidase reagent</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6187_1')])]" />
+    </record>
+    <record id="demo_chemical_tsa" model="medilab.chemical">
+        <field name="code">HC-060</field>
+        <field name="name">Tryptone soya agar (TSA)</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_6187_1'),
+                ref('demo_testing_method_tcvn_13638'),
+                ref('demo_testing_method_tcvn_12974'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_vrbl" model="medilab.chemical">
+        <field name="code">HC-061</field>
+        <field name="name">Crystal violet neutral red bile lactose agar (VRBL)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6848')])]" />
+    </record>
+    <record id="demo_chemical_bglb" model="medilab.chemical">
+        <field name="code">HC-062</field>
+        <field name="name">Brilliant green lactose bile broth (BGLB)</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_6848'),
+                ref('demo_testing_method_tcvn_4882'),
+                ref('demo_testing_method_tcvn_11039_3'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_diluent" model="medilab.chemical">
+        <field name="code">HC-063</field>
+        <field name="name">Diluent for microbiological examination</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_6848'),
+                ref('demo_testing_method_tcvn_7924_2'),
+                ref('demo_testing_method_tcvn_4882'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_tbx" model="medilab.chemical">
+        <field name="code">HC-064</field>
+        <field name="name">Tryptone bile glucuronide agar (TBX)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_7924_2')])]" />
+    </record>
+    <record id="demo_chemical_lst" model="medilab.chemical">
+        <field name="code">HC-065</field>
+        <field name="name">Lauryl sulfate tryptose broth (LST)</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_4882'),
+                ref('demo_testing_method_tcvn_11039_3'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_bpw" model="medilab.chemical">
+        <field name="code">HC-066</field>
+        <field name="name">Buffered peptone water</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_rvs" model="medilab.chemical">
+        <field name="code">HC-067</field>
+        <field name="name">Rappaport-Vassiliadis soya broth (RVS)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_msrv" model="medilab.chemical">
+        <field name="code">HC-068</field>
+        <field name="name">Modified semi-solid Rappaport-Vassiliadis agar (MSRV)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_mkttn" model="medilab.chemical">
+        <field name="code">HC-069</field>
+        <field name="name">Muller-Kauffmann tetrathionate novobiocin broth (MKTTn)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_xld" model="medilab.chemical">
+        <field name="code">HC-070</field>
+        <field name="name">Xylose lysine deoxycholate agar (XLD)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_nutrient_agar" model="medilab.chemical">
+        <field name="code">HC-071</field>
+        <field name="name">Nutrient agar</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_tsi" model="medilab.chemical">
+        <field name="code">HC-072</field>
+        <field name="name">Triple sugar iron agar (TSI)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_urea_agar" model="medilab.chemical">
+        <field name="code">HC-073</field>
+        <field name="name">Christensen urea agar</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_lysine_medium" model="medilab.chemical">
+        <field name="code">HC-074</field>
+        <field name="name">L-Lysine decarboxylation medium</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_onpg" model="medilab.chemical">
+        <field name="code">HC-075</field>
+        <field name="name">β-Galactosidase reagent (ONPG)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_kovacs" model="medilab.chemical">
+        <field name="code">HC-076</field>
+        <field name="name">Kovacs reagent</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_10780_1'),
+                ref('demo_testing_method_tcvn_11039_3'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_antisera" model="medilab.chemical">
+        <field name="code">HC-077</field>
+        <field name="name">Salmonella antisera</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_10780_1')])]" />
+    </record>
+    <record id="demo_chemical_ec_broth" model="medilab.chemical">
+        <field name="code">HC-078</field>
+        <field name="name">EC broth</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_emb" model="medilab.chemical">
+        <field name="code">HC-079</field>
+        <field name="name">Levine eosin methylene blue agar (L-EMB)</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_11039_3'),
+                ref('demo_testing_method_tcvn_12974'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_pca" model="medilab.chemical">
+        <field name="code">HC-080</field>
+        <field name="name">Plate count agar (PCA)</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_tryptone_broth" model="medilab.chemical">
+        <field name="code">HC-081</field>
+        <field name="name">Tryptone broth</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_mrvp" model="medilab.chemical">
+        <field name="code">HC-082</field>
+        <field name="name">MR-VP broth</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_koser_citrate" model="medilab.chemical">
+        <field name="code">HC-083</field>
+        <field name="name">Koser citrate broth</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_vp_reagents" model="medilab.chemical">
+        <field name="code">HC-084</field>
+        <field name="name">Voges-Proskauer reagents</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_butterfield" model="medilab.chemical">
+        <field name="code">HC-085</field>
+        <field name="name">Butterfield phosphate buffer</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_methyl_red" model="medilab.chemical">
+        <field name="code">HC-086</field>
+        <field name="name">Methyl red indicator</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_gram_stain" model="medilab.chemical">
+        <field name="code">HC-087</field>
+        <field name="name">Gram stain reagents</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_11039_3')])]" />
+    </record>
+    <record id="demo_chemical_eugon" model="medilab.chemical">
+        <field name="code">HC-088</field>
+        <field name="name">Eugon LT 100 broth</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_13638'),
+                ref('demo_testing_method_tcvn_12974'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_macconkey" model="medilab.chemical">
+        <field name="code">HC-089</field>
+        <field name="name">MacConkey agar</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_12974')])]" />
+    </record>
+    <record id="demo_chemical_tryptone_salt" model="medilab.chemical">
+        <field name="code">HC-090</field>
+        <field name="name">Tryptone sodium chloride solution</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_13638'),
+                ref('demo_testing_method_tcvn_12974'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_polysorbate_80" model="medilab.chemical">
+        <field name="code">HC-091</field>
+        <field name="name">Polysorbate 80</field>
+        <field
+            name="method_ids"
+            eval="[Command.set([
+                ref('demo_testing_method_tcvn_13638'),
+                ref('demo_testing_method_tcvn_12974'),
+            ])]"
+        />
+    </record>
+    <record id="demo_chemical_neutralisers" model="medilab.chemical">
+        <field name="code">HC-092</field>
+        <field name="name">Neutralisers for cosmetics</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_12974')])]" />
+    </record>
+    <record id="demo_chemical_scdlp" model="medilab.chemical">
+        <field name="code">HC-093</field>
+        <field name="name">SCDLP 20 broth</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_13638')])]" />
+    </record>
+    <record id="demo_chemical_peptone_diluent" model="medilab.chemical">
+        <field name="code">HC-094</field>
+        <field name="name">Peptone diluent 1 g/L</field>
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_13638')])]" />
     </record>
 </odoo>

@@ -51,6 +51,7 @@ def seed_demo(env):
     from .demo_laboratory_uploads import seed_laboratory_uploads
     from .demo_locks import seed_locks
     from .demo_mandatory_notices import seed_mandatory_notices
+    from .demo_method_texts import seed_method_texts
     from .demo_move_requests import seed_move_requests
     from .demo_notifications import seed_notifications
     from .demo_order_templates import seed_order_templates
@@ -75,12 +76,15 @@ def seed_demo(env):
     from .demo_statistics import seed_statistics
     from .demo_subcontractor_upload import seed_subcontractor_upload
     from .demo_support import seed_support
+    from .demo_task_names import name_testing_tasks
     from .demo_tracking import seed_tracking
 
     if not env.company.chart_template:
         # Order lines take their sales tax and advance invoices their journal from the chart of accounts, which a
         # fresh install loads only once every module is installed.
         env["account.chart.template"].try_loading("vn", env.company)
+    seed_method_texts(env)
+    name_testing_tasks(env)
     seed_signatures(env)
     seed_handover_signatures(env)
     seed_sample_portions(env)

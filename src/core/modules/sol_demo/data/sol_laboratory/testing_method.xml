@@ -2,142 +2,170 @@
 <odoo noupdate="1">
     <record id="demo_testing_method_tcvn_6187_1" model="medilab.testing.method">
         <field name="code">TCVN 6187-1:2019</field>
-        <field name="name">Water quality — Enumeration of Escherichia coli and coliform bacteria — Membrane filtration method</field>
+        <field name="name">Water quality — Enumeration of Escherichia coli and coliform bacteria — Part 1: Membrane filtration method for waters with low bacterial background flora</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
-    </record>
-    <record id="demo_testing_method_tcvn_6187_2" model="medilab.testing.method">
-        <field name="code">TCVN 6187-2:1996</field>
-        <field name="name">Water quality — Detection and enumeration of coliform organisms — Multiple tube (most probable number) method</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=6187-1</field>
     </record>
     <record id="demo_testing_method_tcvn_6848" model="medilab.testing.method">
         <field name="code">TCVN 6848:2007 (ISO 4832:2007)</field>
-        <field name="name">Enumeration of coliforms — Colony-count technique</field>
+        <field name="name">Microbiology of food and animal feeding stuffs — Horizontal method for the enumeration of coliforms — Colony-count technique</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+6848%3A2007</field>
     </record>
     <record id="demo_testing_method_tcvn_7924_2" model="medilab.testing.method">
         <field name="code">TCVN 7924-2:2008 (ISO 16649-2:2001)</field>
-        <field name="name">Enumeration of β-glucuronidase-positive Escherichia coli — Colony-count technique at 44 °C</field>
+        <field name="name">Microbiology of food and animal feeding stuffs — Horizontal method for the enumeration of β-glucuronidase-positive Escherichia coli — Part 2: Colony-count technique at 44 °C using 5-bromo-4-chloro-3-indolyl β-D-glucuronide</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+7924-2%3A2008</field>
     </record>
     <record id="demo_testing_method_tcvn_4882" model="medilab.testing.method">
         <field name="code">TCVN 4882:2007 (ISO 4831:2006)</field>
-        <field name="name">Detection and enumeration of coliforms — Most probable number technique</field>
+        <field name="name">Microbiology of food and animal feeding stuffs — Horizontal method for the detection and enumeration of coliforms — Most probable number technique</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+4882%3A2007</field>
     </record>
     <record id="demo_testing_method_tcvn_10780_1" model="medilab.testing.method">
         <field name="code">TCVN 10780-1:2017</field>
-        <field name="name">Detection of Salmonella spp.</field>
+        <field name="name">Microbiology of the food chain — Horizontal method for the detection, enumeration and serotyping of Salmonella — Part 1: Detection of Salmonella spp.</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
-    </record>
-    <record id="demo_testing_method_usp_2022" model="medilab.testing.method">
-        <field name="code">USP-NF 2023 &lt;2022&gt;</field>
-        <field name="name">Health supplements — Detection of Escherichia coli</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+10780-1%3A2017</field>
     </record>
     <record id="demo_testing_method_tcvn_11039_3" model="medilab.testing.method">
         <field name="code">TCVN 11039-3:2015</field>
-        <field name="name">Food additives — Detection and enumeration of Escherichia coli and coliforms — Most probable number technique</field>
+        <field name="name">Food additive - Microbiological analyses - Part 3: Detection and enumeration of coliforms and E.coli by most probable number technique (Reference method)</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+11039-3%3A2015</field>
     </record>
     <record id="demo_testing_method_tcvn_13638" model="medilab.testing.method">
         <field name="code">TCVN 13638:2023 (ISO 21149:2017/Amd1:2022)</field>
-        <field name="name">Cosmetics — Enumeration of aerobic mesophilic bacteria — Colony-count technique</field>
+        <field name="name">Cosmetics — Microbiology — Enumeration and detection of aerobic mesophilic bacteria</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+13638%3A2023</field>
     </record>
     <record id="demo_testing_method_tcvn_12974" model="medilab.testing.method">
         <field name="code">TCVN 12974:2020</field>
-        <field name="name">Cosmetics — Detection of Escherichia coli</field>
+        <field name="name">Cosmetics — Microbiology — Detection of Escherichia coli</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+12974%3A2020</field>
     </record>
     <record id="demo_testing_method_tcvn_6492" model="medilab.testing.method">
         <field name="code">TCVN 6492:2011 (ISO 10523:2008)</field>
         <field name="name">Water quality — Determination of pH</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+6492%3A2011</field>
     </record>
     <record id="demo_testing_method_smeww_3112b" model="medilab.testing.method">
         <field name="code">SMEWW 3112B:2023</field>
-        <field name="name">Water — Determination of mercury — CV-AAS method</field>
+        <field name="name">3112 Metals by Cold-Vapor Atomic Absorption Spectrometry — 3112 B Cold-Vapor Atomic Absorption Spectrometric Method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://www.standardmethods.org/doi/10.2105/SMWW.2882.044</field>
     </record>
     <record id="demo_testing_method_tcvn_6178" model="medilab.testing.method">
         <field name="code">TCVN 6178:1996 (ISO 6777:1984)</field>
         <field name="name">Water quality — Determination of nitrite — Molecular absorption spectrometric method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+6178%3A1996</field>
     </record>
     <record id="demo_testing_method_smeww_3113b" model="medilab.testing.method">
         <field name="code">SMEWW 3113B:2023</field>
-        <field name="name">Water — Determination of lead and cadmium — GF-AAS method</field>
+        <field name="name">3113 Metals by Electrothermal Atomic Absorption Spectrometry — 3113 B Electrothermal Atomic Absorption Spectrometric Method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://www.standardmethods.org/doi/10.2105/SMWW.2882.045</field>
     </record>
     <record id="demo_testing_method_smeww_3120" model="medilab.testing.method">
         <field name="code">SMEWW 3120:2023</field>
-        <field name="name">Water — Determination of metals — ICP-OES method</field>
+        <field name="name">3120 Metals by Plasma Emission Spectroscopy — 3120 B Inductively Coupled Plasma (ICP) Method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://www.standardmethods.org/doi/10.2105/SMWW.2882.047</field>
     </record>
     <record id="demo_testing_method_tcvn_8122" model="medilab.testing.method">
         <field name="code">TCVN 8122:2009</field>
-        <field name="name">Fruit, vegetables and products — Determination of benzoic acid and sorbic acid — HPLC-DAD method</field>
+        <field name="name">Fruit and vegetable products — Determination of benzoic acid and sorbic acid concentrations — High-performance liquid chromatography method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+8122%3A2009</field>
     </record>
     <record id="demo_testing_method_aoac_999_11" model="medilab.testing.method">
         <field name="code">AOAC 999.11</field>
-        <field name="name">Food — Determination of lead and cadmium — GF-AAS method</field>
+        <field name="name">AOAC Official Method 999.11 — Determination of Lead, Cadmium, Copper, Iron, and Zinc in Foods — Atomic Absorption Spectrophotometry after Dry Ashing</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://doi.org/10.1093/9780197610145.003.1788</field>
     </record>
     <record id="demo_testing_method_h157" model="medilab.testing.method">
         <field name="code">H157:2022 (Ref. TCVN 10912:2015)</field>
         <field name="name">Food — Determination of lead, cadmium, arsenic and mercury — ICP-OES method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="origin">in_house</field>
+        <field name="reference_standard">TCVN 10912:2015 (EN 15763:2009)</field>
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+10912%3A2015</field>
     </record>
     <record id="demo_testing_method_h114" model="medilab.testing.method">
         <field name="code">H114:2022 (Ref. AOAC 2007.01:2019)</field>
         <field name="name">Food — Determination of organochlorine pesticide residues — GC/MS method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="origin">in_house</field>
+        <field name="reference_standard">AOAC 2007.01</field>
+        <field name="official_url">https://academic.oup.com/jaoac/article/90/2/485/5657808</field>
     </record>
     <record id="demo_testing_method_h170" model="medilab.testing.method">
         <field name="code">H170:2023 (Ref. TCVN 10912:2015)</field>
         <field name="name">Food and health supplements — Determination of lead, cadmium, arsenic and mercury — ICP-OES method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="origin">in_house</field>
+        <field name="reference_standard">TCVN 10912:2015 (EN 15763:2009)</field>
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+10912%3A2015</field>
     </record>
     <record id="demo_testing_method_tcvn_8900_8" model="medilab.testing.method">
         <field name="code">TCVN 8900-8:2012</field>
-        <field name="name">Food additives — Determination of lead and cadmium — GF-AAS method</field>
+        <field name="name">Food additives — Determination of inorganic components — Part 8: Measurement of lead and cadmium by graphite furnace atomic absorption spectrometry</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+8900-8%3A2012</field>
     </record>
     <record id="demo_testing_method_acm_tha_005" model="medilab.testing.method">
         <field name="code">ACM THA 005:2006</field>
-        <field name="name">Cosmetics — Determination of lead and cadmium — GF-AAS method</field>
+        <field name="name">ACM THA 05 — Determination of heavy metals (arsenic, cadmium, lead and mercury) in cosmetic products</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://www.asean.org/wp-content/uploads/images/archive/MRA-Cosmetic/Doc-3.pdf</field>
+        <field name="document_file" type="bytes" file="sol_demo/static/method_texts/demo_testing_method_acm_tha_005.pdf" />
+        <field name="document_filename">ACM-THA-05.pdf</field>
     </record>
     <record id="demo_testing_method_tcvn_4326" model="medilab.testing.method">
         <field name="code">TCVN 4326:2001</field>
-        <field name="name">Animal feed — Determination of moisture content</field>
+        <field name="name">Animal feeding stuffs — Determination of moisture and other volatile matter content</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+4326%3A2001</field>
     </record>
     <record id="demo_testing_method_tcvn_4328_1" model="medilab.testing.method">
         <field name="code">TCVN 4328-1:2007</field>
-        <field name="name">Animal feed — Determination of nitrogen content</field>
+        <field name="name">Animal feeding stuffs — Determination of nitrogen content and calculation of crude protein content — Part 1: Kjeldahl method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+4328-1%3A2007</field>
     </record>
     <record id="demo_testing_method_qcvn_12_1" model="medilab.testing.method">
         <field name="code">QCVN 12-1:2011/BYT</field>
-        <field name="name">Synthetic resin food-contact packaging — Determination of lead and cadmium — GF-AAS method</field>
+        <field name="name">National technical regulation on safety and hygiene for synthetic resin implements, containers and packaging in direct contact with foods</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://vfa.gov.vn/van-ban/ban-hanh-cac-quy-chuan-ky-thuat-quoc-gia-ve-an-toan-ve-sinh-doi-voi-bao-bi-dung-cu-tiep-xuc-truc-tiep-voi-thuc-pham.html</field>
+        <field name="document_file" type="bytes" file="sol_demo/static/method_texts/demo_testing_method_qcvn_12_1.pdf" />
+        <field name="document_filename">QCVN-12-1-2011-BYT.pdf</field>
     </record>
     <record id="demo_testing_method_qcvn_12_4" model="medilab.testing.method">
         <field name="code">QCVN 12-4:2015/BYT</field>
-        <field name="name">Glass, ceramic and enamelled food-contact packaging — Determination of lead and cadmium migration in 4% acetic acid — GF-AAS method</field>
+        <field name="name">National technical regulation on the safety and hygiene of glass, ceramic, porcelain and enameled implements, containers and packaging in direct contact with food</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://congbao.chinhphu.vn/van-ban/thong-tu-so-35-2015-tt-byt-18091/12699.htm</field>
+        <field name="document_file" type="bytes" file="sol_demo/static/method_texts/demo_testing_method_qcvn_12_4.pdf" />
+        <field name="document_filename">QCVN-12-4-2015-BYT.pdf</field>
     </record>
-    <record id="demo_testing_method_en_15662" model="medilab.testing.method">
-        <field name="code">EN 15662:2018</field>
-        <field name="name">Foods of plant origin — Multimethod for the determination of pesticide residues using GC- and LC-based analysis following acetonitrile extraction (QuEChERS)</field>
+    <record id="demo_testing_method_tcvn_9333" model="medilab.testing.method">
+        <field name="code">TCVN 9333:2012</field>
+        <field name="name">Foods — Determination of pesticide residues by gas chromatography mass spectrometry and liquid chromatography tandem mass spectrometry — QuEChERS method</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+9333%3A2012</field>
     </record>
     <record id="demo_testing_method_ddvn_v_6_2" model="medilab.testing.method">
         <field name="code">DĐVN V, Phụ lục 6.2</field>
-        <field name="name">Vietnamese Pharmacopoeia V — Determination of pH</field>
+        <field name="name">Vietnamese Pharmacopoeia V — Appendix 6.2 Determination of pH</field>
         <field name="field_id" ref="demo_testing_field_pharmaceutical" />
+        <field name="official_url">https://tieuchuan.vsqi.gov.vn/tim-kiem?si=TCVN+I-1%3A2017</field>
     </record>
 </odoo>

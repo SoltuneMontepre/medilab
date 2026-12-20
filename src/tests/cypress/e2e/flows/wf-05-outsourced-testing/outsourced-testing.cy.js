@@ -20,8 +20,8 @@ import {
   workingDaysAfter,
 } from "./setup";
 
-// A sample of bottled water compared with QCVN 6-1, which limits lead to 10 µg/L.
-const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_6_1" };
+// A sample of domestic water compared with QCVN 01-1:2024/BYT, which limits cadmium to 3 µg/L.
+const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_01_1_2024" };
 
 // Chooses an assessment of the open result and saves it.
 function assess(label) {
@@ -32,8 +32,8 @@ function assess(label) {
 const SERVICE = "Viettel Post";
 const TRACKING = "VTP 8402 1157 2210";
 const FAILURE = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh.";
-// Days Phương Bắc takes to test Lead by its way of testing, which sets when a dispatch expects the results back.
-const NORTHERN_TURNAROUND = 3;
+// Days Giang Sơn takes to test Cadmium by its way of testing, which sets when a dispatch expects the results back.
+const NORTHERN_TURNAROUND = 6;
 
 // A date as an English list shows it, such as "Nov 4"; another year follows it.
 function listedDate(date) {
@@ -110,9 +110,11 @@ describe("WF-05 Outsourced testing", () => {
           cy.contains("button", "Confirm Receipt").click();
           cy.contains("button", "Confirm Receipt").should("not.exist");
           cy.contains("main .badge", /Received|Đã nhận/).should("be.visible");
-          // A negative concentration is refused with the system's message, which the address never carries.
+          // A negative concentration reported as measured is refused with the system's message, which the address never
+          // carries; without a kind, a reading below the detection limit is reported as not detected instead.
           cy.contains("tr", test.code).within(() => {
             cy.get("input[name=value]").type("-1");
+            cy.get("select[name=result_kind]").select("measured");
             cy.get("button[type=submit]").click();
           });
           cy.get(".alert-danger").should("contain", "cannot be negative");
@@ -268,25 +270,23 @@ describe("WF-05 Outsourced testing", () => {
     });
   });
 
-  it("TC-WF05-E5 lets the head assess a compared subcontractor result before approving it, never as a pass outside the limit", () => {
-    resultAwaitingApproval("lead", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
+  it("TC-WF05-E5 lets the head assess a compared subcontractor result before approving it, as a pass outside the limit only with a reason", () => {
+    resultAwaitingApproval("cadmium", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
       step("The subcontractor's result waits for approval with its warning and no assessment");
       expect(result.status).to.equal("requested");
       cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
-      cy.get(".o_test_result_display").should("contain.text", "46.0").and("contain.text", "≤ 0.010 mg/L");
+      cy.get(".o_test_result_display").should("contain.text", "46.0");
+      cy.get(".o_test_result_assessment").should("contain.text", "Fail").and("contain.text", "≤ 0.003 mg/L");
       step("The head cannot approve it before assessing it");
       callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
         "eq",
         "Assess the result against the regulation as pass, fail or insufficient basis before approving it.",
       );
       cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: false });
-      step("A value outside the limit cannot pass; the head assesses it as fail and approves it");
+      step("A value the system assessed as a fail passes only with a reason; the head assesses it as fail and approves it");
       assess("Pass");
-      callRefused("medilab.test.result", "action_sign", [[result.id]]).should(
-        "contain",
-        "is outside the regulation limit, so it cannot pass",
-      );
+      callRefused("medilab.test.result", "action_sign", [[result.id]]).should("contain", "give the reason for concluding otherwise");
       assess("Fail");
       cy.readRecord(result, ["conclusion"]).its("conclusion").should("eq", "fail");
       cy.signRecord();
@@ -308,7 +308,7 @@ describe("WF-05 Outsourced testing", () => {
 
       step("The head puts the still outsourced test in a new dispatch");
       newRecord("/odoo/subcontract-dispatches");
-      pick("subcontractor_id", "Phương Bắc");
+      pick("subcontractor_id", "Giang Sơn");
       cy.get(".o_field_widget[name=sample_test_ids] .o_field_x2many_list_row_add button").click();
       cy.get(".modal:visible").within(() => {
         cy.get(".o_searchview_input").type(`${test.code}{enter}`);

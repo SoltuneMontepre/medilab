@@ -4,19 +4,20 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, utils
 
 from odoo import models
-from odoo.tests import HttpCase, tagged
+from odoo.tests import tagged
 
 from .signing_case import SigningCase, self_signed
 from odoo.addons.sol_laboratory.constants.models import MODEL_DIGITAL_SIGNATURE
 from odoo.addons.sol_laboratory.services.model_lookup import record_as
 from odoo.addons.sol_laboratory.services.pdf_signing import sign_pdf
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+from odoo.addons.sol_laboratory.tests.english_visitor import EnglishVisitor
 
 CSRF_TOKEN = re.compile(r'name="csrf_token" value="([^"]+)"')
 
 
 @tagged("post_install", "-at_install")
-class TestSignedPdfVerification(HttpCase, SigningCase):
+class TestSignedPdfVerification(EnglishVisitor, SigningCase):
     """The issued lead report's signed PDF, checked as a customer would on the public page."""
 
     def verify(self, data):

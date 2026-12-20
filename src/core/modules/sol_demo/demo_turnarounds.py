@@ -5,7 +5,7 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 TURNAROUNDS = {
     "lead_aas": 5,
     "lead_icpms": 5,
-    "lead_subcontracted": 6,
+    "lead_aas_subcontracted": 6,
     "coliforms_mpn": 5,
     "coliforms_colony": 4,
     "e_coli_membrane": 4,

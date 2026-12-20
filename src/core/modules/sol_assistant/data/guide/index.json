@@ -262,7 +262,7 @@
         "lab head",
         "head of department"
       ],
-      "tokens": 494,
+      "tokens": 511,
       "foundation": true,
       "with_categories": [
         "master-data",
@@ -295,7 +295,6 @@
         "medilab.regulation.limit",
         "medilab.machine.method",
         "medilab.machine.service",
-        "medilab.quality.registration",
         "medilab.accreditation.certificate",
         "medilab.location",
         "medilab.machine",
@@ -317,8 +316,11 @@
         "limit",
         "QCVN",
         "TCVN",
-        "quality registration",
-        "dossier",
+        "registration",
+        "designation",
+        "in-house method",
+        "reference standard",
+        "official text",
         "location",
         "machine",
         "chemical",
@@ -349,8 +351,18 @@
         "quy chuan",
         "giới hạn quy chuẩn",
         "gioi han quy chuan",
+        "đăng ký và chỉ định",
+        "dang ky va chi dinh",
+        "chỉ định",
+        "chi dinh",
         "hồ sơ đăng ký chất lượng",
         "ho so dang ky chat luong",
+        "phương pháp nội bộ",
+        "phuong phap noi bo",
+        "tiêu chuẩn viện dẫn",
+        "tieu chuan vien dan",
+        "văn bản gốc",
+        "van ban goc",
         "vị trí",
         "vi tri",
         "máy",
@@ -372,7 +384,7 @@
         "lab head",
         "head of department"
       ],
-      "tokens": 589
+      "tokens": 753
     },
     {
       "id": "onboarding",
@@ -627,14 +639,21 @@
         "thử lại",
         "thu lai",
         "thống kê thử nghiệm",
-        "thong ke thu nghiem"
+        "thong ke thu nghiem",
+        "loại kết quả",
+        "loai ket qua",
+        "dưới ngưỡng định lượng",
+        "duoi nguong dinh luong",
+        "không phát hiện",
+        "khong phat hien",
+        "KPH"
       ],
       "roles": [
         "tester",
         "head of department",
         "lab head"
       ],
-      "tokens": 538
+      "tokens": 648
     },
     {
       "id": "scheduling-and-machines",

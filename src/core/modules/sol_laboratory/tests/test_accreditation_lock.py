@@ -127,6 +127,25 @@ class TestAccreditationLock(SchedulingCase):
         with self.assertRaises(UserError):
             self.test.with_user(self.head.user_id).write({"accreditation_unlock_reason": "Urgent"})
 
+    def test_administrator_unlocks_like_the_lab_head(self):
+        administrator = self.create_person(
+            "Pham Van Hung", login="hung.pham", roles=self.env.ref("sol_laboratory.role_administrator")
+        )
+        self.testing_task(self.test, self.tester)
+        test = self.test.with_user(administrator.user_id)
+        self.assertTrue(test.can_unlock_accreditation)
+        # The Unlock button and the list's action show to this group.
+        self.assertTrue(administrator.user_id.has_group("sol_laboratory.group_permission_machine_booking_edit_all"))
+        wizard = (
+            self.env[MODEL_SAMPLE_TEST_UNLOCK]
+            .with_user(administrator.user_id)
+            .with_context(active_model=self.test._name, active_ids=self.test.ids)
+            .create({"reason": "Customer asked for it in writing."})
+        )
+        wizard.action_unlock()
+        self.assertFalse(self.test.accreditation_locked)
+        self.assertEqual(self.test.accreditation_unlocked_by_id, administrator)
+
     def test_unlock_from_the_list(self):
         other = self.new_test()
         wizard = (

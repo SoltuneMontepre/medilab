@@ -827,6 +827,18 @@
                                             <dt class="fw-normal text-muted">Results</dt>
                                             <dd class="mb-0 text-end">Within <t t-out="order.turnaround_days" /> working days of receiving the samples</dd>
                                         </div>
+                                        <div t-if="order.delivery_method" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Report delivery</dt>
+                                            <dd class="mb-0 text-end" t-out="dict(order._fields['delivery_method']._description_selection(order.env))[order.delivery_method]" />
+                                        </div>
+                                        <div t-if="order.delivery_address and order.delivery_method in ('post', 'email')" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Delivered to</dt>
+                                            <dd class="mb-0 text-end text-break" t-out="order.delivery_address" />
+                                        </div>
+                                        <div t-if="order.report_language" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Report language</dt>
+                                            <dd class="mb-0 text-end" t-out="dict(order._fields['report_language']._description_selection(order.env))[order.report_language]" />
+                                        </div>
                                         <div t-if="quotation and order.advance_mode != 'full' and not order.on_credit" class="d-flex justify-content-between gap-2">
                                             <dt class="fw-normal text-muted">Balance due</dt>
                                             <dd class="mb-0 text-end"><span t-field="order.balance_due" /></dd>

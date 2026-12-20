@@ -4,7 +4,7 @@ import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, LAB_HEAD, REISSUED, REPORT, STAFF, approveTests, claimPosting, deliveryStarter, draftReport, receiveRequest, reportHtml, reviewPdf, reviewPdfDownload, startDelivery } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, LAB_HEAD, REISSUED, REPORT, STAFF, approveTests, claimPosting, deliveryStarter, draftReport, receiveRequest, reportHtml, reviewPdf, startDelivery } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const CANDIDATE = "medilab.test.report.candidate";
@@ -109,8 +109,7 @@ function signFromReportsToSign(report) {
   cy.signInAs("lab_head");
   openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
   openRow(report.code);
-  reviewPdfDownload(report);
-  cy.signRecord("action_request_sign", { confirm: true });
+  cy.signReviewedReport();
 }
 
 // The report numbers a list of the Laboratory menu shows, by its path.
@@ -398,7 +397,7 @@ describe("WF-06 manual test cases", () => {
   });
 
   it("MTC-WF06-022 keeps an expired regulation on the sample and issues the report only after the lab head confirms it as the comparison basis", () => {
-    refAs(ADMIN, "sol_demo.demo_regulation_qcvn_6_1").then((regulation) =>
+    refAs(ADMIN, "sol_demo.demo_regulation_qcvn_01_1_2024").then((regulation) =>
       signableDraft([
         ["request_id.sample_ids.regulation_id", "=", regulation.id],
         ["basis_confirmed_by_id", "=", false],
@@ -614,16 +613,16 @@ describe("WF-06 manual test cases", () => {
     }
   });
 
-  it("MTC-WF06-039 writes the delivery e-mail and the release notice in each recipient's language", () => {
+  it("MTC-WF06-039 writes the delivery e-mail and the release notice in the recipients' language", () => {
     refAs(ADMIN, BY_EMAIL).then((report) =>
       readAs(report, ["code", "language", "recipient_id", "request_id"]).then((read) => {
-        step("The administrator opens the delivery e-mail to Phạm Thị Hoa");
-        callAs(ADMIN, "res.partner", "read", [[read.recipient_id[0]], ["name", "lang"]]).its("0.lang").should("eq", "en_US");
+        // Phạm Thị Hoa read Vietnamese when the demo delivered the report; this run reads her screens in English.
+        step("The delivery e-mail to Phạm Thị Hoa is in Vietnamese");
         cy.signInAs("administrator");
         reportMessages(report, "delivered").then(([delivered]) => {
           expect(delivered, "delivery e-mail").to.exist;
           cy.visit(`/odoo/mail.message/${delivered.id}`);
-          cy.get(".o_form_view").should("contain", `Test report ${read.code} is attached.`);
+          cy.get(".o_form_view").should("contain", `Phiếu kết quả ${read.code} được đính kèm.`).and("not.contain", "is attached");
         });
         step("The release notice to Công ty TNHH Nước Uống Sạch is in Vietnamese");
         readAs({ model: "medilab.test.request", id: read.request_id[0] }, ["customer_id"])

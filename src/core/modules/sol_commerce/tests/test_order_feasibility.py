@@ -8,6 +8,7 @@ from odoo.fields import Command
 from odoo.tests import tagged
 
 from .order_case import OrderCase
+from odoo.addons.sol_commerce.constants.orders import STATUS_CANCELLED, STATUS_COMPLETED, STATUS_CONFIRMED
 from odoo.addons.sol_laboratory.constants.feasibility import ANSWER_NO, ANSWER_UNKNOWN, ANSWER_YES, IMPACT_INFEASIBLE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
@@ -116,6 +117,20 @@ class TestOrderFeasibility(OrderCase):
         self.assertEqual(answers["in_time"], ANSWER_NO)
         self.assertIn("cannot finish before the promised date", answers["in_time_reason"])
         self.assertEqual(order.committed_date, committed)
+
+    def test_an_order_past_its_quotation_answers_nothing_though_it_is_incomplete(self):
+        # An order brought straight into confirmed, completed or cancelled keeps Odoo's draft state.
+        for status in (STATUS_CONFIRMED, STATUS_COMPLETED, STATUS_CANCELLED):
+            with self.subTest(status=status):
+                order = self.make_order([(self.lead_product, 1)], status=status, user_id=self.sales.id)
+                self.assertTrue(order._incomplete())
+
+                answers = self.answers(order)
+
+                self.assertEqual(
+                    {name: answers[name] for name in ANSWER_FIELDS},
+                    dict.fromkeys(ANSWER_FIELDS, False) | {"unmarked_tests": 0},
+                )
 
     def test_the_answers_name_no_machine_parameter_tester_or_time(self):
         order = self.order(requested=date(2026, 10, 13))

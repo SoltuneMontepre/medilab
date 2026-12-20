@@ -1022,10 +1022,10 @@ sequenceDiagram
             D-->>-M: Confirm reopened
             M-->>-A: Return record to review queue
         end
-    else Daily accreditation and dossier expiry checks
-        M->>+D: Run accreditation.refresh and quality_registration.expiry crons
-        D-->>-M: Recompute accredited tests and expired HS marks
-        M-->>A: Notify expiring certificates or dossiers 30 days ahead
+    else Daily accreditation and registration expiry checks
+        M->>+D: Run accreditation.refresh and certificate.expiry crons
+        D-->>-M: Recompute accredited and locked tests and expired marks
+        M-->>A: Notify expiring registrations and designations 30 days ahead
     else Report template validation before release
         A->>+M: Make ReportTemplateVersion available
         M->>+O: Verify required DOCX bindings and PDF preview

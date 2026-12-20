@@ -16,7 +16,7 @@ The accountant is the laboratory's financial user. The accountant issues and tra
 
 - **US-A06** As an accountant, I want online payments to be recorded and matched to the invoice automatically, so that I do not enter them again.
 - **US-A07** As an accountant, I want to record cash and bank-transfer payments against an invoice, so that the invoice shows the correct status.
-- **US-A08** As an accountant, I want to confirm or reject the payments that sales recorded from customers, so that only verified money counts as paid.
+- **US-A08** As an accountant, I want to confirm or reject the payments that sales recorded from customers, so that only verified money counts as paid. The payments list has a **To Confirm** filter for payments still waiting for that check.
 - **US-A09** As an accountant, I want partial payments to be supported, so that a customer can pay an invoice in instalments.
 - **US-A10** As an accountant, I want a payment receipt to be issued for every payment, so that the customer has proof of payment.
 - **US-A11** As an accountant, I want to see the payment status of every order (not paid, partially paid, paid), so that I can follow up on what is owed.

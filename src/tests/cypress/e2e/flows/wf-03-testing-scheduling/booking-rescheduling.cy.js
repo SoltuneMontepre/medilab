@@ -1,7 +1,8 @@
+import { displayZone, wallClock } from "../../../support/calendar";
 import { callAs } from "../../../support/odoo";
 import { save } from "../../../support/form";
 import { milliseconds, shownTime, typeTime } from "../../features/laboratory/scheduling/setup";
-import { displayZone, dragBookingToSlot, wallClock } from "./screens";
+import { dragBookingToSlot } from "./screens";
 import { eventsGone, scheduleState } from "./state";
 import { HEAD, awayFromQuarterHour, bookedOnOneMachine, cancelledThroughScreen, releaseFixtures, resetFixtures } from "./setup";
 

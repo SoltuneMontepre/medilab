@@ -24,7 +24,10 @@ class TestNegativeResults(ResultCase):
         with self.assertRaises(ValidationError):
             self.as_person(result, self.tester).value = -0.002
 
-    def test_a_measurement_below_the_lod_is_entered_as_a_text(self):
-        result = self.enter(value=0, value_text="< LOD")
+    def test_a_negative_reading_below_the_lod_is_reported_not_detected_and_kept(self):
+        self.applicability.lod = 0.002
 
-        self.assertEqual(result.value_display, "< LOD")
+        result = self.enter(value=-0.001)
+
+        self.assertEqual((result.result_kind, result.value), ("not_detected", -0.001))
+        self.assertEqual(result.value_display, "ND (LOD = 0.002 mg/g)")

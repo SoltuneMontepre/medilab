@@ -155,6 +155,26 @@ class ChangeRequest(models.Model, ChangeRequestBase):
         )
         return request.with_env(self.env)
 
+    @api.model
+    def _raisable_on(self, documents):
+        """The documents a change request can be raised on now: their process is completed and no change request on
+        them is open, as raising one checks."""
+        documents = documents.filtered("id")
+        open_ids = set(
+            self.sudo()
+            .search(
+                [
+                    ("document_model", "=", documents._name),
+                    ("document_id", "in", documents.ids),
+                    ("status", "in", OPEN_STATUSES),
+                ]
+            )
+            .mapped("document_id")
+        )
+        return documents.filtered(
+            lambda document: document.id not in open_ids and document.sudo()._change_request_open()
+        )
+
     def action_open_document(self):
         self.ensure_one()
         return self._document()._get_records_action()

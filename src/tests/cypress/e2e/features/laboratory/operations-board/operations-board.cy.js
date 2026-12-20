@@ -1,6 +1,7 @@
 import { callAs, refAs } from "../../../../support/odoo";
 import { step } from "../../../../support/steps";
 import { confirmedRequest } from "../../../flows/wf-01-order-to-test-request/setup";
+import { clearBackup } from "../backup-signers/setup";
 
 const ADMIN = "demo.administrator";
 // The groups of the needs-handling list, in the order the board shows them.
@@ -15,8 +16,8 @@ function overdueOrder(parameters = ["sol_demo.demo_test_parameter_lead"]) {
     customer: "sol_demo.demo_customer_green_farm",
     samples: [
       {
-        name: `Nước đóng chai ${Date.now()}`,
-        sampleType: "sol_demo.demo_sample_type_bottled_water",
+        name: `Nước sinh hoạt ${Date.now()}`,
+        sampleType: "sol_demo.demo_sample_type_domestic_water",
         tests: parameters.map((parameter) => ({ parameter })),
       },
     ],
@@ -154,5 +155,28 @@ describe("Operations board", () => {
       expect($text[0].scrollWidth, `"${$text.text()}" in full`).to.be.at.most($text[0].clientWidth);
     });
     cy.get(".o_ops_kpi_strip").should(($strip) => expect($strip[0].scrollWidth, "the figures fit").to.be.at.most($strip[0].clientWidth));
+  });
+});
+
+describe("Tasks app of someone without a board", () => {
+  it("TC-F1125-1 opens the person's tasks from the app, and each other menu on its own list", () => {
+    // The deputy head of Chemistry, once the head's role they held until a date has ended.
+    clearBackup();
+    cy.signInAs("backup_signer");
+    cy.visit("/odoo");
+    cy.get(`.ml_navbar_apps_btn`).click();
+    cy.get(`.ml_apps_grid [data-menu-xmlid="sol_laboratory.menu_tasks_root"]`).click();
+    cy.location("pathname").should("eq", "/odoo/my-tasks");
+    for (const [path, title] of [
+      ["department-queue", "Department Queue"],
+      ["all-tasks", "All Tasks"],
+    ]) {
+      cy.visit(`/odoo/${path}`);
+      cy.get(".o_list_renderer").should("be.visible");
+      // The list stays: nothing replaces it once its records are read.
+      cy.wait(2000);
+      cy.location("pathname").should("eq", `/odoo/${path}`);
+      cy.get(".o_control_panel .o_last_breadcrumb_item, .o_control_panel .o_breadcrumb").should("contain.text", title);
+    }
   });
 });

@@ -13,23 +13,24 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.results import KIND_NOT_DETECTED
 
 TESTER = "sol_demo.demo_res_users_tester"
 LAB_HEAD = "sol_demo.demo_res_users_lab_head"
 LEAD = "sol_demo.demo_test_parameter_lead"
 
 SAMPLE_NAMES = (
-    "Nước khoáng La Vie 500 mL, lô 0925",
-    "Nước tinh khiết Aquafina 1,5 L, lô 0926",
-    "Nước uống đóng bình La Vie 19 L, lô 0927",
-    "Nước khoáng có ga Vĩnh Hảo 330 mL, lô 0928",
+    "Nước máy sau bể chứa, điểm lấy BC-21",
+    "Nước sau hệ thống lọc RO, điểm lấy RO-22",
+    "Nước máy vòi bếp, điểm lấy NB-23",
+    "Nước máy khu văn phòng, điểm lấy VP-24",
 )
 
 
 def seed_results(env):
     """Results through their approval: a completed sample, a failed result awaiting approval beside a cancelled test,
-    a rejected result followed by a text retest under the testing task its rejection opened, and a result the head of
-    department entered and sent, awaiting their own approval."""
+    a rejected result followed by a retest reported not detected under the testing task its rejection opened, and a
+    result the head of department entered and sent, awaiting their own approval."""
     if env.ref("sol_demo.demo_test_request_results", raise_if_not_found=False):
         return
     tester = env.ref(TESTER)
@@ -55,8 +56,7 @@ def seed_results(env):
     rejected.with_user(head).action_reject(
         "The calibration check standard read 15% high; recalibrate the AAS and measure again."
     )
-    retest = _enter(env, tester, _test(retested, lead), value_text="Not detected", conclusion="pass")
-    retest.with_context(lang="vi_VN").value_text = "Không phát hiện"
+    retest = _enter(env, tester, _test(retested, lead), result_kind=KIND_NOT_DETECTED, conclusion="pass")
     waiting_result = _test(waiting, lead).result_ids
     head_result = _enter(env, head, _test(by_head, lead), value=0.006, conclusion="pass")
     head_result.with_user(head).action_sign()
@@ -73,22 +73,20 @@ def seed_results(env):
 
 
 def seed_assessments(env):
-    """Results assessed against a requested regulation: a lead value below the LOD whose suggested text the tester
-    entered as its text, keeping the measured value, and an arsenic result on cabbage, on which QCVN 8-2:2011/BYT sets no limit,
-    sent as insufficient basis."""
-    if env.ref("sol_demo.demo_test_result_below_lod", raise_if_not_found=False):
-        return
+    """Results assessed against a requested regulation: a lead value of domestic water below the LOQ, reported below
+    the LOQ with its reading kept, and an arsenic result on cabbage, on which QCVN 8-2:2011/BYT sets no limit, sent as
+    insufficient basis. Each is seeded once."""
     tester = env.ref(TESTER)
-    lead = env.ref(LEAD)
     customer = env.ref("sol_demo.demo_customer_green_farm")
-    water = _received_request(env, customer, [("Nước khoáng Vĩnh Hảo 500 mL, lô 1103", (lead,))])
-    below_lod = _enter(env, tester, _test(water.sample_ids, lead), value=0.0005)
-    below_lod.with_user(tester).value_text = below_lod.value_suggestion
-    langs = [code for code, _name in env["res.lang"].get_installed()]
-    below_lod.update_field_translations(
-        "value_text", {lang: below_lod._below_threshold_text(below_lod.with_context(lang=lang).env) for lang in langs}
-    )
-    below_lod.with_user(tester).conclusion = "pass"
+    if not env.ref("sol_demo.demo_test_result_below_loq", raise_if_not_found=False):
+        lead = env.ref(LEAD)
+        water = _received_request(env, customer, [("Nước máy sau bể chứa, điểm lấy BC-03", (lead,))])
+        below_loq = _enter(env, tester, _test(water.sample_ids, lead), value=0.0005, conclusion="pass")
+        env[MODEL_IR_MODEL_DATA]._update_xmlids(
+            [{"xml_id": "sol_demo.demo_test_result_below_loq", "record": below_loq, "noupdate": True}]
+        )
+    if env.ref("sol_demo.demo_test_result_insufficient_basis", raise_if_not_found=False):
+        return
     arsenic = env.ref("sol_demo.demo_test_parameter_arsenic")
     cabbage = _received_request(
         env,
@@ -102,22 +100,19 @@ def seed_assessments(env):
     no_limit.with_user(tester).action_sign()
 
     env[MODEL_IR_MODEL_DATA]._update_xmlids(
-        [
-            {"xml_id": "sol_demo.demo_test_result_below_lod", "record": below_lod, "noupdate": True},
-            {"xml_id": "sol_demo.demo_test_result_insufficient_basis", "record": no_limit, "noupdate": True},
-        ]
+        [{"xml_id": "sol_demo.demo_test_result_insufficient_basis", "record": no_limit, "noupdate": True}]
     )
 
 
 def seed_warned_result(env):
-    """A lead result 5% under the limit of QCVN 6-1:2010/BYT, which the sanity check warns about: the tester sent it
-    anyway, and it waits for the head of department with its warning."""
+    """A lead result of domestic water 5% under the limit of QCVN 01-1:2024/BYT, which the sanity check warns about:
+    the tester sent it anyway, and it waits for the head of department with its warning."""
     if env.ref("sol_demo.demo_test_result_warned", raise_if_not_found=False):
         return
     tester = env.ref(TESTER)
     lead = env.ref(LEAD)
     request = _received_request(
-        env, env.ref("sol_demo.demo_customer_an_phu"), [("Nước khoáng La Vie 500 mL, lô 0929", (lead,))]
+        env, env.ref("sol_demo.demo_customer_an_phu"), [("Nước sau hệ thống lọc RO, điểm lấy RO-29", (lead,))]
     )
     warned = _enter(env, tester, _test(request.sample_ids, lead), value=0.0095, conclusion="pass")
     warned.with_user(tester).action_sign()
@@ -130,9 +125,9 @@ def _received_request(
     env,
     customer,
     samples,
-    sample_type="sol_demo.demo_sample_type_bottled_water",
+    sample_type="sol_demo.demo_sample_type_domestic_water",
     physical_state="liquid",
-    regulation="sol_demo.demo_regulation_qcvn_6_1",
+    regulation="sol_demo.demo_regulation_qcvn_01_1_2024",
     **values,
 ):
     """A confirmed request of samples of the sample type compared with the regulation, given as (name, parameters),

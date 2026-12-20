@@ -1,0 +1,28 @@
+# The private store of the demo testing methods' paid standard texts, read from Doppler. Only the upgrade Job, which
+# installs the demo, reads it; without it the demo methods keep only their bundled texts.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: method-texts
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler
+  target:
+    name: method-texts
+  data:
+    - secretKey: METHOD_TEXTS_ADDRESS
+      remoteRef:
+        key: METHOD_TEXTS_ADDRESS
+    - secretKey: METHOD_TEXTS_BUCKET
+      remoteRef:
+        key: METHOD_TEXTS_BUCKET
+    - secretKey: METHOD_TEXTS_ACCESS_KEY
+      remoteRef:
+        key: METHOD_TEXTS_ACCESS_KEY
+    - secretKey: METHOD_TEXTS_SECRET_KEY
+      remoteRef:
+        key: METHOD_TEXTS_SECRET_KEY

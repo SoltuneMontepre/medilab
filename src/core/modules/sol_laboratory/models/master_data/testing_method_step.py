@@ -35,9 +35,9 @@ class TestingMethodStep(models.Model, TestingMethodStepBase):
         # Minutes the step takes.
         duration_minutes = fields.Integer(string="Minutes", required=True)
         # What to do in the step.
-        instruction = fields.Text(required=True)
+        instruction = fields.Text(required=True, translate=True)
         # Remark on the step, such as a precaution.
-        note = fields.Text()
+        note = fields.Text(translate=True)
         # Where the step is done, such as a fume hood or a water point.
         location_id = fields.Many2one(MODEL_LOCATION, string="Location", ondelete="restrict", index=True)
 

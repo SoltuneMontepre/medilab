@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.services.document_reads import find_any
 from odoo.addons.sol_assistant.services.operations import assistant_operation
 from odoo.addons.sol_assistant.services.read_specs import MASTER_DATA, laboratory_work
 from odoo.addons.sol_assistant.services.summaries import selection_label
+from odoo.addons.sol_laboratory.constants.catalog import CERTIFICATE_KINDS
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_SCOPE_LINE,
@@ -20,7 +21,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PARAMETER_METHOD,
     MODEL_PERSON,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_REGULATION_LIMIT,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_METHOD,
@@ -70,7 +70,8 @@ USES = [
         )
     ),
     (MODEL_TEST_PARAMETER, "main_group_id"),
-    *((MODEL_QUALITY_REGISTRATION, name) for name in ("parameter_method_ids", "valid_until", "report_mark")),
+    *((MODEL_ACCREDITATION_CERTIFICATE, name) for name in ("code", "name", "kind", "valid_until", "report_mark")),
+    (MODEL_ACCREDITATION_SCOPE_LINE, "_covering_certificates"),
     *(
         (MODEL_REGULATION_LIMIT, name)
         for name in (
@@ -253,23 +254,36 @@ def method_links(env, arguments):
     return answer
 
 
-def registration_row(registration):
+def certificate_row(certificate):
     return {
-        "id": registration.id,
-        "code": registration.code,
-        "name": registration.name,
-        "valid_until": registration.valid_until or False,
-        "expired": expired(registration.valid_until),
-        "report_mark": registration.report_mark or "",
+        "id": certificate.id,
+        "code": certificate.code,
+        "name": certificate.name or "",
+        "kind": certificate.kind,
+        "valid_until": certificate.valid_until or False,
+        "expired": expired(certificate.valid_until),
+        "report_mark": certificate.report_mark or "",
     }
+
+
+def covering_records(env, way, sample_type):
+    """The accreditations, registrations and designations, of any validity, whose scope lines cover the in-house way on
+    the sample type."""
+    if way.subcontractor_id:
+        return env[MODEL_ACCREDITATION_CERTIFICATE]
+    key = (way.method_id.id, way.parameter_id.id, sample_type.id)
+    kinds = [kind for kind, _label in CERTIFICATE_KINDS]
+    covering = env[MODEL_ACCREDITATION_SCOPE_LINE]._covering_certificates({key}, kinds=kinds, any_day=True)
+    return covering.get(key, env[MODEL_ACCREDITATION_CERTIFICATE]).with_env(env)
 
 
 @assistant_operation(
     "test_parameter.ways",
     "A test parameter by its id, with its ways of testing (in-house by a department or by a subcontractor, turnaround, "
     "duration, capacity, the sample types each applies to with unit, detection limits, accreditation and default), "
-    "the people authorized to test it, its limits in regulations and the quality registrations of its ways. A person "
-    "without Laboratory work is not given the people.",
+    "the people authorized to test it, its limits in regulations and the accreditations, registrations and designations "
+    "whose scope covers each way on each sample type. "
+    "A person without Laboratory work is not given the people.",
     schema("parameter_id", "The test parameter's id"),
     TIER_READ,
     category=MASTER_DATA,
@@ -282,7 +296,6 @@ def parameter_ways(env, arguments):
     parameter = find_any(env, MODEL_TEST_PARAMETER, arguments["parameter_id"])
     ways = env[MODEL_PARAMETER_METHOD].with_context(active_test=False).search([("parameter_id", "=", parameter.id)])
     limits = env[MODEL_REGULATION_LIMIT].search([("parameter_id", "=", parameter.id)])
-    registrations = env[MODEL_QUALITY_REGISTRATION].search([("parameter_method_ids", "in", ways.ids)])
     answer = {
         "id": parameter.id,
         "code": parameter.code,
@@ -300,13 +313,12 @@ def parameter_ways(env, arguments):
                         "loq": item.loq,
                         "accredited": item.is_accredited,
                         "default": item.is_default,
+                        "covered_by": [
+                            certificate_row(certificate)
+                            for certificate in covering_records(env, way, item.sample_type_id)
+                        ],
                     }
                     for item in way.applicability_ids
-                ],
-                "quality_registrations": [
-                    registration_row(registration)
-                    for registration in registrations
-                    if way in registration.parameter_method_ids
                 ],
             }
             for way in ways

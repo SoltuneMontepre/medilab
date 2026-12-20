@@ -1,27 +1,29 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import type { Conclusion, Result } from "../../api";
+import type { Conclusion, QuantitativeKind, Result, ResultNature } from "../../api";
 import type { MessageKey } from "../../i18n";
-import { useT } from "../../locale";
+import { useLocale, useT } from "../../locale";
 import { styles as shared } from "../../styles";
 import { colors, fontSize, radius, space } from "../../theme";
 import { Button } from "../shared/Button";
+import { limitText, suggestKind } from "./resultKind";
 import { parseNumber, typedNumber } from "./resultNumber";
 
-/** What the tester enters or changes: a number with the decimals typed, or a text, and the conclusion. */
+/** What the tester enters or changes: a number with the decimals typed and its kind, or a description, and the
+ * conclusion. */
 export interface ResultEntry {
-  value?: number;
+  value?: number | null;
   decimals?: number;
-  value_text?: string | null;
+  kind?: QuantitativeKind;
+  value_text?: string;
   conclusion?: Conclusion | null;
 }
 
-type Kind = "number" | "text";
-
-const KINDS: { value: Kind; label: MessageKey }[] = [
-  { value: "number", label: "result.number" },
-  { value: "text", label: "result.text" },
+const KINDS: { value: QuantitativeKind; label: MessageKey }[] = [
+  { value: "measured", label: "result.kind.measured" },
+  { value: "below_loq", label: "result.kind.belowLoq" },
+  { value: "not_detected", label: "result.kind.notDetected" },
 ];
 
 const CONCLUSIONS: { value: Conclusion; label: MessageKey }[] = [
@@ -30,10 +32,14 @@ const CONCLUSIONS: { value: Conclusion; label: MessageKey }[] = [
   { value: "insufficient", label: "result.conclusion.insufficient" },
 ];
 
-/** The result as a number in the unit of the way of testing or as a text, with its conclusion when the sample's
- * regulation is compared, as the web's result form takes it. */
+/** The result by the way's result type, as the web's result form takes it: a number in the unit of the way, whose kind
+ * follows the LOD and LOQ and the tester may change, or a description; with its conclusion when the sample's
+ * regulation is compared. */
 export function ResultForm({
   unit,
+  nature,
+  lod,
+  loq,
   comparisonRequested,
   result,
   busy,
@@ -41,6 +47,9 @@ export function ResultForm({
   onCancel,
 }: Readonly<{
   unit: string;
+  nature: ResultNature;
+  lod: number | null;
+  loq: number | null;
   comparisonRequested: boolean;
   result?: Result;
   busy: boolean;
@@ -48,29 +57,49 @@ export function ResultForm({
   onCancel?: () => void;
 }>) {
   const t = useT();
-  const [kind, setKind] = useState<Kind>(result?.value_text ? "text" : "number");
+  const locale = useLocale();
+  const describing = nature === "descriptive" || result?.kind === "descriptive";
   const [number, setNumber] = useState(
     result?.value === null || result?.value === undefined ? "" : typedNumber(result.value, result.decimals),
+  );
+  const [kind, setKind] = useState<QuantitativeKind | null>(
+    result?.kind && result.kind !== "descriptive" ? result.kind : null,
   );
   const [text, setText] = useState(result?.value_text ?? "");
   const [conclusion, setConclusion] = useState<Conclusion | null>(result?.conclusion ?? null);
   const [invalid, setInvalid] = useState<string | null>(null);
+  const kinds = KINDS.filter((option) => option.value !== "below_loq" || loq !== null);
+
+  function changeNumber(typed: string) {
+    setNumber(typed);
+    const parsed = parseNumber(typed);
+    if (parsed) {
+      setKind(suggestKind(parsed.value, lod, loq));
+    }
+  }
+
+  function measurement(): ResultEntry | string {
+    const parsed = number.trim() ? parseNumber(number) : null;
+    if (number.trim() && !parsed) {
+      return t("result.invalidNumber");
+    }
+    if (kind === "below_loq" || kind === "not_detected") {
+      return parsed ? { value: parsed.value, decimals: parsed.decimals, kind } : { value: null, kind };
+    }
+    if (!parsed) {
+      return t("result.missingResult");
+    }
+    return { value: parsed.value, decimals: parsed.decimals, kind: "measured" };
+  }
 
   function entry(): ResultEntry | string {
-    let entered: ResultEntry;
-    if (kind === "number") {
-      const parsed = parseNumber(number);
-      if (!parsed) {
-        return t("result.invalidNumber");
-      }
-      entered = { value: parsed.value, decimals: parsed.decimals, value_text: null };
+    let entered: ResultEntry | string;
+    if (describing) {
+      entered = text.trim() ? { value_text: text.trim() } : t("result.missingText");
     } else {
-      if (!text.trim()) {
-        return t("result.missingText");
-      }
-      entered = { value_text: text.trim() };
+      entered = measurement();
     }
-    if (!comparisonRequested) {
+    if (typeof entered === "string" || !comparisonRequested) {
       return entered;
     }
     return conclusion ? { ...entered, conclusion } : t("result.missingConclusion");
@@ -86,35 +115,56 @@ export function ResultForm({
     onSubmit(entered);
   }
 
+  function printed(): string | null {
+    if (kind === "below_loq" && loq !== null) {
+      return `< ${limitText(loq, unit, locale)}`;
+    }
+    if (kind === "not_detected") {
+      return lod === null
+        ? t("result.notDetectedText")
+        : t("result.notDetectedLodText", { lod: limitText(lod, unit, locale) });
+    }
+    return null;
+  }
+
+  const printedText = describing ? null : printed();
   return (
     <View style={styles.form}>
-      <Choices options={KINDS} chosen={kind} onChoose={setKind} />
-      {kind === "number" ? (
+      {describing ? (
         <View style={styles.field}>
-          <Text style={shared.label}>{t("result.value", { unit })}</Text>
+          <Text style={shared.label}>{t("result.description")}</Text>
           <TextInput
-            accessibilityLabel={t("result.value", { unit })}
-            testID="result-value"
-            placeholder="0,000"
-            placeholderTextColor={colors.textMuted}
-            keyboardType="decimal-pad"
-            style={[shared.input, styles.number]}
-            value={number}
-            onChangeText={setNumber}
-          />
-        </View>
-      ) : (
-        <View style={styles.field}>
-          <Text style={shared.label}>{t("result.textValue")}</Text>
-          <TextInput
-            accessibilityLabel={t("result.textValue")}
-            placeholder={t("result.textHint")}
+            accessibilityLabel={t("result.description")}
+            testID="result-description"
+            placeholder={t("result.descriptionHint")}
             placeholderTextColor={colors.textMuted}
             style={shared.input}
             value={text}
             onChangeText={setText}
           />
         </View>
+      ) : (
+        <>
+          <View style={styles.field}>
+            <Text style={shared.label}>{t("result.value", { unit })}</Text>
+            <TextInput
+              accessibilityLabel={t("result.value", { unit })}
+              testID="result-value"
+              placeholder="0,000"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="decimal-pad"
+              style={[shared.input, styles.number]}
+              value={number}
+              onChangeText={changeNumber}
+            />
+          </View>
+          <Choices options={kinds} chosen={kind} onChoose={setKind} />
+          {printedText && (
+            <Text style={shared.detail} testID="result-printed">
+              {t("result.printed", { text: printedText })}
+            </Text>
+          )}
+        </>
       )}
       {comparisonRequested && (
         <View style={styles.field}>

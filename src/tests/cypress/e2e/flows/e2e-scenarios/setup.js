@@ -6,7 +6,7 @@ import { CUSTOMERS, orderAt, payAdvance, pickupDay } from "../wf-01-order-to-tes
 import { signedRecord } from "../wf-02-sample-reception/setup";
 import { book } from "../wf-03-testing-scheduling/setup";
 import { PARAMETERS as SUBCONTRACTED, inDays } from "../wf-05-outsourced-testing/setup";
-import { assignToTester, reviewPdf, reviewPdfDownload, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
+import { assignToTester, reviewPdf, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
 
 export const SALES = "demo.sales";
 export const HEAD_OF_SALES = "demo.head_of_sales";
@@ -36,16 +36,16 @@ function pricedLines(order) {
   ]);
 }
 
-// Sales records the order's one sample of bottled water and puts every priced line on it.
-export const addBottledWater = helper("addBottledWater", function addBottledWater(order) {
-  return refAs(SALES, "sol_demo.demo_sample_type_bottled_water").then(({ id: sampleTypeId }) =>
+// Sales records the order's one sample of domestic water and puts every priced line on it.
+export const addDomesticWater = helper("addDomesticWater", function addDomesticWater(order) {
+  return refAs(SALES, "sol_demo.demo_sample_type_domestic_water").then(({ id: sampleTypeId }) =>
     callAs(SALES, "medilab.order.sample", "create", [
-      { order_id: order.id, customer_sample_name: `Bottled water ${order.id}`, sample_type_id: sampleTypeId, physical_state: "liquid" },
+      { order_id: order.id, customer_sample_name: `Domestic water ${order.id}`, sample_type_id: sampleTypeId, physical_state: "liquid" },
     ]).then((sampleId) => pricedLines(order).then((ids) => callAs(SALES, "sale.order.line", "write", [ids, { sample_id: sampleId, sample_type_id: sampleTypeId }]))),
   );
 });
 
-// A claimed portal order for one bottled water sample, whose quotation Sales sent: with a full advance paid by `method`,
+// A claimed portal order for one domestic water sample, whose quotation Sales sent: with a full advance paid by `method`,
 // or without an advance by the Head of Sales. `way` is the external ID of the way of testing Sales selects for lead.
 export const sentQuotation = helper("sentQuotation", function sentQuotation({ customer = CUSTOMERS.nuocSach, advance = true, method = "bank_transfer", way, regulation } = {}) {
   return orderAt("claimed", { customer, advance }).then((order) => {
@@ -200,9 +200,8 @@ export function labHeadIssues(report) {
   });
   cy.signInAs("lab_head");
   cy.openRecord(report);
-  reviewPdfDownload(report);
-  cy.signRecord("action_request_sign", { confirm: true });
-  cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
+  cy.signReviewedReport();
+  cy.get(".modal:visible").should("not.exist");
   return cy.then(() => cy.wrap(prepared, { log: false }));
 }
 
@@ -243,7 +242,7 @@ export const confirmPayments = helper("confirmPayments", function confirmPayment
 });
 
 // Sales creates an order for Nước Uống Sạch at the counter on the order form: lead, collected tomorrow, on one sample of
-// bottled water. Yields the order.
+// domestic water. Yields the order.
 export function counterOrder() {
   cy.signInAs("sales");
   newRecord("/odoo/lab-orders");
@@ -256,7 +255,7 @@ export function counterOrder() {
   save();
   return cy.location("pathname").then((path) => {
     const order = { model: "sale.order", id: Number(path.split("/").pop()) };
-    return addBottledWater(order).then(() => order);
+    return addDomesticWater(order).then(() => order);
   });
 }
 

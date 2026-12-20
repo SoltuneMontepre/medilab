@@ -48,6 +48,10 @@ includes:
     taskfile: tools/taskfiles/payos.taskfile.yml
     dir: .
     flatten: true
+  method-texts:
+    taskfile: tools/taskfiles/method-texts.taskfile.yml
+    dir: .
+    flatten: true
   brevo:
     taskfile: tools/taskfiles/brevo.taskfile.yml
     dir: .

@@ -89,5 +89,5 @@ Contact details and people's names in the scope headers were left out, and the P
 
 ## Related documents
 
-- [Administrator features: catalog](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44)
+- [Administrator features: catalog](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28-us-ad41-us-ad44-us-ad45)
 - [Glossaries](../../glossaries.md)
