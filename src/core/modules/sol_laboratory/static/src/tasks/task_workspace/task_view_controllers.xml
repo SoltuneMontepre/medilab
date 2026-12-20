@@ -27,6 +27,22 @@
         <xpath expr="//Layout" position="after">
             <t t-call="sol_laboratory.TaskViewDrawerHost"/>
         </xpath>
+        <xpath expr="//t[@t-component='this.props.Renderer']" position="before">
+            <div t-if="this.isGroupedByRequest" class="o_ml_tw_req_order" role="group" aria-label="Order of the test requests">
+                <span class="o_ml_tw_req_order_label">Requests</span>
+                <div class="btn-group btn-group-sm">
+                    <t t-foreach="this.requestOrderOptions" t-as="option" t-key="option.value">
+                        <button type="button" class="btn"
+                                t-att-class="option.value === this.requestOrder.value ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-aria-pressed="option.value === this.requestOrder.value ? 'true' : 'false'"
+                                t-on-click="() => this.setRequestOrder(option.value)">
+                            <i class="oi me-1" t-att-data-icon="option.icon" aria-hidden="true"/>
+                            <span t-out="option.label"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+        </xpath>
     </t>
 
     <t t-name="sol_laboratory.TaskKanbanView" t-inherit="web.KanbanView" t-inherit-mode="primary">

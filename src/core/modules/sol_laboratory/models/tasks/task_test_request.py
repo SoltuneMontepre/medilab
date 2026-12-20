@@ -9,6 +9,17 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 
+REQUEST_GROUPBY = "test_request_id"
+# The context key the task list sends with the Requests option it shows while grouped by test request.
+REQUEST_GROUP_ORDER_KEY = "request_group_order"
+REQUEST_GROUP_DEFAULT = "recent"
+# The order of the request groups for each option; tasks on no request come last.
+REQUEST_GROUP_ORDERS = {
+    "recent": "test_request_date:max DESC NULLS LAST, test_request_id:max DESC NULLS LAST",
+    "urgent": "test_request_due:min ASC NULLS LAST, test_request_id:max DESC NULLS LAST",
+    "oldest": "test_request_date:max ASC NULLS LAST, test_request_id:max ASC NULLS LAST",
+}
+
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task as TaskTestRequestBase
 else:
@@ -29,11 +40,32 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
             index="btree_not_null",
             string="Test Request",
         )
+        # The date the task's test request was made.
+        test_request_date = fields.Date(related="test_request_id.request_date", store=True, aggregator="max")
+        # When the task's test request is due: its expected return date, or else the date the customer wants.
+        test_request_due = fields.Date(
+            compute="_compute_test_request_due", compute_sudo=True, store=True, aggregator="min"
+        )
 
     @api.depends("document_model", "document_id")
     def _compute_test_request_id(self):
         for task in self:
             task.test_request_id = task._document_test_request()
+
+    @api.depends("test_request_id.committed_date", "test_request_id.requested_date")
+    def _compute_test_request_due(self):
+        for task in self:
+            request = task.test_request_id
+            task.test_request_due = request.committed_date or request.requested_date
+
+    @api.model
+    def _get_read_group_order(self, dict_order, groupby, aggregates):
+        """Grouped by test request, the requests come in the order the list's Requests option asks for: the newest
+        first by default, the soonest due or the oldest. The tasks in each request keep the list's own order."""
+        order = REQUEST_GROUP_ORDERS.get(self.env.context.get(REQUEST_GROUP_ORDER_KEY) or REQUEST_GROUP_DEFAULT)
+        if list(groupby)[:1] == [REQUEST_GROUPBY] and order:
+            return ", ".join([order, *groupby])
+        return super()._get_read_group_order(dict_order, groupby, aggregates)
 
     @api.model
     def test_request_summary(self, request_ids):

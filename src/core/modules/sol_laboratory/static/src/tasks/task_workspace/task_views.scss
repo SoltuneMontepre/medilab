@@ -1340,3 +1340,16 @@ $ml-tw-avatar-palettes: (
     gap: 0.25rem;
     color: $text-muted;
 }
+
+.o_ml_tw_req_order {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+
+    .o_ml_tw_req_order_label {
+        color: $text-muted;
+        font-weight: 600;
+    }
+}

@@ -21461,6 +21461,7 @@ msgstr "Giờ xin dời đến"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_requests
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
 msgid "Requests"
 msgstr "Yêu Cầu"
 
@@ -32078,3 +32079,27 @@ msgstr "Yêu cầu ngày %s"
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
 msgid "Open %s"
 msgstr "Mở %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Newest"
+msgstr "Mới nhất"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Most urgent"
+msgstr "Gấp nhất"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
+msgid "Oldest"
+msgstr "Cũ nhất"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.xml:0
+msgid "Order of the test requests"
+msgstr "Thứ tự các yêu cầu thử nghiệm"

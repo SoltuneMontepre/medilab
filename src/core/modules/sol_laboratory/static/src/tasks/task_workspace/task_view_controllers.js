@@ -2,6 +2,7 @@ import { onMounted, onWillUnmount, proxy, useEffect } from "@odoo/owl";
 import { deserializeDate, formatDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
+import { browser } from "@web/core/browser/browser";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -203,6 +204,9 @@ function attachTaskDrawer(controller, getIds, reloadView) {
 
 const TEST_REQUEST_FIELD = "test_request_id";
 const TEST_REQUEST_MODEL = "medilab.test.request";
+const REQUEST_ORDER_KEY = "request_group_order";
+const REQUEST_ORDER_STORAGE = "sol_laboratory.task_request_group_order";
+const REQUEST_ORDERS = ["recent", "urgent", "oldest"];
 
 // A test request's group tells how many of its tasks are done, counting the done ones a filter hides, when the request
 // is due and when it was made, and opens the request.
@@ -313,6 +317,35 @@ export class TaskListController extends ListController {
             () => collectLoadedIds(this.model.root),
             () => this.model.root.load(),
         );
+        const stored = browser.localStorage.getItem(REQUEST_ORDER_STORAGE);
+        this.requestOrder = proxy({ value: REQUEST_ORDERS.includes(stored) ? stored : REQUEST_ORDERS[0] });
+        // Every load, including the search's, carries the Requests option the person chose.
+        const load = this.model.load.bind(this.model);
+        this.model.load = (params = {}) => {
+            const context = params.context || this.model.config?.context || {};
+            return load({ ...params, context: { ...context, [REQUEST_ORDER_KEY]: this.requestOrder.value } });
+        };
+    }
+
+    get requestOrderOptions() {
+        return [
+            { value: "recent", label: _t("Newest"), icon: "schedule" },
+            { value: "urgent", label: _t("Most urgent"), icon: "priority_high" },
+            { value: "oldest", label: _t("Oldest"), icon: "history" },
+        ];
+    }
+
+    get isGroupedByRequest() {
+        return this.model.root?.groupBy?.[0]?.split(":")[0] === TEST_REQUEST_FIELD;
+    }
+
+    async setRequestOrder(value) {
+        if (value === this.requestOrder.value) {
+            return;
+        }
+        this.requestOrder.value = value;
+        browser.localStorage.setItem(REQUEST_ORDER_STORAGE, value);
+        await this.model.load();
     }
 
     evalViewModifier(modifier) {

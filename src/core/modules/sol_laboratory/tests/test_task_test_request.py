@@ -51,3 +51,23 @@ class TestTaskTestRequest(SchedulingCase):
         self.assertEqual((summary["done"], summary["total"]), (1, 1))
         self.assertEqual(summary["due"], "2030-01-15")
         self.assertTrue(summary["can_open"])
+
+    def test_request_groups_come_newest_first_or_most_urgent_first(self):
+        older, newer = self.test, self.new_test()
+        tasks = self.testing_task(older) | self.testing_task(newer)
+        older.sample_id.request_id.write({"request_date": "2030-01-01", "committed_date": "2030-01-05"})
+        newer.sample_id.request_id.write({"request_date": "2030-01-03", "committed_date": "2030-01-20"})
+        domain = [("id", "in", tasks.ids)]
+
+        def requests(option):
+            groups = (
+                self.env[MODEL_TASK]
+                .with_context(request_group_order=option)
+                .web_read_group(domain, ["test_request_id"], ["__count"])["groups"]
+            )
+            return [group["test_request_id"][0] for group in groups]
+
+        newest, oldest = newer.sample_id.request_id.id, older.sample_id.request_id.id
+        self.assertEqual(requests(None), [newest, oldest])
+        self.assertEqual(requests("oldest"), [oldest, newest])
+        self.assertEqual(requests("urgent"), [oldest, newest])
