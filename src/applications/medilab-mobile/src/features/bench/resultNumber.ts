@@ -19,7 +19,12 @@ export function parseNumber(typed: string): { value: number; decimals: number } 
 
 /** The value with its decimals, and never fewer than it was measured with, so changing a draft keeps its value. */
 export function typedNumber(value: number, decimals: number): string {
-  const written = String(value);
-  const measured = written.includes("e") ? decimals : (written.split(".")[1]?.length ?? 0);
-  return value.toFixed(Math.min(Math.max(decimals, measured), MOST_DECIMALS));
+  return value.toFixed(Math.min(Math.max(decimals, measuredDecimals(value)), MOST_DECIMALS));
+}
+
+/** The decimals the value is written with, also when JavaScript writes it with an exponent, such as 9 for 1.23e-7. */
+export function measuredDecimals(value: number): number {
+  const [mantissa, exponent] = String(value).split("e");
+  const written = mantissa.split(".")[1]?.length ?? 0;
+  return Math.max(written - Number(exponent ?? 0), 0);
 }

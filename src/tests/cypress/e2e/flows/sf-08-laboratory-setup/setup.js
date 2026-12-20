@@ -10,7 +10,7 @@ const COMPANY = "sol_demo.demo_res_partner_nuoc_sach";
 const CONTACT = "sol_demo.demo_res_partner_hoa";
 
 export const BACKUP_PERSON = "sol_demo.demo_person_backup_signer";
-export const REGULATION = "sol_demo.demo_regulation_qcvn_6_1";
+export const REGULATION = "sol_demo.demo_regulation_qcvn_01_1_2024";
 // The name of the parameter the main path creates, before its unique suffix.
 export const NEW_PARAMETER = "Arsenic (As)";
 
@@ -43,12 +43,12 @@ export function catalogProduct(field, id) {
   return callAs(ADMINISTRATOR, "product.template", "search", [[[field, "=", id]]], { context: { active_test: false } }).then(([product]) => product);
 }
 
-// A heavy metal tested by Chemistry on bottled water in mg/L, which has no price. Yields `{ id, name }`.
+// A heavy metal tested by Chemistry on domestic water in mg/L, which has no price. Yields `{ id, name }`.
 export function unpricedParameter(name) {
   const ids = {};
   ref("sol_demo.demo_parameter_group_heavy_metals").then((id) => (ids.group = id));
   ref("sol_demo.demo_hr_department_chemistry").then((id) => (ids.department = id));
-  ref("sol_demo.demo_sample_type_bottled_water").then((id) => (ids.water = id));
+  ref("sol_demo.demo_sample_type_domestic_water").then((id) => (ids.water = id));
   ref("sol_demo.demo_measurement_unit_mg_l").then((id) => (ids.unit = id));
   callAs(ADMINISTRATOR, "medilab.testing.method", "search", [[["code", "=", "SMEWW 3113B:2023"]]]).then(([id]) => (ids.method = id));
   return cy
@@ -75,7 +75,7 @@ export function unpricedParameter(name) {
     .then(() => ({ id: ids.parameter, name }));
 }
 
-// A heavy metal tested by Chemistry on bottled water in mg/L, with the given price at VAT 10%. Yields `{ id, name, price }`.
+// A heavy metal tested by Chemistry on domestic water in mg/L, with the given price at VAT 10%. Yields `{ id, name, price }`.
 export function pricedParameter(name) {
   return unpricedParameter(name).then((parameter) =>
     ref("sol_demo.demo_tax_vat10")
@@ -84,11 +84,11 @@ export function pricedParameter(name) {
   );
 }
 
-// A confirmed request of Nước Uống Sạch with one bottled water sample compared with QCVN 6-1:2010/BYT and tested for
+// A confirmed request of Nước Uống Sạch with one domestic water sample compared with QCVN 01-1:2024/BYT and tested for
 // the parameter, received and assigned to the tester. Receiving and assigning belong to WF-02 and WF-03. Yields the
 // sample test as `{ model, id }`.
 export function assignedTest(parameterId) {
-  return assignedSampleTest(parameterId, { name: unique("Nước uống đóng chai"), regulation: REGULATION }).then(({ test }) => ({
+  return assignedSampleTest(parameterId, { name: unique("Nước sinh hoạt"), regulation: REGULATION }).then(({ test }) => ({
     model: "medilab.sample.test",
     id: test,
   }));
@@ -158,7 +158,7 @@ export function clearBackupRoles() {
     .then((grants) => grants.length && callAs(ADMINISTRATOR, "medilab.role.grant", "unlink", [grants]));
 }
 
-// Removes the limits the main path added to the regulation of bottled water.
+// Removes the limits the main path added to the regulation of domestic water.
 export function clearNewLimits() {
   return ref(REGULATION)
     .then((regulation) =>

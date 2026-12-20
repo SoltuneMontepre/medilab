@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from odoo.addons.sol_laboratory.constants.catalog import KIND_ACCREDITATION
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_RISK_ASSESSMENT,
@@ -39,11 +40,14 @@ class AccreditationRiskAssessment(models.Model, AccreditationRiskAssessmentBase)
             required=True,
             ondelete="restrict",
             index=True,
-            domain="[('renewal_pending', '=', True)]",
+            domain="[('renewal_pending', '=', True), ('kind', '=', 'accreditation')]",
         )
-        # The certificate that renews it; it must be active and valid on the day of approval.
+        # The accreditation that renews it; it must be active and valid on the day of approval.
         renewed_certificate_id = fields.Many2one(
-            MODEL_ACCREDITATION_CERTIFICATE, string="Renewed Certificate", ondelete="restrict"
+            MODEL_ACCREDITATION_CERTIFICATE,
+            string="Renewed Certificate",
+            ondelete="restrict",
+            domain="[('kind', '=', 'accreditation')]",
         )
         # How the lapse affects the results entered during it, and what was done about it.
         assessment = fields.Text(required=True)
@@ -135,6 +139,12 @@ class AccreditationRiskAssessment(models.Model, AccreditationRiskAssessmentBase)
         renewed = self.renewed_certificate_id
         if not renewed:
             return self.env._("Choose the certificate that renews %s before approving.", lapsed.code)
+        if renewed.kind != KIND_ACCREDITATION:
+            return self.env._(
+                "%(renewed)s is not an accreditation, so it cannot renew the accreditation %(lapsed)s.",
+                renewed=renewed.code,
+                lapsed=lapsed.code,
+            )
         valid = renewed.active and (not renewed.valid_from or renewed.valid_from <= today)
         valid = valid and (not renewed.valid_until or renewed.valid_until >= today)
         if not valid:

@@ -3,6 +3,7 @@ from unittest.mock import patch
 from lxml import etree
 
 from odoo.exceptions import AccessError
+from odoo.fields import Command
 from odoo.tests import Form, tagged
 from odoo.tests.form import O2MProxy
 
@@ -204,14 +205,18 @@ class TestAlternativeFlowFixes(SchedulingCase):
         return request, samples
 
     def test_counter_receipt_fills_the_draft_that_lists_the_sample_and_keeps_drafts_per_receiver(self):
-        request, samples = self.counter_samples(3)
+        request, samples = self.counter_samples(4)
         records = self.env[MODEL_HANDOVER_RECORD]
-        listing = records.create(
-            {"request_id": request.id, "handed_over_by_name": "Customer", "received_by_id": self.head.id}
-        )
-        listing._list_samples(samples[0])
-        newer = records.create(
-            {"request_id": request.id, "handed_over_by_name": "Customer", "received_by_id": self.head.id}
+        listing, newer = records.create(
+            [
+                {
+                    "request_id": request.id,
+                    "handed_over_by_name": "Customer",
+                    "received_by_id": self.head.id,
+                    "sample_ids": [Command.create({"sample_id": sample.id})],
+                }
+                for sample in (samples[0], samples[3])
+            ]
         )
         samples.write({"received_count": 2, "packaging_type_id": self.packaging.id, "condition": "good"})
 
@@ -219,10 +224,10 @@ class TestAlternativeFlowFixes(SchedulingCase):
         self.assertEqual(listing.sample_ids.sample_id, samples[0])
         self.assertEqual(listing.sample_ids.actual_count, 2)
         self.assertEqual(listing.sample_ids.condition, "good")
-        self.assertFalse(newer.sample_ids)
+        self.assertEqual(newer.sample_ids.sample_id, samples[3])
 
         records._ensure_counter_handover(request, samples[1], receiver=self.head)
-        self.assertEqual(newer.sample_ids.sample_id, samples[1])
+        self.assertEqual(newer.sample_ids.sample_id, samples[1] | samples[3])
 
         own = records._ensure_counter_handover(request, samples[2], receiver=self.delivery_person)
         self.assertEqual(own.received_by_id, self.delivery_person)

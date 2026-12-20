@@ -54,7 +54,7 @@
         "states": ["draft", "signing"],
         "permission": "read",
         "who": "People who read prepared report PDFs, the lab head",
-        "other": "Review PDF shows while a prepared PDF waits for review; a banner says when it no longer matches its template or the records and a new one is prepared shortly."
+        "other": "Review PDF shows while a prepared PDF waits for review and opens it with Sign and Reject beside it; a banner says when it no longer matches its template or the records and a new one is prepared shortly."
       },
       "roles": ["lab-head"],
       "result": "The prepared PDF with its report number opens for review; it is not issued and not digitally signed.",
@@ -140,18 +140,20 @@
         "en": ["sign the test report", "where do I sign the report", "approve and issue the report", "sign the PDF I reviewed"],
         "vi": ["ký phiếu kết quả", "ky phieu ket qua", "ký ở đâu trên phiếu kết quả", "ky o dau tren phieu ket qua", "duyệt và phát hành phiếu", "duyet va phat hanh phieu"]
       },
-      "target": {"kind": "button", "name": "action_request_sign"},
+      "target": {"kind": "button", "name": "action_open_candidate"},
       "conditions": {
         "states": ["draft", "signing"],
         "permission": "sign",
         "who": "A person who holds the role of the report chain's next level, the Lab head level, or of a later level",
-        "other": "Every result of the request must be approved and a current prepared PDF with its signature box must wait; Sign signs the PDF that was current when the form opened, asks to confirm, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes. It needs a signature image and a signing authenticator on My Signature (user menu)."
+        "other": "Every result of the request must be approved and a current prepared PDF with its signature box must wait; Sign is in the Review PDF window beside Reject; it signs the PDF shown there, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes. It needs a signature image and a signing authenticator on My Signature (user menu)."
       },
       "roles": ["lab-head"],
       "result": "The signature is recorded; after the last level it is stamped on the prepared PDF, which is digitally signed by VNPT SmartCA when digital signing is on, stored, and the report is issued and the customer told; while VNPT SmartCA fails the report waits as Pending Digital Signing.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/testing/test_report_review_views.xml",
         "sol_laboratory/views/system/signing_confirmation_views.xml",
+        "sol_laboratory/models/testing/test_report_review.py:action_sign",
         "sol_laboratory/models/testing/test_report.py:_approval_check_actor",
         "sol_laboratory/models/testing/test_report_issue.py:_check_signable_candidate",
         "sol_laboratory/models/testing/test_report_issue.py:_release",

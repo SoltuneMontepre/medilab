@@ -64,6 +64,7 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
         "accreditation_unlocked_at",
         "result_ids.is_replaced",
         "booking_ids.status",
+        "booking_ids.method_id",
     )
     def _compute_standards_html(self):
         for test in self:
@@ -83,7 +84,8 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
         test = self.sudo()
         result = (result.sudo() if result else None) or test._latest_result()
         way = result.parameter_method_id if result else test.way_id
-        method = way.method_id or test._steps_method()
+        # Before a result, the method is the one whose steps the test shows, so the panel says it has none only then.
+        method = (way.method_id if result else None) or test._steps_method()
         regulation = test.sample_id.regulation_id
         lod, loq, unit = test._detection_limits(result, way)
         limit = test._limit(result)
@@ -98,6 +100,7 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             "regulation_name": regulation.name or "",
             "comparison": comparison,
             "limit": test._limit_text(limit) if comparison else "",
+            "limit_clause": test._limit_clause() if comparison else "",
             "lod": test._number(lod, unit),
             "loq": test._number(loq, unit),
             "warnings": test._lapse_warnings(result)
@@ -224,6 +227,15 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             limit.unit_id,
         )
 
+    def _limit_clause(self):
+        """The clause of the regulation that sets the limit for the test's parameter on its sample type."""
+        self.ensure_one()
+        sample = self.sample_id.sudo()
+        limit = sample.regulation_id.limit_ids.filtered(
+            lambda line: line.parameter_id == self.parameter_id and line.sample_type_id == sample.sample_type_id
+        )[:1]
+        return limit.clause or ""
+
     def _limit_text(self, limit):
         if not limit:
             return ""
@@ -345,9 +357,16 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
                 regulation += Markup(" · ") + escape(standards["regulation_name"])
             row(self.env._("Regulation"), regulation)
             if standards["comparison"]:
-                row(self.env._("Limit"), escape(standards["limit"] or self.env._("No limit for this sample type")))
+                shown = escape(standards["limit"] or self.env._("No limit for this sample type"))
+                if standards["limit_clause"]:
+                    shown += Markup(" · ") + link(
+                        "regulations", standards["regulation_id"], self.env._("Clause %s", standards["limit_clause"])
+                    )
+                row(self.env._("Limit"), shown)
             else:
                 row(self.env._("Limit"), escape(self.env._("This parameter is not compared with the regulation")))
+        else:
+            row(self.env._("Regulation"), escape(self.env._("None requested for this sample")))
         if standards["lod"] or standards["loq"]:
             row(self.env._("LOD / LOQ"), escape(f"{standards['lod'] or '–'} / {standards['loq'] or '–'}"))
         if not rows:

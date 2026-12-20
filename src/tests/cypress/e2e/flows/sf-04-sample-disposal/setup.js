@@ -9,7 +9,7 @@ export const TESTER = "demo.tester";
 // Each demo sample type with the physical state of its samples.
 export const SAMPLE_TYPES = {
   // Kept for 30 days, then poured into the drain.
-  bottledWater: { xmlId: "sol_demo.demo_sample_type_bottled_water", physicalState: "liquid" },
+  domesticWater: { xmlId: "sol_demo.demo_sample_type_domestic_water", physicalState: "liquid" },
   // Not kept; disposed of as organic waste.
   cabbage: { xmlId: "sol_demo.demo_sample_type_cabbage", physicalState: "solid" },
   // Not kept, with no disposal method.
@@ -70,7 +70,7 @@ export function reportedSample(sampleType, { retainedFor } = {}) {
 // A sample of a test request sample delivery staff cancelled before it arrived.
 export function cancelledSample() {
   let sample;
-  return newSample(SAMPLE_TYPES.bottledWater)
+  return newSample(SAMPLE_TYPES.domesticWater)
     .then((created) => {
       sample = created;
       return callAs(STAFF, "medilab.sample", "read", [[sample.id], ["request_id"]]);

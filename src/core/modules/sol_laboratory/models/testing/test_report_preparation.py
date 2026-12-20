@@ -17,11 +17,13 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
     MODEL_TEST_REPORT_CANDIDATE,
     MODEL_TEST_REPORT_DRAFT,
+    MODEL_TEST_REPORT_REVIEW,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import (
     ARCHIVED,
     AVAILABLE,
+    CANDIDATE_ISSUED,
     CANDIDATE_PRINT_CONTEXT,
     CANDIDATE_REVIEW,
     DOCUMENT_TEST_REPORT,
@@ -35,7 +37,11 @@ from odoo.addons.sol_laboratory.constants.signing import (
     VERIFICATION_QR_PIXELS,
     VERIFY_PATH,
 )
-from odoo.addons.sol_laboratory.constants.xml_ids import REPORT_DRAFTS_FOLDER, TEST_REPORT_REPORT
+from odoo.addons.sol_laboratory.constants.xml_ids import (
+    REPORT_DRAFTS_FOLDER,
+    TEST_REPORT_REPORT,
+    TEST_RESULT_READER_GROUP,
+)
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, PRINT_LANGS, file_stem
 from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx, report_stamp
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_configured
@@ -105,6 +111,15 @@ class TestReport(models.Model, TestReportBase):
         # True when the installation has ONLYOFFICE, so the PDF is converted from a template version's DOCX; without
         # it, Odoo's own report renders the PDF and template versions do not apply.
         uses_templates = fields.Boolean(compute="_compute_uses_templates")
+        # The results the report shows: the versions its issued PDF prints once it is issued, so a later correction
+        # does not change what an issued version shows, and the reported results before.
+        printed_result_ids = fields.Many2many(
+            MODEL_TEST_RESULT,
+            string="Results",
+            compute="_compute_printed_result_ids",
+            compute_sudo=True,
+            groups=TEST_RESULT_READER_GROUP,
+        )
 
     _draft_file_unique = models.Constraint("UNIQUE(draft_file_id)", "A DOCX draft belongs to one test report.")
 
@@ -119,6 +134,14 @@ class TestReport(models.Model, TestReportBase):
 
     def _compute_uses_templates(self):
         self.uses_templates = is_editing_service_configured()
+
+    @api.depends("status", "result_ids", "candidate_ids.status", "candidate_ids.result_ids")
+    def _compute_printed_result_ids(self):
+        for report in self:
+            issued = report.candidate_ids.filtered(lambda candidate: candidate.status == CANDIDATE_ISSUED)[:1]
+            printed = issued.result_ids if report.status in ISSUED_STATUSES else issued.result_ids.browse()
+            # A report issued without a prepared PDF on record keeps no list of its own.
+            report.printed_result_ids = printed or report.result_ids
 
     def _candidate(self):
         """The prepared PDF waiting for review and signature; none once the report is issued."""
@@ -377,12 +400,19 @@ class TestReport(models.Model, TestReportBase):
             )
 
     def action_open_candidate(self):
-        """Show the PDF waiting for review."""
+        """Show the PDF waiting for review, from where the lab head signs or rejects it."""
         self.ensure_one()
-        candidate = self._candidate()
-        if not candidate:
+        if not self._candidate():
             raise UserError(self.env._("The report has no PDF waiting for review."))
-        return candidate.with_env(self.env).action_open()
+        review = self.env[MODEL_TEST_REPORT_REVIEW].create({"report_id": self.id})
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Review the Report"),
+            "res_model": MODEL_TEST_REPORT_REVIEW,
+            "res_id": review.id,
+            "view_mode": "form",
+            "target": "new",
+        }
 
     def action_reject(self, reason, results=None):
         result = super().action_reject(reason, results)
@@ -427,10 +457,11 @@ class TestReport(models.Model, TestReportBase):
         report = self.sudo()
         env = report._print_env()
         results = report.result_ids.sorted("id")
-        marks = report._print_marks(results.parameter_method_id)
+        marks = report._print_marks(results)
         samples = []
         for sample, own in sorted(results.grouped("sample_id").items(), key=lambda item: item[0].code):
-            started = sorted(filter(None, own.mapped("started_at")))
+            # A result without a recorded start, such as one measured without a booking, started when it was entered.
+            starts = [start for result in own if (start := result.started_at or result.entered_at)]
             compared = any(own.mapped("comparison_requested"))
             samples.append(
                 {
@@ -450,12 +481,12 @@ class TestReport(models.Model, TestReportBase):
                     )
                     if sample.condition
                     else "",
-                    "analysis_started": format_date(env, report._laboratory_day(started[0])) if started else "",
+                    "analysis_started": format_date(env, report._laboratory_day(min(starts))) if starts else "",
                     "conclusion": report._print_conclusion(own),
                     "basis": report._print_basis(own),
                     "decision_rule": report._print_decision_rule(own),
                     "rows": [
-                        report._print_row(result, marks.get(result.parameter_method_id, ""), env, compared)
+                        report._print_row(result, marks.get(result, ""), env, compared)
                         for result in own
                     ],
                 }

@@ -46,6 +46,22 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
     });
   });
 
+  it("shows sales every button of a sent quotation clear of its status bar, with no empty divider", () => {
+    orderAt("sent").then((order) => {
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      cy.get(".o_statusbar_buttons button[name=action_sales_cancel]:visible").then(([cancel]) => {
+        const button = cancel.getBoundingClientRect();
+        cy.get(".o_form_statusbar .o_statusbar_status button:visible").each(([item]) => {
+          const box = item.getBoundingClientRect();
+          const apart = box.right <= button.left || box.left >= button.right || box.bottom <= button.top || box.top >= button.bottom;
+          expect(apart, `"${item.innerText}" clear of Cancel`).to.equal(true);
+        });
+      });
+      cy.get(".o_form_statusbar .vr").should("not.exist");
+    });
+  });
+
   it("TC-F06-01 lets sales give a line and the whole quotation a discount before sending it", () => {
     orderAt("claimed").then((order) => {
       cy.signInAs("sales");
@@ -177,7 +193,7 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
         read: readOrder(order, ["order_status", "quotation_follow_up"]),
         // The Send Quotation button checks the order before its dialog opens.
         action: () => cy.get(".o_statusbar_buttons button[name=action_send_quotation]:visible").click(),
-        message: "Chọn loại mẫu cho các mục sau trước khi gửi báo giá:",
+        message: "Chọn loại mẫu trong thẻ Mẫu Dự Kiến cho các mục sau trước khi gửi báo giá:",
       });
     });
   });

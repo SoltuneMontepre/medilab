@@ -14,7 +14,7 @@ export const PARAMETERS = {
   ph: "sol_demo.demo_test_parameter_ph",
 };
 
-// A passing value of each parameter, within QCVN 6-1, which does not limit pH.
+// A passing value of each parameter, within QCVN 01-1:2024/BYT.
 const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.cadmium]: 0.001, [PARAMETERS.ph]: 7.2 };
 
 // Resolves external IDs as the administrator into `{ xmlId: id }`.
@@ -92,7 +92,7 @@ export const approveTests = helper("approveTests", function approveTests(testIds
 });
 
 // A test request of Nước Uống Sạch whose results are all approved, with its draft report, as `{ request, report }`.
-// `samples` lists the parameters of each bottled water sample; `cancel` names parameters whose test the head of
+// `samples` lists the parameters of each domestic water sample; `cancel` names parameters whose test the head of
 // department cancels instead. MediLab then prepares the report's PDF in the background; `reviewPdf` waits for it.
 export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.cadmium]], cancel = [] } = {}) {
   let ids;
@@ -104,9 +104,9 @@ export const draftReport = helper("draftReport", function draftReport({ samples 
       return confirmedRequest({
         customer: "sol_demo.demo_customer_nuoc_sach",
         samples: samples.map((parameters, index) => ({
-          name: `Nước đóng chai ${index + 1}`,
-          sampleType: "sol_demo.demo_sample_type_bottled_water",
-          regulation: "sol_demo.demo_regulation_qcvn_6_1",
+          name: `Nước sinh hoạt ${index + 1}`,
+          sampleType: "sol_demo.demo_sample_type_domestic_water",
+          regulation: "sol_demo.demo_regulation_qcvn_01_1_2024",
           tests: parameters.map((parameter) => ({ parameter })),
         })),
       });
@@ -195,16 +195,20 @@ export const reviewPdf = helper("reviewPdf", function reviewPdf(report) {
   });
 });
 
-// The lab head's Review PDF on the open report downloads the prepared PDF in place, as Print Draft does, so no popup is
-// blocked. Yields the address it downloads.
-export function reviewPdfDownload(report) {
-  cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_candidate]:visible").should("exist");
-  return callAs(LAB_HEAD, "medilab.test.report", "action_open_candidate", [[report.id]]).then((action) => {
-    expect(action.target).to.equal("self");
-    expect(action.url).to.match(/^\/web\/content\/\d+\?download=true$/);
-    cy.request(action.url).its("headers.content-type").should("contain", "application/pdf");
-    return cy.wrap(action.url, { log: false });
-  });
+// The lab head's Review PDF on the open report opens one window with the prepared PDF, from where they sign or reject
+// the report. Yields the address the window shows the PDF from.
+export function reviewPdfWindow() {
+  cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_candidate]:visible").should("have.length", 1).click();
+  cy.get(".modal:visible .modal-footer button[name=action_reject]").should("exist");
+  return cy
+    .get(".modal:visible .o_field_widget[name=pdf] iframe")
+    .invoke("attr", "src")
+    .then((src) => {
+      const file = new URL(src, "http://localhost").searchParams.get("file");
+      expect(file, "the PDF of the review").to.contain("model=medilab.test.report.review").and.to.contain("field=pdf");
+      cy.request(file).its("headers.content-type").should("contain", "application/pdf");
+      return cy.wrap(file, { log: false });
+    });
 }
 
 // The body of the rendered report, as the signed-in user prints it.

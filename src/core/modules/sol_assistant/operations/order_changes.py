@@ -22,7 +22,6 @@ from odoo.addons.sol_assistant.constants.commerce import (
     MODEL_ORDER_LINE,
     MODEL_PRODUCT,
     MODEL_QUOTATION_SEND,
-    PAYMENT_METHODS,
     QUOTATION_DIALOG,
 )
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
@@ -98,11 +97,6 @@ DETAILS = {
     "collection_note": {"type": "string", "description": "What the customer tells collection staff"},
 }
 PAYMENT_ARGUMENTS = {
-    "payment_method": {
-        "type": "string",
-        "enum": list(PAYMENT_METHODS),
-        "description": "How the customer pays, only when the person says it",
-    },
     "advance": {
         "type": "string",
         "enum": list(ADVANCE_MODES),
@@ -119,12 +113,11 @@ PAYMENT_ARGUMENTS = {
     },
 }
 PAYMENT_NOT_GUESSED = (
-    " Pass only the payment terms the person gives, such as 50% in advance by transfer; one they did not say, such as "
+    " Pass only the payment terms the person gives, such as 50% in advance; one they did not say, such as "
     "when the rest is due, is left out and stays as the order has it."
 )
 # The order's payment fields the Send quotation dialog sets, by argument.
 PAYMENT_FIELDS = {
-    "payment_method": "payment_method",
     "advance": "advance_mode",
     "advance_value": "advance_value",
     "balance_due": "balance_due",
@@ -747,12 +740,9 @@ def payment_choices(env, order, arguments):
     """The payment the quotation asks, from the arguments or else as the order has it; a choice neither gives is
     asked, never filled in."""
     values = payment_values(env, order, arguments)
-    method = values.get("payment_method", order.payment_method)
     advance = values.get("advance_mode", order.advance_mode)
-    if not method or not advance:
-        raise OperationRefused(
-            env._("Ask the person how the customer pays and how much of it in advance; neither is filled in.")
-        )
+    if not advance:
+        raise OperationRefused(env._("Ask the person how much of it the customer pays in advance; it is not filled in."))
     if advance in ("percentage", "fixed") and not values.get("advance_value", order.advance_value):
         raise OperationRefused(env._("Ask the person for the advance's percentage or amount."))
     return values

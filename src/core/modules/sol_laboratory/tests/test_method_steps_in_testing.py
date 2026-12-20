@@ -205,12 +205,31 @@ class TestMethodStepsInTesting(PlanProposesOnly, SchedulingCase):
 
         self.assertEqual(self.seen(task, self.runner) + self.seen(booking, self.runner), [[], []])
 
-    def test_a_test_without_a_way_of_testing_or_a_booked_method_shows_no_steps(self):
+    def test_a_test_without_a_chosen_way_or_a_booked_method_shows_the_steps_of_its_default_way(self):
         (self.fast | self.slow).write({"status": "under_repair"})
         test, task, booking = self.proposed()
+        expected = [(1, 15), (2, 480), (3, 30)]
 
         self.assertFalse(booking.method_id)
-        self.assertEqual(self.seen(task, self.runner) + self.seen(test, self.tester), [[], []])
+        self.assertFalse(test.parameter_method_id)
+        self.assertEqual(test.way_id.method_id, self.method)
+        for seen in self.seen(task, self.runner) + self.seen(test, self.tester):
+            self.assertEqual([(number, minutes) for number, minutes, _instruction, _note in seen], expected)
+        detail = self.as_person(task, self.runner)._mobile_detail()
+        self.assertEqual([step["minutes"] for step in detail["steps"]], [15, 480, 30])
+        self.assertTrue(test._standards()["has_steps"])
+
+    def test_the_standards_say_a_booked_method_without_steps_has_none(self):
+        test, task, booking = self.proposed()
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": self.parameter.id, "method_id": self.stepless.id, "department_id": self.department.id}
+        )
+        booking.method_id = way.method_id
+
+        self.assertEqual(self.seen(task, self.runner), [[]])
+        standards = test._standards()
+        self.assertEqual((standards["method_code"], standards["has_steps"]), ("TCVN 9996:2026", False))
+        self.assertFalse(test.method_has_steps)
 
     def test_other_tasks_show_no_steps(self):
         test, _task, _booking = self.run_test()

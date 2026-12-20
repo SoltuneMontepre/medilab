@@ -24,8 +24,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLING_REQUIREMENT,
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_PARAMETER,
+    MODEL_TEST_RESULT,
     MODEL_TESTING_METHOD,
 )
+from odoo.addons.sol_laboratory.constants.results import NATURE_QUANTITATIVE, RESULT_NATURES
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_parameter_method as ParameterMethodBase
@@ -61,6 +63,11 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         department_id = fields.Many2one(MODEL_DEPARTMENT, ondelete="restrict", index=True, domain=DEPARTMENT_DOMAIN)
         # True when its results may be negative, such as a redox potential or a temperature in °C.
         allows_negative = fields.Boolean(string="Negative Results")
+        # Whether its results are numbers, entered as a measured value, below the LOQ or not detected, or descriptions,
+        # such as a colour or an odour; locked once a result uses the way.
+        result_nature = fields.Selection(
+            RESULT_NATURES, string="Result Type", required=True, default=NATURE_QUANTITATIVE
+        )
         # Minutes a booking of the way takes when its method is linked to no machine, covering preparation, measurement
         # and time to repeat a failed measurement; empty when a machine link gives it. It follows the total of its
         # method's steps and can be adjusted. An in-house way whose method has no machine cannot be booked without it.
@@ -93,11 +100,12 @@ class ParameterMethod(models.Model, ParameterMethodBase):
             steps = way.method_id.step_ids
             if steps:
                 way.duration_minutes = sum(steps.mapped("duration_minutes"))
+
     _turnaround_not_negative = models.Constraint("CHECK(turnaround_days >= 0)", "A turnaround cannot be negative.")
     _capacity_positive = models.Constraint("CHECK(capacity >= 1)", "A way of testing holds at least one sample.")
 
     @api.depends("parameter_id", "method_id", "subcontractor_id")
-    @api.depends_context(WAY_BY_METHOD)
+    @api.depends_context(WAY_BY_METHOD, "lang")
     def _compute_display_name(self):
         by_method = self.env.context.get(WAY_BY_METHOD)
         for pair in self:
@@ -143,6 +151,8 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         # Saved from the parameter, another way may become the default in the same save, so the parameter checks it.
         if vals.get("active") is False and self.env.context.get(DEFAULTS_CHECKED_BY_PARAMETER) is not DEFAULTS_CHECKED:
             self._refuse_archiving_defaults()
+        if "result_nature" in vals:
+            self._refuse_nature_change(vals["result_nature"])
         result = super().write(vals)
         if "active" in vals:
             # The unique index only counts active ways, so an archived way must be saved before a replacement is; a
@@ -170,6 +180,23 @@ class ParameterMethod(models.Model, ParameterMethodBase):
             format_list(self.env, self.mapped("display_name")),
         )
 
+    def _refuse_nature_change(self, nature):
+        # Results are entered by the way's type, so it changes only while no result uses the way.
+        results = self.env[MODEL_TEST_RESULT].sudo()
+        used = self.filtered(
+            lambda way: (
+                way.result_nature != nature
+                and bool(results.search_count([("parameter_method_id", "=", way.id)], limit=1))
+            )
+        )
+        if used:
+            raise UserError(
+                self.env._(
+                    "Results use %s, so whether its results are numbers or descriptions is locked.",
+                    format_list(self.env, used.mapped("display_name")),
+                )
+            )
+
     def _refuse_archiving_defaults(self):
         defaults = self.applicability_ids.filtered("is_default")
         if defaults:
@@ -180,6 +207,20 @@ class ParameterMethod(models.Model, ParameterMethodBase):
                     format_list(self.env, defaults.mapped("display_name")),
                 )
             )
+
+    def action_edit_subcontracted(self):
+        """Open the way in a dialog from its subcontractor's Parameters tab, with the subcontractor kept, so the way is
+        saved on its own and needs no right on the subcontractor."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.display_name,
+            "res_model": MODEL_PARAMETER_METHOD,
+            "res_id": self.id,
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {"default_subcontractor_id": self.subcontractor_id.id},
+        }
 
     def _applicability(self, sample_type):
         """The way's unit, detection limits and decimals on the sample type; empty when it does not apply to it."""
@@ -216,8 +257,10 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         reason = self._unavailable_reason()
         if reason:
             return reason
-        stated = self.env[MODEL_SAMPLING_REQUIREMENT].sudo().search_count(
-            [("method_id", "=", self.method_id.id), ("sample_type_id", "=", sample_type.id)], limit=1
+        stated = (
+            self.env[MODEL_SAMPLING_REQUIREMENT]
+            .sudo()
+            .search_count([("method_id", "=", self.method_id.id), ("sample_type_id", "=", sample_type.id)], limit=1)
         )
         if not stated:
             return self.env._(

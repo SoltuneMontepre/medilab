@@ -34,7 +34,7 @@ export function machineFixture({ tests = 1, book = tests, machines = 1, capacity
   register(fixture);
   const refs = {
     department: "sol_demo.demo_hr_department_chemistry",
-    sampleType: "sol_demo.demo_sample_type_bottled_water",
+    sampleType: "sol_demo.demo_sample_type_domestic_water",
     customer: "sol_demo.demo_customer_green_farm",
     group: "sol_demo.demo_parameter_group_heavy_metals",
     field: "sol_demo.demo_testing_field_chemistry",

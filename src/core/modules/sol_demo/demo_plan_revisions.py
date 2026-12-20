@@ -2,7 +2,6 @@ from datetime import date, datetime, timedelta
 
 from odoo import fields
 from odoo.fields import Command
-from odoo.tools import SQL
 
 from .demo_orders import _xml_id
 from .demo_results import hand_over, unlock_outside_accreditation
@@ -20,7 +19,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TEST_PARAMETER,
     MODEL_TEST_REQUEST,
-    MODEL_TESTING_METHOD,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.type_values import value_as
@@ -30,29 +28,21 @@ RUN = timedelta(hours=4)
 URGENT_REASON = "Khách hàng cần kết quả để thông quan lô hàng."
 DUE_REASON = "Khách hàng đã xác nhận ngày cần kết quả với bộ phận kinh doanh."
 OVERTIME_REASON = "Kết quả khẩn không được làm chậm các mẫu đã nhận trước."
-VIETNAMESE = "vi_VN"
 # Working days of a single-residue gas chromatography test, the price of one test excluding VAT and the day it applies
 # from, as the other demo prices.
 GC_TURNAROUND = 5
 GC_PRICE = 450000
 GC_PRICE_FROM = date(2025, 1, 1)
 GC_TESTER_TITLE = "Thử nghiệm viên"
-# The Vietnamese name of the method of each scenario's parameter, by machine number.
-GC_METHOD_NAMES = {
-    2: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng diazinon bằng sắc ký khí",
-    3: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng malathion bằng sắc ký khí",
-    4: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng fenitrothion bằng sắc ký khí",
-    5: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng profenofos bằng sắc ký khí",
-    6: "Thực phẩm có nguồn gốc thực vật — Xác định dư lượng phenthoate bằng sắc ký khí",
-}
-# (machine number, parameter, method code and name, tester, samples of Z, Y and X, Z and Y due an interval after X,
-# OverTime recorded in it, Z placed by hand)
+# Each scenario tests one organochlorine of VILAS 677 row Hóa 69 by the in-house method H114:2022 on cabbage.
+GC_METHOD = "sol_demo.demo_testing_method_h114"
+GC_LOQ = 0.03
+# (machine number, parameter, tester, samples of Z, Y and X, Z and Y due an interval after X, OverTime recorded in it,
+# Z placed by hand)
 SCENARIOS = (
     (
         2,
-        "Diazinon",
-        "LAB-GC-02",
-        "Foods of plant origin — Determination of diazinon residues by gas chromatography",
+        "Heptachlor",
         "Võ Thị Mai",
         ("Bắp cải VinEco 1 kg, lô 2101", "Bắp cải VinEco 1 kg, lô 2102", "Bắp cải VinEco 1 kg, lô 2103"),
         False,
@@ -61,9 +51,7 @@ SCENARIOS = (
     ),
     (
         3,
-        "Malathion",
-        "LAB-GC-03",
-        "Foods of plant origin — Determination of malathion residues by gas chromatography",
+        "Dieldrin",
         "Bùi Văn Nam",
         ("Bắp cải VinEco 1 kg, lô 2201", "Bắp cải VinEco 1 kg, lô 2202", "Bắp cải VinEco 1 kg, lô 2203"),
         True,
@@ -72,9 +60,7 @@ SCENARIOS = (
     ),
     (
         4,
-        "Fenitrothion",
-        "LAB-GC-04",
-        "Foods of plant origin — Determination of fenitrothion residues by gas chromatography",
+        "Endrin",
         "Đặng Văn Phúc",
         ("Bắp cải VinEco 1 kg, lô 2301", "Bắp cải VinEco 1 kg, lô 2302", "Bắp cải VinEco 1 kg, lô 2303"),
         True,
@@ -83,9 +69,7 @@ SCENARIOS = (
     ),
     (
         6,
-        "Phenthoate",
-        "LAB-GC-06",
-        "Foods of plant origin — Determination of phenthoate residues by gas chromatography",
+        "alpha-Endosulfan",
         "Tạ Văn Khải",
         ("Bắp cải VinEco 1 kg, lô 2601", "Bắp cải VinEco 1 kg, lô 2602", "Bắp cải VinEco 1 kg, lô 2603"),
         True,
@@ -134,9 +118,7 @@ def seed_machine_maintenance(env):
     )
 
 
-def _seed_scenario(
-    env, number, parameter_name, method_code, method_name, tester_name, samples, due_later, overtime, pinned
-):
+def _seed_scenario(env, number, parameter_name, tester_name, samples, due_later, overtime, pinned):
     chemistry = env.ref("sol_demo.demo_hr_department_chemistry")
     head = env.ref("sol_demo.demo_res_users_head_of_chemistry")
     today = fields.Date.today()
@@ -160,27 +142,21 @@ def _seed_scenario(
             ],
         }
     )
-    method = env[MODEL_TESTING_METHOD].create(
-        {"code": method_code, "name": method_name, "field_id": env.ref("sol_demo.demo_testing_field_chemistry").id}
-    )
-    group = env.ref("sol_demo.demo_parameter_group_organophosphates")
+    method = env.ref(GC_METHOD)
+    group = env.ref("sol_demo.demo_parameter_group_organochlorines")
     parameter = env[MODEL_TEST_PARAMETER].create(
         {"name": parameter_name, "group_ids": [Command.set([group.id])], "main_group_id": group.id}
     )
     way = env[MODEL_PARAMETER_METHOD].create(
         {"parameter_id": parameter.id, "method_id": method.id, "department_id": chemistry.id}
     )
-    cabbage = env.ref("sol_demo.demo_sample_type_cabbage")
-    # The method needs what the other pesticide method needs of cabbage.
-    env.ref("sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage").copy({"method_id": method.id})
     env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
         {
             "parameter_id": parameter.id,
             "parameter_method_id": way.id,
-            "sample_type_id": cabbage.id,
+            "sample_type_id": env.ref("sol_demo.demo_sample_type_cabbage").id,
             "unit_id": env.ref("sol_demo.demo_measurement_unit_mg_kg").id,
-            "lod": 0.003,
-            "loq": 0.01,
+            "loq": GC_LOQ,
             "result_decimals": 3,
             "is_default": True,
         }
@@ -237,22 +213,20 @@ def _seed_scenario(
 
 
 def complete_gc_parameter(env, number):
-    """Give the parameter of a GC scenario what every demo parameter has: a turnaround, its method's Vietnamese name, a
-    price, so customers can order it, and the lead of the Pesticide residues team as a second authorized tester; and
-    give its tester a job title. A value already set is kept, and nothing is added twice. The parameter's Vietnamese
-    name, the same as its English one, comes from vi.po."""
+    """Give the parameter of a GC scenario what every demo parameter has: a turnaround, a price, so customers can order
+    it, and the lead of the Pesticide residues team as a second authorized tester; and give its tester a job title. A
+    value already set is kept, and nothing is added twice. The parameter's Vietnamese name, the same as its English
+    one, comes from vi.po."""
     parameter = reference_as(
         env[MODEL_TEST_PARAMETER], f"sol_demo.demo_test_parameter_gc_{number}", raise_if_not_found=False
     )
     if not parameter:
         return
     way = env[MODEL_PARAMETER_METHOD].search(
-        [("parameter_id", "=", parameter.id), ("method_id.code", "=", f"LAB-GC-0{number}")], limit=1
+        [("parameter_id", "=", parameter.id), ("subcontractor_id", "=", False)], limit=1
     )
     if way and not way.turnaround_days:
         way.turnaround_days = GC_TURNAROUND
-    if way and VIETNAMESE in dict(env["res.lang"].get_installed()):
-        _name_in_vietnamese(way.method_id, GC_METHOD_NAMES[number])
     prices = env[MODEL_PARAMETER_PRICE].with_context(active_test=False)
     if not prices.search_count([("parameter_id", "=", parameter.id)]):
         price = prices.create(
@@ -273,22 +247,6 @@ def complete_gc_parameter(env, number):
     tester = reference_as(env[MODEL_PERSON], f"sol_demo.demo_person_gc_{number}_tester", raise_if_not_found=False)
     if tester and not tester.job_title:
         tester.job_title = GC_TESTER_TITLE
-
-
-def _name_in_vietnamese(record, name):
-    """Name the record in Vietnamese unless it has a Vietnamese name other than its English one."""
-    record.flush_recordset(["name"])
-    record.env.cr.execute(
-        SQL(
-            "SELECT name->>%s, name->>'en_US' FROM %s WHERE id = %s",
-            VIETNAMESE,
-            SQL.identifier(record._table),
-            record.id,
-        )
-    )
-    vietnamese, english = record.env.cr.fetchone() or (None, None)
-    if vietnamese != name and vietnamese in (None, english):
-        record.with_context(lang=VIETNAMESE).name = name
 
 
 def _received_test(env, parameter, sample_name, tester, expected_date, due_date=None):

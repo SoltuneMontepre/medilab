@@ -7,7 +7,6 @@ from .common import MasterDataCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CUSTOMER,
     MODEL_PARAMETER_GROUP,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_SAMPLE_TYPE,
     MODEL_SUBCONTRACTOR,
 )
@@ -22,7 +21,6 @@ class TestCodeSequences(MasterDataCase):
             "NCT.": self.env[MODEL_PARAMETER_GROUP].create({"name": "Pesticides"}),
             "LM.": self.env[MODEL_SAMPLE_TYPE].create({"name": "Food"}),
             "CT.": self.create_parameter("Cadmium (Cd)", self.group),
-            "HS.": self.env[MODEL_QUALITY_REGISTRATION].create({"name": "Food testing registration"}),
             "TP.": self.env[MODEL_SUBCONTRACTOR].create({"name": "Northern Testing Laboratory"}),
             "KH.": self.env[MODEL_CUSTOMER].create({"name": "An Phu Beverage Co., Ltd."}),
         }
@@ -40,7 +38,6 @@ class TestCodeSequences(MasterDataCase):
         for model, vals in [
             (MODEL_PARAMETER_GROUP, {"name": "Duplicate"}),
             (MODEL_SAMPLE_TYPE, {"name": "Duplicate"}),
-            (MODEL_QUALITY_REGISTRATION, {"name": "Duplicate"}),
             (MODEL_SUBCONTRACTOR, {"name": "Duplicate"}),
             (MODEL_CUSTOMER, {"name": "Duplicate"}),
         ]:

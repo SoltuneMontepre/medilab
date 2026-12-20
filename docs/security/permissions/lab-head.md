@@ -16,7 +16,11 @@ The lab head keeps the list of parameters each person may test, signs reports an
 
 ## Accreditation
 
-- Unlocks, with a reason, the in-house sample tests of every department that are outside the accreditation scope. Nobody else unlocks them; everyone who reads a sample test reads who unlocked it and why.
+- Unlocks, with a reason, the in-house sample tests of every department that are outside the accreditation scope. Nobody else unlocks them but the administrator, who holds every permission; everyone who reads a sample test reads who unlocked it and why.
+
+## Subcontractors
+
+- Adds a subcontractor's ways of testing, with their sample types, from its Parameters tab and changes them there, without editing the subcontractor.
 
 ## Priority reviews
 
@@ -29,7 +33,7 @@ The lab head keeps the list of parameters each person may test, signs reports an
 ## Onboarding
 
 - Starts, cancels and reviews collection runs, and accepts, edits, rejects and reopens staged records.
-- Creates and edits the accreditation certificates, testing fields, testing methods, sample types, test parameters and ways of testing that accepting changes, and creates the scope lines it adds to a certificate, but does not archive or delete them.
+- Creates and edits the accreditation certificates, testing fields, testing methods, sample types, test parameters, ways of testing and the sample types of ways of testing that accepting changes, and creates the scope lines it adds to a certificate, but does not archive or delete them.
 - Never sees the sources.
 
 ## Related documents

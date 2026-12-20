@@ -1,6 +1,7 @@
-import { callAs } from "../../../../support/odoo";
+import { callAs, refAs } from "../../../../support/odoo";
 import { step } from "../../../../support/steps";
 import { confirmedRequest } from "../../../flows/wf-01-order-to-test-request/setup";
+import { clearBackup } from "../backup-signers/setup";
 
 const ADMIN = "demo.administrator";
 // The groups of the needs-handling list, in the order the board shows them.
@@ -8,15 +9,16 @@ const GROUPS = ["decisions", "overrun", "at_risk", "overdue", "unavailable", "bo
 
 const day = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
-// A confirmed lead order whose expected return date the customer agreed to move to two days ago, so it is overdue.
-function overdueOrder() {
+// A confirmed order, lead by default, whose expected return date the customer agreed to move to two days ago, so it
+// is overdue.
+function overdueOrder(parameters = ["sol_demo.demo_test_parameter_lead"]) {
   return confirmedRequest({
     customer: "sol_demo.demo_customer_green_farm",
     samples: [
       {
-        name: `Nước đóng chai ${Date.now()}`,
-        sampleType: "sol_demo.demo_sample_type_bottled_water",
-        tests: [{ parameter: "sol_demo.demo_test_parameter_lead" }],
+        name: `Nước sinh hoạt ${Date.now()}`,
+        sampleType: "sol_demo.demo_sample_type_domestic_water",
+        tests: parameters.map((parameter) => ({ parameter })),
       },
     ],
     returnDate: day(30),
@@ -41,6 +43,12 @@ function groupKeys() {
 function figure(name) {
   return cy.get(".o_ops_kpi_cell").filter(`:contains("${name}")`);
 }
+
+// The active orders and their open tests that the Active Orders figure shows.
+const activeCounts = ($cell) => ({
+  orders: Number($cell.find(".o_ops_kpi_value").text()),
+  openTests: Number.parseInt($cell.find(".o_ops_kpi_sub").text(), 10),
+});
 
 describe("Operations board", () => {
   let overdueCode;
@@ -114,5 +122,61 @@ describe("Operations board", () => {
     openBoard("tester");
     cy.get(".o_ops_body_personal").should("be.visible");
     cy.get(".o_ops_cc_tabs, .o_ops_kpi_strip").should("not.exist");
+  });
+
+  it("TC-F1117-1 counts only the chosen department's active orders and open tests, as that department's head does", () => {
+    // An order with a Chemistry and a Microbiology test: each department's figure leaves out the other's test.
+    overdueOrder(["sol_demo.demo_test_parameter_lead", "sol_demo.demo_test_parameter_e_coli"]);
+    for (const [head, department] of [
+      ["head_of_chemistry", "sol_demo.demo_hr_department_chemistry"],
+      ["head_of_microbiology", "sol_demo.demo_hr_department_microbiology"],
+    ]) {
+      refAs("demo.lab_head", department)
+        .then(({ id }) => callAs("demo.lab_head", "hr.department", "read", [[id], ["name"]]))
+        .then(([{ name }]) => {
+          step(`The head of ${name} reads the Active Orders figure`);
+          openBoard(head);
+          figure("Active Orders").then(($own) => {
+            const own = activeCounts($own);
+            step(`The Lab Head chooses ${name} and reads the same figure`);
+            openBoard("lab_head");
+            cy.get(".o_ops_cc_select").select(name);
+            figure("Active Orders").should(($cell) => expect(activeCounts($cell)).to.deep.equal(own));
+          });
+        });
+    }
+  });
+
+  it("TC-F1106-5 shows the Lab Head each figure's label and note in full on a phone", () => {
+    cy.viewport(360, 780);
+    openBoard("lab_head");
+    cy.get(".o_ops_kpi_cell").should("have.length", 4);
+    cy.get(".o_ops_kpi_label, .o_ops_kpi_sub").each(($text) => {
+      expect($text[0].scrollWidth, `"${$text.text()}" in full`).to.be.at.most($text[0].clientWidth);
+    });
+    cy.get(".o_ops_kpi_strip").should(($strip) => expect($strip[0].scrollWidth, "the figures fit").to.be.at.most($strip[0].clientWidth));
+  });
+});
+
+describe("Tasks app of someone without a board", () => {
+  it("TC-F1125-1 opens the person's tasks from the app, and each other menu on its own list", () => {
+    // The deputy head of Chemistry, once the head's role they held until a date has ended.
+    clearBackup();
+    cy.signInAs("backup_signer");
+    cy.visit("/odoo");
+    cy.get(`.ml_navbar_apps_btn`).click();
+    cy.get(`.ml_apps_grid [data-menu-xmlid="sol_laboratory.menu_tasks_root"]`).click();
+    cy.location("pathname").should("eq", "/odoo/my-tasks");
+    for (const [path, title] of [
+      ["department-queue", "Department Queue"],
+      ["all-tasks", "All Tasks"],
+    ]) {
+      cy.visit(`/odoo/${path}`);
+      cy.get(".o_list_renderer").should("be.visible");
+      // The list stays: nothing replaces it once its records are read.
+      cy.wait(2000);
+      cy.location("pathname").should("eq", `/odoo/${path}`);
+      cy.get(".o_control_panel .o_last_breadcrumb_item, .o_control_panel .o_breadcrumb").should("contain.text", title);
+    }
   });
 });

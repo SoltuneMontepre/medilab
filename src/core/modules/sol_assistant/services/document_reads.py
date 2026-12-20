@@ -111,11 +111,10 @@ def value_of(record, name, with_time):
 
 
 def row(record, names, with_time):
-    return {
-        "id": record.id,
-        "name": record.display_name or "",
-        **{name: value_of(record, name, with_time) for name in names},
-    }
+    """The record's id, the values of its fields and its name: its own name field when it has one filled, else its
+    display name, so a record whose name is optional, such as a certificate known by its number, is still named."""
+    values = {name: value_of(record, name, with_time) for name in names}
+    return {"id": record.id, **values, "name": values.get("name") or record.display_name or ""}
 
 
 def utc_start(env, day):

@@ -1,3 +1,4 @@
+import { displayZone, showWeekOf } from "../../../support/calendar";
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
@@ -35,7 +36,7 @@ function receiveOnForm(sample, condition, note) {
 function fillHandoverRecord(request, sample, { actual, packaging = "Bottle", listed = true, list = "/odoo/handover-records" } = {}) {
   newRecord(list);
   pick("request_id", request.code);
-  cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+  cy.get(".o_field_widget[name=handed_over_by_name] input").clear().type("Phạm Thị Hoa");
   pick("received_by_id", "Võ Văn Tài");
   if (listed) {
     cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=packaging_type_id]").click();
@@ -106,7 +107,7 @@ describe("WF-02 Sample reception and handover", () => {
       // Staff see the containers expected from the accepted quotation before they record the actual handover.
       openTab("expected_sampling");
       cy.get(".o_field_widget[name=expected_sample_count]").should("contain", "1");
-      cy.get(".o_field_widget[name=expected_sampling_ids] .o_data_row").should("have.length", 1).and("contain", "Polyethylene bottle");
+      cy.get(".o_field_widget[name=expected_sampling_ids] .o_data_row").should("have.length", 1).and("contain", "Polyethylene, polypropylene or FEP bottle");
       choose("physical_state", "Liquid");
       cy.get(".o_field_widget[name=received_quantity]").should("not.exist");
       fillReceipt("Good");
@@ -121,7 +122,7 @@ describe("WF-02 Sample reception and handover", () => {
       step("Staff fill in the handover record, which the customer signs");
       fillHandoverRecord(request, sample, { listed: false, list: () => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords) }).then((record) => {
         // The line shows the containers and amounts expected beside the packaging chosen.
-        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_sampling]").should("contain", "Polyethylene bottle");
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_sampling]").should("contain", "Polyethylene, polypropylene or FEP bottle");
         cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").should("contain", "Bottle");
         callRefused("medilab.test.request", "action_print_labels", [[request.id]]).should("contain", "sign the handover record");
         // The customer signs on the phone of sample delivery staff.
@@ -146,8 +147,8 @@ describe("WF-02 Sample reception and handover", () => {
       search(sample.code);
       cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
       cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
-      // Chemistry alone tests the sample, so the wizard fills it in.
-      cy.get(".modal .o_field_widget[name=department_id] input").should("have.value", "Chemistry");
+      // Chemistry alone tests the sample, so the wizard hands it over there.
+      cy.get(".modal .o_field_widget[name=department_ids] .o_tag").should("have.length", 1).and("contain", "Chemistry");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
@@ -461,7 +462,9 @@ describe("WF-02 Sample reception and handover", () => {
   it("TC-F16-01 shows a planned collection task on the staff's schedule and to-do list, and reminds them before it starts", () => {
     // Sales agree a collection at the first time from 10 minutes on that the staff are free to travel to, inside the
     // reminder lead, and staff take its task.
-    freeAppointment(10).then((appointment) => {
+    let appointment;
+    freeAppointment(10).then((free) => {
+      appointment = free;
       reminderLeadTo(appointment);
       return orderCollectionTask({ appointment });
     }).then(({ request, task }) => {
@@ -471,6 +474,8 @@ describe("WF-02 Sample reception and handover", () => {
         search(task.name);
         cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
+        // From late on the last day of a week, the appointment falls in the next one.
+        displayZone(STAFF).then((zone) => showWeekOf(appointment, zone));
         cy.contains(".fc-event", task.name).should("exist");
 
         refAs("demo.administrator", "sol_laboratory.ir_cron_notifications_remind").then(({ id }) =>
@@ -742,7 +747,7 @@ describe("WF-02 Sample reception and handover", () => {
       pick("request_id", request.code);
       cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", sample.code);
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_count]").should("have.text", "1");
-      cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+      cy.get(".o_field_widget[name=handed_over_by_name] input").clear().type("Phạm Thị Hoa");
       pick("received_by_id", "Võ Văn Tài");
       cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=packaging_type_id]").click();
       pick("packaging_type_id", "Bottle");
@@ -856,15 +861,14 @@ describe("WF-02 feature acceptance criteria", () => {
     const time = (stored) => Date.parse(`${stored.replace(" ", "T")}Z`);
     staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then((request) => {
       const [sample] = request.samples;
-      step("Receiving the sample before its count, packaging and condition are entered is refused");
+      step("Receiving the sample before its packaging is entered is refused");
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
       cy.get(".o_field_widget[name=packaging_type_id].o_field_invalid").should("be.visible");
-      cy.get(".o_field_widget[name=condition].o_field_invalid").should("be.visible");
       callRefused("medilab.sample", "action_receive_entered", [[sample.id]]).should(
         "eq",
-        `Enter the number of physical samples received, their packaging and the condition of ${sample.code}.`,
+        `Enter the number of physical samples received and their packaging for ${sample.code}.`,
       );
       cy.readRecord(sample, ["status", "condition", "received_at"]).should("include", { status: "expected", condition: false, received_at: false });
 
@@ -939,7 +943,7 @@ describe("WF-02 feature acceptance criteria", () => {
           expect(html).to.match(/Due<\/div>\s*<div[^>]*>[^<]*\d{4}/);
           expect(html).to.match(/<img[^>]+(barcode|qr)/i);
           expect(html).not.to.contain("Nước Uống Sạch");
-          expect(html).not.to.contain("Nước đóng chai");
+          expect(html).not.to.contain("Nước sinh hoạt");
         });
     });
   });

@@ -21,8 +21,9 @@ function leadProduct() {
     .then(([id]) => id);
 }
 
-// An order of demo.customer that demo.sales handles, in the given status, like the completed and open orders sol_demo
-// seeds. Building it through the earlier flows would replay WF-01 to WF-06.
+// An order demo.customer placed on the portal and demo.sales handles, in the given status, like the completed and open
+// orders sol_demo seeds. A Sales-created order would stay hidden from the customer until Sales sent its quotation.
+// Building it through the earlier flows would replay WF-01 to WF-06.
 export function orderIn(status) {
   const ids = {};
   refAs(SALES, COMPANY).then(({ id }) => (ids.company = id));
@@ -31,21 +32,16 @@ export function orderIn(status) {
   callAs(SALES, "res.users", "search", [[["login", "=", SALES]]]).then(([id]) => (ids.sales = id));
   return cy
     .then(() =>
-      callAs(
-        SALES,
-        "sale.order",
-        "create",
-        [
-          {
-            partner_id: ids.contact,
-            customer_id: ids.company,
-            order_status: status,
-            user_id: ids.sales,
-            order_line: [[0, 0, { product_id: ids.product, product_uom_qty: 1 }]],
-          },
-        ],
-        { context: { medilab_sales_order: true } },
-      ),
+      callAs(SALES, "sale.order", "create", [
+        {
+          partner_id: ids.contact,
+          customer_id: ids.company,
+          source: "portal",
+          order_status: status,
+          user_id: ids.sales,
+          order_line: [[0, 0, { product_id: ids.product, product_uom_qty: 1 }]],
+        },
+      ]),
     )
     .then((id) => callAs(SALES, "sale.order", "read", [[id], ["name", "order_status"]]))
     .then(([order]) => {

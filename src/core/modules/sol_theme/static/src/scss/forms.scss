@@ -25,6 +25,19 @@
     max-width: none !important;
   }
 
+  // The presence dot sits on the avatar's top-right corner, centred by half its own size. A field widget is as tall as an
+  // input, which would put the dot half that high above the avatar and over the name beside it, so the dot keeps its own size.
+  .o_employee_avatar .o_field_widget.o_field_hr_presence_status.o_readonly_modifier {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    min-height: 0;
+    padding: 0;
+    line-height: 1;
+  }
+
   // The audit log of a document, a feed like the chatter's: beside the sheet on wide screens, below it on narrow ones.
   .o_audit_aside {
     min-width: 0;
@@ -872,10 +885,14 @@
     border-radius: $ml-radius-surface;
   }
 
+  // The status bar moves under the buttons when both do not fit on one line, so neither covers the other and no
+  // divider is left at the end of a line.
   .o_form_statusbar {
     background-color: $ml-bg;
     border: none;
     flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
     margin-bottom: 0.75rem;
 
     .modal & {
@@ -905,22 +922,8 @@
 
     .o_statusbar_buttons {
       flex-shrink: 0;
-      padding-right: 1rem;
-      margin-right: 1rem;
-      border-right: 1px solid $ml-border;
 
       .btn { white-space: nowrap; }
-
-      &:empty,
-      &:not(:has(.btn)) {
-        padding-right: 0 !important;
-        margin-right: 0 !important;
-        border-right: none !important;
-      }
-    }
-
-    &:not(:has(.o_statusbar_status)) .o_statusbar_buttons {
-      border-right: none !important;
     }
 
     .o_field_statusbar {

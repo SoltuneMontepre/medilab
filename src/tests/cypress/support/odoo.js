@@ -43,9 +43,13 @@ export function signIn(login) {
       },
     );
     cy.visit("/web", { log: logged() });
-    return cy.location("pathname", { log: logged() }).should("match", /^\/(odoo|my)(\/|$)/);
+    // A portal user reads the portal in their own language, under its prefix such as /vi/my or /en/my.
+    return cy.location("pathname", { log: logged() }).should("match", /^(\/[a-z]{2})?\/(odoo|my)(\/|$)/);
   });
 }
+
+// A visitor who chose English reads a frontend page at its address under /en.
+export const frontendPath = (path) => new RegExp(`^(/[a-z]{2})?${path}$`);
 
 // Sign out through Odoo so in-flight page requests cannot race to initialize a session after clearing cookies.
 export function becomeVisitor() {
@@ -61,6 +65,9 @@ export function becomeVisitor() {
       body: { csrf_token: csrfToken, redirect: "/catalog" },
       log: false,
     }).its("status").should("eq", 303);
+    // A visitor reads Vietnamese unless they choose another language; the specs read the pages in English.
+    // Before the first visit the page is about:blank, so the cookie names the application's host itself.
+    cy.setCookie("frontend_lang", "en_US", { domain: new URL(Cypress.config("baseUrl")).hostname, log: false });
     return cy.visit("/catalog");
   });
 }

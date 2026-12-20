@@ -154,7 +154,7 @@ class TestUnitWf04(ResultCase):
         self.assertIn(f"Result {result._email_reference()} was sent for approval.", str(message.body))
         self.assertEqual(result.check_warning or False, warning)
 
-    def test_wf04_01_a_value_equal_to_the_lod_suggests_the_below_loq_text_and_keeps_the_value(self):
+    def test_wf04_01_a_value_equal_to_the_lod_is_reported_below_the_loq_and_keeps_the_value(self):
         self.applicability.write({"lod": 0.005, "loq": 0.015})
 
         result = self.enter(value=0.005)
@@ -162,9 +162,7 @@ class TestUnitWf04(ResultCase):
         self.assertEqual((result.status, result.is_reported), (STATE_NONE, True))
         self.assertEqual((result.unit_id.name, result.lod, result.loq), ("mg/L", 0.005, 0.015))
         self.assertEqual((result.limit_max_set, result.limit_max, result.limit_unit_id.name), (True, 0.01, "mg/L"))
-        self.assertEqual(result.value_suggestion, "<0.015 mg/L (below LOQ)")
-        self.as_person(result, self.tester).action_use_suggestion()
-        self.assertEqual((result.value_text, result.value), ("<0.015 mg/L (below LOQ)", 0.005))
+        self.assertEqual((result.result_kind, result.value_display, result.value), ("below_loq", "< 0.015 mg/L", 0.005))
 
     def test_wf04_01_starting_the_testing_task_starts_its_booking_test_sample_and_request(self):
         booking = self.schedule(self.test, self.tester)
@@ -215,11 +213,11 @@ class TestUnitWf04(ResultCase):
 
     def test_wf04_02_a_result_without_a_value_is_refused_before_a_signing_code_is_asked(self):
         result = self.enter()
-        result.sudo().write({"value": False, "value_text": False})
+        result.sudo().write({"value": False, "result_kind": False})
 
         message = self.refusal(self.as_person(result, self.tester).action_request_sign)
 
-        self.assertEqual(message, "Enter the result as a number or as a text.")
+        self.assertEqual(message, "Enter the measured value, or report the result below the LOQ or not detected.")
         self.assertEqual(result.status, "none")
 
     def test_wf04_03_the_tester_cannot_withdraw_their_signature_of_an_approved_result(self):

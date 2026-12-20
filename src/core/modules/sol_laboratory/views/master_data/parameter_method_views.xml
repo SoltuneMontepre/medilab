@@ -46,8 +46,13 @@
                         <group>
                             <field name="method_id" />
                             <field name="department_id" invisible="subcontractor_id" required="not subcontractor_id" />
-                            <field name="subcontractor_id" invisible="department_id" />
-                            <field name="allows_negative" />
+                            <field
+                                name="subcontractor_id"
+                                invisible="department_id"
+                                readonly="context.get('default_subcontractor_id')"
+                            />
+                            <field name="result_nature" />
+                            <field name="allows_negative" invisible="result_nature == 'descriptive'" />
                         </group>
                         <group>
                             <field name="turnaround_days" />
@@ -73,5 +78,12 @@
                 </sheet>
             </form>
         </field>
+    </record>
+
+    <record id="action_medilab_parameter_method_subcontracted" model="ir.actions.act_window">
+        <field name="name">Add a Parameter</field>
+        <field name="res_model">medilab.parameter.method</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
     </record>
 </odoo>

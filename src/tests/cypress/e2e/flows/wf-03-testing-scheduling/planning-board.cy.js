@@ -71,6 +71,34 @@ function checkGroups(queue, { searching = false } = {}) {
   });
 }
 
+// Checks that each line's label and lateness read in full and that the labels line up. A slot's start always shows
+// whole, while a machine code longer than the column gives way; the move a test asks for may be longer than its column.
+// Both show whole on hover and in the details.
+function checkLabels(queue, where) {
+  const tests = new Map(queue.map((test) => [test.id, test]));
+  cy.get(".o_plan_item").should(($items) => {
+    const lefts = new Set();
+    for (const item of $items) {
+      const test = tests.get(Number(item.dataset.testId));
+      const label = item.querySelector(".o_plan_status");
+      const start = label.querySelector(".o_plan_status_start");
+      const text = label.querySelector(".text-truncate");
+      const due = item.querySelector(".o_plan_item_due");
+      lefts.add(Math.round(label.getBoundingClientRect().left));
+      if (start) {
+        const inside = start.getBoundingClientRect().right <= label.getBoundingClientRect().right + 1;
+        expect(inside, `${test.code}'s start "${start.textContent}" ${where}`).to.equal(true);
+      } else if (!test.move_request) {
+        expect(text.scrollWidth, `${test.code}'s label "${text.textContent}" ${where}`).to.be.at.most(text.clientWidth);
+      }
+      if (due) {
+        expect(due.scrollWidth, `${test.code}'s lateness "${due.textContent}" ${where}`).to.be.at.most(due.clientWidth);
+      }
+    }
+    expect([...lefts], `the labels line up ${where}`).to.have.length(1);
+  });
+}
+
 describe("F-62 planning board queue", () => {
   it("US-HD24 groups the head's queue by what they do, one line and one status label per test", () => {
     openChemistryBoard("head_of_chemistry").then(({ queue }) => {
@@ -93,6 +121,7 @@ describe("F-62 planning board queue", () => {
       cy.get(".o_plan_groups").should(($groups) => {
         expect($groups[0].scrollWidth, "no line wider than the queue").to.be.at.most($groups[0].clientWidth);
       });
+      checkLabels(queue, "in the queue");
 
       step("A folded group opens on its head and folds again");
       const folded = expectedGroups(queue).find(({ key }) => FOLDED.includes(key));
@@ -116,6 +145,7 @@ describe("F-62 planning board queue", () => {
       cy.get(".o_plan_groups").should(($groups) => {
         expect($groups[0].scrollWidth, "no line wider than the queue beside the details").to.be.at.most($groups[0].clientWidth);
       });
+      checkLabels(queue, "beside the details");
 
       step("The Unassigned filter and a search keep the groups and their counts, and a search opens a folded group");
       const unassigned = queue.filter((test) => !test.tester_id);
@@ -153,6 +183,31 @@ describe("F-62 planning board queue", () => {
         cy.get(".modal-header .btn-close").click();
       });
       cy.get(".modal:visible").should("not.exist");
+    });
+  });
+
+  it("US-HD24 keeps the queue's lines inside their card and an hour of the timeline readable on a phone", () => {
+    cy.viewport(400, 860);
+    openChemistryBoard("head_of_chemistry").then(({ queue }) => {
+      step("Each line stays inside the queue, its label and lateness read in full");
+      cy.get(".o_plan_item").should("have.length.greaterThan", 0);
+      cy.get(".o_plan_groups").should(($groups) => {
+        expect($groups[0].scrollWidth, "no line wider than the queue").to.be.at.most($groups[0].clientWidth);
+      });
+      checkLabels(queue, "on a phone");
+
+      step("Scrolled sideways, the day's timeline keeps at least two hours of track beside the machine names");
+      cy.get(".o_plan_gantt").scrollTo(400, 0, { ensureScrollable: false });
+      cy.get(".o_plan_gantt").should(($gantt) => {
+        const gantt = $gantt[0];
+        const ticks = [...gantt.querySelectorAll(".o_plan_gantt_hours span")].map((tick) => tick.getBoundingClientRect().left);
+        const row = gantt.querySelector(".o_plan_gantt_row");
+        const covered = Math.max(
+          gantt.getBoundingClientRect().left,
+          ...[...row.children].filter((cell) => getComputedStyle(cell).position === "sticky").map((cell) => cell.getBoundingClientRect().right),
+        );
+        expect(gantt.getBoundingClientRect().right - covered, "the hour track in view").to.be.at.least(2 * (ticks[1] - ticks[0]));
+      });
     });
   });
 

@@ -1,4 +1,4 @@
-import { becomeVisitor, callAs, refAs } from "../../../support/odoo";
+import { becomeVisitor, frontendPath, callAs, refAs } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 
 describe("SF-09 customer accounts and profiles (F-03)", () => {
@@ -18,7 +18,7 @@ describe("SF-09 customer accounts and profiles (F-03)", () => {
       cy.get("input[name=street]").type("1 Lê Lợi");
       cy.get("input[name=city]").type("Hồ Chí Minh");
       cy.get("form").filter(":has(input[name=confirm_password])").find("button[type=submit]").click();
-      cy.location("pathname").should("not.eq", "/web/signup");
+      cy.location("pathname").should("not.match", frontendPath("/web/signup"));
       cy.visit("/orders");
       cy.get("body").should("not.contain", order.name || `S${order.id}`);
       cy.request({ url: `/orders/${order.id}`, failOnStatusCode: false })

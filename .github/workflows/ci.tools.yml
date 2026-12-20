@@ -156,6 +156,9 @@ jobs:
               - "tools/scripts/colorize_odoo_logs.py"
               - "tools/scripts/payos_webhook.py"
               - "tools/scripts/test_payos_webhook.py"
+              - "tools/scripts/method_texts.py"
+              - "tools/scripts/test_method_texts.py"
+              - "tools/taskfiles/method-texts.taskfile.yml"
               - "tools/scripts/brevo_webhook.py"
               - "tools/scripts/test_brevo_webhook.py"
               - "tools/scripts/log.sh"
@@ -234,6 +237,10 @@ jobs:
       - name: PayOS webhook registration contracts
         if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
         run: python -m unittest discover -s tools/scripts -p 'test_payos_webhook.py'
+
+      - name: Method texts store contracts
+        if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
+        run: python -m unittest discover -s tools/scripts -p 'test_method_texts.py'
 
       - name: Brevo webhook registration contracts
         if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'

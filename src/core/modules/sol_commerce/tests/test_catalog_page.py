@@ -1,8 +1,10 @@
-from odoo.tests import HttpCase, tagged
+from odoo.tests import tagged
+
+from odoo.addons.sol_laboratory.tests.english_visitor import EnglishVisitor
 
 
 @tagged("post_install", "-at_install")
-class TestCatalogPage(HttpCase):
+class TestCatalogPage(EnglishVisitor):
     """A visitor can open the catalog without signing in."""
 
     def test_visitor_opens_the_catalog(self):

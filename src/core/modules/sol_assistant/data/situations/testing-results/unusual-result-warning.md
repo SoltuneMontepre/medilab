@@ -2,7 +2,7 @@
 Keywords: unusual result, sanity check, sanity warning, usual range, close to the limit, above the limit, below the limit, red, yellow, warning before sending, kết quả thử nghiệm, ket qua thu nghiem, giới hạn quy chuẩn, gioi han quy chuan, quy chuẩn, quy chuan
 
 ## When this applies
-Before a numeric result is sent for approval, it is compared with the approved results of the same parameter, way of testing and sample type, whoever the customer, and with the regulation limit. It warns when there are enough approved results, 10 by default, and the value is more than 3 standard deviations from their mean, or when the value is within 10% of the regulation limit or outside it. A value exactly on the margin warns too. A text result is not checked.
+Before a numeric result is sent for approval, it is compared with the approved results of the same parameter, way of testing and sample type, whoever the customer, and with the regulation limit. It warns when there are enough approved results, 10 by default, and the value is more than 3 standard deviations from their mean, or when the value is within 10% of the regulation limit or outside it. A value exactly on the margin warns too. A result below the LOQ, not detected or described is not checked.
 
 ## What MediLab does by itself
 On the web the result shows its usual range and its regulation limit, and the value is red outside the limit, yellow outside the usual range only and green within the limit. Medilab Mobile shows the reason as a warning. Nothing is sent until the tester sends it.

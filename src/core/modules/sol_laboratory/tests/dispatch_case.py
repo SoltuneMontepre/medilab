@@ -81,7 +81,7 @@ class DispatchCase(ResultCase):
         dispatch.action_receive()
         return dispatch
 
-    def enter_on_portal(self, dispatch, value="", value_text="", user=None):
+    def enter_on_portal(self, dispatch, value="", value_text="", user=None, kind=""):
         user = user or self.northern_user
         dispatches = self.env[MODEL_SUBCONTRACT_DISPATCH].with_user(user)._portal_dispatches(user, dispatch.id)
-        return dispatches._portal_enter_result(self.test.id, value, value_text)
+        return dispatches._portal_enter_result(self.test.id, value, value_text, kind)

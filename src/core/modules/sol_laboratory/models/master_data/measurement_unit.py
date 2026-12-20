@@ -1,6 +1,9 @@
 from typing import TYPE_CHECKING
 
 from odoo import fields, models
+from odoo.exceptions import UserError
+from odoo.fields import Domain
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ARCHIVE_MIXIN,
@@ -8,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCK_MIXIN,
     MODEL_MEASUREMENT_UNIT,
     MODEL_PERMISSION_MIXIN,
+    MODEL_TEST_RESULT,
     MODEL_UNIT_CATEGORY,
 )
 
@@ -37,3 +41,29 @@ class MeasurementUnit(models.Model, MeasurementUnitBase):
 
     _name_unique = models.Constraint("UNIQUE(name)", "A measurement unit with this symbol already exists.")
     _factor_positive = models.Constraint("CHECK(factor > 0)", "The factor of a unit must be greater than zero.")
+
+    def write(self, vals):
+        if "factor" in vals:
+            self._refuse_factor_change(vals["factor"])
+        return super().write(vals)
+
+    def _refuse_factor_change(self, factor):
+        # Conversions read the live factor, so it changes only while no result is expressed or limited in the unit.
+        results = self.env[MODEL_TEST_RESULT].sudo()
+        used = self.filtered(
+            lambda unit: (
+                unit.factor != factor
+                and bool(
+                    results.search_count(
+                        Domain("unit_id", "=", unit.id) | Domain("limit_unit_id", "=", unit.id), limit=1
+                    )
+                )
+            )
+        )
+        if used:
+            raise UserError(
+                self.env._(
+                    "Results use %s, so its factor is locked. Add a replacement unit with the new factor instead.",
+                    format_list(self.env, used.mapped("display_name")),
+                )
+            )

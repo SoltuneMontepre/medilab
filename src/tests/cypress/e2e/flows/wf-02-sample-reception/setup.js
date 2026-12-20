@@ -72,15 +72,15 @@ export function orderCollectionTask({ appointment = false } = {}) {
   });
 }
 
-// A confirmed test request of an order of Nước Uống Sạch, which sample delivery staff receive: one sample of bottled
+// A confirmed test request of an order of Nước Uống Sạch, which sample delivery staff receive: one sample of domestic
 // water per entry of `samples`, each with the given parameters. `expectedDate` is the expected return date Sales agreed
 // with the customer.
 export const staffRequest = helper("staffRequest", function staffRequest({ samples = [[PARAMETERS.lead]], expectedDate = false } = {}) {
   return confirmedRequest({
     customer: "sol_demo.demo_customer_nuoc_sach",
     samples: samples.map((parameters, index) => ({
-      name: `Nước đóng chai ${index + 1}`,
-      sampleType: "sol_demo.demo_sample_type_bottled_water",
+      name: `Nước sinh hoạt ${index + 1}`,
+      sampleType: "sol_demo.demo_sample_type_domestic_water",
       tests: parameters.map((parameter) => ({ parameter })),
     })),
     returnDate: expectedDate,

@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.112.0",
+    "version": "20.0.1.118.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -39,13 +39,11 @@
         "views/master_data/customer_views.xml",
         "views/master_data/location_views.xml",
         "views/master_data/machine_views.xml",
-        "views/master_data/result_file_format_views.xml",
         "views/master_data/measurement_unit_views.xml",
         "views/master_data/packaging_type_views.xml",
         "views/master_data/parameter_authorization_views.xml",
         "views/master_data/parameter_group_views.xml",
         "views/master_data/parameter_method_views.xml",
-        "views/master_data/quality_registration_views.xml",
         "views/master_data/regulation_views.xml",
         "views/master_data/sample_type_views.xml",
         "views/master_data/subcontractor_contact_views.xml",
@@ -163,6 +161,7 @@
         "views/testing/test_report_report.xml",
         "views/testing/test_report_template_change_views.xml",
         "views/testing/test_report_reject_views.xml",
+        "views/testing/test_report_review_views.xml",
         "views/testing/test_report_deliver_views.xml",
         "views/testing/test_report_delivery_start_views.xml",
         "views/testing/test_report_views.xml",
@@ -174,6 +173,7 @@
         "views/testing/testing_statistic_views.xml",
         "views/system/settings_screen_views.xml",
         "views/system/menus.xml",
+        "data/user_home_action_data.xml",
     ],
     "assets": {
         "web._assets_primary_variables": [

@@ -148,7 +148,7 @@ msgstr ""
 
 #. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_accreditation_certificate
-msgid "Accreditation Certificate"
+msgid "Accreditation, Registration or Designation"
 msgstr ""
 
 #. module: sol_onboarding

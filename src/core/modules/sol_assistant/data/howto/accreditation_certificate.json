@@ -1,0 +1,156 @@
+{
+  "document_type": "accreditation_certificate",
+  "model": "medilab.accreditation.certificate",
+  "module": "sol_laboratory",
+  "subject": {
+    "en": "accreditation, registration or designation",
+    "vi": "công nhận, đăng ký và chỉ định"
+  },
+  "screen": null,
+  "entries": [
+    {
+      "id": "accreditation_certificate.set_kind",
+      "phrasings": {
+        "en": [
+          "is this an accreditation, a registration or a designation",
+          "set the kind of registration",
+          "mark it as a designation by a ministry"
+        ],
+        "vi": [
+          "đây là công nhận, đăng ký hay chỉ định",
+          "day la cong nhan, dang ky hay chi dinh",
+          "chọn loại đăng ký",
+          "chon loai dang ky"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "kind"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit accreditations, registrations and designations",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Kind is Accreditation, the default, Testing activity registration, Designation by a ministry, Environmental monitoring eligibility or Other. An in-house test is locked only when no valid scope line of any accreditation, testing activity registration or environmental monitoring eligibility covers it; a designation or another record never locks and only prints its mark.",
+      "source": [
+        "sol_laboratory/views/master_data/accreditation_certificate_views.xml",
+        "sol_laboratory/models/master_data/accreditation_certificate.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accreditation_certificate.upload_file",
+      "phrasings": {
+        "en": [
+          "upload the registration's PDF",
+          "attach the designation decision",
+          "the registration file is missing"
+        ],
+        "vi": [
+          "tải lên file PDF của đăng ký",
+          "tai len file pdf cua dang ky",
+          "đính kèm quyết định chỉ định",
+          "dinh kem quyet dinh chi dinh"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "document_file"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit accreditations, registrations and designations",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The PDF shows beside the record's fields and the missing-file warning goes; only a PDF is accepted.",
+      "source": [
+        "sol_laboratory/views/master_data/accreditation_certificate_views.xml",
+        "sol_laboratory/models/mixins/legal_record_file_mixin.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accreditation_certificate.find",
+      "phrasings": {
+        "en": [
+          "find a registration or designation",
+          "list the designations",
+          "which registrations expire"
+        ],
+        "vi": [
+          "tìm đăng ký hoặc chỉ định",
+          "tim dang ky hoac chi dinh",
+          "danh sách chỉ định",
+          "danh sach chi dinh"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Everyone who works for the laboratory",
+        "other": ""
+      },
+      "roles": [
+        "administrator",
+        "lab-head"
+      ],
+      "result": "Master Data · Legal Records Catalog · Accreditations, Registrations and Designations lists them with their kind; filters find each kind, the expired ones, those without a file and those with lines to confirm, and they can be grouped by kind.",
+      "source": [
+        "sol_laboratory/views/master_data/accreditation_certificate_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accreditation_certificate.confirm_scope_line",
+      "phrasings": {
+        "en": [
+          "a scope line says missing parameter or sample type",
+          "complete a scope line",
+          "why does a line cover nothing"
+        ],
+        "vi": [
+          "dòng phạm vi báo thiếu chỉ tiêu hoặc loại mẫu",
+          "dong pham vi bao thieu chi tieu hoac loai mau",
+          "hoàn thiện dòng phạm vi",
+          "hoan thien dong pham vi"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "scope_line_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit accreditations, registrations and designations",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A line without a parameter or a sample type shows the warning Missing parameter or sample type and covers nothing; adding at least one of each clears the warning, and the line then covers its method, parameters and sample types.",
+      "source": [
+        "sol_laboratory/views/master_data/accreditation_certificate_views.xml",
+        "sol_laboratory/models/master_data/accreditation_scope_line.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

@@ -73,19 +73,7 @@ msgid "Acid cabinet, away from organic substances"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_lead
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr ""
 
@@ -107,16 +95,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_animal_feed
 msgid "Animal feed"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4326
-msgid "Animal feed — Determination of moisture content"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4328_1
-msgid "Animal feed — Determination of nitrogen content"
 msgstr ""
 
 #. module: sol_demo
@@ -147,6 +125,7 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_benzoic_acid
+#: model:medilab.chemical,name:sol_demo.demo_chemical_benzoic_acid
 msgid "Benzoic acid"
 msgstr ""
 
@@ -201,46 +180,17 @@ msgid "Chemistry room"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collected
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting_large
-#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_lettuce
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h114_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_cabbage
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4882_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_cabbage
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h170_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_usp_2022_health_supplements
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
 msgid "Chilled at 2–8 °C"
 msgstr ""
 
@@ -285,23 +235,6 @@ msgid "Cosmetics"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_12974
-msgid "Cosmetics — Detection of Escherichia coli"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_acm_tha_005
-msgid "Cosmetics — Determination of lead and cadmium — GF-AAS method"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_13638
-msgid ""
-"Cosmetics — Enumeration of aerobic mesophilic bacteria — Colony-count "
-"technique"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_cyclamate
 msgid "Cyclamate"
 msgstr ""
@@ -319,22 +252,6 @@ msgstr ""
 #. module: sol_demo
 #: model:ir.actions.server,name:sol_demo.demo_ir_cron_echo_ir_actions_server
 msgid "Demo: echo"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4882
-msgid ""
-"Detection and enumeration of coliforms — Most probable number technique"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_10780_1
-msgid "Detection of Salmonella spp."
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_2
-msgid "Diazinon"
 msgstr ""
 
 #. module: sol_demo
@@ -356,11 +273,6 @@ msgid "Domestic water"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_distilled_water
-msgid "Double-distilled water"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_drinking_water
 msgid "Drinking water"
 msgstr ""
@@ -373,25 +285,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_e_coli
 msgid "E. coli"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6848
-msgid "Enumeration of coliforms — Colony-count technique"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_7924_2
-msgid ""
-"Enumeration of β-glucuronidase-positive Escherichia coli — Colony-count "
-"technique at 44 °C"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_expired
-msgid ""
-"Environmental monitoring registration with the Ministry of Natural Resources"
-" and Environment"
 msgstr ""
 
 #. module: sol_demo
@@ -420,32 +313,10 @@ msgid "Food additives"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_11039_3
-msgid ""
-"Food additives — Detection and enumeration of Escherichia coli and coliforms"
-" — Most probable number technique"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8900_8
-msgid "Food additives — Determination of lead and cadmium — GF-AAS method"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_h170
 msgid ""
 "Food and health supplements — Determination of lead, cadmium, arsenic and "
 "mercury — ICP-OES method"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_valid
-msgid "Food testing registration with the Ministry of Health"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_aoac_999_11
-msgid "Food — Determination of lead and cadmium — GF-AAS method"
 msgstr ""
 
 #. module: sol_demo
@@ -466,14 +337,6 @@ msgid "Food-contact packaging"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_en_15662
-msgid ""
-"Foods of plant origin — Multimethod for the determination of pesticide "
-"residues using GC- and LC-based analysis following acetonitrile extraction "
-"(QuEChERS)"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_fruit_jam
 msgid "Fruit jam"
 msgstr ""
@@ -481,20 +344,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_vegetables
 msgid "Fruit, vegetables and products"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8122
-msgid ""
-"Fruit, vegetables and products — Determination of benzoic acid and sorbic "
-"acid — HPLC-DAD method"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_4
-msgid ""
-"Glass, ceramic and enamelled food-contact packaging — Determination of lead "
-"and cadmium migration in 4% acetic acid — GF-AAS method"
 msgstr ""
 
 #. module: sol_demo
@@ -532,11 +381,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_health_supplements
 msgid "Health supplements"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_usp_2022
-msgid "Health supplements — Detection of Escherichia coli"
 msgstr ""
 
 #. module: sol_demo
@@ -604,11 +448,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_building
 msgid "Main building"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
-msgid "Malathion"
 msgstr ""
 
 #. module: sol_demo
@@ -713,11 +552,6 @@ msgid "Nickel (Ni)"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_nitric_acid
-msgid "Nitric acid 65%"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_nitrite
 msgid "Nitrite (NO₂⁻)"
 msgstr ""
@@ -728,7 +562,6 @@ msgid "Not detected"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_coliforms
 #: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_e_coli
 msgid "Not detected in 250 mL"
 msgstr ""
@@ -779,43 +612,7 @@ msgid "Physicochemical"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h114_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h170_health_supplements
-msgid "Polyethylene bag"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_lead
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collected
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
 msgid "Polyethylene bottle"
 msgstr ""
 
@@ -907,6 +704,7 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_sorbic_acid
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sorbic_acid
 msgid "Sorbic acid"
 msgstr ""
 
@@ -916,25 +714,14 @@ msgstr ""
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_12974_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4882_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_cabbage
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_usp_2022_health_supplements
 msgid "Sterile bag"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
-#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting_large
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
 msgid "Sterile glass bottle"
 msgstr ""
 
@@ -944,20 +731,8 @@ msgid "Store room"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_sulfuric_acid
-msgid "Sulfuric acid 97%"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_surface_water
 msgid "Surface water"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_1
-msgid ""
-"Synthetic resin food-contact packaging — Determination of lead and cadmium —"
-" GF-AAS method"
 msgstr ""
 
 #. module: sol_demo
@@ -1007,11 +782,6 @@ msgid "Veterinary drugs"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_ddvn_v_6_2
-msgid "Vietnamese Pharmacopoeia V — Determination of pH"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.unit.category,name:sol_demo.demo_unit_category_volume
 msgid "Volume"
 msgstr ""
@@ -1027,13 +797,6 @@ msgid "Water"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_2
-msgid ""
-"Water quality — Detection and enumeration of coliform organisms — Multiple "
-"tube (most probable number) method"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6178
 msgid ""
 "Water quality — Determination of nitrite — Molecular absorption "
@@ -1046,42 +809,14 @@ msgid "Water quality — Determination of pH"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_1
-msgid ""
-"Water quality — Enumeration of Escherichia coli and coliform bacteria — "
-"Membrane filtration method"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3113b
-msgid "Water — Determination of lead and cadmium — GF-AAS method"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3112b
-msgid "Water — Determination of mercury — CV-AAS method"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3120
-msgid "Water — Determination of metals — ICP-OES method"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_ph
 msgid "pH"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.chemical,name:sol_demo.demo_chemical_ph_buffer
-msgid "pH buffer solution 7.00"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_acm_tha_005_cosmetics
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_1_plastic_packaging
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
 msgid "Original packaging"
@@ -1089,32 +824,8 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_acm_tha_005_cosmetics
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_1_plastic_packaging
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
 msgid "Room temperature, away from light"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_4
-msgid "Fenitrothion"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_6
-msgid "Phenthoate"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_5
-msgid "Profenofos"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
-msgid "Surface water heavy metals and E. coli"
 msgstr ""
 
 #. module: sol_demo
@@ -1170,4 +881,1662 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.regulation.limit,clause:sol_demo.demo_regulation_limit_qcvn_01_1_2024_mercury
 msgid "Article 4, item 34"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.unit.category,name:sol_demo.demo_unit_category_count
+msgid "Number of articles"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_1
+msgid ""
+"Water quality — Enumeration of Escherichia coli and coliform bacteria — Part"
+" 1: Membrane filtration method for waters with low bacterial background "
+"flora"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6848
+msgid ""
+"Microbiology of food and animal feeding stuffs — Horizontal method for the "
+"enumeration of coliforms — Colony-count technique"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_7924_2
+msgid ""
+"Microbiology of food and animal feeding stuffs — Horizontal method for the "
+"enumeration of β-glucuronidase-positive Escherichia coli — Part 2: Colony-"
+"count technique at 44 °C using 5-bromo-4-chloro-3-indolyl β-D-glucuronide"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4882
+msgid ""
+"Microbiology of food and animal feeding stuffs — Horizontal method for the "
+"detection and enumeration of coliforms — Most probable number technique"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_10780_1
+msgid ""
+"Microbiology of the food chain — Horizontal method for the detection, "
+"enumeration and serotyping of Salmonella — Part 1: Detection of Salmonella "
+"spp."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_11039_3
+msgid ""
+"Food additive - Microbiological analyses - Part 3: Detection and enumeration"
+" of coliforms and E.coli by most probable number technique (Reference "
+"method)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_13638
+msgid ""
+"Cosmetics — Microbiology — Enumeration and detection of aerobic mesophilic "
+"bacteria"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_12974
+msgid "Cosmetics — Microbiology — Detection of Escherichia coli"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3112b
+msgid ""
+"3112 Metals by Cold-Vapor Atomic Absorption Spectrometry — 3112 B Cold-Vapor"
+" Atomic Absorption Spectrometric Method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3113b
+msgid ""
+"3113 Metals by Electrothermal Atomic Absorption Spectrometry — 3113 B "
+"Electrothermal Atomic Absorption Spectrometric Method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3120
+msgid ""
+"3120 Metals by Plasma Emission Spectroscopy — 3120 B Inductively Coupled "
+"Plasma (ICP) Method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8122
+msgid ""
+"Fruit and vegetable products — Determination of benzoic acid and sorbic acid"
+" concentrations — High-performance liquid chromatography method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_aoac_999_11
+msgid ""
+"AOAC Official Method 999.11 — Determination of Lead, Cadmium, Copper, Iron, "
+"and Zinc in Foods — Atomic Absorption Spectrophotometry after Dry Ashing"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8900_8
+msgid ""
+"Food additives — Determination of inorganic components — Part 8: Measurement"
+" of lead and cadmium by graphite furnace atomic absorption spectrometry"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_acm_tha_005
+msgid ""
+"ACM THA 05 — Determination of heavy metals (arsenic, cadmium, lead and "
+"mercury) in cosmetic products"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4326
+msgid ""
+"Animal feeding stuffs — Determination of moisture and other volatile matter "
+"content"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4328_1
+msgid ""
+"Animal feeding stuffs — Determination of nitrogen content and calculation of"
+" crude protein content — Part 1: Kjeldahl method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_1
+msgid ""
+"National technical regulation on safety and hygiene for synthetic resin "
+"implements, containers and packaging in direct contact with foods"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_4
+msgid ""
+"National technical regulation on the safety and hygiene of glass, ceramic, "
+"porcelain and enameled implements, containers and packaging in direct "
+"contact with food"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_9333
+msgid ""
+"Foods — Determination of pesticide residues by gas chromatography mass "
+"spectrometry and liquid chromatography tandem mass spectrometry — QuEChERS "
+"method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_ddvn_v_6_2
+msgid "Vietnamese Pharmacopoeia V — Appendix 6.2 Determination of pH"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting_large
+msgid ""
+"Sterile glass or plastic bottle; with sodium thiosulfate when the water was "
+"treated with an oxidant"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting_large
+msgid ""
+"Cooled at 5 ± 3 °C, not frozen, away from sunlight; analyse within 12 h (18 "
+"h at most)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_membrane
+msgid ""
+"Sterile bottle with sodium thiosulfate (0.1 mL of 18 mg/mL per 100 mL of "
+"bottle volume)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
+msgid "Original sealed packaging or sterile bag"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
+msgid "As labelled by the producer"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_animal_feed
+msgid "Cool and dry"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
+msgid "Room temperature; do not refrigerate or freeze"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collected
+msgid ""
+"Polyethylene or glass bottle, filled completely and stoppered without air"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collected
+msgid "Chilled at 2–8 °C in the dark; measure as soon as possible"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
+msgid "Plastic or borosilicate glass bottle"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
+msgid "Acidified with HNO₃ to pH 1–2; up to 6 months"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
+msgid "Glass bottle"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
+msgid "Chilled at 2–5 °C; analyse within 24 h of sampling"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid_lead
+#: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_collecting
+msgid "Polyethylene, polypropylene or FEP bottle"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid_lead
+#: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_collecting
+msgid "Acidified with HNO₃ to pH 1–2; up to 6 months for Pb and Cd"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
+msgid "High-density polyethylene or PTFE bottle (PFA/FEP for low levels)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
+msgid ""
+"Acidified with HNO₃ to pH 1–2; 6 months for Cd, Cr, Cu, Pb; 1 month for Mn"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
+msgid "Original sealed packaging or clean closed container"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
+msgid "Keep unchanged during transport and storage"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
+msgid "Clean polyethylene bag, edible part"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h114_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
+msgid "Clean polyethylene bag, whole heads"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h170_health_supplements
+msgid "Original sealed packaging"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h170_health_supplements
+msgid "Room temperature, dry, as labelled"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
+msgid "Room temperature, dry, unchanged in transport"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
+msgid "Airtight polyethylene bag"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
+msgid "Keep sealed so moisture does not change; room temperature or cool"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
+msgid "Keep sealed to avoid spoilage and change of composition"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
+msgid ""
+"Original packaging, articles of the same size, shape, colour and decoration"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
+msgid "Room temperature; keep test surfaces clean and untouched"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
+msgid "Room temperature, away from light, as labelled"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_coliforms
+msgid "1 × 250 mL: 1 to 2 bacteria, examine again; more than 2, reject"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_nitric_acid
+msgid "Nitric acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ph_buffer
+msgid "Certified pH buffer solutions"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sulfuric_acid
+msgid "Sulfuric acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_distilled_water
+msgid "Deionised water"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_hydrochloric_acid
+msgid "Hydrochloric acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_cadmium_standard
+msgid "Cadmium standard solution 1000 mg/L"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mercury_standard
+msgid "Mercury(II) chloride"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_element_standards
+msgid "Element standard stock solutions 1000 mg/L"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_reference_standard
+msgid "Certified aqueous reference standard"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_argon
+msgid "Argon"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ammonium_phosphate
+msgid "Ammonium dihydrogen phosphate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_magnesium_nitrate
+msgid "Magnesium nitrate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_chloride
+msgid "Potassium chloride solution 3 mol/L"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_permanganate
+msgid "Potassium permanganate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_persulfate
+msgid "Potassium persulfate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_hydroxylamine_sulfate
+msgid "Hydroxylamine sulfate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_stannous_chloride
+msgid "Tin(II) chloride"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_phosphoric_acid
+msgid "Orthophosphoric acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sulfanilamide
+msgid "4-Aminobenzenesulfonamide"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_naphthylethylenediamine
+msgid "N-(1-Naphthyl)ethylenediamine dihydrochloride"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_nitrite
+msgid "Sodium nitrite"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_acetic_acid
+msgid "Glacial acetic acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_methanol
+msgid "Methanol"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ammonium_acetate
+msgid "Ammonium acetate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_carrez_1
+msgid "Potassium hexacyanoferrate(II) trihydrate (Carrez I)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_carrez_2
+msgid "Zinc sulfate (Carrez II)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_gold_solution
+msgid "Gold solution"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_hydrogen_peroxide
+msgid "Hydrogen peroxide 30%"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_magnesium_sulfate
+msgid "Anhydrous magnesium sulfate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_acetate
+msgid "Anhydrous sodium acetate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_psa
+msgid "PSA sorbent"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_toluene
+msgid "Toluene"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_triphenyl_phosphate
+msgid "Triphenyl phosphate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_pesticide_standards
+msgid "Pesticide reference standards"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_perchloric_acid
+msgid "Perchloric acid 70%"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_acid_washed_sand
+msgid "Acid-washed sand"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_desiccant
+msgid "Desiccant"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_calcium_oxide
+msgid "Calcium oxide"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_potassium_sulfate
+msgid "Potassium sulfate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_copper_sulfate
+msgid "Copper(II) sulfate pentahydrate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_paraffin_wax
+msgid "Paraffin wax"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sucrose
+msgid "Sucrose"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_acetanilide
+msgid "Acetanilide"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_hydroxide
+msgid "Sodium hydroxide"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_boric_acid
+msgid "Boric acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mixed_indicator
+msgid "Methyl red and methylene blue mixed indicator"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_lead_nitrate
+msgid "Lead(II) nitrate"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_cadmium_metal
+msgid "Cadmium metal"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_detergent
+msgid "Acid-free detergent"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_phthalate_buffer
+msgid "Potassium hydrogen phthalate buffer 0.05 M"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_phosphate_buffer
+msgid "Phosphate buffer 0.025 M"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_borate_buffer
+msgid "Sodium tetraborate buffer 0.01 M"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_cca
+msgid "Chromogenic coliform agar (CCA)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_oxidase_reagent
+msgid "Oxidase reagent"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tsa
+msgid "Tryptone soya agar (TSA)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_vrbl
+msgid "Crystal violet neutral red bile lactose agar (VRBL)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_bglb
+msgid "Brilliant green lactose bile broth (BGLB)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_diluent
+msgid "Diluent for microbiological examination"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tbx
+msgid "Tryptone bile glucuronide agar (TBX)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_lst
+msgid "Lauryl sulfate tryptose broth (LST)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_bpw
+msgid "Buffered peptone water"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_rvs
+msgid "Rappaport-Vassiliadis soya broth (RVS)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_msrv
+msgid "Modified semi-solid Rappaport-Vassiliadis agar (MSRV)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mkttn
+msgid "Muller-Kauffmann tetrathionate novobiocin broth (MKTTn)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_xld
+msgid "Xylose lysine deoxycholate agar (XLD)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_nutrient_agar
+msgid "Nutrient agar"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tsi
+msgid "Triple sugar iron agar (TSI)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_urea_agar
+msgid "Christensen urea agar"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_lysine_medium
+msgid "L-Lysine decarboxylation medium"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_onpg
+msgid "β-Galactosidase reagent (ONPG)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_kovacs
+msgid "Kovacs reagent"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_antisera
+msgid "Salmonella antisera"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_ec_broth
+msgid "EC broth"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_emb
+msgid "Levine eosin methylene blue agar (L-EMB)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_pca
+msgid "Plate count agar (PCA)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tryptone_broth
+msgid "Tryptone broth"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_mrvp
+msgid "MR-VP broth"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_koser_citrate
+msgid "Koser citrate broth"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_vp_reagents
+msgid "Voges-Proskauer reagents"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_butterfield
+msgid "Butterfield phosphate buffer"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_methyl_red
+msgid "Methyl red indicator"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_gram_stain
+msgid "Gram stain reagents"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_eugon
+msgid "Eugon LT 100 broth"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_macconkey
+msgid "MacConkey agar"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_tryptone_salt
+msgid "Tryptone sodium chloride solution"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_polysorbate_80
+msgid "Polysorbate 80"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_neutralisers
+msgid "Neutralisers for cosmetics"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_scdlp
+msgid "SCDLP 20 broth"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.chemical,name:sol_demo.demo_chemical_peptone_diluent
+msgid "Peptone diluent 1 g/L"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.service.package,name:sol_demo.demo_service_package_surface_water
+msgid "Surface water heavy metals"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_2
+msgid "Heptachlor"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
+msgid "Dieldrin"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_4
+msgid "Endrin"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_5
+msgid "gamma-BHC"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_6
+msgid "alpha-Endosulfan"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_chromium_vi
+msgid "Chromium (VI)"
+msgstr ""
+
+#. module: sol_demo
+#: model:ir.model,name:sol_demo.model_purchase_order
+msgid "Purchase Order"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.approval.chain,name:sol_demo.demo_approval_chain_purchase_order_signing
+msgid "Purchase order signing"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_chromium_vi_colorimetry
+msgid "Water quality — Determination of chromium(VI) by colorimetry"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_designation
+msgid "Designation as a food testing laboratory serving state management"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_environmental_monitoring
+msgid "Certificate of eligibility for environmental monitoring services"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6187_1_1
+msgid "Mix the sample well; if the count may exceed the countable range, filter a smaller volume or a dilution, never less than 10 mL."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6187_1_2
+msgid "Filter 100 mL of sample, 250 mL for bottled water, through a sterile 0.45 µm membrane."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6187_1_3
+msgid "Lay the membrane on chromogenic coliform agar without trapping air, invert the dish and incubate at (36 ± 2) °C for (21 ± 3) h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6187_1_4
+msgid "Count dark-blue to violet colonies as E. coli and pink to red colonies as presumptive coliforms other than E. coli."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6187_1_5
+msgid "Confirm the pink to red colonies, all or at least 10, with the oxidase test; coliforms are oxidase-negative."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_tcvn_6187_1_5
+msgid "Colonies too small or crowded are first subcultured on tryptone soya agar for (21 ± 3) h at (36 ± 2) °C."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6187_1_6
+msgid "Calculate E. coli and coliforms, the oxidase-negative pink to red colonies plus all blue to violet ones, per 100 mL following TCVN 9716 (ISO 8199)."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_1
+msgid "Prepare the test portion, initial suspension and decimal dilutions as TCVN 6507 (ISO 6887) describes for the product."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_2
+msgid "Pipette 1 mL of the sample or of each chosen dilution into the centre of two Petri dishes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_3
+msgid "Pour about 15 mL of VRBL agar at 44–47 °C within 15 min of making the suspension; mix, let set, then add an overlay of about 4 mL VRBL."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_tcvn_6848_3
+msgid "Include a sterility control plate."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_4
+msgid "Invert the plates and incubate at 30 °C or 37 °C as agreed for (24 ± 2) h; use 30 °C for milk products."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_5
+msgid "On plates with 10 to 150 colonies, count purplish-red colonies of at least 0.5 mm as typical coliforms."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_6
+msgid "Confirm atypical colonies, five of each kind, in brilliant green lactose bile broth at the same temperature for (24 ± 2) h; gas production means coliform."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6848_7
+msgid "Calculate coliforms per g or mL from the retained plates following TCVN 6404 (ISO 7218)."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_7924_2_1
+msgid "Prepare the test portion, the initial suspension (10⁻¹) and further decimal dilutions as TCVN 6507-1 (ISO 6887-1) describes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_7924_2_2
+msgid "Transfer 1 mL of the liquid sample or of the initial suspension, and of each further dilution, into two sterile Petri dishes, with a fresh pipette per dilution."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_7924_2_3
+msgid "Pour about 15 mL of TBX agar cooled to 44–47 °C into each dish within 15 min of inoculation, mix and let set on a cool level surface."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_7924_2_4
+msgid "Incubate the plates at (44 ± 1) °C for 18 h to 24 h; when stressed cells are suspected, first hold them about 4 h at 37 °C."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_tcvn_7924_2_4
+msgid "Never exceed 45 °C."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_7924_2_5
+msgid "Count the typical blue colonies on plates with fewer than 150 typical and fewer than 300 total colonies."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_7924_2_6
+msgid "Calculate CFU per g or mL from two successive dilutions with at least one plate of 15 or more blue colonies, applying the low-count rules when fewer, and report to two significant figures."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4882_1
+msgid "Prepare the test portion, initial suspension and enough decimal dilutions for the last one to give negative tubes, as TCVN 6507 describes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4882_2
+msgid "Inoculate three double-strength lauryl sulfate tryptose broth tubes with 10 mL each, three single-strength tubes with 1 mL each, and three single-strength tubes per further dilution."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4882_3
+msgid "Incubate at the agreed 30 °C or 37 °C for (24 ± 2) h and read for gas; give single-strength tubes without gas a further 24 h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4882_4
+msgid "Subculture every tube showing gas or masking turbidity into brilliant green lactose bile broth with a Durham tube."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4882_5
+msgid "Incubate the confirmation tubes at the same temperature for (24 ± 2) h, a further 24 h when no gas has formed."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4882_6
+msgid "Count the gas-positive confirmation tubes per dilution and read the MPN per g or mL from the TCVN 6404 tables; for detection, report presence or absence in the stated quantity."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_1
+msgid "Mix 25 g of test portion with 225 mL buffered peptone water at room temperature."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_2
+msgid "Pre-enrich at 34–38 °C for (18 ± 2) h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_3
+msgid "Enrich selectively for (24 ± 3) h: 0.1 mL into 10 mL RVS broth, or onto MSRV agar, at 41.5 °C, and 1 mL into 10 mL MKTTn broth at 37 °C."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_4
+msgid "Streak each enrichment onto XLD agar and a second selective agar of the laboratory's choice; incubate XLD at 37 °C for (24 ± 3) h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_5
+msgid "Purify at least one typical colony per plate, up to four more if the first is negative, on nutrient agar at 34–38 °C for (24 ± 3) h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_6
+msgid "Confirm biochemically on TSI agar, urea agar and lysine decarboxylation medium at 37 °C for (24 ± 3) h; β-galactosidase and indole tests are optional."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_7
+msgid "Check self-agglutination in saline, then slide-agglutinate with polyvalent O, Vi and H antisera."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_10780_1_8
+msgid "Interpret the combined results and report Salmonella detected or not detected in the test portion."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_1
+msgid "Weigh 10 g into 90 mL Butterfield phosphate buffer, shake, rest a few minutes, shake again, and make further tenfold dilutions."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_2
+msgid "Inoculate 1 mL into each of three LST tubes for three consecutive dilutions, within 15 min of mixing."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_3
+msgid "Incubate the LST tubes at 35 °C for (48 ± 2) h, reading gas at 24 h and 48 h, for presumptive coliforms."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_4
+msgid "Transfer each gas-positive LST tube to BGLB broth at 35 °C for (48 ± 2) h; gas confirms coliforms."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_5
+msgid "For E. coli, transfer the gas-positive LST tubes to EC broth in a 45.5 °C water bath and read gas at 24 h and 48 h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_6
+msgid "Streak the gas-positive EC tubes on L-EMB agar at 35 °C for 18–24 h, then move typical dark-centred colonies to PCA slants at 35 °C for 18–24 h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_7
+msgid "Gram-stain and run the IMViC tests, indole, Voges-Proskauer, methyl red and citrate, and gas from lactose; E. coli shows biotype ++-- or -+--."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_tcvn_11039_3_7
+msgid "The citrate test takes the longest, (96 ± 2) h; the tests run in parallel."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_11039_3_8
+msgid "Calculate the coliform MPN from the confirmed tubes and report coliforms and E. coli."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_13638_1
+msgid "Make the initial suspension, normally 1:10, from at least 1 g or 1 mL of mixed product in neutralising diluent, with polysorbate 80 for products not miscible with water; plate within 45 min."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_13638_2
+msgid "Make decimal dilutions as needed, normally with at least two dishes per dilution."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_13638_3
+msgid "Plate by pour plate (1 mL with 15–20 mL SCDA at no more than 48 °C), spread plate (at least 0.1 mL) or membrane filtration (0.45 µm or less)."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_13638_4
+msgid "Incubate the plates inverted and aerobically at (32.5 ± 2.5) °C for (72 ± 6) h; read at once or hold them refrigerated for at most 24 h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_13638_5
+msgid "Count plates with 30–300 colonies, membranes with 15–150."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_13638_6
+msgid "Calculate CFU per g or mL, rounded to two significant figures; with no colonies report less than 1/(d × V × S)."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_12974_1
+msgid "Disperse at least 1 g or 1 mL of the mixed product in at least 9 mL of enrichment broth containing a validated neutraliser; use a dispersant such as polysorbate 80 for products not miscible with water and membrane filtration for filterable ones."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_12974_2
+msgid "Incubate the enrichment broth at (32.5 ± 2.5) °C for at least 20 h and at most 72 h."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_12974_3
+msgid "Streak a loopful onto MacConkey agar and incubate it inverted at (32.5 ± 2.5) °C for 24–48 h; look for brick-red colonies."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_12974_4
+msgid "Gram-stain suspect colonies to confirm Gram-negative rods."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_12974_5
+msgid "Subculture suspect colonies on Levine EMB agar at (32.5 ± 2.5) °C for 24–48 h; a metallic sheen or a blue-black appearance indicates E. coli, confirmed by biochemical tests if needed."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_12974_6
+msgid "Report E. coli present or absent in the quantity tested, with the neutraliser and the proof of method suitability."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6492_1
+msgid "Bring the sample bottle and the buffer solutions to the same temperature and record it; prepare the electrode as its maker instructs."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6492_2
+msgid "Calibrate the pH meter at two points with buffers that bracket the expected sample pH, starting with the pH 7 buffer and rinsing the electrode between buffers."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6492_3
+msgid "Check the calibration on fresh portions of buffer; accept it only if the reading is within 0.03 pH of the set value, and record zero point and slope."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6492_4
+msgid "Measure the sample, preferably in its sampling bottle, under the same conditions as the calibration, after a short stir with the stirrer stopped for the reading."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6492_5
+msgid "Rinse the electrode with deionised water between samples and report the pH with the measuring temperature."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3112b_1
+msgid "Prepare fresh mercury standards of 0 to 5 µg/L in water acidified with nitric acid, and set the spectrometer to 253.7 nm with air flowing at 2 L/min through the absorption cell."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3112b_2
+msgid "Put 100 mL of sample, or a dilution with no more than 5 µg/L Hg, the standards and a blank into reaction flasks and add sulfuric and nitric acids."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3112b_3
+msgid "Oxidise with potassium permanganate for at least 15 min, add potassium persulfate and heat for 2 h in a 95 °C water bath, then cool."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3112b_4
+msgid "One flask at a time, reduce the excess permanganate with sodium chloride–hydroxylamine sulfate, add stannous chloride, connect the flask to the aeration train at once and record the peak."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3112b_5
+msgid "Plot peak height against the mercury standards and read the sample concentration from the curve."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6178_1
+msgid "Settle or glass-wool filter turbid samples, then pipette up to 40 mL into a 50 mL volumetric flask and bring it to 40 ± 2 mL with water; prepare a water blank the same way."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6178_2
+msgid "Prepare the calibration series from the 1.00 mg/L nitrite working standard, 0 to 10 mL in nine flasks, each adjusted to 40 mL."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6178_3
+msgid "Add 1.0 mL colour reagent to every flask, make up to the mark, mix and check that the pH is 1.9 ± 0.1; for coloured samples run a duplicate with phosphoric acid instead of the reagent."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6178_4
+msgid "Wait at least 20 min, then read the absorbance at about 540 nm against water in a cell of suitable path length."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_6178_5
+msgid "Subtract the blank and the colour correction, read nitrite nitrogen from the linear calibration graph and convert it to the reporting form."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3113b_1
+msgid "Rinse glassware with 1+1 nitric acid and water, then digest a shaken portion of the sample for total recoverable metals as Section 3030 prescribes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_smeww_3113b_1
+msgid "Do not let the digest boil dry."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3113b_2
+msgid "Transfer the digest to a 100 mL volumetric flask, add the matrix modifier for lead or cadmium, ammonium phosphate with magnesium nitrate, and make up to volume."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3113b_3
+msgid "Set up the graphite furnace with background correction and optimise the drying, charring and atomising temperatures for each element."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3113b_4
+msgid "Calibrate with a blank and at least three fresh standards matched to the sample acid, each injected in triplicate."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3113b_5
+msgid "Inject each sample at least in duplicate; use standard additions unless known-addition recoveries of 85–115% show the matrix is free of interference, and dilute samples above the top standard."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3113b_6
+msgid "Calculate the concentration from the curve or the standard-additions plot, times the dilution factor."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3120_1
+msgid "For dissolved metals filter and acidify the sample; for total metals digest it as Section 3030 prescribes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_smeww_3120_1
+msgid "Let digestion vessels cool before opening them."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3120_2
+msgid "Prepare mixed calibration standards, a calibration blank and a method blank in the same nitric and hydrochloric acid matrix, and an instrument check standard at 2 mg/L."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3120_3
+msgid "Warm up the ICP for 30 min, check torch and optical alignment, and calibrate with the standards and blank, rinsing at least 60 s between solutions."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3120_4
+msgid "Confirm that the instrument check standard reads within ±5%, then run the calibration blank, the method blank and the samples alternating with blanks."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3120_5
+msgid "Run the check standard again every 10 samples and the quality control samples each run; test new matrices by serial dilution or post-digestion addition."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_smeww_3120_6
+msgid "Correct the results for blank, dilution and spectral interference."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8122_1
+msgid "Homogenise the sample; dilute concentrates back to their original strength."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8122_2
+msgid "Dilute 5–10 mL of sample in about 75 mL of ammonium acetate buffer–methanol extraction solution in a 100 mL flask and sonicate for at least 10 min."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8122_3
+msgid "Clarify cloudy samples with Carrez I and II; make up to volume at 20 °C and filter through folded paper, then a 0.45 µm membrane."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8122_4
+msgid "Inject calibration standards of 10, 25 and 50 mg/L on a reversed-phase C8 column with UV detection at 235 nm and build the calibration curve."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8122_5
+msgid "Inject the test solution under the same conditions and identify benzoic and sorbic acid by their retention times against the standards."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8122_6
+msgid "Calculate the concentration by external standard and report it to one decimal."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_aoac_999_11_1
+msgid "Homogenise with non-contaminating equipment and weigh 10–20 g into an acid-cleaned quartz or platinum crucible; dry at 100 °C if the sample could boil during ashing."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_aoac_999_11_2
+msgid "Ash in the furnace, raising the temperature from at most 100 °C to 450 °C by no more than 50 °C/h, and hold at least 8 h or overnight."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_aoac_999_11_2
+msgid "Raise the furnace temperature gradually so the sample does not catch fire."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_aoac_999_11_3
+msgid "If the ash is not white or grey, wet it with water, dry and ash it again at 450 °C for 1–2 h; repeat until it is fully ashed."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_aoac_999_11_4
+msgid "Add 5 mL 6 M hydrochloric acid, evaporate to dryness, dissolve the residue in 10–30 mL 0.1 M nitric acid, cover and leave 1–2 h, then transfer to a plastic bottle; treat two blanks alike per batch."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_aoac_999_11_5
+msgid "Determine Pb at 283.3 nm and Cd at 228.8 nm by graphite furnace AAS with background correction, always by the method of additions and by peak area."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_aoac_999_11_6
+msgid "Calculate mg/kg from the test and blank solution concentrations, volume and mass, and report replicates to two significant figures."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h157_1
+msgid "Homogenise the edible part and digest a test portion under pressure with nitric acid as TCVN 9525 (EN 13805) prescribes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h157_2
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h170_2
+msgid "Dilute the digest to a fixed volume with water, keeping the nitric acid strength the same as in the calibration solutions."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h157_3
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h170_3
+msgid "Prepare at least three fresh multi-element calibration solutions and a blank in matching nitric acid on the day of use."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h157_4
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h170_4
+msgid "Calibrate the ICP-OES, measure the test solutions, and check a blank and a calibration standard every five to ten samples; each must read within ±10%."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h157_5
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h170_5
+msgid "Check matrix effects with a known addition; if the recovery differs by more than ±10%, calibrate by standard additions."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h157_6
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h170_6
+msgid "Calculate mg/kg from the solution concentration, digest volume, dilution factor and test portion mass."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h114_1
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_9333_1
+msgid "Comminute the laboratory sample (more than 1 kg) and homogenise a subsample; weigh 15 g into a 50 mL FEP centrifuge tube."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h114_2
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_9333_2
+msgid "Add 15 mL 1% acetic acid in acetonitrile and the internal standard, then 6 g anhydrous magnesium sulfate and 1.5 g sodium acetate; shake hard by hand for 1 min."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h114_3
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_9333_3
+msgid "Centrifuge above 1500 g for 1 min."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h114_4
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_9333_4
+msgid "Clean up the acetonitrile layer by dispersive SPE with PSA and magnesium sulfate, mix for 30 s and centrifuge for 1 min."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h114_5
+msgid "Transfer the extract to a vial with triphenyl phosphate, or exchange it into toluene when large-volume injection is not available."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h114_6
+msgid "Run GC/MS with matrix-matched calibration standards, a reagent blank and a spiked quality control sample in the sequence, and quantify against the matrix-matched curve."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_h170_1
+msgid "Grind capsules, tablets or powder, homogenise and digest a test portion under pressure with nitric acid as TCVN 9525 (EN 13805) prescribes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8900_8_1
+msgid "Clean all ware with a hot dilute hydrochloric–nitric acid mixture and rinse it with water just before use."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8900_8_2
+msgid "Weigh about 2.5 g; if it dissolves in dilute acids, dissolve it in 10% sulfuric acid and 10% hydrochloric acid and make up to 50 mL."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8900_8_3
+msgid "Otherwise wet-digest 2.5 g in a Kjeldahl flask with nitric and sulfuric acid, and perchloric acid if still coloured, until pale; fume off, take up in 5 N hydrochloric acid and make up to 50 mL."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_tcvn_8900_8_3
+#: model:medilab.testing.method.step,note:sol_demo.demo_testing_method_step_tcvn_4328_1_2
+msgid "Work in a fume hood."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8900_8_4
+msgid "Set the graphite furnace for Cd at 228.8 nm and Pb at 283.3 nm with argon, with the ashing and atomising temperatures of Table 1 tuned to the instrument."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8900_8_5
+msgid "Have the autosampler inject 5–20 µL of working standard with modifier and blank to 25 µL to build the curve, then inject 10 µL of each test solution in triplicate."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_8900_8_6
+msgid "Calculate mg/kg from the reading in ng, the injected volume, the flask volume and the mass."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_acm_tha_005_1
+msgid "Weigh 0.15–0.20 g of sample in duplicate into a 50 mL quartz or TFM vessel; add 3 mL concentrated nitric acid and 1 mL 30% hydrogen peroxide, plus 1 mL hydrochloric acid if talc or pigment is present, and prepare a reagent blank."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_acm_tha_005_2
+msgid "Close the vessel, let it stand about 15 min, then digest it in the microwave system with the program for the sample type."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_acm_tha_005_3
+msgid "Cool, add 20 mL deionised water, rinse vessel and lid, filter through Whatman No. 1 into a 50 mL flask and make up to volume."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_acm_tha_005_4
+msgid "Calibrate the GF-AAS with Pb standards of 5–50 µg/L and Cd standards of 0.5–5 µg/L in 0.5% nitric acid, using the magnesium nitrate–ammonium phosphate modifier."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_acm_tha_005_5
+msgid "Inject the sample solutions, diluted into range if needed, and calculate µg/g from the solution concentration, volume and mass."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4326_1
+msgid "Prepare the test sample as TCVN 6952 (ISO 6498) prescribes."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4326_2
+msgid "Dry the empty dish with its lid at 103 °C for 30 min, cool it in a desiccator and weigh it to 1 mg."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4326_3
+msgid "Weigh about 5 g of test sample into the dish and spread it evenly; use 10 g with sand and a glass rod for liquid, pasty or fatty feeds."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4326_4
+msgid "Dry at 103 °C for 4 h with no more than one dish per litre of oven volume, then cool in the desiccator and weigh."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4326_5
+msgid "Dry another 2 h and weigh again; a loss above 0.2% of the test portion signals a chemical reaction, and the test is then repeated in the vacuum oven at 80 °C."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4326_6
+msgid "Run two determinations, check that they agree within 0.2%, and report the mean to 0.1% (m/m)."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4328_1_1
+msgid "Weigh a test portion holding 0.005–0.2 g nitrogen, 0.5–2.0 g of dry homogeneous feed, to 1 mg into a Kjeldahl flask."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4328_1_2
+msgid "Add 15 g potassium sulfate, the copper catalyst and 25 mL sulfuric acid, plus 6–12 mL for each further gram of dry matter; heat gently until charring and foaming stop, then boil."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4328_1_3
+msgid "Once the digest is clear blue-green, keep heating for 2 h more, then cool."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4328_1_4
+msgid "Dissolve the sulfates in 250–350 mL water, add boiling aids and 100 mL 33% sodium hydroxide, and distil about 150 mL into standard sulfuric acid or boric acid with mixed indicator within 30 min."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4328_1_5
+msgid "Titrate to the end point; run a sucrose blank and an acetanilide or tryptophan recovery check of at least 99.5% or 99.0%."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_4328_1_6
+msgid "Calculate nitrogen in g/kg and crude protein as 6.25 × nitrogen, and report to 0.01 g/kg or 0.1%."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_1_1
+msgid "Weigh 1.0 g of the plastic to 1 mg into a platinum, quartz or heat-resistant glass dish and add 2 mL sulfuric acid."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_1_2
+msgid "Heat slowly until white fumes stop and the sample is largely charred, then ash in an electric furnace at 450 °C; repeat the acid addition and ashing on the residue."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_1_3
+msgid "Add 5 mL hydrochloric acid (1→2) to the residue and evaporate on a water bath; dissolve in 20 mL 0.1 mol/L nitric acid and filter off insoluble matter to give the test solution."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_1_4
+msgid "Prepare cadmium and lead stock solutions of 1 mg/mL and working solutions of 5 µg/mL in 0.1 mol/L nitric acid."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_1_5
+msgid "Measure cadmium and lead in the test solution by graphite furnace atomic absorption and compare with the 100 µg/g limit."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_4_1
+msgid "Take at least four articles, wash them with acid-free detergent at 40 °C, rinse with tap and distilled water and dry them without touching the test surface."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_4_2
+msgid "For flat articles trace and measure the reference surface area in dm²; seal articles that cannot be filled with silicone or paraffin as needed."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_4_3
+msgid "Fill each article with 4% acetic acid to 1 mm below the overflow for deep articles or 6 mm for flat ones, cover, and leave 24 h at (22 ± 2) °C, in the dark when cadmium is determined."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_4_4
+msgid "Mix the leachate without abrading the surface, pipette a portion into a suitable container and analyse it promptly."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_4_5
+msgid "Calibrate with lead and cadmium standards in 4% acetic acid and measure the leachate by graphite furnace atomic absorption."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_qcvn_12_4_6
+msgid "Report mg/L for deep articles and mg/dm² for flat articles and compare with the QCVN 12-4 limits for the article type."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_9333_5
+msgid "Run a reagent blank and a control sample spiked at 200 ng/g through the same extraction and clean-up."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_tcvn_9333_6
+msgid "Analyse the extracts by GC-MS or LC-MS/MS against matrix-matched calibration standards and quantify each residue."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_ddvn_v_6_2_1
+msgid "Prepare the sample solution or suspension and the buffers with carbon-dioxide-free water, and bring all to the same temperature, 20–25 °C unless the monograph says otherwise."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_ddvn_v_6_2_2
+msgid "Calibrate with the potassium hydrogen phthalate buffer first, then set the slope with a second buffer of Table 6.2.2."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_ddvn_v_6_2_3
+msgid "Check with a third buffer between the two; it must read within 0.05 pH of its table value."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_ddvn_v_6_2_4
+msgid "Immerse the electrodes in the sample at the calibration temperature and read the pH; use an alkali-resistant electrode above pH 10."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method.step,instruction:sol_demo.demo_testing_method_step_ddvn_v_6_2_5
+msgid "Measure the calibration buffer again at the end; if it differs by more than 0.05, repeat the measurements."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_valid
+msgid "Accreditation of the testing laboratory to ISO/IEC 17025:2017"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_testing_registration
+msgid "Certificate of registration of testing activities"
 msgstr ""

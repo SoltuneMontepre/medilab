@@ -84,11 +84,12 @@ def _completed_configuration(project, marker):
     environment = _compose_environment(project, owner, config)
     if dev_mode := os.environ.get("ODOO_DEV"):
         environment["ODOO_DEV"] = dev_mode
-    # The assistant's Bedrock key and region, and the VNPT SmartCA account, when the command runs under `doppler run`.
+    # The assistant's Bedrock key and region, the VNPT SmartCA account and the method texts store, when the command
+    # runs under `doppler run` or the shell sets them.
     for name, value in os.environ.items():
         if value and (
             name in ("BEDROCK_API_KEY", "BEDROCK_REGION")
-            or name.startswith("VNPT_SMARTCA_")
+            or name.startswith(("VNPT_SMARTCA_", "METHOD_TEXTS_"))
         ):
             environment[name] = value
     return project, marker, files, environment

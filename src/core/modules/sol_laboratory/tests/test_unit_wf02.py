@@ -135,21 +135,19 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertIn("received_at", changes)
         self.assertIn("received_by_id", changes)
 
-    def test_receiving_a_sample_without_its_condition_is_refused(self):
+    def test_a_sample_received_without_its_condition_is_received_in_good_condition(self):
         sample = self.enter_receipt(1, False)
 
-        self.assertRefused(
-            f"Enter the number of physical samples received, their packaging and the condition of {sample.code}.",
-            sample.action_receive_entered,
-        )
-        self.assertEqual(sample.status, "expected")
-        self.assertFalse(sample.received_at)
+        sample.action_receive_entered()
 
-    def test_receiving_a_sample_without_its_count_and_packaging_is_refused(self):
+        self.assertEqual(sample.status, "received")
+        self.assertEqual(sample.condition, "good")
+
+    def test_receiving_a_sample_without_its_packaging_is_refused(self):
         sample = self.enter_receipt(False, "good")
 
         self.assertRefused(
-            f"Enter the number of physical samples received, their packaging and the condition of {sample.code}.",
+            f"Enter the number of physical samples received and their packaging for {sample.code}.",
             sample.action_receive_entered,
         )
         self.assertEqual(sample.status, "expected")
@@ -235,7 +233,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         )
         self.assertEqual(request.sample_ids.status, "collecting")
 
-    def handover_record(self, request=None, lines=True):
+    def handover_record(self, request=None):
         request = request or self.request
         return self.env[MODEL_HANDOVER_RECORD].create(
             {
@@ -251,9 +249,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
                             "condition": "good",
                         }
                     )
-                ]
-                if lines
-                else [],
+                ],
             }
         )
 
@@ -284,8 +280,9 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertFalse(mails)
         self.assertFalse(record.sent_at)
 
-    def test_a_record_without_samples_is_not_signed_on_the_phone(self):
-        record = self.handover_record(lines=False)
+    def test_a_record_whose_samples_were_removed_is_not_signed_on_the_phone(self):
+        record = self.handover_record()
+        record.sample_ids.unlink()
 
         refused = self.sign_on_phone(record)
 

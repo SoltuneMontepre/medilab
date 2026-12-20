@@ -4,7 +4,7 @@ Usage:
     python seed.py [--url URL] [--db DB]
     python seed.py colleague FOLDER_ID FILE [--path NAME] [--url URL] [--db DB]
 
-Every sample is bottled water from Green Farm compared with QCVN 6-1:2010/BYT unless stated, received in good condition,
+Every sample is domestic water from Green Farm compared with QCVN 01-1:2024/BYT unless stated, received in good condition,
 handed to Chemistry and assigned to demo.tester. Demo users sign in with MEDILAB_DEMO_PASSWORD, or `demo`.
 """
 
@@ -28,9 +28,9 @@ ADMINISTRATOR = "demo.administrator"
 LEAD = "sol_demo.demo_test_parameter_lead"
 PH = "sol_demo.demo_test_parameter_ph"
 ARSENIC = "sol_demo.demo_test_parameter_arsenic"
-BOTTLED_WATER = ("sol_demo.demo_sample_type_bottled_water", "liquid")
+DOMESTIC_WATER = ("sol_demo.demo_sample_type_domestic_water", "liquid")
 CABBAGE = ("sol_demo.demo_sample_type_cabbage", "solid")
-QCVN_6_1 = "sol_demo.demo_regulation_qcvn_6_1"
+QCVN_01_1 = "sol_demo.demo_regulation_qcvn_01_1_2024"
 QCVN_8_2 = "sol_demo.demo_regulation_qcvn_8_2"
 
 
@@ -76,7 +76,7 @@ def seed(url, db):
         head.call("medilab.machine.booking", "action_done", [booking["id"]])
         print(f"Marked finished: {booking['display_name']} on {booking['machine_id'][1]}")
 
-    def sample(label, parameters, sample_type=BOTTLED_WATER, regulation=QCVN_6_1):
+    def sample(label, parameters, sample_type=DOMESTIC_WATER, regulation=QCVN_01_1):
         """A received sample whose tests are assigned to the tester, as {code, id, tests: {parameter: test id}}."""
         values = {
             "customer_sample_name": f"WF04 {label} {stamp}",

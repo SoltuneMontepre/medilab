@@ -9,7 +9,7 @@ from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.tests import Form, HttpCase, tagged
+from odoo.tests import Form, tagged
 from odoo.tools import html2plaintext
 from odoo.tools.safe_eval import safe_eval
 
@@ -30,6 +30,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+from odoo.addons.sol_laboratory.tests.english_visitor import EnglishVisitor
 
 PASSWORD = "portal-unit-wf01-pass-1"
 QUOTATION_TASK_TYPE = "sol_commerce.task_type_order_quotation"
@@ -42,7 +43,7 @@ ADVANCE_STILL_NEEDED = 92_400
 
 
 @tagged("post_install", "-at_install")
-class TestUnitWf01(HttpCase, OrderCase):
+class TestUnitWf01(EnglishVisitor, OrderCase):
     """WF-01 unit cases: Lead (Pb) costs 280,000 VND with 10% VAT, 308,000 VND in all; the quotation task goes to the
     Sales role."""
 
@@ -284,7 +285,6 @@ class TestUnitWf01(HttpCase, OrderCase):
     def test_sales_sends_a_full_percentage_advance_with_its_pdf_and_one_open_request(self):
         order = self.make_quotable_order()
         form = self.send_dialog(order, self.sales)
-        form.payment_method = "online"
         form.advance_mode = "percentage"
         form.advance_value = 100
 

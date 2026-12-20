@@ -10,7 +10,7 @@
                     <button
                         name="action_open_onboarding_origin"
                         type="object"
-                        icon="travel_explore"
+                        icon="link"
                         invisible="not onboarding_origin_count"
                         groups="sol_laboratory.group_permission_onboarding_staged_record_read_all"
                     >

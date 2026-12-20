@@ -8,8 +8,9 @@ from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_REGULATION,
+    MODEL_TESTING_FIELD,
+    MODEL_TESTING_METHOD,
 )
 
 
@@ -24,15 +25,24 @@ def _pdf(text):
 
 @tagged("post_install", "-at_install")
 class TestLegalRecordFile(TransactionCase):
-    """A regulation, a quality registration and an accreditation certificate, each saved without its file."""
+    """A regulation, a registration, an accreditation certificate and a testing method, each saved without its file."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.records = (
             cls.env[MODEL_REGULATION].create({"code": "QCVN TEST-FILE", "name": "Bottled drinking waters"}),
-            cls.env[MODEL_QUALITY_REGISTRATION].create({"name": "Food testing registration"}),
+            cls.env[MODEL_ACCREDITATION_CERTIFICATE].create(
+                {"code": "HS TEST-FILE", "name": "Food testing registration", "kind": "testing_registration"}
+            ),
             cls.env[MODEL_ACCREDITATION_CERTIFICATE].create({"code": "VILAS TEST-FILE"}),
+            cls.env[MODEL_TESTING_METHOD].create(
+                {
+                    "code": "TCVN TEST-FILE",
+                    "name": "Water quality",
+                    "field_id": cls.env[MODEL_TESTING_FIELD].create({"code": "FILE", "name": "Chemistry"}).id,
+                }
+            ),
         )
 
     def test_a_record_without_its_pdf_is_saved_and_found_as_missing_until_one_is_uploaded(self):

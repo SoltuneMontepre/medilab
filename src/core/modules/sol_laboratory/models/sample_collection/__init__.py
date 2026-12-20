@@ -23,6 +23,7 @@ from . import (
     sample_handover_shortfall,
     sample_handover_task,
     sample_label,
+    sample_label_handover,
     sample_laboratory_folders,
     sample_mobile,
     sample_portion,

@@ -1,7 +1,7 @@
 """The assistant's changes to the laboratory's catalog: parameters, groups, sample types, methods and their steps,
 units, ways of testing with their sample types, sampling requirements, machines and their methods and services,
-authorizations, regulations and their limits, and subcontractors. Master data is never deleted; only a person's
-authorization to test a parameter is removed."""
+authorizations, regulations and their limits, and subcontractors. The assistant deletes no master data; it only removes
+a person's authorization to test a parameter."""
 
 from odoo.addons.sol_assistant.services.master_data_edits import (
     DAY,

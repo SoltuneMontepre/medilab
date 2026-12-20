@@ -288,7 +288,8 @@ export class PlanningBoard extends Component {
   }
 
   // The one label of a test's line: its slot as machine and start, why it has none, the move it asks for or since when
-  // it runs past its end. Its whole stage shows on hover and in its details.
+  // it runs past its end. Its whole stage shows on hover and in its details. A slot keeps its start apart, so a long
+  // machine code gives way before it.
   statusLabel(test) {
     const stage = this.stageLabel(test);
     const status = { ...stage, title: stage.text };
@@ -298,8 +299,10 @@ export class PlanningBoard extends Component {
     if (!test.startAt || test.move_request) {
       return status;
     }
-    const text = [test.machine_code || test.machine, this.shortTime(test.startAt)].filter(Boolean).join(" · ");
-    return { ...status, text, tone: test.attention === "missed" ? "danger" : stage.tone };
+    const machine = test.machine_code || test.machine;
+    const start = this.shortTime(test.startAt);
+    const text = [machine, start].filter(Boolean).join(" · ");
+    return { ...status, text, machine, start, tone: test.attention === "missed" ? "danger" : stage.tone };
   }
 
   // Why the test needs attention, when its stage does not say it already: a test without a slot reads so as its stage.

@@ -600,7 +600,7 @@ class TestUnitWf05(DispatchCase):
             self.enter_on_portal(dispatch, "-0.001")
 
         self.assertIn(
-            'cannot be negative; enter a measurement below the LOD as a text, such as "< LOD".',
+            "cannot be negative; report a reading under the detection limit as not detected.",
             refusal.exception.args[0],
         )
         self.assertFalse(self.test.result_ids)

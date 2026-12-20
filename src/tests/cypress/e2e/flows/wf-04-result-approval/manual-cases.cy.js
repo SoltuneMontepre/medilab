@@ -12,7 +12,7 @@ import { runTag, sharedResultFolder } from "../wf-07-laboratory-files/setup";
 import { HEAD, TESTER, approvedResult, assignedTest, enteredResult, results, sentResult, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
-const QCVN_6_1 = "sol_demo.demo_regulation_qcvn_6_1";
+const QCVN_01_1 = "sol_demo.demo_regulation_qcvn_01_1_2024";
 const METHOD = "sol_demo.demo_testing_method_smeww_3113b";
 const LIMIT = ".o_form_view .o_field_widget[name=limit_display]";
 
@@ -21,7 +21,7 @@ afterEach(signOutDevices);
 afterEach(releaseFixtures);
 
 function assignedRegulatedLead() {
-  return confirmedOrder({ regulation: QCVN_6_1 }).then(({ request }) => {
+  return confirmedOrder({ regulation: QCVN_01_1 }).then(({ request }) => {
     const [sample] = request.samples;
     const [test] = sample.tests;
     ownTests([test.id]);
@@ -32,11 +32,16 @@ function assignedRegulatedLead() {
   });
 }
 
-// Enters a value, or a text with `text: true`, for the sample test through its form and saves the result.
-function enterResult(test, value, { text = false } = {}) {
+// Enters a value, or reports the result as the kind with its label such as Not Detected, for the sample test through
+// its form and saves the result.
+function enterResult(test, value, { kind } = {}) {
   cy.openRecord(test);
   cy.signRecord("action_enter_result");
-  cy.get(`.o_field_widget[name=${text ? "value_text" : "value"}] input`).clear().type(value).blur();
+  if (kind) {
+    cy.get(".o_field_widget[name=result_kind] .o_select_menu_toggler").click();
+    cy.contains(".o_select_menu_item", kind).click();
+  }
+  else cy.get(".o_field_widget[name=value] input").clear().type(value).blur();
   save();
 }
 
@@ -60,7 +65,7 @@ describe("WF-04 manual test cases: testing method steps", () => {
     return callAs(ADMINISTRATOR, "medilab.testing.method.step", "search", [
       [
         ["method_id", "=", method.id],
-        ["sequence", "in", [0, 6]],
+        ["sequence", "in", [0, 99]],
       ],
     ]).then((ids) => ids.length && callAs(ADMINISTRATOR, "medilab.testing.method.step", "unlink", [ids]));
   });
@@ -72,8 +77,8 @@ describe("WF-04 manual test cases: testing method steps", () => {
       cy.openRecord(method);
       const refusals = [
         ["0", "10", "Rửa chén", "A step number must be 1 or more."],
-        ["6", "0", "Rửa chén", "A step takes at least one minute."],
-        ["6", "10", "   ", "Say what to do in the step."],
+        ["99", "0", "Rửa chén", "A step takes at least one minute."],
+        ["99", "10", "   ", "Say what to do in the step."],
       ];
       refusals.forEach(([sequence, minutes, instruction, message]) => {
         step(`Step ${sequence} of ${minutes} minutes is refused with: ${message}`);
@@ -90,16 +95,16 @@ describe("WF-04 manual test cases: testing method steps", () => {
         });
         discardRefused();
       });
-      step("Step 6 of 1 minute is saved, then removed again");
+      step("Step 99 of 1 minute is saved, then removed again");
       stepsOf(method).then((before) => {
         addLine("step_ids");
-        cy.get(".o_selected_row [name=sequence] input").clear().type("6");
+        cy.get(".o_selected_row [name=sequence] input").clear().type("99");
         cy.get(".o_selected_row [name=duration_minutes] input").clear().type("1");
         cy.get(".o_selected_row [name=instruction] textarea").type("Rửa chén");
         saveAndWait("medilab.testing.method");
         stepsOf(method).should((after) => {
-          const added = after.find(({ sequence }) => sequence === 6);
-          expect(added, "step 6").to.include({ duration_minutes: 1, instruction: "Rửa chén" });
+          const added = after.find(({ sequence }) => sequence === 99);
+          expect(added, "step 99").to.include({ duration_minutes: 1, instruction: "Rửa chén" });
         });
         cy.contains(".o_field_widget[name=step_ids] .o_data_row", "Rửa chén").find(".o_list_record_remove").click();
         saveAndWait("medilab.testing.method");
@@ -112,14 +117,14 @@ describe("WF-04 manual test cases: testing method steps", () => {
 describe("WF-04 manual test cases: regulations and limits", () => {
   it("MTC-WF04-010 keeps the regulation the customer agreed on the order, and the limits of the draft results with it", () => {
     const fields = ["regulation_id", "limit_max", "limit_decimals", "conclusion", "value", "parameter_method_id", "lod", "loq", "write_date"];
-    assignedSample({ regulation: QCVN_6_1 }).then((sample) =>
+    assignedSample({ regulation: QCVN_01_1 }).then((sample) =>
       enteredResult(sample.test, { value: 0.004, conclusion: "pass" }).then((result) =>
         callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).then(([before]) => {
           expect(before.conclusion, "the draft result's conclusion").to.equal("pass");
           step("The head of department finds the sample's regulation read-only");
           cy.signInAs("head_of_chemistry");
           cy.openRecord(sample);
-          cy.get(".o_field_widget[name=regulation_id]").should("contain", "QCVN 6-1:2010/BYT").find("input").should("not.exist");
+          cy.get(".o_field_widget[name=regulation_id]").should("contain", "QCVN 01-1:2024/BYT").find("input").should("not.exist");
           step("The server refuses a change of the regulation, which a revised quotation makes");
           refAs(HEAD, "sol_demo.demo_regulation_qcvn_8_2").then((regulation) =>
             cy
@@ -194,7 +199,7 @@ describe("WF-04 manual test cases: result entry and approval", () => {
 
 describe("WF-04 manual test cases: unusual result warning", () => {
   it("MTC-WF04-022 warns of a result near the limit, sends it anyway and shows the head the warning", () => {
-    const warning = "0.010 mg/L is within 10% of the regulation limit 0.010 mg/L.";
+    const warning = "0.010 mg/L is within 10% of the regulation limit 0.01 mg/L.";
     assignedRegulatedLead().then((sample) => {
       const { test } = sample;
       openBooking(test).then((booking) => booking?.status === "scheduled" ? booking : book(test))
@@ -207,18 +212,18 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.get(".o_field_widget[name=booking_ids] .o_data_row button[name=action_done]").should("be.visible");
       step("The tester enters 0.010 as Pass; the form shows its limit and Medilab Mobile the warning, before sending");
       cy.signRecord("action_enter_result");
-      cy.contains("Enter the result as a number or as a text.").should("be.visible");
+      cy.contains("Enter the measured value: the kind follows the LOD and LOQ").should("be.visible");
       cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
       cy.expectRefusal({
         action: () => cy.get(".o_form_button_save").click(),
-        message: "Enter the result as a number or as a text.",
+        message: "Enter the measured value, or report the result below the LOQ or not detected.",
         read: () => results(test),
       });
       cy.get(".o_error_dialog .btn-close").click();
       cy.get(".o_field_widget[name=value] input").clear().type("0.010").blur();
       cy.get(".o_field_widget[name=conclusion]").contains("label", "Pass").click();
       save();
-      cy.get(LIMIT).should("be.visible").and("contain", "0.010 mg/L");
+      cy.get(LIMIT).should("be.visible").and("contain", "0.01 mg/L");
       results(test).then(([result]) => {
         signedInPhone(TESTER).then((phone) => phoneWarnings(phone, result).should("include", warning));
         step("The tester sends the result for approval");
@@ -239,7 +244,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
           }),
         );
         cy.openRecord(result);
-        cy.get(LIMIT).should("be.visible").and("contain", "0.010 mg/L");
+        cy.get(LIMIT).should("be.visible").and("contain", "0.01 mg/L");
         cy.signRecord();
         cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
         cy.readRecord(result, ["status"]).its("status").should("eq", "approved");
@@ -247,12 +252,12 @@ describe("WF-04 manual test cases: unusual result warning", () => {
     });
   });
 
-  it("MTC-WF04-024 warns only on and within the limit margin, above the limit, and never of a text result", () => {
+  it("MTC-WF04-024 warns only on and within the limit margin, above the limit, and never of a not detected result", () => {
     const cases = [
       ["0.006", null],
       ["0.0089", null],
-      ["0.009", "0.009 mg/L is within 10% of the regulation limit 0.010 mg/L."],
-      ["0.0105", "0.0105 mg/L is above the regulation limit 0.010 mg/L."],
+      ["0.009", "0.009 mg/L is within 10% of the regulation limit 0.01 mg/L."],
+      ["0.0105", "0.0105 mg/L is above the regulation limit 0.01 mg/L."],
     ];
     cy.signInAs("tester");
     signedInPhone(TESTER).then((phone) => {
@@ -260,17 +265,17 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       const limitWarnings = (result) => phoneWarnings(phone, result).then((warnings) => warnings.filter((warning) => warning.includes("regulation limit")));
       cases.forEach(([value, expected]) => {
         step(`The tester enters ${value} mg/L`);
-        assignedSample({ regulation: QCVN_6_1 }).then(({ test }) => {
+        assignedSample({ regulation: QCVN_01_1 }).then(({ test }) => {
           enterResult(test, value);
           cy.get(".o_form_view .o_field_widget[name=value] input").invoke("val").should("not.be.empty");
-          cy.get(LIMIT).should("contain", "0.010 mg/L");
+          cy.get(LIMIT).should("contain", "0.01 mg/L");
           results(test).then(([result]) => limitWarnings(result).should("deep.equal", expected ? [expected] : []));
         });
       });
-      step("The tester enters the text Không phát hiện");
-      assignedSample({ regulation: QCVN_6_1 }).then(({ test }) => {
-        enterResult(test, "Không phát hiện", { text: true });
-        cy.get(".o_form_view .o_field_widget[name=value_text] input").should("have.value", "Không phát hiện");
+      step("The tester reports the result as not detected");
+      assignedSample({ regulation: QCVN_01_1 }).then(({ test }) => {
+        enterResult(test, null, { kind: "Not Detected" });
+        cy.get(".o_form_view .o_field_widget[name=result_kind] .o_select_menu_toggler").should("have.value", "Not Detected");
         results(test).then(([result]) => {
           phoneWarnings(phone, result).should("be.empty");
           cy.readRecord(result, ["check_preview"]).its("check_preview").should("eq", false);

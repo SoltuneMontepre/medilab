@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.sol_laboratory.constants.catalog import LOCKING_KINDS
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_SCOPE_LINE,
@@ -113,7 +114,7 @@ class SampleTestLock(models.Model, SampleTestLockBase):
             if way and not way.subcontractor_id:
                 keys[test] = (way.method_id.id, test.parameter_id.id, test.sample_id.sample_type_id.id)
         scope_lines = self.env[MODEL_ACCREDITATION_SCOPE_LINE]
-        covered = scope_lines._covered(set(keys.values()))
+        covered = scope_lines._covered(set(keys.values()), kinds=LOCKING_KINDS)
         lapsed = scope_lines._covering_certificates({key for key in keys.values() if key not in covered}, lapsed=True)
         locked_before = tests.filtered("accreditation_locked")
         changes = {}
@@ -141,7 +142,7 @@ class SampleTestLock(models.Model, SampleTestLockBase):
         sample_type = test.sample_id.sample_type_id
         keys = {way: (way.method_id.id, test.parameter_id.id, sample_type.id) for way in ways}
         scope_lines = self.env[MODEL_ACCREDITATION_SCOPE_LINE]
-        covered = scope_lines._covered(set(keys.values()))
+        covered = scope_lines._covered(set(keys.values()), kinds=LOCKING_KINDS)
         lapsed = scope_lines._covering_certificates({key for key in keys.values() if key not in covered}, lapsed=True)
         kept = ways.filtered(lambda way: bool(way.subcontractor_id) or keys[way] in covered or keys[way] in lapsed)
         return kept or ways

@@ -1,6 +1,5 @@
 import { addLine, choose, discard, newRecord, openMenu, openTab, pick, save, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
-import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { BOTTLE, handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
@@ -59,7 +58,7 @@ describe("WF-02 manual test cases", () => {
       cy.contains(".o_data_row", request.code).click();
       step("The request is confirmed and lists its expected sample");
       cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Confirmed");
-      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", "Nước đóng chai 1");
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", "Nước sinh hoạt 1");
       cy.readRecord(request, ["code", "status", "committed_date", "report_language", "delivery_method", "sample_ids"]).then((read) => {
         expect(read.code, "request code").to.match(/^YC\.\d{2}\.\d{2}\.\d{4}$/);
         expect(read.status).to.equal("confirmed");
@@ -128,51 +127,53 @@ describe("WF-02 manual test cases", () => {
     });
   });
 
-  it("MTC-WF02-016 validates a handover record's sample lines and does not offer signing a record without samples", () => {
+  it("MTC-WF02-016 validates a handover record's sample lines and does not save a record without samples", () => {
     staffRequest().then((request) => {
       const [sample] = request.samples;
+      // The request's handover records, which a refused save leaves as they are.
+      const records = () => callAs(ADMIN, "medilab.handover.record", "search_read", [[["request_id", "=", request.id]]], { fields: ["id"] });
       // Another request's sample, which the selector must not offer.
       staffRequest().then((other) => {
-        step("Staff create a handover record of the request without samples");
+        step("Staff start a handover record of the request and remove its sample");
         cy.signInAs("sample_delivery_staff");
         newRecord(() => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords));
         pick("request_id", request.code);
-        // Choosing the request lists its sample still to be handed over; this record starts without it.
+        // Choosing the request lists its sample still to be handed over, and names the customer's person.
         cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", sample.code);
         cy.get(".o_field_widget[name=sample_ids] .o_data_row .o_list_record_remove").first().click();
         cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("not.exist");
-        cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+        cy.get(".o_field_widget[name=handed_over_by_name] input").clear().type("Phạm Thị Hoa");
         pick("received_by_id", "Võ Văn Tài");
+
+        step("A record without samples is not saved");
+        cy.expectRefusal({
+          read: records,
+          action: () => cy.get(".o_form_button_save").click(),
+          message: "Add the samples handed over to the handover record before saving it.",
+        });
+        cy.get(".o_error_dialog .btn-close").click();
+
+        step("A sample line with no actual sample is refused");
+        addLine("sample_ids");
+        pick("sample_id", sample.code);
+        cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type("0");
+        pick("packaging_type_id", "Bottle");
+        choose("condition", "Good");
+        cy.expectRefusal({
+          read: records,
+          action: () => cy.get(".o_form_button_save").click(),
+          message: "Each sample on a handover record needs at least one actual sample.",
+        });
+        cy.get(".o_error_dialog .btn-close").click();
+
+        step("The same sample twice is refused");
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=actual_count]").first().click();
+        cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear();
+        cy.get(".o_selected_row .o_field_widget[name=actual_count] input").type("1");
         save();
         cy.location("pathname").then((path) => {
           const record = { model: "medilab.handover.record", id: Number(path.split("/").pop()) };
-          step("The phone does not offer Have the customer sign for the record without samples");
-          signedInPhone(STAFF).then((key) =>
-            onPhone(key, "GET", `/handover-records/${record.id}`).then(({ status, body }) => {
-              expect(status).to.equal(200);
-              expect(body.can_sign, "Have the customer sign offered").to.equal(false);
-            }),
-          );
           const lines = () => cy.readRecord(record, ["sample_ids", "write_date"]);
-
-          step("A sample line with no actual sample is refused");
-          addLine("sample_ids");
-          pick("sample_id", sample.code);
-          cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type("0");
-          pick("packaging_type_id", "Bottle");
-          choose("condition", "Good");
-          cy.expectRefusal({
-            read: lines,
-            action: () => cy.get(".o_form_button_save").click(),
-            message: "Each sample on a handover record needs at least one actual sample.",
-          });
-          cy.get(".o_error_dialog .btn-close").click();
-
-          step("The same sample twice is refused");
-          cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=actual_count]").first().click();
-          cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear();
-          cy.get(".o_selected_row .o_field_widget[name=actual_count] input").type("1");
-          save();
           cy.readRecord(record, ["sample_ids"]).its("sample_ids").should("have.length", 1);
           addLine("sample_ids");
           pick("sample_id", sample.code);

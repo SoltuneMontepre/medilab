@@ -60,7 +60,11 @@
             <span class="o_plan_item_end">
                 <span t-attf-class="o_plan_status o_plan_tone_{{status.tone}}" t-att-title="status.title">
                     <i class="oi" t-att-data-icon="status.icon" aria-hidden="true"/>
-                    <span class="text-truncate" t-out="status.text"/>
+                    <t t-if="status.start">
+                        <span t-if="status.machine" class="text-truncate" t-out="status.machine"/>
+                        <span class="o_plan_status_start"><t t-if="status.machine">· </t><t t-out="status.start"/></span>
+                    </t>
+                    <span t-else="" class="text-truncate" t-out="status.text"/>
                 </span>
                 <span t-if="late" t-attf-class="o_plan_item_due o_plan_text_{{late.tone}}" t-att-title="late.title" t-out="late.text"/>
             </span>
@@ -309,7 +313,7 @@
                         <button type="button" t-att-class="{ 'btn btn-sm btn-link': true, invisible: !this.state.offset }" t-on-click="() => this.move(0)">Today</button>
                     </div>
                     <button t-if="this.suggestions.length" type="button" class="btn btn-primary" t-on-click="() => this.openAssigning(this.suggestions)">
-                        <i class="oi" data-icon="group_add" aria-hidden="true"/> <t t-out="this.assignSuggestedLabel"/>
+                        <i class="oi" data-icon="person_add" aria-hidden="true"/> <t t-out="this.assignSuggestedLabel"/>
                     </button>
                 </header>
                 <div t-if="this.data.unrouted.length or this.data.requests.length or this.state.assigned" class="o_plan_banners">

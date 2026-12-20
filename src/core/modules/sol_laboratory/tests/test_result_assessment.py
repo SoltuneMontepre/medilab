@@ -114,8 +114,10 @@ class TestResultAssessment(ResultCase):
         self.send(result)
         self.assertEqual(result.status, "requested")
 
-    def test_a_text_result_is_never_passed_by_inference(self):
-        result = self.enter(value=0, value_text="Not detected", conclusion=False)
+    def test_a_result_not_detected_is_never_passed_by_inference(self):
+        result = self.enter(value=False, result_kind="not_detected", conclusion=False)
+
+        self.assertEqual(result.system_assessment, "review")
 
         self.assertFalse(result.conclusion)
         with self.assertRaises(UserError):
@@ -124,13 +126,57 @@ class TestResultAssessment(ResultCase):
         self.send(result)
         self.assertEqual(result.conclusion, "insufficient")
 
-    def test_a_value_below_the_lod_or_loq_suggests_a_text_with_the_copied_threshold(self):
-        cases = ((0.001, "<0.002 mg/g (below LOD)"), (0.004, "<0.006 mg/g (below LOQ)"), (0.008, False))
-        for value, suggestion in cases:
+    def test_the_value_suggests_the_kind_and_the_system_writes_the_text_with_the_copied_threshold(self):
+        cases = (
+            (0.001, "not_detected", "ND (LOD = 0.002 mg/g)", "KPH (LOD = 0,002 mg/g)"),
+            (0.004, "below_loq", "< 0.006 mg/g", "< 0,006 mg/g"),
+            (0.008, "measured", "0.008", "0,008"),
+        )
+        for value, kind, english, vietnamese in cases:
             with self.subTest(value=value):
-                self.assertEqual(self.enter(value=value).value_suggestion, suggestion)
+                result = self.enter(value=value)
+                self.assertEqual(result.result_kind, kind)
+                self.assertEqual(result.value, value)
+                self.assertEqual(result.value_display, english)
+                self.assertEqual(result.with_context(lang="vi_VN").value_display, vietnamese)
 
-    def test_a_result_without_a_value_suggests_no_text_and_cannot_be_sent(self):
+    def test_without_an_lod_only_below_the_loq_is_suggested_and_not_detected_prints_nd(self):
+        self.applicability.lod = False
+        result = self.enter(value=0.0001)
+        self.assertEqual(result.result_kind, "below_loq")
+
+        self.as_person(result, self.tester).result_kind = "not_detected"
+
+        self.assertEqual((result.value_display, result.with_context(lang="vi_VN").value_display), ("ND", "KPH"))
+
+    def test_below_the_loq_is_refused_when_the_way_states_no_loq(self):
+        self.applicability.loq = False
+        result = self.enter(value=0.008)
+
+        with self.assertRaisesRegex(ValidationError, "states no LOQ"):
+            self.as_person(result, self.tester).result_kind = "below_loq"
+
+    def test_a_quantitative_way_takes_no_description(self):
+        result = self.enter(value=0.008)
+
+        with self.assertRaisesRegex(ValidationError, "quantitative results"):
+            self.as_person(result, self.tester).result_kind = "descriptive"
+
+    def test_a_descriptive_way_takes_only_a_description_printed_as_written(self):
+        self.pair.result_nature = "descriptive"
+
+        described = self.enter(value=False, value_text="Colourless", conclusion="insufficient")
+        self.assertEqual((described.result_kind, described.value_display), ("descriptive", "Colourless"))
+        with self.assertRaisesRegex(ValidationError, "takes a description"):
+            self.as_person(described, self.tester).result_kind = "measured"
+
+    def test_the_result_type_of_a_way_is_locked_once_a_result_uses_it(self):
+        self.enter()
+
+        with self.assertRaisesRegex(UserError, "is locked"):
+            self.pair.result_nature = "descriptive"
+
+    def test_a_result_without_a_value_suggests_no_kind_and_cannot_be_sent(self):
         result = (
             self.env[MODEL_TEST_RESULT]
             .with_user(self.tester.user_id)
@@ -138,46 +184,76 @@ class TestResultAssessment(ResultCase):
         )
 
         self.assertIs(result.value, False)
-        self.assertFalse(result.value_suggestion)
+        self.assertFalse(result.result_kind)
         self.assertFalse(result.value_display)
         self.assertFalse(result.check_preview)
         with self.assertRaises(UserError):
             self.send(result)
         result.value = 0.0
-        self.assertEqual(result.value_suggestion, "<0.002 mg/g (below LOD)")
-        self.assertEqual(result.value_display, "0.000")
+        self.assertEqual((result.result_kind, result.value_display), ("not_detected", "ND (LOD = 0.002 mg/g)"))
 
     def test_web_save_refuses_to_create_a_result_without_a_measurement(self):
         results = self.as_person(self.env[MODEL_TEST_RESULT], self.tester)
 
-        with self.assertRaisesRegex(UserError, "Enter the result as a number or as a text"):
+        with self.assertRaisesRegex(UserError, "Enter the measured value"):
             results.web_save({"sample_test_id": self.test.id, "value_text": "  "}, {})
         self.assertFalse(self.test.result_ids)
 
-    def test_web_save_accepts_zero_and_text_and_refuses_to_clear_both(self):
+    def test_web_save_accepts_zero_and_a_kind_without_a_value_and_refuses_to_clear_both(self):
         results = self.as_person(self.env[MODEL_TEST_RESULT], self.tester)
         [reading] = results.web_save({"sample_test_id": self.test.id, "value": 0}, {"value": {}})
         result = results.browse(reading["id"])
         self.assertEqual(reading["value"], 0)
 
-        result.web_save({"value": False, "value_text": "Not detected"}, {})
+        result.web_save({"value": False, "result_kind": "not_detected"}, {})
 
-        with self.assertRaisesRegex(UserError, "Enter the result as a number or as a text"):
-            result.web_save({"value_text": False}, {})
+        with self.assertRaisesRegex(UserError, "Enter the measured value"):
+            result.web_save({"result_kind": "measured"}, {})
         self.assertIs(result.value, False)
-        self.assertEqual(result.value_text, "Not detected")
+        self.assertEqual(result.result_kind, "not_detected")
 
-    def test_the_tester_confirms_the_suggested_text_and_the_measured_value_stays(self):
+    def test_the_tester_may_change_the_suggested_kind_and_the_reading_stays(self):
         result = self.enter(value=0.004, conclusion="insufficient")
+        self.assertEqual((result.result_kind, result.value_display), ("below_loq", "< 0.006 mg/g"))
 
-        self.as_person(result, self.tester).action_use_suggestion()
+        self.as_person(result, self.tester).write({"result_kind": "measured", "conclusion": "insufficient"})
 
-        self.assertEqual(result.value_text, "<0.006 mg/g (below LOQ)")
-        self.assertEqual(result.value, 0.004)
-        self.assertFalse(result.value_suggestion)
+        self.assertEqual((result.value, result.value_display), (0.004, "0.004"))
+        self.assertEqual(result.system_assessment, "review")
         self.send(result)
         with self.assertRaises(UserError):
-            self.as_person(result, self.tester).write({"value_text": "<0.002 mg/g (below LOD)"})
+            self.as_person(result, self.tester).write({"result_kind": "below_loq"})
+
+    def test_a_changed_kind_drops_the_conclusion_given_for_the_kind_before(self):
+        result = self.as_person(self.enter(value=0.008, conclusion="pass"), self.tester)
+
+        result.result_kind = "not_detected"
+
+        self.assertEqual((result.value, result.result_kind, result.conclusion), (0.008, "not_detected", False))
+        with self.assertRaises(UserError):
+            self.send(result)
+        result.write({"result_kind": "measured", "conclusion": "pass"})
+        self.assertEqual(result.conclusion, "pass")
+
+    def test_a_changed_value_suggests_the_kind_again_and_drops_the_conclusion_of_the_value_before(self):
+        result = self.as_person(self.enter(value=0.004, conclusion="pass"), self.tester)
+        self.assertEqual((result.result_kind, result.conclusion), ("below_loq", "pass"))
+
+        result.value = 0.012
+
+        self.assertEqual((result.value, result.result_kind, result.conclusion), (0.012, "measured", False))
+        self.assertEqual((result.value_display, result.system_assessment), ("0.012", "fail"))
+        with self.assertRaises(UserError):
+            self.send(result)
+
+    def test_a_value_saved_with_its_conclusion_or_unchanged_keeps_them(self):
+        result = self.as_person(self.enter(value=0.012, conclusion="fail"), self.tester)
+
+        result.write({"value": 0.012, "value_decimals": 4})
+        self.assertEqual(result.conclusion, "fail")
+        result.write({"value": 0.008, "conclusion": "pass"})
+
+        self.assertEqual((result.value, result.conclusion), (0.008, "pass"))
 
     def test_a_new_version_keeps_what_the_replaced_one_copied(self):
         result = self.enter()

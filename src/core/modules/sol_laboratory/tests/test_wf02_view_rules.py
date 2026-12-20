@@ -36,7 +36,16 @@ class TestWf02ViewRules(TransactionCase):
         samples = self.element(arch, ".//page[@name='collection_samples']//field[@name='collection_sample_ids']")
         self.assertEqual(
             [field.get("name") for field in samples.findall("./list/field")],
-            ["code", "sample_type_id", "status"],
+            [
+                "code",
+                "sample_type_id",
+                "handover_step",
+                "status",
+                "handover_departments",
+                "label_printed_at",
+                "label_attached_at",
+                "can_take_back_handover",
+            ],
         )
 
     def test_arrival_confirmation_shows_sample_outcomes_and_statuses(self):

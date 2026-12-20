@@ -118,7 +118,7 @@ A receipt is sent as soon as a payment is confirmed, also by the payment gateway
 | `payment_date` | The day of the payment | No |
 | `customer_name` | The customer's company | Yes |
 | `customer_address` | The customer's address | No |
-| `payment_method` | The collection method: online, bank transfer or cash | No |
+| `payment_method` | The method of the payment: online, bank transfer or cash | No |
 | `memo` | The payment's memo | No |
 | `amount` | The amount paid, with the currency | Yes |
 | `invoices` | A ruled table of the invoices the payment settles, with numbered rows: invoice date, invoice number, invoice amount and the amount still due; a paragraph of its own | No |

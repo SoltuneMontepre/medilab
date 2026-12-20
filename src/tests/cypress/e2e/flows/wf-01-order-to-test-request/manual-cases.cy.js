@@ -8,20 +8,20 @@ const HEAD_OF_SALES = "demo.head_of_sales";
 const ACCOUNTANT = "demo.accountant";
 const ADMIN = "demo.administrator";
 const LEAD = "sol_demo.demo_test_parameter_lead";
-const BOTTLED_WATER = "sol_demo.demo_sample_type_bottled_water";
+const DOMESTIC_WATER = "sol_demo.demo_sample_type_domestic_water";
 // Lead (Pb) costs 280,000 VND, with 10% VAT.
 const LEAD_TOTAL = 308000;
 const ACTIONS = ".o_statusbar_buttons";
 const DIALOG = ".modal:visible";
 
 // An order Sales creates in Sales > Orders for a customer who comes to the counter and brings the samples: Lead (Pb) on
-// bottled water, already claimed by its salesperson.
+// domestic water, already claimed by its salesperson.
 function salesOrder(customer) {
   const order = { model: "sale.order" };
   const refs = {};
   refAs(SALES, customer.company).then(({ id }) => (refs.customer = id));
   refAs(SALES, customer.contact).then(({ id }) => (refs.contact = id));
-  refAs(SALES, BOTTLED_WATER).then(({ id }) => (refs.sampleType = id));
+  refAs(SALES, DOMESTIC_WATER).then(({ id }) => (refs.sampleType = id));
   parameterProduct(LEAD).then((id) => (refs.product = id));
   cy.then(() =>
     callAs(
@@ -42,7 +42,7 @@ function salesOrder(customer) {
   ).then((id) => (order.id = id));
   cy.then(() =>
     callAs(SALES, "medilab.order.sample", "create", [
-      { order_id: order.id, customer_sample_name: `Bottled water ${order.id}`, sample_type_id: refs.sampleType, physical_state: "liquid" },
+      { order_id: order.id, customer_sample_name: `Domestic water ${order.id}`, sample_type_id: refs.sampleType, physical_state: "liquid" },
     ]),
   ).then((sampleId) =>
     callAs(SALES, "sale.order", "read", [[order.id], ["order_line"]]).then(([read]) =>
@@ -129,7 +129,7 @@ describe("WF-01 manual test cases", () => {
     step("The customer has Lead (Pb) in the cart and is on Your details");
     cy.signInAs("customer");
     cy.visit("/catalog");
-    addToCart("Lead (Pb)", "Bottled water");
+    addToCart("Lead (Pb)", "Domestic water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
     step("The customer chooses Pickup by the laboratory and clears the pickup address");
@@ -141,17 +141,17 @@ describe("WF-01 manual test cases", () => {
     // The browser asks for the address first; the server refuses a form sent without it all the same.
     cy.get("#collection_address").should("have.attr", "required");
     cy.get("#collection_address").invoke("removeAttr", "required");
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.location("pathname").should("eq", "/cart/details");
     cy.contains(".alert-danger", "Give the address the samples are picked up from.").should("be.visible");
-    cy.get("form[action='/cart/submit']").should("exist");
+    cy.get("form[action$='/cart/submit']").should("exist");
     cy.get("#collection_method_pickup").should("be.checked");
     cy.get("#collection_time_morning").should("be.checked");
     cy.get("#collection_note").should("have.value", note);
     cy.get("#collection_address").should("be.visible").and("have.value", "");
     step("With a pickup address the order is submitted");
     cy.get("#collection_address").type("12 Nguyễn Huệ, Quận 1");
-    cy.get("form[action='/cart/submit'] button[type=submit]").click();
+    cy.get("form[action$='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted").should("be.visible");
   });
 
@@ -159,9 +159,8 @@ describe("WF-01 manual test cases", () => {
     orderAt("claimed").then((order) => {
       cy.signInAs("sales");
       cy.openRecord(order);
-      step("Sales asks for a bank transfer advance of 0%");
+      step("Sales asks for an advance of 0%");
       openSendDialog();
-      choose("payment_method", "Chuyển khoản");
       choose("advance_mode", "Phần trăm");
       setAdvanceValue(0);
       sendRefused(order, "Tỷ lệ tạm ứng phải lớn hơn 0 và không quá 100.");
@@ -281,11 +280,11 @@ describe("WF-01 manual test cases", () => {
 
   it("MTC-WF01-050 lets a counter customer pay the advance in cash, which the accountant confirms, before Sales confirms the order", () => {
     salesOrder(CUSTOMERS.nuocSach).then((order) => {
-      step("Sales sends the quotation with a cash advance of the full amount");
+      step("Sales sends the quotation with an advance of the full amount, asking no payment method");
       cy.signInAs("sales");
       cy.openRecord(order);
       openSendDialog();
-      choose("payment_method", "Tiền mặt");
+      cy.get(`${DIALOG} .o_field_widget[name=payment_method]`).should("not.exist");
       choose("advance_mode", "Toàn bộ số tiền");
       cy.get(`${DIALOG} button[name=action_send]`).click();
       cy.get(".modal", { timeout: 60000 }).should("not.exist");
@@ -307,7 +306,7 @@ describe("WF-01 manual test cases", () => {
       step("Sales records the cash payment of 308,000 VND, which waits for the accountant");
       cy.contains(`${ACTIONS} button`, "Ghi nhận thanh toán").click();
       cy.get(`${DIALOG} .o_field_widget[name=amount] input`).should("have.value", "308.000");
-      cy.get(`${DIALOG} .o_field_widget[name=method] .o_select_menu_toggler`).should("have.value", "Tiền mặt");
+      choose("method", "Tiền mặt");
       cy.get(`${DIALOG} button[name=action_record]`).click();
       cy.get(".modal").should("not.exist");
       cy.reload();

@@ -1,7 +1,7 @@
 import { search } from "../support/form";
 
 const PASSWORD = "demo";
-// The lead results of the bottled water in testing, which both testers edited online.
+// The lead results of the domestic water in testing, which both testers edited online.
 const SPREADSHEET = "Pb-ket-qua.xlsx";
 
 function signIn(login) {

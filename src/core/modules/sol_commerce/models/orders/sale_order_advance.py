@@ -43,8 +43,6 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
             missing.append(
                 self.env._("Choose whether the advance is the full amount, a percentage, a fixed amount or none.")
             )
-        elif self.advance_mode != ADVANCE_NONE and not self.payment_method:
-            missing.append(self.env._("Choose how the customer pays before sending the quotation."))
         return missing
 
     def _check_quotation_can_be_sent(self):
@@ -67,9 +65,6 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
                     )
                 )
             return
-        # Without an advance nothing is asked when sending, so the payment method may wait for the balance.
-        if not self.payment_method:
-            raise UserError(self.env._("Choose how the customer pays before sending the quotation."))
         if self.advance_mode == ADVANCE_PERCENTAGE and not 0 < self.advance_value <= 100:
             raise UserError(self.env._("The advance percentage must be above 0 and at most 100."))
         if self.advance_mode == ADVANCE_FIXED and self.advance_value <= 0:
