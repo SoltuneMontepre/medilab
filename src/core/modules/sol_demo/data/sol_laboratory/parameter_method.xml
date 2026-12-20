@@ -253,7 +253,7 @@
         <field name="method_id" ref="demo_testing_method_tcvn_4328_1" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
     </record>
-    <!-- Công ty TNHH Kiểm nghiệm Phương Bắc also tests with methods the laboratory runs in-house, so a test the
+    <!-- Công ty TNHH Môi trường Khoa học &amp; Công nghệ Giang Sơn also tests with methods the laboratory runs in-house, so a test the
          customer accepted in-house can be outsourced to it without a revised quotation: lead by SMEWW 3113B on
          surface and domestic water, cadmium by SMEWW 3120 on bottled and domestic water, and coliforms and
          E. coli by TCVN 6187-1 on bottled and domestic water. -->

@@ -26,11 +26,11 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     REASON_SUBCONTRACTOR_UNAVAILABLE,
 )
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_DEPARTMENT,
     MODEL_MACHINE_BOOKING,
     MODEL_MACHINE_METHOD,
     MODEL_PARAMETER_METHOD,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE_TEST,
     MODEL_TEST_REQUEST,
@@ -221,22 +221,22 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
 
     @api.model
     def _unmarked_count(self, items):
-        """How many of the tests print without the laboratory's accreditation mark or the mark of the registration or
-        designation of their way: outside the accreditation scope, or with a registration that has expired."""
+        """How many of the tests print without the laboratory's accreditation mark or the mark of a registration or
+        designation: outside the accreditation scope, or covered only by marked records that have expired."""
         today = fields.Date.context_today(self)
-        ways = self.env[MODEL_PARAMETER_METHOD].concat(way for _key, way, _sample_type in items)
-        registrations = (
-            self.env[MODEL_QUALITY_REGISTRATION]
-            .sudo()
-            .search_fetch([("parameter_method_ids", "in", ways.ids)], ["parameter_method_ids", "valid_until"])
-        )
-        count = 0
-        for _key, way, sample_type in items:
+        keys = {}
+        outside = 0
+        for index, (_key, way, sample_type) in enumerate(items):
             way = way.sudo()
-            outside = not way.subcontractor_id and not way._applicability(sample_type).is_accredited
-            own = registrations.filtered(lambda registration, way=way: way in registration.parameter_method_ids)
-            expired = bool(own) and all(
-                registration.valid_until and registration.valid_until < today for registration in own
-            )
-            count += bool(outside or expired)
-        return count
+            if way.subcontractor_id:
+                continue
+            outside += not way._applicability(sample_type).is_accredited
+            keys[index] = (way.method_id.id, way.parameter_id.id, sample_type.id)
+        scope_lines = self.env[MODEL_ACCREDITATION_SCOPE_LINE]
+        ever = scope_lines._marks(set(keys.values()), today, any_day=True)
+        valid = scope_lines._marks(set(keys.values()), today)
+        expired = 0
+        for index, key in keys.items():
+            accredited = items[index][1].sudo()._applicability(items[index][2]).is_accredited
+            expired += accredited and key in ever and key not in valid
+        return outside + expired

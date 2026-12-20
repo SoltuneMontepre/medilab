@@ -57,11 +57,11 @@
       "entries": 33
     },
     {
-      "id": "quality_registration",
-      "model": "medilab.quality.registration",
+      "id": "accreditation_certificate",
+      "model": "medilab.accreditation.certificate",
       "module": "sol_laboratory",
-      "file": "quality_registration.json",
-      "entries": 3
+      "file": "accreditation_certificate.json",
+      "entries": 4
     },
     {
       "id": "testing_method",

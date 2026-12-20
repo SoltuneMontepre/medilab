@@ -1,7 +1,7 @@
-"""The assistant's changes to accreditation: certificates with their dates, completing a scope line, registrations and
-designations, and importing scope lines into a certificate through the Import Scope Lines window, whose own checks
-apply. Nothing is read from a certificate's file: every code, parameter and sample type comes from the conversation. A
-certificate, a scope line or a registration is never deleted."""
+"""The assistant's changes to accreditations, registrations and designations: the records with their kind and dates,
+completing a scope line, and importing scope lines into a record through the Import Scope Lines window, whose own checks
+apply. Nothing is read from a record's file: every code, parameter and sample type comes from the conversation. A
+record or a scope line is never deleted."""
 
 from odoo.fields import Command
 from odoo.tools.translate import LazyTranslate
@@ -12,12 +12,12 @@ from odoo.addons.sol_assistant.services.master_data_edits import DAY, RECORDS, T
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.read_specs import MASTER_DATA
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, line, warning
+from odoo.addons.sol_laboratory.constants.catalog import CERTIFICATE_KINDS
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_CERTIFICATE_IMPORT,
     MODEL_ACCREDITATION_CERTIFICATE_IMPORT_LINE,
     MODEL_ACCREDITATION_SCOPE_LINE,
-    MODEL_QUALITY_REGISTRATION,
     MODEL_SAMPLE_TYPE,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_FIELD,
@@ -30,36 +30,28 @@ EDITABLES = (
     Editable(
         "accreditation_certificate",
         MODEL_ACCREDITATION_CERTIFICATE,
-        "an accreditation certificate: its number, issuing body and validity dates; changing the dates or archiving "
-        "it recomputes which open tests are accredited",
-        {"code": TEXT, "issuing_body": TEXT, "valid_from": DAY, "valid_until": DAY},
+        "an accreditation, registration or designation: its number, name, kind, issuing body, validity dates and the "
+        "mark printed after the parameters its scope covers; changing the kind or dates or archiving it recomputes "
+        "which open tests are accredited or locked",
+        {
+            "code": TEXT,
+            "name": TEXT,
+            "kind": tuple(kind for kind, _label in CERTIFICATE_KINDS),
+            "issuing_body": TEXT,
+            "valid_from": DAY,
+            "valid_until": DAY,
+            "report_mark": TEXT,
+        },
         required=("code",),
         archive=True,
     ),
     Editable(
         "accreditation_scope_line",
         MODEL_ACCREDITATION_SCOPE_LINE,
-        "a line of a certificate's scope, completing its parameters and sample types",
+        "a line of a record's scope, completing its parameters and sample types",
         {"parameter_ids": RECORDS, "sample_type_ids": RECORDS},
         ends=("certificate_id", "method_id"),
         create=False,
-    ),
-    Editable(
-        "quality_registration",
-        MODEL_QUALITY_REGISTRATION,
-        "a registration or designation: its code, name, authority, validity dates, the mark printed after its "
-        "parameters and the ways of testing it covers",
-        {
-            "code": TEXT,
-            "name": TEXT,
-            "issuing_authority": TEXT,
-            "valid_from": DAY,
-            "valid_until": DAY,
-            "report_mark": TEXT,
-            "parameter_method_ids": RECORDS,
-        },
-        required=("name",),
-        archive=True,
     ),
 )
 
@@ -70,23 +62,21 @@ for editable_kind in EDITABLES:
 USES = [
     *(
         (MODEL_ACCREDITATION_CERTIFICATE, name)
-        for name in ("code", "issuing_body", "valid_from", "valid_until", "scope_line_ids", "_has_permission")
+        for name in (
+            "code",
+            "name",
+            "kind",
+            "issuing_body",
+            "valid_from",
+            "valid_until",
+            "report_mark",
+            "scope_line_ids",
+            "_has_permission",
+        )
     ),
     *(
         (MODEL_ACCREDITATION_SCOPE_LINE, name)
         for name in ("certificate_id", "method_id", "method_id.code", "parameter_ids", "sample_type_ids")
-    ),
-    *(
-        (MODEL_QUALITY_REGISTRATION, name)
-        for name in (
-            "code",
-            "name",
-            "issuing_authority",
-            "valid_from",
-            "valid_until",
-            "report_mark",
-            "parameter_method_ids",
-        )
     ),
     (MODEL_TESTING_METHOD, "code"),
     *(

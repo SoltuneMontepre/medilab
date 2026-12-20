@@ -12,7 +12,7 @@ What the chain needs, for each sample type:
 
 What a missing link stops: a way without its sampling requirement, applicability, authorized person or usable machine is not offered, and an order using it cannot be performed. A machine whose calibration expired, or whose maintenance is overdue, takes no new bookings.
 
-**Accreditation.** Customers order only accredited tests: an in-house way that a line of an accreditation certificate valid that day covers, by method, parameter and sample type, or a subcontracted way. Sales and the laboratory can order the rest, marked Not accredited. An in-house test outside the scope is locked: it is not planned, booked or given a result until the Lab Head unlocks it with a reason, and it is still reported without the accreditation mark. A subcontracted test is never locked.
+**Accreditation.** Customers order only accredited tests: an in-house way that a line of an accreditation valid that day covers, by method, parameter and sample type, or a subcontracted way. Sales and the laboratory can order the rest, marked Not accredited. An in-house test that no valid line of an accreditation, a testing activity registration or an environmental monitoring eligibility covers is locked: it is not planned, booked or given a result until the Lab Head unlocks it with a reason, and it is still reported without the accreditation mark. A subcontracted test is never locked.
 
 **Steps.** A method without steps can still be used, but its form, its ways of testing and every testing screen warn that it has none; the method list's Without steps filter finds them.
 

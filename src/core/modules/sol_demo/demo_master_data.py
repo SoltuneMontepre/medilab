@@ -27,7 +27,7 @@ SUBCONTRACTOR_CONTACTS = {
     "demo_res_partner_southern_residue": {"phone": "+84 28 3829 0003", "email": "contact@southern-residue.example"},
     "demo_res_partner_southern_residue_contact": {"email": "hoa.le@southern-residue.example"},
 }
-# The contract subcontractor.xml gives Trung tâm Phân tích Dư lượng Miền Nam.
+# The contract subcontractor.xml gives Công ty TNHH Eurofins Sắc Ký Hải Đăng.
 SOUTHERN_RESIDUE_CONTRACT = "HD-2025/09"
 # The job title person.xml gives each person.
 JOB_TITLES = {
@@ -83,7 +83,7 @@ def use_vietnamese(env):
 
 def complete_master_data(env):
     """Give a demo database installed earlier the master data the demo now seeds: the company's details, Vietnamese
-    for the Vietnamese customers, the subcontractors' contact details and the Sài Gòn lead cost, a turnaround, a
+    for the Vietnamese customers, the subcontractors' contact details and the Vinacontrol lead cost, a turnaround, a
     price and a second tester for the GC parameters, and a job title for every person. Only a value still empty, or a
     customer's language still the English the earlier demo gave, is changed; a record already there is not added."""
     company = env.ref("base.main_company")

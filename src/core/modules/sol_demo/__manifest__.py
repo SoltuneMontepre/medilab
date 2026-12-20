@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Testing Data",
-    "version": "20.0.1.85.0",
+    "version": "20.0.1.86.0",
     "summary": "Seeds and configure data for demo purposes.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -28,7 +28,6 @@
         "data/sol_laboratory/sampling_requirement.xml",
         "data/sol_laboratory/regulation.xml",
         "data/sol_laboratory/regulation_limit.xml",
-        "data/sol_laboratory/quality_registration.xml",
         "data/sol_laboratory/accreditation_certificate.xml",
         "data/sol_laboratory/accreditation_scope_line.xml",
         "data/sol_laboratory/machine.xml",
