@@ -29,13 +29,17 @@
                         <h1><field name="code" /></h1>
                     </div>
                     <group>
-                        <field name="name" />
-                        <field name="field_id" />
+                        <group>
+                            <field name="name" />
+                        </group>
+                        <group>
+                            <field name="field_id" />
+                        </group>
                     </group>
                     <notebook>
                         <page string="Steps" name="steps">
                             <field name="step_ids">
-                                <list editable="bottom">
+                                <list editable="bottom" class="o_medilab_wrap_text">
                                     <field name="sequence" />
                                     <field name="duration_minutes" />
                                     <field name="instruction" />
