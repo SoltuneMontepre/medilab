@@ -7226,6 +7226,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__create_uid
@@ -7362,6 +7363,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__create_date
@@ -8241,6 +8243,7 @@ msgstr "Thời điểm bắt đầu giao"
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model,name:sol_laboratory.model_hr_department
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
@@ -8636,6 +8639,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_mixin__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__display_name
@@ -11529,6 +11533,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_mixin__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__id
@@ -12780,6 +12785,7 @@ msgstr "Lần thấy gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__write_uid
@@ -12916,6 +12922,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__write_date
@@ -14394,6 +14401,7 @@ msgstr "Tuần của tôi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__name
@@ -19125,6 +19133,7 @@ msgstr "Quyền"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_person
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__person_id
@@ -32482,8 +32491,8 @@ msgstr "Quyền: assistant.starter.edit.all"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__corrector_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_choice_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_choice_id
 msgid "Corrector"
 msgstr "Người sửa"
 
@@ -32508,6 +32517,17 @@ msgstr "Đánh dấu từng kết quả cần sửa, ghi nội dung cần thay �
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid "%(person)s is not in %(department)s, which corrects the result."
 msgstr "%(person)s không thuộc %(department)s, phòng ban sửa kết quả này."
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_change_request_corrector
+msgid "Person Who May Correct"
+msgstr "Người có thể sửa"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_id
+msgid "Corrector Person"
+msgstr "Người sửa được chọn"
 
 #~ msgid ""
 #~ "%(value)s is outside the regulation limit, so it cannot pass; assess it as "

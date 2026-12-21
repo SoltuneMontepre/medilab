@@ -12,11 +12,11 @@
                     <field name="document_name" string="Document" />
                     <field name="corrector_department_id" invisible="1" />
                     <field
-                        name="corrector_id"
+                        name="corrector_choice_id"
+                        widget="selection"
                         invisible="document_model != 'medilab.test.result'"
                         domain="[('department_id', '=', corrector_department_id)]"
                         placeholder="The department's queue"
-                        options="{'no_create': True, 'no_open': True}"
                     />
                 </group>
                 <div invisible="document_model != 'medilab.test.report'" groups="sol_laboratory.group_permission_test_result_edit_all">
@@ -35,11 +35,12 @@
                             <field name="change" placeholder="Same as the details below" readonly="not selected" />
                             <field name="corrector_department_id" column_invisible="1" />
                             <field
-                                name="corrector_id"
+                                name="corrector_choice_id"
+                                widget="selection"
                                 readonly="not selected"
                                 domain="[('department_id', '=', corrector_department_id)]"
                                 placeholder="The department's queue"
-                                options="{'no_create': True, 'no_open': True}"
+                                width="200px"
                             />
                         </list>
                     </field>

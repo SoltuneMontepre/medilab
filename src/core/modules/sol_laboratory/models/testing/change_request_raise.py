@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
+    MODEL_CHANGE_REQUEST_CORRECTOR,
     MODEL_CHANGE_REQUEST_RAISE,
     MODEL_CHANGE_REQUEST_RAISE_LINE,
     MODEL_DEPARTMENT,
@@ -45,8 +46,17 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         reason = fields.Text()
         # For a result: the department testing it, whose people may correct it.
         corrector_department_id = fields.Many2one(MODEL_DEPARTMENT, compute="_compute_corrector_department")
+        # For a result: the person chosen in the dialog to correct it, among the department's people.
+        corrector_choice_id = fields.Many2one(MODEL_CHANGE_REQUEST_CORRECTOR, string="Corrector", ondelete="set null")
         # For a result: who corrects it once the request is approved; empty leaves it in the department's queue.
-        corrector_id = fields.Many2one(MODEL_PERSON, string="Corrector")
+        corrector_id = fields.Many2one(
+            MODEL_PERSON, string="Corrector Person", compute="_compute_corrector", store=True, readonly=False
+        )
+
+    @api.depends("corrector_choice_id")
+    def _compute_corrector(self):
+        for wizard in self:
+            wizard.corrector_id = wizard.corrector_choice_id.person_id
 
     @api.depends("document_model", "document_id")
     def _compute_document_name(self):
@@ -82,18 +92,25 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         values = super().default_get(fields_list)
         if values.get("document_model") == MODEL_TEST_RESULT and values.get("document_id"):
             result = self.env[MODEL_TEST_RESULT].sudo().browse(values["document_id"]).exists()
-            values["corrector_id"] = result._default_corrector().id if result else False
+            values["corrector_choice_id"] = self._default_choice(result).id if result else False
         if values.get("document_model") == MODEL_TEST_REPORT and values.get("document_id"):
             report = self.env[MODEL_TEST_REPORT].sudo().browse(values["document_id"])
             values["line_ids"] = [
                 (
                     0,
                     0,
-                    {"result_id": result.id, "corrector_id": result._default_corrector().id},
+                    {"result_id": result.id, "corrector_choice_id": self._default_choice(result).id},
                 )
                 for result in report.result_ids
             ]
         return values
+
+    @api.model
+    def _default_choice(self, result):
+        """The choice of the result's default corrector, after offering every person of the department testing it."""
+        return self.env[MODEL_CHANGE_REQUEST_CORRECTOR]._choice(
+            result.sample_test_id._testing_department(), result._default_corrector()
+        )
 
     def action_select_all(self):
         return self._select(True)
@@ -159,8 +176,17 @@ class ChangeRequestRaiseLine(models.TransientModel, ChangeRequestRaiseLineBase):
         corrector_department_id = fields.Many2one(
             MODEL_DEPARTMENT, compute="_compute_result_details", compute_sudo=True
         )
+        # The person chosen in the dialog to correct the result, among the department's people.
+        corrector_choice_id = fields.Many2one(MODEL_CHANGE_REQUEST_CORRECTOR, string="Corrector", ondelete="set null")
         # Who corrects the result once its request is approved; empty leaves it in the department's queue.
-        corrector_id = fields.Many2one(MODEL_PERSON, string="Corrector")
+        corrector_id = fields.Many2one(
+            MODEL_PERSON, string="Corrector Person", compute="_compute_corrector", store=True, readonly=False
+        )
+
+    @api.depends("corrector_choice_id")
+    def _compute_corrector(self):
+        for line in self:
+            line.corrector_id = line.corrector_choice_id.person_id
 
     @api.depends("result_id")
     def _compute_result_details(self):

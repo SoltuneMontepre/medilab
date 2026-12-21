@@ -4,6 +4,7 @@ from odoo.tests import tagged
 from .change_request_case import ChangeRequestCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
+    MODEL_CHANGE_REQUEST_CORRECTOR,
     MODEL_CHANGE_REQUEST_RAISE,
     MODEL_TEST_REPORT,
     MODEL_TEST_RESULT,
@@ -88,7 +89,11 @@ class TestChangeRequestRaise(ChangeRequestCase):
         self.assertEqual(dialog.line_ids.corrector_department_id, self.department)
         dialog.action_select_all()
         lead = dialog.line_ids.filtered(lambda line: line.result_id.sample_test_id == self.test)
-        lead.corrector_id = self.other_tester
+        lead.corrector_choice_id = (
+            self.env[MODEL_CHANGE_REQUEST_CORRECTOR]
+            .with_user(self.tester.user_id)
+            .search([("person_id", "=", self.other_tester.id)])
+        )
 
         dialog.action_raise()
 
