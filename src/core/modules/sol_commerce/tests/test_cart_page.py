@@ -48,7 +48,7 @@ class TestCartPage(PortalCase):
         location = urlsplit(response.headers["Location"])
         self.assertEqual(location.path, "/orders")
         text = self.page(f"{location.path}?{location.query}")
-        self.assertIn("Your draft is saved", text)
+        self.assertIn("Draft saved.", text)
         self.assertIn(self.cart.name, text)
 
     def test_the_cart_asks_for_no_sample_type_or_way_of_testing(self):

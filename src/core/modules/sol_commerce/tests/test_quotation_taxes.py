@@ -206,6 +206,7 @@ class TestQuotationTaxes(OrderCase):
 
         # The form helper loads every one-to-many's view, support requests included, which Sales cannot read.
         with Form(order.with_env(self.env)) as form:
+            form.expected_collection_date = form.expected_collection_date or "2026-12-30"
             form.order_tax_id = not_subject
             self.assertEqual(form.order_tax_id, not_subject)
             with assert_instance(form.product_line_ids, O2MProxy).edit(0) as line:
