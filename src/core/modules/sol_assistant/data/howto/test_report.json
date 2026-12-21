@@ -244,7 +244,7 @@
         "states": ["draft", "signing"],
         "permission": "read",
         "who": "People who read test reports and test results",
-        "other": "The print is marked as a draft, not digitally signed. On demo data every printed PDF also carries the watermark BẢN DEMO – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ / DEMO COPY – NO LEGAL VALIDITY."
+        "other": "The print is marked as a draft, not digitally signed."
       },
       "roles": ["lab-head", "head-of-department"],
       "result": "A PDF of the report as it stands, marked as a draft, is printed.",

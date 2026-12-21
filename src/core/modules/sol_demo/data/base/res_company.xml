@@ -1,18 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <data noupdate="1">
-        <record id="base.main_company" model="res.company">
-            <field name="tz">Asia/Ho_Chi_Minh</field>
-            <field name="vat">0318620478</field>
-            <field name="street">218 Lý Thường Kiệt</field>
-            <field name="street2">Phường Diên Hồng</field>
-            <field name="city">Ho Chi Minh City</field>
-            <field name="zip">70000</field>
-            <field name="phone">028 3868 2468</field>
-            <field name="email">info@medilab.example</field>
-        </record>
-    </data>
-    <!-- Every print of the demo carries the demo watermark. Set on every upgrade, before the demo seeds its reports;
-         uninstalling the demo clears it. -->
-    <function model="res.company" name="write" eval="[[ref('base.main_company')], {'demo_watermark': True}]" />
+<odoo noupdate="1">
+    <record id="base.main_company" model="res.company">
+        <field name="tz">Asia/Ho_Chi_Minh</field>
+        <field name="vat">0318620478</field>
+        <field name="street">218 Lý Thường Kiệt</field>
+        <field name="street2">Phường Diên Hồng</field>
+        <field name="city">Ho Chi Minh City</field>
+        <field name="zip">70000</field>
+        <field name="phone">028 3868 2468</field>
+        <field name="email">info@medilab.example</field>
+    </record>
 </odoo>

@@ -8281,11 +8281,6 @@ msgid "Delivery Started At"
 msgstr "Thời điểm bắt đầu giao"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_res_company__demo_watermark
-msgid "Demo Watermark"
-msgstr "Hình mờ bản demo"
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0

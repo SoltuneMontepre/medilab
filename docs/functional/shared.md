@@ -39,7 +39,6 @@ Anyone with Odoo 20 experience can install and configure the system without deve
 - Installation follows the standard Odoo way: add the module, update the app list, install.
 - Everything a laboratory needs to adapt (company details, numbering, deadlines, e-mail, payment and signing providers, languages) is available in the settings screens, not in code.
 - A fresh installation has working defaults and, optionally, demo data to try the system.
-- Every document printed from demo data, labels aside, carries a visible watermark, BẢN DEMO – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ and its English line DEMO COPY – NO LEGAL VALIDITY, so it is never taken for a real one. A laboratory's own data prints without it.
 - A setup guide lists the steps in order and what to check after each.
 
 Acceptance criteria:

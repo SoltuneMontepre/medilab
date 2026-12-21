@@ -48,7 +48,6 @@ A signing completed on [Medilab Mobile](medilab-mobile.md#test-reports) does not
 - Printing the report a document type named returns, for a fully signed document, its stored signed PDF, and signs it first when there is none yet. A document still under approval prints the report with its draft mark. An issued test report always returns its stored issued PDF; printing never rewrites it. Fully signed documents are printed one at a time, because merging PDFs breaks their signatures.
 - Digital signing is off until an administrator turns it on in the Laboratory settings. While it is off, a fully signed document prints without a digital signature and without the draft mark. A test report issued while it is off keeps that stored PDF after the setting changes.
 - A signed PDF prints the address of the verification page.
-- On demo data every printed PDF but a label carries the demo watermark, BẢN DEMO – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ over DEMO COPY – NO LEGAL VALIDITY, across each page. The company's **Demo Watermark** turns it on; only `sol_demo` sets it, so a laboratory's own database never has it. It is stamped on each PDF a report renders and each document ONLYOFFICE converts, before the PDF is stored, its signatures stamped or it is digitally signed; a page already stamped and a digitally signed PDF are never stamped again. Sample and container labels are left out, as the watermark would cover their codes.
 
 ### Outage and retry
 

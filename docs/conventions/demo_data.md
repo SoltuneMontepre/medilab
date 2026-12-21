@@ -49,10 +49,6 @@ Sample-type roots cover food, health supplements (TPBVSK), food additives, anima
 
 The demo laboratory is a real one, VILAS 605, the food laboratory of C.P. Việt Nam: an administrator picks it by its accreditation number and collects its list from BoA, whose refresh updates the same organisation. Its list of accredited tests ships as `static/demo/vilas_605_scope.pdf`, BoA's PDF with the laboratory manager's name, telephone and email, its metadata, and its digital signatures with their signers' names, emails and certificates removed; uploaded as a run's scope file, it stages the same records without reaching BoA. The offline examples are runs on VILAS 677 under a turned-off source, so they fetch nothing; their snapshots are the BoA pages of VILAS 677 and of the subcontractors VILAS 238, 1257 and 196, at their real addresses, and each lists what the records staged from it claim.
 
-## Printing
-
-`sol_demo` sets `demo_watermark` on the demo company at install and at every upgrade, and clears it when it is uninstalled. While it is set, every PDF the laboratory prints, except labels, carries the watermark BẢN DEMO – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ and DEMO COPY – NO LEGAL VALIDITY. A laboratory's own database never installs `sol_demo`, so its prints never carry it.
-
 ## Related documents
 
 - [Module structure](module_structure.md)

@@ -66,7 +66,6 @@ from . import (
     test_customer,
     test_customer_profile,
     test_customer_signup,
-    test_demo_watermark,
     test_department_handover,
     test_department_plan,
     test_department_queue_reader,
