@@ -40,6 +40,8 @@ EXPIRED = "EXPIRED"
 DEFAULT_EXPIRY = 300
 # The message of a signing the certificate holder refused in the app.
 REJECTED = "REJECTED"
+# What a refused signing records as its error, which tells it apart from an outage.
+REFUSAL = "The certificate holder refused the signing in the VNPT SmartCA app"
 # SmartCA shows a document id of unaccented letters, digits, underscores, hyphens and spaces only.
 NAME_UNSAFE = re.compile(r"[^A-Za-z0-9_\- ]")
 NAME_LENGTH = 60
@@ -54,7 +56,8 @@ class VnptSmartcaRejected(VnptSmartcaError):
 
 
 class VnptSmartcaExpired(VnptSmartcaError):
-    """SmartCA no longer waits for the certificate holder to confirm the signing in the app."""
+    """SmartCA no longer waits for the certificate holder to confirm the signing in the app, or the client stopped
+    waiting for their confirmation."""
 
 
 class VnptSmartcaWaiting(VnptSmartcaError):
@@ -149,7 +152,7 @@ class VnptSmartcaClient:
         if signature:
             return signature
         if body.get("message") == REJECTED:
-            raise VnptSmartcaRejected("The certificate holder refused the signing in the VNPT SmartCA app")
+            raise VnptSmartcaRejected(REFUSAL)
         if body.get("message") == EXPIRED:
             raise VnptSmartcaExpired("The signing expired before the certificate holder confirmed it in the app")
         return None
@@ -179,7 +182,7 @@ class VnptSmartcaClient:
             if signature:
                 return signature
             if time.monotonic() >= deadline:
-                raise VnptSmartcaError("The certificate holder did not confirm the signing in the VNPT SmartCA app")
+                raise VnptSmartcaExpired("The certificate holder did not confirm the signing in the VNPT SmartCA app")
             time.sleep(CONFIRMATION_INTERVAL)
 
     def _otp(self):

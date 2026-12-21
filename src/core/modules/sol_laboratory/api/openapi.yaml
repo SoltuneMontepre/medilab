@@ -3184,7 +3184,10 @@ paths:
         `candidate_id` as `medilab_reviewed_candidate_id` when given, refusing with `action_refused` if another PDF was
         prepared since the signer opened the report, and runs `action_sign()`, including digital signing when enabled;
         while this phone's signing window is closed, signing is refused with `confirmation_required`, after which the
-        app sends a code to `/signing-confirmation` and signs again. When the signature completes the chain and the
+        app sends a code to `/signing-confirmation` and signs again. The lab head's signature of the report's last
+        level, with digital signing on, goes to VNPT SmartCA without a code; when VNPT SmartCA cannot sign, nothing is
+        recorded and the closed window answers `confirmation_required`, and signing again with the window open issues
+        the report with its MediLab signatures and no digital signature. When the signature completes the chain and the
         certificate holder confirms digital signatures in the VNPT SmartCA app, the signing is sent to the app without
         waiting and the answer carries `smartca`, which opens it there; the app then checks it with
         `/test-reports/{report_id}/digital-signing`. SmartCA TH signing, digital signing turned off and a chain not

@@ -924,6 +924,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid "%s cannot be issued with a signing code now."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid ""
 "%s cannot be negative; report a reading under the detection limit as not "
@@ -5899,6 +5905,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__can_hand_over
 msgid "Can Hand Over"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_issue_with_signing_code
+msgid "Can Issue With Signing Code"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13389,6 +13400,11 @@ msgid "Is a Company"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__issue_with_signing_code
+msgid "Issue With Signing Code"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/issue_report.py:0
 msgid "Issue reported"
@@ -13400,6 +13416,11 @@ msgstr ""
 msgid ""
 "Issue reported (%(issue)s) — %(action)s for %(samples)s.\n"
 "Reason: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Issue with Signing Code"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13420,6 +13441,14 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Issued on"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid ""
+"Issued with the MediLab signature of %(person)s because VNPT SmartCA could "
+"not sign the PDF: %(error)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -30091,6 +30120,22 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid ""
+"VNPT SmartCA could not sign %(report)s: %(error)s. Enter a code of your "
+"signing authenticator to issue it with your MediLab signature instead."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid ""
+"VNPT SmartCA could not sign %s, so it is issued with your MediLab signature "
+"and no digital signature."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/mixins/digital_signing_mixin.py:0
 msgid ""
 "VNPT SmartCA could not sign the PDF of %s. It is retried automatically; "
@@ -30115,6 +30160,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_mobile.py:0
 msgid "VNPT SmartCA did not sign %s in time. It is retried automatically."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid "VNPT SmartCA did not sign the PDF"
 msgstr ""
 
 #. module: sol_laboratory
