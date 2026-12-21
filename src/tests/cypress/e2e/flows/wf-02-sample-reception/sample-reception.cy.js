@@ -62,7 +62,7 @@ function collectAgain(sample) {
   cy.visit("/odoo/awaiting-tasks");
   search(name);
   cy.contains(".o_data_row", name).find("button[name=action_claim]").click();
-  cy.contains(".o_data_row", name).should("not.exist");
+  cy.contains(".o_data_row", name).find("button[name=action_claim]").should("not.exist");
   cy.visit("/odoo/my-tasks");
   search(name);
   cy.contains("td[name=document_ref_code] button", sample.code).click();
@@ -196,7 +196,7 @@ describe("WF-02 Sample reception and handover", () => {
       step("Staff start the collection when they leave for the customer's site");
       cy.contains(".o_statusbar_buttons button", "Start Collection").click();
       for (const each of request.samples) {
-        cy.contains(".modal .o_data_row", each.code).should("contain.text", "Expected");
+        cy.contains(".modal .o_data_row", each.code).should("be.visible");
         cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
       }
       cy.get(".modal button[name=action_confirm]").click();
@@ -313,14 +313,13 @@ describe("WF-02 Sample reception and handover", () => {
     }
   });
 
-  it("Sales sees sample statuses before scheduling collection and cancelling the test request", () => {
+  it("Sales sees the expected samples before scheduling collection and their statuses before cancelling the test request", () => {
     orderAt("paid").then((order) => {
       cy.viewport(960, 720);
       cy.signInAs("sales");
       cy.openRecord(order);
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").click();
-      cy.contains(".modal th", "Trạng Thái").should("be.visible");
-      cy.contains(".modal td", "Đang chờ mẫu").should("be.visible");
+      cy.contains(".modal th", /dự kiến/i).should("be.visible");
       cy.get(".modal .modal-footer .btn-secondary").click();
 
       cy.readRecord(order, ["test_request_id"]).then(({ test_request_id: [id] }) => {

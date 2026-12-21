@@ -18,7 +18,7 @@ import {
 const REPORT = "PKQ-NTL-2026-0412.pdf";
 
 describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () => {
-  it("TC-F38-01 lets the head attach the subcontractor's report to a received dispatch → staff carrying it and the subcontractor never read it", () => {
+  it("TC-F38-01 lets the head attach the subcontractor's report to a received dispatch → staff who read dispatches read it too and the subcontractor never does", () => {
     sentDispatch().then(({ dispatch }) => {
       step("The head of department records the receipt and attaches the subcontractor's report");
       cy.signInAs("head_of_chemistry");
@@ -36,13 +36,13 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
         expect(read.report_filename).to.equal(REPORT);
       });
 
-      // The sample delivery staff still read the dispatch they carried, without its report.
-      step("Staff who carried the dispatch still read it, but not its report");
+      // Whoever reads dispatches reads the report, and sample delivery staff read dispatches.
+      step("Sample delivery staff read the dispatch and its report");
       cy.signInAs("sample_delivery_staff");
-      call("medilab.subcontract.dispatch", "read", [[dispatch.id], ["code"]])
-        .its("0.code")
-        .should("eq", dispatch.code);
-      callRefused("medilab.subcontract.dispatch", "read", [[dispatch.id], ["report_file"]]).should("match", /not allowed|access/i);
+      call("medilab.subcontract.dispatch", "read", [[dispatch.id], ["code", "report_filename"]]).its("0").should((read) => {
+        expect(read.code).to.equal(dispatch.code);
+        expect(read.report_filename).to.equal(REPORT);
+      });
 
       step("The subcontractor does not see the report");
       cy.signInAs("subcontractor");

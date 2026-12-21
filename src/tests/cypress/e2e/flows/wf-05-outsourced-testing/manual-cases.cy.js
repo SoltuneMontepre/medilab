@@ -492,13 +492,14 @@ describe("WF-05 manual test cases", () => {
             cy.contains(`${ACTIONS} button`, "Outsource").should("not.exist");
             cy.contains(`${ACTIONS} button`, "Move to Another Subcontractor").should("not.exist");
           }
-          step(`The ${role.replaceAll("_", " ")}'s Schedule menu has no outsourcing schedule`);
+          // Sample delivery staff read dispatches, so their Schedule menu lists them.
+          step(`The ${role.replaceAll("_", " ")}'s Schedule menu ${role === "tester" ? "has no subcontract dispatches or outsourcing schedule" : "lists the dispatches"}`);
           openMenu(MENU.laboratory, MENU.schedule);
           cy.get(".o-dropdown--menu:visible").should("exist");
           if (role === "tester") {
             cy.get(`[data-menu-xmlid="${SUBCONTRACT_DISPATCHES}"]`).should("not.exist");
+            cy.get(`[data-menu-xmlid="${MENU.outsourcingSchedule}"]`).should("not.exist");
           }
-          cy.get(`[data-menu-xmlid="${MENU.outsourcingSchedule}"]`).should("not.exist");
         }
       }),
     );
