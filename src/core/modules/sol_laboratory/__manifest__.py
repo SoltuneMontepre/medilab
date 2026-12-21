@@ -71,6 +71,7 @@
         "views/sample_collection/subcontract_dispatch_home_templates.xml",
         "views/sample_collection/committed_date_change_views.xml",
         "views/sample_collection/request_party_views.xml",
+        "views/testing/issue_report_views.xml",
         "views/sample_collection/test_request_views.xml",
         "views/sample_collection/test_request_cancellation_views.xml",
         "views/sample_collection/test_request_details_views.xml",

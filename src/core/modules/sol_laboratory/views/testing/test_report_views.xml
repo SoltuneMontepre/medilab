@@ -138,6 +138,15 @@
                         groups="sol_laboratory.group_permission_test_report_deliver_all,sol_laboratory.group_permission_test_report_sign_all"
                     />
                     <button
+                        name="%(action_medilab_issue_report)d"
+                        type="action"
+                        string="Report Issue"
+                        class="btn-outline-danger"
+                        context="{'default_report_id': id}"
+                        invisible="status not in ('issued', 'delivered')"
+                        groups="sol_laboratory.group_permission_test_report_deliver_all,sol_laboratory.group_permission_test_report_sign_all"
+                    />
+                    <button
                         name="action_withdraw"
                         type="object"
                         string="Withdraw Signature"

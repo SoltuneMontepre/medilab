@@ -82,6 +82,14 @@
                         invisible="status in ('completed', 'reported', 'delivered', 'cancelled')"
                         groups="sol_laboratory.group_permission_committed_date_change_create_all"
                     />
+                    <button
+                        name="%(action_medilab_issue_report)d"
+                        type="action"
+                        string="Report Issue"
+                        class="btn-outline-danger"
+                        context="{'default_request_id': id}"
+                        invisible="status in ('draft', 'cancelled')"
+                    />
                     <field name="trip_signed" invisible="1" />
                     <field name="collection_under_way" invisible="1" />
                     <button

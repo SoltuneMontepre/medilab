@@ -130,7 +130,7 @@
         "states": [],
         "permission": "create",
         "who": "A person whose task create permission covers the department",
-        "other": "The task type must be one created by hand, and the assignee, a member of the department, and the deadline are required."
+        "other": "The task type must be one created by hand, and the assignee, a member of the department, and the deadline are required. Opening New from My Tasks pre-fills General task, yourself as Assignee, your Department, Assigned status, and a deadline 24 hours ahead."
       },
       "roles": ["head-of-department", "lab-head"],
       "result": "The task is created, assigned to the chosen person and listed in their My Tasks.",
@@ -149,10 +149,10 @@
         "states": [],
         "permission": "",
         "who": "A person who may take tasks from the queue the task waits in",
-        "other": "Shown only on a task waiting in the person's queue; a testing task also needs the person to be authorized for its parameter."
+        "other": "Shown only on a task waiting in the person's queue; a testing task also needs the person to be authorized for its parameter. For a department receipt task, Confirm Receipt is available both on the row and as a bulk action; confirming receipt auto-assigns follow-up testing tasks to the receiver when authorized for the parameter. Role-routed tasks with a single active holder (such as Lab head) are auto-assigned directly."
       },
       "roles": ["tester", "head-of-department", "sample-delivery-staff"],
-      "result": "The task is assigned to the person, leaves the queue, and claiming one task opens its document. Claiming selected tasks from the list claims those waiting in the person's queues, names the skipped ones and reloads the list.",
+      "result": "The task is assigned to the person, leaves the queue, and opens in My Tasks. Claiming selected tasks from the list claims those waiting in the person's queues, names the skipped ones and reloads the list.",
       "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_claim", "sol_laboratory/models/tasks/task_authorization.py:action_claim", "sol_laboratory/models/tasks/task_bulk.py:action_claim_selected"],
       "verified": false,
       "operation": ""
@@ -282,10 +282,10 @@
         "states": ["open", "assigned", "in_progress"],
         "permission": "edit",
         "who": "A head of the task's department or the Lab Head",
-        "other": "A reason is required when the department changes or an existing assignee is replaced; a testing task stays in its department and goes only to a person authorized for its parameter."
+        "other": "Each task row has its own Assignee selector and an Outsourceable / In-house badge for testing tasks (with per-row and bulk Outsource buttons). A schedule warning banner and View Schedule button appear if a chosen tester is packed before the deadline. The reason is optional and all changes are audit-logged; the Assign button lights up once every row has an assignee."
       },
       "roles": ["head-of-department", "lab-head"],
-      "result": "The Assign dialog sets the new department or assignee, and the reason is kept on the task.",
+      "result": "The Assign dialog assigns each task to its chosen person and closes with a confirmation notice.",
       "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/tasks/task_reassign_views.xml", "sol_laboratory/models/tasks/task_reassign.py:action_confirm", "sol_laboratory/models/tasks/task.py:write"],
       "verified": false,
       "operation": ""

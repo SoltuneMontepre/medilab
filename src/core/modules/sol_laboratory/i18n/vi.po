@@ -32602,3 +32602,69 @@ msgstr "Đã duyệt — đang chờ ký số trước khi phát hành."
 msgid "Report"
 msgstr "Báo cáo"
 
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_issue_report
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_issue_report_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Report Issue"
+msgstr "Báo sự cố"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__issue_type
+msgid "What happened"
+msgstr "Sự cố"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__resolution
+msgid "Action"
+msgstr "Hướng xử lý"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__sample_spoiled
+msgid "Sample spoiled / insufficient"
+msgstr "Mẫu hỏng / không đủ mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__wrong_result
+msgid "Wrong result"
+msgstr "Kết quả sai"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__other
+msgid "Other issue"
+msgstr "Sự cố khác"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__resolution__recollect
+msgid "Re-collect sample"
+msgstr "Lấy lại mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__resolution__retest
+msgid "Redo test (same sample)"
+msgstr "Thử lại (giữ mẫu cũ)"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_issue_report_form
+msgid "Briefly describe what went wrong..."
+msgstr "Mô tả ngắn gọn sự cố..."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/issue_report.py:0
+msgid "Issue reported"
+msgstr "Đã báo sự cố"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/issue_report.py:0
+msgid "%(action)s: %(count)s task(s) created for %(samples)s."
+msgstr "%(action)s: đã tạo %(count)s nhiệm vụ cho %(samples)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/issue_report.py:0
+msgid "Issue reported (%(issue)s) — %(action)s for %(samples)s.\nReason: %(reason)s"
+msgstr "Báo sự cố (%(issue)s) — %(action)s cho %(samples)s.\nLý do: %(reason)s"
+

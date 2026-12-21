@@ -124,6 +124,14 @@
                     invisible="order_status != 'submitted' or user_id"
                 />
                 <button
+                    name="%(sol_laboratory.action_medilab_issue_report)d"
+                    type="action"
+                    string="Report Issue"
+                    class="btn-outline-danger"
+                    context="{'default_request_id': test_request_id}"
+                    invisible="not test_request_id or order_status == 'cancelled'"
+                />
+                <button
                     name="action_send_quotation"
                     type="object"
                     string="Send quotation"

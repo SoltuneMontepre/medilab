@@ -85,3 +85,4 @@ access_medilab_laboratory_file_version_reject_user,medilab.laboratory.file.versi
 access_medilab_user_link_administrator,medilab.user.link administrator,medilab.user.link,group_role_administrator,crud,
 access_medilab_sample_test_route_user,medilab.sample.test.route user,medilab.sample.test.route,base.group_user,crud,
 access_medilab_sample_test_outsource_line_user,medilab.sample.test.outsource.line user,medilab.sample.test.outsource.line,base.group_user,crud,
+access_medilab_issue_report_user,medilab.issue.report user,medilab.issue.report,base.group_user,crud,

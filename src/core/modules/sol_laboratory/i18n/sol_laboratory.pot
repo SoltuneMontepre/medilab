@@ -31650,3 +31650,69 @@ msgstr ""
 msgid "Report"
 msgstr ""
 
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_issue_report
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_issue_report_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Report Issue"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__issue_type
+msgid "What happened"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__resolution
+msgid "Action"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__sample_spoiled
+msgid "Sample spoiled / insufficient"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__wrong_result
+msgid "Wrong result"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__other
+msgid "Other issue"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__resolution__recollect
+msgid "Re-collect sample"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__resolution__retest
+msgid "Redo test (same sample)"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_issue_report_form
+msgid "Briefly describe what went wrong..."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/issue_report.py:0
+msgid "Issue reported"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/issue_report.py:0
+msgid "%(action)s: %(count)s task(s) created for %(samples)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/issue_report.py:0
+msgid "Issue reported (%(issue)s) — %(action)s for %(samples)s.\nReason: %(reason)s"
+msgstr ""
+

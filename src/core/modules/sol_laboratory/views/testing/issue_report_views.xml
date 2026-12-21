@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_issue_report_form" model="ir.ui.view">
+        <field name="name">medilab.issue.report.form</field>
+        <field name="model">medilab.issue.report</field>
+        <field name="arch" type="xml">
+            <form class="o_ml_issue_report_form">
+                <group>
+                    <field name="request_id" readonly="1" />
+                    <field name="sample_ids" widget="many2many_tags" options="{'no_create': True}" />
+                </group>
+                <group>
+                    <group>
+                        <field name="issue_type" />
+                    </group>
+                    <group>
+                        <field name="resolution" />
+                    </group>
+                </group>
+                <group>
+                    <field name="reason" placeholder="Briefly describe what went wrong..." />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Report Issue" class="btn-danger" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medilab_issue_report" model="ir.actions.act_window">
+        <field name="name">Report Issue</field>
+        <field name="res_model">medilab.issue.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
