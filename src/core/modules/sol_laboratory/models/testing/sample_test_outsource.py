@@ -78,11 +78,14 @@ class SampleTestOutsource(models.TransientModel, SampleTestOutsourceBase):
             lines = [Command.clear()]
             for test in tests:
                 origin = test._origin or test
+                way = origin.outsourcing_method_ids[:1]
+                if not way:
+                    continue
                 lines.append(
                     Command.create(
                         {
                             "sample_test_id": origin.id,
-                            "parameter_method_id": origin.outsourcing_method_ids[:1].id or False,
+                            "parameter_method_id": way.id,
                         }
                     )
                 )

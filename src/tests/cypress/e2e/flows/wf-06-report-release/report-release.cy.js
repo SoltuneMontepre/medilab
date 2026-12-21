@@ -293,7 +293,7 @@ describe("WF-06 Report release", () => {
           cy.signInAs("lab_head");
           listRows("reports-to-sign").should("not.contain.text", read.request_id[1]);
           cy.openRecord(report);
-          cy.get(".o_form_view .alert-warning").should("contain.text", "prepared PDF no longer matches");
+          cy.get(".o_form_view .alert-warning").should("contain.text", "The prepared PDF is out of date");
           cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
           cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
           callRefused(REPORT, "action_retry_digital_signing", [[report.id]]).should("contain", "no longer matches its sources");
