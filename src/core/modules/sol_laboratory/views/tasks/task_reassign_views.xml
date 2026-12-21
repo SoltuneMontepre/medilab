@@ -80,8 +80,8 @@
                         />
                     </group>
                 </group>
-                <group invisible="not reason_required">
-                    <field name="reason" />
+                <group>
+                    <field name="reason" placeholder="Optional note" />
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Assign" class="btn-success" invisible="not all_assigned" />

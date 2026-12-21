@@ -96,7 +96,7 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
         // The calendar opens with Or choose a date.
         cy.get("label[for=requested_date_pick]").click();
         cy.get("label.o_medilab_date_priority:visible").first().click();
-        cy.get(".o_medilab_priority_notice").should("be.visible").and("contain", "sooner than the standard turnaround");
+        cy.get(".o_medilab_priority_notice").should("be.visible").and("contain", "Priority request");
         cy.get(`label[for=requested_date_${standard}]`).click();
         cy.get(".o_medilab_priority_notice").should("not.be.visible");
       });
