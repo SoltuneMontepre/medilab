@@ -94,7 +94,7 @@ A column is as wide as its widest box and a row as high as its highest one, with
 | approval_chain | Approval | PK id; UK1 document_model; UK1 purpose |
 | approval_level | Approval | PK id; FK chain_id → approval_chain; FK role_id → role |
 | signature | Approval | PK id; FK level_id → approval_level; FK signer_id → person; FK signature_attachment_id? → ir_attachment; REF document_model; REF document_id |
-| change_request | Approval | PK id; FK requested_by_id → person; FK report_change_request_id? → change_request; UK code; REF document_model; REF document_id; REF new_document_id? |
+| change_request | Approval | PK id; FK requested_by_id → person; FK report_change_request_id? → change_request; FK corrector_id? → person; UK code; REF document_model; REF document_id; REF new_document_id? |
 | customer | Sales | PK id; FK,UK partner_id → res_partner; FK default_contact_id? → res_partner; FK duplicate_of_id? → customer; UK code |
 | res_partner | Sales | PK id; FK parent_id? → res_partner |
 | sale_order | Sales | PK id; FK user_id? → res_users; FK payment_request_id? → payment_request; FK customer_id? → res_partner; FK reordered_from_id? → sale_order; FK test_request_id? → test_request; FK priority_approved_by_id? → res_users; FK report_party_id? → request_party; FK invoice_party_id? → request_party; FK chosen_tax_id? → tax; FK order_tax_id? → tax |

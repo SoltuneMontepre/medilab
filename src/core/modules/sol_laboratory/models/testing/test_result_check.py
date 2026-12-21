@@ -308,7 +308,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
     def _shown_value(self):
         """The value with its unit and at least the decimals it was measured with, so a value close to a limit is not
         rounded onto it."""
-        return self._with_unit(self.value, max(self.value_decimals, plain_digits(self.value)), self.unit_id)
+        return self._with_unit(self.value, self._shown_decimals(), self.unit_id)
 
     def _with_unit(self, number, digits, unit):
         shown = formatLang(self.env, number, digits=digits, rounding_method="HALF-UP")

@@ -141,10 +141,16 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertEqual(result.value_display, "0.010")
 
     def test_correcting_the_decimals_keeps_the_unit_of_the_way_of_testing(self):
-        result = self.enter(value=0.0125, value_decimals=2)
+        result = self.enter(value=0.01, value_decimals=4)
 
         self.assertEqual(result.unit_id, self.unit)
-        self.assertEqual(result.value_display, "0.01")
+        self.assertEqual(result.value_display, "0.0100")
+
+    def test_a_value_typed_with_more_decimals_than_its_way_shows_every_one(self):
+        result = self.enter(value=0.0125, value_decimals=0)
+
+        self.assertEqual(result.value_display, "0.0125")
+        self.assertEqual(result.measurement_display, f"0.0125 {self.unit.name}")
 
     def test_a_result_not_detected_shows_the_text_the_system_writes(self):
         result = self.enter(value=False, result_kind="not_detected")

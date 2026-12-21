@@ -91,6 +91,8 @@ TEST_STATUS_BY_STATE = {
     STATE_APPROVED: "approved",
     STATE_REJECTED: "testing",
 }
+# The most decimals a result shows.
+MOST_DECIMALS = 15
 # What only a draft result changes: the measured value, its decimals, its kind, the description and when the measurement
 # started.
 DRAFT_MEASUREMENT_FIELDS = frozenset({"value", "value_decimals", "result_kind", "value_text", "started_at"})
@@ -747,7 +749,13 @@ class TestResult(models.Model, TestResultBase):
             return env._("ND (LOD = %s)", self._threshold_text(env, self.lod))
         if self.value is False or self.value is None:
             return ""
-        return formatLang(env, self.value, digits=self.value_decimals, rounding_method="HALF-UP")
+        return formatLang(env, self.value, digits=self._shown_decimals(), rounding_method="HALF-UP")
+
+    def _shown_decimals(self):
+        """The decimals the value shows: those of the result, or more when the value was typed with more, so a typed
+        digit is never rounded away."""
+        self.ensure_one()
+        return min(MOST_DECIMALS, max(self.value_decimals, plain_digits(self.value)))
 
     def _threshold_text(self, env, threshold):
         """The copied LOD or LOQ with the decimals it is stated with and the unit, in the language of env."""
@@ -853,8 +861,42 @@ class TestResult(models.Model, TestResultBase):
             test.sample_id.request_id, self.env._("A reported result is corrected.")
         )
         test._progress(test._work_status())
-        test._open_testing_task(test._testing_department(), change_request.requested_change)
+        task = test._open_testing_task(test._testing_department(), change_request.requested_change)
+        corrector = change_request.sudo().corrector_id
+        if corrector and corrector.department_id == task.department_id:
+            task.write(
+                {
+                    "assignee_id": corrector.id,
+                    "assigned_by_id": change_request.sudo().requested_by_id.id,
+                    "status": "assigned",
+                }
+            )
         return version
+
+    def _default_corrector(self):
+        """The tester who held the last testing task of the result's test, while they still belong to the department
+        testing it; nobody otherwise, so the correction waits in the department's queue."""
+        self.ensure_one()
+        test = self.sudo().sample_test_id
+        holder = test._latest_testing_task().assignee_id
+        return holder if holder and holder.department_id == test._testing_department() else holder.browse()
+
+    def _checked_corrector(self, corrector):
+        """The person a correction of the result is assigned to: the one chosen, who belongs to the department testing
+        it, or the default corrector when none is chosen."""
+        self.ensure_one()
+        if not corrector:
+            return self._default_corrector()
+        department = self.sudo().sample_test_id._testing_department()
+        if corrector.sudo().department_id != department:
+            raise UserError(
+                self.env._(
+                    "%(person)s is not in %(department)s, which corrects the result.",
+                    person=corrector.sudo().name,
+                    department=department.name,
+                )
+            )
+        return corrector
 
     def _approval_set_state(self, state):
         self.status = state

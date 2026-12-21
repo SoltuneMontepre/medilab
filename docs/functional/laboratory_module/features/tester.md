@@ -174,6 +174,7 @@ Acceptance criteria:
 - With an LOD of 0.002 mg/g and an LOQ of 0.006 mg/g, typing 0.001 suggests not detected and 0.004 below LOQ; without an LOD, 0.001 suggests below LOQ. The tester may choose another kind, also not detected without a number; below LOQ is refused when the way states no LOQ.
 - A draft result reported below LOQ with a pass, whose value is then changed to 0.012, becomes a measured value of 0.012 without the conclusion and is not sent until it is concluded again.
 - A new result shows no value and suggests no kind until the tester enters a value; an entered 0 is a number whose kind follows the LOD and LOQ, and a measured 0 shows with the decimals of the way of testing.
+- A value typed with more decimals than its way of testing, such as 0.002 for a way with none, shows and prints every decimal typed.
 - With fewer approved results than the minimum to compare, only the limit check runs; a result below LOQ, not detected or described is not checked.
 - The warning never names a customer or shows another customer's sample.
 - A tester opening a testing task, or the sample test it opens, sees the steps of its method with their number, duration, what to do and note, in step number order; a method without steps says it has none.
@@ -212,6 +213,7 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Rule           | Description                                                                                                       |
 | -------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Change request | A tester or head who can edit results raises a change request on a completed result with what to change and why. Once its chain approves it, a new unsigned version of the result replaces the old one and is signed again; the old version is kept. |
+| Corrector | The person raising a change request on a result, or ticking a result on a report's change request, chooses who corrects it among the people of the department testing it, by default the tester who held its last testing task. Once the request is approved, the testing task of the new version is assigned to that person and shows in their tasks; the head of department may reassign it. Without a corrector, the task waits in the department's queue. |
 | Issued report | A correction to a reported result automatically links or creates its report's change request, without duplicating an open request. A replacement report waits for the required approvals and approval of all corrected results, then needs a fresh Lab Head signature before issue. |
 | Pending signature | A correction may be proposed while a report waits for signature. Before applying it, stop the old signing task and return the report to draft. Approved results retain their own change-request requirement. Rebuild the report and create a fresh task after the corrected results are approved, for initial and replacement reports alike. |
 
@@ -221,6 +223,7 @@ Acceptance criteria:
 - Correcting an issued result links one open report correction and never releases an unsigned replacement.
 - An old signing task cannot sign a report whose results are being corrected.
 - An approved change request on a result creates a new version linked to the old one, which stays readable and is marked as replaced.
+- An approved correction's testing task is assigned to the corrector chosen, by default the tester who held the test; a corrector outside the department testing the result is refused.
 
 ### 5. Laboratory files (US-T23 to US-T29, US-T35)
 

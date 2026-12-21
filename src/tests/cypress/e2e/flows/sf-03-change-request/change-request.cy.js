@@ -87,6 +87,30 @@ describe("SF-03 Change request on a signed document", () => {
         cy.signInAs("lab_head");
         cy.openRecord(request);
         approveRequest();
+        // The correction goes to the tester who held the test, whom the request names as its corrector.
+        cy.get(".o_field_widget[name=corrector_id]").should("not.be.empty");
+        cy.readRecord(request, ["corrector_id"]).then(({ corrector_id: corrector }) => {
+          callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], ["sample_test_id"]])
+            .then(([read]) =>
+              callAs(
+                ADMINISTRATOR,
+                "medilab.task",
+                "search_read",
+                [
+                  [
+                    ["document_model", "=", "medilab.sample.test"],
+                    ["document_id", "=", read.sample_test_id[0]],
+                    ["status", "=", "assigned"],
+                  ],
+                ],
+                { fields: ["assignee_id"] },
+              ),
+            )
+            .should((tasks) => {
+              expect(corrector, "corrector").to.be.an("array");
+              expect(tasks.map((task) => task.assignee_id[0])).to.deep.equal([corrector[0]]);
+            });
+        });
         cy.readRecord(request, ["status", "new_document_id"]).then(({ status, new_document_id: version }) => {
           expect(status).to.equal("applied");
           cy.contains(`${BUTTONS} button`, "Open New Version").click();

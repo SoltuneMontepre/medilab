@@ -7,6 +7,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
     MODEL_CHANGE_REQUEST_RAISE,
     MODEL_CHANGE_REQUEST_RAISE_LINE,
+    MODEL_DEPARTMENT,
+    MODEL_PERSON,
     MODEL_TEST_REPORT,
     MODEL_TEST_RESULT,
 )
@@ -41,6 +43,10 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         requested_change = fields.Text(string="Details")
         # Why the change is needed.
         reason = fields.Text()
+        # For a result: the department testing it, whose people may correct it.
+        corrector_department_id = fields.Many2one(MODEL_DEPARTMENT, compute="_compute_corrector_department")
+        # For a result: who corrects it once the request is approved; empty leaves it in the department's queue.
+        corrector_id = fields.Many2one(MODEL_PERSON, string="Corrector")
 
     @api.depends("document_model", "document_id")
     def _compute_document_name(self):
@@ -49,6 +55,19 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
                 wizard.document_id
             )
             wizard.document_name = document.sudo().display_name if document else False
+
+    @api.depends("document_model", "document_id")
+    def _compute_corrector_department(self):
+        for wizard in self:
+            result = wizard._result()
+            wizard.corrector_department_id = result.sample_test_id._testing_department() if result else False
+
+    def _result(self):
+        # The result the request corrects; empty for another document.
+        self.ensure_one()
+        if self.document_model != MODEL_TEST_RESULT or not self.document_id:
+            return self.env[MODEL_TEST_RESULT].sudo()
+        return self.env[MODEL_TEST_RESULT].sudo().browse(self.document_id).exists()
 
     @api.depends("document_model", "line_ids.selected")
     def _compute_can_raise(self):
@@ -61,13 +80,16 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
     @api.model
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
+        if values.get("document_model") == MODEL_TEST_RESULT and values.get("document_id"):
+            result = self.env[MODEL_TEST_RESULT].sudo().browse(values["document_id"]).exists()
+            values["corrector_id"] = result._default_corrector().id if result else False
         if values.get("document_model") == MODEL_TEST_REPORT and values.get("document_id"):
             report = self.env[MODEL_TEST_REPORT].sudo().browse(values["document_id"])
             values["line_ids"] = [
                 (
                     0,
                     0,
-                    {"result_id": result.id},
+                    {"result_id": result.id, "corrector_id": result._default_corrector().id},
                 )
                 for result in report.result_ids
             ]
@@ -100,11 +122,15 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
             requests = self.env[MODEL_CHANGE_REQUEST]
             for line in self.line_ids.filtered("selected"):
                 requests |= self.env[MODEL_CHANGE_REQUEST]._raise(
-                    MODEL_TEST_RESULT, line.result_id.id, line.change or self.requested_change, self.reason
+                    MODEL_TEST_RESULT,
+                    line.result_id.id,
+                    line.change or self.requested_change,
+                    self.reason,
+                    corrector=line.corrector_id,
                 )
             return requests[0]._get_records_action()
         request = self.env[MODEL_CHANGE_REQUEST]._raise(
-            self.document_model, self.document_id, self.requested_change, self.reason
+            self.document_model, self.document_id, self.requested_change, self.reason, corrector=self.corrector_id
         )
         return request._get_records_action()
 
@@ -129,6 +155,12 @@ class ChangeRequestRaiseLine(models.TransientModel, ChangeRequestRaiseLineBase):
         change = fields.Char(string="What to Change")
         # The result as printed on the report.
         value_text = fields.Char(string="Result", compute="_compute_result_details", compute_sudo=True)
+        # The department testing the result, whose people may correct it.
+        corrector_department_id = fields.Many2one(
+            MODEL_DEPARTMENT, compute="_compute_result_details", compute_sudo=True
+        )
+        # Who corrects the result once its request is approved; empty leaves it in the department's queue.
+        corrector_id = fields.Many2one(MODEL_PERSON, string="Corrector")
 
     @api.depends("result_id")
     def _compute_result_details(self):
@@ -137,3 +169,4 @@ class ChangeRequestRaiseLine(models.TransientModel, ChangeRequestRaiseLineBase):
             line.sample_code = result.sample_id.code
             line.parameter_name = result.parameter_id.name
             line.value_text = result.measurement_display
+            line.corrector_department_id = result.sample_test_id._testing_department()
