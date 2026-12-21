@@ -50,6 +50,12 @@ class TaskBulk(models.Model):
             lines.extend(f"• {reason}" for reason in reasons[:REASONS_SHOWN])
             if len(reasons) > REASONS_SHOWN:
                 lines.append(self.env._("and %s more.", len(reasons) - REASONS_SHOWN))
+        if not reasons:
+            notice_type = "success"
+        elif done:
+            notice_type = "warning"
+        else:
+            notice_type = "danger"
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -57,7 +63,7 @@ class TaskBulk(models.Model):
                 "title": title,
                 "message": "\n".join(lines),
                 "className": "o_ml_tw_bulk_notice",
-                "type": "success" if not reasons else ("warning" if done else "danger"),
+                "type": notice_type,
                 "sticky": bool(reasons),
                 "next": {"type": "ir.actions.client", "tag": "soft_reload"},
             },

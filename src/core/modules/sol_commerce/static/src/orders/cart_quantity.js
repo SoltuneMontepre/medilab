@@ -114,5 +114,5 @@ document.addEventListener("click", (event) => {
     return;
   }
   applyQuantity(item, nextQty);
-  syncLine(form, nextQty, item.dataset.lineId, item, prevQty);
+  void syncLine(form, nextQty, item.dataset.lineId, item, prevQty);
 });

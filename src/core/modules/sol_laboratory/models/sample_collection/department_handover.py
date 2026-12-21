@@ -113,7 +113,7 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             return plan
         return {
             department: self.sample_ids.filtered(
-                lambda sample: (department._origin or department) in sample._departments_to_hand_over()
+                lambda sample, dept=department: (dept._origin or dept) in sample._departments_to_hand_over()
             )
             for department in self.department_ids
         }

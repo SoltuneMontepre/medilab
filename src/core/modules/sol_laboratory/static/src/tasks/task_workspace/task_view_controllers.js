@@ -226,7 +226,7 @@ export class TaskListRenderer extends ListRenderer {
             const key = this.requestKey();
             if (key && key !== loadedKey) {
                 loadedKey = key;
-                this.loadRequestSummary([...new Set(this.shownRequests().map((shown) => shown.id))]);
+                void this.loadRequestSummary([...new Set(this.shownRequests().map((shown) => shown.id))]);
             }
         });
     }
@@ -266,8 +266,10 @@ export class TaskListRenderer extends ListRenderer {
         while (start < records.length) {
             const requestId = records[start].data[TEST_REQUEST_FIELD]?.id;
             let end = start + 1;
-            while (requestId && end < records.length && records[end].data[TEST_REQUEST_FIELD]?.id === requestId) {
-                end++;
+            if (requestId) {
+                while (end < records.length && records[end].data[TEST_REQUEST_FIELD]?.id === requestId) {
+                    end++;
+                }
             }
             if (end - start > 1) {
                 const run = {

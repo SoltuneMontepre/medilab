@@ -421,7 +421,10 @@ class TaskReassignLine(models.TransientModel):
             test: Any = getattr(task, "sample_test_id", None)
             eligible = bool(test and test.can_outsource)
             line.can_outsource = eligible
-            line.outsource_state = "eligible" if eligible else ("in_house" if test else False)
+            if eligible:
+                line.outsource_state = "eligible"
+            else:
+                line.outsource_state = "in_house" if test else False
 
     def action_open_outsource(self):
         """Open the Outsource wizard for this specific row's testing task."""
