@@ -15,6 +15,8 @@ from odoo.addons.sol_laboratory.models.tasks.task_mobile import TASK_LISTS
 
 # How far ahead a deadline counts as coming.
 COMING_DAYS = 7
+# How many days after today a deadline still counts as urgent, with every overdue one.
+URGENT_DAYS = 1
 
 _lt = LazyTranslate(__name__)
 
@@ -73,17 +75,22 @@ def with_ownership(env, rows):
 
 
 def due_domain(env, due):
-    """The tasks whose deadline is past, today or in the coming days, in the person's day."""
+    """The tasks whose deadline is past, today, in the coming days or by the end of tomorrow, in the person's day."""
     if due == "any":
         return Domain.TRUE
     now = fields.Datetime.now()
     day_start, day_end = env[MODEL_TASK]._today_bounds()
     if due == "overdue":
         return Domain("deadline", "<", now)
+    if due == "urgent":
+        return Domain("deadline", "<", day_end + timedelta(days=URGENT_DAYS))
     if due == "today":
         return Domain("deadline", ">=", day_start) & Domain("deadline", "<", day_end)
     return Domain("deadline", ">=", now) & Domain("deadline", "<", day_end + timedelta(days=COMING_DAYS))
 
+
+# The order of the lists of tasks: nearest deadline first, and finished tasks latest done first.
+LIST_ORDERS = {"open": "deadline, id", "finished": "done_at desc, id desc", "queue": "deadline, id"}
 
 # The list that answers "what is waiting": the person's own open tasks and, apart, those they may claim.
 WAITING = "waiting"
@@ -92,15 +99,14 @@ WAITING = "waiting"
 def task_page(env, name, due, offset):
     """A page of one of the lists of tasks, with the count of all in it."""
     tasks = env[MODEL_TASK]
-    domain, order = TASK_LISTS[name]
-    domain &= due_domain(env, due)
-    found = tasks.search(domain, order=order, offset=offset, limit=LIST_LIMIT)
+    domain = TASK_LISTS[name] & due_domain(env, due)
+    found = tasks.search(domain, order=LIST_ORDERS[name], offset=offset, limit=LIST_LIMIT)
     return tasks.search_count(domain), with_ownership(env, found._mobile_values())
 
 
 @assistant_operation(
     "task.list",
-    "List tasks, optionally only those overdue, due today or due in the coming 7 days. waiting, the list when none "
+    "List tasks, nearest deadline first, optionally only those overdue, due today, due in the coming 7 days or urgent: overdue or due by the end of tomorrow. A task's priority is how near its deadline is, so to prioritize the person's tasks list them with urgent and say the overdue ones first. waiting, the list when none "
     "is named, answers what is waiting or in the queue: the person's own open tasks in yours and, apart, the open "
     "tasks assigned to nobody that they may claim from their queues, such as a new sample collection, in claimable. "
     "open, finished and queue give one of these alone. Each task says who it is assigned to: you, a person, or nobody while it waits in a queue; a "
@@ -114,7 +120,7 @@ def task_page(env, name, due, offset):
                 "enum": [WAITING, *TASK_LISTS],
                 "description": "waiting (own open tasks and those to claim), open, finished or queue",
             },
-            "due": {"type": "string", "enum": ["any", "overdue", "today", "coming"]},
+            "due": {"type": "string", "enum": ["any", "overdue", "today", "coming", "urgent"]},
             "offset": {"type": "integer", "minimum": 0, "description": "How many tasks to skip, for the next page"},
         },
         "additionalProperties": False,

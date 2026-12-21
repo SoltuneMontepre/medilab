@@ -140,14 +140,11 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
         surcharge = self.currency_id.round(self.catalog_total * rate / 100) if rate else 0
         if surcharge:
             notice = self.env._(
-                "This date is sooner than the standard turnaround and adds a priority surcharge of %s before VAT. The "
-                "laboratory needs to confirm it can meet it.",
+                "Priority request: +%s before VAT (subject to lab confirmation).",
                 formatLang(self.env, surcharge, currency_obj=self.currency_id),
             )
         else:
-            notice = self.env._(
-                "This date is sooner than the standard turnaround. The laboratory needs to confirm it can meet it."
-            )
+            notice = self.env._("Priority request (subject to lab confirmation).")
         return {
             "offered": settings["offered"],
             "earliest": self._min_requested_date(),

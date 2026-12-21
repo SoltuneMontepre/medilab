@@ -7,5 +7,6 @@ from . import (
     assistant_message,
     assistant_person_limit,
     assistant_role_profile,
+    assistant_starter,
     assistant_usage,
 )

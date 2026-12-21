@@ -24,6 +24,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH17** As a lab head, I want to plan OverTime, add a machine or preempt a lower-priority booking from a test whose schedule is full, so that urgent work finishes in time.
 - **US-LH18** As a lab head, I want an in-house test outside the accreditation scope locked until I unlock it with a reason, so that the laboratory works outside its scope only when someone answerable has decided to.
 - **US-LH19** As a lab head, I want testing to go on while an expired certificate's renewal is pending, and its reports held from customers until the renewed certificate is valid and quality assurance approves a risk assessment, so that the laboratory keeps working without releasing results its accreditation did not cover.
+- **US-LH20** As a lab head, I want to be the only one who can cancel a test request, as a last resort when nothing else can be done under unexpected circumstances, so that a request is never dropped while staff can still undo or resolve it.
 
 ## II. Feature details
 
@@ -40,7 +41,7 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Review and freeze | Review the prepared PDF, its approved results and any requested regulation basis before signing. With ONLYOFFICE, the Lab Head may choose another available template version, which prepares a new PDF for review. A mismatch with approved data blocks signing. Approval binds the prepared PDF and its source versions as specified in [Test reports](../../../specs/test-reports.md). |
 | Draft correction | Before any signature, changing the template prepares a new PDF and requires a new review. Once signed at any level, the draft stays locked until signatures are withdrawn in the permitted order. After issue, a change request and replacement report are required. |
 | Content | The report identifies the customer, request, receipt and issue dates, report number, samples and lab codes. For each sample, print its sample type, its test type as the groups of its reported parameters, received amount and condition, recorded analysis start and end dates, and report-relevant request or sample notes when provided. The result table prints parameter, measured result, unit and method. Comparison limits and conclusions appear only for the requested regulation scope, with wording limited to that scope and insufficient basis where applicable. Beside a sample's conclusion, print its basis, each compared regulation with the document that issued it and the clauses that set its limits, and the decision rule: a result passes when its measured value is within the limit, without taking measurement uncertainty into account. Below-LOD/LOQ text prints the snapshot threshold and unit. Print the actual result approvers, including a Head of Department who approved their own result, and the report signer; tester signatures stay internal. Cancelled tests are excluded. |
-| Rejection      | The lab head can reject a report with a reason, naming the results to check again. Those results go back to their head of department's approval: their approvals are withdrawn, and their sample tests, samples and request wait for approval again. The head approves each again, or rejects it to the tester, whose retest follows WF-04 Result entry and approval. The report waits until they are approved again; the lab head then reviews its new PDF in the same signing task. |
+| Rejection      | The lab head can reject a report with a reason, naming the results to check again. Those results go back to their head of department's approval: their approvals are withdrawn while the signatures that sent them stand, the head is told the reason, and their sample tests, samples and request wait for approval again. The head approves each again, or rejects it to the tester, whose retest follows WF-04 Result entry and approval. The report waits until they are approved again; the lab head then reviews its new PDF in the same signing task. |
 | Number and QR | The report number and the verification QR follow [Reports and change requests](../overview.md#reports-and-change-requests): the number has the form `00001.2612/KQ-VTT`, and the QR on the first page opens the report's own verification page. |
 | Issued | Before PDF review, reserve the report number as specified in [Test reports](../../../specs/test-reports.md#preparing-the-pdf). After the final approval, digitally sign the prepared PDF when signing is on, store it, then issue the report and make its number official. When signing is off, store the approved prepared PDF and issue it without a digital signature. |
 | Pending digital signing | A VNPT SmartCA failure preserves the approvals and leaves the report unissued while signing is retried; a signing the certificate holder refused in the VNPT SmartCA app waits until someone retries it. It cannot be delivered or downloaded by the customer, sends no release notification and does not replace an earlier report. |
@@ -94,7 +95,7 @@ Acceptance criteria:
 Acceptance criteria:
 
 - A Head of Department's self-approved result can enter a draft report; the report cannot be issued before the Lab Head reviews and signs it.
-- Rejecting such a report returns the named results to the department queue under the report-rejection rules.
+- Rejecting such a report returns the named results to their head of department's approval under the report-rejection rules.
 
 ### 4. Testing statistics (US-LH06)
 
@@ -290,7 +291,7 @@ Follows [Accreditation certificate](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad2
 
 | Rule | Description |
 | --- | --- |
-| Renewal pending | The administrator marks Renewal Pending on an active certificate whose last valid day has passed while its renewal is under way. Until then the certificate's lapse locks its open tests as any expiry does. |
+| Renewal pending | The administrator marks Renewal Pending on an active certificate whose last valid day has passed while its renewal is under way, with the certificate's Mark Renewal Pending button; the certificate then shows the status Renewal Pending. Until then the certificate's lapse locks its open tests as any expiry does. |
 | Testing goes on | An open in-house test that no valid certificate covers but an active certificate with Renewal Pending covers is not locked: it is planned, booked and tested as usual. It is not accredited. Its sample test, testing task, booking and result show Accreditation lapsed: renewal pending, naming the certificate. |
 | During the lapse | A result entered while its test relies on a certificate with Renewal Pending records that certificate. |
 | Held report | A report with such a result is held for accreditation: once issued, its delivery cannot start, it cannot be recorded as delivered, the customer's portal does not offer it and the customer is not told it is ready. The report list shows its delivery as Held for Accreditation. Internal work on the report, its signing and issuing included, goes on as usual. |
@@ -305,6 +306,17 @@ Acceptance criteria:
 - Approving a risk assessment is refused while its renewed certificate is not valid that day, and to a person whose role may not approve.
 - Approving it releases the held report, tells the customer, and clears Renewal Pending on the lapsed certificate.
 - A report whose results were all entered before the lapse is not held.
+
+### 15. Cancelling a test request (US-LH20)
+
+| Rule | Description |
+| --- | --- |
+| Last resort | Only the lab head, who holds the `cancel` permission of test requests, can cancel a test request, in any stage before it is completed, when nothing else can be done: staff do not cancel it from the request. The button is hidden and the action refused while a sample of the request is being collected: undo the start of the collection, or record it as failed, first. |
+
+Acceptance criteria:
+
+- A person without the `cancel` permission does not see Cancel on a test request and is refused when calling it.
+- The lab head cancels a confirmed request, and is refused while its samples are being collected.
 
 ## III. Related documents
 

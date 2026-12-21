@@ -4,9 +4,13 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MODEL_TEST_REPORT_CANDIDATE
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_IR_ATTACHMENT,
+    MODEL_LABORATORY_CONTENT,
+    MODEL_TEST_REPORT_CANDIDATE,
+)
 from odoo.addons.sol_laboratory.models.testing.test_report import file_stem
-from odoo.addons.sol_laboratory.services import report_stamp
+from odoo.addons.sol_laboratory.services import report_docx, report_stamp
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report_candidate as TestReportCandidateStampBase
@@ -36,6 +40,40 @@ class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
         "CHECK(stamped_sha256 IS NULL OR stamped_sha256 ~ '^[0-9a-f]{64}$')",
         "A SHA-256 is 64 hexadecimal digits.",
     )
+
+    @api.model
+    def _convert_report(self, docx, title):
+        """Store the filled DOCX of a report and convert it to PDF, and return its stored content and the PDF. The
+        approvers and the box of the report's signatures print on one page: when the PDF starts them on another page
+        than the box, or draws the box into the bottom margin, they start a new page and that document is stored and
+        converted instead."""
+        contents = self.env[MODEL_LABORATORY_CONTENT]
+        content = contents._store_bytes(docx)
+        pdf = self._convert(content, title)
+        marker = report_docx.signing_marker(docx)
+        if not marker:
+            return content, pdf
+        if self._signatures_split(docx, pdf, marker):
+            first = content
+            content = contents._store_bytes(report_docx.with_signatures_on_new_page(docx))
+            pdf = self._convert(content, title)
+            if first != content:
+                # Nothing refers to the document converted first, unless a version holds the same bytes.
+                first._remove_for_retention()
+        return content, report_stamp.without_start_marker(pdf, marker)
+
+    @api.model
+    def _signatures_split(self, docx, pdf, marker):
+        """True when the PDF does not print the box of the report's signatures whole on the page the marker shows they
+        start on."""
+        start = report_stamp.start_page(pdf, marker)
+        if start is None:
+            return False
+        try:
+            page, box = report_stamp.find_box(pdf, report_stamp.MARKER_PREFIX)
+        except report_stamp.SignatureBoxMissing:
+            return False
+        return page != start or box[1] < report_docx.box_bottom_margin(docx)
 
     @api.model
     def _signature_box_values(self, report, pdf):

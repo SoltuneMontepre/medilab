@@ -324,6 +324,8 @@ const messages = {
     en: "MediLab needs the camera to photograph the sample.",
   },
   "photo.shutter": { vi: "Chụp", en: "Take the photo" },
+  "photo.preview": { vi: "Ảnh vừa chụp", en: "The photo just taken" },
+  "photo.retake": { vi: "Chụp lại", en: "Retake" },
   "photo.kept": {
     vi: "Ảnh chưa gửi được nên vẫn lưu trên điện thoại. Gửi lại hoặc bỏ ảnh ở màn hình mẫu.",
     en: "The photo was not sent, so it stays on this phone. Send it again or discard it on the sample's screen.",
@@ -694,8 +696,8 @@ const messages = {
     en: "Shows each change and makes it once you confirm.",
   },
   "assistant.modeHint.act": {
-    vi: "Tự làm các thay đổi bạn được phép làm; vẫn hỏi trước thay đổi ảnh hưởng người khác.",
-    en: "Makes the changes you may make; still asks before a change that affects someone else.",
+    vi: "Tự làm các thay đổi bạn được phép làm, kể cả thay đổi ảnh hưởng người khác.",
+    en: "Makes the changes you may make, also those that affect someone else.",
   },
   "assistant.state.proposed": { vi: "Chờ xác nhận", en: "To confirm" },
   "assistant.state.waiting": { vi: "Đang chờ", en: "Waiting" },
@@ -710,6 +712,7 @@ const messages = {
   "assistant.planLine.done": { vi: "Hoàn thành", en: "Done" },
   "assistant.planLine.failed": { vi: "Thất bại", en: "Failed" },
   "assistant.planLine.skipped": { vi: "Chưa thực hiện", en: "Not attempted" },
+  "assistant.planLine.choose": { vi: "Thực hiện: {label}", en: "Make: {label}" },
   "assistant.line.added": { vi: "Thêm mới", en: "Added" },
   "assistant.line.changed": { vi: "Thay đổi", en: "Changed" },
   "assistant.line.removed": { vi: "Bỏ đi", en: "Removed" },

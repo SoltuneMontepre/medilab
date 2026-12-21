@@ -54,7 +54,8 @@ class TestOrderTasks(OrderCase):
 
         action = assert_instance(task.with_user(self.other_sales).action_claim(), dict)
 
-        self.assertEqual((action["res_model"], action["res_id"]), ("sale.order", order.id))
+        self.assertEqual(action["tag"], "display_notification")
+        self.assertEqual(action["params"]["next"]["res_model"], "medilab.task")
         self.assertEqual(order.user_id, self.other_sales)
         self.assertEqual(order.order_status, "claimed")
         self.assertEqual(task.assignee_id, self.other_person)

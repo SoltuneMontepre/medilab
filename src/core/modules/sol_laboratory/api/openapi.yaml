@@ -1076,10 +1076,9 @@ paths:
       tags: [Tasks]
       summary: Lists the person's open tasks, their finished tasks or the tasks waiting in their queues.
       description: |
-        The same tasks in the same order as the web's lists: `open`, the tasks assigned to the person and not
-        finished, soonest deadline first and those without one last; `finished`, their done tasks, latest first;
-        `queue`, the unassigned tasks of the queues they can claim from, soonest deadline first. `next_after` is the
-        `after` of the next page, or empty after the last one.
+        The same tasks as the web's lists: `open`, the tasks assigned to the person and not finished, newest first;
+        `finished`, their done tasks, latest done first; `queue`, the unassigned tasks of the queues they can claim
+        from, newest first. `next_after` is the `after` of the next page, or empty after the last one.
       parameters:
         - name: list
           in: query
@@ -2815,6 +2814,46 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /assistant/starters:
+    get:
+      operationId: listAssistantStarters
+      x-medilab-module: sol_assistant
+      tags: [Assistant]
+      summary: Lists the messages a new conversation offers to send.
+      description: |
+        The active starters the administrator lists, at most 6, in their order and the person's language.
+      responses:
+        "200":
+          description: The starters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [starters]
+                properties:
+                  starters:
+                    type: array
+                    maxItems: 6
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, text]
+                      properties:
+                        id:
+                          type: integer
+                        text:
+                          type: string
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /assistant/actions:
     get:
       operationId: listAssistantActions
@@ -2867,8 +2906,9 @@ paths:
         text linked to it, and the reply that goes on, once its turn ends. A change already made, or one whose change
         differs now and is shown again, answers its card only. A change of someone else is not found. A change whose
         summary has `warnings` to `acknowledge` is made only with each of them ticked in `acknowledged`; otherwise the
-        answer is an `error` event, and the change stays to decide. The changes the turn that goes on
-        proposes have the phone as their origin.
+        answer is an `error` event, and the change stays to decide. A plan's card makes only the changes
+        listed in `chosen`, each change it can, and leaves out a change naming a record of one that was not made. The
+        changes the turn that goes on proposes have the phone as their origin.
       requestBody:
         required: false
         content:
@@ -7399,6 +7439,15 @@ components:
           items:
             type: integer
             minimum: 0
+        chosen:
+          description: >-
+            For a plan's card, the ids of its changes the person kept ticked; the others are left out, with every change
+            that names a record of one left out. Every change when it is not sent.
+          type: array
+          uniqueItems: true
+          minItems: 1
+          items:
+            type: integer
     AssistantChip:
       description: A record as a chip, read as the person.
       type: object

@@ -35,6 +35,7 @@ from . import (
     test_demo_showcase_files,
     test_demo_showcase_migration,
     test_demo_subcontracted_ways,
+    test_demo_task_language,
     test_demo_testing_tasks,
     test_demo_turnaround_migration,
     test_invoice_demo,

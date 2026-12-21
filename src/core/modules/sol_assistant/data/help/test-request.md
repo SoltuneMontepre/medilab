@@ -11,6 +11,6 @@ How it moves:
 5. **Completed** when every result is approved, then **reported** when its test report is issued.
 6. **Sent to customer** (delivered) when the delivery of its current report is recorded. A replacement report or a revoked delivery takes it back to reported.
 
-It can be **cancelled** until its tests are done. Cancelled tests and cancelled or rejected samples do not count toward its progress. A test request is never deleted.
+It can be **cancelled** until its tests are done, as a last resort, only by the lab head (who holds the `cancel` permission on test requests). Cancelling is hidden and refused while any sample of the request is being collected: undo the start of the collection, or record it as failed, first. Cancelled tests and cancelled or rejected samples do not count toward its progress. A test request is never deleted.
 
 Source: docs/functional/laboratory_module/overview.md, docs/glossaries.md

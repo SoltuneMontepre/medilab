@@ -76,6 +76,8 @@ class SupportRequest(models.Model, SupportRequestBase):
         handled_by_id = fields.Many2one("res.users", string="Handled By", ondelete="restrict", index="btree_not_null")
         # When the request was closed.
         closed_at = fields.Datetime(readonly=True)
+        # Whether the customer opened the request, which leaves its subject and customer as they wrote them.
+        opened_by_customer = fields.Boolean(related="opened_by_id.share", string="Opened by the Customer")
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a support request must be unique.")
     _customer_status_idx = models.Index("(customer_id, status)")
@@ -158,6 +160,16 @@ class SupportRequest(models.Model, SupportRequestBase):
                 raise UserError(self.env._("%s is already closed.", request.display_name))
         self.write({"status": SUPPORT_CLOSED, "closed_at": fields.Datetime.now()})
         self.env[MODEL_TASK]._close_for_document(self, SUPPORT_ACTION)
+        return True
+
+    def action_reopen(self):
+        """Open a resolved request again when the question is not settled after all."""
+        for request in self:
+            if request.status != SUPPORT_CLOSED:
+                raise UserError(self.env._("%s is not closed.", request.display_name))
+        self.write({"status": SUPPORT_OPEN, "closed_at": False})
+        for request in self.filtered("handled_by_id"):
+            request._create_task()
         return True
 
     def _mail_get_operation_for_mail_message_operation(self, message_operation):

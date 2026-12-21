@@ -40,6 +40,10 @@ ORIGIN_PHONE = "phone"
 # A turn makes at most this many rounds of calls and lasts at most this many seconds.
 TURN_ROUNDS = 8
 TURN_SECONDS = 90
+# How often a turn reads whether the person stopped it.
+STOP_READ_SECONDS = 1
+# The most changes one round of the model calls, which one plan card shows.
+PLAN_LINES = 20
 # A turn opens at most this many areas besides those it started with, by tools.more or by calling an operation of one.
 AREAS_PER_TURN = 2
 # The longest a single call to Bedrock waits.
@@ -57,6 +61,8 @@ MAX_OUTPUT_TOKENS = 4096
 TITLE_LENGTH = 60
 # The longest message a person sends.
 MESSAGE_LENGTH = 4000
+# The most starters a new conversation offers.
+STARTERS = 6
 
 # The image types a person adds to a message, by their MIME type, with the format Bedrock names them by.
 IMAGE_FORMATS = {"image/png": "png", "image/jpeg": "jpeg", "image/gif": "gif", "image/webp": "webp"}

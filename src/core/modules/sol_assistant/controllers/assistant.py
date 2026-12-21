@@ -71,6 +71,12 @@ class AssistantController(Controller):
         conversation.mode = mode
         return conversation_values(conversation)
 
+    @route("/sol_assistant/conversations/stop", type="jsonrpc", auth="user")
+    def stop(self, conversation_id):
+        # sudo: the field is the turn's; the conversation was found as the person's own.
+        self._conversation(conversation_id).sudo().stop_requested = True
+        return True
+
     @route("/sol_assistant/conversations/delete", type="jsonrpc", auth="user")
     def delete(self, conversation_id):
         self._conversation(conversation_id).unlink()

@@ -162,10 +162,40 @@ $plan-timeline-narrow: 30rem;
 .o_plan_body {
     position: relative;
     display: grid;
-    grid-template-columns: $plan-queue-width minmax(0, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: var(--o-plan-queue-w, #{$plan-queue-width}) 10px minmax(0, 1fr);
+    gap: 0;
     flex: 1 1 auto;
     min-height: 0;
+}
+
+.o_plan_resizer {
+    position: relative;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 0.75rem;
+        bottom: 0.75rem;
+        left: 50%;
+        width: 2px;
+        transform: translateX(-50%);
+        border-radius: 2px;
+        background: transparent;
+        transition: background 0.15s ease;
+    }
+
+    &:hover::after,
+    &.is-resizing::after {
+        background: $ml-primary;
+    }
+}
+
+.o_plan_resizer_drawer {
+    display: none;
 }
 
 .o_plan_queue,
@@ -1166,12 +1196,18 @@ $plan-timeline-narrow: 30rem;
 // On a wide window an open drawer takes a column of its own, so the timeline narrows beside it instead of hiding under it.
 @include media-breakpoint-up(xl) {
     .o_plan_body_drawer {
-        grid-template-columns: $plan-queue-width-drawer minmax(0, 1fr) 24rem;
+        grid-template-columns: var(--o-plan-queue-w, #{$plan-queue-width-drawer}) 10px minmax(0, 1fr) 10px var(--o-plan-drawer-w, 24rem);
+
+        .o_plan_resizer_drawer {
+            display: block;
+            grid-row: 1;
+            grid-column: 4;
+        }
 
         .o_plan_drawer {
             position: relative;
             grid-row: 1;
-            grid-column: 3;
+            grid-column: 5;
             width: auto;
             min-width: 0;
             min-height: 0;
@@ -1236,6 +1272,10 @@ $plan-timeline-narrow: 30rem;
 
     .o_plan_body {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .o_plan_resizer {
+        display: none !important;
     }
 
     .o_plan_groups {

@@ -21,7 +21,7 @@
         <field name="model">medilab.testing.method</field>
         <field name="arch" type="xml">
             <form duplicate="0">
-                <sheet>
+                <sheet class="o_medilab_document_sheet">
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
                     <field name="has_steps" invisible="1" />
                     <div class="alert alert-warning py-2" role="alert" invisible="has_steps or not id">
@@ -38,26 +38,27 @@
                         <label for="code" />
                         <h1><field name="code" /></h1>
                     </div>
-                    <div class="row">
-                        <div class="col-lg-7">
-                            <group>
-                                <field name="name" />
-                                <field name="field_id" />
-                                <field name="origin" />
-                                <field name="reference_standard" invisible="origin != 'in_house'" placeholder="TCVN 10912:2015" />
-                                <field name="official_url" widget="url" placeholder="https://" />
-                            </group>
-                        </div>
-                        <div class="col-lg-5">
-                            <field name="document_filename" invisible="1" />
-                            <field name="document_file" widget="pdf_viewer" filename="document_filename" />
-                        </div>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="field_id" />
+                            <field name="origin" />
+                        </group>
+                        <group>
+                            <field name="reference_standard" invisible="origin != 'in_house'" placeholder="TCVN 10912:2015" />
+                            <field name="official_url" widget="url" placeholder="https://" />
+                        </group>
+                    </group>
+                    <div class="o_medilab_document_pane">
+                        <field name="document_filename" invisible="1" />
+                        <field name="document_file" widget="pdf_viewer" filename="document_filename" />
                     </div>
                     <notebook>
                         <page string="Steps" name="steps">
-                            <field name="step_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" />
+                            <field name="step_ids" context="{'default_method_id': id}">
+                                <list editable="bottom" class="o_medilab_wrap_text">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="step_number" />
                                     <field name="duration_minutes" />
                                     <field name="instruction" />
                                     <field name="location_id" />
@@ -86,6 +87,14 @@
                             </field>
                         </page>
                         <page string="Accreditation Certificates" name="certificates">
+                            <button
+                                name="%(action_medilab_accreditation_certificate)d"
+                                type="action"
+                                string="Accreditation Certificates"
+                                icon="open_in_new"
+                                class="btn-secondary mb-2"
+                                invisible="not id"
+                            />
                             <field name="certificate_ids" readonly="1">
                                 <list>
                                     <field name="code" />

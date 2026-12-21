@@ -36,6 +36,56 @@ msgid "2–8 °C, tested within 24 hours"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.task,note:sol_demo.demo_task_internal_audit
+msgid "Bring the nonconformity records of last quarter."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_ph_meter_log
+msgid "Check the pH meter calibration log"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_fume_hood
+msgid "Clean fume hood 1"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_test_coliforms
+msgid "Coliforms on a domestic water sample"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_planned
+msgid "Collect pond water at Phạm Văn Long's farm"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_recollection
+msgid "Collect the Da Lat cabbage sample again"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_started
+msgid "Collect water samples at Nước Sạch"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_arrived
+msgid "Collect well water at Green Farm"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_corrected
+msgid "Collect well water at Green Farm, lot 1205"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_done
+msgid "Collected cabbage lot 15"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_ddt
 msgid "DDT"
 msgstr ""
@@ -240,6 +290,11 @@ msgid "Cyclamate"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_balance_check
+msgid "Daily check of analytical balance AB-02"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_water_point
 msgid "Deionised water point"
 msgstr ""
@@ -405,6 +460,11 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_ice
 msgid "Ice"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_internal_audit
+msgid "Internal audit briefing"
 msgstr ""
 
 #. module: sol_demo
@@ -622,6 +682,16 @@ msgid "Pour into the drain and recycle the bottles."
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_media_preparation
+msgid "Prepare culture media for the week"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_standard_solutions
+msgid "Prepare lead standard solutions"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.unit.category,name:sol_demo.demo_unit_category_presence
 msgid "Presence in a test portion"
 msgstr ""
@@ -654,6 +724,16 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.sample.type,post_test_requirements:sol_demo.demo_sample_type_bottled_water
 msgid "Reseal the remaining bottles and label them with the lab code."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_old_reagents
+msgid "Return expired reagents to the supplier"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_method_review
+msgid "Review the method sheet for lead by AAS"
 msgstr ""
 
 #. module: sol_demo
@@ -706,6 +786,11 @@ msgstr ""
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_sorbic_acid
 #: model:medilab.chemical,name:sol_demo.demo_chemical_sorbic_acid
 msgid "Sorbic acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_retained_samples
+msgid "Sort retained samples in fridge 2"
 msgstr ""
 
 #. module: sol_demo
@@ -769,6 +854,11 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_total_nitrogen
 msgid "Total nitrogen"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_waste_log
+msgid "Update the chemical waste log"
 msgstr ""
 
 #. module: sol_demo

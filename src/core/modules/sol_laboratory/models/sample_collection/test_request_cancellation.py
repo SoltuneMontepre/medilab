@@ -29,5 +29,7 @@ class TestRequestCancellation(models.TransientModel, TestRequestCancellationBase
 
     def action_confirm(self):
         self.ensure_one()
-        self.request_id.action_cancel()
+        self.request_id._check_permission("cancel")
+        # Cancelling is the lab head's permission, not editing the request, so the cancellation itself runs with full rights.
+        self.request_id.sudo().action_cancel()
         return {"type": "ir.actions.act_window_close"}

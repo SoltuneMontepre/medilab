@@ -68,18 +68,14 @@ class TestApiWf03(PlanProposesOnly, JsonRpcCase, ScheduleInvariantsCase):
 
         self.assertEqual((self.test.status, task.status, task.assignee_id), ("assigned", "assigned", self.tester))
 
-    def test_the_head_cannot_move_a_testing_task_to_another_tester_without_a_reason(self):
+    def test_the_head_can_move_a_testing_task_to_another_tester_without_a_reason(self):
         task = self.testing_task(self.test, self.tester)
         dialog = self.assign_dialog(task, self.other_tester)
-        before = self.state(self.test, task)
         self.sign_in(self.head.user_id)
 
-        refusal = self.refusal(MODEL_TASK_REASSIGN, "action_confirm", [dialog.ids])
+        self.call(MODEL_TASK_REASSIGN, "action_confirm", [dialog.ids])
 
-        self.assertEqual(
-            refusal, (USER_ERROR, f"Give a reason for moving {task.name} to another person or department.")
-        )
-        self.assertEqual(self.state(self.test, task), before)
+        self.assertEqual(task.assignee_id, self.other_tester)
 
     def test_a_tester_cannot_move_a_testing_task_to_a_colleague(self):
         task = self.testing_task(self.test, self.tester)

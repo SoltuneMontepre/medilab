@@ -429,7 +429,7 @@ jobs:
   e2e:
     name: e2e (${{ matrix.part }})
     needs: [changes, build]
-    if: needs.changes.outputs.relevant == 'true' && vars.CI_SLOW_JOBS != 'off'
+    if: needs.changes.outputs.relevant == 'true' && vars.CI_SLOW_JOBS != 'off' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:

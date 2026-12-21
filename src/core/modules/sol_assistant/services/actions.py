@@ -100,7 +100,7 @@ def action_values(env, action):
     plan = plan_of(action)
     if len(plan) < 2:
         return values
-    lines = [line_values(env, member) for member in plan]
+    lines = [{**line_values(env, member), "after": sorted(after)} for member, after in zip(plan, dependencies(plan))]
     return {
         **values,
         "label": env._("Making %s changes", len(plan)),
@@ -131,6 +131,8 @@ def tier_of(env, action, operation):
 
 # A plan line's state as its card draws it: pending until Do it, then made, not made, or not attempted.
 LINE_STATES = {ACTION_WAITING: ACTION_PROPOSED, ACTION_REFUSED: ACTION_FAILED, ACTION_CANCELLED: ACTION_SKIPPED}
+# The states of a plan line whose card says why it was not made.
+LINE_MESSAGES = (ACTION_REFUSED, ACTION_FAILED, ACTION_SKIPPED, ACTION_CANCELLED)
 
 
 def line_values(env, action):
@@ -148,22 +150,47 @@ def line_values(env, action):
         "state": LINE_STATES.get(action.state, action.state),
         "confirmation": action.confirmation or "",
         "records": chips(env, kept_records(env, action.documents)),
-        "message": (action.result or {}).get("message", "") if action.state in (ACTION_REFUSED, ACTION_FAILED) else "",
+        "message": (action.result or {}).get("message", "") if action.state in LINE_MESSAGES else "",
     }
 
 
 def plan_state(plan):
-    """The state of a plan's card: the first action's while none has run, done when every one is made, and the
-    state of the first that was not made otherwise."""
+    """The state of a plan's card: open while a change of it is open, done when every change the person kept is made,
+    the state of the first that was not made otherwise, and cancelled when none was attempted."""
     states = plan.mapped("state")
-    if all(state == ACTION_DONE for state in states):
-        return ACTION_DONE
+    opened = next((state for state in states if state in ACTION_OPEN_STATES), None)
+    if opened:
+        return opened
     stopped = next((state for state in states if state in (ACTION_REFUSED, ACTION_FAILED)), None)
     if stopped:
         return stopped
+    if ACTION_DONE in states:
+        return ACTION_DONE
     if all(state in (ACTION_CANCELLED, ACTION_SKIPPED) for state in states):
         return ACTION_CANCELLED
     return plan[:1].state
+
+
+def named_records(action):
+    """The records a plan's change names: each record argument by its kind and value, such as ("task", "5") for
+    task_id 5 or for one of task_ids, and the document its summary shows."""
+    named = set()
+    for key, value in record_arguments(action.arguments).items():
+        kind = key.removesuffix("_ids").removesuffix("_id")
+        for item in value if isinstance(value, list) else [value]:
+            named.add((kind, str(item)))
+    document = (action.summary or {}).get("document") if isinstance(action.summary, dict) else None
+    if isinstance(document, dict) and document.get("model") and document.get("id"):
+        named.add((document["model"], str(document["id"])))
+    return named
+
+
+def dependencies(plan):
+    """For each change of a plan, the places of the earlier changes it depends on: those naming a record it names
+    too, such as claiming the task a later change starts. A change that names no record of an earlier one is made
+    whether or not that one is."""
+    named = [named_records(member) for member in plan]
+    return [{earlier for earlier in range(index) if named[earlier] & named[index]} for index in range(len(named))]
 
 
 def linked(env, action_ids):
@@ -193,18 +220,44 @@ def changed_result(env):
     }
 
 
-def run_in_plan(env, action_id, acknowledged=None):
-    """Make one action of a plan: one that cannot be made, whose change differs now from the one shown, or that
-    waits for a tick, is refused with the reason, so the plan stops there. One another request is making is refused
-    as a whole. Before the first is made, every change of the plan is checked against the one shown; once one is
-    made, the next is shown as it reads after it, so a change an earlier action of the plan made is not a
-    difference."""
-    action = locked(env, action_id)
+def left_out_result(env):
+    """The result of a plan's change the person did not keep ticked."""
+    return {"refused": "The person left this change out.", "message": env._("You left this change out.")}
+
+
+def skipped_result(env):
+    """The result of a plan's change not attempted, because a change it depends on was not made."""
+    return {
+        "refused": "It was not attempted, because a change of its plan naming the same record was not made.",
+        "message": env._("Not attempted: a change it depends on was not made."),
+    }
+
+
+def open_plan(env, lead_id, chosen=None, acknowledged=None):
+    """Start a plan with Do it, in the transaction that finds it open, so a second Do it finds it made or being
+    made: each open change the person did not keep ticked is cancelled, each other whose change differs now from the
+    one shown is refused, and the first change is made when it is kept. `chosen` are the ids of the changes kept, all
+    of them when None."""
+    lead = locked(env, lead_id)
+    plan = plan_of(lead)
+    kept = set(plan.ids if chosen is None else chosen) & set(plan.ids)
+    if not kept:
+        raise UserError(env._("Tick at least one change to make."))
+    for member in plan.filtered(lambda member: member.state in ACTION_OPEN_STATES):
+        if member.id not in kept:
+            member.write({"state": ACTION_CANCELLED, "result": left_out_result(env)})
+        elif member != lead and summary_now(env, member) != member.summary:
+            member.write({"state": ACTION_REFUSED, "result": changed_result(env)})
+    if lead.state not in ACTION_OPEN_STATES:
+        return lead
+    return run_line(env, lead.id, acknowledged)
+
+
+def run_line(env, action_id, acknowledged=None):
+    """Make one change of a plan: one that cannot be made, whose change differs now from the one shown, or that waits
+    for a tick, is refused with the reason. Once it is made, each open change of the plan that depends on it is shown
+    as it reads after it, so what it changed is not a difference."""
     try:
-        later = plan_of(action)[1:].filtered(lambda member: member.state in ACTION_OPEN_STATES)
-        if any(summary_now(env, member) != member.summary for member in later):
-            action.write({"state": ACTION_REFUSED, "result": changed_result(env)})
-            return action
         action = run(env, action_id, check_summary=True, acknowledged=acknowledged)
     except REFUSALS as refusal:
         action = stored(env).browse(action_id)
@@ -214,19 +267,20 @@ def run_in_plan(env, action_id, acknowledged=None):
         action.write({"state": ACTION_REFUSED, "result": changed_result(env)})
     elif action.state == ACTION_DONE:
         plan = plan_of(action.plan_id or action)
-        following = plan[list(plan).index(action) + 1 :][:1].filtered(lambda member: member.state in ACTION_OPEN_STATES)
-        if following:
-            # One that cannot be shown now is refused with its reason when it runs.
-            with contextlib.suppress(*REFUSALS):
-                following.summary = summary_now(env, following) or following.summary
+        place = list(plan).index(action)
+        for member, after in zip(plan, dependencies(plan)):
+            if place in after and member.state in ACTION_OPEN_STATES:
+                # One that cannot be shown now is refused with its reason when it runs.
+                with contextlib.suppress(*REFUSALS):
+                    member.summary = summary_now(env, member) or member.summary
     return action
 
 
 def skip(env, action_id):
-    """Leave an action of a plan unmade after an earlier one of the plan was not made."""
+    """Leave a change of a plan unmade, as a change it depends on was not made."""
     action = locked(env, action_id)
     if action.state in ACTION_OPEN_STATES:
-        action.state = ACTION_SKIPPED
+        action.write({"state": ACTION_SKIPPED, "result": skipped_result(env)})
     return action
 
 
@@ -502,6 +556,8 @@ def answer_now(answer, actions):
         return {**now, "data": result}
     if state in (ACTION_REFUSED, ACTION_FAILED):
         return {**now, "refused": result.get("refused") or result.get("message", "")}
+    if state in (ACTION_SKIPPED, ACTION_CANCELLED) and result.get("refused"):
+        return {**now, "refused": result["refused"]}
     if state == ACTION_SKIPPED:
-        return {**now, "refused": "It was not attempted, because an earlier change of its plan was not made."}
+        return {**now, "refused": "It was not attempted, because a change of its plan it depends on was not made."}
     return {**answer, "action": action}

@@ -5,33 +5,40 @@
     <template id="expected_sampling" name="Expected samples">
         <div class="o_medilab_expected_sampling">
             <p t-if="not entries" class="text-muted mb-0">The expected samples are shown once each item has a sample type and a way of testing.</p>
-            <div t-foreach="entries" t-as="entry" class="mb-3" t-att-data-sample="entry['name']">
-                <h5 class="mb-1">
-                    Sample <t t-out="entry_index + 1" />: <t t-out="entry['name']" />
-                    <small t-if="entry['name'] != entry['sample_type'].name" class="text-muted"> – <t t-out="entry['sample_type'].name" /></small>
-                </h5>
-                <p class="mb-1">Expected samples: <strong class="o_medilab_expected" t-out="entry['expected']" /></p>
-                <div t-if="entry['groups']" class="table-responsive">
-                    <table class="table table-sm mb-1">
-                        <thead>
+            <div t-foreach="entries" t-as="entry" class="o_medilab_expected_sample" t-att-data-sample="entry['name']">
+                <t t-set="repeat" t-value="entry.get('count', 1)" />
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h5 class="h6 fw-semibold mb-0">
+                        <span t-if="repeat &gt; 1" class="badge text-bg-primary me-1" t-out="'%s×' % repeat" />
+                        <t t-if="repeat == 1">Sample <t t-out="entry_index + 1" />: </t>
+                        <t t-out="entry['name']" />
+                        <small t-if="entry['name'] != entry['sample_type'].name" class="text-muted fw-normal"> – <t t-out="entry['sample_type'].name" /></small>
+                    </h5>
+                    <span class="badge text-bg-light border fw-normal">
+                        Expected samples: <strong class="o_medilab_expected" t-out="entry['expected'] * repeat" />
+                    </span>
+                </div>
+                <div t-if="entry['groups']" class="table-responsive border rounded">
+                    <table class="table table-sm table-hover align-middle mb-0 o_medilab_expected_table">
+                        <thead class="table-light">
                             <tr>
-                                <th>Container</th>
-                                <th>Preservation</th>
-                                <th class="text-end">Sample amount</th>
-                                <th>Testing methods</th>
+                                <th scope="col">Container</th>
+                                <th scope="col">Preservation</th>
+                                <th scope="col" class="text-end text-nowrap">Sample amount</th>
+                                <th scope="col" class="text-nowrap">Testing methods</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr t-foreach="entry['groups']" t-as="group">
                                 <td t-out="group['container_type']" />
                                 <td t-out="group['preservation']" />
-                                <td class="text-end text-nowrap" t-out="' + '.join('%g %s' % (amount, unit.name) for amount, unit in group['amounts'])" />
-                                <td t-out="', '.join(group['methods'].mapped('code'))" />
+                                <td class="text-end text-nowrap fw-medium" t-out="' + '.join('%g %s' % (amount, unit.name) for amount, unit in group['amounts'])" />
+                                <td class="text-nowrap" t-out="', '.join(group['methods'].mapped('code'))" />
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <p t-if="entry['missing']" class="text-warning mb-0">
+                <p t-if="entry['missing']" class="text-warning small mt-2 mb-0">
                     Methods without a sampling requirement: <t t-out="', '.join(entry['missing'].mapped('code'))" />
                 </p>
             </div>

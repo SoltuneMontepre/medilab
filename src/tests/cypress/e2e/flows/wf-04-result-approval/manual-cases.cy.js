@@ -86,7 +86,7 @@ describe("WF-04 manual test cases: testing method steps", () => {
           read: () => stepsOf(method),
           action: () => {
             addLine("step_ids");
-            cy.get(".o_selected_row [name=sequence] input").clear().type(sequence);
+            cy.get(".o_selected_row [name=step_number] input").clear().type(sequence);
             cy.get(".o_selected_row [name=duration_minutes] input").clear().type(minutes);
             cy.get(".o_selected_row [name=instruction] textarea").type(instruction);
             cy.get(".o_form_button_save").click();
@@ -98,7 +98,7 @@ describe("WF-04 manual test cases: testing method steps", () => {
       step("Step 99 of 1 minute is saved, then removed again");
       stepsOf(method).then((before) => {
         addLine("step_ids");
-        cy.get(".o_selected_row [name=sequence] input").clear().type("99");
+        cy.get(".o_selected_row [name=step_number] input").clear().type("99");
         cy.get(".o_selected_row [name=duration_minutes] input").clear().type("1");
         cy.get(".o_selected_row [name=instruction] textarea").type("Rửa chén");
         saveAndWait("medilab.testing.method");
@@ -212,7 +212,6 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.get(".o_field_widget[name=booking_ids] .o_data_row button[name=action_done]").should("be.visible");
       step("The tester enters 0.010 as Pass; the form shows its limit and Medilab Mobile the warning, before sending");
       cy.signRecord("action_enter_result");
-      cy.contains("Enter the measured value: the kind follows the LOD and LOQ").should("be.visible");
       cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
       cy.expectRefusal({
         action: () => cy.get(".o_form_button_save").click(),

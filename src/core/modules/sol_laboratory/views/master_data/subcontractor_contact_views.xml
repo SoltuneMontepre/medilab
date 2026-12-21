@@ -7,6 +7,7 @@
             <form>
                 <group>
                     <field name="subcontractor_id" invisible="1" />
+                    <field name="contact_id" invisible="1" />
                     <field name="name" />
                     <field name="function" />
                     <field name="phone" />
@@ -14,7 +15,8 @@
                     <field name="make_default" />
                 </group>
                 <footer>
-                    <button name="action_add" type="object" string="Add" class="btn-primary" />
+                    <button name="action_add" type="object" string="Add" class="btn-primary" invisible="contact_id" />
+                    <button name="action_save" type="object" string="Save" class="btn-primary" invisible="not contact_id" />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>
@@ -23,6 +25,13 @@
 
     <record id="action_medilab_subcontractor_contact" model="ir.actions.act_window">
         <field name="name">Add a Contact Person</field>
+        <field name="res_model">medilab.subcontractor.contact</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_medilab_subcontractor_contact_edit" model="ir.actions.act_window">
+        <field name="name">Edit a Contact Person</field>
         <field name="res_model">medilab.subcontractor.contact</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

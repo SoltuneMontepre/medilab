@@ -35,6 +35,7 @@ A patch of Odoo's form controller acts on forms whose model has the mixin:
 - While another user holds the lock, the form is read-only: no field, line or "Add a line" can be changed. It returns to editing when the lock is released.
 - When the lock is taken by someone else between the user's load and change, the form shows who holds it, discards the change and reloads.
 - Saving releases the lock on the server. Discarding releases it as `cancelled`, and leaving the record or the form releases it as `left`. A closed browser releases nothing; the lock expires after the inactivity period.
+- Signing out ends the page before the form releases anything, so the server releases the user's editing locks as `left` when their session signs out, before the session is cleared. A lock is held by a user, not by a session, so signing out of one browser also releases the locks the user took in another.
 - Taking and releasing a lock is sent on Odoo's bus to the group of internal users with the document's model and id. An open form of that document that has no unsaved change and no dialog open over it reloads, so its banner appears or disappears without the user reloading. A dialog that adds or edits a line of the form keeps its changes outside the form until it is saved, so a reload under it would drop them.
 
 ### Watchers

@@ -1,12 +1,14 @@
 import json
 
 from odoo import api, http
+from odoo.exceptions import UserError
 
 from odoo.addons.sol_assistant.constants.assistant import TITLE_LENGTH
 from odoo.addons.sol_assistant.constants.models import (
     MODEL_ASSISTANT_ACTION,
     MODEL_ASSISTANT_CONVERSATION,
     MODEL_ASSISTANT_MESSAGE,
+    MODEL_ASSISTANT_STARTER,
 )
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.parts import action_cancel, tagging
@@ -38,6 +40,16 @@ def turn_answer(turn, device=None, key=None):
         yield json.dumps({"events": events}).encode()
 
     return http.Response(body(), mimetype="application/json", direct_passthrough=True)
+
+
+def chosen_of(env, body):
+    """The ids of the plan card's changes the body's `chosen` lists; None, for all of them, when it is not sent."""
+    chosen = (body or {}).get("chosen")
+    if chosen is None:
+        return None
+    if not isinstance(chosen, list) or not all(isinstance(item, int) for item in chosen):
+        raise UserError(env._("The ticked changes were not understood."))
+    return chosen
 
 
 class LaboratoryApiAssistant(http.Controller):
@@ -129,6 +141,11 @@ class LaboratoryApiAssistant(http.Controller):
         """The records the text typed after @ names that the person may tag, each as a chip."""
         return {"records": tagging.search(device.env, q or "")}
 
+    @laboratory_api_route("/assistant/starters", ["GET"], "listAssistantStarters", permission=False)
+    def list_starters(self, device, _body):
+        """The messages a new conversation offers to send, as the web's panel offers them."""
+        return {"starters": device.env[MODEL_ASSISTANT_STARTER]._offered()}
+
     @laboratory_api_route("/assistant/actions", ["GET"], "listAssistantActions", permission=False)
     def list_actions(self, device, _body, state=None):
         env = device.env
@@ -146,8 +163,8 @@ class LaboratoryApiAssistant(http.Controller):
 
     @laboratory_api_route("/assistant/actions/<int:action_id>/do", ["POST"], "doAssistantAction", permission=False)
     def do_action(self, device, body, action_id):
-        """Make the action with the warnings the person ticked, then answer the assistant going on with the turn after
-        it, as the web's Do it does."""
+        """Make the action with the warnings the person ticked and, for a plan card, only the changes they kept ticked,
+        then answer the assistant going on with the turn after it, as the web's Do it does."""
         env = device.env
         action = self._action(env, action_id)
         turn = Turn(
@@ -158,6 +175,7 @@ class LaboratoryApiAssistant(http.Controller):
             "",
             action_id=action.id,
             acknowledged=(body or {}).get("acknowledged") or [],
+            chosen=chosen_of(env, body),
             phone=Phone(device.id),
         )
         return turn_answer(turn)

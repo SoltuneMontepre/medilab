@@ -90,12 +90,18 @@ function stepRows(steps) {
 }
 
 // A change of a plan card: its label while it waits or runs and what it did once done, the record it changes, so two
-// changes of the same kind are told apart, what it changes, the other records it made or changed and why it failed.
-function changeRow(line, index) {
+// changes of the same kind are told apart, what it changes, the other records it made or changed, why it failed or
+// was not attempted, and, while the card waits for Do it, the changes it depends on, so it can be left out.
+function changeRow(line, index, open) {
   const state = CHANGE_STATES[line.state || "proposed"] || "pending";
   const changed = line.summary?.document?.model ? line.summary.document : null;
   return {
     key: `change:${index}`,
+    id: line.id,
+    index,
+    // The places of the earlier changes it depends on, and whether the person can untick it before Do it.
+    after: line.after || [],
+    choosable: open && state === "pending",
     state,
     label: line.step || line.label || line.operation,
     detail: "",
@@ -105,7 +111,7 @@ function changeRow(line, index) {
     records: (line.records || []).filter(
       (record) => !changed || record.model !== changed.model || record.id !== changed.id
     ),
-    message: state === "failed" ? line.message || "" : "",
+    message: ["failed", "skipped"].includes(state) ? line.message || "" : "",
   };
 }
 
@@ -123,7 +129,7 @@ export function opens(row) {
  * Example: timelineOf(reply, card) -> {rows: [...], state: "running", title: "Updating the order", note: "2 of 3",
  * open: true}
  */
-export function timelineOf(reply, card) {
+export function timelineOf(reply, card, leftOut = []) {
   const steps = reply.parts.flatMap((part) => part.steps || []);
   const plan = reply.plan.map((item, index) => ({
     key: `plan:${index}`,
@@ -133,7 +139,7 @@ export function timelineOf(reply, card) {
     // A step run before the plan was kept ticks under its first step.
     children: stepRows(steps.filter((step) => Math.max(step.plan, 0) === index)),
   }));
-  const changes = (card?.actions || []).map(changeRow);
+  const changes = (card?.actions || []).map((line, index) => changeRow(line, index, OPEN.includes(card.state)));
   const rows = [...(plan.length ? plan : stepRows(steps)), ...changes];
   if (!rows.length) {
     return null;
@@ -167,14 +173,20 @@ export function timelineOf(reply, card) {
     note = counted.length ? _t("%(done)s of %(total)s", { done: making, total: counted.length }) : "";
   } else if (state === "pending") {
     title = card.label;
-    note = changes.length === 1 ? _t("1 change") : _t("%s changes", changes.length);
+    const kept = changes.filter((row) => !leftOut.includes(row.id)).length;
+    if (kept < changes.length) {
+      note = _t("%(kept)s of %(total)s changes", { kept, total: changes.length });
+    } else {
+      note = changes.length === 1 ? _t("1 change") : _t("%s changes", changes.length);
+    }
   } else if (changes.length) {
-    title =
-      done === changes.length
-        ? done === 1
-          ? _t("1 change made")
-          : _t("%s changes made", done)
-        : _t("%(done)s of %(total)s made, %(failed)s refused", { done, total: changes.length, failed });
+    if (done === changes.length) {
+      title = done === 1 ? _t("1 change made") : _t("%s changes made", done);
+    } else if (failed) {
+      title = _t("%(done)s of %(total)s made, %(failed)s refused", { done, total: changes.length, failed });
+    } else {
+      title = _t("%(done)s of %(total)s made", { done, total: changes.length });
+    }
   } else if (rows.length === 1) {
     // One row, such as the fold of reads, is the title, and the steps under it are the rows: "Looked at 2 things".
     title = rows[0].label;
@@ -238,6 +250,39 @@ export class AssistantTimeline extends Component {
 
   toggleRow(row) {
     this.local.rows[row.key] = !this.isRowOpen(row);
+  }
+
+  // The changes of the plan card the person unticked, which its Do it leaves out.
+  get leftOut() {
+    return this.assistant.state.leftOut[this.props.card?.id] || [];
+  }
+
+  isChosen(row) {
+    return !this.leftOut.includes(row.id);
+  }
+
+  // Untick a change with every change that depends on it, or tick it with every change it depends on, so Do it never
+  // makes a change without one it needs.
+  toggleChosen(row) {
+    const rows = this.timeline.rows.filter((found) => found.choosable);
+    const linked = new Set([row.index]);
+    const unticking = this.isChosen(row);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const other of rows) {
+        const joins = unticking
+          ? other.after.some((index) => linked.has(index))
+          : rows.some((found) => linked.has(found.index) && found.after.includes(other.index));
+        if (!linked.has(other.index) && joins) {
+          linked.add(other.index);
+          grew = true;
+        }
+      }
+    }
+    const ids = rows.filter((found) => linked.has(found.index)).map((found) => found.id);
+    const left = this.leftOut.filter((id) => !ids.includes(id));
+    this.assistant.state.leftOut[this.props.card.id] = unticking ? [...left, ...ids] : left;
   }
 
   // A changed value as the person reads it: a date in their language, and a record the conversation knows as its chip.

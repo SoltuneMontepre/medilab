@@ -11,17 +11,21 @@ from odoo import api, fields
 from odoo.exceptions import ConcurrencyError
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_CANCELLED,
     ACTION_DONE,
     ACTION_OPEN_STATES,
+    ACTION_SKIPPED,
     AREAS_PER_TURN,
     CALL_SECONDS,
     MODE_READ_ONLY,
     ORIGIN_PHONE,
     ORIGIN_WEB,
+    PLAN_LINES,
     RETRY_PAUSE_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
     ROLE_PERSON,
+    STOP_READ_SECONDS,
     TURN_ROUNDS,
     TURN_SECONDS,
 )
@@ -119,6 +123,15 @@ def line_labels(env, action):
     return operation.labels_in(env) if operation else (action.operation, action.operation)
 
 
+def plan_step_state(state):
+    """The step of a plan's line once Do it settled it: made, not made, or not attempted."""
+    if state == ACTION_DONE:
+        return events.STEP_DONE
+    if state in (ACTION_CANCELLED, ACTION_SKIPPED):
+        return events.STEP_SKIPPED
+    return events.STEP_FAILED
+
+
 def in_plan(answer):
     """Whether a call's answer is a change that goes on a plan's card: one proposed, not one made at once, refused
     or to sign."""
@@ -153,6 +166,7 @@ class Turn:
         action_id=None,
         references=(),
         acknowledged=(),
+        chosen=None,
         documents=(),
         phone: Phone | None = None,
     ):
@@ -178,6 +192,8 @@ class Turn:
         self.action_id = action_id
         # The positions of the warnings of its summary the person ticked before Do it.
         self.acknowledged = list(acknowledged)
+        # The ids of the plan card's changes the person kept ticked before Do it; None for all of them.
+        self.chosen = None if chosen is None else list(chosen)
         # Where the turn was asked, the web or the phone, which its actions keep as their origin.
         self.origin = ORIGIN_PHONE if phone else ORIGIN_WEB
         # The phone the message was sent from with its Idempotency-Key, kept on the message so that a send of it again
@@ -216,6 +232,9 @@ class Turn:
         self.limit_reached = None
         self.raw = {}
         self.deadline = time.monotonic() + TURN_SECONDS
+        # Whether the person stopped the turn, and when it last read whether they did.
+        self.stopped_by_person = False
+        self.stop_read_at = 0.0
 
     @contextmanager
     def environment(self, commit=True):
@@ -260,11 +279,13 @@ class Turn:
             try:
                 lead = actions.locked(env, (found.plan_id or found).id)
                 made = lead.state in ACTION_OPEN_STATES
-                lines = [(member.id, line_labels(env, member)) for member in actions.plan_of(lead)]
+                plan = actions.plan_of(lead)
+                lines = [(member.id, line_labels(env, member)) for member in plan]
+                after = actions.dependencies(plan)
                 if made and len(lines) < 2:
                     lead = actions.run(env, lead.id, check_summary=True, acknowledged=self.acknowledged)
                 elif made:
-                    first = actions.run_in_plan(env, lead.id, self.acknowledged).state
+                    first = actions.open_plan(env, lead.id, self.chosen, self.acknowledged).state
             except REFUSALS as refusal:
                 raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
             card = events.action(actions.action_values(env, lead))
@@ -276,7 +297,7 @@ class Turn:
             if going_on:
                 yield from started
             return going_on
-        yield from self.run_plan(lead.id, lines, first)
+        yield from self.run_plan(lead.id, lines, after, first)
         with self.environment() as env:
             card = events.action(actions.action_values(env, actions.stored(env).browse(lead.id)))
             started = self.went_on(env, self.conversation(env), lead.id)
@@ -293,28 +314,33 @@ class Turn:
         at = fields.Datetime.to_string(message.create_date)
         return [events.person(message.id, "", [], at, action_id), events.reply(f"reply-{message.id}", at)]
 
-    def run_plan(self, lead_id, lines, first):
-        """Make a plan's actions in order, each in a transaction of its own, with a step on its card's line as it
-        runs and once it is made or not. After the first one that is not made, the rest are not attempted. The first
-        line, in state `first`, was made in the transaction that found the plan open, so a second Do it finds it made
-        or being made; the ticks the person gave are its own."""
-        stopped = first != ACTION_DONE
-        yield events.plan_step(lead_id, 0, lines[0][1], events.STEP_RUNNING)
-        yield events.plan_step(lead_id, 0, lines[0][1], events.STEP_FAILED if stopped else events.STEP_DONE)
-        for index, (action_id, labels) in enumerate(lines[1:], start=1):
-            if stopped:
+    def run_plan(self, lead_id, lines, after, first):
+        """Make a plan's changes in order, each in a transaction of its own, with a step on its card's line as it runs
+        and once it is made or not. A change one of whose changes `after` names was not made is not attempted; every
+        other one is. The first line, in state `first`, and the changes left out or differing now were settled in the
+        transaction that found the plan open, so a second Do it finds it made or being made; the ticks the person
+        gave are the first line's."""
+        states = {lines[0][0]: first}
+        for index, (action_id, labels) in enumerate(lines):
+            if index:
                 with self.environment() as env:
-                    actions.skip(env, action_id)
-                yield events.plan_step(lead_id, index, labels, events.STEP_SKIPPED)
-                continue
-            yield events.plan_step(lead_id, index, labels, events.STEP_RUNNING)
-            with self.environment() as env:
-                try:
-                    state = actions.run_in_plan(env, action_id).state
-                except REFUSALS as refusal:
-                    raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
-            stopped = state != ACTION_DONE
-            yield events.plan_step(lead_id, index, labels, events.STEP_FAILED if stopped else events.STEP_DONE)
+                    states[action_id] = actions.stored(env).browse(action_id).state
+            state = states[action_id]
+            if state in ACTION_OPEN_STATES and any(
+                states[lines[earlier][0]] != ACTION_DONE for earlier in after[index]
+            ):
+                with self.environment() as env:
+                    state = states[action_id] = actions.skip(env, action_id).state
+            if state in ACTION_OPEN_STATES:
+                yield events.plan_step(lead_id, index, labels, events.STEP_RUNNING)
+                with self.environment() as env:
+                    try:
+                        state = states[action_id] = actions.run_line(env, action_id).state
+                    except REFUSALS as refusal:
+                        raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
+            elif index == 0 and state not in (ACTION_CANCELLED, ACTION_SKIPPED):
+                yield events.plan_step(lead_id, index, labels, events.STEP_RUNNING)
+            yield events.plan_step(lead_id, index, labels, plan_step_state(state))
 
     def start(self):
         """Check the message and the limits and keep the message, before anything is sent; then have Understand read
@@ -550,7 +576,28 @@ class Turn:
         return None
 
     def left(self):
+        """The seconds the turn has left; none once the person stopped it."""
+        if self.stopped() or self.stopped_by_person:
+            return 0
         return self.deadline - time.monotonic()
+
+    def clear_stop(self):
+        """Forget a stop the person asked before this turn."""
+        with self.environment() as env:
+            # sudo: the field is the turn's; the conversation is found as the person's own.
+            self.conversation(env).sudo().stop_requested = False
+
+    def stopped(self):
+        """Whether the person stopped the turn, read at most once every STOP_READ_SECONDS."""
+        now = time.monotonic()
+        if self.stopped_by_person or now - self.stop_read_at < STOP_READ_SECONDS:
+            return self.stopped_by_person
+        self.stop_read_at = now
+        with self.environment(commit=False) as env:
+            # sudo: the conversation was found as the person's own when the turn started.
+            conversation = env[MODEL_ASSISTANT_CONVERSATION].sudo().browse(self.conversation_id).exists()
+            self.stopped_by_person = bool(conversation.stop_requested)
+        return self.stopped_by_person
 
     def run(self) -> Iterator[dict]:
         """The turn's events, each worked out inside `assistant_turn()`, so that nothing signs while the turn runs."""
@@ -559,6 +606,11 @@ class Turn:
     def stream(self) -> Iterator[dict]:
         """The turn's events: its title, the answer's text as it is written, the operations it runs, an error, and its
         end. A turn after Do it starts with the action's card, and goes on only when it made the action."""
+        try:
+            self.clear_stop()
+        except TurnRefused as refused:
+            yield events.error(str(refused))
+            return
         if self.action_id is not None:
             try:
                 going_on = yield from self.decide()
@@ -610,7 +662,9 @@ class Turn:
         elif stopped or not self.shown:
             with self.environment(commit=False) as env:
                 env = spoken_in(env, self.facts.language)
-                if stopped:
+                if self.stopped_by_person:
+                    note = env._("Stopped.")
+                elif stopped:
                     note = env._("I stopped here, because the answer took too long. Ask me to go on.")
                 else:
                     _logger.warning("The assistant's answer showed nothing again: %s", self.raw)
@@ -681,7 +735,7 @@ class Turn:
         timeout = max(1, min(CALL_SECONDS, int(self.left())))
         started = time.monotonic()
         answered = yield from stream_round(
-            self.client, system, messages, list(self.offered.values()), timeout, self.deadline
+            self.client, system, messages, list(self.offered.values()), timeout, lambda: self.left() <= 0
         )
         stages.log_call(stages.STAGE_ACT, getattr(self.client, "model", ""), answered.usage, started)
         return answered
@@ -704,10 +758,12 @@ class Turn:
             interface_language=self.facts.interface_language,
             asked_detail=self.facts.asked_detail,
             asked_steps=self.facts.asked_steps,
+            asked_change=self.facts.asked_change,
             help_answer=self.help_answer(called),
             has_guide_block=GUIDE_WHERE in called,
             has_question_block=QUESTION_ASK in called,
             has_next_step=self.proposed or bool(lines and lines[-1].item),
+            has_change=bool(self.proposed or self.facts.changed),
             administrator=self.facts.administrator,
         )
 
@@ -807,19 +863,29 @@ class Turn:
 
     def call(self, calls):
         """Run the model's calls, each in its own transaction, and keep their answers; whether one asks the person a
-        question. The changes of a round of two or more changes are one plan: one card, which Do it makes in order."""
+        question. The changes of a round of two or more changes are one plan: one card, which Do it makes in order; a
+        round's changes past PLAN_LINES are refused, for the model to call once the person made the others."""
         answers = []
         planned = sum(
             1 for call in calls if call["operation"] in self.offered and self.offered[call["operation"]].changes
         )
         held = []
+        changes = 0
         for call in calls:
             unreached = self.reach(call)
             operation = self.offered.get(call["operation"])
             labels = self.labels.get(call["operation"], self.unknown_labels)
+            declared = declared_operations().get(declared_name(call["operation"]))
+            changes += bool(declared and declared.changes)
             yield from events.call_started(operation, call, labels)
             if unreached:
                 answer = refused(call, unreached)
+            elif declared and declared.changes and changes > PLAN_LINES:
+                answer = refused(
+                    call,
+                    f"At most {PLAN_LINES} changes are called at once, and this one was not. Once the person made "
+                    "the others, call the rest.",
+                )
             elif call["operation"] == TOOLS_MORE and self.areas_given >= AREAS_PER_TURN:
                 with self.environment(commit=False) as env:
                     answer = refused(call, env._("No more areas can be opened in this turn: go on with what you have."))

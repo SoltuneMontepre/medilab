@@ -28,3 +28,26 @@ def sampling_entry(sample, sample_type, rows, missing):
         "groups": [groups[number] for number in sorted(groups)],
         "missing": missing,
     }
+
+
+def group_sampling_entries(entries):
+    """Collapse entries with the same sample name, type, groups and missing methods for display."""
+    grouped = []
+    index_by_key = {}
+    for entry in entries:
+        group_key = tuple(
+            (
+                group["container_type"],
+                group["preservation"],
+                tuple((amount, unit.id) for amount, unit in group["amounts"]),
+                tuple(group["methods"].ids),
+            )
+            for group in entry["groups"]
+        )
+        key = (entry["name"], entry["sample_type"].id, group_key, tuple(entry["missing"].ids))
+        if key in index_by_key:
+            grouped[index_by_key[key]]["count"] += 1
+        else:
+            index_by_key[key] = len(grouped)
+            grouped.append({**entry, "count": 1})
+    return grouped

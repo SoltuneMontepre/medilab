@@ -15,7 +15,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ORIGIN_WEB,
     SUMMARY_SIGN,
 )
-from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
+from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
 from odoo.addons.sol_assistant.services.operations import check_arguments
@@ -152,7 +152,12 @@ def dispatch(environment, offered, call, scope):
     to_tick = isinstance(summary, dict) and summaries.unacknowledged(summary, [])
     if tier == TIER_SIGN:
         return kept_to_sign(environment, scope, operation, call, data, step)
-    at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope) and not to_tick
+    at_once = (
+        scope.mode == MODE_ACT
+        and tier in (TIER_WRITE, TIER_CONFIRM)
+        and explicit(call["arguments"], scope)
+        and not to_tick
+    )
     with environment() as env:
         action, withdrawn = actions.propose(
             env, scope.conversation_id, scope.mode, operation, call, summary, scope.origin

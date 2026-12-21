@@ -55,7 +55,9 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
         # Working-hours, turnaround or delivery-staff workload warning for the chosen appointment.
         schedule_warning = fields.Char(compute="_compute_schedule_details")
         # Sample delivery staff free for the whole appointment, including the travel buffer around it.
-        staff_availability = fields.Char(string="Available Staff", compute="_compute_schedule_details")
+        available_staff_ids = fields.Many2many("res.users", string="Available Staff", compute="_compute_schedule_details")
+        # The user who takes the samples; empty leaves the collection in the queue of sample delivery staff.
+        assignee_id = fields.Many2one("res.users", string="Collected By", domain="[('id', 'in', available_staff_ids)]")
 
     @api.model
     def default_get(self, fields_list):
@@ -102,29 +104,27 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
             if not samples:
                 wizard.samples_summary_html = False
                 continue
-            statuses = dict(samples._fields["status"]._description_selection(self.env))
             rows = Markup("").join(
-                Markup("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>")
+                Markup('<tr><td class="font-monospace small">%s</td><td>%s</td><td>%s</td><td>%s</td></tr>')
                 % (
                     escape(sample.code or ""),
                     escape(sample.customer_sample_name or ""),
                     escape(sample.sample_type_id.display_name or ""),
                     escape(order._sample_expected_quantity_summary(sample)),
-                    escape(statuses.get(sample.status or "", "")),
                 )
                 for sample in samples
             )
             wizard.samples_summary_html = Markup(
-                '<div class="bg-white border rounded-3 table-responsive">'
-                '<table class="table table-sm align-middle mb-0">'
-                '<thead class="table-light"><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr></thead>'
+                '<div style="width: 100%%" class="bg-white border rounded-3 overflow-hidden fw-normal">'
+                '<table style="width: 100%%" class="table table-sm table-hover align-middle mb-0">'
+                '<thead class="table-light text-muted small text-uppercase"><tr>'
+                "<th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr></thead>"
                 "<tbody>%s</tbody></table></div>"
             ) % (
                 escape(self.env._("Lab Code")),
                 escape(self.env._("Sample")),
                 escape(self.env._("Sample Type")),
                 escape(self.env._("Expected")),
-                escape(self.env._("Status")),
                 rows,
             )
 
@@ -133,7 +133,7 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
         for wizard in self:
             wizard.appointment_end = False
             wizard.schedule_warning = False
-            wizard.staff_availability = False
+            wizard.available_staff_ids = False
             if not wizard.appointment:
                 continue
             if wizard.duration_minutes <= 0:
@@ -143,7 +143,13 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
             warnings, available = wizard._availability_warnings(wizard.appointment, end)
             wizard.appointment_end = end
             wizard.schedule_warning = " ".join(warnings) or False
-            wizard.staff_availability = format_list(self.env, [person.name for person in available]) or False
+            wizard.available_staff_ids = self.env["res.users"].browse([person.user_id.id for person in available])
+
+    @api.onchange("appointment", "duration_minutes")
+    def _onchange_appointment_assignee(self):
+        # A person who is no longer free for the new time is not kept.
+        if self.assignee_id not in self.available_staff_ids:
+            self.assignee_id = False
 
     def _availability_warnings(self, start, end):
         """Return the timing, turnaround and delivery-staff capacity warnings for the chosen appointment window, and
@@ -155,7 +161,7 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
             warnings.append(self.env._("This appointment is in the past."))
         committed = self.order_id.committed_date
         turnaround = self.order_id.turnaround_days
-        if committed and turnaround:
+        if committed and turnaround and not self.order_id.priority:
             zone = ZoneInfo(self.env.company.tz or "UTC")
             day = start.replace(tzinfo=ZoneInfo("UTC")).astimezone(zone).date()
             ready = self.env[MODEL_TEST_REQUEST]._date_after_working_days(start, turnaround)
@@ -236,7 +242,7 @@ class SampleCollectionStart(models.TransientModel, SampleCollectionStartBase):
     def action_start(self):
         self.ensure_one()
         notification = self.order_id.action_start_sample_collection(
-            self.appointment, self.address, self.duration_minutes
+            self.appointment, self.address, self.duration_minutes, self.assignee_id
         )
         # Closing the dialog reloads the order, which then hides Start sample collection.
         notification["params"]["next"] = {"type": "ir.actions.act_window_close"}

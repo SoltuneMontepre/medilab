@@ -6,12 +6,14 @@ A queue holds the unassigned tasks of a department or a role, which its people c
 
 **Role queue.** A task routed to a role waits the same way until one of the role's holders claims it.
 
+**Created on.** The queue shows when each task was created, so you can find the newest or oldest.
+
 **Seeing queues.** Every person sees the queues they can claim from without any extra permission. The Tasks app lists them beside your tasks and the department queues.
 
 **Claiming a task:**
 
 1. Open the queue you can claim from.
-2. Claim the task. Claiming opens its document, as the to-do list does.
+2. Claim the task. You land on My Tasks with the claimed task first; open the linked record or the line to reach its document.
 3. The task is now assigned to you and appears in your to-do list.
 
 If two people claim the same task at once, the second is told it is already claimed. A task already claimed cannot be claimed again. Claiming a task notifies nobody.

@@ -9,7 +9,7 @@ REASON_NO_EQUIPMENT = "no_equipment"
 # Can be performed: a way has no authorized person in its department, no duration without a machine, or does not apply
 # to the sample type.
 REASON_CANNOT_PERFORM_YET = "cannot_perform_yet"
-# Can be performed: a way's subcontractor is archived or its accreditation has expired.
+# Can be performed: a way's subcontractor is archived.
 REASON_SUBCONTRACTOR_UNAVAILABLE = "subcontractor_unavailable"
 # In time: the laboratory cannot finish before the date it answers for.
 REASON_NOT_BEFORE_DATE = "not_before_date"
@@ -32,7 +32,7 @@ CAUSE_NOBODY_AUTHORIZED = "nobody_authorized"
 CAUSE_NO_DURATION = "no_duration"
 # Its method has machines and none is in use with a valid calibration.
 CAUSE_NO_USABLE_MACHINE = "no_usable_machine"
-# Its subcontractor is archived or its accreditation has expired.
+# Its subcontractor is archived.
 CAUSE_SUBCONTRACTOR = "subcontractor"
 # The causes the laboratory's head of department resolves in the way's setup, so the way is not offered while one holds.
 SETUP_CAUSES = (CAUSE_NOBODY_AUTHORIZED, CAUSE_NO_DURATION)

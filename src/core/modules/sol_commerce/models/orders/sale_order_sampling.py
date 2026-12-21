@@ -5,7 +5,7 @@ from odoo import api, fields, models
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SAMPLING, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import QUOTATION_REPLACED
 from odoo.addons.sol_commerce.constants.xml_ids import EXPECTED_SAMPLING_TEMPLATE
-from odoo.addons.sol_commerce.services.expected_sampling import sampling_entry
+from odoo.addons.sol_commerce.services.expected_sampling import group_sampling_entries, sampling_entry
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLING_REQUIREMENT
 
 if TYPE_CHECKING:
@@ -32,10 +32,14 @@ class SaleOrderSampling(models.Model, SaleOrderSamplingBase):
         "order_line.sample_type_id",
         "order_line.parameter_method_id",
     )
+    def _grouped_expected_sampling(self):
+        """The expected samples grouped for display so identical samples show with a count."""
+        return group_sampling_entries(self._expected_sampling())
+
     def _compute_expected_sampling_html(self):
         for order in self:
             order.expected_sampling_html = self.env["ir.qweb"]._render(
-                EXPECTED_SAMPLING_TEMPLATE, {"entries": order._expected_sampling()}
+                EXPECTED_SAMPLING_TEMPLATE, {"entries": order._grouped_expected_sampling()}
             )
 
     def _sampling_quotation(self):

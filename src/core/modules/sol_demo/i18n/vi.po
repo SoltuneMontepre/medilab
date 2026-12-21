@@ -37,9 +37,59 @@ msgid "2–8 °C, tested within 24 hours"
 msgstr "2–8 °C, thử nghiệm trong vòng 24 giờ"
 
 #. module: sol_demo
+#: model:medilab.task,note:sol_demo.demo_task_internal_audit
+msgid "Bring the nonconformity records of last quarter."
+msgstr "Mang theo hồ sơ sự không phù hợp của quý trước."
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_ph_meter_log
+msgid "Check the pH meter calibration log"
+msgstr "Kiểm tra nhật ký hiệu chuẩn máy đo pH"
+
+#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_chromium_vi
 msgid "Chromium (VI)"
 msgstr "Crom (VI)"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_fume_hood
+msgid "Clean fume hood 1"
+msgstr "Vệ sinh tủ hút số 1"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_test_coliforms
+msgid "Coliforms on a domestic water sample"
+msgstr "Coliform trên mẫu nước sạch"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_planned
+msgid "Collect pond water at Phạm Văn Long's farm"
+msgstr "Lấy mẫu nước ao tại trang trại của Phạm Văn Long"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_recollection
+msgid "Collect the Da Lat cabbage sample again"
+msgstr "Lấy lại mẫu bắp cải Đà Lạt"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_started
+msgid "Collect water samples at Nước Sạch"
+msgstr "Lấy mẫu nước tại Nước Sạch"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_arrived
+msgid "Collect well water at Green Farm"
+msgstr "Lấy mẫu nước giếng tại Green Farm"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_corrected
+msgid "Collect well water at Green Farm, lot 1205"
+msgstr "Lấy mẫu nước giếng tại Green Farm, lô 1205"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_sample_collection_done
+msgid "Collected cabbage lot 15"
+msgstr "Đã lấy mẫu bắp cải lô 15"
 
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_ddt
@@ -246,6 +296,11 @@ msgid "Cyclamate"
 msgstr "Cyclamate"
 
 #. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_balance_check
+msgid "Daily check of analytical balance AB-02"
+msgstr "Kiểm tra hằng ngày cân phân tích AB-02"
+
+#. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_water_point
 msgid "Deionised water point"
 msgstr "Điểm lấy nước khử ion"
@@ -418,6 +473,11 @@ msgstr "ID"
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_ice
 msgid "Ice"
 msgstr "Nước đá"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_internal_audit
+msgid "Internal audit briefing"
+msgstr "Họp phổ biến đánh giá nội bộ"
 
 #. module: sol_demo
 #: model:ir.model,name:sol_demo.model_account_move
@@ -640,6 +700,16 @@ msgid "Pour into the drain and recycle the bottles."
 msgstr "Đổ vào cống thải và tái chế chai."
 
 #. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_media_preparation
+msgid "Prepare culture media for the week"
+msgstr "Chuẩn bị môi trường nuôi cấy cho cả tuần"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_standard_solutions
+msgid "Prepare lead standard solutions"
+msgstr "Pha dung dịch chuẩn chì"
+
+#. module: sol_demo
 #: model:medilab.unit.category,name:sol_demo.demo_unit_category_presence
 msgid "Presence in a test portion"
 msgstr "Phát hiện trong phần mẫu thử"
@@ -683,6 +753,16 @@ msgstr "Điểm lấy mẫu nước RO 3"
 #: model:medilab.sample.type,post_test_requirements:sol_demo.demo_sample_type_bottled_water
 msgid "Reseal the remaining bottles and label them with the lab code."
 msgstr "Niêm phong lại các chai còn lại và dán nhãn mã PTN."
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_old_reagents
+msgid "Return expired reagents to the supplier"
+msgstr "Trả hóa chất hết hạn cho nhà cung cấp"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_method_review
+msgid "Review the method sheet for lead by AAS"
+msgstr "Rà soát phiếu phương pháp xác định chì bằng AAS"
 
 #. module: sol_demo
 #: model:medilab.chemical,storage_conditions:sol_demo.demo_chemical_distilled_water
@@ -735,6 +815,11 @@ msgstr "Natri clorua"
 #: model:medilab.chemical,name:sol_demo.demo_chemical_sorbic_acid
 msgid "Sorbic acid"
 msgstr "Axit sorbic"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_retained_samples
+msgid "Sort retained samples in fridge 2"
+msgstr "Sắp xếp mẫu lưu trong tủ lạnh số 2"
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
@@ -798,6 +883,11 @@ msgstr "Thử Nghiệm Viên"
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_total_nitrogen
 msgid "Total nitrogen"
 msgstr "Nitơ tổng"
+
+#. module: sol_demo
+#: model:medilab.task,name:sol_demo.demo_task_waste_log
+msgid "Update the chemical waste log"
+msgstr "Cập nhật nhật ký chất thải hóa chất"
 
 #. module: sol_demo
 #: model:medilab.tax,name:sol_demo.demo_tax_vat10

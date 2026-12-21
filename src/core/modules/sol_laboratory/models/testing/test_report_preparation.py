@@ -333,7 +333,8 @@ class TestReport(models.Model, TestReportBase):
                     "verification_qr": [picture(report._verification_qr())],
                 },
             )
-            content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(final)
+            candidates = self.env[MODEL_TEST_REPORT_CANDIDATE]
+            content, pdf = candidates._convert_report(final, f"{file_stem(number)}.docx")
         except report_docx.ReportDocumentInvalid:
             raise UserError(self.env._("The draft is not a DOCX document that can be read.")) from None
         except laboratory_bucket.BucketUnavailable:
@@ -341,8 +342,6 @@ class TestReport(models.Model, TestReportBase):
         final_version = file.with_context(**{REPORT_GENERATION_CONTEXT: True})._add_version(
             content=content, source=GENERATED, user=self.env.user, base_version=current
         )
-        candidates = self.env[MODEL_TEST_REPORT_CANDIDATE]
-        pdf = candidates._convert(final_version.content_id, f"{file_stem(number)}.docx")
         return candidates._store(report, final_version, pdf, business, number, day)
 
     def _prepare_built_in_candidate(self):

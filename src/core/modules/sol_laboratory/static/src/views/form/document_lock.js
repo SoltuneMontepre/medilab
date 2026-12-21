@@ -19,7 +19,7 @@ patch(FormController.prototype, {
     if (!(LOCK_FIELD in this.props.fields)) {
       return;
     }
-    this.documentLock = { held: false, taking: false, touchedAt: 0, lockedOut: false };
+    this.documentLock = { held: false, taking: false, touchedAt: 0, lockedOut: false, unmounted: false };
     this.lockNotification = useService("notification");
     useEffect(() => {
       const root = this.model.root;
@@ -31,6 +31,7 @@ patch(FormController.prototype, {
     });
     const unsubscribe = usePlugin(BusPlugin).subscribe(BUS_TYPE, (payload) => this.onDocumentLockChanged(payload));
     onWillUnmount(() => {
+      this.documentLock.unmounted = true;
       unsubscribe();
       this.releaseDocumentLock("left");
     });
@@ -77,11 +78,16 @@ patch(FormController.prototype, {
     } finally {
       this.documentLock.taking = false;
     }
-    this.documentLock.held = result.taken;
+    this.documentLock.held = result.taken && !this.documentLock.unmounted;
+    if (this.documentLock.unmounted) {
+      return;
+    }
     if (!result.taken) {
       this.lockNotification.add(result.message, { type: "warning" });
       await this.model.root.discard();
-      await this.model.root.load();
+      if (!this.documentLock.unmounted) {
+        await this.model.root.load();
+      }
     }
   },
 
@@ -107,7 +113,17 @@ patch(FormController.prototype, {
 
   async onDocumentLockChanged({ model, id }) {
     const root = this.model.root;
-    if (!root || model !== root.resModel || id !== root.resId || this.documentLock.held || this.isUnderDialog() || (await root.isDirty())) {
+    if (
+      !root ||
+      this.documentLock.unmounted ||
+      this.documentLock.taking ||
+      model !== root.resModel ||
+      id !== root.resId ||
+      this.documentLock.held ||
+      this.isUnderDialog() ||
+      (await root.isDirty()) ||
+      this.documentLock.unmounted
+    ) {
       return;
     }
     await root.load();

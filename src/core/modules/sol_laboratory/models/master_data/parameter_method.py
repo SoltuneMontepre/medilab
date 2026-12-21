@@ -208,6 +208,20 @@ class ParameterMethod(models.Model, ParameterMethodBase):
                 )
             )
 
+    def action_edit_subcontracted(self):
+        """Open the way in a dialog from its subcontractor's Parameters tab, with the subcontractor kept, so the way is
+        saved on its own and needs no right on the subcontractor."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.display_name,
+            "res_model": MODEL_PARAMETER_METHOD,
+            "res_id": self.id,
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {"default_subcontractor_id": self.subcontractor_id.id},
+        }
+
     def _applicability(self, sample_type):
         """The way's unit, detection limits and decimals on the sample type; empty when it does not apply to it."""
         self.ensure_one()

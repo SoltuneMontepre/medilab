@@ -1,10 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_medilab_sample_test_step_form" model="ir.ui.view">
+        <field name="name">medilab.sample.test.step.form</field>
+        <field name="model">medilab.sample.test.step</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <header>
+                    <field name="done" invisible="1" />
+                    <button
+                        name="action_toggle_done"
+                        type="object"
+                        string="Mark Done"
+                        class="btn-success"
+                        invisible="done"
+                        groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                    />
+                    <button
+                        name="action_toggle_done"
+                        type="object"
+                        string="Untick"
+                        class="btn-secondary"
+                        invisible="not done"
+                        groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge rounded-pill text-bg-success" invisible="not done">Done</span>
+                            <span class="badge rounded-pill text-bg-secondary" invisible="done">Pending</span>
+                            <span class="text-muted small">Step <field name="sequence" class="o_field_inline fw-semibold" /></span>
+                        </div>
+                        <h1><field name="instruction" readonly="1" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sample_test_id" readonly="1" />
+                            <field name="method_step_id" readonly="1" />
+                            <field name="duration_minutes" readonly="1" />
+                            <field name="location_id" readonly="1" invisible="not location_id" />
+                        </group>
+                        <group>
+                            <field name="done" readonly="1" />
+                            <field name="done_at" readonly="1" invisible="not done_at" />
+                            <field name="done_by_id" readonly="1" invisible="not done_by_id" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_medilab_sample_test_form" model="ir.ui.view">
         <field name="name">medilab.sample.test.form</field>
         <field name="model">medilab.sample.test</field>
         <field name="arch" type="xml">
-            <form create="0" delete="0" duplicate="0">
+            <form create="0" delete="0" duplicate="0" class="o_ml_sample_test_form">
                 <header>
                     <button
                         name="action_approve_booking"
@@ -120,10 +171,19 @@
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_open_machine_calendar"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="calendar_today"
+                            string="Machine Calendar"
+                        />
+                    </div>
                     <field name="accreditation_locked" invisible="1" />
                     <div class="alert alert-danger py-2" role="alert" invisible="not accreditation_locked">
-                        <strong>Locked: outside accreditation.</strong>
-                        No valid accreditation certificate covers this test's method, parameter and sample type. It is not planned, booked or tested until the Lab Head unlocks it with a reason, or a way of testing the laboratory is accredited for, or a subcontracted one, is chosen.
+                        <strong>Outside accreditation.</strong>
+                        No valid certificate covers this method, parameter, and sample type.
                     </div>
                     <div class="alert alert-warning py-2" role="alert" invisible="not lapsed_certificate_id">
                         <strong>Accreditation lapsed: renewal pending.</strong>
@@ -164,18 +224,22 @@
                     <field name="due_date_conflict" invisible="1" />
                     <field name="due_on_non_working_day" invisible="1" />
                     <div class="oe_title">
-                        <h1><field name="parameter_id" readonly="1" options="{'no_open': True}" /></h1>
-                        <div class="text-muted">
-                            Sample <field name="sample_id" readonly="1" class="o_field_inline fw-bold" />
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h1 class="mb-0"><field name="parameter_id" readonly="1" options="{'no_open': True}" /></h1>
+                            <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'due_soon'" />
                         </div>
-                        <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'due_soon'" />
+                        <div class="o_ml_sample_test_subtitle text-muted">
+                            <span>Sample</span>
+                            <field name="sample_id" readonly="1" class="o_field_inline fw-semibold" />
+                        </div>
                     </div>
                     <group>
-                        <group>
+                        <group string="Schedule">
                             <field name="is_lab_head" invisible="1" />
                             <field name="agreed_on_order" invisible="1" />
                             <field
                                 name="quantity"
+                                invisible="quantity == 1"
                                 readonly="not is_lab_head or agreed_on_order or status not in ('waiting', 'assigned')"
                             />
                             <field name="due_date" readonly="1" />
@@ -187,19 +251,12 @@
                                 name="parameter_method_id"
                                 readonly="not is_lab_head or status not in ('waiting', 'assigned')"
                                 domain="[('parameter_id', '=', parameter_id), ('department_id', '!=', False)]"
-                                options="{'no_create': True, 'no_open': True}"
+                                options="{'no_create': True}"
                             />
-                            <field name="accepted_method_id" invisible="not accepted_method_id" options="{'no_open': True}" />
+                            <field name="accepted_method_id" invisible="not accepted_method_id or accepted_method_id == parameter_method_id" />
                             <field name="subcontracted_method_ids" invisible="1" />
                             <field name="outsourcing_method_ids" invisible="1" />
                             <field name="subcontractor_id" invisible="1" />
-                            <div
-                                colspan="2"
-                                class="text-muted"
-                                invisible="not accepted_method_id or subcontractor_id or not subcontracted_method_ids or outsourcing_method_ids or status not in ('waiting', 'assigned')"
-                            >
-                                No subcontractor tests this parameter with the method the customer accepted: outsourcing it with another method needs a revised quotation the customer accepts.
-                            </div>
                         </group>
                         <group string="Assignment" invisible="not tester_id and not testing_reassign_reason">
                             <field name="tester_id" invisible="not tester_id" options="{'no_open': True}" />
@@ -239,7 +296,7 @@
                             <field name="cancelled_at" />
                         </group>
                     </group>
-                    <group string="Standards" invisible="not standards_html">
+                    <group string="Standards" class="o_ml_task_standards_card" invisible="not standards_html">
                         <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
                     </group>
                     <div class="o_test_result_card o_test_steps" invisible="not step_log_ids">
@@ -247,8 +304,24 @@
                         <field name="step_log_ids" readonly="1" nolabel="1">
                             <list create="0" delete="0" edit="0" decoration-muted="done">
                                 <field name="done" column_invisible="1" />
-                                <button name="action_toggle_done" type="object" icon="check_box_outline_blank" title="Tick as done" class="btn-link" invisible="done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
-                                <button name="action_toggle_done" type="object" icon="check_box" title="Untick" class="btn-link text-success" invisible="not done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
+                                <button
+                                    name="action_toggle_done"
+                                    type="object"
+                                    string=" "
+                                    title="Tick as done"
+                                    class="btn o_ml_step_box"
+                                    invisible="done"
+                                    groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                                />
+                                <button
+                                    name="action_toggle_done"
+                                    type="object"
+                                    string=" "
+                                    title="Untick"
+                                    class="btn o_ml_step_box o_ml_step_box_done"
+                                    invisible="not done"
+                                    groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                                />
                                 <field name="sequence" />
                                 <field name="instruction" />
                                 <field name="duration_minutes" />

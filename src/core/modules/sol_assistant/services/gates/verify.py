@@ -25,6 +25,7 @@ RULE_FILLER = "closing_filler"
 RULE_BUILT = "how_medilab_is_built"
 RULE_TERM = "word_corrected"
 RULE_UNREAD = "unread_fact"
+RULE_BUTTON = "button_named"
 
 # What the model is told of each rule its text broke, when it is asked to write it again.
 RULE_NOTES = {
@@ -38,11 +39,12 @@ RULE_NOTES = {
     RULE_FILLER: 'It ends with a closing line, such as "Let me know if you need anything else".',
     RULE_BUILT: "It speaks of how MediLab is built or set up, such as its modules, menus or scope.",
     RULE_TERM: "It tells the person their word is not MediLab's: answer what they meant.",
+    RULE_BUTTON: "It tells the person to choose a button of a change's card, which the card asks itself.",
     RULE_UNREAD: "It states a record's status or assignee that no answer of this turn gave, or an amount or a date "
     "that nothing of the conversation gave: read the record first, or say you do not know.",
 }
 # The rules whose sentences are left out without asking the model again: nothing the person needs is lost with them.
-DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER}
+DROPPED = {RULE_CONFIRMED_AGAIN, RULE_ECHO, RULE_FILLER, RULE_BUTTON}
 
 CHANGE_WORDS = (
     "created|assigned|reassigned|changed|updated|claimed|started|finished|completed|cancell?ed|booked|approved|signed"
@@ -95,10 +97,21 @@ DETAIL = re.compile(
 HOW = re.compile(
     r"\b(?:how (?:do|can|should|to)|where (?:do|can) i|lam (?:the nao|sao|cach nao)|huong dan|cach (?:nao|de))\b"
 )
+# A request for a change or to complete a record, compared without accents, which a reply does not stop short of.
+CHANGE_REQUEST = re.compile(
+    r"\b(?:finish|complete|start|confirm|create|make|set|fill|book|assign|add|change|update|schedule"
+    r"|hoan (?:thanh|tat)|bat dau|xac nhan|tao|dat|giao|them|sua|doi|cap nhat|len lich)\b"
+)
 WORDS = re.compile(r"[^\W\d_]+")
 # A text that says what the model will do next, compared without accents.
 LEAD_IN = re.compile(
     r"\W*(?:i'?ll\b|i will\b|let me\b|i'?m going to\b|first,? i\b|(?:de )?(?:toi|minh|em) (?:se|xin|dang)\b|de (?:toi|minh)\b)"
+)
+# A sentence that sends the person to a button of a change's card, such as "Click **Do it** to confirm" or "Bạn bấm Do
+# it", in the text folded without accents.
+BUTTON = re.compile(
+    r"\*\*(?:do it|wait|thuc hien|lam ngay)\*\*"
+    r"|\b(?:click|press|tap|choose|select|hit|nhan|bam|chon|an)\b[^.!?]{0,20}\bdo it\b"
 )
 FILLER = re.compile(
     r"let me know|anything else|hope (?:this|that) helps|feel free|happy to help|request is complete"
@@ -199,6 +212,11 @@ class Facts:
         """Whether the person asked how to do something."""
         return bool(HOW.search(fold(self.request)))
 
+    @property
+    def asked_change(self):
+        """Whether the person asked for a change or to complete a record."""
+        return bool(CHANGE_REQUEST.search(fold(self.request)))
+
     def learn(self, text):
         """Remember the names and codes in a text the conversation gave, such as an answer's data."""
         if text:
@@ -298,6 +316,8 @@ def broken_rules(sentence, facts, first=False, last=False):
         rules.append(RULE_UNREAD)
     if first and repeats(sentence, facts.request):
         rules.append(RULE_ECHO)
+    if BUTTON.search(folded):
+        rules.append(RULE_BUTTON)
     if last and FILLER.search(folded):
         rules.append(RULE_FILLER)
     return rules

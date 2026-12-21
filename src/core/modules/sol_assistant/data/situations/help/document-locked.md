@@ -6,7 +6,7 @@ Another user is editing a document, or a long operation such as signing it or re
 
 ## What MediLab does by itself
 - The form is read-only, and a banner shows who is editing and since when. Header buttons that change something are hidden; printing and downloading stay.
-- The lock is released when its holder saves, discards or leaves the document. A lock left inactive expires after the inactivity period, 15 minutes by default, so a closed browser does not block the document.
+- The lock is released when its holder saves, discards, leaves the document or signs out. A lock left inactive expires after the inactivity period, 15 minutes by default, so a closed browser does not block the document.
 - An open form reloads when the lock is taken or released, so the banner appears or disappears without reloading.
 - A second start of a long operation while the first runs is refused at once.
 
@@ -20,6 +20,6 @@ Another user is editing a document, or a long operation such as signing it or re
 - Two users never change the same document at the same time.
 
 ## Who decides
-The lock's holder releases it by saving, discarding or leaving. An administrator releases a stuck one.
+The lock's holder releases it by saving, discarding, leaving or signing out. An administrator releases a stuck one.
 
 Source: docs/functional/shared.md §SH-06; docs/specs/document-locking.md §Locks, §Lockable documents, §In the form, §Watchers, §Long operations, §Stuck locks

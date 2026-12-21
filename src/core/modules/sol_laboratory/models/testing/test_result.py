@@ -416,8 +416,8 @@ class TestResult(models.Model, TestResultBase):
             elif result.value is not False and result.value is not None:
                 result.result_kind = result._suggested_kind()
             elif result.result_kind not in (KIND_BELOW_LOQ, KIND_NOT_DETECTED):
-                # A kind chosen without a reading stays; a measured value without its number is no result yet.
-                result.result_kind = False
+                # Default to measured so the dropdown never opens blank; validation still requires a number.
+                result.result_kind = KIND_MEASURED
 
     @api.depends("result_kind", "value", "value_decimals", "value_text", "lod", "loq", "unit_id")
     @api.depends_context("lang")
@@ -803,9 +803,13 @@ class TestResult(models.Model, TestResultBase):
         return self._approval_levels()[-1:]
 
     def _approval_department(self):
-        # The department the test belongs to, also once its testing task is done, for the change requests on it, and
-        # before it has one, such as a test outsourced before a department received its sample.
-        return self.sample_test_id._testing_department()
+        # The department that sent the test to its subcontractor; else the department the test belongs to, also once its
+        # testing task is done, for the change requests on it, and before it has one, such as a test the Lab Head
+        # outsourced before a department received its sample.
+        test = self.sample_test_id
+        if test.subcontractor_id and test.outsourced_by_department_id:
+            return test.outsourced_by_department_id
+        return test._testing_department()
 
     def _approval_department_matches(self, department, person):
         # A result whose test belongs to no department, such as one the customer accepted on a subcontracted way that no
@@ -819,7 +823,7 @@ class TestResult(models.Model, TestResultBase):
 
     def _approval_process_completed(self):
         # The head's approval or rejection is final: a rejected result stays on record and a retest adds a new one.
-        # Only the lab head's rejection of the report sends an approved result back.
+        # Only the lab head's rejection of the report withdraws the approval of an approved result.
         return self.status in (STATE_APPROVED, STATE_REJECTED)
 
     def _change_request_open(self):
@@ -872,13 +876,17 @@ class TestResult(models.Model, TestResultBase):
                     # The retest is measured in a new booking, which the department's plan proposes to the head.
                     self.env[MODEL_MACHINE_BOOKING]._plan(task.department_id)
 
-    def _send_back(self, note):
-        """The lab head sends approved results back to the department that tested them: their signatures are withdrawn,
-        and a new testing task with the note waits unassigned in the department's queue."""
+    def _send_back(self, reason):
+        """The lab head sends approved results back to their head of department's approval: only their approvals are
+        withdrawn, so the signature that sent each result stands, and the head is told the reason."""
         for result in self.sudo():
-            result._approval_restart()
-            test = result.sample_test_id
-            test._open_testing_task(test._testing_department(), note)
+            sending = result._approval_sending_level()
+            approvals = result._approval_open_rows().filtered(lambda row: row.level_id not in sending)
+            approvals._record_withdrawal()
+            for approval in approvals:
+                result._audit("withdraw", approval.level_name)
+            result._approval_set_state(STATE_REQUESTED)
+            result._notify_sent_back(approvals, reason)
 
     def _approval_notify_rejected(self, reason):
         self.ensure_one()

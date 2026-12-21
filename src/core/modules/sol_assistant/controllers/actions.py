@@ -20,6 +20,19 @@ def ticks(env, acknowledged):
     return positions
 
 
+def chosen_lines(env, chosen):
+    """The ids of the plan card's changes the form field `chosen` lists; None, for all of them, when it is not sent."""
+    if chosen is None:
+        return None
+    try:
+        ids = json.loads(chosen)
+    except ValueError:
+        ids = None
+    if not isinstance(ids, list) or not all(isinstance(item, int) for item in ids):
+        raise UserError(env._("The ticked changes were not understood."))
+    return ids
+
+
 class AssistantActionController(Controller):
     """The web's routes on the signed-in person's own actions."""
 
@@ -31,9 +44,10 @@ class AssistantActionController(Controller):
         return action
 
     @route("/sol_assistant/actions/do", type="http", auth="user", methods=["POST"])
-    def do(self, action_id, acknowledged="[]"):
+    def do(self, action_id, acknowledged="[]", chosen=None):
         """Make the action, then stream the assistant going on with the turn after it, as the send route streams.
-        `acknowledged` is a JSON list of the positions of the warnings the person ticked."""
+        `acknowledged` is a JSON list of the positions of the warnings the person ticked, and `chosen`, for a plan
+        card, a JSON list of the ids of the changes they kept ticked."""
         env = request_env()
         action = self._action(env, int(action_id))
         turn = Turn(
@@ -44,6 +58,7 @@ class AssistantActionController(Controller):
             "",
             action_id=action.id,
             acknowledged=ticks(env, acknowledged),
+            chosen=chosen_lines(env, chosen),
         )
         lines = (json.dumps(event).encode() + b"\n" for event in turn.run())
         return Response(lines, mimetype="application/x-ndjson", direct_passthrough=True)

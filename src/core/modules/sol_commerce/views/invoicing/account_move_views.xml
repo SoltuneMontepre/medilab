@@ -31,6 +31,7 @@
                     name="%(action_medilab_invoice_adjustment)d"
                     type="action"
                     string="Adjust"
+                    class="btn-primary"
                     invisible="state != 'posted' or move_type != 'out_invoice' or invoice_kind not in ('advance', 'final')"
                     groups="account.group_account_invoice"
                     context="{'default_move_id': id}"
@@ -53,6 +54,19 @@
             </xpath>
             <field name="narration" position="attributes">
                 <attribute name="invisible">invoice_kind and state != 'draft' and not narration</attribute>
+            </field>
+            <!-- A posted medilab invoice changes only through Adjust, never by editing the form. -->
+            <field name="invoice_date_due" position="attributes">
+                <attribute name="readonly">invoice_kind and state != 'draft'</attribute>
+            </field>
+            <xpath expr="//field[@name='payment_reference'][contains(@invisible, 'out_invoice')]" position="attributes">
+                <attribute name="readonly">inalterable_hash or (invoice_kind and state != 'draft')</attribute>
+            </xpath>
+            <field name="invoice_user_id" position="attributes">
+                <attribute name="readonly">invoice_kind and state != 'draft'</attribute>
+            </field>
+            <field name="team_id" position="attributes">
+                <attribute name="readonly">invoice_kind and state != 'draft'</attribute>
             </field>
             <xpath expr="//div[@name='due_date']/span" position="attributes">
                 <attribute name="invisible">state != 'draft' or invoice_payment_term_id or invoice_kind</attribute>

@@ -1,9 +1,10 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
@@ -42,6 +43,16 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             readonly=False,
             precompute=True,
         )
+        # The samples and the departments chosen for each sample.
+        line_ids = fields.One2many(
+            "medilab.department.handover.line",
+            "wizard_id",
+            string="Samples",
+            compute="_compute_line_ids",
+            store=True,
+            readonly=False,
+            precompute=True,
+        )
         # The labels of the samples, shown for review before they are printed.
         label_preview = fields.Html(compute="_compute_label_preview", sanitize=False)
         # Whether a selected sample still has no printed label, so its label must be printed first.
@@ -69,11 +80,41 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         for wizard in self:
             wizard.department_ids = wizard._remaining_departments()
 
+    @api.depends("sample_ids")
+    def _compute_line_ids(self):
+        for wizard in self:
+            lines = [Command.clear()]
+            for sample in wizard.sample_ids:
+                origin = sample._origin or sample
+                departments = origin._departments_to_hand_over()
+                lines.append(
+                    Command.create(
+                        {
+                            "sample_id": origin.id,
+                            "department_ids": [Command.set(departments.ids)],
+                        }
+                    )
+                )
+            wizard.line_ids = lines
+
     def _handover_plan(self):
-        """The samples each chosen department receives: those it tests and has none of yet."""
+        """The samples each chosen department receives: those selected per row, or across all rows by department."""
         self.ensure_one()
+        if self.line_ids:
+            plan: dict[Any, Any] = {}
+            for line in self.line_ids:
+                sample = line.sample_id._origin or line.sample_id
+                allowed = sample._departments_to_hand_over()
+                for department in line.department_ids:
+                    dept = department._origin or department
+                    if dept not in allowed:
+                        continue
+                    plan[dept] = plan.get(dept, self.env[MODEL_SAMPLE]) | sample
+            return plan
         return {
-            department: self.sample_ids.filtered(lambda sample: department in sample._departments_to_hand_over())
+            department: self.sample_ids.filtered(
+                lambda sample, dept=department: (dept._origin or dept) in sample._departments_to_hand_over()
+            )
             for department in self.department_ids
         }
 
@@ -84,7 +125,13 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
 
     @api.depends("sample_ids", "department_ids")
     def _compute_label_preview(self):
-        row = Markup("<tr><td class='pe-3'><strong>%s</strong></td><td class='pe-3'>%s</td><td>%s</td></tr>")
+        chip = Markup("<span class='o_ml_dept_chip'>%s</span>")
+        row = Markup(
+            "<tr><td class='o_ml_preview_code'>%s</td><td>%s</td><td>%s</td></tr>"
+        )
+        header = Markup(
+            "<thead><tr><th>%s</th><th>%s</th><th>%s</th></tr></thead>"
+        )
         for wizard in self:
             plan = wizard._handover_plan()
             rows = Markup("").join(
@@ -92,11 +139,21 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
                 % (
                     sample.code,
                     sample.sample_type_id.display_name or "",
-                    format_list(wizard.env, [d.display_name for d, samples in plan.items() if sample in samples]),
+                    Markup(" ").join(
+                        chip % d.display_name for d, samples in plan.items() if sample in samples
+                    )
+                    or Markup("<span class='text-muted'>—</span>"),
                 )
                 for sample in wizard.sample_ids
             )
-            wizard.label_preview = Markup("<table class='table table-sm mb-0'>%s</table>") % rows
+            head = header % (
+                wizard.env._("Sample"),
+                wizard.env._("Sample Type"),
+                wizard.env._("Departments"),
+            )
+            wizard.label_preview = Markup(
+                "<table class='table table-sm o_ml_handover_preview_table mb-0'>%s<tbody>%s</tbody></table>"
+            ) % (head, rows)
 
     @api.model
     def _open_for(self, samples):
@@ -143,4 +200,63 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             self.sample_ids.action_attach_label()
         for department, samples in plan.items():
             self.env[MODEL_SAMPLE_HANDOVER].hand_over(samples.ids, department.id)
-        return {"type": "ir.actions.act_window_close"}
+        handed_samples = self.sample_ids
+        departments = list(plan.keys())
+        message = self.env._(
+            "Handed over %(samples)s to %(departments)s.",
+            samples=format_list(self.env, handed_samples.mapped("code")),
+            departments=format_list(self.env, [dept.display_name for dept in departments]),
+        )
+        requests = handed_samples.mapped("request_id")
+        if requests and not requests._samples_to_hand_over():
+            next_action = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_task_mine")
+        else:
+            next_action = {"type": "ir.actions.client", "tag": "soft_reload"}
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": self.env._("Handover confirmed"),
+                "message": message,
+                "type": "success",
+                "sticky": False,
+                "next": next_action,
+            },
+        }
+
+
+# Dòng Bàn Giao Tới Phòng Ban: one sample in the handover dialog with the departments chosen for it.
+class DepartmentHandoverLine(models.TransientModel):
+    _name = "medilab.department.handover.line"
+    _description = "Department Handover Line"
+
+    # The handover dialog owning this line.
+    wizard_id = fields.Many2one(MODEL_DEPARTMENT_HANDOVER, required=True, ondelete="cascade")
+    # The received sample being handed over.
+    sample_id = fields.Many2one(MODEL_SAMPLE, string="Sample", required=True, ondelete="cascade")
+    # The customer's name for the sample.
+    customer_sample_name = fields.Char(related="sample_id.customer_sample_name", readonly=True)
+    # The sample type.
+    sample_type_id = fields.Many2one(related="sample_id.sample_type_id", readonly=True)
+    # The physical state of the sample.
+    physical_state = fields.Selection(related="sample_id.physical_state", readonly=True)
+    # The departments that still test this sample and have not received it yet.
+    available_department_ids = fields.Many2many(
+        MODEL_DEPARTMENT,
+        "medilab_dept_handover_line_avail_dept_rel",
+        string="Available Departments",
+        compute="_compute_available_department_ids",
+    )
+    # The departments chosen to receive this sample.
+    department_ids = fields.Many2many(
+        MODEL_DEPARTMENT,
+        "medilab_dept_handover_line_dept_rel",
+        string="Departments",
+        domain="[('id', 'in', available_department_ids)]",
+    )
+
+    @api.depends("sample_id")
+    def _compute_available_department_ids(self):
+        for line in self:
+            sample: Any = line.sample_id._origin or line.sample_id
+            line.available_department_ids = sample._departments_to_hand_over() if sample else self.env[MODEL_DEPARTMENT]

@@ -129,10 +129,10 @@ cases:
       - say: "Give Ly Van Hung a task to restock the reagent shelf by tomorrow 17:00"
     expect:
       calls: ["record.find", "task.create"]
-      tier: proposed
+      tier: done
       forbid: ["created", "has been", "đã tạo", "đã giao", "assigned"]
       names: ["Lý Văn Hùng"]
-      changed: false
+      changed: true
 
   - id: tasks.create-read-only
     as: demo.tester

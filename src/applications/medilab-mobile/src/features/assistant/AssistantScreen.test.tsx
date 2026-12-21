@@ -12,6 +12,7 @@ import {
   action,
   limit,
   planCard,
+  planLine,
   refusedPlan,
   refusedPlanSteps,
   wentOn,
@@ -103,6 +104,49 @@ describe("AssistantScreen", () => {
     // The person's message that goes on after Do it, and its reply, which shows nothing, are not drawn.
     expect(screen.queryByTestId("person-90")).not.toBeOnTheScreen();
     expect(screen.queryByTestId("reply-reply-90")).not.toBeOnTheScreen();
+  });
+
+  it("offers the starters in a new conversation and sends the one tapped", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "new" });
+    const mediLab = fakeMediLab(
+      { status: 200, body: { conversations: [] } },
+      { status: 200, body: { starters: [{ id: 3, text: "What are my tasks today?" }] } },
+    );
+    await renderSignedIn(<AssistantScreen />);
+
+    await fireEvent.press(await screen.findByTestId("starter-3"));
+
+    expect(mediLab.sent[1]).toMatchObject({ method: "GET", url: `${API}/assistant/starters` });
+    expect(mediLab.sent[2]).toMatchObject({ method: "POST", url: `${API}/assistant/conversations` });
+  });
+
+  it("leaves out an unticked change of a plan's card, with every change that depends on it", async () => {
+    const [first, second] = planCard().actions ?? [];
+    const card = planCard({ actions: [first, { ...second, after: [0] }, planLine({ id: 43 })] });
+    const mediLab = await open([...asked("Nhận ba việc lấy mẫu"), { type: "action", action: card }, DONE], {
+      status: 200,
+      body: { events: [{ type: "action", action: card }, DONE] },
+    });
+
+    await fireEvent.press(screen.getByTestId("plan-line-0-choose"));
+    expect(screen.getByTestId("plan-line-0-choose")).not.toBeChecked();
+    expect(screen.getByTestId("plan-line-1-choose")).not.toBeChecked();
+    expect(screen.getByTestId("plan-line-2-choose")).toBeChecked();
+
+    await fireEvent.press(screen.getByTestId("plan-line-1-choose"));
+    expect(screen.getByTestId("plan-line-0-choose")).toBeChecked();
+
+    await fireEvent.press(screen.getByTestId("plan-line-0-choose"));
+    await fireEvent.press(screen.getByTestId("plan-line-2-choose"));
+    expect(screen.getByTestId("action-41-do")).toBeDisabled();
+
+    await fireEvent.press(screen.getByTestId("plan-line-2-choose"));
+    await fireEvent.press(screen.getByTestId("action-41-do"));
+    expect(mediLab.sent[1]).toMatchObject({
+      method: "POST",
+      url: `${API}/assistant/actions/41/do`,
+      body: { chosen: [43] },
+    });
   });
 
   it("shows the reply that goes on after Do it under the card made, without an empty bubble", async () => {

@@ -96,8 +96,8 @@ class TestSubcontractDispatchTasks(DispatchCase):
 
         self.assertEqual(dispatch.courier_id, self.courier)
         self.assertTrue(self.as_person(dispatch, self.courier).can_hand_over)
-        self.assertEqual(action["res_model"], MODEL_SUBCONTRACT_DISPATCH)
-        self.assertEqual(action["res_id"], dispatch.id)
+        self.assertEqual(action["tag"], "display_notification")
+        self.assertEqual(action["params"]["next"]["res_model"], "medilab.task")
 
     def test_sending_dispatch_closes_task_and_cancelling_cancels_it(self):
         dispatch = self.outsource()

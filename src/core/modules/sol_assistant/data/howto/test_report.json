@@ -177,7 +177,7 @@
         "other": "Every result of the request must be approved; the dialog needs a reason and at least one printed result to check again, and asks for no authenticator code."
       },
       "roles": ["lab-head"],
-      "result": "The named results lose their approvals and go back to their department with a new testing task carrying the reason; the prepared PDF becomes obsolete and the report is reviewed again in the same signing task once they are approved again.",
+      "result": "The named results lose their approvals and wait for their head of department's approval again, who is told the reason and approves each again or rejects it to the tester; the prepared PDF becomes obsolete and the report is reviewed again in the same signing task once they are approved again.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/views/testing/test_report_reject_views.xml",
@@ -420,15 +420,37 @@
       "conditions": {
         "states": ["issued", "delivered"],
         "permission": "deliver",
-        "who": "People who deliver reports",
+        "who": "People who deliver reports and the Lab Head (test_report_sign_all)",
         "other": "Only while no replacement of the report is open and it has no other open change request; the dialog asks what to change and why."
       },
-      "roles": ["sample-delivery-staff", "sales"],
+      "roles": ["sample-delivery-staff", "sales", "lab-head"],
       "result": "A change request opens for the lab head; once approved a replacement draft is signed and issued, and only then the old report is marked replaced.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/models/testing/test_report.py:_change_request_open",
         "sol_laboratory/models/testing/change_request.py:_raise"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.report_issue",
+      "phrasings": {
+        "en": ["report an issue", "something went wrong with a sample or result", "re-collect a spoiled sample", "redo a test after a mistake"],
+        "vi": ["báo sự cố", "bao su co", "mẫu hỏng cần lấy lại", "mau hong can lay lai", "kết quả sai cần thử lại", "ket qua sai can thu lai"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_issue_report)d"},
+      "conditions": {
+        "states": ["issued", "delivered"],
+        "permission": "read",
+        "who": "Lab Head, report deliverers, and Sales from the order or Test Request",
+        "other": "Available on Test Request (YCTN), issued/delivered Test Report, and Sales Order. Choose what happened (sample spoiled / insufficient, wrong result, or other), the action (Re-collect sample or Redo test), and a required reason."
+      },
+      "roles": ["lab-head", "sample-delivery-staff", "sales", "head-of-department"],
+      "result": "Logs the issue on the test request chatter and creates either a new sample collection task (putting the sample on hold) or new testing tasks for the selected samples.",
+      "source": [
+        "sol_laboratory/views/testing/issue_report_views.xml",
+        "sol_laboratory/models/testing/issue_report.py:action_confirm"
       ],
       "verified": false,
       "operation": ""

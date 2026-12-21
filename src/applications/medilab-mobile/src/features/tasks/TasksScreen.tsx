@@ -26,8 +26,9 @@ interface Listed {
   nextAfter: number | null;
 }
 
-/** The person's to-do list: their open tasks, soonest deadline first, their finished tasks, and the tasks waiting in
- * the queues they can claim from, the same as the web's lists. A person who may create tasks creates one from it. */
+/** The person's to-do list: their open tasks and the tasks waiting in the queues they can claim from, newest first, and
+ * their finished tasks, latest done first; the same tasks as the web's lists. A person who may create tasks creates one
+ * from it. */
 export function TasksScreen() {
   const t = useT();
   const { call } = useSession();

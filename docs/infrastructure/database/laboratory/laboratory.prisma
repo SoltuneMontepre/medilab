@@ -245,6 +245,8 @@ model TestingMethod {
   document_missing   Boolean?
   /// True while a standard has neither its official text nor its PDF, or an in-house method has neither a reference standard nor its PDF.
   source_missing     Boolean?
+  /// True once the method has at least one step; a method without steps is warned about wherever it is used.
+  has_steps          Boolean?
   /// The testing field the method belongs to.
   field_id   Int
   /// False when the method is archived.
@@ -271,6 +273,7 @@ model TestingMethod {
   bookings   MachineBooking[]
 
   @@index([field_id])
+  @@index([has_steps])
   @@map("medilab_testing_method")
 }
 
@@ -359,6 +362,8 @@ model Location {
   name          Json
   /// The broader location this one is in; empty for a top-level location.
   parent_id     Int?
+  /// Ids of the location and all its ancestors, such as 1/4/9/, so finding the locations under one takes one query.
+  parent_path   String?           @db.VarChar
   /// The department that uses the location.
   department_id Int?
   /// Picture of the location, such as a floor plan, an Odoo attachment; the map the locations inside it are placed on.
@@ -389,6 +394,7 @@ model Location {
   unavailabilities LocationUnavailability[]
 
   @@index([parent_id])
+  @@index([parent_path])
   @@index([department_id])
   @@map("medilab_location")
 }
@@ -671,14 +677,12 @@ model ParameterMethod {
   allows_negative  Boolean         @default(false)
   /// Whether its results are numbers (quantitative) or descriptions (descriptive); locked once a result uses the way.
   result_nature    String          @default("quantitative")
-  /// Minutes a booking of the way takes when its method is linked to no machine, covering preparation, measurement and time to repeat a failed measurement; rounded up to 15-minute slots. Empty when the method has a machine, whose link gives the duration; an in-house way without either cannot be booked.
+  /// Minutes a booking of the way takes when its method is linked to no machine, covering preparation, measurement and time to repeat a failed measurement; rounded up to 15-minute slots. It follows the total of its method's steps and can be adjusted; a method without steps leaves it as entered. A machine link gives the duration instead; an in-house way without either cannot be booked.
   duration_minutes Int?
   /// Standard turnaround: the working days its results take from sample receipt; for a subcontracted way it covers transport and the subcontractor's processing. A quotation with a way without it cannot be sent.
   turnaround_days  Int?
   /// Samples one interval of a tester holds for bookings of the way when its method is linked to no machine; at least 1.
   capacity         Int             @default(1)
-  /// Days from sending a dispatch through the subcontracted way until its results are back, transport and processing included; empty when unknown or for an in-house way.
-  turnaround_days  Int?
   /// False when this way of testing is archived.
   active           Boolean         @default(true)
   /// The parameter being tested.
@@ -973,7 +977,6 @@ model Chemical {
   /// Testing methods that use the chemical.
   methods            ChemicalMethod[]
 
-  @@index([cas_number])
   @@map("medilab_chemical")
 }
 
@@ -1456,7 +1459,7 @@ model TestResult {
   /// The certificate whose renewal was pending when the result was entered; empty when a valid certificate covered the test.
   lapsed_certificate_id Int?
   /// The lapsed certificate.
-  lapsed_certificate AccreditationCertificate? @relation(fields: [lapsed_certificate_id], references: [id], onDelete: Restrict)
+  lapsed_certificate AccreditationCertificate? @relation(fields: [lapsed_certificate_id], references: [id], onDelete: SetNull)
   /// The Odoo user who entered the result.
   entered_by     User             @relation(fields: [entered_by_id], references: [id], onDelete: Restrict)
   /// The booking the measurement ran in.

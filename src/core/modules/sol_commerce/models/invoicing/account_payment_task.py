@@ -95,6 +95,30 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
             if not tasks._system_tasks_of(payment, PAYMENT_REVIEW_ACTION):
                 tasks._create_for_event(PAYMENT_REVIEW_TRIGGER, payment, name=payment._review_task_name())
 
+    @api.depends("state", "memo", "payment_request_id", "invoice_ids")
+    def _compute_display_name(self):
+        """A draft payment has no number, so the breadcrumb and links name it by its reference instead of 'Draft
+        Payment'."""
+        super()._compute_display_name()
+        for payment in self.filtered(lambda item: item.state == "draft" and bool(item.id)):
+            code = payment._document_code()
+            if code:
+                payment.display_name = code
+
+    def _document_code(self):
+        """What identifies this payment in the task list's Related Record chip. A draft payment's own name is the
+        same generic label for all of them, so it gives its number once posted and otherwise the reference the
+        accountant looks for: the memo, the payment request or the invoice it pays, then its id."""
+        self.ensure_one()
+        number = (self.name or "").strip()
+        if self.state != "draft" and number and number != "/":
+            return number
+        reference = (
+            (self.memo or "").strip() or self.payment_request_id.sudo().display_name or self.invoice_ids[:1].name or ""
+        )
+        ident = f"#{self.id}" if self.id else ""
+        return f"{reference} {ident}".strip()
+
     def _review_task_name(self):
         """The review task's name in each language. A draft payment has no number yet; the name says what the
         accountant looks for in the bank account."""

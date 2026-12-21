@@ -150,13 +150,17 @@
                                 <td>
                                     <a class="fw-semibold" t-att-href="'/orders/%s%s' % (order.id, filter_query)" t-out="order.name" />
                                     <div class="small text-muted" t-out="order.portal_summary()" />
-                                    <div class="small text-muted d-md-none" t-out="order.listed_at" t-options="{'widget': 'date'}" />
+                                    <div class="small text-muted d-md-none" t-out="order.listed_at" t-options="{'widget': 'datetime', 'hide_seconds': True}" />
                                 </td>
-                                <td class="text-nowrap d-none d-md-table-cell" t-out="order.listed_at" t-options="{'widget': 'date'}" />
+                                <td class="text-nowrap d-none d-md-table-cell" t-out="order.listed_at" t-options="{'widget': 'datetime', 'hide_seconds': True}" />
                                 <td class="text-nowrap"><t t-call="sol_commerce.order_status" /></td>
                                 <td class="text-end text-nowrap fw-semibold" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                 <td class="text-end o_medilab_shrink">
-                                    <form t-if="order.can_reorder()" t-att-action="'/orders/%s/reorder' % order.id" method="post">
+                                    <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                        <button type="submit" class="btn btn-primary btn-sm text-nowrap"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Continue ordering</button>
+                                    </form>
+                                    <form t-elif="order.can_reorder()" t-att-action="'/orders/%s/reorder' % order.id" method="post">
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                         <t t-call="sol_commerce.order_filter_inputs" />
                                         <button type="submit" class="btn btn-secondary btn-sm text-nowrap"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>

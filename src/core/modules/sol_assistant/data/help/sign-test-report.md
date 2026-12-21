@@ -13,7 +13,7 @@ To review and sign:
 
 A mismatch with the approved data blocks signing. If a regulation expired during testing, you confirm the applicable basis before the report's conclusion can be issued.
 
-When you reject a report, the named results go back to their head of department's approval: their approvals are withdrawn, and the samples and request wait for approval again. The head approves each again or rejects it to the tester. Once they are approved again, you review the new PDF in the same signing task. Rejecting without a reason or without naming a result is refused.
+When you reject a report, the named results go back to their head of department's approval: their approvals are withdrawn while the signatures that sent them stand, the head is told your reason, and the samples and request wait for approval again. The head approves each again or rejects it to the tester. Once they are approved again, you review the new PDF in the same signing task. Rejecting without a reason or without naming a result is refused.
 
 After the final approval, the prepared PDF is digitally signed when signing is on, stored, and the report is issued with its official number. If digital signing fails, the approvals are kept and the report stays unissued until signing is retried.
 

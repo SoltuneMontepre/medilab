@@ -192,7 +192,7 @@ class TestOrderFeasibility(OrderCase):
 
         order.with_user(self.sales).action_accept_priority()
 
-        self.assertIn("cannot return the results by", assert_instance(order.priority_outcome, str))
+        self.assertIn("Cannot meet", assert_instance(order.priority_outcome, str))
         self.assertEqual(order.priority_request, "requested")
 
     def test_the_timeline_finishes_testing_the_day_the_plan_does(self):

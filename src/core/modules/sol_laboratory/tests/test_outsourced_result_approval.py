@@ -228,3 +228,33 @@ class TestOutsourcedResultApproval(DispatchCase):
         test.sample_id.status = "in_department"
         action = assert_instance(board.action_way_out(test.id, "outsource"), dict)
         self.assertEqual(action["res_model"], MODEL_SAMPLE_TEST_OUTSOURCE)
+
+    def review_task(self, result):
+        return self.env[MODEL_TASK].search([("document_model", "=", result._name), ("document_id", "=", result.id)])
+
+    def test_the_head_who_outsourced_a_test_is_given_its_review(self):
+        test = self.sent_test(accepted=self.pair)
+
+        result = self.portal_result(test, self.outsource_now(test, self.head))
+
+        self.assertEqual((test.outsourced_by_id, test.outsourced_by_department_id), (self.head, self.department))
+        task = self.review_task(result)
+        self.assertEqual((task.department_id, task.assignee_id, task.status), (self.department, self.head, "assigned"))
+
+    def test_a_test_the_lab_head_outsourced_waits_for_its_department_to_review(self):
+        test = self.sent_test(accepted=self.pair)
+
+        result = self.portal_result(test, self.outsource_now(test))
+
+        self.assertEqual(test.outsourced_by_id, self.lab_head)
+        self.assertFalse(test.outsourced_by_department_id)
+        task = self.review_task(result)
+        self.assertEqual((task.department_id, task.status), (self.department, "open"))
+        self.assertFalse(task.assignee_id)
+
+    def test_the_lab_head_who_outsourced_a_test_no_department_tests_is_given_its_review(self):
+        test = self.sent_test(accepted=self.northern_way, sample_type=self.river_water)
+
+        result = self.portal_result(test, self.outsource_now(test))
+
+        self.assertEqual(self.review_task(result).assignee_id, self.lab_head)

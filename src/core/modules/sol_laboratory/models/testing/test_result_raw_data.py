@@ -27,7 +27,7 @@ class TestResultRawData(models.Model, TestResultBase):
         ):
             raise UserError(
                 self.env._(
-                    "%s requires the raw data the result was measured into: link its file before sending the result.",
+                    "Attach the raw data file from %s before sending this result.",
                     self.sudo().machine_id.display_name,
                 )
             )

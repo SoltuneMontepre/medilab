@@ -25,6 +25,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
         can_start_collection = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user is collecting this sample and may open its handover record.
         can_open_trip_record = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True once the customer signed a handover record of the collection the current user took.
+        trip_signed = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user may confirm that this collected sample arrived at the laboratory.
         can_confirm_collection_arrival = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user may record that their started collection of this sample failed.
@@ -37,7 +39,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
             task = sample._my_collection_task()
             sample.can_start_collection = task.can_start
             sample.can_open_trip_record = task.status == "in_progress" and task.can_open_trip_record
-            sample.can_confirm_collection_arrival = task.can_confirm_arrival
+            sample.trip_signed = task.trip_signed
+            sample.can_confirm_collection_arrival = task.can_confirm_arrival and task.trip_signed
             sample.can_fail_collection = task.can_fail_collection
 
     def _my_collection_task(self):
@@ -89,6 +92,9 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
 
     def action_open_collection_failure(self):
         return self._collection_trip_task().action_open_collection_failure()
+
+    def action_undo_collection_start(self):
+        return self._collection_trip_task().action_undo_collection_start()
 
     def _start_collection(self):
         """Set the expected samples collecting: sample delivery staff leave to collect them at the customer's site. The
