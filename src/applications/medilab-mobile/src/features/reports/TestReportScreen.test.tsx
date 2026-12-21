@@ -52,6 +52,7 @@ function draftReport(overrides: Partial<TestReport> = {}): TestReport {
       },
     ],
     actions: { sign: true, reject: true },
+    delivery: null,
     ...overrides,
   };
 }

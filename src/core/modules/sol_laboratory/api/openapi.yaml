@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.29.0
+  version: 1.30.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -54,6 +54,11 @@ tags:
     description: Testing at the bench, entering results and signing or rejecting them.
   - name: Test reports
     description: The test reports waiting for the person's signature, their PDFs, signing them and rejecting them.
+  - name: Report deliveries
+    description: The delivery of an issued test report to the customer, started, recorded and revoked as on the web.
+  - name: Subcontract dispatches
+    description: The dispatches of outsourced tests to subcontractors, handed over by the sample delivery staff who
+      carry them.
   - name: Change requests
     description: The change requests waiting for the person's approval, approving them and rejecting them.
   - name: Test requests
@@ -3305,6 +3310,325 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/delivery:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getReportDelivery
+      tags: [Report deliveries]
+      summary: Gives the delivery of the report to the customer and what the person may do with it.
+      description: |
+        Readable by a person who reads the report, and, for an issued or delivered report, by a person who may start
+        its delivery (`_may_start_delivery()`), as Sales start it from the order without reading reports. Anyone else,
+        and a report not issued or delivered that the person may not read, answers `not_found`.
+      responses:
+        "200":
+          description: The report's delivery.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDelivery"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/delivery/start:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getReportDeliveryStartForm
+      tags: [Report deliveries]
+      summary: Gives what the web's Start Delivery form opens with, through `action_open_delivery_start()`.
+      description: |
+        The method, recipient and postal address the form proposes, from the report's test request, and the contacts
+        the report may go to: the customer and its contacts. Read as `GET /test-reports/{report_id}/delivery`. A person
+        who may not start the delivery, and a report whose delivery cannot start now, are refused with
+        `action_refused` and the message of `action_open_delivery_start()`.
+      responses:
+        "200":
+          description: The form's values.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDeliveryStartForm"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      operationId: startReportDelivery
+      tags: [Report deliveries]
+      summary: Starts the delivery of the issued report, as the web's Start Delivery form does.
+      description: |
+        Runs `_start_delivery()` with the method, the recipient, the postal address of a delivery by post and the
+        pickup appointment of one in person; the address and the appointment are ignored for the other methods. By
+        email the report's PDF is emailed to the recipient at once and the report is sent; by post a posting task
+        waits in the queue of sample delivery staff; in person the report waits for the customer to collect it. A
+        recipient other than the customer or one of its contacts, a person who may not start the delivery, a delivery
+        already started, a report held for payment or for accreditation, a recipient without a usable email address
+        for an email, a blank postal address for a post and a pickup appointment in the past are refused with
+        `action_refused`. A start sent again after a lost answer is refused as already started; the app then reads the
+        delivery again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportDeliveryStart"
+      responses:
+        "200":
+          description: The report's delivery, started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDelivery"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/delivery/record:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: recordReportDelivery
+      tags: [Report deliveries]
+      summary: Records that the report reached the customer, as the web's Record Delivery form does.
+      description: |
+        Runs `action_record_delivery()` with who received the report and when, now when `delivered_at` is left out:
+        the report and its test request become sent to the customer and the posting task is closed. A person without
+        the permission to deliver test reports is refused with `permission_denied`. A delivery not started, a postal
+        delivery whose posting task someone else claimed, a report held for payment or for accreditation, a report
+        already sent, a blank receiver and a time to come or before the report was issued are refused with
+        `action_refused`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportDeliveryRecord"
+      responses:
+        "200":
+          description: The report's delivery, recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDelivery"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/delivery/revoke:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: revokeReportDelivery
+      tags: [Report deliveries]
+      summary: Takes back a delivery recorded by mistake, through `action_revoke_delivery()`.
+      description: |
+        The report goes back to issued and waits for delivery again, its test request back to reported, and a postal
+        delivery's posting task back to the staff member who claimed it. Only the person who recorded the delivery
+        revokes it, until a change request is raised on the report; an emailed report and a report not sent are
+        refused with `action_refused`.
+      responses:
+        "200":
+          description: The report's delivery, revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDelivery"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /subcontract-dispatches/{dispatch_id}:
+    parameters:
+      - name: dispatch_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getSubcontractDispatch
+      tags: [Subcontract dispatches]
+      summary: Gives the dispatch with its subcontractor, samples and tests, carrier and dates, and its actions.
+      description: A dispatch the person may not read answers `not_found`.
+      responses:
+        "200":
+          description: The dispatch.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubcontractDispatch"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /subcontract-dispatches/{dispatch_id}/hand-over:
+    parameters:
+      - name: dispatch_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: handOverSubcontractDispatch
+      tags: [Subcontract dispatches]
+      summary: The dispatch's sample delivery staff take it, or hand it to a delivery service, and it is sent.
+      description: |
+        Runs `_hand_over()` with the delivery service and its tracking number, as the web's Hand Over form does: the
+        dispatch is sent with today's date, the subcontractor is told and the carry task is closed. Anyone but the
+        dispatch's sample delivery staff, a dispatch that is not a draft, what else stops it being sent, and a delivery
+        service without its tracking number are refused with `action_refused`. Handing over again a dispatch the
+        person already handed over answers it as it is, so a call sent again after a lost answer is not refused.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DispatchHandOver"
+      responses:
+        "200":
+          description: The dispatch, sent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubcontractDispatch"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /subcontract-dispatches/{dispatch_id}/delivery-failed:
+    parameters:
+      - name: dispatch_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: recordSubcontractDispatchFailure
+      tags: [Subcontract dispatches]
+      summary: Records that the delivery of the sent dispatch failed, with the reason, as the web's Delivery Failed form.
+      description: |
+        Runs `_report_failed_delivery()`: the dispatch is cancelled with the reason, its tests stay outsourced and the
+        heads of their departments are told. A blank reason, a dispatch that is not sent, a dispatch whose tests have
+        results, and anyone but its sample delivery staff or a person who edits dispatches are refused with
+        `action_refused`. Recording again the failure of a dispatch already cancelled with a reason answers it as it
+        is to its sample delivery staff and to a person who edits dispatches.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DispatchDeliveryFailed"
+      responses:
+        "200":
+          description: The dispatch, cancelled with the reason.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubcontractDispatch"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /change-requests:
     get:
       operationId: listChangeRequests
@@ -4726,7 +5050,9 @@ components:
           description: The document's code, or its name when it has no code.
           type: string
         screen:
-          description: The app's screen for the document; `web` for one it shows only with its address on the web.
+          description: >-
+            The app's screen for the document; `web` for one it shows only with its address on the web. A test report
+            opens on `test_report`; `report_delivery` is given only to the delivery tasks of a report.
           enum:
             - task
             - sample
@@ -4736,6 +5062,8 @@ components:
             - test_report
             - change_request
             - handover_record
+            - subcontract_dispatch
+            - report_delivery
             - calendar_event
             - support_request
             - container
@@ -5156,7 +5484,10 @@ components:
           description: The document's code, such as a sample's lab code; empty when it has none.
           type: string
         screen:
-          description: The app's screen for the document; `web` for one it shows only with its address on the web.
+          description: >-
+            The app's screen for the document; `web` for one it shows only with its address on the web. Sales' task to
+            start a report's delivery and the posting task of sample delivery staff open their report on
+            `report_delivery`; the carry task of a dispatch opens it on `subcontract_dispatch`.
           enum:
             - task
             - sample
@@ -5166,6 +5497,8 @@ components:
             - test_report
             - change_request
             - handover_record
+            - subcontract_dispatch
+            - report_delivery
             - calendar_event
             - support_request
             - container
@@ -6507,6 +6840,7 @@ components:
         - rejection_reason
         - results
         - actions
+        - delivery
       properties:
         id:
           type: integer
@@ -6546,6 +6880,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TestReportResult"
+        delivery:
+          description: The report's delivery to the customer once it is issued; null before.
+          oneOf:
+            - $ref: "#/components/schemas/ReportDelivery"
+            - type: "null"
         actions:
           $ref: "#/components/schemas/TestReportActions"
         smartca:
@@ -6609,6 +6948,358 @@ components:
           uniqueItems: true
           items:
             type: integer
+    ReportDeliveryStage:
+      description: |
+        Where the delivery of the issued report stands: `waiting` for Sales to start it, `held` until its order is paid
+        in full (with E-commerce), `pickup` for the customer to collect it, `posting` for sample delivery staff to post
+        it, `sent` once it reached the customer; null for a report not issued or delivered.
+      enum: [waiting, held, pickup, posting, sent, null]
+    ReportDeliveryMethod:
+      enum: [in_person, post, email, other]
+    ReportRecipient:
+      description: A contact the report goes to, named as the web's forms name it.
+      type: object
+      additionalProperties: false
+      required: [id, name, email, emailable, phone, address]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          description: The contact's email address; empty when it has none.
+          type: string
+        emailable:
+          description: Whether the report can be emailed to the contact, which needs an address that did not bounce.
+          type: boolean
+        phone:
+          description: The contact's phone, or its company's; empty when neither has one.
+          type: string
+        address:
+          description: The contact's postal address on several lines; empty when it has none.
+          type: string
+    ReportDeliveryActions:
+      description: The delivery buttons the web's report form shows the person.
+      type: object
+      additionalProperties: false
+      required: [start_delivery, record_delivery, revoke_delivery]
+      properties:
+        start_delivery:
+          description: Start Delivery, from `can_start_delivery`.
+          type: boolean
+        record_delivery:
+          description: Record Delivery, from `can_record_delivery`.
+          type: boolean
+        revoke_delivery:
+          description: Revoke Delivery, from `delivery_revocable`.
+          type: boolean
+    ReportDelivery:
+      description: |
+        The delivery of a test report to the customer, as the Delivery group of the web's report form and the order's
+        report delivery show it.
+      type: object
+      additionalProperties: false
+      required:
+        - report_id
+        - code
+        - request
+        - customer
+        - stage
+        - stage_label
+        - method
+        - method_label
+        - note
+        - recipient
+        - pickup_at
+        - started_at
+        - started_by
+        - posting_by
+        - delivered_at
+        - delivered_by
+        - received_by
+        - waiting_days
+        - late
+        - start_refusal
+        - actions
+      properties:
+        report_id:
+          type: integer
+        code:
+          description: The report number.
+          type: string
+        request:
+          description: The test request's code.
+          type: string
+        customer:
+          description: The customer's name.
+          type: string
+        stage:
+          $ref: "#/components/schemas/ReportDeliveryStage"
+        stage_label:
+          description: The stage in the person's language; empty when there is none.
+          type: string
+        method:
+          $ref: "#/components/schemas/ReportDeliveryMethod"
+        method_label:
+          type: string
+        note:
+          description: The postal address of a report posted, or how to deliver one by another way; empty when none.
+          type: string
+        recipient:
+          description: The contact who receives the report.
+          oneOf:
+            - $ref: "#/components/schemas/ReportRecipient"
+            - type: "null"
+        pickup_at:
+          description: When the customer agreed to collect the report at the laboratory; null without an appointment.
+          type: [string, "null"]
+          format: date-time
+        started_at:
+          description: When the delivery was started; null before it is.
+          type: [string, "null"]
+          format: date-time
+        started_by:
+          type: string
+        posting_by:
+          description: The staff member who claimed the posting task of a report posted; empty when nobody did.
+          type: string
+        delivered_at:
+          description: When the report was handed over, posted or emailed; null before it is sent.
+          type: [string, "null"]
+          format: date-time
+        delivered_by:
+          description: The person who recorded the delivery.
+          type: string
+        received_by:
+          description: Who received the report handed over, or the addressee of one posted; empty for one emailed.
+          type: string
+        waiting_days:
+          description: Whole days the issued report has waited since it was issued, until it is sent.
+          type: integer
+        late:
+          description: Whether the report has waited more days than the laboratory's setting.
+          type: boolean
+        start_refusal:
+          description: |
+            Why the person, who may start the delivery, cannot start it now, such as a report held until its order is
+            paid; empty when they can, when they may not start it, and once it is started.
+          type: string
+        actions:
+          $ref: "#/components/schemas/ReportDeliveryActions"
+    ReportDeliveryStartForm:
+      type: object
+      additionalProperties: false
+      required: [method, recipient_id, postal_address, recipients]
+      properties:
+        method:
+          description: The test request's method when it is one Start Delivery offers, otherwise in person.
+          enum: [email, in_person, post]
+        recipient_id:
+          description: The report's recipient, one of `recipients`.
+          type: [integer, "null"]
+        postal_address:
+          description: |
+            The test request's delivery note or address, or else the recipient's address. The app fills an empty
+            address with the address of the recipient chosen for a delivery by post, as the web's form does.
+          type: string
+        recipients:
+          description: The customer and its contacts, the customer first.
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportRecipient"
+    ReportDeliveryStart:
+      type: object
+      additionalProperties: false
+      required: [method, recipient_id]
+      properties:
+        method:
+          enum: [email, in_person, post]
+        recipient_id:
+          description: One of the start form's `recipients`.
+          type: integer
+        postal_address:
+          description: Where a report delivered by post is sent; required by post, ignored otherwise.
+          type: string
+          maxLength: 2000
+        pickup_at:
+          description: When the customer agreed to collect a report delivered in person; ignored otherwise.
+          type: [string, "null"]
+          format: date-time
+    ReportDeliveryRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        received_by:
+          description: |
+            Who received the report handed over, or the addressee of one posted; required unless the report is
+            emailed. The app proposes the recipient's name, as the web's form does.
+          type: string
+          maxLength: 200
+        delivered_at:
+          description: When the report was handed over or posted; now when left out.
+          type: string
+          format: date-time
+    SubcontractDispatchStatus:
+      enum: [draft, sent, received, cancelled]
+    DispatchSubcontractor:
+      description: The subcontractor the dispatch goes to, as the printed dispatch names it.
+      type: object
+      additionalProperties: false
+      required: [name, address, contact, phone]
+      properties:
+        name:
+          type: string
+        address:
+          description: The subcontractor's address on several lines; empty when it has none.
+          type: string
+        contact:
+          description: The subcontractor's default contact person; empty when it has none.
+          type: string
+        phone:
+          description: The contact person's phone, or else the subcontractor's; empty when neither has one.
+          type: string
+    DispatchSampleTest:
+      type: object
+      additionalProperties: false
+      required: [id, parameter, method, due_date, status, status_label]
+      properties:
+        id:
+          description: The sample test's id.
+          type: integer
+        parameter:
+          type: string
+        method:
+          description: The code of the way of testing's method.
+          type: string
+        due_date:
+          type: [string, "null"]
+          format: date
+        status:
+          type: string
+        status_label:
+          type: string
+    DispatchSample:
+      type: object
+      additionalProperties: false
+      required: [id, code, sample_type, tests]
+      properties:
+        id:
+          type: integer
+        code:
+          description: The sample's lab code.
+          type: string
+        sample_type:
+          type: string
+        tests:
+          type: array
+          items:
+            $ref: "#/components/schemas/DispatchSampleTest"
+    SubcontractDispatchActions:
+      description: The carrier's buttons the web's dispatch form shows the person.
+      type: object
+      additionalProperties: false
+      required: [hand_over, report_failure]
+      properties:
+        hand_over:
+          description: Hand Over, from `can_hand_over`.
+          type: boolean
+        report_failure:
+          description: Delivery Failed, from `can_report_failure`.
+          type: boolean
+    SubcontractDispatch:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - status
+        - status_label
+        - subcontractor
+        - courier
+        - carried_by_me
+        - delivery_service
+        - tracking_number
+        - sent_date
+        - expected_date
+        - received_date
+        - failure_reason
+        - note
+        - hand_over_refusal
+        - samples
+        - actions
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        status:
+          $ref: "#/components/schemas/SubcontractDispatchStatus"
+        status_label:
+          type: string
+        subcontractor:
+          $ref: "#/components/schemas/DispatchSubcontractor"
+        courier:
+          description: The sample delivery staff taking the dispatch; empty while nobody does.
+          type: string
+        carried_by_me:
+          description: Whether the person is the dispatch's sample delivery staff.
+          type: boolean
+        delivery_service:
+          description: The delivery service carrying the samples; empty when sample delivery staff carry them.
+          type: string
+        tracking_number:
+          type: string
+        sent_date:
+          description: When the samples were sent; null for a draft.
+          type: [string, "null"]
+          format: date
+        expected_date:
+          description: When the results are expected back; null while it is not known.
+          type: [string, "null"]
+          format: date
+        received_date:
+          description: When the subcontractor confirmed receipt; null before it does.
+          type: [string, "null"]
+          format: date
+        failure_reason:
+          description: Why the delivery failed; empty unless it did.
+          type: string
+        note:
+          type: string
+        hand_over_refusal:
+          description: |
+            Why the draft dispatch the person carries cannot be handed over yet, such as its expected date missing;
+            empty when it can, and for anyone else or any other status.
+          type: string
+        samples:
+          description: |
+            The samples of the dispatch's sample tests the person may read, by lab code, each with those tests.
+          type: array
+          items:
+            $ref: "#/components/schemas/DispatchSample"
+        actions:
+          $ref: "#/components/schemas/SubcontractDispatchActions"
+    DispatchHandOver:
+      type: object
+      additionalProperties: false
+      properties:
+        delivery_service:
+          description: The delivery service the samples are handed to; left out or empty when the person carries them.
+          type: string
+          maxLength: 200
+        tracking_number:
+          description: The tracking number the delivery service gave; required with a delivery service.
+          type: string
+          maxLength: 200
+    DispatchDeliveryFailed:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          description: Why the delivery failed; a blank one is refused.
+          type: string
+          maxLength: 2000
     ChangeRequestStatus:
       enum: [requested, approved, rejected, applied]
     ChangeRequestSummary:
