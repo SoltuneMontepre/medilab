@@ -94,9 +94,13 @@ class SaleOrder(models.Model, SaleOrderBase):
         return result
 
     def action_start_sample_collection(
-        self, appointment: datetime | bool = False, address: str | bool = False, duration_minutes: int = 60
+        self,
+        appointment: datetime | bool = False,
+        address: str | bool = False,
+        duration_minutes: int = 60,
+        assignee: object = False,
     ):
-        result = super().action_start_sample_collection(appointment, address, duration_minutes)
+        result = super().action_start_sample_collection(appointment, address, duration_minutes, assignee)
         self.invalidate_recordset(["has_open_collection"])
         self.filtered("has_open_collection")._close_collection_start_task()
         # The value has no dependencies, so it is not kept: receiving the samples later ends the collection.
@@ -138,6 +142,21 @@ class SaleOrder(models.Model, SaleOrderBase):
                 order._create_salesperson_task(CONFIRMATION_TRIGGER, CONFIRMATION_ACTION)
             elif status == QUOTATION_DECLINED:
                 order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
+
+    def _hand_off_funded_advance(self):
+        """Keep each order whose advance the accountant verified on its salesperson's to-do list.
+
+        Accepting the quotation normally hands the order over, but it does nothing for an order that was sent back to
+        draft for a revision, and the order is left with no open task. Such an order gets the task its state calls for:
+        to send the revised quotation, or to confirm the order."""
+        for order in self.sudo().filtered(lambda item: item.order_status not in (STATUS_CONFIRMED, STATUS_CANCELLED)):
+            tasks = self.env[MODEL_TASK]
+            if any(tasks._system_tasks_of(order, action) for action in SALESPERSON_ACTIONS):
+                continue
+            if order.state == "draft" and order._latest_quotation():
+                order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
+            else:
+                order._create_salesperson_task(CONFIRMATION_TRIGGER, CONFIRMATION_ACTION)
 
     def _create_collection_start_task(self):
         """Give the salesperson of each confirmed order whose samples are still expected a task to agree the collection

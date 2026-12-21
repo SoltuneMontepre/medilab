@@ -54,6 +54,10 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
         advance_value = fields.Float(related="order_id.advance_value", readonly=False)
         balance_due = fields.Selection(related="order_id.balance_due", readonly=False)
         on_credit = fields.Boolean(related="order_id.on_credit")
+        # What the customer has already paid on the order, which a revision counts toward its advance.
+        paid_amount = fields.Monetary(string="Already Paid", compute="_compute_advance_due", currency_field="currency_id")
+        # The advance the customer still pays after the quotation is sent.
+        advance_due = fields.Monetary(string="Advance to Pay", compute="_compute_advance_due", currency_field="currency_id")
         # The moment the customer has to pay the advance, or accept the quotation without one, by.
         payment_deadline = fields.Datetime(required=True)
         # Editable preview of the email message sent to the contact with the quotation PDF.
@@ -91,30 +95,40 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
     @api.depends(
         "order_id",
         "order_id.amount_total",
+        "order_id.invoice_ids.payment_state",
         "line_ids.price_total",
-        "partner_id",
-        "payment_deadline",
         "advance_mode",
         "advance_value",
         "on_credit",
     )
+    def _compute_advance_due(self):
+        for wizard in self:
+            order = wizard.order_id
+            if not order:
+                wizard.paid_amount = wizard.advance_due = 0
+                continue
+            paid = order._verified_order_amount()
+            if wizard.on_credit or wizard.advance_mode == ADVANCE_NONE:
+                advance = 0
+            elif wizard.advance_mode == ADVANCE_FULL:
+                advance = order.amount_total
+            elif wizard.advance_mode == ADVANCE_PERCENTAGE:
+                advance = order.amount_total * wizard.advance_value / 100.0
+            elif wizard.advance_mode == ADVANCE_FIXED:
+                advance = min(wizard.advance_value, order.amount_total)
+            else:
+                advance = 0
+            wizard.paid_amount = paid
+            wizard.advance_due = max(order.currency_id.round(advance - paid), 0)
+
+    @api.depends("order_id", "partner_id", "payment_deadline", "advance_due")
     def _compute_email_body(self):
         for wizard in self:
             order = wizard.order_id
             if not order or not wizard.payment_deadline:
                 wizard.email_body = False
                 continue
-            if wizard.on_credit or wizard.advance_mode == ADVANCE_NONE:
-                advance_amount = 0
-            elif wizard.advance_mode == ADVANCE_FULL:
-                advance_amount = order.amount_total
-            elif wizard.advance_mode == ADVANCE_PERCENTAGE:
-                advance_amount = order.currency_id.round(order.amount_total * wizard.advance_value / 100.0)
-            elif wizard.advance_mode == ADVANCE_FIXED:
-                advance_amount = min(wizard.advance_value, order.amount_total)
-            else:
-                advance_amount = 0
-            wizard.email_body = order._quotation_sent_text(order.name, max(advance_amount, 0), wizard.payment_deadline)
+            wizard.email_body = order._quotation_sent_text(order.name, wizard.advance_due, wizard.payment_deadline)
 
     @api.depends("partner_id", "partner_id.email", "partner_id.phone")
     def _compute_partner_contact(self):
@@ -159,7 +173,9 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
             )
             deadline = now + timedelta(days=days)
         latest = order._latest_payment_deadline()
-        values.setdefault("payment_deadline", min(deadline, latest) if latest else deadline)
+        if latest and latest > now:
+            deadline = min(deadline, latest)
+        values.setdefault("payment_deadline", deadline)
         return values
 
     def action_preview(self):

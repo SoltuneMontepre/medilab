@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_MODEL,
     MODEL_MACHINE_BOOKING,
     MODEL_MAIL_MESSAGE,
+    MODEL_SAMPLE,
     MODEL_TASK,
     MODEL_TEST_RESULT,
 )
@@ -108,6 +109,36 @@ def _split_task_title(raw_name: str, category: str, doc_identifier: str, doc_dis
     return title or category or doc_identifier, show_category
 
 
+def _document_subject(document) -> list[str]:
+    """What a task's document is about, so tasks of one type tell apart: the sample's name or type and the customer."""
+    sample = _first_record(document, ("sample_id",)) if document._name != MODEL_SAMPLE else document
+    parts = []
+    if sample:
+        parts.append(sample.customer_sample_name or sample.sample_type_id.display_name or "")
+    customer = _first_record(
+        document,
+        ("customer_id",),
+        ("partner_id",),
+        ("request_id", "customer_id"),
+        ("sample_id", "request_id", "customer_id"),
+        ("order_id", "partner_id"),
+    )
+    if customer:
+        parts.append(customer.display_name or "")
+    return [part for part in parts if part]
+
+
+def _first_record(document, *paths):
+    """The record the first path that applies to the document leads to, or an empty value."""
+    for path in paths:
+        field = document._fields.get(path[0])
+        if field and field.type == "many2one":
+            record = document.mapped(".".join(path))
+            if record:
+                return record[:1]
+    return None
+
+
 # Nhiệm Vụ: structured hierarchy fields, generic related-record metadata and side-drawer details for task views.
 class TaskWorkspace(models.Model, TaskWorkspaceBase):
     _inherit = MODEL_TASK
@@ -179,6 +210,9 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
             doc_code = doc["identifier"] if doc else ""
             doc_display = doc["display_name"] if doc else ""
             title, show_category = _split_task_title(raw_name, category, doc_code, doc_display)
+            extra = [part for part in (doc["subject"] if doc else []) if part.casefold() not in title.casefold()]
+            if extra:
+                title = " · ".join([title, *extra])
 
             context_parts = []
             if task.booked_machine_id:
@@ -297,6 +331,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "model_label": model_labels.get(model_name, model_name),
                     "icon": icon,
                     "readable": sudo_doc.id in readable_ids,
+                    "subject": _document_subject(sudo_doc) if sudo_doc.id in readable_ids else [],
                 }
         return resolved
 
@@ -368,6 +403,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "id": booking.id,
                     "starts_at": fields.Datetime.to_string(booking.starts_at),
                     "ends_at": fields.Datetime.to_string(booking.ends_at),
+                    "machine_id": booking.machine_id.id or False,
                     "machine": booking.machine_id.display_name or "",
                     "person": booking.sudo().person_id.name or "",
                     "booked_by": booking.sudo().booked_by_id.name or "",
@@ -474,7 +510,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                 "claim": bool(task.in_my_queue),
                 "start": bool(task.can_start),
                 "start_label": self.env._("Start Collection") if task.is_collection else self.env._("Start"),
-                "confirm_arrival": bool(task.can_confirm_arrival),
+                "confirm_arrival": bool(task.can_confirm_arrival and task.trip_signed),
                 "done": bool(
                     task.is_mine
                     and not task.closed_by_system
@@ -540,18 +576,37 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     }
                 )
         else:
-            if task.done_at and task.status == "done":
-                holder = task.sudo().assignee_id.name or self.env._("System")
+            public_fields = {"status", "assignee_id", "assigned_by_id", "department_id", "claimed_at", "reassign_reason"}
+            audit_model = self.env[MODEL_AUDIT_ENTRY]
+            action_labels = dict(audit_model._fields["action"]._description_selection(self.env))
+            entries = (
+                self.env[MODEL_AUDIT_ENTRY]
+                .sudo()
+                .search(
+                    [("document_model", "=", task._name), ("document_id", "=", task.id)],
+                    order="create_date desc, id desc",
+                    limit=ACTIVITY_LIMIT,
+                )
+            )
+            for entry in entries:
+                changes = [
+                    change.display_name
+                    for change in entry.change_ids
+                    if change.field_name in public_fields and change.display_name
+                ]
+                if not changes:
+                    continue
+                author = entry.user_id.name or self.env._("System")
                 items.append(
                     {
-                        "key": "milestone-done",
-                        "kind": "milestone",
-                        "date": fields.Datetime.to_string(task.done_at),
-                        "author": holder,
-                        "initials": _initials(holder),
-                        "summary": self.env._("Completed task"),
-                        "body": "",
-                        "changes": [],
+                        "key": f"audit-{entry.id}",
+                        "kind": "audit",
+                        "date": fields.Datetime.to_string(entry.create_date),
+                        "author": author,
+                        "initials": _initials(author),
+                        "summary": action_labels.get(entry.action or "", entry.action or ""),
+                        "body": entry.note or "",
+                        "changes": changes,
                     }
                 )
             if task.create_date:

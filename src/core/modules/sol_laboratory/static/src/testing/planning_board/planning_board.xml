@@ -355,9 +355,19 @@
                         </button>
                     </div>
                 </div>
-                <div t-att-class="{ o_plan_body: true, o_plan_body_drawer: this.detail or this.state.assigning }">
+                <div t-att-class="{ o_plan_body: true, o_plan_body_drawer: this.detail or this.state.assigning }"
+                     t-att-style="this.bodyStyle">
                     <t t-call="sol_laboratory.PlanningBoardQueue"/>
+                    <div class="o_plan_resizer o_plan_resizer_queue" role="separator" aria-orientation="vertical"
+                         title="Drag to resize · Double-click to reset"
+                         t-on-pointerdown="(ev) => this.startPaneResize(ev, 'queue')"
+                         t-on-dblclick="() => this.resetPaneResize('queue')"/>
                     <t t-call="sol_laboratory.PlanningBoardTimeline"/>
+                    <div t-if="this.detail or this.state.assigning" class="o_plan_resizer o_plan_resizer_drawer"
+                         role="separator" aria-orientation="vertical"
+                         title="Drag to resize · Double-click to reset"
+                         t-on-pointerdown="(ev) => this.startPaneResize(ev, 'drawer')"
+                         t-on-dblclick="() => this.resetPaneResize('drawer')"/>
                     <t t-call="sol_laboratory.PlanningBoardDetail"/>
                     <t t-call="sol_laboratory.PlanningBoardAssign"/>
                 </div>

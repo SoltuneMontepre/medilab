@@ -804,8 +804,8 @@
           "confirmed"
         ],
         "permission": "edit",
-        "who": "The order's salesperson, or whoever may edit the order.",
-        "other": "Refused once samples are collected or testing is completed, and MediLab takes no change request on an order yet; the button still shows then."
+        "who": "The order's salesperson, or whoever may edit the order; only the Head of Sales if the order already has a verified payment.",
+        "other": "Refused once samples are collected or testing is completed, or if the order has a verified payment and the person is not the Head of Sales."
       },
       "roles": [
         "sales"

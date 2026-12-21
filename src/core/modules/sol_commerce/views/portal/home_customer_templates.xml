@@ -46,6 +46,8 @@
                         <tr>
                             <th>Order</th>
                             <th>Status</th>
+                            <th class="d-none d-md-table-cell text-nowrap">Created</th>
+                            <th class="d-none d-md-table-cell text-nowrap">Updated</th>
                             <th class="d-none d-sm-table-cell">Expected return date</th>
                         </tr>
                     </thead>
@@ -60,6 +62,8 @@
                                 </div>
                             </td>
                             <td><t t-call="sol_commerce.order_status" /></td>
+                            <td class="text-nowrap d-none d-md-table-cell small text-muted" t-out="order.create_date" t-options="{'widget': 'datetime', 'hide_seconds': True}" />
+                            <td class="text-nowrap d-none d-md-table-cell small text-muted" t-out="order.write_date" t-options="{'widget': 'datetime', 'hide_seconds': True}" />
                             <td class="text-nowrap d-none d-sm-table-cell">
                                 <t t-if="return_date" t-out="return_date" t-options="{'widget': 'date'}" />
                             </td>

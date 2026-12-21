@@ -50,6 +50,10 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         can_start_collection = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user is collecting the request's samples and may open the handover record they fill.
         can_open_trip_record = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True while a sample of the request is being collected at the customer's site.
+        collection_under_way = fields.Boolean(compute="_compute_collection_under_way")
+        # True once the customer signed a handover record of the collection the current user took.
+        trip_signed = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user may confirm that the request's collected samples arrived at the laboratory.
         can_confirm_collection_arrival = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user may record that their started collection of the request failed.
@@ -98,6 +102,24 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         for request in self:
             request.can_open_collection_tasks = bool(by_request.get(request.id))
 
+    @api.depends("sample_ids.status")
+    def _compute_collection_under_way(self):
+        for request in self:
+            request.collection_under_way = any(sample.status == "collecting" for sample in request.sudo().sample_ids)
+
+    def _check_no_collection_under_way(self):
+        """A request is cancelled once its collection is undone or recorded as failed, not while staff are at the
+        customer's site."""
+        for request in self:
+            if request.collection_under_way:
+                raise UserError(
+                    self.env._(
+                        "The samples of %s are being collected. Undo the start or record the collection as failed "
+                        "before cancelling it.",
+                        request.display_name,
+                    )
+                )
+
     @api.depends("status", "sample_ids.status")
     @api.depends_context("uid")
     def _compute_collection_trip_actions(self):
@@ -105,7 +127,8 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
             task = request._my_collection_task()
             request.can_start_collection = task.can_start
             request.can_open_trip_record = task.status == "in_progress" and task.can_open_trip_record
-            request.can_confirm_collection_arrival = task.can_confirm_arrival
+            request.trip_signed = task.trip_signed
+            request.can_confirm_collection_arrival = task.can_confirm_arrival and task.trip_signed
             request.can_fail_collection = task.can_fail_collection
 
     def _my_collection_task(self):
@@ -148,6 +171,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
 
     def action_open_collection_failure(self):
         return self._collection_trip_task().action_open_collection_failure()
+
+    def action_undo_collection_start(self):
+        return self._collection_trip_task().action_undo_collection_start()
 
     @api.depends(
         "report_recipient_id.name",

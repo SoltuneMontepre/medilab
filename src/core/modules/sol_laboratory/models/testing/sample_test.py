@@ -8,6 +8,7 @@ from odoo.tools import format_list
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_AUDIT_MIXIN,
+    MODEL_DEPARTMENT,
     MODEL_LOCK_MIXIN,
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
@@ -102,6 +103,14 @@ class SampleTest(models.Model, SampleTestBase):
         outsourcing_suggested = fields.Boolean(readonly=True, copy=False, index=True)
         # Why the head of department outsourced the test straight away instead of from an outsourcing suggestion.
         emergency_outsource_reason = fields.Text(readonly=True, copy=False)
+        # The person who sent the test to a subcontractor, who is given the task to review its result.
+        outsourced_by_id = fields.Many2one(
+            MODEL_PERSON, string="Outsourced By", readonly=True, copy=False, ondelete="set null"
+        )
+        # The department of that person, which approves the subcontractor's result; empty for the Lab Head.
+        outsourced_by_department_id = fields.Many2one(
+            MODEL_DEPARTMENT, string="Outsourcing Department", readonly=True, copy=False, ondelete="set null"
+        )
         # Machine bookings for the test.
         booking_ids = fields.One2many(MODEL_MACHINE_BOOKING, "sample_test_id", string="Bookings")
         # Results of the test, the latest entered first.
@@ -579,6 +588,20 @@ class SampleTest(models.Model, SampleTestBase):
         action["context"] = {"default_sample_test_id": self.id}
         return action
 
+    def action_open_machine_calendar(self):
+        """Open the machine bookings calendar filtered to this test's machine(s)."""
+        self.ensure_one()
+        machines = self.booking_ids.mapped("machine_id")
+        domain = [("machine_id", "in", machines.ids)] if machines else [("sample_test_id", "=", self.id)]
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Machine Calendar"),
+            "res_model": MODEL_MACHINE_BOOKING,
+            "view_mode": "calendar,list,form",
+            "domain": domain,
+            "target": "current",
+        }
+
     def _accept_outsourcing(self, way):
         """Send a test suggested for outsourcing to the subcontractor of the way of testing."""
         self.ensure_one()
@@ -694,12 +717,16 @@ class SampleTest(models.Model, SampleTestBase):
                     test=self.display_name,
                 )
             )
+        outsourcer = self.env[MODEL_PERSON]._current()
+        outsourcing_department = self._outsourcing_department(outsourcer)
         test = self.sudo()
         test.write(
             {
                 "parameter_method_id": way.id,
                 "outsourcing_suggested": False,
                 "emergency_outsource_reason": emergency_reason,
+                "outsourced_by_id": outsourcer.id,
+                "outsourced_by_department_id": outsourcing_department.id,
             }
         )
         if test.status != "outsourced":
@@ -716,6 +743,16 @@ class SampleTest(models.Model, SampleTestBase):
         ) or dispatches.create({"subcontractor_id": way.subcontractor_id.id})
         dispatch.sample_test_ids = [Command.link(persisted_id(self))]
         return dispatch
+
+    def _outsourcing_department(self, person):
+        """The laboratory department of the person sending the test out; none for the Lab Head, whose outsourced test
+        is approved by the department it belongs to."""
+        if self.env[MODEL_MACHINE_BOOKING]._is_lab_head():
+            return self.env[MODEL_DEPARTMENT]
+        department = person.department_id.sudo()
+        while department.parent_id:
+            department = department.parent_id
+        return department
 
     def action_cancel(self, reason):
         """The Lab Head or the department doing the tests cancels them with a reason; the report leaves them out."""

@@ -28,6 +28,24 @@
                     decoration-success="status in ('completed', 'reported', 'retained')"
                     decoration-danger="status in ('rejected', 'cancelled')"
                 />
+                <field name="awaiting_handover" column_invisible="1" />
+                <field name="label_printed_at" column_invisible="1" />
+                <field name="label_ready" column_invisible="1" />
+                <button
+                    name="%(action_report_sample_label)d"
+                    type="action"
+                    string="Print Label"
+                    class="btn-secondary btn-sm"
+                    invisible="not label_ready or label_printed_at or status != 'received'"
+                />
+                <button
+                    name="action_open_department_handover"
+                    type="object"
+                    string="Hand Over"
+                    class="btn-primary btn-sm"
+                    invisible="not (label_printed_at or label_ready) or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
+                    groups="sol_laboratory.group_permission_sample_handover_create_all"
+                />
             </list>
         </field>
     </record>
@@ -129,12 +147,27 @@
                         class="btn-success"
                         invisible="not can_confirm_collection_arrival"
                     />
+                    <field name="trip_signed" invisible="1" />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Record Handover"
+                        class="btn-primary"
+                        invisible="not can_open_trip_record or trip_signed"
+                    />
                     <button
                         name="action_open_trip_record"
                         type="object"
                         string="Handover Record"
                         class="btn-secondary"
-                        invisible="not can_open_trip_record"
+                        invisible="not can_open_trip_record or not trip_signed"
+                    />
+                    <button
+                        name="action_undo_collection_start"
+                        type="object"
+                        string="Undo"
+                        confirm="The samples go back to expected and the draft handover record is deleted."
+                        invisible="not can_fail_collection"
                     />
                     <button
                         name="action_open_collection_failure"

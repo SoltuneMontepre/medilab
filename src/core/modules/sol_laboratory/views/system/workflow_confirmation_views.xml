@@ -4,9 +4,11 @@
         <field name="name">medilab.workflow.confirmation.form</field>
         <field name="model">medilab.workflow.confirmation</field>
         <field name="arch" type="xml">
-            <form>
-                <field name="summary" nolabel="1" />
-                <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" invisible="not warning">
+            <form class="o_ml_signing_form">
+                <div class="o_ml_signing_summary" invisible="not summary">
+                    <field name="summary" nolabel="1" />
+                </div>
+                <div class="alert alert-warning d-flex align-items-start gap-2 mb-0" role="alert" invisible="not warning">
                     <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
                     <field name="warning" nolabel="1" />
                 </div>

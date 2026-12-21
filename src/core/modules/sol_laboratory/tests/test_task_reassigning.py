@@ -37,13 +37,12 @@ class TestTaskReassigning(TaskCase):
         self.assign(tasks, department_id=self.chemistry.id, assignee_id=self.chemist.id)
         self.assertEqual(tasks.assignee_id, self.chemist)
 
-    def test_reassigning_without_a_reason_is_refused(self):
+    def test_reassigning_without_a_reason_is_allowed(self):
         task = self.create_by_hand(self.chemist, department_id=self.chemistry.id)
 
-        with self.assertRaises(UserError):
-            self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id)
-        with self.assertRaises(UserError):
-            self.as_person(task, self.head).write({"assignee_id": self.colleague.id})
+        self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id)
+        self.assertEqual((task.assignee_id, task.reassign_reason), (self.colleague, False))
+        self.as_person(task, self.head).write({"assignee_id": self.chemist.id})
         self.assertEqual(task.assignee_id, self.chemist)
 
     def test_reason_is_kept_on_the_reassigned_task(self):
@@ -54,34 +53,26 @@ class TestTaskReassigning(TaskCase):
 
     def test_whitespace_is_not_a_reason_for_reassignment_through_the_wizard(self):
         task = self.create_by_hand(self.chemist, department_id=self.chemistry.id)
-        fields = ["assignee_id", "department_id", "status", "reassign_reason", "assigned_by_id", "write_date"]
-        before = task.read(fields)
         for reason in ("   ", "\n\t"):
             with self.subTest(reason=repr(reason)):
-                with self.assertRaisesRegex(UserError, "Give a reason for moving"), self.env.cr.savepoint():
-                    self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id, reason=reason)
-                self.assertEqual(task.read(fields), before)
-        self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id, reason="An is on leave")
-        self.assertEqual((task.assignee_id, task.reassign_reason), (self.colleague, "An is on leave"))
+                self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id, reason=reason)
+                self.assertEqual(task.assignee_id, self.colleague)
+        self.assign(task, department_id=self.chemistry.id, assignee_id=self.chemist.id, reason="An is on leave")
+        self.assertEqual((task.assignee_id, task.reassign_reason), (self.chemist, "An is on leave"))
 
     def test_whitespace_is_not_a_reason_for_a_direct_reassignment(self):
         task = self.create_by_hand(self.chemist, department_id=self.chemistry.id)
-        fields = ["assignee_id", "department_id", "status", "reassign_reason", "assigned_by_id", "write_date"]
-        before = task.read(fields)
         for reason in ("   ", "\n\t"):
             with self.subTest(reason=repr(reason)):
-                with self.assertRaisesRegex(UserError, "Give a reason for moving"), self.env.cr.savepoint():
-                    self.as_person(task, self.head).write({"assignee_id": self.colleague.id, "reassign_reason": reason})
-                self.assertEqual(task.read(fields), before)
+                self.as_person(task, self.head).write({"assignee_id": self.colleague.id, "reassign_reason": reason})
+                self.assertEqual(task.assignee_id, self.colleague)
         self.as_person(task, self.head).write({"assignee_id": self.colleague.id, "reassign_reason": "An is on leave"})
         self.assertEqual((task.assignee_id, task.reassign_reason), (self.colleague, "An is on leave"))
 
-    def test_moving_to_another_department_needs_a_reason(self):
+    def test_moving_to_another_department_works_with_or_without_a_reason(self):
         task = self.receive_sample(self.chemistry)
 
-        with self.assertRaises(UserError):
-            self.assign(task, department_id=self.microbiology.id)
-        self.assign(task, department_id=self.microbiology.id, reason="Needs a culture")
+        self.assign(task, department_id=self.microbiology.id)
         self.assertEqual((task.department_id, task.status), (self.microbiology, "open"))
 
     def test_head_who_moved_a_task_to_another_department_still_reads_it_but_cannot_change_it(self):

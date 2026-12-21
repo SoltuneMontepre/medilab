@@ -48,16 +48,40 @@ class TaskCollectionFailure(models.Model, TaskCollectionFailureBase):
         reason = (reason or "").strip()
         if not reason:
             raise UserError(self.env._("Give the reason the collection failed."))
+        tasks._discard_trip_start()
+        tasks.write({"status": "cancelled", "cancel_reason": reason})
+        tasks._notify_collection_failed()
+        return True
+
+    def action_undo_collection_start(self):
+        """Take back the start of the person's collection, for instance pressed by mistake: its samples go back to
+        expected, its draft handover record is deleted and the task is assigned again. Refused once the customer signed
+        a record of the trip."""
+        tasks = self._own_tasks()
         for task in tasks:
+            if not task._is_collection_trip() or task.status != "in_progress":
+                raise UserError(self.env._("%s is not a collection that has started.", task.name))
+            if task._trip_signed():
+                raise UserError(
+                    self.env._(
+                        "The customer signed a handover record of %s: confirm the samples' arrival with Samples "
+                        "Arrived instead.",
+                        task.name,
+                    )
+                )
+        tasks._discard_trip_start()
+        tasks.write({"status": "assigned"})
+        return True
+
+    def _discard_trip_start(self):
+        """Put the collecting samples of the trips back to expected and delete the drafts of the records that list them."""
+        for task in self:
             samples = task._collection_samples()
             drafts = task._trip_records().filtered(
                 lambda record, samples=samples: record.status == "draft" and record.sample_ids.sample_id <= samples
             )
             task._release_uncollected()
             drafts.unlink()
-        tasks.write({"status": "cancelled", "cancel_reason": reason})
-        tasks._notify_collection_failed()
-        return True
 
     def _collection_failed(self):
         """Whether this task is a collection that ended as failed; False for an empty recordset."""

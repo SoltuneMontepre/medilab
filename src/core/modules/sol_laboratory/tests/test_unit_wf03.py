@@ -318,40 +318,20 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
         self.assertEqual(partners, self.other_tester.user_id.partner_id)
         self.assertIn(f"{tasks.name} was assigned to you. Reason: Cuong is on leave", messages.body or "")
 
-    def test_reassigning_a_booked_testing_task_without_a_reason_keeps_the_dialog_open_and_changes_nothing(self):
+    def test_reassigning_a_booked_testing_task_without_a_reason_moves_it(self):
         task = self.testing_task(self.test, self.tester)
         self.schedule(self.test, self.tester)
-        arch = etree.fromstring(
-            assert_instance(self.env.ref("sol_laboratory.view_medilab_task_reassign_form").arch, str)
-        )
-        (reason,) = assert_instance(arch.xpath("//field[@name='reason']"), list)
-        self.assertEqual(reason.get("required"), "reason_required")
         wizard = self.reassign(task, department_id=self.department.id, assignee_id=self.other_tester.id)
-        self.assertTrue(wizard.reason_required)
-        before = self.state(self.test, task)
+        wizard.action_confirm()
+        self.assertEqual(task.assignee_id, self.other_tester)
 
-        with self.assertRaisesRegex(
-            UserError, f"^Give a reason for moving {escaped(task.name)} to another person or department.$"
-        ):
-            wizard.action_confirm()
-
-        self.assertEqual(self.state(self.test, task), before)
-        self.assertFalse(self.notices(ASSIGNED_EVENT, task)[0])
-
-    def test_a_whitespace_reason_does_not_reassign_a_booked_testing_task(self):
+    def test_a_whitespace_reason_still_reassigns_a_booked_testing_task(self):
         task = self.testing_task(self.test, self.tester)
         self.schedule(self.test, self.tester)
-        before = self.state(self.test, task)
-
-        with self.assertRaisesRegex(
-            UserError, f"^Give a reason for moving {escaped(task.name)} to another person or department.$"
-        ):
-            self.reassign(
-                task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="  \n\t"
-            ).action_confirm()
-
-        self.assertEqual(self.state(self.test, task), before)
-        self.assertFalse(self.notices(ASSIGNED_EVENT, task)[0])
+        self.reassign(
+            task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="  \n\t"
+        ).action_confirm()
+        self.assertEqual(task.assignee_id, self.other_tester)
 
     def test_a_booked_testing_task_stays_in_its_department_and_keeps_its_booking(self):
         task = self.testing_task(self.test, self.tester)

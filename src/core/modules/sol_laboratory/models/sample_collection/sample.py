@@ -232,6 +232,8 @@ class Sample(models.Model, SampleBase):
         receipt_notice = fields.Char(compute="_compute_receipt_notice", compute_sudo=True)
         # Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
         expected_sampling_ids = fields.One2many(MODEL_EXPECTED_SAMPLING, "sample_id", string="Expected Sampling")
+        # The amounts and containers expected for the sample in a few words, such as 600 mL (Polyethylene bottle).
+        expected_amount = fields.Char(string="Expected", compute="_compute_expected_amount")
         # Number of physical samples expected: one for each sampling group.
         expected_sample_count = fields.Integer(string="Expected Samples", compute="_compute_expected_sample_count")
         # Photos of the sample taken when it was collected or received; hidden from testers.
@@ -245,6 +247,11 @@ class Sample(models.Model, SampleBase):
         )
 
     _code_unique = models.Constraint("UNIQUE(code)", "The lab code of a sample must be unique.")
+
+    @api.depends("expected_sampling_ids")
+    def _compute_expected_amount(self):
+        for sample in self:
+            sample.expected_amount = sample.expected_sampling_ids._describe() or False
 
     @api.depends("request_id.status")
     def _compute_request_in_draft(self):

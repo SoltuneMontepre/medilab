@@ -48,7 +48,7 @@ class TestWf02ViewRules(TransactionCase):
             ],
         )
 
-    def test_arrival_confirmation_shows_sample_outcomes_and_statuses(self):
+    def test_arrival_confirmation_shows_sample_outcomes_and_expected_amounts(self):
         arch = self.view_arch("view_medilab_sample_arrival_form")
         expected = {
             "receiving_line_ids": [
@@ -58,7 +58,7 @@ class TestWf02ViewRules(TransactionCase):
                 "physical_state",
                 "condition",
             ],
-            "uncollected_sample_ids": ["code", "sample_type_id", "status"],
+            "uncollected_sample_ids": ["code", "sample_type_id", "expected_amount"],
         }
         for field_name, field_names in expected.items():
             field = self.element(arch, f".//field[@name='{field_name}']")

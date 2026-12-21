@@ -40,29 +40,42 @@
                     <button
                         name="action_close"
                         type="object"
-                        string="Close"
+                        string="Mark as Resolved"
                         class="btn-success"
                         invisible="status == 'closed'"
+                    />
+                    <button
+                        name="action_reopen"
+                        type="object"
+                        string="Reopen"
+                        invisible="status != 'closed'"
                     />
                     <field name="status" widget="statusbar" />
                 </header>
                 <sheet>
+                    <field name="opened_by_customer" invisible="1" />
                     <div class="oe_title">
-                        <h1><field name="subject" placeholder="Subject" /></h1>
+                        <h1><field name="subject" placeholder="Subject" readonly="opened_by_customer or status == 'closed'" /></h1>
                     </div>
                     <group>
                         <group>
-                            <field name="code" required="0" placeholder="Filled from the sequence when left empty" />
-                            <field name="customer_id" />
+                            <field name="code" required="0" readonly="opened_by_customer or status == 'closed'" placeholder="Filled from the sequence when left empty" />
+                            <field name="customer_id" readonly="opened_by_customer or status == 'closed'" />
                             <field name="customer_partner_id" invisible="1" />
-                            <field name="order_id" domain="[('customer_id', 'child_of', customer_partner_id)]" />
+                            <!-- The customer may choose no order; its handler can link the one it is about until it is resolved. -->
+                            <field
+                                name="order_id"
+                                domain="[('customer_id', 'child_of', customer_partner_id)]"
+                                readonly="status == 'closed' or (opened_by_customer and order_id)"
+                                placeholder="Link the order this is about"
+                            />
                             <field name="report_code" invisible="not report_code" />
                             <field name="correction_summary" invisible="not correction_summary" />
                         </group>
                         <group>
-                            <field name="opened_by_id" readonly="1" />
-                            <field name="handled_by_id" readonly="1" />
-                            <field name="closed_at" />
+                            <field name="opened_by_id" widget="many2one_avatar_user" readonly="1" />
+                            <field name="handled_by_id" widget="many2one_avatar_user" readonly="1" />
+                            <field name="closed_at" readonly="1" invisible="not closed_at" string="Resolved At" />
                         </group>
                     </group>
                     <notebook groups="sol_laboratory.group_permission_audit_entry_read_all">
@@ -80,7 +93,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <chatter />
+                <chatter reload_on_post="True" />
             </form>
         </field>
     </record>

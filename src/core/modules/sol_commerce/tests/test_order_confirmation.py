@@ -198,8 +198,7 @@ class TestOrderConfirmation(OrderCase):
         )
         self.assertIn("12 Nguyen Hue", str(form.address))
         summary = str(form.samples_summary_html)
-        self.assertIn("<th>Status</th>", summary)
-        self.assertIn("<td>Expected</td>", summary)
+        self.assertNotIn("<th>Status</th>", summary)
         for sample in order.test_request_id.sample_ids:
             self.assertIn(str(sample.code), summary)
         self.assertFalse(self.collection_tasks(order))

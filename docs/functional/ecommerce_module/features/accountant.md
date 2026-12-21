@@ -78,6 +78,7 @@ Rules:
 
 - **Incoming only.** A payment is money received from a customer, against one payment request or the final invoice of a customer on credit. A payment for neither cannot be confirmed. Choosing the request or invoice fills in the customer and the amount still owed; the method picks the cash or bank journal.
 - **Rejection.** The accountant rejects a pending payment from a dialog that identifies the payment, explains that the amount owed stays the same and asks for the reason. A reported payment can be rejected before its receipt time is verified. The payment shows the reason once rejected.
+- **Reference.** A pending payment shows its reference as Reference, beside the payment method, and in the Payments list. For a bank transfer it is the reference sales entered; for cash it is the quotation code.
 - **Partial payments.** A payment can be less than the amount due; the invoice is then partially paid and the remaining amount stays open. A payment cannot exceed the remaining amount.
 - **Payment status.** Every order shows not paid, partially paid or paid, calculated from its confirmed payments against the order total.
 - **Receipts.** A receipt is issued for each confirmed payment and is available to the customer.

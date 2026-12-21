@@ -126,16 +126,13 @@
                 </header>
                 <sheet>
                     <field name="move_ends_late" invisible="1" />
-                    <div class="alert alert-warning" role="alert" invisible="not move_ends_late">
-                        The requested slot ends after the internal due date: approving it puts the test at risk.
-                    </div>
                     <div class="oe_title">
                         <h1><field name="display_name" /></h1>
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                             <field
                                 name="priority"
                                 widget="badge"
-                                invisible="priority == 'normal'"
+                                invisible="priority == 'normal' or (priority == 'due_soon' and (at_risk or is_missed))"
                                 decoration-danger="priority == 'urgent'"
                                 decoration-warning="priority == 'due_soon'"
                             />
@@ -169,10 +166,6 @@
                             <field name="starts_at" readonly="status not in ('proposed', 'scheduled') or (status == 'scheduled' and not can_book)" />
                             <field name="ends_at" />
                             <field name="due_date" />
-                            <field name="requested_start" string="Asks to Move To" invisible="not has_move_request" />
-                            <field name="requested_machine_id" string="On" invisible="not has_move_request" />
-                            <field name="move_reason" invisible="not move_reason" />
-                            <field name="move_refusal_reason" invisible="not move_refusal_reason" />
                         </group>
                         <div name="overrun" colspan="2" class="o_machine_booking_overrun border-top pt-3 mt-1" invisible="not overrun_state">
                             <span class="o_machine_booking_overdue d-none" invisible="overrun_state not in ('overdue', 'unknown')" />
@@ -186,7 +179,20 @@
                             </group>
                         </div>
                     </group>
-                    <group string="Standards" invisible="not standards_html">
+                    <group string="Move Request" class="o_ml_task_standards_card" invisible="not has_move_request and not move_refusal_reason">
+                        <div colspan="2" class="alert alert-warning py-2 mb-2" role="alert" invisible="not move_ends_late">
+                            The requested slot ends after the internal due date: approving it puts the test at risk.
+                        </div>
+                        <group>
+                            <field name="requested_start" string="Asks to Move To" invisible="not has_move_request" />
+                            <field name="requested_machine_id" string="On" invisible="not has_move_request" />
+                        </group>
+                        <group>
+                            <field name="move_reason" invisible="not move_reason" />
+                            <field name="move_refusal_reason" invisible="not move_refusal_reason" />
+                        </group>
+                    </group>
+                    <group string="Standards" class="o_ml_task_standards_card" invisible="not standards_html">
                         <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
                     </group>
                     <notebook>
@@ -244,8 +250,10 @@
                 mode="week"
                 quick_create="0"
                 create="0"
+                edit="0"
                 event_open_popup="1"
             >
+                <field name="display_name" />
                 <field name="machine_id" filters="1" />
                 <field name="person_id" filters="1" />
                 <field name="status" />
