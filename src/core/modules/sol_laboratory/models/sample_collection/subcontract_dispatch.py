@@ -55,7 +55,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         # The subcontractor the tests are sent to.
         subcontractor_id = fields.Many2one(MODEL_SUBCONTRACTOR, required=True, ondelete="restrict", index=True)
         # Date the samples were sent; a draft shows the day it was made, which its carrier may change.
-        sent_date = fields.Date(copy=False, default=fields.Date.context_today)
+        sent_date = fields.Date(copy=False)
         # Sample delivery staff who take the samples, also when they hand them to a delivery service.
         courier_id = fields.Many2one(MODEL_PERSON, string="Sample Delivery Staff", ondelete="restrict")
         # Delivery service that carries the samples to the subcontractor; empty when sample delivery staff do.
