@@ -57,8 +57,8 @@ class TestTaskReassigning(TaskCase):
             with self.subTest(reason=repr(reason)):
                 self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id, reason=reason)
                 self.assertEqual(task.assignee_id, self.colleague)
-        self.assign(task, department_id=self.chemistry.id, assignee_id=self.colleague.id, reason="An is on leave")
-        self.assertEqual((task.assignee_id, task.reassign_reason), (self.colleague, "An is on leave"))
+        self.assign(task, department_id=self.chemistry.id, assignee_id=self.chemist.id, reason="An is on leave")
+        self.assertEqual((task.assignee_id, task.reassign_reason), (self.chemist, "An is on leave"))
 
     def test_whitespace_is_not_a_reason_for_a_direct_reassignment(self):
         task = self.create_by_hand(self.chemist, department_id=self.chemistry.id)

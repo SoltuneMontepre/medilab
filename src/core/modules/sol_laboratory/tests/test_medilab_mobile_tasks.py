@@ -237,10 +237,10 @@ class TestMedilabMobileTasks(LaboratoryApiCase, TaskCase):
                 self.head,
                 "POST",
                 f"/tasks/{task.id}/assign",
-                {"assignee_id": self.second_chemist.id, "reason": "An is on leave"},
+                {"assignee_id": self.chemist.id, "reason": "An is on leave"},
             )
         )
-        self.assertEqual((moved["assignee"], moved["reassign_reason"]), (self.second_chemist.name, "An is on leave"))
+        self.assertEqual((moved["assignee"], moved["reassign_reason"]), (self.chemist.name, "An is on leave"))
         self.assertEqual(task.assigned_by_id, self.head)
 
     def test_moving_a_task_to_another_department_works_without_a_reason(self):
