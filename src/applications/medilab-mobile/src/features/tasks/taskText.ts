@@ -32,6 +32,12 @@ export function formatMoment(value: string, language: Locale): string {
   return new Date(value).toLocaleString(language, { dateStyle: "short", timeStyle: "short" });
 }
 
+/** A day of MediLab, such as 2026-12-21, as the phone shows it. */
+export function formatDay(value: string, language: Locale): string {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString(language, { dateStyle: "short" });
+}
+
 /** The time of day of a moment of MediLab, in the phone's time zone. */
 export function formatTime(value: string, language: Locale): string {
   return new Date(value).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });

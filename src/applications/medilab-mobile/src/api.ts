@@ -620,6 +620,7 @@ export interface TestReport extends TestReportSummary {
   rejection_reason: string;
   results: TestReportResult[];
   actions: { sign: boolean; reject: boolean };
+  delivery: ReportDelivery | null;
 }
 
 /** The VNPT SmartCA transaction the holder confirms in the VNPT SmartCA app before it expires. */
@@ -644,6 +645,118 @@ export interface CheckedTestReport extends TestReport {
 export interface TestReportPage {
   reports: TestReportSummary[];
   next_after: number | null;
+}
+
+/** Where the delivery of an issued report stands; `held` only with E-commerce. */
+export type ReportDeliveryStage = "waiting" | "held" | "held_accreditation" | "pickup" | "posting" | "sent";
+
+export type ReportDeliveryMethod = "in_person" | "post" | "email" | "other";
+
+/** The methods Start Delivery offers. */
+export type ReportDeliveryStartMethod = "email" | "in_person" | "post";
+
+/** A contact a report goes to: the customer or one of its contacts. */
+export interface ReportRecipient {
+  id: number;
+  name: string;
+  email: string;
+  emailable: boolean;
+  phone: string;
+  address: string;
+}
+
+/** The delivery of a test report to the customer, with the delivery buttons the web's report form shows the person. */
+export interface ReportDelivery {
+  report_id: number;
+  code: string;
+  request: string;
+  customer: string;
+  stage: ReportDeliveryStage | null;
+  stage_label: string;
+  method: ReportDeliveryMethod;
+  method_label: string;
+  note: string;
+  recipient: ReportRecipient | null;
+  pickup_at: string | null;
+  started_at: string | null;
+  started_by: string;
+  posting_by: string;
+  delivered_at: string | null;
+  delivered_by: string;
+  received_by: string;
+  waiting_days: number;
+  late: boolean;
+  start_refusal: string;
+  actions: { start_delivery: boolean; record_delivery: boolean; revoke_delivery: boolean };
+}
+
+/** What the Start Delivery form opens with. */
+export interface ReportDeliveryStartForm {
+  method: ReportDeliveryStartMethod;
+  recipient_id: number | null;
+  postal_address: string;
+  recipients: ReportRecipient[];
+}
+
+/** Starting a report's delivery: the address only by post, the appointment only in person. */
+export interface ReportDeliveryStart {
+  method: ReportDeliveryStartMethod;
+  recipient_id: number;
+  postal_address?: string;
+  pickup_at?: string | null;
+}
+
+/** Recording a report's delivery: who received it and when, now when left out. */
+export interface ReportDeliveryRecord {
+  received_by?: string;
+  delivered_at?: string;
+}
+
+export type SubcontractDispatchStatus = "draft" | "sent" | "received" | "cancelled";
+
+/** A sample test of a dispatch, as the printed dispatch lists it. */
+export interface DispatchSampleTest {
+  id: number;
+  parameter: string;
+  method: string;
+  due_date: string | null;
+  status: string;
+  status_label: string;
+}
+
+/** A sample of a dispatch with its tests the person may read. */
+export interface DispatchSample {
+  id: number;
+  code: string;
+  sample_type: string;
+  tests: DispatchSampleTest[];
+}
+
+/** A dispatch of outsourced tests to a subcontractor, with the carrier's buttons the web's form shows the person. */
+export interface SubcontractDispatch {
+  id: number;
+  code: string;
+  status: SubcontractDispatchStatus;
+  status_label: string;
+  subcontractor: { name: string; address: string; contact: string; phone: string };
+  courier: string;
+  carried_by_me: boolean;
+  delivery_service: string;
+  tracking_number: string;
+  sent_date: string | null;
+  expected_date: string | null;
+  received_date: string | null;
+  failure_reason: string;
+  note: string;
+  hand_over_refusal: string;
+  samples: DispatchSample[];
+  actions: { hand_over: boolean; report_failure: boolean };
+}
+
+/** Handing a dispatch over: a delivery service needs its tracking number. */
+export interface DispatchHandOver {
+  delivery_service?: string;
+  tracking_number?: string;
 }
 
 export type ChangeRequestStatus = "requested" | "approved" | "rejected" | "applied";

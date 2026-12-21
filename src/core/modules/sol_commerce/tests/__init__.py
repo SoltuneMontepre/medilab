@@ -106,6 +106,7 @@ from . import (
     test_reader_language,
     test_reconciliation_day_template,
     test_report_delivery_sales,
+    test_report_delivery_sales_mobile,
     test_report_payment_hold,
     test_sales_analysis,
     test_sales_scheduling_and_priority,

@@ -31,8 +31,8 @@
       },
       "conditions": {
         "states": [],
-        "permission": "read",
-        "who": "People who may read dispatches",
+        "permission": "edit",
+        "who": "People who may edit dispatches, such as a head of department or the Lab Head; sample delivery staff open the dispatches they carry from Dispatches to Carry",
         "other": "Filters Draft, Sent, Received; search by code, subcontractor or sample; group by subcontractor."
       },
       "roles": [
@@ -68,8 +68,8 @@
       },
       "conditions": {
         "states": [],
-        "permission": "read",
-        "who": "People who may read dispatches",
+        "permission": "edit",
+        "who": "People who may edit dispatches, such as a head of department or the Lab Head",
         "other": ""
       },
       "roles": [
@@ -609,7 +609,7 @@
         "lab-head",
         "tester"
       ],
-      "result": "The subcontractor's report is stored on the dispatch for people who may read dispatches.",
+      "result": "The subcontractor's report is stored on the dispatch for people who may edit dispatches; sample delivery staff and the subcontractor never read it.",
       "source": [
         "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
         "sol_laboratory/models/sample_collection/subcontract_dispatch.py:write"

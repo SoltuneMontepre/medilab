@@ -2,8 +2,8 @@ import type { Href } from "expo-router";
 
 import type { DocumentReference } from "../../api";
 
-// The models the app opens on screens of their own: tasks, samples, sample tests, results, handover records, support
-// requests and conversations.
+// The models the app opens on screens of their own: tasks, samples, sample tests, results, handover records,
+// subcontract dispatches, support requests and conversations.
 const TASK_MODEL = "medilab.task";
 const SAMPLE_MODEL = "medilab.sample";
 export const SAMPLE_TEST_MODEL = "medilab.sample.test";
@@ -12,6 +12,7 @@ const TEST_REQUEST_MODEL = "medilab.test.request";
 const TEST_REPORT_MODEL = "medilab.test.report";
 const CHANGE_REQUEST_MODEL = "medilab.change.request";
 const HANDOVER_RECORD_MODEL = "medilab.handover.record";
+const SUBCONTRACT_DISPATCH_MODEL = "medilab.subcontract.dispatch";
 const CALENDAR_EVENT_MODEL = "calendar.event";
 const SUPPORT_REQUEST_MODEL = "medilab.support.request";
 const CONVERSATION_MODEL = "discuss.channel";
@@ -20,10 +21,14 @@ export const CHATTER_MODELS = ["medilab.task", "medilab.test.request"];
 
 /** The app's address of a document, which its screen opens with the person's rights: a task opens on its task
  * screen, a sample on its sample screen, a sample test and a result on their bench screens, a test request on its
- * read-only screen, a test report and a change request on their signing screens, a handover record on its signature
- * screen, a calendar event on the personal calendar, a support request on its support screen, a conversation on its
- * conversation screen, and any other document on the document screen. */
-export function documentPath(document: { model: string; id: number }): Href {
+ * read-only screen, a test report and a change request on their signing screens, a report a delivery task opens on its
+ * delivery screen, a handover record on its signature screen, a subcontract dispatch on its dispatch screen, a calendar
+ * event on the personal calendar, a support request on its support screen, a conversation on its conversation screen,
+ * and any other document on the document screen. */
+export function documentPath(document: { model: string; id: number; screen?: string }): Href {
+  if (document.screen === "report_delivery") {
+    return reportDeliveryPath(document.id);
+  }
   if (document.model === TASK_MODEL) {
     return taskPath(document.id);
   }
@@ -47,6 +52,9 @@ export function documentPath(document: { model: string; id: number }): Href {
   }
   if (document.model === HANDOVER_RECORD_MODEL) {
     return handoverRecordPath(document.id);
+  }
+  if (document.model === SUBCONTRACT_DISPATCH_MODEL) {
+    return subcontractDispatchPath(document.id);
   }
   if (document.model === CALENDAR_EVENT_MODEL) {
     return calendarPath();
@@ -83,6 +91,14 @@ export function testRequestPath(id: number): Href {
 
 export function testReportPath(id: number): Href {
   return { pathname: "/test-reports/[id]", params: { id: String(id) } };
+}
+
+export function reportDeliveryPath(reportId: number): Href {
+  return { pathname: "/report-deliveries/[id]", params: { id: String(reportId) } };
+}
+
+export function subcontractDispatchPath(id: number): Href {
+  return { pathname: "/subcontract-dispatches/[id]", params: { id: String(id) } };
 }
 
 export function changeRequestPath(id: number): Href {
