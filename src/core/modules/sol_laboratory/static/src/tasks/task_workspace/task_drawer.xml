@@ -387,15 +387,23 @@
                         </div>
                         <ul class="o_ml_tw_compact_list list-unstyled mb-0">
                             <li t-foreach="d.bookings" t-as="bk" t-key="bk.id" class="o_ml_tw_compact_item">
-                                <div class="min-w-0">
-                                    <strong t-out="bk.machine or 'Manual slot'"/>
+                                <div class="min-w-0 flex-grow-1">
+                                    <button type="button" class="btn btn-link p-0 fw-bold text-start text-decoration-none"
+                                            t-on-click="() => this.openBooking(bk)"
+                                            t-out="bk.machine or 'Manual slot'"/>
                                     <small class="d-block text-muted">
                                         <t t-out="bk.windowText"/>
                                         <t t-if="bk.person"> · <t t-out="bk.person"/></t>
                                     </small>
                                 </div>
-                                <span class="o_ml_tw_status_badge" t-att-class="'o_ml_tw_tone_' + bk.tone"
-                                      t-out="bk.status_label"/>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <button type="button" class="btn btn-sm btn-secondary" title="View on Calendar"
+                                            t-on-click="() => this.openBookingCalendar(bk)">
+                                        <i class="oi me-1" data-icon="calendar_month" aria-hidden="true"/>Calendar
+                                    </button>
+                                    <span class="o_ml_tw_status_badge" t-att-class="'o_ml_tw_tone_' + bk.tone"
+                                          t-out="bk.status_label"/>
+                                </div>
                             </li>
                         </ul>
                     </section>

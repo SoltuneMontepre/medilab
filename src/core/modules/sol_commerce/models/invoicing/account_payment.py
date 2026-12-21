@@ -8,7 +8,7 @@ from odoo.fields import Command
 from odoo.tools import format_date
 from odoo.tools.misc import formatLang
 
-from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MODEL_PAYMENT_REQUEST
+from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MODEL_PAYMENT_REQUEST, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.notifications import EVENT_PAYMENT_RECEIPT, EVENT_PAYMENT_REJECTED
 from odoo.addons.sol_commerce.models.invoicing.account_move import ADMINISTRATOR_GROUP, BILLING_GROUP
 from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_MIXIN
@@ -41,6 +41,14 @@ class AccountPayment(models.Model, AccountPaymentBase):
         method = fields.Selection(METHOD_SELECTION, string="Collection method")
         # Request the payment was reported against or applied to after review.
         payment_request_id = fields.Many2one(MODEL_PAYMENT_REQUEST, ondelete="restrict", index=True, copy=False)
+        # The order this payment is for, through its request or its invoices; the form links to it.
+        order_id = fields.Many2one(
+            MODEL_SALE_ORDER, string="Order", compute="_compute_order_id", compute_sudo=True, readonly=True
+        )
+        # The invoice a confirmed payment paid, as a link: the tags of invoice_ids only open while editing.
+        invoice_link_id = fields.Many2one(
+            "account.move", string="Invoice", compute="_compute_invoice_link_id", compute_sudo=True, readonly=True
+        )
         # When the customer transferred the funds or Sales received cash.
         received_at = fields.Datetime(copy=False)
         # Explanation of why an online transfer needs an accountant before it can apply.
@@ -406,6 +414,16 @@ class AccountPayment(models.Model, AccountPaymentBase):
             raise UserError(self.env._("This invoice is already paid."))
         amount = self._validated_collection_amount(invoice, amount)
         return self.sudo().create_pending_payment(invoice, amount, "bank_transfer")
+
+    @api.depends("invoice_ids")
+    def _compute_invoice_link_id(self):
+        for payment in self:
+            payment.invoice_link_id = payment.invoice_ids[:1]
+
+    @api.depends("payment_request_id.order_id", "invoice_ids")
+    def _compute_order_id(self):
+        for payment in self:
+            payment.order_id = payment._orders_for_pending()[:1]
 
     def _orders_for_pending(self):
         invoices = self.invoice_ids

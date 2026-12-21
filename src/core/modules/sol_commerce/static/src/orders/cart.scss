@@ -230,3 +230,42 @@
 .o_medilab_sample_lines {
     white-space: pre-line;
 }
+
+.o_medilab_required::after {
+    content: " *";
+    color: $danger;
+}
+
+.o_medilab_portal_select .o_select_menu button .o_select_menu_caret {
+    display: none !important;
+}
+
+.o_medilab_expected_sampling {
+    .o_medilab_expected_sample + .o_medilab_expected_sample {
+        margin-top: 1.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid $border-color;
+    }
+
+    .o_medilab_expected_table {
+        font-size: 0.875rem;
+
+        th,
+        td {
+            padding: 0.625rem 0.75rem;
+        }
+
+        thead th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: $text-muted;
+            border-bottom-width: 1px;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+    }
+}

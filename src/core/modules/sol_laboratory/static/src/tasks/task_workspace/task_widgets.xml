@@ -4,8 +4,8 @@
     <t t-name="sol_laboratory.TaskHierarchyField">
         <div class="o_ml_tw_task_cell" t-att-class="{ o_ml_tw_task_done: this.isFinished }">
             <div class="o_ml_tw_task_line1">
-                <span t-if="this.taskCode" class="o_ml_tw_task_id" t-out="this.taskCode"/>
-                <span class="o_ml_tw_task_title" t-out="this.title"/>
+                <div t-if="this.taskCode" class="o_ml_tw_task_id" t-out="this.taskCode"/>
+                <span class="o_ml_tw_task_title" t-att-data-tooltip="this.title" t-out="this.title"/>
             </div>
             <div t-if="this.contextMeta" class="o_ml_tw_task_line2">
                 <i class="oi o_ml_tw_meta_icon" data-icon="schedule" aria-hidden="true"/>
@@ -68,6 +68,10 @@
             <i class="oi" data-icon="check_circle" aria-hidden="true"/>
             <span t-out="this.formatted"/>
         </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskCreatedField">
+        <span t-if="this.formatted" class="o_ml_tw_created text-muted" t-att-data-tooltip="this.fullTooltip" t-out="this.formatted"/>
     </t>
 
 </templates>

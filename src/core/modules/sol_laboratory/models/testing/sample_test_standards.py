@@ -321,7 +321,14 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             return Markup("<a href='/odoo/%s/%s' target='_blank'>%s</a>") % (path, record_id, text)
 
         if standards["method_code"]:
-            method = escape(standards["method_code"])
+            latest_result = self._latest_result()
+            way = latest_result.parameter_method_id if latest_result else self.way_id
+            method_record = (way.method_id if latest_result else None) or self._steps_method()
+            method = (
+                link("testing-methods", method_record.id, standards["method_code"])
+                if method_record
+                else escape(standards["method_code"])
+            )
             if standards["method_name"] and standards["method_name"] != standards["method_code"]:
                 method += Markup(" · ") + escape(standards["method_name"])
             if not standards["has_steps"]:

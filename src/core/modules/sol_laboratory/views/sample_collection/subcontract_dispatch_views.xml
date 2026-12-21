@@ -4,7 +4,7 @@
         <field name="name">medilab.subcontract.dispatch.list</field>
         <field name="model">medilab.subcontract.dispatch</field>
         <field name="arch" type="xml">
-            <list duplicate="0" decoration-muted="status == 'cancelled'">
+            <list duplicate="0" default_order="write_date desc, id desc" decoration-muted="status == 'cancelled'">
                 <field name="code" />
                 <field name="subcontractor_id" />
                 <field name="sent_date" />
@@ -12,6 +12,8 @@
                 <field name="courier_id" />
                 <field name="delivery_service" />
                 <field name="tracking_number" optional="hide" />
+                <field name="create_date" string="Created" optional="show" />
+                <field name="write_date" string="Last Updated" optional="show" />
                 <field
                     name="status"
                     widget="badge"

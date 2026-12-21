@@ -137,14 +137,14 @@
                                 <field name="sample_test_id" class="o_field_inline" readonly="1" force_save="1" />
                             </span>
                             <span class="o_test_result_entered">
-                                <field name="entered_by_id" class="o_field_inline" options="{'no_open': True}" />
+                                <field name="entered_by_id" class="o_field_inline" />
                                 <field name="entered_at" class="o_field_inline" />
                             </span>
                             <field name="is_reported" invisible="1" />
                             <field name="is_replaced" invisible="1" />
-                            <span class="o_test_result_chip" invisible="not step_progress">
+                            <a href="#o_test_steps" class="o_test_result_chip text-decoration-none" invisible="not step_progress">
                                 <field name="step_progress" />
-                            </span>
+                            </a>
                             <span class="o_test_result_chip" invisible="version &lt;= 1">
                                 Version <field name="version" class="o_field_inline" />
                             </span>
@@ -173,9 +173,9 @@
                             </div>
                             <div class="o_test_result_unit">
                                 <label for="unit_id" />
-                                <field name="unit_id" />
+                                <field name="unit_id" options="{'no_open': True}" />
                             </div>
-                            <div class="o_test_result_decimals">
+                            <div class="o_test_result_decimals" invisible="result_kind == 'not_detected'">
                                 <label for="value_decimals" />
                                 <field name="value_decimals" readonly="status != 'none'" />
                             </div>
@@ -312,27 +312,30 @@
                         </div>
                     </div>
                         </div>
-                    <div class="o_test_result_card o_test_steps" invisible="not step_log_ids">
+                    <div id="o_test_steps" class="o_test_result_card o_test_steps" invisible="not step_log_ids">
                         <h2 class="o_test_result_card_title">Steps <field name="step_progress" class="o_field_inline fw-normal" /></h2>
+                        <p class="small text-muted mb-2" invisible="id">
+                            Save this result or tick steps from the sample test screen.
+                        </p>
                         <field name="step_log_ids" readonly="1" nolabel="1">
                             <list create="0" delete="0" edit="0" decoration-muted="done">
                                 <field name="done" column_invisible="1" />
                                 <button
                                     name="action_toggle_done"
                                     type="object"
-                                    icon="check_box_outline_blank"
+                                    string=" "
                                     title="Tick as done"
-                                    class="btn-link"
-                                    invisible="done"
+                                    class="btn o_ml_step_box"
+                                    invisible="done or not parent.id"
                                     groups="sol_laboratory.group_permission_sample_test_step_edit_all"
                                 />
                                 <button
                                     name="action_toggle_done"
                                     type="object"
-                                    icon="check_box"
+                                    string=" "
                                     title="Untick"
-                                    class="btn-link text-success"
-                                    invisible="not done"
+                                    class="btn o_ml_step_box o_ml_step_box_done"
+                                    invisible="not done or not parent.id"
                                     groups="sol_laboratory.group_permission_sample_test_step_edit_all"
                                 />
                                 <field name="sequence" />

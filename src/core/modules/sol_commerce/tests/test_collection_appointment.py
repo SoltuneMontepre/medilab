@@ -34,6 +34,39 @@ class TestCollectionAppointment(OrderCase):
         with self.assertRaisesRegex(UserError, "after the expected return date"):
             order.with_user(self.sales).action_start_sample_collection(appointment=appointment)
 
+    def test_an_accepted_priority_keeps_its_confirmed_return_date_whatever_the_turnaround(self):
+        self.route_collection_to_delivery_staff()
+        self.parameter.method_ids.turnaround_days = 5
+        order = self.make_confirmed_order()
+        appointment = fields.Datetime.now() + timedelta(days=1)
+        order.sudo().with_context(**{CHANGING_COMMITTED_DATE: True}).committed_date = fields.Date.today() + timedelta(
+            days=1
+        )
+        order.sudo().priority = True
+
+        order.with_user(self.sales).action_start_sample_collection(appointment=appointment)
+
+        self.assertTrue(order.has_open_collection)
+
+    def test_sales_can_give_the_collection_to_a_person_or_leave_it_in_the_queue(self):
+        staff = self.route_collection_to_delivery_staff()
+        queued, given = self.make_confirmed_order(), self.make_confirmed_order()
+        appointment = fields.Datetime.now() + timedelta(days=1)
+
+        queued.with_user(self.sales).action_start_sample_collection(appointment=appointment)
+        given.with_user(self.sales).action_start_sample_collection(
+            appointment=appointment + timedelta(hours=5), assignee=staff.user_id
+        )
+
+        self.assertEqual(self.collection_tasks(queued).status, "open")
+        self.assertFalse(self.collection_tasks(queued).assignee_id)
+        self.assertEqual(self.collection_tasks(given).assignee_id, staff)
+        self.assertEqual(self.collection_tasks(given).status, "assigned")
+        with self.assertRaisesRegex(UserError, "is not in the role"):
+            self.make_confirmed_order().with_user(self.sales).action_start_sample_collection(
+                appointment=appointment, assignee=self.sales
+            )
+
     def test_staff_cannot_take_two_collections_closer_than_the_travel_buffer(self):
         staff = self.route_collection_to_delivery_staff()
         first, second = self.make_confirmed_order(), self.make_confirmed_order()

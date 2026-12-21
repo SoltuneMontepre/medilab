@@ -1,9 +1,9 @@
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tests import new_test_user, tagged
 
 from .request_case import RequestCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST, MODEL_TEST_REQUEST_CANCELLATION
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
 
 
@@ -47,6 +47,27 @@ class TestTestRequestLifecycle(RequestCase):
     def test_request_cannot_skip_a_step(self):
         with self.assertRaises(UserError):
             self.request._set_status("testing")
+
+    def test_only_the_lab_head_with_the_cancel_permission_cancels_from_the_request(self):
+        editor = new_test_user(
+            self.env,
+            login="request.noncancel",
+            groups=f"base.group_user,{TEST_REQUEST_READER_GROUP},sol_laboratory.group_permission_test_request_edit_all",
+        )
+        head = new_test_user(
+            self.env,
+            login="request.canceller",
+            groups=f"base.group_user,{TEST_REQUEST_READER_GROUP},sol_laboratory.group_permission_test_request_cancel_all",
+        )
+        self.request.action_confirm()
+
+        with self.assertRaises(AccessError):
+            self.request.with_user(editor).action_open_request_cancellation()
+
+        wizard = self.request.with_user(head).action_open_request_cancellation()
+        self.assertEqual(wizard["res_model"], MODEL_TEST_REQUEST_CANCELLATION)
+        self.env[MODEL_TEST_REQUEST_CANCELLATION].with_user(head).create({"request_id": self.request.id}).action_confirm()
+        self.assertEqual(self.request.status, "cancelled")
 
     def test_cancelling_cancels_its_samples_and_their_tests(self):
         editor = new_test_user(

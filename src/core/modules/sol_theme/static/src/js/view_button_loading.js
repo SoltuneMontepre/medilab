@@ -9,6 +9,9 @@ patch(ViewButton.prototype, {
     this.medilabLoading = proxy({ active: false });
     const baseHandler = this.handleViewButton;
     this.handleViewButton = (params) => {
+      if (params?.clickParams?.special === "cancel" || this.clickParams?.special === "cancel") {
+        return baseHandler(params);
+      }
       this.medilabLoading.active = true;
       const done = () => {
         this.medilabLoading.active = false;

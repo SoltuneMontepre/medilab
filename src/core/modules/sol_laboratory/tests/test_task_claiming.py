@@ -29,7 +29,8 @@ class TestTaskClaiming(TaskCase):
 
         action = assert_instance(self.as_person(task, self.chemist).action_claim(), dict)
 
-        self.assertEqual((action["res_model"], action["res_id"]), (task.document_model, task.document_id))
+        self.assertEqual(action["tag"], "display_notification")
+        self.assertEqual(action["params"]["next"]["res_model"], "medilab.task")
 
     def test_task_of_another_department_cannot_be_claimed(self):
         task = self.receive_sample(self.chemistry)

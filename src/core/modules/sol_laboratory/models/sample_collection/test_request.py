@@ -57,7 +57,7 @@ class TestRequest(models.Model, TestRequestBase):
     _rec_name = "code"
     _mobile_screen = "test_request"
     # A test request is cancelled, never archived or deleted.
-    _permission_actions = ("read", "create", "edit")
+    _permission_actions = ("read", "create", "edit", "cancel")
     _audit_children = ("sample_ids", "committed_date_change_ids")
     # The collection's buttons change its task and samples, not the request.
     _lock_free_buttons = (
@@ -67,6 +67,7 @@ class TestRequest(models.Model, TestRequestBase):
         "action_open_start_collection",
         "action_open_collection_arrival",
         "action_open_collection_failure",
+        "action_undo_collection_start",
         "action_open_trip_record",
     )
 
@@ -314,7 +315,8 @@ class TestRequest(models.Model, TestRequestBase):
 
     def action_open_request_cancellation(self):
         self.ensure_one()
-        self.check_access("write")
+        self._check_permission("cancel")
+        self._check_no_collection_under_way()
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Cancel Test Request"),
@@ -325,6 +327,7 @@ class TestRequest(models.Model, TestRequestBase):
         }
 
     def action_cancel(self):
+        self._check_no_collection_under_way()
         self._set_status("cancelled")
         # Editing the request is the permission that matters; its samples and sample tests follow with full rights.
         self.sudo().sample_ids._cancel()

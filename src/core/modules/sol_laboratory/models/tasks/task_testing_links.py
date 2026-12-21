@@ -7,7 +7,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
     MODEL_TEST_REPORT,
-    MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_READER_GROUP, TEST_RESULT_READER_GROUP
@@ -18,7 +17,7 @@ else:
     TaskTestingLinksBase = object
 
 
-# Nhiệm Vụ: a testing task links to its sample test, the test request, every booking attempt, the results and the report.
+# Nhiệm Vụ: a testing task links to its sample test, every booking attempt, the results and the report.
 class TaskTestingLinks(models.Model, TaskTestingLinksBase):
     _inherit = MODEL_TASK
 
@@ -26,10 +25,6 @@ class TaskTestingLinks(models.Model, TaskTestingLinksBase):
         # The sample test the testing task tests; empty for any other task.
         sample_test_id = fields.Many2one(
             MODEL_SAMPLE_TEST, compute="_compute_testing_links", compute_sudo=True, string="Test"
-        )
-        # The test request of that sample test.
-        test_request_id = fields.Many2one(
-            MODEL_TEST_REQUEST, compute="_compute_testing_links", compute_sudo=True, string="Test Request"
         )
         # Every booking of the sample test, cancelled ones included.
         test_booking_ids = fields.Many2many(
@@ -63,7 +58,6 @@ class TaskTestingLinks(models.Model, TaskTestingLinksBase):
             task.update(
                 {
                     "sample_test_id": test.id,
-                    "test_request_id": request.id,
                     "test_booking_ids": test.booking_ids.sorted("id", reverse=True).ids,
                     "test_result_ids": test.result_ids.ids,
                     "test_report_id": request.report_ids.sorted("id", reverse=True)[:1].id,

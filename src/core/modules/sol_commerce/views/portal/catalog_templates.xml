@@ -306,7 +306,7 @@
                             <ul class="list-group list-group-flush">
                                 <t t-foreach="lines" t-as="line">
                                     <t t-set="quantity" t-value="int(line.product_uom_qty)" />
-                                    <li class="list-group-item py-3">
+                                    <li class="list-group-item py-3" t-att-data-line-id="line.id" t-att-data-unit-price="'%.*f' % (order.currency_id.decimal_places, line.price_unit)" t-att-data-qty="quantity">
                                         <div class="d-flex justify-content-between gap-3">
                                             <div>
                                                 <div class="fw-semibold" t-out="line.product_id.display_name" />
@@ -314,15 +314,15 @@
                                                 <a t-if="line.linked_line_ids" class="small" t-att-href="url_for('/catalog/packages/%s?line=%s' % (line.product_id.product_tmpl_id.id, line.id))"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a><div t-if="line.sample_type_id" class="small text-muted mt-1" t-out="line.sample_type_id.name" />
                                                 <div class="small text-muted mt-1"><t t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" /> each</div>
                                             </div>
-                                            <div class="fw-semibold text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                            <div class="fw-semibold text-nowrap o_medilab_cart_line_subtotal" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                         </div>
-                                        <form t-att-action="url_for('/cart/line')" method="post" class="d-flex align-items-center gap-3 mt-2">
+                                        <form t-att-action="url_for('/cart/line')" method="post" class="d-flex align-items-center gap-3 mt-2 o_medilab_cart_line_form">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                             <input type="hidden" name="line_id" t-att-value="line.id" />
                                             <div class="input-group input-group-sm o_medilab_cart_quantity">
-                                                <button type="submit" name="quantity" t-att-value="quantity - 1" class="btn btn-outline-secondary" t-att-disabled="quantity &lt;= 1" title="Decrease the quantity" aria-label="Decrease the quantity">−</button>
-                                                <span class="input-group-text bg-body justify-content-center" t-out="quantity" />
-                                                <button type="submit" name="quantity" t-att-value="quantity + 1" class="btn btn-outline-secondary" title="Increase the quantity" aria-label="Increase the quantity">+</button>
+                                                <button type="submit" name="quantity" data-delta="-1" t-att-value="quantity - 1" class="btn btn-outline-secondary" t-att-disabled="quantity &lt;= 1" title="Decrease the quantity" aria-label="Decrease the quantity">−</button>
+                                                <span class="input-group-text bg-body justify-content-center o_medilab_cart_qty_value" t-out="quantity" />
+                                                <button type="submit" name="quantity" data-delta="1" t-att-value="quantity + 1" class="btn btn-outline-secondary" title="Increase the quantity" aria-label="Increase the quantity">+</button>
                                             </div>
                                             <button type="submit" name="quantity" value="0" class="btn btn-link btn-sm text-danger px-0"><i class="oi me-1" data-icon="delete" aria-hidden="true" />Remove</button>
                                         </form>
@@ -340,11 +340,14 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="small text-muted mt-2 mb-0">Prices above do not include VAT. Sales will send you a detailed quotation.</p>
-                        <section t-if="lines.filtered('sample_type_id')" class="mt-4 o_medilab_samples_to_hand_over">
-                            <h2 class="h5">Samples to hand over</h2>
-                            <t t-set="entries" t-value="order.sudo()._expected_sampling()" />
-                            <t t-call="sol_commerce.expected_sampling" />
+                        <section t-if="lines.filtered('sample_type_id')" class="card mt-4 o_medilab_samples_to_hand_over" aria-labelledby="medilab_cart_samples_title">
+                            <div class="card-header bg-transparent py-3">
+                                <h2 id="medilab_cart_samples_title" class="h6 fw-semibold mb-0">Samples to hand over</h2>
+                            </div>
+                            <div class="card-body">
+                                <t t-set="entries" t-value="order.sudo()._grouped_expected_sampling()" />
+                                <t t-call="sol_commerce.expected_sampling" />
+                            </div>
                         </section>
                     </div>
                     <div class="col-lg-5">
@@ -428,11 +431,10 @@
             <div class="container py-4 o_medilab_cart">
                 <t t-set="step" t-value="2" />
                 <t t-call="sol_commerce.cart_steps" />
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h1 class="mb-0">Your details</h1>
                     <a class="btn btn-link px-0" t-att-href="url_for('/cart')"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to cart</a>
                 </div>
-                <p class="text-muted">We keep what you enter as you go, and fill it in next time.</p>
                 <div t-if="error" class="alert alert-danger" role="alert" t-out="error" />
                 <form id="o_medilab_details_form" class="o_medilab_details_form" t-att-action="url_for('/cart/submit')" method="post" t-att-data-save="url_for('/cart/details/save')">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
@@ -444,7 +446,7 @@
                                     <t t-if="public">
                                         <div class="row g-2">
                                             <div class="col-md-6">
-                                                <label for="visitor_name" class="form-label">Name</label>
+                                                <label for="visitor_name" class="form-label o_medilab_required">Name</label>
                                                 <input type="text" id="visitor_name" name="name" class="form-control" required="required" autocomplete="name" t-att-value="visitor.get('name', '')" />
                                             </div>
                                             <div class="col-md-6">
@@ -452,7 +454,7 @@
                                                 <input type="tel" id="visitor_phone" name="phone" class="form-control" autocomplete="tel" t-att-value="visitor.get('phone', '')" />
                                             </div>
                                             <div class="col-12">
-                                                <label for="visitor_email" class="form-label">E-mail address</label>
+                                                <label for="visitor_email" class="form-label o_medilab_required">E-mail address</label>
                                                 <input type="email" id="visitor_email" name="email" class="form-control" required="required" autocomplete="email" t-att-value="visitor.get('email', '')" />
                                             </div>
                                         </div>
@@ -492,7 +494,7 @@
                                         </t>
                                     </div>
                                     <div class="mb-3 o_medilab_pickup_only" t-att-hidden="order.collection_method != 'pickup' or None">
-                                        <label for="collection_address" class="form-label">Pickup address</label>
+                                        <label for="collection_address" class="form-label o_medilab_required">Pickup address</label>
                                         <textarea id="collection_address" name="collection_address" class="form-control" rows="3" t-out="order.collection_address or ''" />
                                     </div>
                                     <fieldset class="mb-3">
@@ -511,8 +513,6 @@
                                                 </label>
                                             </t>
                                         </div>
-                                        <div class="form-text">Flexible: Sales agrees the day with you.</div>
-                                        <div class="form-text" t-if="latest_pickup">Days after <t t-out="latest_pickup" t-options="{'widget': 'date'}" /> are too late for your results.</div>
                                     </fieldset>
                                     <fieldset class="mb-3">
                                         <legend class="form-label fs-6 mb-1">Preferred time</legend>
@@ -524,7 +524,7 @@
                                         </div>
                                     </fieldset>
                                     <div>
-                                        <label for="collection_note" class="form-label">Note for the collection <span class="text-muted">(optional)</span></label>
+                                        <label for="collection_note" class="form-label">Note for the collection</label>
                                         <textarea id="collection_note" name="collection_note" class="form-control" rows="2" placeholder="Such as whom to call at the gate" t-out="order.collection_note or ''" />
                                     </div>
                                 </div>
@@ -544,20 +544,19 @@
                                             </li>
                                         </t>
                                     </ul>
-                                    <div class="d-flex justify-content-between align-items-baseline mb-1">
+                                    <div class="d-flex justify-content-between align-items-baseline mb-3">
                                         <span>Total excluding VAT</span>
                                         <span class="fs-5 fw-semibold text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                     </div>
-                                    <p class="small text-muted">Prices above do not include VAT. Sales will send you a detailed quotation.</p>
-                                    <div class="d-flex justify-content-between small border-top pt-3">
+                                    <div class="d-flex justify-content-between align-items-center gap-2 small border-top pt-3">
                                         <span class="text-muted">Results wanted by</span>
-                                        <span>
+                                        <span class="text-end">
+                                            <span t-if="order.priority_request == 'requested'" class="badge text-bg-warning me-1">Priority</span>
                                             <t t-if="order.requested_date" t-out="order.requested_date" t-options="{'widget': 'date'}" />
                                             <t t-else="">No particular date</t>
                                             <a href="/cart" class="ms-1">Change</a>
                                         </span>
                                     </div>
-                                    <div t-if="order.priority_request == 'requested'" class="small text-warning-emphasis mt-1">This is a priority request. Sales confirms whether the laboratory can meet it.</div>
                                     <div class="d-grid mt-4">
                                         <button type="submit" class="btn btn-primary btn-lg"><i class="oi me-1" data-icon="send" aria-hidden="true" />Submit order</button>
                                     </div>
@@ -593,7 +592,7 @@
                     <a class="btn btn-primary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Catalog</a>
                 </div>
                 <div t-if="saved" class="alert alert-success" role="status">
-                    Your draft is saved. It is listed here as Draft and stays in the cart until you submit it.
+                    Draft saved.
                 </div>
                 <div t-if="has_orders" class="card mb-4">
                     <div class="card-body">
@@ -661,7 +660,7 @@
                         ><i class="oi me-1" data-icon="contract" aria-hidden="true" />View quotation</a>
                         <form t-if="open_request" t-att-action="url_for('/orders/%s/cancellation/withdraw' % order.id)" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                            <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="undo" aria-hidden="true" />Withdraw request</button>
+                            <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="undo" aria-hidden="true" />Withdraw request</button>
                         </form>
                         <form t-if="order.can_reorder()" t-att-action="url_for('/orders/%s/reorder' % order.id)" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
@@ -730,7 +729,7 @@
                                 <h2 id="medilab_order_samples_title" class="h5 mb-0">Expected samples</h2>
                             </div>
                             <div class="card-body">
-                                <t t-set="entries" t-value="order.sudo()._expected_sampling()" />
+                                <t t-set="entries" t-value="order.sudo()._grouped_expected_sampling()" />
                                 <t t-call="sol_commerce.expected_sampling" />
                             </div>
                         </section>
@@ -868,7 +867,7 @@
                                     </t>
                                 </div>
                             </div>
-                            <section class="card" aria-labelledby="medilab_order_support_title">
+                            <section t-if="not order.sudo()._is_portal_draft() or support_requests" class="card" aria-labelledby="medilab_order_support_title">
                                 <div class="card-header bg-transparent">
                                     <h2 id="medilab_order_support_title" class="h5 mb-0">Support</h2>
                                 </div>
@@ -887,7 +886,7 @@
                                         <t t-call="sol_commerce.support_status" />
                                     </a>
                                 </div>
-                                <div t-attf-class="#{'card-footer bg-transparent' if support_requests else 'card-body'}">
+                                <div t-if="not support_requests.filtered(lambda r: r.status != 'closed')" t-attf-class="#{'card-footer bg-transparent' if support_requests else 'card-body'}">
                                     <a class="btn btn-secondary w-100" t-att-href="'/support/new?order_id=%s' % order.id"><i class="oi me-1" data-icon="support" aria-hidden="true" />Ask for help about this order</a>
                                 </div>
                             </section>

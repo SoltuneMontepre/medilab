@@ -27,11 +27,17 @@ else:
     TaskMobileBase = object
 
 OPEN_STATUSES = ("assigned", "in_progress")
-# The lists of Medilab Mobile's to-do list: their tasks and their order, the same as the web's lists.
+# The tasks of Medilab Mobile's to-do lists, the same as the web's My Tasks, Finished Tasks and Awaiting Tasks.
 TASK_LISTS = {
-    "open": (Domain("is_mine", "=", True) & Domain("status", "in", OPEN_STATUSES), "deadline, id"),
-    "finished": (Domain("is_mine", "=", True) & Domain("status", "=", "done"), "done_at desc, id desc"),
-    "queue": (Domain("in_my_queue", "=", True), "deadline, id"),
+    "open": Domain("is_mine", "=", True) & Domain("status", "in", OPEN_STATUSES),
+    "finished": Domain("is_mine", "=", True) & Domain("status", "=", "done"),
+    "queue": Domain("in_my_queue", "=", True),
+}
+# The order of Medilab Mobile's to-do lists: newest first, and finished tasks latest done first.
+MOBILE_LIST_ORDERS = {
+    "open": "create_date desc, id desc",
+    "finished": "done_at desc, id desc",
+    "queue": "create_date desc, id desc",
 }
 GENERAL_TASK_TYPE = "sol_laboratory.task_type_general"
 
@@ -54,10 +60,9 @@ class TaskMobile(models.Model, TaskMobileBase):
 
     @api.model
     def _mobile_list(self, name, offset, limit):
-        """A page of the person's open tasks, finished tasks or queues, in the order the web lists them, and whether
-        another page follows."""
-        domain, order = TASK_LISTS[name]
-        tasks = self.search(domain, order=order, offset=offset, limit=limit + 1)
+        """A page of the person's open tasks, finished tasks or queues, in the to-do list's order, and whether another
+        page follows."""
+        tasks = self.search(TASK_LISTS[name], order=MOBILE_LIST_ORDERS[name], offset=offset, limit=limit + 1)
         return tasks[:limit], len(tasks) > limit
 
     @api.model

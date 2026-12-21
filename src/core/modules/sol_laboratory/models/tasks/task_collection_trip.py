@@ -47,6 +47,8 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         can_confirm_arrival = fields.Boolean(compute="_compute_can_confirm_arrival")
         # True while a signed handover record lists a sample of the collection in good condition that has not arrived.
         awaits_arrival = fields.Boolean(compute="_compute_awaits_arrival")
+        # True once the customer signed a handover record of the trip, which the samples' arrival comes after.
+        trip_signed = fields.Boolean(compute="_compute_trip_signed")
         # True while a sample of the handover table waits for labels to be printed, to be marked attached, or to be handed
         # over, which the matching bulk button acts on.
         has_labels_to_print = fields.Boolean(compute="_compute_handover_bulk")
@@ -78,6 +80,11 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
                     for sample in task.sudo()._collection_samples()
                 )
             )
+
+    @api.depends("status", "assignee_id", "document_model", "document_id")
+    def _compute_trip_signed(self):
+        for task in self:
+            task.trip_signed = task._is_collection_trip() and task._trip_signed()
 
     @api.depends("status", "document_model", "document_id")
     def _compute_awaits_arrival(self):

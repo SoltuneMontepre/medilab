@@ -83,11 +83,35 @@
                         groups="sol_laboratory.group_permission_committed_date_change_create_all"
                     />
                     <button
+                        name="%(action_medilab_issue_report)d"
+                        type="action"
+                        string="Report Issue"
+                        class="btn-outline-danger"
+                        context="{'default_request_id': id}"
+                        invisible="status in ('draft', 'cancelled')"
+                    />
+                    <field name="trip_signed" invisible="1" />
+                    <field name="collection_under_way" invisible="1" />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Record Handover"
+                        class="btn-primary"
+                        invisible="not can_open_trip_record or trip_signed"
+                    />
+                    <button
                         name="action_open_trip_record"
                         type="object"
                         string="Handover Record"
                         class="btn-secondary"
-                        invisible="not can_open_trip_record"
+                        invisible="not can_open_trip_record or not trip_signed"
+                    />
+                    <button
+                        name="action_undo_collection_start"
+                        type="object"
+                        string="Undo"
+                        confirm="The samples go back to expected and the draft handover record is deleted."
+                        invisible="not can_fail_collection"
                     />
                     <button
                         name="action_open_collection_failure"
@@ -108,8 +132,8 @@
                         type="object"
                         string="Cancel"
                         class="btn-danger"
-                        invisible="status not in ('draft', 'confirmed', 'sample_received', 'testing')"
-                        groups="sol_laboratory.group_permission_test_request_edit_all"
+                        invisible="status not in ('draft', 'confirmed', 'sample_received', 'testing') or collection_under_way"
+                        groups="sol_laboratory.group_permission_test_request_cancel_all"
                     />
                     <field
                         name="status"

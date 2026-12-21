@@ -29,7 +29,7 @@ describe("TasksScreen", () => {
     jest.mocked(useLocalSearchParams).mockReturnValue({});
   });
 
-  it("lists the open tasks in MediLab's order, soonest deadline first, and opens one", async () => {
+  it("lists the open tasks in the order MediLab gives them and opens one", async () => {
     const mediLab = fakeMediLab({ status: 200, body: { tasks: [OVERDUE, LATER], next_after: null } });
     await renderSignedIn(<TasksScreen />);
 

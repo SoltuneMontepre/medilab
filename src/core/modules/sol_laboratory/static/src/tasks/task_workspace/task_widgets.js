@@ -333,3 +333,31 @@ registry.category("fields").add("medilab_task_completed", {
     component: TaskCompletedField,
     supportedTypes: ["datetime"],
 });
+
+// When the task was created: relative for the last day, then its date; the full timestamp on hover.
+export class TaskCreatedField extends Component {
+    static template = "sol_laboratory.TaskCreatedField";
+    props = useProps();
+
+    get dateTime() {
+        return toUserDateTime(this.props.record.data[this.props.name]);
+    }
+
+    get formatted() {
+        const dt = this.dateTime;
+        if (!dt) {
+            return "";
+        }
+        const hours = DateTime.now().diff(dt, "hours").hours;
+        return hours < 24 ? dt.toRelative() : formatShortDateTime(dt);
+    }
+
+    get fullTooltip() {
+        return formatFullDateTime(this.dateTime);
+    }
+}
+
+registry.category("fields").add("medilab_task_created", {
+    component: TaskCreatedField,
+    supportedTypes: ["datetime"],
+});

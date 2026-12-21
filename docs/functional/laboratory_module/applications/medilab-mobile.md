@@ -51,7 +51,7 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 | Rule          | Description |
 | ------------- | ----------- |
 | Home          | The app opens on the Tasks tab: the person's apps, then their day ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)): today's planned tasks, the next tasks to do, the tasks waiting in the queues they can claim from, and their finished work. A task planned today shows once, on today's plan, and the next tasks leave it out. Each task shows the next action its own screen offers, taken from the day, so the Tasks tab never offers an action the task refuses, such as marking a collection done. Each part opens its list, and today's plan opens the calendar. |
-| To-do list    | The person's open tasks, soonest deadline first, their finished tasks, and the tasks waiting in their queues. Opening a task opens its document at the action to take: a department's receipt task opens the sample handed over, where the department records its receipt. |
+| To-do list    | The person's open tasks and the tasks waiting in their queues, newest first, and their finished tasks, latest done first. Opening a task opens its document at the action to take: a department's receipt task opens the sample handed over, where the department records its receipt. |
 | Lifecycle     | The person claims a task from a queue, starts it and marks a task created by hand done, as on the web. A task already claimed by someone else cannot be claimed. |
 | Managing      | A person with the task permissions, such as a head of department for their department, assigns a waiting task, reassigns one with a reason and creates a task by hand with an assignee and a deadline. |
 | Notifications | The person's notifications ([SH-11](../../shared.md#sh-11-schedules-and-reminders)), unread first; opening one opens its document and marks it read. |
@@ -98,7 +98,7 @@ A collection at the customer's site is done on the phone from start to arrival; 
 | Collection tasks | Sample delivery staff see their collection tasks with their time and place, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18). |
 | Start collection | **Start collection** on a claimed task, pressed when leaving for the site, sets the request's expected samples to collecting. |
 | At the site      | For each sample of the task's request, staff see the samples expected with the container and amount each needs, and enter its physical state, the number of physical samples handed over, their packaging chosen from a dropdown of packaging types, such as bottle, jar or bag, and its condition (good, unusable or insufficient) with a note. They type no amount or unit. These fill the draft handover record with the same fields the web's record has. |
-| Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. Testers never see them. |
+| Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. After each shot the person sees the photo and sends it or takes it again. Testers never see them. |
 | Handover record  | Sample delivery staff open the draft handover record of the request and give the phone to the customer. The app shows the record as the PDF that will be issued, in the customer's language, with what was just entered; **Sign** is enabled once the customer has scrolled to its end. The customer signs by hand on the screen and confirms. The staff member's own stored signature is added for their side. The signatures, the time and the phone are recorded, and the signed PDF, the one that was shown, is emailed to the customer. A signed record is only shown. |
 | Samples arrived  | **Samples arrived** on the task, pressed back at the laboratory, receives the samples the signed record lists in good condition; staff may enter where they are stored. It ends the trip: the task is done, and the samples no signed record lists go back to expected. It is refused while the record is unsigned. |
 | Ending the trip  | A collection task offers no **Mark done**, on the task or in the Tasks tab. When the customer hands nothing over, staff press **Collection failed** and give a reason, while the trip has no signed record: the samples go back to expected, the draft record is deleted, the task is cancelled and the order's salesperson is notified. |
@@ -141,7 +141,7 @@ Shown only while the Assistant module is installed.
 - A customer, a subcontractor or a portal user cannot sign in.
 - A revoked device is signed out at its next call.
 - Signing out turns the phone's push token off.
-- The to-do list shows the same open tasks as on the web, soonest deadline first.
+- The to-do list shows the same open tasks as on the web, newest first.
 - Two people claiming the same task from their phones: the second is told it is already claimed.
 - Tapping a push opens its document; a document the person can no longer see shows a message instead.
 - A push to a tester never names the customer or the customer's name for a sample.

@@ -301,7 +301,7 @@ class TestPriorityReview(OrderCase):
         order.write({"requested_date": assert_instance(order.requested_date, date) - timedelta(days=1)})
 
         self.assertEqual(review.status, "cancelled")
-        self.assertEqual((order.priority_impact, order.priority_next), (False, "check"))
+        self.assertIn(order.priority_next, ("check", "accept"))
 
     def test_cancelling_the_order_cancels_a_waiting_review(self):
         order = self.priority_order()

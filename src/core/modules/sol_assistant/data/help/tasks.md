@@ -10,6 +10,8 @@ A task is work waiting for someone, with a deadline. Every step that waits on a 
 
 **Statuses.** Every task goes through the same statuses: open, assigned, in progress, then done or cancelled.
 
+**Duration.** A task records when it was first assigned to a person, by claiming or by an assignment, and, once done, the minutes from then to its completion. Moving it to another person keeps the first time.
+
 **When a task is done.** A task created by the system is done when its work is done, such as when the result it asked for is submitted. A task created by hand is marked done by its assignee. Done tasks move to the person's completed list.
 
 **Reassigning.** Moving a task to another department, or an assigned task to another person, needs a reason, which is kept on the task and in the audit trail. A testing task cannot move out of the department of its test's way of testing. The new assignee is notified, with the reason, unless they assigned it to themselves.

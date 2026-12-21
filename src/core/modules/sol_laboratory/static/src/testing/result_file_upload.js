@@ -318,15 +318,34 @@ export class ResultFileUpload extends Component {
       return;
     }
     const prefix = this.state.directory.length ? `${this.state.directory.join("/")}/` : "";
+    const uploadedPaths = [];
     this.state.busy = true;
     try {
       for (const file of files) {
-        await this.upload(record.resId, folder.id, prefix + file.name, file);
+        const path = prefix + file.name;
+        const upload = await this.upload(record.resId, folder.id, path, file);
+        if (upload && ["completed", "unchanged", "conflict"].includes(upload.status)) {
+          uploadedPaths.push(path);
+        }
       }
     } finally {
       this.state.busy = false;
       this.state.progress = "";
       await this.load();
+      // Auto-link files uploaded directly inside a result form so users don't have to click the link icon separately.
+      if (uploadedPaths.length) {
+        const toLink = (this.state.files || []).filter(
+          (item) => uploadedPaths.includes(item.path) && !this.isLinked(item),
+        );
+        if (toLink.length) {
+          await this.orm.call(
+            FILE_MODEL,
+            "action_link_to_result",
+            [toLink.map((item) => item.id)],
+            { context: { test_result_id: record.resId } },
+          );
+        }
+      }
       await record.load();
     }
   }
@@ -345,6 +364,7 @@ export class ResultFileUpload extends Component {
       upload = await call("file_upload_status", upload.id);
     }
     this.report(file, upload);
+    return upload;
   }
 
   async hash(file) {

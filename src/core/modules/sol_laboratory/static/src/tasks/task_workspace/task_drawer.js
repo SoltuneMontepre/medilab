@@ -106,6 +106,7 @@ export class TaskDrawer extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.action = useService("action");
         this.notification = useService("notification");
         this.state = proxy({
             loading: true,
@@ -293,6 +294,33 @@ export class TaskDrawer extends Component {
         } finally {
             this.state.busyAction = false;
         }
+    }
+
+    openBooking(bk) {
+        this.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: "medilab.machine.booking",
+            res_id: bk.id,
+            views: [[false, "form"]],
+            target: "current",
+        });
+    }
+
+    openBookingCalendar(bk) {
+        const domain = bk.machine_id ? [["machine_id", "=", bk.machine_id]] : [["id", "=", bk.id]];
+        this.action.doAction({
+            type: "ir.actions.act_window",
+            name: _t("Machine Calendar"),
+            res_model: "medilab.machine.booking",
+            view_mode: "calendar,list,form",
+            views: [
+                [false, "calendar"],
+                [false, "list"],
+                [false, "form"],
+            ],
+            domain,
+            target: "current",
+        });
     }
 
     async submitComment() {

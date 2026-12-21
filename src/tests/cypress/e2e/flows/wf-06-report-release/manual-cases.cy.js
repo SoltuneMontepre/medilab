@@ -217,7 +217,7 @@ describe("WF-06 manual test cases", () => {
       cy.reload();
       cy.get(".o_form_view .alert-warning").should(
         "contain.text",
-        "The report is approved, but VNPT SmartCA has not signed its PDF yet, so it is not issued: it cannot be delivered or downloaded",
+        "Approved — waiting for digital signature before issuing.",
       );
       cy.get(".o_field_widget[name=attachment_id]").should("not.exist");
       cy.get(".o_field_widget[name=digital_signature_id]").should("not.exist");
@@ -371,7 +371,7 @@ describe("WF-06 manual test cases", () => {
       cy.get(`${ACTIONS} button[name=action_withdraw]`).should("not.exist");
       cy.reload();
       cy.readRecord(report, ["status"]).its("status").should("eq", "draft");
-      cy.get(".o_form_view").should("be.visible").and("not.contain.text", "VNPT SmartCA has not signed its PDF yet");
+      cy.get(".o_form_view").should("be.visible").and("not.contain.text", "waiting for digital signature before issuing");
       cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
       cy.visit("/odoo/reports-to-sign");
       search(report.code);

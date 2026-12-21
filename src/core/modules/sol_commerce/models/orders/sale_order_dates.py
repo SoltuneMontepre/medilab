@@ -272,7 +272,10 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
         start = self.env[MODEL_TEST_REQUEST]._date_after_working_days(self.committed_date, -self.turnaround_days)
         zone = ZoneInfo(self.env.company.tz or "UTC")
         end_of_day = datetime.combine(start, time(23, 59, 59), tzinfo=zone)
-        return end_of_day.astimezone(ZoneInfo("UTC")).replace(tzinfo=None)
+        utc_deadline = end_of_day.astimezone(ZoneInfo("UTC")).replace(tzinfo=None)
+        if utc_deadline <= fields.Datetime.now():
+            return False
+        return utc_deadline
 
     def _latest_payment_deadline(self):
         return self._priority_payment_deadline() or super()._latest_payment_deadline()

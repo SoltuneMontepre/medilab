@@ -20,7 +20,7 @@
                 <button
                     name="action_receive"
                     type="object"
-                    string="Receive"
+                    string="Confirm Sample Received"
                     class="btn-primary btn-sm"
                     invisible="not can_receive"
                 />
@@ -38,13 +38,16 @@
                     <button
                         name="action_receive"
                         type="object"
-                        string="Receive"
+                        string="Confirm Sample Received"
                         class="btn-primary"
                         invisible="not can_receive"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="delivering,received" />
                 </header>
                 <sheet>
+                    <div class="alert alert-info mb-3" role="status" invisible="not can_receive">
+                        Press once the sample is in your department.
+                    </div>
                     <group>
                         <group>
                             <field name="sample_id" />

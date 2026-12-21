@@ -324,6 +324,8 @@ const messages = {
     en: "MediLab needs the camera to photograph the sample.",
   },
   "photo.shutter": { vi: "Chụp", en: "Take the photo" },
+  "photo.preview": { vi: "Ảnh vừa chụp", en: "The photo just taken" },
+  "photo.retake": { vi: "Chụp lại", en: "Retake" },
   "photo.kept": {
     vi: "Ảnh chưa gửi được nên vẫn lưu trên điện thoại. Gửi lại hoặc bỏ ảnh ở màn hình mẫu.",
     en: "The photo was not sent, so it stays on this phone. Send it again or discard it on the sample's screen.",

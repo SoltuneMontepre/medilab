@@ -124,12 +124,20 @@
                     invisible="order_status != 'submitted' or user_id"
                 />
                 <button
+                    name="%(sol_laboratory.action_medilab_issue_report)d"
+                    type="action"
+                    string="Report Issue"
+                    class="btn-outline-danger"
+                    context="{'default_request_id': test_request_id}"
+                    invisible="not test_request_id or order_status == 'cancelled'"
+                />
+                <button
                     name="action_send_quotation"
                     type="object"
                     string="Send quotation"
                     class="btn-primary"
                     context="{'medilab_quotation_dialog': True}"
-                    invisible="order_status in ('draft', 'submitted', 'confirmed', 'completed', 'cancelled') or quotation_follow_up and state != 'draft' or state == 'draft' and priority_request == 'requested'"
+                    invisible="order_status in ('draft', 'submitted', 'confirmed', 'completed', 'cancelled') or quotation_follow_up and state != 'draft' or state == 'draft' and priority_request == 'requested' or pending_amount &gt; 0"
                 />
                 <button
                     name="action_confirm_order"
@@ -253,7 +261,7 @@
                     class="o_medilab_priority_card o_medilab_feasibility_card"
                     role="alert"
                     groups="base.group_user"
-                    invisible="not can_perform_reason and not (in_time_reason and not priority_outcome) and not confirmation_warning"
+                    invisible="(not can_perform_reason and not (in_time_reason and not priority_outcome) and not confirmation_warning) or (state == 'draft' and not expected_collection_date and not confirmation_warning and not can_perform_causes)"
                 >
                     <span class="o_medilab_priority_card_icon o_medilab_tone_warning">
                         <i class="oi" data-icon="warning" title="Warning" aria-hidden="true" />
@@ -267,6 +275,7 @@
                         <field name="can_perform_causes" class="o_medilab_feasibility_causes fw-semibold" invisible="not can_perform_causes" />
                         <field name="confirmation_warning_causes" class="o_medilab_feasibility_causes" invisible="not confirmation_warning_causes" />
                         <field name="in_time_reason" class="o_medilab_priority_card_sentence" invisible="not in_time_reason or priority_outcome" />
+                        <widget name="medilab_jump_to_lines" target="missing" invisible="not can_perform_reason or can_perform_causes or state not in ('draft', 'sent')" />
                         <field name="way_setup_waiting" class="o_medilab_feasibility_waiting" invisible="not way_setup_waiting" />
                         <field name="way_setup_needed" invisible="1" />
                     </div>
@@ -312,7 +321,7 @@
             <!-- Each status says what it is about. -->
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
                 <!-- A rule under the statuses sets them apart from the fields. -->
-                <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-1 pb-3 mb-3 border-bottom">
+                <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 pb-2 mb-2 border-bottom">
                     <!-- A priority order without a priority request card says so among the statuses. -->
                     <div class="d-flex align-items-center gap-1 fw-semibold text-danger" invisible="priority_badge != 'priority' or priority_outcome">
                         <i class="oi" data-icon="flash_on" title="Priority Order" aria-hidden="true" />
@@ -391,10 +400,6 @@
                                 decoration-warning="priority_impact == 'safe_displacement'"
                                 decoration-danger="priority_impact in ('commitment_or_deadline_risk', 'infeasible')"
                             />
-                            <span class="o_medilab_priority_card_earliest" invisible="not priority_earliest_date or priority_stale or priority_request != 'requested'">
-                                <i class="oi" data-icon="event_available" title="Earliest date the laboratory can meet" aria-hidden="true" />
-                                Earliest date: <field name="priority_earliest_date" class="fw-semibold" />
-                            </span>
                         </div>
                         <field name="priority_outcome" class="o_medilab_priority_card_sentence" />
                         <div class="o_medilab_priority_card_note" invisible="not priority_review_note or priority_stale or priority_request != 'requested'">
@@ -449,10 +454,10 @@
                 <field name="test_request_id" readonly="1" invisible="not test_request_id" />
                 <field name="collection_locked" invisible="1" />
                 <field name="collection_method" readonly="collection_locked" invisible="collection_locked and not collection_method" />
-                <field name="collection_address" readonly="collection_locked" invisible="collection_method != 'pickup'" />
-                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
-                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
+                <field name="collection_address" class="o_medilab_compact_textarea" readonly="collection_locked" invisible="collection_method != 'pickup'" />
+                <field name="collection_note" class="o_medilab_compact_textarea" readonly="collection_locked" invisible="collection_locked and not collection_note" />
                 <field name="show_unpaid_warning" invisible="1" />
+                <field name="pending_amount" invisible="1" />
                 <field name="can_invoice_credit_order" invisible="1" />
                 <field name="can_record_collection" invisible="1" />
                 <field name="can_record_agreement" invisible="1" />
@@ -487,24 +492,41 @@
                 </div>
                 <field name="committed_date" readonly="1" />
                 <!-- The laboratory's answers; the banner above the sheet says why and what to do when one is not yes. -->
-                <div class="o_medilab_answers" colspan="2" groups="base.group_user" invisible="not can_perform and not in_time">
-                    <div class="o_medilab_answer" invisible="not can_perform">
-                        <div class="o_medilab_answer_line">
-                            <label for="can_perform" class="o_medilab_answer_label" />
-                            <field name="can_perform" widget="badge" decoration-success="can_perform == 'yes'" decoration-danger="can_perform == 'no'" decoration-warning="can_perform == 'unknown'" />
+                <div class="o_medilab_answers" colspan="2" groups="base.group_user" invisible="(not can_perform or can_perform == 'unknown') and (not in_time or in_time == 'unknown') and priority_request != 'requested'">
+                    <div class="fw-semibold small text-muted mb-1">Feasibility</div>
+                    <div class="o_medilab_answer" invisible="(not can_perform or can_perform == 'unknown') and (not in_time or in_time == 'unknown')">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <span class="o_medilab_answer_label">Standard schedule</span>
+                            <field name="in_time" widget="badge" decoration-success="in_time == 'yes'" decoration-danger="in_time == 'no'" decoration-warning="in_time == 'unknown'" invisible="in_time == 'unknown' or (priority_outcome and in_time == 'no' and priority_impact != 'infeasible')" />
+                            <field name="can_perform" widget="badge" decoration-success="can_perform == 'yes'" decoration-danger="can_perform == 'no'" decoration-warning="can_perform == 'unknown'" invisible="in_time != 'unknown' and not (priority_outcome and in_time == 'no' and priority_impact != 'infeasible')" />
                         </div>
                     </div>
-                    <div class="o_medilab_answer" invisible="not in_time">
-                        <div class="o_medilab_answer_line">
-                            <label for="in_time" class="o_medilab_answer_label" />
-                            <field name="in_time" widget="badge" decoration-success="in_time == 'yes'" decoration-danger="in_time == 'no'" decoration-warning="in_time == 'unknown'" invisible="priority_outcome and in_time == 'no' and priority_impact != 'infeasible'" />
-                            <span class="badge rounded-pill text-bg-warning" invisible="not priority_outcome or in_time != 'no' or priority_impact == 'infeasible'">Requires priority</span>
+                    <div class="o_medilab_answer" invisible="priority_request != 'requested'">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <span class="o_medilab_answer_label">Priority date</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <field
+                                    name="priority_impact"
+                                    widget="badge"
+                                    invisible="not priority_impact or priority_stale"
+                                    decoration-success="priority_impact == 'no_impact'"
+                                    decoration-warning="priority_impact == 'safe_displacement'"
+                                    decoration-danger="priority_impact in ('commitment_or_deadline_risk', 'infeasible')"
+                                />
+                                <span class="badge rounded-pill text-bg-warning" invisible="priority_impact and not priority_stale">Not yet assessable</span>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-1" invisible="not priority_earliest_date or priority_stale">
+                            <span class="o_medilab_answer_label text-nowrap">Earliest</span>
+                            <field name="priority_earliest_date" class="fw-semibold text-end flex-grow-0" style="width: auto;" />
                         </div>
                     </div>
                 </div>
-                <field name="collection_note" readonly="collection_locked" invisible="collection_locked and not collection_note" />
+                <field name="expected_collection_date" readonly="collection_locked" required="state == 'draft' and not collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today', 'max_date': 'requested_date'}" />
+                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation mark or the mark of a registration or designation.
+                    <widget name="medilab_jump_to_lines" target="unmarked" />
                 </div>
                 <div class="text-warning" colspan="2" groups="base.group_user" invisible="not waiting_agreement_count">
                     <field name="waiting_agreement_count" class="d-inline" /> tests wait for the customer's agreement to a later date; they would finish on <field name="waiting_agreement_day" class="d-inline" />.
@@ -737,51 +759,53 @@
             </xpath>
             <xpath expr="//page[@name='order_lines']" position="before">
                 <page string="Request Details" name="request_details">
-                    <group string="Customer Request">
+                    <group string="Customer Request" class="o_medilab_request_section">
                         <group>
                             <field name="testing_fields" readonly="1" />
+                            <field
+                                name="purpose"
+                                class="o_medilab_purpose_textarea"
+                                placeholder="e.g. Regulatory compliance, internal QC, product release"
+                                readonly="order_status in ('confirmed', 'completed', 'cancelled')"
+                            />
                             <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field
+                                name="return_note"
+                                class="o_medilab_compact_textarea"
+                                placeholder="How and where to return unused samples"
+                                invisible="not return_untested"
+                                required="return_untested"
+                                readonly="order_status in ('confirmed', 'completed', 'cancelled')"
+                            />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <label for="delivery_method" />
-                            <div class="d-flex align-items-center gap-2">
-                                <field name="delivery_method" required="1" nolabel="1" class="flex-fill" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                                <label for="printed_copies" class="text-muted small mb-0 text-nowrap" />
-                                <field name="printed_copies" nolabel="1" style="width: 4.5rem;" class="flex-shrink-0 text-center" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            </div>
-                        </group>
-                        <group invisible="not return_untested and delivery_method == 'in_person'" colspan="2">
-                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                        </group>
-                        <group>
-                            <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                        </group>
-                        <group>
-                            <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="delivery_method" widget="radio" options="{'horizontal': true}" class="o_medilab_segmented" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field
+                                name="delivery_address"
+                                class="o_medilab_compact_textarea"
+                                placeholder="Address, e-mail, or delivery details"
+                                invisible="delivery_method == 'in_person'"
+                                required="delivery_method != 'in_person'"
+                                readonly="order_status in ('confirmed', 'completed', 'cancelled')"
+                            />
+                            <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
-                    <div class="d-flex align-items-center gap-2 mt-4 mb-2 px-1" invisible="order_status in ('confirmed', 'completed', 'cancelled')">
-                        <button
-                            name="action_fill_parties_from_customer"
-                            type="object"
-                            string="Copy from Customer"
-                            icon="content_copy"
-                            class="btn-secondary"
+                    <group string="Customer Note" class="mt-3 o_medilab_request_section">
+                        <field
+                            name="customer_note"
+                            nolabel="1"
+                            colspan="2"
+                            class="o_medilab_compact_textarea o_medilab_optional_note"
+                            placeholder="Optional instructions or notes from the customer"
+                            readonly="order_status in ('confirmed', 'completed', 'cancelled')"
                         />
-                        <button
-                            name="action_copy_report_party_to_invoice"
-                            type="object"
-                            string="Same as Report Party"
-                            icon="arrow_forward"
-                            class="btn-secondary"
-                        />
-                    </div>
-                    <group class="mt-2">
+                    </group>
+                    <group class="mt-4">
                         <group string="On the Report">
                             <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_address" string="Address" class="o_medilab_compact_textarea" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
@@ -789,7 +813,7 @@
                         </group>
                         <group string="On the Invoice">
                             <field name="invoice_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="invoice_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_address" string="Address" class="o_medilab_compact_textarea" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="invoice_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="invoice_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="invoice_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />

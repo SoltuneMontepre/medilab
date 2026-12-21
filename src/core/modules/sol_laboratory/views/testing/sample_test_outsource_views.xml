@@ -4,16 +4,33 @@
         <field name="name">medilab.sample.test.outsource.form</field>
         <field name="model">medilab.sample.test.outsource</field>
         <field name="arch" type="xml">
-            <form>
-                <p>The test leaves the machine queue and joins the draft dispatch to the subcontractor of the way of testing.</p>
-                <p invisible="outsourcing_suggested or moving">No outsourcing suggestion: give the reason for outsourcing the test straight away.</p>
-                <p invisible="not moving">No dispatch holds the outsourced test any more: choose the subcontractor it moves to.</p>
+            <form class="o_ml_sample_test_outsource_form">
+                <p invisible="is_bulk">The test leaves the machine queue and joins the draft dispatch to the subcontractor of the way of testing.</p>
+                <p invisible="not is_bulk">
+                    <field name="bulk_count" class="d-inline fw-bold" readonly="1" /> tests leave the machine queue and join the draft dispatch to their subcontractor.
+                </p>
+                <p class="text-muted" invisible="outsourcing_suggested or moving">No outsourcing suggestion: give the reason for outsourcing the test straight away.</p>
+                <p class="text-muted" invisible="not moving">No dispatch holds the outsourced test any more: choose the subcontractor it moves to.</p>
+                <field name="sample_test_id" invisible="1" />
+                <field name="extra_sample_test_ids" invisible="1" />
+                <field name="is_bulk" invisible="1" />
+                <field name="outsourcing_suggested" invisible="1" />
+                <field name="moving" invisible="1" />
+                <field name="outsourcing_method_ids" invisible="1" />
+                <field name="line_ids" class="mb-3">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="sample_test_id" column_invisible="1" force_save="1" />
+                        <field name="outsourcing_method_ids" column_invisible="1" />
+                        <field name="sample_code" readonly="1" />
+                        <field name="parameter_id" readonly="1" />
+                        <field name="parameter_method_id" options="{'no_create': True, 'no_open': True}" />
+                        <field name="method_id" readonly="1" optional="show" />
+                        <field name="subcontractor_id" readonly="1" />
+                        <field name="status" readonly="1" widget="badge" optional="hide" />
+                    </list>
+                </field>
                 <group>
-                    <field name="sample_test_id" invisible="1" />
-                    <field name="outsourcing_suggested" invisible="1" />
-                    <field name="moving" invisible="1" />
-                    <field name="outsourcing_method_ids" invisible="1" />
-                    <field name="parameter_method_id" options="{'no_create': True}" />
+                    <field name="parameter_method_id" options="{'no_create': True}" invisible="is_bulk" />
                     <field name="reason" invisible="outsourcing_suggested or moving" required="not outsourcing_suggested and not moving" />
                 </group>
                 <footer>

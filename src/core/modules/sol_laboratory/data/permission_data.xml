@@ -205,6 +205,11 @@
         <field name="document_model">medilab.test.request</field>
         <field name="action">edit</field>
     </record>
+    <record id="permission_test_request_cancel_all" model="medilab.permission">
+        <field name="name">Cancel test requests</field>
+        <field name="document_model">medilab.test.request</field>
+        <field name="action">cancel</field>
+    </record>
     <record id="permission_sample_read_all" model="medilab.permission">
         <field name="name">Read samples</field>
         <field name="document_model">medilab.sample</field>

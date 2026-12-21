@@ -74,14 +74,9 @@ class TestBookingBook(PlanProposesOnly, SchedulingCase):
             [(row["person"], row["booked_by"]) for row in data["bookings"]], [(self.tester.name, self.head.name)]
         )
 
-    def test_the_head_gives_a_reason_to_book_for_another_tester(self):
+    def test_the_head_can_book_for_another_tester_with_or_without_a_reason(self):
         self.testing_task(self.test, self.tester)
         booking = self.test.booking_ids
-
-        with self.assertRaisesRegex(UserError, "Give a reason"):
-            self.book(
-                booking, self.head.user_id, person_id=self.other_tester.id, machine_id=self.fast.id, starts_at=LATER
-            )
 
         self.book(
             booking,

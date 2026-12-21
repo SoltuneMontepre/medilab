@@ -27,6 +27,22 @@
         <xpath expr="//Layout" position="after">
             <t t-call="sol_laboratory.TaskViewDrawerHost"/>
         </xpath>
+        <xpath expr="//t[@t-component='this.props.Renderer']" position="before">
+            <div t-if="this.showsRequestOrder" class="o_ml_tw_req_order" role="group" aria-label="Order of the test requests">
+                <span class="o_ml_tw_req_order_label">Requests</span>
+                <div class="btn-group btn-group-sm">
+                    <t t-foreach="this.requestOrderOptions" t-as="option" t-key="option.value">
+                        <button type="button" class="btn"
+                                t-att-class="this.requestOrderActive and option.value === this.requestOrder.value ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-aria-pressed="this.requestOrderActive and option.value === this.requestOrder.value ? 'true' : 'false'"
+                                t-on-click="() => this.setRequestOrder(option.value)">
+                            <i class="oi me-1" t-att-data-icon="option.icon" aria-hidden="true"/>
+                            <span t-out="option.label"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+        </xpath>
     </t>
 
     <t t-name="sol_laboratory.TaskKanbanView" t-inherit="web.KanbanView" t-inherit-mode="primary">
@@ -53,6 +69,75 @@
         </xpath>
         <xpath expr="//Layout" position="after">
             <t t-call="sol_laboratory.TaskViewDrawerHost"/>
+        </xpath>
+    </t>
+
+    <t t-name="sol_laboratory.TaskListRenderer.RequestChips">
+        <span class="o_ml_tw_req">
+            <button t-if="request.canOpen" type="button" class="btn btn-link o_ml_tw_req_open"
+                    t-att-data-tooltip="request.openLabel" t-att-aria-label="request.openLabel"
+                    t-on-click.stop="() => this.openRequest(request.id)">
+                <i class="oi" data-icon="north_east" aria-hidden="true"/>
+            </button>
+            <span t-if="request.waiting" class="o_ml_tw_req_waiting" t-att-data-tooltip="request.waitingLabel">
+                <i class="oi" data-icon="notifications_active" aria-hidden="true"/>
+                <span t-out="request.waitingLabel"/>
+            </span>
+            <span class="o_ml_tw_req_progress" t-att-class="{ o_ml_tw_req_complete: request.complete }"
+                  t-att-data-tooltip="request.progressLabel">
+                <span class="o_ml_tw_req_bar" role="progressbar" t-att-aria-label="request.progressLabel"
+                      aria-valuemin="0" t-att-aria-valuemax="request.total" t-att-aria-valuenow="request.done">
+                    <span class="o_ml_tw_req_fill" t-attf-style="width: {{ request.percent }}%"/>
+                </span>
+                <i t-if="request.complete" class="oi" data-icon="check_circle" aria-hidden="true"/>
+                <span class="o_ml_tw_req_count"><t t-out="request.done"/>/<t t-out="request.total"/></span>
+            </span>
+            <span t-if="request.dueText" class="o_ml_tw_dl_chip" t-att-class="'o_ml_tw_dl_' + request.dueTone"
+                  t-att-data-tooltip="request.dueFull">
+                <i class="oi" t-att-data-icon="request.dueIcon" aria-hidden="true"/>
+                <span t-out="request.dueText"/>
+            </span>
+            <span t-if="request.requested" class="o_ml_tw_req_date" t-att-data-tooltip="request.requestedFull">
+                <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                <span t-out="request.requested"/>
+            </span>
+        </span>
+    </t>
+
+    <t t-name="sol_laboratory.TaskListRenderer.GroupRow" t-inherit="web.ListRenderer.GroupRow" t-inherit-mode="primary">
+        <xpath expr="//span[hasclass('ms-3')]" position="attributes">
+            <attribute name="t-if">!this.groupRequestInfo(group)</attribute>
+        </xpath>
+        <xpath expr="//span[hasclass('ms-3')]" position="after">
+            <t t-set="request" t-value="this.groupRequestInfo(group)"/>
+            <t t-if="request" t-call="sol_laboratory.TaskListRenderer.RequestChips"/>
+        </xpath>
+    </t>
+
+    <t t-name="sol_laboratory.TaskListRenderer.Rows" t-inherit="web.ListRenderer.Rows" t-inherit-mode="primary">
+        <xpath expr="//t[@t-foreach='list.records']/t[@t-call]" position="attributes">
+            <attribute name="t-if">!(run and this.isRunFolded(run))</attribute>
+        </xpath>
+        <xpath expr="//t[@t-foreach='list.records']/t[@t-call]" position="before">
+            <t t-set="run" t-value="this.requestRuns(list)[record.id]"/>
+            <tr t-if="run and run.first" class="o_group_header o_group_has_content cursor-pointer o_ml_tw_req_head"
+                t-att-class="{ o_group_open: !this.isRunFolded(run) }"
+                t-on-click="() => this.toggleRun(run)">
+                <td t-if="this.hasSelectors" class="o_list_record_selector user-select-none" t-on-click.stop="() => this.toggleRunSelection(run)" tabindex="-1">
+                    <CheckBox value="this.isRunSelected(run)" onChange.alike="() => this.toggleRunSelection(run)" />
+                </td>
+                <th class="o_group_name fs-6 fw-bold" tabindex="0"
+                    t-att-colspan="this.nbCols - (this.hasSelectors ? 1 : 0)"
+                    t-att-aria-expanded="this.isRunFolded(run) ? 'false' : 'true'"
+                    t-on-keydown="(ev) => this.onRunKeydown(ev, run)">
+                    <div class="d-flex align-items-center">
+                        <span class="o_group_caret oi oi-fw me-1" t-att-data-icon="this.isRunFolded(run) ? 'arrow_right' : 'arrow_drop_down'"/>
+                        <t t-set="request" t-value="this.requestInfo(run.id, run.name)"/>
+                        <span t-out="request?.name or run.name"/>
+                        <t t-if="request" t-call="sol_laboratory.TaskListRenderer.RequestChips"/>
+                    </div>
+                </th>
+            </tr>
         </xpath>
     </t>
 

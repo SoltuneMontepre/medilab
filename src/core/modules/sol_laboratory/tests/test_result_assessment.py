@@ -184,7 +184,7 @@ class TestResultAssessment(ResultCase):
         )
 
         self.assertIs(result.value, False)
-        self.assertFalse(result.result_kind)
+        self.assertEqual(result.result_kind, "measured")
         self.assertFalse(result.value_display)
         self.assertFalse(result.check_preview)
         with self.assertRaises(UserError):
