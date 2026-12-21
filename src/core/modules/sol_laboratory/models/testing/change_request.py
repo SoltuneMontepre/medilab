@@ -145,8 +145,9 @@ class ChangeRequest(models.Model, ChangeRequestBase):
         ):
             raise UserError(self.env._("%s already has an open change request.", document.sudo().display_name))
         report_request = self.env[MODEL_CHANGE_REQUEST]
+        corrector_id = False
         if document_model == MODEL_TEST_RESULT:
-            corrector = document.sudo()._checked_corrector(corrector)
+            corrector_id = document.sudo()._checked_corrector(corrector).id
             report_request = self.env[MODEL_TEST_REPORT]._correction_request(document, requested_change, reason, person)
         request = self.sudo().create(
             {
@@ -156,7 +157,7 @@ class ChangeRequest(models.Model, ChangeRequestBase):
                 "requested_change": requested_change,
                 "reason": reason,
                 "report_change_request_id": report_request.id,
-                "corrector_id": corrector.id if document_model == MODEL_TEST_RESULT else False,
+                "corrector_id": corrector_id,
             }
         )
         return request.with_env(self.env)
