@@ -88,7 +88,7 @@
                         string="Record Delivery"
                         class="btn-primary"
                         invisible="not can_record_delivery"
-                        groups="sol_laboratory.group_permission_test_report_deliver_all,sol_laboratory.group_permission_test_report_sign_all"
+                        groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
                     <button
                         name="action_retry_digital_signing"
@@ -135,7 +135,7 @@
                         class="btn-primary"
                         context="{'default_document_model': 'medilab.test.report', 'default_document_id': id}"
                         invisible="not change_request_raisable"
-                        groups="sol_laboratory.group_permission_test_report_deliver_all,sol_laboratory.group_permission_test_report_sign_all"
+                        groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
                     <button
                         name="%(action_medilab_issue_report)d"

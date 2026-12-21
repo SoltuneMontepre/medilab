@@ -161,7 +161,7 @@ class ReportCase(ResultCase):
         report._prepare_pdf()
         return report._candidate()
 
-    def signing_tasks(self, report, status="assigned"):
+    def signing_tasks(self, report, status="open"):
         return self.report_tasks(report, "sign", status)
 
     def report_tasks(self, report, action, status="open"):

@@ -108,7 +108,7 @@ class TestPriorityReview(OrderCase):
             (review.status, order.priority_review_status, order.priority_next), ("pending", "pending", "wait")
         )
         task = self.env[MODEL_TASK].search([("document_model", "=", review._name), ("document_id", "=", review.id)])
-        self.assertEqual(task.status, "assigned")
+        self.assertEqual(task.status, "open")
 
         self.approve(review, IMPACT_SAFE)
         self.assertEqual((review.status, order.priority_next), ("approved", "accept"))

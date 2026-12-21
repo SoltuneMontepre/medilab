@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -418,7 +418,7 @@ class TaskReassignLine(models.TransientModel):
     def _compute_can_outsource(self):
         for line in self:
             task = line.task_id._origin or line.task_id
-            test = getattr(task, "sample_test_id", False)
+            test: Any = getattr(task, "sample_test_id", None)
             eligible = bool(test and test.can_outsource)
             line.can_outsource = eligible
             line.outsource_state = "eligible" if eligible else ("in_house" if test else False)
@@ -427,7 +427,7 @@ class TaskReassignLine(models.TransientModel):
         """Open the Outsource wizard for this specific row's testing task."""
         self.ensure_one()
         task = self.task_id._origin or self.task_id
-        test = getattr(task, "sample_test_id", False)
+        test: Any = getattr(task, "sample_test_id", None)
         return test.action_open_outsource()
 
 
