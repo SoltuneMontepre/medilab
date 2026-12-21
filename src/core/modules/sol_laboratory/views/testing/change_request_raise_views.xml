@@ -43,10 +43,7 @@
                             />
                         </list>
                     </field>
-                    <p class="text-muted small">
-                        Tick every result to correct, say what to change in each and who corrects it once the request is
-                        approved.
-                    </p>
+                    <p class="text-muted small">Tick every result to correct, say what to change in each and who corrects it once the request is approved.</p>
                 </div>
                 <group>
                     <field name="requested_change" placeholder="What to change, such as the value or the conclusion" />

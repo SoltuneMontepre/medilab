@@ -1,5 +1,4 @@
 from datetime import datetime
-from types import SimpleNamespace
 
 from psycopg2 import IntegrityError
 
@@ -9,6 +8,7 @@ from odoo.tools import mute_logger
 
 from .statistics_case import DUE, StatisticsCase
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
     MODEL_TESTING_STATISTIC,
     MODEL_TESTING_STATISTIC_PERIOD,
 )
@@ -96,7 +96,9 @@ class TestTestingStatistics(StatisticsCase):
     def test_a_correction_is_no_retest_and_leaves_the_first_approval(self):
         october = self.statistics()
 
-        version = self.lead._new_version(SimpleNamespace(requested_change="Report the value in µg/L."))
+        version = self.lead._new_version(
+            self.env[MODEL_CHANGE_REQUEST].new({"requested_change": "Report the value in µg/L."})
+        )
 
         self.assertEqual(version.replaces_id, self.lead)
         self.assertEqual(self.statistics(), october)
