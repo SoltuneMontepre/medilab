@@ -115,7 +115,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | Route | Does |
 | ----- | ---- |
 | `GET /tasks/today` | The person's day, from `get_dashboard_data()`, each task with the actions `GET /tasks/{task_id}` gives |
-| `GET /tasks?list=open\|finished\|queue&after=&limit=` | The person's open tasks, soonest deadline first; their finished tasks, latest first; or the tasks waiting in the queues they can claim from |
+| `GET /tasks?list=open\|finished\|queue&after=&limit=` | The person's open tasks, newest first; their finished tasks, latest done first; or the tasks waiting in the queues they can claim from, newest first |
 | `GET /tasks/{task_id}` | The task, its document's code and screen, and the actions the person may take on it |
 | `POST /tasks` | Creates a task by hand with a name, a note, an assignee and a deadline |
 | `POST /tasks/{task_id}/claim`, `/start`, `/done` | `action_claim()`, `action_start()`, `action_done()` |
@@ -124,7 +124,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `POST /tasks/{task_id}/assign` | Assigns or reassigns the task to a person or a department, with a reason when it moves away; a testing task stays in the department of its way of testing |
 | `GET /tasks/assignees?q=` | The people and departments the person may give a task to |
 
-- The lists search the person's tasks with `is_mine` and `in_my_queue`, as the web's to-do list and queues do, so both show the same tasks in the same order. A page's `next_after` is how many tasks the pages before it gave.
+- The lists search the person's tasks with `is_mine` and `in_my_queue`, as the web's to-do list and queues do, so both show the same tasks. The open tasks and the queues are ordered by `create_date desc, id desc` and the finished tasks by `done_at desc, id desc`, so a page never repeats or skips a task. A page's `next_after` is how many tasks the pages before it gave.
 - The actions of a task are the buttons the web's form shows the person: claim while it waits in their queue, start while it is theirs and assigned, unless it is the testing task of an outsourced test, mark done while it is theirs and not a collection task, `arrive` and `fail` on their collection task as below, and assign with the permission to edit it. The day gives each task the same actions, and the Tasks tab shows the first of them, so it never offers what the task's screen hides. `GET /me` says whether the person may create and assign tasks, from the same permissions, so the app shows the screens only with them.
 - A task's document is the one it opens, as `opened_document()` gives it: a document whose model defines `_mobile_opened()` opens the record that method gives, so a department receipt task, whose document is a sample handover, opens the handover's sample on the `sample` screen, where the department records the receipt, and the task screen's title is the sample's lab code. Calendar events open their documents the same way.
 - A testing task gives its method's steps from `method_step_ids`: each step's minutes, instruction, note and location. A collection task gives its planned start and end, the samples it is for, which are its sample or its test request's samples as the person may read them, each with its status and whether staff recorded it at the site, their sampling locations as its place, and, once started, the handover record of the trip (`handover_record_id`): its draft, or once signed, the latest signed record of the trip, so the task keeps opening it.
@@ -235,7 +235,8 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 - **Ending the trip.** `POST /tasks/{task_id}/done` on a collection task is refused with `action_refused`, and `actions.done` is false for it. `POST /tasks/{task_id}/collection-failed`, offered by the task's `fail` action to its assignee while it is started and the trip has no signed record, takes a `reason`; a blank one is refused with `action_refused`. It puts the trip's samples back to expected, deletes its draft record, cancels the task with the reason in `cancel_reason`, and notifies the order's salesperson.
 - Photos are the sample's `photo_ids`, which only a person who reads every test request reads. The sample's answer says with `can_add_photos` whether the person reads them and may change the sample, which attaching one needs; the app shows photos only then, so a tester never sees them. A tester's list is empty, a tester's download answers `not_found`, and a tester's photo is refused with `permission_denied`.
 - A photo is sent as a JPEG or PNG in base64, at most 10 MiB once decoded. It is attached with the person's rights and keeps the phone it was taken on and its `Idempotency-Key`.
-- **On the phone first.** The app keeps each photo the camera takes in its own folder before sending it, under a key it generates once. A photo MediLab did not get, with no connection or refused, stays on the phone and the sample's screen lists it, to send again with the same key or to discard.
+- **Seen before sent.** After the shutter the app shows the photo in the camera's frame with Send and Retake. Retake drops it and shows the camera again; nothing is kept or sent before Send.
+- **On the phone first.** On Send the app keeps the photo in its own folder before sending it, under a key it generates once. A photo MediLab did not get, with no connection or refused, stays on the phone and the sample's screen lists it, to send again with the same key or to discard.
 
 ### Handover records
 

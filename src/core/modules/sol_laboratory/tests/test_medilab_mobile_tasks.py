@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests import tagged
+from odoo.tools import SQL
 
 from .laboratory_api_case import LaboratoryApiCase
 from .laboratory_files_case import PASSWORD
@@ -75,22 +76,30 @@ class TestMedilabMobileTasks(LaboratoryApiCase, TaskCase):
         """The tasks of the web's list as the person sees it."""
         return self.as_person(self.tasks, person).search(domain, order=order).ids
 
+    def created_at(self, task, when):
+        """Date the task's creation, which is otherwise the time of the test's transaction."""
+        self.env.flush_all()
+        self.env.cr.execute(SQL("UPDATE medilab_task SET create_date = %s WHERE id = %s", when, task.id))
+        self.env.invalidate_all()
+
     # The day and the lists
 
-    def test_the_open_list_shows_the_web_open_tasks_soonest_deadline_first(self):
+    def test_the_open_list_shows_the_web_open_tasks_newest_first(self):
         now = fields.Datetime.now()
+        overdue = self.create_by_hand(self.chemist, deadline=now - timedelta(days=1))
         later = self.create_by_hand(self.chemist, deadline=now + timedelta(days=3))
         sooner = self.create_by_hand(self.chemist, deadline=now + timedelta(hours=2))
-        overdue = self.create_by_hand(self.chemist, deadline=now - timedelta(days=1))
         started = self.create_by_hand(self.chemist, deadline=now + timedelta(days=1), status="in_progress")
         self.create_by_hand(self.chemist, status="done", done_at=now)
         self.create_by_hand(self.chemist, status="cancelled")
         self.create_by_hand(self.second_chemist)
+        for days, task in enumerate((started, overdue, later, sooner)):
+            self.created_at(task, now - timedelta(days=days))
 
         listed = self.answered(self.on_phone(self.chemist, "GET", "/tasks?list=open"))
 
-        self.assertEqual(self.ids(listed["tasks"]), [overdue.id, sooner.id, started.id, later.id])
-        self.assertEqual(self.ids(listed["tasks"]), self.web(self.chemist, WEB_OPEN))
+        self.assertEqual(self.ids(listed["tasks"]), [started.id, overdue.id, later.id, sooner.id])
+        self.assertEqual(set(self.ids(listed["tasks"])), set(self.web(self.chemist, WEB_OPEN)))
         self.assertIsNone(listed["next_after"])
         self.assertEqual(listed["tasks"][0]["assignee"], self.chemist.name)
 
@@ -102,24 +111,27 @@ class TestMedilabMobileTasks(LaboratoryApiCase, TaskCase):
             self.on_phone(self.chemist, "GET", f"/tasks?list=open&limit=2&after={first['next_after']}")
         )
 
-        self.assertEqual(self.ids(first["tasks"] + second["tasks"]), [task.id for task in tasks])
+        self.assertEqual(len(first["tasks"]), 2)
+        self.assertEqual(self.ids(first["tasks"] + second["tasks"]), [task.id for task in reversed(tasks)])
         self.assertIsNone(second["next_after"])
         self.assertApiRefused(INVALID_REQUEST, self.on_phone(self.chemist, "GET", "/tasks?list=all"))
         self.assertApiRefused(INVALID_REQUEST, self.on_phone(self.chemist, "GET", "/tasks"))
 
-    def test_the_finished_list_and_the_queue_are_the_web_ones(self):
+    def test_the_finished_list_and_the_queue_hold_the_web_tasks(self):
         now = fields.Datetime.now()
         older = self.create_by_hand(self.chemist, status="done", done_at=now - timedelta(days=2))
         newer = self.create_by_hand(self.chemist, status="done", done_at=now - timedelta(hours=1))
-        queued = self.receive_sample(self.chemistry)
+        queued_last = self.receive_sample(self.chemistry)
+        queued_first = self.receive_sample(self.chemistry)
         self.receive_sample(self.microbiology)
+        self.created_at(queued_first, now - timedelta(days=1))
 
         finished = self.answered(self.on_phone(self.chemist, "GET", "/tasks?list=finished"))
         queue = self.answered(self.on_phone(self.chemist, "GET", "/tasks?list=queue"))
 
         self.assertEqual(self.ids(finished["tasks"]), [newer.id, older.id])
-        self.assertEqual(self.ids(queue["tasks"]), [queued.id])
-        self.assertEqual(self.ids(queue["tasks"]), self.web(self.chemist, WEB_QUEUE))
+        self.assertEqual(self.ids(queue["tasks"]), [queued_last.id, queued_first.id])
+        self.assertEqual(set(self.ids(queue["tasks"])), set(self.web(self.chemist, WEB_QUEUE)))
         self.assertEqual(set(self.ids(finished["tasks"])), set(self.web(self.chemist, WEB_FINISHED)))
 
     def test_the_day_is_the_one_the_tasks_app_opens_on(self):

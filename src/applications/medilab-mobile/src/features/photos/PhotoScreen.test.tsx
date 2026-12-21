@@ -35,11 +35,41 @@ describe("PhotoScreen", () => {
     jest.mocked(useLocalSearchParams).mockReturnValue({ id: "42", code: "PTN.2026.0042" });
   });
 
+  it("shows the photo taken and neither keeps nor sends it until the person sends it", async () => {
+    const mediLab = fakeMediLab({ status: 200, body: SENT });
+    await renderSignedIn(<PhotoScreen />);
+
+    await fireEvent.press(await screen.findByTestId("photo-shutter"));
+
+    expect(screen.getByTestId("photo-preview")).toBeOnTheScreen();
+    expect(screen.getByTestId("photo-send")).toBeOnTheScreen();
+    expect(screen.queryByTestId("photo-shutter")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("camera")).not.toBeOnTheScreen();
+    expect(mediLab.sent).toEqual([]);
+    expect(unsentFiles()).toEqual([]);
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
+  it("drops the photo taken and shows the camera again on Retake", async () => {
+    const mediLab = fakeMediLab({ status: 200, body: SENT });
+    await renderSignedIn(<PhotoScreen />);
+
+    await fireEvent.press(await screen.findByTestId("photo-shutter"));
+    await fireEvent.press(screen.getByTestId("photo-retake"));
+
+    expect(screen.getByTestId("camera")).toBeOnTheScreen();
+    expect(screen.getByTestId("photo-shutter")).toBeOnTheScreen();
+    expect(screen.queryByTestId("photo-preview")).not.toBeOnTheScreen();
+    expect(mediLab.sent).toEqual([]);
+    expect(unsentFiles()).toEqual([]);
+  });
+
   it("sends the photo to the sample with its own Idempotency-Key and leaves nothing on the phone", async () => {
     const mediLab = fakeMediLab({ status: 200, body: SENT });
     await renderSignedIn(<PhotoScreen />);
 
     await fireEvent.press(await screen.findByTestId("photo-shutter"));
+    await fireEvent.press(screen.getByTestId("photo-send"));
 
     expect(mediLab.sent[0]).toMatchObject({
       method: "POST",
@@ -57,6 +87,7 @@ describe("PhotoScreen", () => {
     await renderSignedIn(<PhotoScreen />);
 
     await fireEvent.press(await screen.findByTestId("photo-shutter"));
+    await fireEvent.press(screen.getByTestId("photo-send"));
 
     expect(
       await screen.findByText(
@@ -74,6 +105,7 @@ describe("PhotoScreen", () => {
     await renderSignedIn(<PhotoScreen />);
 
     await fireEvent.press(await screen.findByTestId("photo-shutter"));
+    await fireEvent.press(screen.getByTestId("photo-send"));
 
     expect(await screen.findByText("Ảnh tối đa 10 MiB.")).toBeOnTheScreen();
     expect(unsentFiles()).toHaveLength(2);
