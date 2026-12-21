@@ -120,6 +120,19 @@ class TestChangeRequestResult(ChangeRequestCase):
             (task.assignee_id, task.status, task.department_id), (self.env[MODEL_PERSON], "open", self.department)
         )
 
+    def test_a_result_nobody_held_still_offers_the_departments_people(self):
+        result = self.complete()
+        held = self.test._latest_testing_task()
+        self.env.cr.execute("UPDATE medilab_task SET assignee_id = NULL WHERE id = %s", [held.id])
+        held.invalidate_recordset(["assignee_id"])
+
+        wizard = self.open_dialog(result, self.tester)
+
+        self.assertFalse(wizard.corrector_choice_id)
+        offered = self.env[MODEL_CHANGE_REQUEST_CORRECTOR].with_user(self.tester.user_id).search([])
+        people = self.env[MODEL_PERSON].search([("department_id", "=", self.department.id)])
+        self.assertEqual(offered.person_id, people)
+
     def test_the_new_version_is_signed_again_and_reported_in_place_of_the_old_one(self):
         result = self.complete()
         request = self.raise_on(result)

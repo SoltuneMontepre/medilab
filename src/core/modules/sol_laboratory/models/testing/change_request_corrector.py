@@ -44,7 +44,7 @@ class ChangeRequestCorrector(models.TransientModel, ChangeRequestCorrectorBase):
 
     @api.model
     def _choice(self, department, person):
-        """The current user's choice of the person in the department; empty without a person."""
-        if not person:
-            return self.browse()
-        return self._offer(department).filtered(lambda choice: choice.person_id == person)[:1]
+        """The current user's choice of the person in the department, after offering every person of it; empty without
+        a person."""
+        offered = self._offer(department)
+        return offered.filtered(lambda choice: person and choice.person_id == person)[:1]
