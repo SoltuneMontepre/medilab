@@ -14,6 +14,10 @@ The lab head keeps the list of parameters each person may test, signs reports an
 - Approves, moves and cancels the machine bookings of every department, approves or refuses, with a reason, the moves testers ask for their reserved bookings, which nobody else decides, and approves or rejects the moves of its plan revisions. Anyone who edits the bookings of every department pulls a scheduled booking or a whole run earlier on the planning board; a head of department does not.
 - Approves and rejects the results of every department, except the results they entered, changes a due date or priority, asks for a sample again, creates a sample's folders and assesses an interrupted result.
 
+## Test reports
+
+- Signs a test report at the last level without an authenticator code while digital signing is on, and issues it with their code when VNPT SmartCA fails. Issues a report pending digital signing with **Issue with Signing Code**, which only a holder of the Lab Head role of the report's last level who may sign reports sees.
+
 ## Accreditation
 
 - Unlocks, with a reason, the in-house sample tests of every department that are outside the accreditation scope. Nobody else unlocks them but the administrator, who holds every permission; everyone who reads a sample test reads who unlocked it and why.

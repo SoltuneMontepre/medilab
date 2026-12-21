@@ -206,87 +206,43 @@ describe("WF-06 manual test cases", () => {
     pending.reverse().forEach((undo) => undo());
   });
 
-  it("MTC-WF06-009 keeps an approved report pending digital signing, unissued, undelivered and unnotified while VNPT SmartCA is unreachable", () => {
+  it("MTC-WF06-009 sends the lab head's signature to VNPT SmartCA without a code, and issues the report with their signing code when VNPT SmartCA cannot sign it", () => {
     withDigitalSigning(true);
     signableDraft().then((report) => {
-      step("The lab head reviews and signs the report from the reports to sign");
-      signFromReportsToSign(report);
-      cy.contains(".o_notification", `${report.code} is approved, but VNPT SmartCA could not sign its PDF. It is retried automatically.`).should("be.visible");
+      step("The lab head, in a new browser session, reviews and signs the report from the reports to sign");
+      cy.then(() => Cypress.session.clearAllSavedSessions());
+      cy.signInAs("lab_head");
+      openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
+      openRow(report.code);
+      cy.intercept("POST", "/web/dataset/call_button/medilab.test.report.review/action_sign").as("sign");
+      cy.get(`${ACTIONS} button[name=action_open_candidate]:visible`).click();
+      cy.get(".modal:visible .modal-footer button[name=action_sign]").should("be.visible").click();
 
-      step("The report is pending digital signing, without a PDF or a digital signature, and the lab head's signature stands");
-      cy.reload();
-      cy.get(".o_form_view .alert-warning").should(
-        "contain.text",
-        "Approved — waiting for digital signature before issuing.",
-      );
-      cy.get(".o_field_widget[name=attachment_id]").should("not.exist");
-      cy.get(".o_field_widget[name=digital_signature_id]").should("not.exist");
-      cy.readRecord(report, ["status", "attachment_id", "digital_signature_id", "approval_can_withdraw"]).should((read) => {
-        expect(read.status).to.equal("pending_signing");
+      step("VNPT SmartCA is tried first; only its failure asks for the signing code, and nothing is recorded yet");
+      cy.wait("@sign").its("response.body.result.res_model").should("eq", "medilab.signing.confirmation");
+      cy.contains(".modal:visible", `VNPT SmartCA could not sign ${report.code}`).should("be.visible");
+      cy.readRecord(report, ["status", "attachment_id"]).should((read) => {
+        expect(read.status).to.equal("draft");
         expect(read.attachment_id).to.equal(false);
+      });
+      cy.enterSigningCode();
+      cy.contains(".o_notification", `VNPT SmartCA could not sign ${report.code}, so it is issued with your MediLab signature and no digital signature.`).should("be.visible");
+
+      step("The report is issued with its stamped PDF and no digital signature, and nothing waits for VNPT SmartCA");
+      cy.readRecord(report, ["status", "attachment_id", "digital_signature_id", "digital_signing_pending", "can_issue_with_signing_code"]).should((read) => {
+        expect(read.status).to.equal("issued");
+        expect(read.attachment_id).not.to.equal(false);
         expect(read.digital_signature_id).to.equal(false);
-        expect(read.approval_can_withdraw, "the lab head's signature stands").to.equal(true);
+        expect(read.digital_signing_pending).to.equal(false);
+        expect(read.can_issue_with_signing_code).to.equal(false);
       });
-
-      step("Retrying the digital signing is refused, and the report stays pending");
-      cy.expectRefusal({
-        read: () => cy.readRecord(report, ["status", "attachment_id", "write_date"]),
-        action: () => cy.get(`${ACTIONS} button[name=action_retry_digital_signing]:visible`).click(),
-        message: "VNPT SmartCA could not sign the PDF. It is retried automatically.",
+      cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
+      callAs(ADMIN, "medilab.audit.entry", "search_read", [[["document_model", "=", REPORT], ["document_id", "=", report.id], ["action", "=", "integration"]]], { fields: ["note"] }).should((entries) => {
+        expect(entries.map((entry) => entry.note).join("\n")).to.contain("because VNPT SmartCA could not sign the PDF");
       });
-      cy.readRecord(report, ["status"]).its("status").should("eq", "pending_signing");
-      listedCodes("reports-to-sign").should("not.include", report.code);
-
-      step("Sample delivery staff do not find it in the reports to deliver");
-      cy.signInAs("sample_delivery_staff");
-      listedCodes("reports-to-deliver").should("not.include", report.code);
-
-      step("The customer's portal does not list it, and no results released notice exists");
-      cy.signInAs("customer");
-      cy.visit("/my/test-reports");
-      cy.get("main").should("not.contain", report.code);
-      cy.visit("/my/notifications");
-      cy.get("main").should("be.visible").and("not.contain", report.code);
-      reportMessages(report, "issued").should("be.empty");
-      readAs(report.request, ["status"]).its("status").should("not.eq", "reported");
+      readAs(report.request, ["status"]).its("status").should("eq", "reported");
+      reportMessages(report, "issued").should("have.length", 1);
     });
-  });
-
-  it("MTC-WF06-013 issues a report still pending digital signing unsigned at its next retry once digital signing is off", () => {
-    withDigitalSigning(true);
-    signableDraft().then((report) =>
-      reviewCandidate(report).then((candidate) => {
-        signedByLabHead(report);
-        readAs(report, ["status"]).its("status").should("eq", "pending_signing");
-        setDigitalSigning(false);
-
-        step("The lab head opens the pending report from the test reports and retries the digital signing");
-        cy.signInAs("lab_head");
-        openMenu(MENU.laboratory, MENU.results, MENUS.testReports);
-        openRow(report.code);
-        cy.get(`${ACTIONS} button[name=action_retry_digital_signing]:visible`).click();
-        cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
-        cy.reload();
-
-        step("The report is issued with the stamped PDF, under its reserved number, without a digital signature");
-        readAs({ model: CANDIDATE, id: candidate.id }, ["status", "stamped_attachment_id"]).then((updated) => {
-          expect(updated.status).to.equal("issued");
-          cy.readRecord(report, ["status", "code", "attachment_id", "digital_signature_id"]).then((read) => {
-            expect(read.status).to.equal("issued");
-            expect(read.code, "reserved number").to.equal(candidate.report_number);
-            expect(read.attachment_id[1]).to.equal(`${candidate.report_number.replace("/", "-")}.pdf`);
-            expect(read.digital_signature_id).to.equal(false);
-            callAs(ADMIN, "ir.attachment", "read", [[read.attachment_id[0], updated.stamped_attachment_id[0]], ["checksum"]]).should(
-              ([issued, stamped]) => expect(issued.checksum, "the stamped PDF").to.equal(stamped.checksum),
-            );
-          });
-        });
-
-        step("The request is reported and one results released notice is sent");
-        readAs(report.request, ["status"]).its("status").should("eq", "reported");
-        reportMessages(report, "issued").should("have.length", 1);
-      }),
-    );
   });
 
   it("MTC-WF06-014 lets the lab head prepare the PDF again or choose another template version, keeping the reserved number", function () {
@@ -358,41 +314,17 @@ describe("WF-06 manual test cases", () => {
     );
   });
 
-  it("MTC-WF06-020 lets the lab head withdraw the signature while digital signing is pending, and locks an issued report", () => {
-    withDigitalSigning(true);
-    signableDraft().then((report) => {
-      signedByLabHead(report);
-      readAs(report, ["status"]).its("status").should("eq", "pending_signing");
-
-      step("The lab head withdraws the signature of the pending report");
-      cy.signInAs("lab_head");
-      cy.openRecord(report);
-      cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).click();
-      cy.get(`${ACTIONS} button[name=action_withdraw]`).should("not.exist");
-      cy.reload();
-      cy.readRecord(report, ["status"]).its("status").should("eq", "draft");
-      cy.get(".o_form_view").should("be.visible").and("not.contain.text", "waiting for digital signature before issuing");
-      cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
-      cy.visit("/odoo/reports-to-sign");
-      search(report.code);
-      cy.contains(".o_data_row", report.code).should("be.visible");
-      callRefused(REPORT, "action_retry_digital_signing", [[report.id]]).should("be.a", "string");
-      cy.readRecord(report, ["status", "attachment_id"]).should((read) => {
-        expect(read.status).to.equal("draft");
-        expect(read.attachment_id).to.equal(false);
-      });
-
-      step("The delivered English report offers no signing or preparation action and no editable field, only its download");
-      refAs(ADMIN, BY_EMAIL).then((issued) => {
-        cy.openRecord(issued);
-        cy.readRecord(issued, ["status"]).its("status").should("eq", "delivered");
-        for (const name of ["action_withdraw", "action_request_sign", "action_prepare_pdf", "action_print_draft"]) {
-          cy.get(`${ACTIONS} button[name=${name}]`).should("not.exist");
-        }
-        cy.contains(`${ACTIONS} button`, /^Reject$/).should("not.exist");
-        cy.get(`${ACTIONS} button[name=action_download]:visible`).should("exist");
-        cy.get(".o_form_sheet input:visible:not([readonly]):not([disabled]), .o_form_sheet textarea:visible:not([readonly])").should("not.exist");
-      });
+  it("MTC-WF06-020 offers the lab head no signing, preparation or editing on a delivered report, only its download", () => {
+    cy.signInAs("lab_head");
+    refAs(ADMIN, BY_EMAIL).then((issued) => {
+      cy.openRecord(issued);
+      cy.readRecord(issued, ["status"]).its("status").should("eq", "delivered");
+      for (const name of ["action_withdraw", "action_request_sign", "action_prepare_pdf", "action_print_draft"]) {
+        cy.get(`${ACTIONS} button[name=${name}]`).should("not.exist");
+      }
+      cy.contains(`${ACTIONS} button`, /^Reject$/).should("not.exist");
+      cy.get(`${ACTIONS} button[name=action_download]:visible`).should("exist");
+      cy.get(".o_form_sheet input:visible:not([readonly]):not([disabled]), .o_form_sheet textarea:visible:not([readonly])").should("not.exist");
     });
   });
 

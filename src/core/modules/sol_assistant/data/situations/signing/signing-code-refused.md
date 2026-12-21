@@ -2,7 +2,7 @@
 Keywords: signing code refused, wrong code, code not accepted, authenticator code, codes refused for 15 minutes, lost phone, new phone, reset authenticator, signing authenticator, signing confirmation, Google Authenticator, Microsoft Authenticator, My Signature, chữ ký, chu ky
 
 ## When this applies
-Signing asks for a code from the person's signing authenticator, and the code is refused, codes are refused for a while, or the phone holding the authenticator is lost.
+Signing asks for a code from the person's signing authenticator, and the code is refused, codes are refused for a while, or the phone holding the authenticator is lost. The Lab Head signing a test report while digital signing is on is asked for a code only when VNPT SmartCA fails.
 
 ## What MediLab does by itself
 - A code is accepted only when it is current and newer than the last accepted one, so a code already used is refused.
