@@ -228,7 +228,9 @@ class TestDemoMethodTexts(TransactionCase):
     def test_the_manifest_lists_the_demo_certificates_of_real_organisations_without_a_bundled_file(self):
         xml = etree.parse(Path(__file__).resolve().parents[1] / "data/sol_laboratory/accreditation_certificate.xml")
         unbundled = {
-            record.get("id") for record in xml.iterfind("record") if record.find("field[@name='document_file']") is None
+            record.get("id", "")
+            for record in xml.iterfind("record")
+            if record.find("field[@name='document_file']") is None
         }
         listed = [record for text in demo_method_texts.method_texts() for record in text.get("certificates", ())]
 

@@ -18,7 +18,7 @@ class TestValidityDateDisplay(TransactionCase):
 
     def validity_nodes(self, model, view_type):
         arch = self.env[model].get_views([(False, view_type)])["views"][view_type]["arch"]
-        return etree.fromstring(arch).xpath(" | ".join(f"//field[@name='{name}']" for name in VALIDITY_FIELDS))
+        return [node for node in etree.fromstring(arch).iter("field") if node.get("name") in VALIDITY_FIELDS]
 
     def test_certificate_and_regulation_validity_dates_show_their_year(self):
         for model in (MODEL_ACCREDITATION_CERTIFICATE, MODEL_REGULATION):
