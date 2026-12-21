@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.medilab_mobile import CONFIRMATION_REQ
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_ENTRY,
     MODEL_JOB_ITEM,
+    MODEL_ROLE,
     MODEL_SIGNING_CONFIRMATION,
     MODEL_TEST_REPORT,
 )
@@ -20,13 +21,25 @@ from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConf
 FALLBACK_AUDIT = "Issued with the MediLab signature of"
 
 
+def lab_head_level(case):
+    """Give the last level of the report chain the lab head role, which the lab head holds; a role keeps its code, so
+    the role is found or made rather than recoded."""
+    level = case.approval_chain(MODEL_TEST_REPORT, ()).level_ids.sorted("sequence")[-1:]
+    roles = case.env[MODEL_ROLE]
+    role = roles.search([("code", "=", LAB_HEAD_ROLE)], limit=1) or roles.create(
+        {"code": LAB_HEAD_ROLE, "name": "Head of the laboratory"}
+    )
+    level.role_id = role
+    case.lab_head.sudo().role_ids |= role
+
+
 class FallbackCase(SigningCase):
     """The report chain's level is the lab head role, whose signature goes to VNPT SmartCA first; the lab head's signing
     window is closed."""
 
     def setUp(self):
         super().setUp()
-        self.approval_chain(MODEL_TEST_REPORT, ()).level_ids.role_id.code = LAB_HEAD_ROLE
+        lab_head_level(self)
         self.close_window()
 
     def close_window(self):
@@ -216,7 +229,7 @@ class TestReportSigningCodeStaysFirst(SigningCase):
             self.as_person(report, self.lab_head).action_sign()
 
     def test_the_lab_head_needs_a_code_first_while_digital_signing_is_off(self):
-        self.approval_chain(MODEL_TEST_REPORT, ()).level_ids.role_id.code = LAB_HEAD_ROLE
+        lab_head_level(self)
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)
         self.complete()
         report = self.report()
@@ -228,7 +241,7 @@ class TestReportSigningCodeStaysFirst(SigningCase):
         self.assertEqual(report.status, "signing")
 
     def test_a_result_still_needs_a_code_first(self):
-        self.approval_chain(MODEL_TEST_REPORT, ()).level_ids.role_id.code = LAB_HEAD_ROLE
+        lab_head_level(self)
         result = self.enter()
         self.send(result)
         self.head.sudo().signing_confirmed_until = False
