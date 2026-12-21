@@ -138,4 +138,6 @@ def _load_again(env, path, names):
     data.extend(records)
     document = etree.Element("odoo")
     document.append(data)
-    convert_xml_import(env, "sol_demo", io.BytesIO(etree.tostring(document)), mode="init", noupdate=True)
+    stream = io.BytesIO(etree.tostring(document))
+    stream.name = f"sol_demo/{path}"
+    convert_xml_import(env, "sol_demo", stream, mode="init", noupdate=True)
