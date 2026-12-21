@@ -32,12 +32,14 @@ env:
     timeout: 60000
 - tapOn:
     id: "app-handover-records"
+# Trần Văn Bình's record is the oldest draft, last after every demo draft and the pages that load while scrolling.
 - scrollUntilVisible:
     element:
       id: "handover-record"
       text: ".*Trần Văn Bình.*"
     direction: DOWN
-    timeout: 30000
+    speed: 80
+    timeout: 120000
 - tapOn:
     id: "handover-record"
     text: ".*Trần Văn Bình.*"
