@@ -97,7 +97,7 @@ class TestReportSigningFallback(FallbackCase):
         step = self.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
         self.assertIn("VNPT SmartCA could not sign", str(step.review_warning))
         self.assertIn("could not be reached", str(step.review_warning))
-        self.assertEqual(report.status, "signing")
+        self.assertEqual(report.status, "draft")
         self.assertFalse(self.standing_signatures(report))
         self.assertFalse(self.signing_items(report))
 
@@ -134,7 +134,7 @@ class TestReportSigningFallback(FallbackCase):
         with self.assertRaises(SigningConfirmationRequired):
             self.as_person(report, self.lab_head).action_sign()
 
-        self.assertEqual(report.status, "signing")
+        self.assertEqual(report.status, "draft")
         self.assertFalse(self.standing_signatures(report))
 
     def test_a_smartca_that_recovers_before_the_code_signs_digitally(self):
@@ -238,7 +238,7 @@ class TestReportSigningCodeStaysFirst(SigningCase):
         action = self.as_person(report, self.lab_head).action_request_sign()
 
         self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
-        self.assertEqual(report.status, "signing")
+        self.assertEqual(report.status, "draft")
 
     def test_a_result_still_needs_a_code_first(self):
         lab_head_level(self)
@@ -284,7 +284,7 @@ class TestMedilabMobileSigningFallback(FallbackCase, PhoneCalls):
 
         self.assertApiRefused(CONFIRMATION_REQUIRED, self.sign_on_phone(report))
         self.env.invalidate_all()
-        self.assertEqual(report.status, "signing")
+        self.assertEqual(report.status, "draft")
         self.assertFalse(self.standing_signatures(report))
 
         self.answered(self.confirm_signing(self.lab_head))
