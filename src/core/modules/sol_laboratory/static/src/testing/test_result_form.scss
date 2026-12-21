@@ -537,12 +537,5 @@
             max-height: calc(100% - 3rem);
             object-fit: contain;
         }
-
-        iframe {
-            flex: 1 1 auto;
-            width: 100%;
-            border: 0;
-            background: #fff;
-        }
     }
 }

@@ -8930,6 +8930,11 @@ msgid "Document free to edit"
 msgstr "Chứng từ đã có thể chỉnh sửa"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Document viewer"
+msgstr "Trình xem tài liệu"
+
+#. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_documents
 msgid "Documents"
 msgstr "Tài liệu"
@@ -16626,11 +16631,6 @@ msgstr "PDF Chờ Duyệt"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__candidate_id
 msgid "PDF to Sign"
 msgstr "Bản PDF Cần Ký"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
-msgid "PDF viewer"
-msgstr "Trình xem PDF"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__pin

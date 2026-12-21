@@ -161,6 +161,7 @@ from . import (
     test_laboratory_file_records,
     test_laboratory_file_signing_back_office,
     test_laboratory_file_url_settings,
+    test_laboratory_file_viewer,
     test_laboratory_file_version_concurrency,
     test_laboratory_file_version_immutability,
     test_laboratory_file_version_rejection,
