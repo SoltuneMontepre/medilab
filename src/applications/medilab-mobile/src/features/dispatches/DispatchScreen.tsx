@@ -14,14 +14,14 @@ import { ActionBar, type BarAction } from "../shared/ActionBar";
 import type { BadgeTone } from "../shared/Badge";
 import { BottomSheet } from "../shared/BottomSheet";
 import { Button } from "../shared/Button";
-import { Facts } from "../shared/Facts";
+import { type Fact as FactRow, Facts } from "../shared/Facts";
 import { LinkRow } from "../shared/LinkRow";
 import { Notice } from "../shared/Notice";
 import { RecordHead } from "../shared/RecordHead";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { Fact } from "../tasks/TaskRow";
-import { formatDay } from "../tasks/taskText";
+import { formatDay, formatMoment } from "../tasks/taskText";
 
 type Step = "reading" | "handingOver" | "failing";
 
@@ -54,7 +54,8 @@ export function DispatchScreen() {
   }
 
   const dispatch = load.state === "ready" ? load.value : null;
-  const failure = <ActionProblem problem={problem?.load ?? null} gone={t("dispatch.gone")} onRetry={() => problem?.retry()} />;
+  // Only a problem of the last action shows above the buttons, so a dispatch without actions has no bar.
+  const failure = problem && <ActionProblem problem={problem.load} gone={t("dispatch.gone")} onRetry={() => problem?.retry()} />;
   const actions: BarAction[] = [];
   if (dispatch?.actions.hand_over) {
     actions.push({
@@ -113,6 +114,16 @@ function Details({ dispatch }: Readonly<{ dispatch: SubcontractDispatch }>) {
   const { language } = useSession();
   const { subcontractor } = dispatch;
   const day = (value: string | null) => (value ? formatDay(value, language) : null);
+  // A draft dispatch has none of these yet, and its sheet is left out.
+  const info: FactRow[] = [
+    ["dispatch.deliveryService", dispatch.delivery_service],
+    ["dispatch.trackingNumber", dispatch.tracking_number],
+    ["dispatch.sentDate", day(dispatch.sent_date)],
+    ["dispatch.expectedDate", day(dispatch.expected_date)],
+    ["dispatch.receivedDate", day(dispatch.received_date)],
+    ["dispatch.failureReason", dispatch.failure_reason],
+    ["dispatch.note", dispatch.note],
+  ];
   return (
     <>
       <RecordHead title={dispatch.code} status={{ label: dispatch.status_label, tone: STATUS_TONES[dispatch.status] ?? "muted" }}>
@@ -135,19 +146,11 @@ function Details({ dispatch }: Readonly<{ dispatch: SubcontractDispatch }>) {
           />
         )}
       </Sheet>
-      <Sheet title={t("task.info")}>
-        <Facts
-          facts={[
-            ["dispatch.deliveryService", dispatch.delivery_service],
-            ["dispatch.trackingNumber", dispatch.tracking_number],
-            ["dispatch.sentDate", day(dispatch.sent_date)],
-            ["dispatch.expectedDate", day(dispatch.expected_date)],
-            ["dispatch.receivedDate", day(dispatch.received_date)],
-            ["dispatch.failureReason", dispatch.failure_reason],
-            ["dispatch.note", dispatch.note],
-          ]}
-        />
-      </Sheet>
+      {info.some(([, value]) => value) && (
+        <Sheet title={t("task.info")}>
+          <Facts facts={info} />
+        </Sheet>
+      )}
       {dispatch.samples.length > 0 && (
         <Sheet title={t("dispatch.samples")}>
           {dispatch.samples.map((sample, index) => (
@@ -158,7 +161,7 @@ function Details({ dispatch }: Readonly<{ dispatch: SubcontractDispatch }>) {
                   {[
                     test.parameter,
                     test.method,
-                    test.due_date ? t("dispatch.testDue", { date: formatDay(test.due_date, language) }) : "",
+                    test.due_date ? t("dispatch.testDue", { date: formatMoment(test.due_date, language) }) : "",
                     test.status_label,
                   ]
                     .filter(Boolean)

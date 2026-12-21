@@ -91,7 +91,8 @@ export function ReportDeliveryScreen() {
   }
 
   const delivery = load.state === "ready" ? load.value : null;
-  const failure = <ActionProblem problem={problem?.load ?? null} gone={t("delivery.gone")} onRetry={() => problem?.retry()} />;
+  // Only a problem of the last action shows above the buttons, so a delivery without actions has no bar.
+  const failure = problem && <ActionProblem problem={problem.load} gone={t("delivery.gone")} onRetry={() => problem?.retry()} />;
   const actions: BarAction[] = [];
   if (delivery?.actions.start_delivery) {
     actions.push({

@@ -7175,8 +7175,9 @@ components:
           description: The code of the way of testing's method.
           type: string
         due_date:
+          description: When the sample test's result is due.
           type: [string, "null"]
-          format: date
+          format: date-time
         status:
           type: string
         status_label:

@@ -48,7 +48,7 @@ function draftDispatch(overrides: Partial<SubcontractDispatch> = {}): Subcontrac
             id: 91,
             parameter: "Asen (As)",
             method: "SMEWW 3114B",
-            due_date: "2026-12-30",
+            due_date: "2026-12-30T03:00:00+00:00",
             status: "outsourced",
             status_label: "Gửi thầu phụ",
           },

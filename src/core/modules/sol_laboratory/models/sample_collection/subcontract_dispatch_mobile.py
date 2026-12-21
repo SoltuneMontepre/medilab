@@ -4,7 +4,7 @@ from odoo import models
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_SUBCONTRACT_DISPATCH
 from odoo.addons.sol_laboratory.models.sample_collection.subcontract_dispatch import SENT_STATUSES
-from odoo.addons.sol_laboratory.services.laboratory_api import api_date
+from odoo.addons.sol_laboratory.services.laboratory_api import api_date, api_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_subcontract_dispatch as SubcontractDispatchMobileBase
@@ -69,7 +69,7 @@ class SubcontractDispatchMobile(models.Model, SubcontractDispatchMobileBase):
                         "id": test.id,
                         "parameter": test.parameter_id.display_name or "",
                         "method": test.parameter_method_id.method_id.code or "",
-                        "due_date": api_date(test.due_date),
+                        "due_date": api_datetime(test.due_date),
                         "status": test.status,
                         "status_label": statuses.get(test.status or "", ""),
                     }
