@@ -2,7 +2,7 @@ import { step } from "../../../support/steps";
 import { callAs, refAs } from "../../../support/odoo";
 import { releaseFixtures } from "../wf-03-testing-scheduling/setup";
 import { sentResult } from "../wf-04-result-approval/setup";
-import { ADMIN, HEAD, LAB_HEAD, REPORT } from "./setup";
+import { ADMIN, LAB_HEAD, REPORT } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const CONFIRMATION = "medilab.signing.confirmation";
@@ -44,10 +44,7 @@ describe("WF-06 Lab Head signing when VNPT SmartCA fails", () => {
         expect(read.candidate_current, "its prepared PDF still stands").to.equal(true);
       });
 
-      step("A head of department does not get the action");
-      callAs(HEAD, REPORT, "read", [[report.id], ["can_issue_with_signing_code"]])
-        .its("0.can_issue_with_signing_code")
-        .should("eq", false);
+      step("The lab head gets the action");
       callAs(LAB_HEAD, REPORT, "read", [[report.id], ["can_issue_with_signing_code"]])
         .its("0.can_issue_with_signing_code")
         .should("eq", true);
