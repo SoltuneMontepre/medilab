@@ -7,10 +7,14 @@ function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
 }
 
+/** A moment as the person types it, in the phone's time zone. */
+export function typedMoment(moment: Date): string {
+  return `${moment.getFullYear()}-${twoDigits(moment.getMonth() + 1)}-${twoDigits(moment.getDate())} ${twoDigits(moment.getHours())}:${twoDigits(moment.getMinutes())}`;
+}
+
 /** The deadline `days` days after today at 17:00 on the phone, as the person types it. */
 export function deadlineIn(days: number, now: Date = new Date()): string {
-  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, DEFAULT_HOUR, 0);
-  return `${day.getFullYear()}-${twoDigits(day.getMonth() + 1)}-${twoDigits(day.getDate())} ${twoDigits(DEFAULT_HOUR)}:00`;
+  return typedMoment(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, DEFAULT_HOUR, 0));
 }
 
 /** The deadline a new task starts with: tomorrow at 17:00 on the phone. */

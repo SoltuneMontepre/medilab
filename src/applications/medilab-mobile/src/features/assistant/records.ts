@@ -13,6 +13,7 @@ const OWN_SCREENS = new Set([
   "medilab.test.report",
   "medilab.change.request",
   "medilab.handover.record",
+  "medilab.subcontract.dispatch",
   "medilab.support.request",
 ]);
 

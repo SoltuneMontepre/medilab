@@ -19,7 +19,7 @@ import { colors, layout, radius, space } from "../../theme";
 import { resultTone } from "../bench/resultText";
 import { ActionProblem } from "../connection/ActionProblem";
 import { LoadNotice } from "../connection/LoadNotice";
-import { resultPath, testRequestPath } from "../documents/documentPath";
+import { reportDeliveryPath, resultPath, testRequestPath } from "../documents/documentPath";
 import { ActionBar, type BarAction } from "../shared/ActionBar";
 import { Badge } from "../shared/Badge";
 import { BottomSheet } from "../shared/BottomSheet";
@@ -266,6 +266,23 @@ function Details({
           />
         )}
       </Sheet>
+      {report.delivery && (
+        <Sheet>
+          <LinkRow
+            icon="send-outline"
+            label={t("report.delivery")}
+            detail={[
+              report.delivery.stage_label,
+              report.delivery.stage ? report.delivery.method_label : "",
+              report.delivery.delivered_at ? formatMoment(report.delivery.delivered_at, language) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            testID="report-open-delivery"
+            onPress={() => router.push(reportDeliveryPath(report.id))}
+          />
+        </Sheet>
+      )}
       {report.results.length > 0 && (
         <Sheet title={t("report.results")}>
           {report.results.map((result, index) => (

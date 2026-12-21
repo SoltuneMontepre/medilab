@@ -17,6 +17,21 @@ describe("documentPath", () => {
     expect(documentPath({ model: "calendar.event", id: 22 })).toBe("/calendar");
   });
 
+  it("opens subcontract dispatches on their screen and a delivery task's report on its delivery screen", () => {
+    expect(documentPath({ model: "medilab.subcontract.dispatch", id: 7, screen: "subcontract_dispatch" })).toEqual({
+      pathname: "/subcontract-dispatches/[id]",
+      params: { id: "7" },
+    });
+    expect(documentPath({ model: "medilab.test.report", id: 9, screen: "report_delivery" })).toEqual({
+      pathname: "/report-deliveries/[id]",
+      params: { id: "9" },
+    });
+    expect(documentPath({ model: "medilab.test.report", id: 9, screen: "test_report" })).toEqual({
+      pathname: "/test-reports/[id]",
+      params: { id: "9" },
+    });
+  });
+
   it("keeps orders, invoices and payments on the web document screen", () => {
     expect(documentPath({ model: "sale.order", id: 5 })).toEqual({
       pathname: "/documents/[model]/[id]",

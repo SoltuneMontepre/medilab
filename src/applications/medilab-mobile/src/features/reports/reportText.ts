@@ -1,4 +1,4 @@
-import type { CalendarEventKind, ChangeRequestStatus, TestReportStatus, TestRequestStatus } from "../../api";
+import type { CalendarEventKind, ChangeRequestStatus, ReportDeliveryStage, TestReportStatus, TestRequestStatus } from "../../api";
 import type { BadgeTone } from "../shared/Badge";
 
 const REPORT_TONES: Record<TestReportStatus, BadgeTone> = {
@@ -8,6 +8,15 @@ const REPORT_TONES: Record<TestReportStatus, BadgeTone> = {
   issued: "success",
   delivered: "success",
   replaced: "muted",
+};
+
+// A delivery waiting for someone at the laboratory is a warning; one under way is information.
+const DELIVERY_TONES: Record<ReportDeliveryStage, BadgeTone> = {
+  waiting: "warning",
+  held: "warning",
+  pickup: "info",
+  posting: "info",
+  sent: "success",
 };
 
 const CHANGE_TONES: Record<ChangeRequestStatus, BadgeTone> = {
@@ -39,6 +48,10 @@ const CALENDAR_KIND_TONES: Record<CalendarEventKind, BadgeTone> = {
 /** A status a newer server added, which this build does not know, shows as muted. */
 export function reportTone(status: TestReportStatus): BadgeTone {
   return REPORT_TONES[status] ?? "muted";
+}
+
+export function deliveryTone(stage: ReportDeliveryStage | null): BadgeTone {
+  return (stage && DELIVERY_TONES[stage]) ?? "muted";
 }
 
 export function changeRequestTone(status: ChangeRequestStatus): BadgeTone {
