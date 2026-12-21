@@ -3034,6 +3034,10 @@
         "từ chối ký số",
         "tu choi ky so",
         "Retry Digital Signing",
+        "Issue with Signing Code",
+        "VNPT SmartCA failed, sign with authenticator code",
+        "ký bằng mã xác thực",
+        "ky bang ma xac thuc",
         "report not issued",
         "certificate expired",
         "certificate revoked",
@@ -3057,6 +3061,14 @@
             "lab-head"
           ],
           "who": "A person who opens the pending report"
+        },
+        {
+          "id": "issue-with-signing-code",
+          "label": "Issue with Signing Code",
+          "roles": [
+            "lab-head"
+          ],
+          "who": "The Lab Head who may sign the report's last level"
         },
         {
           "id": "refresh-certificates",

@@ -145,10 +145,10 @@
         "states": ["draft", "signing"],
         "permission": "sign",
         "who": "A person who holds the role of the report chain's next level, the Lab head level, or of a later level",
-        "other": "Every result of the request must be approved and a current prepared PDF with its signature box must wait; Sign is in the Review PDF window beside Reject; it signs the PDF shown there, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes. It needs a signature image and a signing authenticator on My Signature (user menu)."
+        "other": "Every result of the request must be approved and a current prepared PDF with its signature box must wait; Sign is in the Review PDF window beside Reject; it signs the PDF shown there, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes; the Lab Head's last-level signature while digital signing is on asks for no code and goes to VNPT SmartCA, and asks for one only when VNPT SmartCA fails. It needs a signature image and a signing authenticator on My Signature (user menu)."
       },
       "roles": ["lab-head"],
-      "result": "The signature is recorded; after the last level it is stamped on the prepared PDF, which is digitally signed by VNPT SmartCA when digital signing is on, stored, and the report is issued and the customer told; while VNPT SmartCA fails the report waits as Pending Digital Signing.",
+      "result": "The signature is recorded; after the last level it is stamped on the prepared PDF, which is digitally signed by VNPT SmartCA when digital signing is on, stored, and the report is issued and the customer told; when VNPT SmartCA fails as the Lab Head signs, the report is issued after their authenticator code without a digital signature; a refusal or a signing not confirmed in the VNPT SmartCA app leaves it Pending Digital Signing.",
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/views/testing/test_report_review_views.xml",
@@ -158,7 +158,8 @@
         "sol_laboratory/models/testing/test_report_issue.py:_check_signable_candidate",
         "sol_laboratory/models/testing/test_report_issue.py:_release",
         "sol_laboratory/models/mixins/approval_mixin.py:action_request_sign",
-        "sol_laboratory/models/system/person_signature.py:_signing_check_ready"
+        "sol_laboratory/models/system/person_signature.py:_signing_check_ready",
+        "sol_laboratory/models/testing/test_report_signing_fallback.py:action_request_sign"
       ],
       "verified": false,
       "operation": ""
@@ -229,6 +230,29 @@
       "source": [
         "sol_laboratory/views/testing/test_report_views.xml",
         "sol_laboratory/models/mixins/digital_signing_mixin.py:action_retry_digital_signing"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.issue_with_signing_code",
+      "phrasings": {
+        "en": ["VNPT SmartCA is down, issue the report anyway", "issue the report with my signing code", "sign the pending report with my authenticator"],
+        "vi": ["phát hành phiếu bằng mã xác thực", "phat hanh phieu bang ma xac thuc", "VNPT lỗi, ký bằng mã xác thực", "vnpt loi, ky bang ma xac thuc", "phiếu chờ ký số mãi không phát hành", "phieu cho ky so mai khong phat hanh"]
+      },
+      "target": {"kind": "button", "name": "action_issue_with_signing_code"},
+      "conditions": {
+        "states": ["pending_signing"],
+        "permission": "sign",
+        "who": "A person who holds the Lab head role of the report chain's last level",
+        "other": "Issue with Signing Code shows beside Retry Digital Signing while the prepared PDF is still current, no signing waits in the VNPT SmartCA app and the certificate holder did not refuse it there; it opens Confirm Your Signature for the authenticator code unless one was given in the last minutes."
+      },
+      "roles": ["lab-head"],
+      "result": "VNPT SmartCA is not asked again; the stamped PDF is stored without a digital signature, the report is issued and the customer told, its queued signing stops and the audit trail records VNPT SmartCA's last error.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/system/signing_confirmation_views.xml",
+        "sol_laboratory/models/testing/test_report_signing_fallback.py:action_issue_with_signing_code"
       ],
       "verified": false,
       "operation": ""

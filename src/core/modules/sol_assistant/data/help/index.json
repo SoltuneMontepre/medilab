@@ -1745,7 +1745,8 @@
       ],
       "sources": [
         "docs/functional/shared.md",
-        "docs/business/approval-and-signing-chain.md"
+        "docs/business/approval-and-signing-chain.md",
+        "docs/specs/signatures.md"
       ],
       "module": "shared"
     },
@@ -1774,7 +1775,8 @@
         "basis"
       ],
       "sources": [
-        "docs/functional/laboratory_module/features/lab-head.md"
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/specs/digital-signing.md"
       ],
       "module": "sol_laboratory"
     },
