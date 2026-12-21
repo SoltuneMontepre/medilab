@@ -1,51 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
+    <!-- Real records of other organisations, under their own numbers, holders and dates, as their issuers publish them.
+         Their PDFs may not be passed on, so they come from the private store of the demo texts and the records stay
+         without a file otherwise. -->
     <record id="demo_accreditation_certificate_valid" model="medilab.accreditation.certificate">
-        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_accreditation_certificate_valid.pdf" />
-        <field name="document_filename">accreditation_certificate_valid.pdf</field>
-        <field name="code">VILAS 9001</field>
-        <field name="name">Accreditation of the testing laboratory to ISO/IEC 17025:2017</field>
+        <field name="code">VILAS 677</field>
+        <field name="name">Accreditation of Công ty Cổ phần Dịch vụ Khoa học Công nghệ Chấn Nam to ISO/IEC 17025:2017</field>
         <field name="kind">accreditation</field>
         <field name="issuing_body">BoA</field>
+        <field name="official_url">https://www.boa.gov.vn/vi/cong-ty-co-phan-dich-vu-khoa-hoc-cong-nghe-chan-nam</field>
         <field name="valid_from">2025-11-03</field>
         <field name="valid_until">2030-11-03</field>
     </record>
-    <!-- A registration of testing activities, issued by the city People's Committee for five years under Decree
-         22/2026/NĐ-CP, Articles 43, 45 and 67. -->
+    <!-- A registration of testing activities, issued by the People's Committee of Ho Chi Minh City, where the demo
+         laboratory has its head office, for five years under Decree 22/2026/NĐ-CP, Articles 43, 45 and 67.3.a. No
+         registration is published, so its number is fictional, above the numbers the city issues in a year. -->
     <record id="demo_accreditation_certificate_testing_registration" model="medilab.accreditation.certificate">
         <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_accreditation_certificate_testing_registration.pdf" />
         <field name="document_filename">accreditation_certificate_testing_registration.pdf</field>
-        <field name="code">0125/2026/ĐKTN-HN</field>
+        <field name="code">9001/GCN-UBND</field>
         <field name="name">Certificate of registration of testing activities</field>
         <field name="kind">testing_registration</field>
-        <field name="issuing_body">Hanoi People's Committee</field>
+        <field name="issuing_body">Ho Chi Minh City People's Committee</field>
         <field name="valid_from" eval="(DateTime.today() - relativedelta(months=6)).strftime('%Y-%m-%d')" />
         <field name="valid_until" eval="(DateTime.today() + relativedelta(months=54)).strftime('%Y-%m-%d')" />
     </record>
-    <!-- A designation of the provincial Department of Health, valid for three years, which lists designated food
-         tests; bottled drinking water is food under the Ministry of Health. -->
+    <!-- Decision 02/QĐ-SATTP of 26-03-2026 of the Ho Chi Minh City Department of Food Safety, valid for three years
+         from signing, which designates food tests; bottled drinking water is food under the Ministry of Health. -->
     <record id="demo_accreditation_certificate_designation" model="medilab.accreditation.certificate">
-        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_accreditation_certificate_designation.pdf" />
-        <field name="document_filename">accreditation_certificate_designation.pdf</field>
-        <field name="code">007/2025/HN-KNTP</field>
-        <field name="name">Designation as a food testing laboratory serving state management</field>
+        <field name="code">02/2026/SATTP-KNTP</field>
+        <field name="name">Designation of Trung tâm Kiểm nghiệm Thuốc, Mỹ phẩm, Thực phẩm Thành phố Hồ Chí Minh as a food testing laboratory serving state management</field>
         <field name="kind">designation</field>
-        <field name="issuing_body">Hanoi Department of Health</field>
-        <field name="valid_from" eval="(DateTime.today() - relativedelta(years=1)).strftime('%Y-%m-%d')" />
-        <field name="valid_until" eval="(DateTime.today() + relativedelta(years=2)).strftime('%Y-%m-%d')" />
+        <field name="issuing_body">Ho Chi Minh City Department of Food Safety</field>
+        <field name="official_url">https://kiemnghiemhcm.gov.vn/chuyen-muc/gioi-thieu-chung/1186-quyet-dinh-chi-dinh-co-so-kiem-nghiem-thuc-pham-phuc-vu-quan-ly-nha-nuoc-ve-attp.html</field>
+        <field name="valid_from">2026-03-26</field>
+        <field name="valid_until">2029-03-25</field>
         <field name="report_mark">(b)</field>
     </record>
-    <!-- A VIMCERTS certificate of environmental monitoring, valid for 36 months, which lapsed while no certificate is
-         issued or renewed. -->
+    <!-- Certificate 34/GCN-BTNMT of 18-10-2023 of the Ministry of Natural Resources and Environment, valid for 36 months
+         until 17-10-2026, which lapsed while no certificate is issued or renewed. -->
     <record id="demo_accreditation_certificate_environmental_monitoring" model="medilab.accreditation.certificate">
-        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_accreditation_certificate_environmental_monitoring.pdf" />
-        <field name="document_filename">accreditation_certificate_environmental_monitoring.pdf</field>
-        <field name="code">VIMCERTS 9001</field>
-        <field name="name">Certificate of eligibility for environmental monitoring services</field>
+        <field name="code">VIMCERTS 001</field>
+        <field name="name">Certificate of eligibility for environmental monitoring services of Chi nhánh Viện Dầu khí Việt Nam - Trung tâm Nghiên cứu và Phát triển An toàn và Môi trường Dầu khí</field>
         <field name="kind">environmental_monitoring</field>
         <field name="issuing_body">Ministry of Natural Resources and Environment</field>
-        <field name="valid_from" eval="(DateTime.today() - relativedelta(months=40)).strftime('%Y-%m-%d')" />
-        <field name="valid_until" eval="(DateTime.today() - relativedelta(months=4)).strftime('%Y-%m-%d')" />
+        <field name="official_url">https://vea.mae.gov.vn/Data/files/2026/VIMCERT/001_%20Vimcerts%20001_%20GCN%2034%20n%C4%83m%202023.pdf</field>
+        <field name="valid_from">2023-10-18</field>
+        <field name="valid_until">2026-10-17</field>
         <field name="report_mark">(c)</field>
     </record>
 </odoo>

@@ -189,6 +189,36 @@
             "methods": [
                 "demo_testing_method_ddvn_v_6_2"
             ]
+        },
+        {
+            "filename": "VILAS-677-scope.pdf",
+            "size": 974315,
+            "sha256": "4a01727c3b6aa8cd70c97b335f3a6c43b0eb04815d73d1e178ba25d7b1b80ca6",
+            "source": "certificates/VILAS-677/677lmr092025.pdf",
+            "code": "VILAS 677",
+            "certificates": [
+                "demo_accreditation_certificate_valid"
+            ]
+        },
+        {
+            "filename": "VIMCERTS-001-34-GCN-BTNMT-2023.pdf",
+            "size": 1755975,
+            "sha256": "2822062efbb1dd1ad60b849cc1509fbebfcb73084a9634c531b4a9e578be794a",
+            "source": "certificates/VIMCERTS-001/34-GCN-BTNMT-2023.pdf",
+            "code": "VIMCERTS 001",
+            "certificates": [
+                "demo_accreditation_certificate_environmental_monitoring"
+            ]
+        },
+        {
+            "filename": "02-2026-SATTP-KNTP.pdf",
+            "size": 1561684,
+            "sha256": "03e9311b9981a60199a31e398eaa7e1f768780dc069c6f2b2858765e47780b99",
+            "source": "certificates/02-2026-SATTP-KNTP/02-QD-SATTP-2026.pdf",
+            "code": "02/2026/SATTP-KNTP",
+            "certificates": [
+                "demo_accreditation_certificate_designation"
+            ]
         }
     ]
 }

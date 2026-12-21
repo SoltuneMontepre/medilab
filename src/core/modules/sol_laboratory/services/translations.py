@@ -19,6 +19,7 @@ TRANSLATED_COLUMNS = {
     "mail.message.subtype": ("mail_message_subtype", ("name", "description")),
     "res.groups": ("res_groups", ("name", "comment")),
     "medilab.role": ("medilab_role", ("name",)),
+    "medilab.accreditation.certificate": ("medilab_accreditation_certificate", ("name",)),
     "medilab.approval.level": ("medilab_approval_level", ("name",)),
     "medilab.location": ("medilab_location", ("name",)),
     "medilab.permission": ("medilab_permission", ("name",)),

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="demo_onboarding_organisation_medilab" model="medilab.onboarding.organisation">
+    <!-- The laboratory whose accreditation and scope the demo follows, under the demo's own source, which stays off, so
+         its runs are examples that fetch nothing. -->
+    <record id="demo_onboarding_organisation_chan_nam" model="medilab.onboarding.organisation">
         <field name="source_id" ref="demo_onboarding_source_boa" />
-        <field name="external_key">9901</field>
-        <field name="name">Phòng Thí nghiệm Kiểm nghiệm Medilab</field>
-        <field name="tax_id">0109990123</field>
-        <field name="accreditation_code">VILAS 9901</field>
-        <field name="url">https://www.boa.gov.vn/vi/timkiem/tochuc/9901</field>
+        <field name="external_key">cong-ty-co-phan-dich-vu-khoa-hoc-cong-nghe-chan-nam</field>
+        <field name="name">Công ty Cổ phần Dịch vụ Khoa học Công nghệ Chấn Nam</field>
+        <field name="accreditation_code">VILAS 677</field>
+        <field name="url">https://www.boa.gov.vn/vi/cong-ty-co-phan-dich-vu-khoa-hoc-cong-nghe-chan-nam</field>
         <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <!-- The demo's real laboratory, keyed as the BoA refresh keys it; a database that refreshed BoA lists it already. -->

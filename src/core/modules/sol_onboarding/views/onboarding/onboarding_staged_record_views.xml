@@ -315,8 +315,8 @@
                                 readonly="state != 'to_review'"
                             />
                             <field name="issuing_body" invisible="kind != 'certificate'" readonly="state != 'to_review'" />
-                            <field name="valid_from" invisible="kind != 'certificate'" readonly="state != 'to_review'" />
-                            <field name="valid_until" invisible="kind != 'certificate'" readonly="state != 'to_review'" />
+                            <field name="valid_from" options="{'numeric': true}" invisible="kind != 'certificate'" readonly="state != 'to_review'" />
+                            <field name="valid_until" options="{'numeric': true}" invisible="kind != 'certificate'" readonly="state != 'to_review'" />
                             <field
                                 name="field_id"
                                 invisible="kind not in ('certificate', 'testing_method')"

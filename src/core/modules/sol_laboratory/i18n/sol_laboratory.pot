@@ -17103,6 +17103,7 @@ msgid "Obsolete"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__official_url
 #: model:ir.model,name:sol_laboratory.model_medilab_official_text_mixin
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_official_text_mixin__official_url
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__official_url
@@ -31267,6 +31268,7 @@ msgid "hours in all; this booking holds the machine only for its measurement."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
 msgid "https://"

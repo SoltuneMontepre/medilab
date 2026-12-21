@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
-        <!-- Holds the made-up demo organisations, which no site has, so it stays off. -->
+        <!-- Holds the demo's example runs, so it stays off and they fetch nothing. -->
         <record id="demo_onboarding_source_boa" model="medilab.onboarding.source">
             <field name="name">Bureau of Accreditation</field>
             <field name="adapter">boa</field>

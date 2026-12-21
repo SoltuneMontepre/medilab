@@ -431,6 +431,8 @@ model AccreditationCertificate {
   kind         String                          @default("accreditation") @db.VarChar
   /// The body or ministry that issued the certificate, registration or designation.
   issuing_body String?                         @db.VarChar
+  /// Web address of the page where the issuer publishes the record, starting with http:// or https://.
+  official_url String?                         @db.VarChar
   /// Mark printed after the name of each parameter a valid scope line of the record covers, such as (*).
   report_mark  String?                         @db.VarChar
   /// First day the certificate is valid; empty means valid from any date.
