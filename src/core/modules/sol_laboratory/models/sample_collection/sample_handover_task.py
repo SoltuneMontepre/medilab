@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_SAMPLE_HANDOVER, MODEL_TASK
 from odoo.addons.sol_laboratory.constants.tasks import RECEIVE_ACTION, SAMPLE_HANDED_OVER_TRIGGER
@@ -65,3 +66,36 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
     def action_receive(self):
         for handover in self:
             handover._record_department_receipt()
+
+
+# Nhiệm Vụ: lets a department user confirm receipt of a handed-over sample straight from the task list.
+class TaskSampleHandoverReceipt(models.Model):
+    _inherit = MODEL_TASK
+
+    if not TYPE_CHECKING:
+        # True when the task is an active department receipt task whose handover the user may receive now.
+        can_confirm_handover_receipt = fields.Boolean(compute="_compute_can_confirm_handover_receipt")
+
+    @api.depends("document_model", "document_id", "status", "assignee_id")
+    @api.depends_context("uid")
+    def _compute_can_confirm_handover_receipt(self):
+        handover_env = self.env[MODEL_SAMPLE_HANDOVER]
+        for task in self:
+            if (
+                task.document_model == MODEL_SAMPLE_HANDOVER
+                and task.document_id
+                and task.status in ("assigned", "in_progress")
+            ):
+                handover = handover_env.browse(task.document_id).exists()
+                task.can_confirm_handover_receipt = bool(handover and handover.can_receive)
+            else:
+                task.can_confirm_handover_receipt = False
+
+    def action_confirm_handover_receipt(self):
+        """Confirm physical receipt of the sample from the task row, closing the receipt task."""
+        handover_env = self.env[MODEL_SAMPLE_HANDOVER]
+        for task in self:
+            if not task.can_confirm_handover_receipt:
+                raise UserError(self.env._("%s is not waiting for department receipt.", task.display_name))
+            handover = handover_env.browse(task.document_id).exists()
+            handover.action_receive()

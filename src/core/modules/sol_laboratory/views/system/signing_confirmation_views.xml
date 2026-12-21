@@ -4,20 +4,24 @@
         <field name="name">medilab.signing.confirmation.form</field>
         <field name="model">medilab.signing.confirmation</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_ml_signing_form">
                 <div class="alert alert-danger" role="alert" invisible="not error">
                     <field name="error" />
                 </div>
-                <field name="review_summary" nolabel="1" invisible="not review_summary" />
-                <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" invisible="not review_warning">
+                <div class="o_ml_signing_summary" invisible="not review_summary">
+                    <field name="review_summary" nolabel="1" />
+                </div>
+                <div class="alert alert-warning d-flex align-items-start gap-2 mb-3" role="alert" invisible="not review_warning">
                     <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
                     <field name="review_warning" nolabel="1" />
                 </div>
-                <p invisible="not review_needs_code">Enter the 6-digit code your signing authenticator app shows for MediLab.</p>
-                <group invisible="not review_needs_code">
-                    <label for="code" class="o_medilab_signing_code_label" />
-                    <field name="code" nolabel="1" placeholder="123456" default_focus="1" />
-                </group>
+                <div class="o_ml_signing_code_box" invisible="not review_needs_code">
+                    <p class="text-muted small mb-2">Enter the 6-digit code from your authenticator app.</p>
+                    <group invisible="not review_needs_code" class="o_ml_signing_code_group mb-0">
+                        <label for="code" class="o_medilab_signing_code_label" />
+                        <field name="code" nolabel="1" placeholder="000000" default_focus="1" class="o_ml_signing_code_input" />
+                    </group>
+                </div>
                 <footer>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary" />
                     <button special="cancel" string="Discard" />

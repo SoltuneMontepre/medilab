@@ -23,6 +23,42 @@ $ml-tw-avatar-palettes: (
     4: (#6d28d9, rgba(#6d28d9, 0.11), rgba(#6d28d9, 0.24)),
 );
 
+.o_calendar_view {
+  .fc-timegrid-event {
+    min-height: 1.5rem;
+
+    .fc-event-main {
+      padding: 0.1rem 0.35rem;
+      overflow: hidden;
+    }
+
+    .fc-event-main-frame {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.3rem;
+      overflow: hidden;
+    }
+
+    .fc-event-time {
+      flex: 0 0 auto;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .fc-event-title-container {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .fc-event-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.75rem;
+    }
+  }
+}
+
 .o_ml_task_view {
     position: relative;
 
@@ -482,16 +518,16 @@ $ml-tw-avatar-palettes: (
                     }
                 }
 
-                // Secondary row actions (Book Machine, Assign Sample): calm ghost chip until hovered
+                // Secondary row actions (Book Machine, Assign Sample): crisp white button with legible outline
                 .btn-secondary {
-                    color: $o-gray-700 !important;
-                    background-color: $o-gray-100 !important;
-                    border: 1px solid $o-gray-200 !important;
+                    color: $o-gray-900 !important;
+                    background-color: $o-white !important;
+                    border: 1px solid $o-gray-500 !important;
 
                     &:hover {
-                        color: $o-action !important;
-                        background-color: rgba($o-action, 0.1) !important;
-                        border-color: rgba($o-action, 0.38) !important;
+                        color: $o-brand-primary !important;
+                        background-color: mix($o-brand-primary, $o-white, 8%) !important;
+                        border-color: $o-brand-primary !important;
                     }
                 }
 
@@ -523,9 +559,9 @@ $ml-tw-avatar-palettes: (
             }
 
             &:hover > td.o_list_button .btn-secondary {
-                background-color: $o-view-background-color !important;
-                border-color: $o-gray-300 !important;
-                box-shadow: 0 1px 2px rgba($o-gray-900, 0.05) !important;
+                background-color: $o-white !important;
+                border-color: $o-gray-600 !important;
+                box-shadow: 0 1px 2px rgba($o-gray-900, 0.08) !important;
             }
         }
     }
@@ -682,9 +718,10 @@ $ml-tw-avatar-palettes: (
 
 .o_ml_tw_drawer_topbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.35rem 0.5rem;
 }
 
 .o_ml_tw_drawer_badges,
@@ -692,6 +729,17 @@ $ml-tw-avatar-palettes: (
     display: flex;
     align-items: center;
     gap: 0.35rem;
+}
+
+.o_ml_tw_drawer_badges {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.o_ml_tw_drawer_nav {
+    flex: 0 0 auto;
+    margin-left: auto;
 }
 
 .o_ml_tw_icon_btn {
@@ -1377,6 +1425,19 @@ $ml-tw-avatar-palettes: (
 // A test request's tasks next to each other in a list that is not grouped.
 .o_ml_tw_req_head .o_group_name {
     gap: 0.5rem;
+    padding-left: 0 !important;
+}
+
+.o_ml_tw_req_head .o_list_record_selector {
+    vertical-align: middle;
+}
+
+html .o_list_view .o_list_renderer .o_list_table:not(.o_ml_record_cards) > tbody > tr.o_data_row.o_ml_tw_req_member > td {
+    background-color: darken($o-view-background-color, 4%) !important;
+}
+
+html .o_list_view .o_list_renderer .o_list_table:not(.o_ml_record_cards) > tbody > tr.o_data_row.o_ml_tw_req_member:hover > td {
+    background-color: mix($o-brand-primary, darken($o-view-background-color, 4%), 8%) !important;
 }
 
 .o_data_row.o_ml_tw_req_member > td:first-child {

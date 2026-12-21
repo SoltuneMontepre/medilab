@@ -4,28 +4,109 @@
         <field name="name">medilab.task.reassign.form</field>
         <field name="model">medilab.task.reassign</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_ml_task_reassign_form">
+                <field name="task_ids" invisible="1" />
+                <field name="department_fixed" invisible="1" />
+                <field name="reason_required" invisible="1" />
+                <field name="authorization_required" invisible="1" />
+                <field name="authorized_person_ids" invisible="1" />
+                <field name="can_outsource" invisible="1" />
+                <field name="outsourceable_count" invisible="1" />
+                <field name="multiple_tasks" invisible="1" />
+                <field name="all_assigned" invisible="1" />
+                <field name="line_ids" class="mb-3">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="task_id" column_invisible="1" force_save="1" />
+                        <field name="task_code" readonly="1" />
+                        <field name="name" readonly="1" />
+                        <field name="document_ref_code" readonly="1" />
+                        <field name="department_id" readonly="1" optional="show" />
+                        <field
+                            name="assignee_id"
+                            domain="([('department_id', '=', parent.department_id)] if parent.department_id else []) + ([('id', 'in', parent.authorized_person_ids)] if parent.authorization_required else [])"
+                            options="{'no_create': True, 'no_open': True}"
+                        />
+                        <field
+                            name="status"
+                            readonly="1"
+                            widget="badge"
+                            decoration-warning="status == 'open'"
+                            decoration-info="status in ('assigned', 'in_progress')"
+                            decoration-success="status == 'done'"
+                            decoration-danger="status == 'cancelled'"
+                        />
+                        <field name="can_outsource" column_invisible="1" />
+                        <field
+                            name="outsource_state"
+                            readonly="1"
+                            widget="badge"
+                            decoration-info="outsource_state == 'eligible'"
+                            decoration-muted="outsource_state == 'in_house'"
+                            column_invisible="not parent.authorization_required"
+                        />
+                        <button
+                            name="action_open_outsource"
+                            type="object"
+                            string="Outsource"
+                            class="btn-secondary btn-sm"
+                            invisible="not can_outsource"
+                            column_invisible="not parent.authorization_required"
+                        />
+                    </list>
+                </field>
+                <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2 mt-3 mb-3" role="alert" invisible="not schedule_warning">
+                    <field name="schedule_warning" nolabel="1" />
+                    <button
+                        name="action_view_schedule"
+                        type="object"
+                        string="View Schedule"
+                        class="btn-secondary btn-sm text-nowrap"
+                    />
+                </div>
                 <group>
-                    <field name="task_ids" widget="many2many_tags" readonly="1" />
-                    <field
-                        name="department_id"
-                        readonly="department_fixed"
-                        required="department_fixed"
-                        force_save="1"
-                    />
-                    <field
-                        name="assignee_id"
-                        domain="([('department_id', '=', department_id)] if department_id else []) + ([('id', 'in', authorized_person_ids)] if authorization_required else [])"
-                        options="{'no_create': True}"
-                    />
-                    <field name="department_fixed" invisible="1" />
-                    <field name="reason_required" invisible="1" />
-                    <field name="authorization_required" invisible="1" />
-                    <field name="authorized_person_ids" invisible="1" />
-                    <field name="reason" invisible="not reason_required" required="reason_required" />
+                    <group>
+                        <field
+                            name="department_id"
+                            readonly="department_fixed"
+                            required="department_fixed"
+                            force_save="1"
+                        />
+                    </group>
+                    <group>
+                        <field
+                            name="assignee_id"
+                            domain="([('department_id', '=', department_id)] if department_id else []) + ([('id', 'in', authorized_person_ids)] if authorization_required else [])"
+                            options="{'no_create': True}"
+                        />
+                    </group>
+                </group>
+                <group invisible="not reason_required">
+                    <field name="reason" />
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object" string="Assign" class="btn-success" />
+                    <button name="action_confirm" type="object" string="Assign" class="btn-success" invisible="not all_assigned" />
+                    <button string="Assign" class="btn-success" disabled="1" invisible="all_assigned" title="Assign every task to a person first" />
+                    <button
+                        name="action_view_schedule"
+                        type="object"
+                        string="View Schedule"
+                        class="btn-secondary"
+                        invisible="not authorization_required or schedule_warning"
+                    />
+                    <button
+                        name="action_open_outsource"
+                        type="object"
+                        string="Outsource"
+                        class="btn-secondary"
+                        invisible="not can_outsource"
+                    />
+                    <button
+                        string="Outsource"
+                        class="btn-secondary"
+                        disabled="1"
+                        invisible="can_outsource or not authorization_required"
+                        title="No selected testing task can be outsourced (requires an open test without results, a subcontracted method, and dispatch permission)"
+                    />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>
@@ -37,8 +118,6 @@
         <field name="res_model">medilab.task.reassign</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
-        <field name="binding_model_id" ref="model_medilab_task" />
-        <field name="binding_view_types">list</field>
         <field
             name="group_ids"
             eval="[Command.set([ref('group_permission_task_edit_all'), ref('group_permission_task_edit_any_department'), ref('group_permission_task_edit_own_department')])]"

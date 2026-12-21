@@ -21,6 +21,13 @@ class TaskBulk(models.Model):
     def action_done_selected(self):
         return self._act_on_each("action_done", self.env._("%s marked done"), self.env._("Nothing marked done"))
 
+    def action_confirm_receipt_selected(self):
+        return self._act_on_each(
+            "action_confirm_handover_receipt",
+            self.env._("%s received"),
+            self.env._("Nothing received"),
+        )
+
     def action_cancel_selected(self):
         return self._act_on_each("action_cancel", self.env._("%s cancelled"), self.env._("Nothing cancelled"))
 

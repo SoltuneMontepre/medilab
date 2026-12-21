@@ -70,10 +70,11 @@ class TestRequestHandoverTask(models.Model, TestRequestHandoverTaskBase):
         self.ensure_one()
         if action != HAND_OVER_ACTION:
             return self._get_records_action(context={TASK_ACTION_CONTEXT: action})
+        samples = self._samples_to_hand_over() or self.sudo().sample_ids
         result = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_sample")
         result.update(
             name=self.env._("Hand Over: %s", self.code),
-            domain=[("id", "in", self._samples_to_hand_over().ids)],
-            context={},
+            domain=[("id", "in", samples.ids)],
+            context={"create": False, "delete": False},
         )
         return result

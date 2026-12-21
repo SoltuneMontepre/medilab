@@ -23189,6 +23189,7 @@ msgstr "Đã lưu chữ ký"
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__signature_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__signature_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form_signing
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Signatures"
@@ -32278,4 +32279,326 @@ msgstr "Các mẫu của %s đang được lấy. Hoàn tác việc bắt đầu
 #: model:medilab.permission,name:sol_laboratory.permission_test_request_cancel_all
 msgid "Cancel test requests"
 msgstr "Hủy yêu cầu thử nghiệm"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_id
+msgid "Sample"
+msgstr "Mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__customer_sample_name
+msgid "Customer's Sample Name"
+msgstr "Tên mẫu của khách hàng"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_type_id
+msgid "Sample Type"
+msgstr "Loại Mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__physical_state
+msgid "Physical State"
+msgstr "Trạng thái vật lý"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__department_ids
+msgid "Departments"
+msgstr "Các Phòng Ban"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "Handover confirmed"
+msgstr "Đã xác nhận bàn giao"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "Handed over %(samples)s to %(departments)s."
+msgstr "Đã bàn giao %(samples)s tới %(departments)s."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
+msgid "Created"
+msgstr "Ngày tạo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
+msgid "Last Updated"
+msgstr "Cập nhật lần cuối"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "Tester Availability"
+msgstr "Khả năng nhận việc của kiểm nghiệm viên"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "Outsource"
+msgstr "Thuê ngoài"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__person_id
+msgid "Tester"
+msgstr "Kiểm nghiệm viên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__open_task_count
+msgid "Open Tasks"
+msgstr "Nhiệm vụ đang mở"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__booking_count
+msgid "Scheduled Bookings"
+msgstr "Lịch máy"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__next_free_at
+msgid "Next Free"
+msgstr "Trống từ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__availability
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_candidate__availability__free
+msgid "Free"
+msgstr "Rảnh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_candidate__availability__busy
+msgid "Busy"
+msgstr "Đang bận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
+msgid "%(count)s task(s) updated."
+msgstr "Đã cập nhật %(count)s nhiệm vụ."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__task_code
+msgid "Task Code"
+msgstr "Mã nhiệm vụ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__document_ref_code
+msgid "Related Record"
+msgstr "Chứng từ liên quan"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__department_id
+msgid "Department"
+msgstr "Phòng Ban"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__assignee_id
+msgid "Assignee"
+msgstr "Người thực hiện"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__status
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "View Schedule"
+msgstr "Xem lịch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
+msgid "Tester Schedule"
+msgstr "Lịch kiểm nghiệm viên"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
+msgid "%(person)s has %(bookings)s scheduled booking(s) running past the deadline."
+msgstr "%(person)s có %(bookings)s lịch máy kéo dài quá hạn chót."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
+msgid "%(person)s currently has %(count)s open task(s)."
+msgstr "%(person)s hiện đang có %(count)s nhiệm vụ đang mở."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "Assign every task to a person first"
+msgstr "Vui lòng chọn người thực hiện cho tất cả nhiệm vụ trước"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "Select a single testing task to outsource"
+msgstr "Chọn từng nhiệm vụ thử nghiệm một để thuê ngoài"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "This test cannot be outsourced (requires an open test without results, a subcontracted method, and dispatch permission)"
+msgstr "Chỉ tiêu này không thể thuê ngoài (cần chỉ tiêu đang mở chưa có kết quả, có phương pháp thầu phụ và quyền lập phiếu gửi thầu phụ)"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "No selected testing task can be outsourced (requires an open test without results, a subcontracted method, and dispatch permission)"
+msgstr "Không có nhiệm vụ thử nghiệm nào đã chọn có thể thuê ngoài (cần chỉ tiêu đang mở chưa có kết quả, có phương pháp thầu phụ và quyền lập phiếu gửi thầu phụ)"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__outsource_state
+msgid "Outsourcing"
+msgstr "Thuê ngoài"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_line__outsource_state__eligible
+msgid "Outsourceable"
+msgstr "Có thể thuê ngoài"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_line__outsource_state__in_house
+msgid "In-house"
+msgstr "Nội bộ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__extra_sample_test_ids
+msgid "Additional Tests"
+msgstr "Các chỉ tiêu bổ sung"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
+msgid "tests leave the machine queue and join the draft dispatch to their subcontractor."
+msgstr "chỉ tiêu rời hàng đợi máy và vào phiếu gửi thầu phụ nháp tương ứng."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
+msgid "Confirm Sample Received"
+msgstr "Xác nhận đã nhận mẫu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
+msgid "Press once the sample is in your department."
+msgstr "Bấm khi mẫu đã về phòng."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Confirm Receipt"
+msgstr "Xác nhận đã nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "%s received"
+msgstr "Đã xác nhận nhận %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_bulk.py:0
+msgid "Nothing received"
+msgstr "Không có nhiệm vụ nào được xác nhận nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_handover_task.py:0
+msgid "%s is not waiting for department receipt."
+msgstr "%s không đang chờ phòng ban tiếp nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "Machine Calendar"
+msgstr "Lịch máy"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book.py:0
+msgid "Machine booked"
+msgstr "Đã đặt lịch máy"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book.py:0
+msgid "%(machine)s booked for %(person)s at %(time)s."
+msgstr "Đã đặt %(machine)s cho %(person)s lúc %(time)s."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Move Request"
+msgstr "Yêu cầu dời lịch"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "No subcontractor supports the accepted method. Switching methods requires a revised quotation."
+msgstr "Chưa có thầu phụ cho phương pháp này — cần báo giá lại nếu đổi phương pháp."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Save this result or tick steps from the sample test screen."
+msgstr "Lưu kết quả này hoặc tích các bước trên màn hình chỉ tiêu mẫu."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Nhập mã 6 số từ ứng dụng xác thực."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Outside accreditation."
+msgstr "Ngoài phạm vi công nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "No valid certificate covers this method, parameter, and sample type."
+msgstr "Không có chứng nhận còn hiệu lực cho phương pháp, chỉ tiêu và loại mẫu này."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Schedule"
+msgstr "Lịch trình"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Sample"
+msgstr "Mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_raw_data.py:0
+msgid "Attach the raw data file from %s before sending this result."
+msgstr "Vui lòng đính kèm file dữ liệu thô từ %s trước khi gửi."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Draft PDF ready for director review."
+msgstr "Bản PDF nháp đang chờ giám đốc duyệt."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "The report's PDF is being prepared."
+msgstr "Đang chuẩn bị bản PDF báo cáo."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "The prepared PDF is out of date; a new one is being prepared."
+msgstr "Bản PDF đã cũ; đang tạo bản mới."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Approved — waiting for digital signature before issuing."
+msgstr "Đã duyệt — đang chờ ký số trước khi phát hành."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Report"
+msgstr "Báo cáo"
 

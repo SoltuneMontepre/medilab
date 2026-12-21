@@ -116,7 +116,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         self.ensure_one()
         name = self.display_name or ""
         value = self.measurement_display
-        return f"{name}\n{value}" if value else name
+        return f"{value}\n{name}" if value else name
 
     def web_save(self, vals, specification, next_id=None):
         """Refuse a form saved with no result in it; the refusal undoes the save."""

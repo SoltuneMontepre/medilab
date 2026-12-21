@@ -416,8 +416,8 @@ class TestResult(models.Model, TestResultBase):
             elif result.value is not False and result.value is not None:
                 result.result_kind = result._suggested_kind()
             elif result.result_kind not in (KIND_BELOW_LOQ, KIND_NOT_DETECTED):
-                # A kind chosen without a reading stays; a measured value without its number is no result yet.
-                result.result_kind = False
+                # Default to measured so the dropdown never opens blank; validation still requires a number.
+                result.result_kind = KIND_MEASURED
 
     @api.depends("result_kind", "value", "value_decimals", "value_text", "lod", "loq", "unit_id")
     @api.depends_context("lang")

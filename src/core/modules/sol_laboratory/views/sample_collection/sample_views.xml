@@ -28,6 +28,24 @@
                     decoration-success="status in ('completed', 'reported', 'retained')"
                     decoration-danger="status in ('rejected', 'cancelled')"
                 />
+                <field name="awaiting_handover" column_invisible="1" />
+                <field name="label_printed_at" column_invisible="1" />
+                <field name="label_ready" column_invisible="1" />
+                <button
+                    name="%(action_report_sample_label)d"
+                    type="action"
+                    string="Print Label"
+                    class="btn-secondary btn-sm"
+                    invisible="not label_ready or label_printed_at or status != 'received'"
+                />
+                <button
+                    name="action_open_department_handover"
+                    type="object"
+                    string="Hand Over"
+                    class="btn-primary btn-sm"
+                    invisible="not (label_printed_at or label_ready) or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
+                    groups="sol_laboratory.group_permission_sample_handover_create_all"
+                />
             </list>
         </field>
     </record>

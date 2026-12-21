@@ -35,6 +35,13 @@ const FOLDED_GROUPS = ["waiting_sample", "locked"];
 const RUN_STATUSES = ["in_progress", "scheduled", "done"];
 // Where the board keeps, for the browser tab's session, whether the timeline shows only the rows with work.
 const BUSY_ONLY_KEY = "sol_laboratory.planning_board.busy_only";
+const QUEUE_WIDTH_KEY = "sol_laboratory.planning_board.queue_width";
+const DRAWER_WIDTH_KEY = "sol_laboratory.planning_board.drawer_width";
+const MIN_QUEUE_WIDTH = 260;
+const MAX_QUEUE_WIDTH = 640;
+const MIN_DRAWER_WIDTH = 260;
+const MAX_DRAWER_WIDTH = 560;
+const MIN_TIMELINE_WIDTH = 320;
 
 const OPEN_END = DateTime.fromISO("9999-12-31T00:00:00");
 
@@ -78,6 +85,8 @@ export class PlanningBoard extends Component {
       folded: {},
       assigned: null,
       busyOnly: browser.sessionStorage.getItem(BUSY_ONLY_KEY) !== "0",
+      queueWidth: Number(browser.localStorage.getItem(QUEUE_WIDTH_KEY)) || null,
+      drawerWidth: Number(browser.localStorage.getItem(DRAWER_WIDTH_KEY)) || null,
       legendOpen: false,
     });
     // Escape closes the panel on top, the Assign panel before the details, but not while a dialog is open over the
@@ -98,6 +107,78 @@ export class PlanningBoard extends Component {
 
   // Reads the board for the department, period and range chosen last. The day is counted from the company's today the
   // server gave, so the board's Today is the laboratory's, not the computer's.
+  get bodyStyle() {
+    const parts = [];
+    if (this.state.queueWidth) {
+      parts.push(`--o-plan-queue-w: ${this.state.queueWidth}px`);
+    }
+    if (this.state.drawerWidth) {
+      parts.push(`--o-plan-drawer-w: ${this.state.drawerWidth}px`);
+    }
+    return parts.join("; ");
+  }
+
+  startPaneResize(ev, side) {
+    if (ev.button !== 0) {
+      return;
+    }
+    ev.preventDefault();
+    const handle = ev.currentTarget;
+    const body = handle.closest(".o_plan_body");
+    if (!body) {
+      return;
+    }
+    const total = body.getBoundingClientRect().width;
+    const startX = ev.clientX;
+    const startQueue = this.state.queueWidth || body.querySelector(".o_plan_queue")?.getBoundingClientRect().width || 380;
+    const startDrawer =
+      this.state.drawerWidth || body.querySelector(".o_plan_drawer")?.getBoundingClientRect().width || 384;
+    const hasDrawer = Boolean(this.detail || this.state.assigning);
+    handle.classList.add("is-resizing");
+    handle.setPointerCapture?.(ev.pointerId);
+
+    const onMove = (moveEv) => {
+      const dx = moveEv.clientX - startX;
+      if (side === "queue") {
+        const other = hasDrawer ? startDrawer + 20 : 10;
+        const max = Math.min(MAX_QUEUE_WIDTH, Math.max(MIN_QUEUE_WIDTH, total - other - MIN_TIMELINE_WIDTH));
+        const next = Math.round(Math.min(max, Math.max(MIN_QUEUE_WIDTH, startQueue + dx)));
+        this.state.queueWidth = next;
+      } else {
+        const max = Math.min(MAX_DRAWER_WIDTH, Math.max(MIN_DRAWER_WIDTH, total - startQueue - 20 - MIN_TIMELINE_WIDTH));
+        const next = Math.round(Math.min(max, Math.max(MIN_DRAWER_WIDTH, startDrawer - dx)));
+        this.state.drawerWidth = next;
+      }
+    };
+
+    const onUp = (upEv) => {
+      handle.classList.remove("is-resizing");
+      handle.releasePointerCapture?.(upEv.pointerId);
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+      if (side === "queue" && this.state.queueWidth) {
+        browser.localStorage.setItem(QUEUE_WIDTH_KEY, String(this.state.queueWidth));
+      } else if (side === "drawer" && this.state.drawerWidth) {
+        browser.localStorage.setItem(DRAWER_WIDTH_KEY, String(this.state.drawerWidth));
+      }
+    };
+
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+  }
+
+  resetPaneResize(side) {
+    if (side === "queue") {
+      this.state.queueWidth = null;
+      browser.localStorage.removeItem(QUEUE_WIDTH_KEY);
+    } else {
+      this.state.drawerWidth = null;
+      browser.localStorage.removeItem(DRAWER_WIDTH_KEY);
+    }
+  }
+
   async load() {
     if (!this.alive) {
       return;

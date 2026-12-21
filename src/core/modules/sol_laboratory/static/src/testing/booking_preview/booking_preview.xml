@@ -21,16 +21,27 @@
                     <i class="oi me-1" data-icon="schedule" aria-hidden="true"/><t t-out="this.preview.approval"/>
                 </div>
                 <t t-if="this.hasStrip">
-                    <div class="o_booking_preview_meta d-flex flex-wrap gap-3">
-                        <span><i class="oi me-1" data-icon="calendar_today" aria-hidden="true"/><t t-out="this.slotLabel"/></span>
-                        <span t-if="this.dueLabel"><i class="oi me-1" data-icon="flag" aria-hidden="true"/><t t-out="this.dueLabel"/></span>
+                    <div class="o_booking_preview_meta d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex flex-wrap gap-3">
+                            <span><i class="oi me-1" data-icon="calendar_today" aria-hidden="true"/><t t-out="this.slotLabel"/></span>
+                            <span t-if="this.dueLabel"><i class="oi me-1" data-icon="flag" aria-hidden="true"/><t t-out="this.dueLabel"/></span>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.shiftStart('days', -1)">−1d</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.shiftStart('minutes', -30)">−30m</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.shiftStart('minutes', 30)">+30m</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.shiftStart('days', 1)">+1d</button>
+                        </div>
                     </div>
                     <div class="o_booking_preview_strip">
                         <div class="o_booking_preview_row o_booking_preview_axis">
                             <span class="o_booking_preview_name"/>
                             <div class="o_booking_preview_lane">
-                                <span t-foreach="this.ticks" t-as="tick" t-key="tick.key" class="o_booking_preview_tick"
+                                <span t-foreach="this.ticks" t-as="tick" t-key="tick.key"
+                                      t-att-class="'o_booking_preview_tick' + (tick.major ? ' o_booking_preview_tick_major' : '')"
                                       t-att-style="'left: ' + tick.left + '%'" t-out="tick.label"/>
+                                <span t-if="this.state.hoverMs !== null" class="o_booking_preview_hover_badge"
+                                      t-att-style="this.hoverStyle" t-out="this.hoverLabel"/>
                             </div>
                         </div>
                         <div t-foreach="this.lanes" t-as="lane" t-key="lane.kind" class="o_booking_preview_row">
@@ -38,15 +49,27 @@
                                 <small class="d-block text-muted" t-out="lane.title"/>
                                 <t t-out="lane.name"/>
                             </span>
-                            <div class="o_booking_preview_lane" t-att-style="'height: ' + lane.height + 'px'">
+                            <div class="o_booking_preview_lane o_booking_preview_lane_interactive"
+                                 t-att-style="'height: ' + lane.height + 'px'"
+                                 t-on-pointerdown="(ev) => this.onLanePointerDown(ev)"
+                                 t-on-pointermove="(ev) => this.onLanePointerMove(ev)"
+                                 t-on-pointerup="(ev) => this.onLanePointerUp(ev)"
+                                 t-on-pointercancel="(ev) => this.onLanePointerUp(ev)"
+                                 t-on-pointerleave="() => this.onLanePointerLeave()">
+                                <span t-foreach="this.ticks" t-as="tick" t-key="'grid-' + tick.key"
+                                      t-att-class="'o_booking_preview_gridline' + (tick.major ? ' o_booking_preview_gridline_major' : '')"
+                                      t-att-style="'left: ' + tick.left + '%'"/>
+                                <span t-if="this.state.hoverMs !== null" class="o_booking_preview_hover_line"
+                                      t-att-style="this.hoverStyle"/>
                                 <span t-foreach="lane.downtimes" t-as="downtime" t-key="downtime_index"
                                       class="o_booking_preview_downtime" t-att-style="this.spanStyle(downtime, lane)"
                                       title="Planned service"/>
                                 <span t-if="this.dueVisible" class="o_booking_preview_due" t-att-style="this.dueStyle()"/>
                                 <span t-foreach="lane.items" t-as="item" t-key="item.id"
-                                      t-att-class="this.itemClass(item)" t-att-style="this.spanStyle(item, lane)"
+                                      t-att-class="item.slot and lane_index &gt; 0 ? this.itemClass(item) + ' o_booking_preview_slot_echo' : this.itemClass(item)"
+                                      t-att-style="this.spanStyle(item, lane)"
                                       t-att-title="this.itemLabel(item)">
-                                    <span class="text-truncate" t-out="this.itemLabel(item)"/>
+                                    <span t-if="!item.slot or lane_index === 0" class="text-truncate" t-out="this.itemLabel(item)"/>
                                 </span>
                             </div>
                         </div>

@@ -403,6 +403,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "id": booking.id,
                     "starts_at": fields.Datetime.to_string(booking.starts_at),
                     "ends_at": fields.Datetime.to_string(booking.ends_at),
+                    "machine_id": booking.machine_id.id or False,
                     "machine": booking.machine_id.display_name or "",
                     "person": booking.sudo().person_id.name or "",
                     "booked_by": booking.sudo().booked_by_id.name or "",
@@ -575,18 +576,37 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     }
                 )
         else:
-            if task.done_at and task.status == "done":
-                holder = task.sudo().assignee_id.name or self.env._("System")
+            public_fields = {"status", "assignee_id", "assigned_by_id", "department_id", "claimed_at", "reassign_reason"}
+            audit_model = self.env[MODEL_AUDIT_ENTRY]
+            action_labels = dict(audit_model._fields["action"]._description_selection(self.env))
+            entries = (
+                self.env[MODEL_AUDIT_ENTRY]
+                .sudo()
+                .search(
+                    [("document_model", "=", task._name), ("document_id", "=", task.id)],
+                    order="create_date desc, id desc",
+                    limit=ACTIVITY_LIMIT,
+                )
+            )
+            for entry in entries:
+                changes = [
+                    change.display_name
+                    for change in entry.change_ids
+                    if change.field_name in public_fields and change.display_name
+                ]
+                if not changes:
+                    continue
+                author = entry.user_id.name or self.env._("System")
                 items.append(
                     {
-                        "key": "milestone-done",
-                        "kind": "milestone",
-                        "date": fields.Datetime.to_string(task.done_at),
-                        "author": holder,
-                        "initials": _initials(holder),
-                        "summary": self.env._("Completed task"),
-                        "body": "",
-                        "changes": [],
+                        "key": f"audit-{entry.id}",
+                        "kind": "audit",
+                        "date": fields.Datetime.to_string(entry.create_date),
+                        "author": author,
+                        "initials": _initials(author),
+                        "summary": action_labels.get(entry.action or "", entry.action or ""),
+                        "body": entry.note or "",
+                        "changes": changes,
                     }
                 )
             if task.create_date:

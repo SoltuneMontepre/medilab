@@ -588,6 +588,20 @@ class SampleTest(models.Model, SampleTestBase):
         action["context"] = {"default_sample_test_id": self.id}
         return action
 
+    def action_open_machine_calendar(self):
+        """Open the machine bookings calendar filtered to this test's machine(s)."""
+        self.ensure_one()
+        machines = self.booking_ids.mapped("machine_id")
+        domain = [("machine_id", "in", machines.ids)] if machines else [("sample_test_id", "=", self.id)]
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Machine Calendar"),
+            "res_model": MODEL_MACHINE_BOOKING,
+            "view_mode": "calendar,list,form",
+            "domain": domain,
+            "target": "current",
+        }
+
     def _accept_outsourcing(self, way):
         """Send a test suggested for outsourcing to the subcontractor of the way of testing."""
         self.ensure_one()

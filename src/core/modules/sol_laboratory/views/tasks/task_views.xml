@@ -15,6 +15,7 @@
                     <button name="action_claim_selected" type="object" string="Claim" class="btn-primary" invisible="not context.get('selection_can_claim')" />
                     <button name="action_start_selected" type="object" string="Start" class="btn-primary" invisible="not context.get('selection_can_start')" />
                     <button name="action_done_selected" type="object" string="Mark Done" class="btn-success" invisible="not context.get('selection_can_done')" />
+                    <button name="action_confirm_receipt_selected" type="object" string="Confirm Receipt" class="btn-success" invisible="not context.get('selection_can_confirm_receipt')" />
                     <button
                         name="%(action_medilab_task_reassign)d"
                         type="action"
@@ -45,6 +46,7 @@
                 <field name="is_collection" column_invisible="1" />
                 <field name="can_start" column_invisible="1" />
                 <field name="can_confirm_arrival" column_invisible="1" />
+                <field name="can_confirm_handover_receipt" column_invisible="1" />
                 <field name="trip_signed" column_invisible="1" />
                 <field name="can_book_machine" column_invisible="1" />
                 <field name="can_propose_booking" column_invisible="1" />
@@ -89,6 +91,14 @@
                 />
                 <button name="action_claim" type="object" string="Claim" icon="pan_tool_alt" class="btn-primary btn-sm o_ml_tw_row_btn" invisible="not in_my_queue" />
                 <button name="action_open_arrival" type="object" string="Arrived" icon="inventory_2" class="btn-success btn-sm o_ml_tw_row_btn" invisible="not can_confirm_arrival or not trip_signed" />
+                <button
+                    name="action_confirm_handover_receipt"
+                    type="object"
+                    string="Confirm Receipt"
+                    icon="check"
+                    class="btn-success btn-sm o_ml_tw_row_btn"
+                    invisible="not can_confirm_handover_receipt"
+                />
                 <button
                     name="action_done"
                     type="object"
@@ -140,6 +150,8 @@
                 <field name="document_ref_code" string="Related Record" widget="medilab_task_document" optional="show" width="195" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all,sol_laboratory.group_permission_task_read_any_department" />
                 <field name="assignee_id" widget="medilab_task_assignee" optional="hide" />
+                <field name="create_date" string="Created" widget="medilab_task_created" optional="show" width="125" />
+                <field name="write_date" string="Last Updated" optional="show" width="135" />
             </list>
         </field>
     </record>
@@ -159,6 +171,7 @@
                     <button name="action_claim_selected" type="object" string="Claim" class="btn-primary" invisible="not context.get('selection_can_claim')" />
                     <button name="action_start_selected" type="object" string="Start" class="btn-primary" invisible="not context.get('selection_can_start')" />
                     <button name="action_done_selected" type="object" string="Mark Done" class="btn-success" invisible="not context.get('selection_can_done')" />
+                    <button name="action_confirm_receipt_selected" type="object" string="Confirm Receipt" class="btn-success" invisible="not context.get('selection_can_confirm_receipt')" />
                     <button
                         name="%(action_medilab_task_reassign)d"
                         type="action"
@@ -184,6 +197,7 @@
                 <field name="closed_by_system" />
                 <field name="is_collection" />
                 <field name="can_start" />
+                <field name="can_confirm_handover_receipt" />
                 <field name="is_overdue" />
                 <templates>
                     <t t-name="card">
@@ -265,7 +279,7 @@
         <field name="name">medilab.task.form</field>
         <field name="model">medilab.task</field>
         <field name="arch" type="xml">
-            <form duplicate="0">
+            <form duplicate="0" class="o_ml_task_form">
                 <header>
                     <field name="is_mine" invisible="1" />
                     <field name="in_my_queue" invisible="1" />
@@ -420,11 +434,14 @@
                             <field name="reassign_reason" invisible="not reassign_reason" />
                             <field name="cancel_reason" invisible="not cancel_reason" />
                         </group>
-                        <field name="note" colspan="2" nolabel="1" placeholder="Details of the work" readonly="not can_edit" />
                         <field name="document_model" invisible="1" />
                         <field name="document_id" invisible="1" />
                     </group>
-                    <group string="Standards" invisible="not standards_html">
+                    <div class="o_ml_task_note" invisible="not note and not can_edit">
+                        <label for="note" />
+                        <field name="note" nolabel="1" placeholder="Details of the work" readonly="not can_edit" />
+                    </div>
+                    <group string="Standards" class="o_ml_task_standards_card" invisible="not standards_html">
                         <field name="standards_html" nolabel="1" colspan="2" readonly="1" />
                     </group>
                     <div class="o_test_result_card o_test_steps" invisible="not step_log_ids">
@@ -432,8 +449,24 @@
                         <field name="step_log_ids" readonly="1" nolabel="1">
                             <list create="0" delete="0" edit="0" decoration-muted="done">
                                 <field name="done" column_invisible="1" />
-                                <button name="action_toggle_done" type="object" icon="check_box_outline_blank" title="Tick as done" class="btn-link" invisible="done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
-                                <button name="action_toggle_done" type="object" icon="check_box" title="Untick" class="btn-link text-success" invisible="not done" groups="sol_laboratory.group_permission_sample_test_step_edit_all" />
+                                <button
+                                    name="action_toggle_done"
+                                    type="object"
+                                    string=" "
+                                    title="Tick as done"
+                                    class="btn o_ml_step_box"
+                                    invisible="done"
+                                    groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                                />
+                                <button
+                                    name="action_toggle_done"
+                                    type="object"
+                                    string=" "
+                                    title="Untick"
+                                    class="btn o_ml_step_box o_ml_step_box_done"
+                                    invisible="not done"
+                                    groups="sol_laboratory.group_permission_sample_test_step_edit_all"
+                                />
                                 <field name="sequence" />
                                 <field name="instruction" />
                                 <field name="duration_minutes" />
@@ -560,6 +593,9 @@
                 event_open_popup="1"
                 show_date_picker="0"
             >
+                <field name="name" />
+                <field name="document_ref_code" />
+                <field name="booked_machine_id" invisible="not booked_machine_id" />
                 <field name="type_id" />
                 <field name="status" />
                 <field name="deadline" />
@@ -680,7 +716,7 @@
         <field name="view_mode">list,kanban,calendar,timeline,form</field>
         <field name="view_id" ref="view_medilab_task_list" />
         <field name="domain">[('is_mine', '=', True), ('status', 'in', ('assigned', 'in_progress'))]</field>
-        <field name="context">{'hide_assignee': True, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
+        <field name="context">{'hide_assignee': True, 'timeline_row_field': 'type_id', 'view_switcher_left': True, 'medilab_task_new_mine': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No task is assigned to you</p>
             <p>A task assigned to you or claimed from your queues shows here until it is done.</p>
@@ -746,9 +782,6 @@
             <field name="type_id" position="attributes">
                 <attribute name="optional">hide</attribute>
             </field>
-            <field name="deadline" position="before">
-                <field name="create_date" string="Created on" optional="show" />
-            </field>
         </field>
     </record>
 
@@ -765,7 +798,7 @@
         <!-- A role's queue, such as sample collection for sample delivery staff, shows beside the departments'.
              A slot a tester proposed waits there for the head who approves it. -->
         <field name="domain">['|', ('status', '=', 'open'), ('proposal_to_approve', '=', True), '|', ('department_id', '!=', False), ('type_id.route', '=', 'role')]</field>
-        <field name="context">{'create': False, 'search_default_group_queue': 1, 'view_switcher_left': True}</field>
+        <field name="context">{'create': False, 'view_switcher_left': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">No task is waiting in your queues</p>
             <p>A task routed to your department or role waits here until someone claims it.</p>

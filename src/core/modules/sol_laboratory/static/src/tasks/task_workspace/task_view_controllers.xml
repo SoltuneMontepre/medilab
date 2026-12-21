@@ -123,7 +123,11 @@
             <tr t-if="run and run.first" class="o_group_header o_group_has_content cursor-pointer o_ml_tw_req_head"
                 t-att-class="{ o_group_open: !this.isRunFolded(run) }"
                 t-on-click="() => this.toggleRun(run)">
-                <th class="o_group_name fs-6 fw-bold" tabindex="0" t-att-colspan="this.nbCols"
+                <td t-if="this.hasSelectors" class="o_list_record_selector user-select-none" t-on-click.stop="() => this.toggleRunSelection(run)" tabindex="-1">
+                    <CheckBox value="this.isRunSelected(run)" onChange.alike="() => this.toggleRunSelection(run)" />
+                </td>
+                <th class="o_group_name fs-6 fw-bold" tabindex="0"
+                    t-att-colspan="this.nbCols - (this.hasSelectors ? 1 : 0)"
                     t-att-aria-expanded="this.isRunFolded(run) ? 'false' : 'true'"
                     t-on-keydown="(ev) => this.onRunKeydown(ev, run)">
                     <div class="d-flex align-items-center">

@@ -99,9 +99,27 @@ class MachineBookingBook(models.TransientModel, MachineBookingBookBase):
             if not self.person_id:
                 raise UserError(self.env._("Choose who tests %s.", booking.display_name))
             task = booking.task_id
-            if task.assignee_id != self.person_id:
-                self.env[MODEL_TASK_REASSIGN].with_context(active_ids=task.ids).create(
+            if task and task.assignee_id != self.person_id:
+                wizard = self.env[MODEL_TASK_REASSIGN].with_context(active_ids=task.ids).create(
                     {"assignee_id": self.person_id.id, "reason": self.reason}
-                ).action_confirm()
+                )
+                wizard.line_ids.write({"assignee_id": self.person_id.id})
+                wizard.action_confirm()
         booking._book(self.starts_at, self.machine_id, self.move_reason)
-        return {"type": "ir.actions.act_window_close"}
+        local_start = fields.Datetime.context_timestamp(self, self.starts_at)
+        time_text = local_start.strftime("%H:%M %d/%m") if local_start else ""
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "success",
+                "title": self.env._("Machine booked"),
+                "message": self.env._(
+                    "%(machine)s booked for %(person)s at %(time)s.",
+                    machine=self.machine_id.display_name or self.env._("Slot"),
+                    person=self.person_id.display_name or "",
+                    time=time_text,
+                ),
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }

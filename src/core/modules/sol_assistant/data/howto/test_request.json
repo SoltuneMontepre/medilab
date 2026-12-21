@@ -189,13 +189,12 @@
           "sample_received",
           "testing"
         ],
-        "permission": "edit",
-        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
-        "other": "Review the samples and their statuses in the dialog, then click Cancel Test Request. With E-commerce, Sales handles the order's cancellation request."
+        "permission": "cancel",
+        "who": "Only the lab head, who holds the cancel permission of test requests, as a last resort when nothing else can be done.",
+        "other": "Hidden and refused while a sample of the request is being collected: undo the start of the collection, or record it as failed, first. Review the samples and their statuses in the dialog, then click Cancel Test Request. With E-commerce, cancelling from an order follows the order's rules."
       },
       "roles": [
-        "sales",
-        "sample-delivery-staff"
+        "lab-head"
       ],
       "result": "The request and any samples and sample tests that can still be cancelled become Cancelled.",
       "source": [

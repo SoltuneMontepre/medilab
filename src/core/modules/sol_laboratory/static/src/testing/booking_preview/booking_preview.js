@@ -31,7 +31,15 @@ export class BookingPreview extends Component {
 
   setup() {
     this.orm = useService("orm");
-    this.state = proxy({ preview: null, loading: false });
+    this.state = proxy({
+      preview: null,
+      loading: false,
+      hoverMs: null,
+      dragStartMs: null,
+    });
+    this.dragging = false;
+    this.dragOffsetMs = 0;
+    this.dragLaneRect = null;
     this.request = 0;
     useEffect(() => {
       const data = this.props.record.data;
@@ -97,24 +105,76 @@ export class BookingPreview extends Component {
 
   get ticks() {
     const { start, end } = this.range;
-    const step = end - start > 30 * HOUR ? 6 * HOUR : 2 * HOUR;
+    const step = end - start > 30 * HOUR ? 6 * HOUR : HOUR;
     const ticks = [];
     for (let tick = start + step - (start % step); tick < end; tick += step) {
-      ticks.push({ key: tick, left: percentOf(tick, start, end), label: DateTime.fromMillis(tick).toFormat("HH:mm") });
+      const dt = DateTime.fromMillis(tick);
+      ticks.push({
+        key: tick,
+        left: percentOf(tick, start, end),
+        label: dt.toFormat("HH:mm"),
+        major: dt.hour % 2 === 0,
+      });
     }
     return ticks;
   }
 
+  get activeSlot() {
+    const origStart = parse(this.preview.start).toMillis();
+    const origEnd = parse(this.preview.end).toMillis();
+    const duration = Math.max(origEnd - origStart, 15 * 60000);
+    if (this.state.dragStartMs !== null) {
+      return { start: this.state.dragStartMs, end: this.state.dragStartMs + duration };
+    }
+    return { start: origStart, end: origEnd };
+  }
+
+  formatTime(ms) {
+    return DateTime.fromMillis(ms).toFormat("HH:mm");
+  }
+
+  get hoverStyle() {
+    if (this.state.hoverMs === null || !this.hasStrip) {
+      return "";
+    }
+    const { start, end } = this.range;
+    return `left: ${percentOf(this.state.hoverMs, start, end)}%`;
+  }
+
+  get hoverLabel() {
+    if (this.state.hoverMs === null) {
+      return "";
+    }
+    if (this.state.dragStartMs !== null) {
+      const slot = this.activeSlot;
+      return `${this.formatTime(slot.start)} – ${this.formatTime(slot.end)}`;
+    }
+    return this.formatTime(this.state.hoverMs);
+  }
+
   get lanes() {
-    const slot = { start: parse(this.preview.start).toMillis(), end: parse(this.preview.end).toMillis() };
+    const slot = this.activeSlot;
     return this.preview.lanes.map((lane) => {
-      const items = lane.items.map((item) => ({
-        ...item,
-        start: parse(item.start).toMillis(),
-        end: parse(item.end).toMillis(),
-        overlaps: parse(item.start).toMillis() < slot.end && parse(item.end).toMillis() > slot.start,
-      }));
-      items.push({ id: "slot", slot: true, ...slot, label: _t("This booking") });
+      const items = lane.items.map((item) => {
+        const s = parse(item.start).toMillis();
+        const e = parse(item.end).toMillis();
+        const timeRange = `${this.formatTime(s)}–${this.formatTime(e)}`;
+        return {
+          ...item,
+          start: s,
+          end: e,
+          timeRange,
+          overlaps: s < slot.end && e > slot.start,
+        };
+      });
+      const slotRange = `${this.formatTime(slot.start)}–${this.formatTime(slot.end)}`;
+      items.push({
+        id: "slot",
+        slot: true,
+        ...slot,
+        timeRange: slotRange,
+        label: `${slotRange}`,
+      });
       const count = assignLanes(items);
       return {
         ...lane,
@@ -163,11 +223,93 @@ export class BookingPreview extends Component {
   }
 
   itemLabel(item) {
-    return item.slot ? item.label : item.label || _t("Booked");
+    if (item.slot) {
+      return item.timeRange;
+    }
+    const base = item.label || _t("Booked");
+    return `${base} (${item.timeRange})`;
+  }
+
+  snapMs(raw) {
+    const step = 15 * 60000;
+    return Math.round(raw / step) * step;
+  }
+
+  msFromEvent(ev, rect) {
+    const ratio = Math.min(Math.max((ev.clientX - rect.left) / rect.width, 0), 1);
+    const { start, end } = this.range;
+    return this.snapMs(start + ratio * (end - start));
+  }
+
+  onLanePointerDown(ev) {
+    if (!this.hasStrip || ev.button !== 0) {
+      return;
+    }
+    const lane = ev.currentTarget;
+    const rect = lane.getBoundingClientRect();
+    if (!rect.width) {
+      return;
+    }
+    const clickedSlot = ev.target.closest(".o_booking_preview_slot");
+    const pointerMs = this.msFromEvent(ev, rect);
+    const slot = this.activeSlot;
+    this.dragging = true;
+    this.dragLaneRect = rect;
+    this.dragOffsetMs = clickedSlot ? pointerMs - slot.start : 0;
+    this.state.dragStartMs = this.snapMs(pointerMs - this.dragOffsetMs);
+    this.state.hoverMs = this.state.dragStartMs;
+    lane.setPointerCapture?.(ev.pointerId);
+  }
+
+  onLanePointerMove(ev) {
+    if (!this.hasStrip) {
+      return;
+    }
+    const rect = this.dragging && this.dragLaneRect ? this.dragLaneRect : ev.currentTarget.getBoundingClientRect();
+    if (!rect.width) {
+      return;
+    }
+    const pointerMs = this.msFromEvent(ev, rect);
+    if (this.dragging) {
+      const nextStart = this.snapMs(pointerMs - this.dragOffsetMs);
+      this.state.dragStartMs = nextStart;
+      this.state.hoverMs = nextStart;
+    } else {
+      this.state.hoverMs = pointerMs;
+    }
+  }
+
+  onLanePointerUp(ev) {
+    if (!this.dragging) {
+      return;
+    }
+    ev.currentTarget.releasePointerCapture?.(ev.pointerId);
+    const chosen = this.state.dragStartMs;
+    this.dragging = false;
+    this.dragLaneRect = null;
+    this.dragOffsetMs = 0;
+    if (chosen !== null) {
+      this.props.record.update({ starts_at: DateTime.fromMillis(chosen) });
+    }
+    this.state.dragStartMs = null;
+  }
+
+  onLanePointerLeave() {
+    if (!this.dragging) {
+      this.state.hoverMs = null;
+    }
   }
 
   useEarliest() {
     this.props.record.update({ starts_at: parse(this.preview.earliest) });
+  }
+
+  shiftStart(unit, amount) {
+    const current = this.props.record.data.starts_at || parse(this.preview?.start);
+    if (!current) {
+      return;
+    }
+    this.props.record.update({ starts_at: current.plus({ [unit]: amount }) });
   }
 }
 

@@ -331,6 +331,26 @@ class Task(models.Model, TaskBase):
                 continue
             raise ValidationError(self.env._("%s needs an assignee or a department whose queue holds it.", task.name))
 
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if self.env.su or not self.env.context.get("medilab_task_new_mine"):
+            return values
+        person = self.env[MODEL_PERSON]._current()
+        general_type = self.env.ref("sol_laboratory.task_type_general", raise_if_not_found=False)
+        if "type_id" in fields_list and not values.get("type_id") and general_type:
+            values["type_id"] = general_type.id
+        if person:
+            if "assignee_id" in fields_list and not values.get("assignee_id"):
+                values["assignee_id"] = person.id
+            if "department_id" in fields_list and not values.get("department_id") and person.department_id:
+                values["department_id"] = person.department_id.id
+            if "status" in fields_list and values.get("status", "open") == "open":
+                values["status"] = "assigned"
+        if "deadline" in fields_list and not values.get("deadline"):
+            values["deadline"] = fields.Datetime.now() + timedelta(hours=24)
+        return values
+
     @api.model_create_multi
     def create(self, vals_list):
         task_types = self.env[MODEL_TASK_TYPE]
@@ -427,14 +447,9 @@ class Task(models.Model, TaskBase):
             raise UserError(self.env._("%s is not in the task's department.", assignee.name))
 
     def _check_reassign(self, vals):
-        has_reason = bool(str(vals.get("reassign_reason") or "").strip())
         for task in self:
             if task.status in FINAL_STATUSES:
                 raise UserError(self.env._("%s is finished and cannot be assigned again.", task.name))
-            moves_person = task.assignee_id and vals.get("assignee_id", task.assignee_id.id) != task.assignee_id.id
-            moves_department = vals.get("department_id", task.department_id.id) != task.department_id.id
-            if (moves_person or moves_department) and not has_reason:
-                raise UserError(self.env._("Give a reason for moving %s to another person or department.", task.name))
 
     def _claimable_by(self, person):
         self.ensure_one()
@@ -577,26 +592,38 @@ class Task(models.Model, TaskBase):
         assignee = values.pop("assignee", None)
         role = values.pop("role", None)
         task_types = self.env[MODEL_TASK_TYPE].sudo().search([("trigger", "=", trigger)])
-        vals_list = [
-            {
-                "type_id": task_type.id,
-                "name": in_every_language(
-                    self.env,
-                    lambda lang, task_type=task_type: (
-                        f"{task_type.with_context(lang=lang).name}: {document.with_context(lang=lang).display_name}"
-                        if document
-                        else task_type.with_context(lang=lang).name or ""
+        person_env = self.env[MODEL_PERSON].sudo()
+        vals_list = []
+        for task_type in task_types:
+            task_role = (role or task_type.role_id) if task_type.route == "role" else None
+            sole_assignee = False
+            if task_role:
+                holders = person_env.search([("role_ids", "in", task_role.ids), ("active", "=", True)], limit=2)
+                if len(holders) == 1:
+                    sole_assignee = holders.id
+            vals_list.append(
+                {
+                    "type_id": task_type.id,
+                    "name": in_every_language(
+                        self.env,
+                        lambda lang, task_type=task_type: (
+                            f"{task_type.with_context(lang=lang).name}: {document.with_context(lang=lang).display_name}"
+                            if document
+                            else task_type.with_context(lang=lang).name or ""
+                        ),
                     ),
-                ),
-                "document_model": document._name if document else task_type.document_model,
-                "document_id": document.id if document else False,
-                "department_id": department.id if department and task_type.route == "department" else False,
-                "assignee_id": assignee.id if assignee and task_type.route == "person" else False,
-                **({"role_id": role.id} if role and task_type.route == "role" else {}),
-                **values,
-            }
-            for task_type in task_types
-        ]
+                    "document_model": document._name if document else task_type.document_model,
+                    "document_id": document.id if document else False,
+                    "department_id": department.id if department and task_type.route == "department" else False,
+                    "assignee_id": (
+                        assignee.id
+                        if assignee and task_type.route == "person"
+                        else sole_assignee
+                    ),
+                    **({"role_id": role.id} if role and task_type.route == "role" else {}),
+                    **values,
+                }
+            )
         return self.sudo().create(vals_list)
 
     @api.model

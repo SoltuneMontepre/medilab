@@ -48,6 +48,7 @@ function selectionContext(root) {
                 !row.is_collection &&
                 ["assigned", "in_progress"].includes(row.status),
         ),
+        selection_can_confirm_receipt: rows.some((row) => row.can_confirm_handover_receipt),
         selection_can_cancel: rows.some((row) => !row.closed_by_system && !FINAL_STATUSES.includes(row.status)),
     };
 }
@@ -232,13 +233,20 @@ export class TaskListRenderer extends ListRenderer {
 
     // The requests whose rows the list shows, with the tasks under each.
     shownRequests() {
-        const list = this.props.list;
-        if (list.isGrouped) {
-            return (list.groups || [])
-                .filter((group) => group.groupByField?.name === TEST_REQUEST_FIELD && group.value)
-                .map((group) => ({ id: group.value, count: group.count, records: group.list?.records || [] }));
-        }
-        return Object.values(this.requestRuns(list)).filter((run) => run.first);
+        const collect = (list) => {
+            if (!list) {
+                return [];
+            }
+            if (list.isGrouped) {
+                return (list.groups || []).flatMap((group) =>
+                    group.groupByField?.name === TEST_REQUEST_FIELD && group.value
+                        ? [{ id: group.value, count: group.count, records: group.list?.records || [] }]
+                        : collect(group.list)
+                );
+            }
+            return Object.values(this.requestRuns(list)).filter((run) => run.first);
+        };
+        return collect(this.props.list);
     }
 
     // The runs of two or more tasks of one request next to each other: {record id: {id, name, first, records}}.
@@ -279,6 +287,19 @@ export class TaskListRenderer extends ListRenderer {
 
     isRunFolded(run) {
         return Boolean(this.foldedRuns[run.id]);
+    }
+
+    isRunSelected(run) {
+        return Boolean(run.records?.length && run.records.every((record) => record.selected));
+    }
+
+    toggleRunSelection(run) {
+        const select = !this.isRunSelected(run);
+        for (const record of run.records || []) {
+            if (record.selected !== select) {
+                record.toggleSelection(select);
+            }
+        }
     }
 
     toggleRun(run) {
