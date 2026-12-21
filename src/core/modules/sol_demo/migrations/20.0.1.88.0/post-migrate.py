@@ -103,6 +103,10 @@ def migrate(cr, _version):
     )
     cr.execute("UPDATE ir_model_data SET noupdate = TRUE WHERE module = 'sol_demo' AND name = ANY(%s)", [names])
 
+    # The tax ID the made-up organisation had is not the real laboratory's.
+    organisation = env.ref("sol_demo.demo_onboarding_organisation_chan_nam", raise_if_not_found=False)
+    if organisation and organisation.tax_id == "0109990123":
+        organisation.tax_id = False
     certificates = env[MODEL_ACCREDITATION_CERTIFICATE]
     for name, filename in ILLUSTRATIVE_FILES.items():
         certificate = reference_as(certificates, f"sol_demo.{name}", raise_if_not_found=False)
