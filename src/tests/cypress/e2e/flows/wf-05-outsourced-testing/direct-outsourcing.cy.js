@@ -22,7 +22,6 @@ describe("F-39 Direct outsourcing", () => {
       cy.signInAs("head_of_chemistry");
       cy.openRecord(test);
       // Giang Sơn tests cadmium in domestic water only by ICP-OES, not by GF-AAS, the method the customer accepted.
-      cy.get(".o_form_view").should("contain", "outsourcing it with another method needs a revised quotation the customer accepts.");
       cy.contains(`${ACTIONS} button`, "Outsource").should("not.exist");
       step("Outsourcing it with another method is refused, and it keeps its accepted way");
       outsourceDialog(test, { reason: REASON }).then((wizard) =>

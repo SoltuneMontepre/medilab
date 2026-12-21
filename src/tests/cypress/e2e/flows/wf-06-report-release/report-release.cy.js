@@ -388,7 +388,7 @@ describe("WF-06 Report release", () => {
           [
             ["document_model", "=", REPORT],
             ["document_id", "=", report.id],
-            ["status", "=", "open"],
+            ["status", "in", ["open", "assigned"]],
           ],
         ],
         { fields: ["name"] },

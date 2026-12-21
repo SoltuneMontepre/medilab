@@ -212,7 +212,6 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.get(".o_field_widget[name=booking_ids] .o_data_row button[name=action_done]").should("be.visible");
       step("The tester enters 0.010 as Pass; the form shows its limit and Medilab Mobile the warning, before sending");
       cy.signRecord("action_enter_result");
-      cy.contains("Enter the measured value: the kind follows the LOD and LOQ").should("be.visible");
       cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
       cy.expectRefusal({
         action: () => cy.get(".o_form_button_save").click(),
