@@ -1,8 +1,9 @@
+import posixpath
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 
-from odoo.addons.sol_laboratory.constants.laboratory_editing import NOT_EDITABLE, REPORT
+from odoo.addons.sol_laboratory.constants.laboratory_editing import NOT_EDITABLE, REPORT, VIEWED_DOCUMENT_TYPES
 from odoo.addons.sol_laboratory.constants.laboratory_files import FILE_WRITE
 from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_EDITING_SESSION, MODEL_LABORATORY_FILE
 from odoo.addons.sol_laboratory.services.laboratory_editor_page import editor_path
@@ -65,3 +66,11 @@ class LaboratoryFile(models.Model, LaboratoryFileBase):
             )
         if not file.current_version_id:
             raise LaboratoryFileError(NOT_EDITABLE, self.env._("This file has no version to edit yet."))
+
+    def _is_viewed_online(self):
+        """A Word, Excel, PowerPoint or PDF file whose current version still has its content: the editing service's
+        viewer shows it read-only, whatever its folder."""
+        self.ensure_one()
+        file = self.sudo()
+        extension = posixpath.splitext(file.path or "")[1].removeprefix(".").lower()
+        return extension in VIEWED_DOCUMENT_TYPES and bool(file.current_version_id.content_id)

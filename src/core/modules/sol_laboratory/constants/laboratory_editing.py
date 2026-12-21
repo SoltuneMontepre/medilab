@@ -25,6 +25,10 @@ NEXT_STATUSES = {
 }
 # The category of a sample's folder that holds report drafts, whose files are not edited online.
 REPORT = "report"
+# The editing service's document type of each extension edited online.
+EDITED_DOCUMENT_TYPES = {"docx": "word", "xlsx": "cell", "pptx": "slide"}
+# The editing service's document type of each extension its viewer shows read-only.
+VIEWED_DOCUMENT_TYPES = {**EDITED_DOCUMENT_TYPES, "pdf": "pdf"}
 # The scope of the HMAC the callback token of a session is derived with.
 CALLBACK_TOKEN_SCOPE = "sol_laboratory.editing_callback"
 # The environment variable with the address Odoo reaches the editing service at; saved documents are fetched only from
