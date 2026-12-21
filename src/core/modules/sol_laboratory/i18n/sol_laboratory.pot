@@ -29819,6 +29819,7 @@ msgid "Within Limit"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_form
 msgid "https://"
