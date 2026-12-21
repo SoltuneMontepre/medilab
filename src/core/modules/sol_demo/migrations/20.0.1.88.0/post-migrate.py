@@ -12,7 +12,7 @@ from odoo.addons.sol_demo.demo_method_texts import seed_method_texts
 from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE, MODEL_REGULATION
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
-from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_RUN
+from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_ORGANISATION, MODEL_ONBOARDING_RUN
 
 # The records the pre-migration marks for loading again from the data files while they hold what the demo gave.
 CERTIFICATES = (
@@ -104,7 +104,9 @@ def migrate(cr, _version):
     cr.execute("UPDATE ir_model_data SET noupdate = TRUE WHERE module = 'sol_demo' AND name = ANY(%s)", [names])
 
     # The tax ID the made-up organisation had is not the real laboratory's.
-    organisation = env.ref("sol_demo.demo_onboarding_organisation_chan_nam", raise_if_not_found=False)
+    organisation = reference_as(
+        env[MODEL_ONBOARDING_ORGANISATION], "sol_demo.demo_onboarding_organisation_chan_nam", raise_if_not_found=False
+    )
     if organisation and organisation.tax_id == "0109990123":
         organisation.tax_id = False
     certificates = env[MODEL_ACCREDITATION_CERTIFICATE]
