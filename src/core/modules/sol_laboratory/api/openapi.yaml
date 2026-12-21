@@ -6951,9 +6951,10 @@ components:
     ReportDeliveryStage:
       description: |
         Where the delivery of the issued report stands: `waiting` for Sales to start it, `held` until its order is paid
-        in full (with E-commerce), `pickup` for the customer to collect it, `posting` for sample delivery staff to post
-        it, `sent` once it reached the customer; null for a report not issued or delivered.
-      enum: [waiting, held, pickup, posting, sent, null]
+        in full (with E-commerce), `held_accreditation` until quality assurance approves the risk assessment of a
+        certificate's lapse, `pickup` for the customer to collect it, `posting` for sample delivery staff to post it,
+        `sent` once it reached the customer; null for a report not issued or delivered.
+      enum: [waiting, held, held_accreditation, pickup, posting, sent, null]
     ReportDeliveryMethod:
       enum: [in_person, post, email, other]
     ReportRecipient:

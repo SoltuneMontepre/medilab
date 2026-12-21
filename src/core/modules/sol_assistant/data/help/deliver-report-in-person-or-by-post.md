@@ -11,6 +11,8 @@ To record a delivery:
 1. Press **Record Delivery** on the report. A confirmation states what it does; closing it records nothing.
 2. Enter who received the report (the receiving contact by default) and when it was handed over or posted (now by default). Neither can be empty, and the time cannot be in the future or before the report was issued.
 
+On Medilab Mobile the posting task opens the report's delivery, where you record and revoke it the same way.
+
 The report and its test request become **Sent to Customer** (Đã gửi khách hàng), the report leaves the waiting list, and a posting task is marked done. No email is sent.
 
 **Revoke.** If you recorded a delivery by mistake, **Revoke Delivery** on the report sets it back to Issued and its request back to Reported. Only the person who recorded it can, and not after a change request was raised on the report or its replacement was issued.

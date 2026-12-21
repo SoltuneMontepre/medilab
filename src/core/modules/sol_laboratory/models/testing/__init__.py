@@ -79,6 +79,7 @@ from . import (
     test_report_change_request,
     test_report_deliver,
     test_report_delivery,
+    test_report_delivery_mobile,
     test_report_delivery_start,
     test_report_document,
     test_report_draft,

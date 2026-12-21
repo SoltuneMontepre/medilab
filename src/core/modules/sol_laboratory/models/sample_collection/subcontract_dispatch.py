@@ -48,6 +48,8 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
     _rec_name = "code"
     # A dispatch is cancelled, never archived or deleted.
     _permission_actions = ("read", "create", "edit")
+    # The Medilab Mobile screen that opens it.
+    _mobile_screen = "subcontract_dispatch"
 
     if not TYPE_CHECKING:
         # Unique code of the dispatch, such as PGTP.2026.0001; filled from a sequence when left empty.
