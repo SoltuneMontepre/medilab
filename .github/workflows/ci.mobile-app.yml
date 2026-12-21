@@ -352,7 +352,6 @@ jobs:
           target: google_apis
           working-directory: ${{ env.MOBILE_APP_DIR }}
           script: |
-            adb shell dumpsys package com.google.android.webview | grep versionName || true
             adb reverse tcp:8069 tcp:8069
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             maestro test --env LAB_CODE="$LAB_CODE" --debug-output maestro-output .maestro || { adb exec-out screencap -p > maestro-output/screen.png; adb logcat -d > maestro-output/logcat.txt; exit 1; }
