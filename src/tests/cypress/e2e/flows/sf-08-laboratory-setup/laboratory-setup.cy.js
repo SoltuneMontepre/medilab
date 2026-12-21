@@ -8,7 +8,9 @@ import {
   HEAD_OF_SALES,
   NEW_PARAMETER,
   REGULATION,
+  accredit,
   assignedTest,
+  authorizeTester,
   catalogProduct,
   claimedOrder,
   clearBackupRoles,
@@ -115,6 +117,7 @@ describe("SF-08 Laboratory setup", () => {
     addRow("method_ids");
     pick("method_id", "SMEWW 3113B:2023");
     pick("department_id", "Chemistry");
+    typeInRow("turnaround_days", "3");
     save();
     openTab("sample_types");
     addRow("applicability_ids");
@@ -158,6 +161,10 @@ describe("SF-08 Laboratory setup", () => {
         expect(limit.unit_id[1]).to.equal("mg/L");
       });
 
+      // The customer can order the parameter once someone of Chemistry is authorized to test it and the
+      // accreditation covers it.
+      authorizeTester(parameter.id);
+      accredit(parameter.id);
       clearCarts();
       cy.signInAs("customer");
       addFromCatalog(name);
@@ -196,6 +203,8 @@ describe("SF-08 Laboratory setup", () => {
     cy.get(".o_field_widget[name=name] input").type(name);
     cy.get(".o_field_widget[name=code] input").type(unique("GOI").replace(" ", "-"));
     pick("tax_id", "VAT 10%");
+    // A package holds only parameters its regulation limits: the domestic water regulation limits both.
+    pick("regulation_id", "QCVN 01-1:2024/BYT");
     openTab("parameters");
     addRow("line_ids");
     pick("parameter_id", "pH");
@@ -332,7 +341,7 @@ describe("SF-08 Laboratory setup", () => {
         read: () => callAs(HEAD_OF_SALES, "sale.order.line", "search_count", [[["product_id.parameter_id", "=", parameter.id]]]),
         action: () => cy.contains(".card h3", parameter.name).closest(".card").find("button[type=submit]").click(),
         message: "This item is not in the catalog.",
-        messageSelector: "main .text-danger",
+        messageSelector: "main .alert-danger",
       });
       cy.location("pathname").should("eq", "/catalog");
       cy.visit(`/catalog?name=${encodeURIComponent(parameter.name)}`);

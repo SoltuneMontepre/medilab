@@ -3,6 +3,7 @@ import { assignedTest as assignedSampleTest } from "../sf-03-change-request/setu
 
 export const ADMINISTRATOR = "demo.administrator";
 const SALES = "demo.sales";
+const LAB_HEAD = "demo.lab_head";
 export const HEAD_OF_SALES = "demo.head_of_sales";
 
 // The business demo.customer orders for, and the contact its orders name.
@@ -43,7 +44,34 @@ export function catalogProduct(field, id) {
   return callAs(ADMINISTRATOR, "product.template", "search", [[[field, "=", id]]], { context: { active_test: false } }).then(([product]) => product);
 }
 
-// A heavy metal tested by Chemistry on domestic water in mg/L, which has no price. Yields `{ id, name }`.
+// The Lab Head authorizes the tester for the parameter, so its in-house way is offered.
+export function authorizeTester(parameterId) {
+  return refAs(LAB_HEAD, "sol_demo.demo_person_tester").then(({ id }) =>
+    callAs(LAB_HEAD, "medilab.parameter.authorization", "create", [{ person_id: id, parameter_id: parameterId }]),
+  );
+}
+
+// The administrator adds a line for the parameter on domestic water with SMEWW 3113B:2023 to the valid demo
+// certificate, so customers can order it.
+export function accredit(parameterId) {
+  const ids = {};
+  ref("sol_demo.demo_accreditation_certificate_valid").then((id) => (ids.certificate = id));
+  ref("sol_demo.demo_sample_type_domestic_water").then((id) => (ids.water = id));
+  callAs(ADMINISTRATOR, "medilab.testing.method", "search", [[["code", "=", "SMEWW 3113B:2023"]]]).then(([id]) => (ids.method = id));
+  return cy.then(() =>
+    callAs(ADMINISTRATOR, "medilab.accreditation.scope.line", "create", [
+      {
+        certificate_id: ids.certificate,
+        method_id: ids.method,
+        parameter_ids: [[6, 0, [parameterId]]],
+        sample_type_ids: [[6, 0, [ids.water]]],
+      },
+    ]),
+  );
+}
+
+// A heavy metal tested by Chemistry on domestic water in mg/L within 3 working days, whose tester is authorized, which
+// is accredited and has no price. Yields `{ id, name }`.
 export function unpricedParameter(name) {
   const ids = {};
   ref("sol_demo.demo_parameter_group_heavy_metals").then((id) => (ids.group = id));
@@ -58,7 +86,7 @@ export function unpricedParameter(name) {
           name,
           group_ids: [[6, 0, [ids.group]]],
           main_group_id: ids.group,
-          method_ids: [[0, 0, { method_id: ids.method, department_id: ids.department }]],
+          method_ids: [[0, 0, { method_id: ids.method, department_id: ids.department, turnaround_days: 3 }]],
         },
       ]),
     )
@@ -72,6 +100,8 @@ export function unpricedParameter(name) {
         { applicability_ids: [[0, 0, { parameter_method_id: way, sample_type_id: ids.water, unit_id: ids.unit, is_default: true }]] },
       ]),
     )
+    .then(() => authorizeTester(ids.parameter))
+    .then(() => accredit(ids.parameter))
     .then(() => ({ id: ids.parameter, name }));
 }
 
@@ -94,10 +124,12 @@ export function assignedTest(parameterId) {
   }));
 }
 
-// A tax of 10% since 2020 and a package of Lead at 280,000 taxed with it. Yields `{ tax, package, product }` ids.
+// A tax of 10% since 2020 and a package of Lead at 280,000 taxed with it, following the regulation of domestic water.
+// Yields `{ tax, package, product }` ids.
 export function taxedPackage() {
   const ids = {};
   ref("sol_demo.demo_test_parameter_lead").then((id) => (ids.lead = id));
+  ref(REGULATION).then((id) => (ids.regulation = id));
   return cy
     .then(() =>
       callAs(ADMINISTRATOR, "medilab.tax", "create", [
@@ -112,6 +144,7 @@ export function taxedPackage() {
           name: unique("Lead check"),
           list_price: 280000,
           tax_id: tax,
+          regulation_id: ids.regulation,
           line_ids: [[0, 0, { parameter_id: ids.lead }]],
         },
       ]);

@@ -1,4 +1,4 @@
-import { newRecord, save } from "../../../support/form";
+import { newRecord, openTab, save } from "../../../support/form";
 import { becomeVisitor, call, callRefused, refAs, resolveRecord } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { unique, unpricedParameter } from "./setup";
@@ -40,13 +40,15 @@ describe("SF-08 catalog, prices and taxes (F-01, F-02)", () => {
 
   it("TC-F02-03 does not offer a parameter without a price and tax", () => {
     unpricedParameter(unique("Antimony (Sb)")).then((parameter) => {
+      // Lead is priced, so the catalog offers it, named in the visitor's language.
       cy.visit("/catalog");
-      cy.contains(".card h3", "Lead (Pb)").should("be.visible");
+      cy.contains(".card h3", "(Pb)").should("be.visible");
       cy.visit(`/catalog?name=${encodeURIComponent(parameter.name)}`);
       cy.contains(".card h3", parameter.name).should("not.exist");
       orderAt("claimed").then((order) => {
         cy.signInAs("sales");
         cy.openRecord(order);
+        openTab("order_lines");
         cy.intercept("POST", "/web/dataset/call_kw/product.*/*search*").as("productSearch");
         cy.get(".o_field_widget[name=product_line_ids] .o_field_x2many_list_row_add button").first().click();
         cy.get(".o_selected_row .o_field_widget[name=product_template_id] input").type(parameter.name);

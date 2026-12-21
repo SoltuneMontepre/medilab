@@ -1,19 +1,23 @@
 import { callAs, refAs } from "../../../support/odoo";
 import { receiveAs, signShown } from "../../../support/reception";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 import { PNG, draftRecord, orderRequest } from "../wf-02-sample-reception/setup";
 
 export const STAFF = "demo.sample_delivery_staff";
+const HEAD_OF_SALES = "demo.head_of_sales";
 const ADMINISTRATOR = "demo.administrator";
 export const TESTER = "demo.tester";
 
-// Each demo sample type with the physical state of its samples.
+const LEAD = "sol_demo.demo_test_parameter_lead";
+
+// Each demo sample type with the physical state of its samples and a parameter the laboratory tests on it.
 export const SAMPLE_TYPES = {
   // Kept for 30 days, then poured into the drain.
-  domesticWater: { xmlId: "sol_demo.demo_sample_type_domestic_water", physicalState: "liquid" },
+  bottledWater: { xmlId: "sol_demo.demo_sample_type_bottled_water", physicalState: "liquid", parameter: "sol_demo.demo_test_parameter_cadmium" },
   // Not kept; disposed of as organic waste.
-  cabbage: { xmlId: "sol_demo.demo_sample_type_cabbage", physicalState: "solid" },
+  cabbage: { xmlId: "sol_demo.demo_sample_type_cabbage", physicalState: "solid", parameter: LEAD },
   // Not kept, with no disposal method.
-  surfaceWater: { xmlId: "sol_demo.demo_sample_type_surface_water", physicalState: "liquid" },
+  surfaceWater: { xmlId: "sol_demo.demo_sample_type_surface_water", physicalState: "liquid", parameter: LEAD },
 };
 
 // A day `days` from today as Odoo stores a date. The UTC day is never after the laboratory's day.
@@ -23,43 +27,33 @@ function day(days) {
   return date.toISOString().slice(0, 10);
 }
 
-// A test request of Nước Uống Sạch with one sample of the sample type, tested for lead by Chemistry when `lead` is
-// set, yielded as `{ model, id, code }`.
-function newSample(sampleType, { lead = false } = {}) {
-  const refs = {};
-  refAs(STAFF, "sol_demo.demo_customer_nuoc_sach").then(({ id }) => (refs.customer = id));
-  refAs(STAFF, sampleType.xmlId).then(({ id }) => (refs.sampleType = id));
-  refAs(STAFF, "sol_demo.demo_test_parameter_lead").then(({ id }) => (refs.lead = id));
-  return cy
-    .then(() =>
-      callAs(STAFF, "medilab.test.request", "create", [
-        {
-          customer_id: refs.customer,
-          sample_ids: [
-            [
-              0,
-              0,
-              {
-                customer_sample_name: "Mẫu lưu sau báo cáo",
-                sample_type_id: refs.sampleType,
-                physical_state: sampleType.physicalState,
-                test_ids: lead ? [[0, 0, { parameter_id: refs.lead }]] : [],
-              },
-            ],
-          ],
-        },
-      ]),
-    )
-    .then((request) => callAs(STAFF, "medilab.test.request", "read", [[request], ["sample_ids"]]))
-    .then(([request]) => callAs(STAFF, "medilab.sample", "read", [request.sample_ids, ["code"]]))
-    .then(([sample]) => ({ model: "medilab.sample", id: sample.id, code: sample.code }));
+// The sample of a test request of Nước Uống Sạch, ordered and confirmed as WF-01 does, with one sample of the sample
+// type tested for its parameter by Chemistry, yielded as `{ model, id, code, order }`.
+function newSample(sampleType) {
+  let order;
+  return confirmedRequest({
+    customer: "sol_demo.demo_customer_nuoc_sach",
+    samples: [
+      {
+        name: "Mẫu lưu sau báo cáo",
+        sampleType: sampleType.xmlId,
+        state: sampleType.physicalState,
+        tests: [{ parameter: sampleType.parameter }],
+      },
+    ],
+  })
+    .then((request) => {
+      order = request.order;
+      return callAs(STAFF, "medilab.sample", "search_read", [[["request_id", "=", request.id]]], { fields: ["code"] });
+    })
+    .then(([sample]) => ({ model: "medilab.sample", id: sample.id, code: sample.code, order }));
 }
 
 // A sample whose report was issued: kept until `retainedFor` days from today when given, otherwise not kept.
 // Issuing the report belongs to WF-06; the administrator sets the state it leaves the sample in.
 export function reportedSample(sampleType, { retainedFor } = {}) {
   const kept = retainedFor !== undefined;
-  return newSample(sampleType, { lead: kept }).then((sample) =>
+  return newSample(sampleType).then((sample) =>
     callAs(ADMINISTRATOR, "medilab.sample", "write", [
       [sample.id],
       kept ? { status: "retained", retained_until: day(retainedFor) } : { status: "reported" },
@@ -67,16 +61,12 @@ export function reportedSample(sampleType, { retainedFor } = {}) {
   );
 }
 
-// A sample of a test request sample delivery staff cancelled before it arrived.
+// A sample of a test request whose paid order the Head of Sales cancelled before the sample arrived, which cancels the
+// request.
 export function cancelledSample() {
-  let sample;
-  return newSample(SAMPLE_TYPES.domesticWater)
-    .then((created) => {
-      sample = created;
-      return callAs(STAFF, "medilab.sample", "read", [[sample.id], ["request_id"]]);
-    })
-    .then(([read]) => callAs(STAFF, "medilab.test.request", "action_cancel", [[read.request_id[0]]]))
-    .then(() => sample);
+  return newSample(SAMPLE_TYPES.bottledWater).then((sample) =>
+    callAs(HEAD_OF_SALES, "sale.order", "action_sales_cancel", [[sample.order.id]]).then(() => sample),
+  );
 }
 
 // A not-kept sample the tester has already disposed of by its sample type's method.

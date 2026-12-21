@@ -368,7 +368,7 @@ flowchart TD
 - **Starts from:** confirmed orders: those of customers who may not order on credit, once confirmed, and those of customers on credit whose testing is completed.
 - **Main path:** When sales confirms an order, MediLab sends the balance payment request; the customer pays it, at once or in installments, while sample collection and testing go ahead without waiting for it, and each verified payment posts its invoice and issues a receipt. The issued report reaches the customer only once the order is paid in full. For a customer allowed to order on credit, the accountant creates and e-mails the final invoice once testing is completed.
 - **Alternative paths:**
-  - SF-01-A1: The customer pays part online, then the rest; each verified part posts its invoice, and the request is funded when the parts reach its amount.
+  - SF-01-A1: The customer agrees with Sales to pay in installments; Sales records a part and the customer pays the rest online; each verified part posts its invoice, and the request is funded when the parts reach its amount.
   - SF-01-A2: Sales records a cash payment; the accountant confirms it.
   - SF-01-A3: An adjustment invoice lowers or raises what is owed; the original invoice is unchanged.
 - **Exceptions:**
