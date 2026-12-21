@@ -81,6 +81,24 @@ class TestChangeRequestRaise(ChangeRequestCase):
         joined = requests.report_change_request_id
         self.assertEqual((joined.document_model, joined.document_id), (MODEL_TEST_REPORT, report.id))
 
+    def test_each_ticked_result_is_corrected_by_the_person_chosen_on_its_line(self):
+        report = self.issued_report()
+        dialog = self.open_dialog(report, self.tester)
+        self.assertEqual(dialog.line_ids.corrector_id, self.tester)
+        self.assertEqual(dialog.line_ids.corrector_department_id, self.department)
+        dialog.action_select_all()
+        lead = dialog.line_ids.filtered(lambda line: line.result_id.sample_test_id == self.test)
+        lead.corrector_id = self.other_tester
+
+        dialog.action_raise()
+
+        requests = self.env[MODEL_CHANGE_REQUEST].search(
+            [("document_model", "=", MODEL_TEST_RESULT), ("document_id", "in", report.result_ids.ids)]
+        )
+        corrector_of = {request.document_id: request.corrector_id for request in requests}
+        self.assertEqual(corrector_of[persisted_id(lead.result_id)], self.other_tester)
+        self.assertEqual(corrector_of[persisted_id(report.result_ids - lead.result_id)], self.tester)
+
     def test_a_person_who_does_not_edit_results_asks_for_a_change_of_the_report_itself(self):
         report = self.issued_report()
         dialog = self.open_dialog(report, self.courier)

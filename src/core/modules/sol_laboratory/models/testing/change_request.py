@@ -98,6 +98,9 @@ class ChangeRequest(models.Model, ChangeRequestBase):
         result_change_request_ids = fields.One2many(
             MODEL_CHANGE_REQUEST, "report_change_request_id", string="Result Corrections"
         )
+        # For a correction of a result: the person of the department testing it whom the testing task of the new version
+        # is assigned to; empty leaves the task in the department's queue.
+        corrector_id = fields.Many2one(MODEL_PERSON, string="Corrector", readonly=True, ondelete="restrict")
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a change request must be unique.")
     _document_idx = models.Index("(document_model, document_id)")
@@ -113,9 +116,10 @@ class ChangeRequest(models.Model, ChangeRequestBase):
                     request.document_name = document.display_name
 
     @api.model
-    def _raise(self, document_model, document_id, requested_change, reason):
+    def _raise(self, document_model, document_id, requested_change, reason, corrector=None):
         """Raise a change request as the current person on a document whose process is completed; only people who can
-        edit that type of document can, or deliver reports for a report."""
+        edit that type of document can, or deliver reports for a report. A correction of a result is assigned to the
+        corrector, by default the tester who held its last testing task."""
         person = self.env[MODEL_PERSON]._current()
         if not person:
             raise UserError(self.env._("Only a person can raise a change request."))
@@ -141,7 +145,9 @@ class ChangeRequest(models.Model, ChangeRequestBase):
         ):
             raise UserError(self.env._("%s already has an open change request.", document.sudo().display_name))
         report_request = self.env[MODEL_CHANGE_REQUEST]
+        corrector_id = False
         if document_model == MODEL_TEST_RESULT:
+            corrector_id = document.sudo()._checked_corrector(corrector).id
             report_request = self.env[MODEL_TEST_REPORT]._correction_request(document, requested_change, reason, person)
         request = self.sudo().create(
             {
@@ -151,6 +157,7 @@ class ChangeRequest(models.Model, ChangeRequestBase):
                 "requested_change": requested_change,
                 "reason": reason,
                 "report_change_request_id": report_request.id,
+                "corrector_id": corrector_id,
             }
         )
         return request.with_env(self.env)

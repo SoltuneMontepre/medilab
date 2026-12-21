@@ -31410,12 +31410,6 @@ msgid "Tick as done"
 msgstr "Đánh dấu đã làm"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
-msgid "Tick every result to correct and say what to change in each."
-msgstr ""
-"Đánh dấu từng kết quả cần sửa và ghi nội dung cần thay đổi của mỗi kết quả."
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_step_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
@@ -32485,6 +32479,35 @@ msgstr "Quyền: assistant.starter.delete.all"
 #: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_edit_all
 msgid "Permission: assistant.starter.edit.all"
 msgstr "Quyền: assistant.starter.edit.all"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__corrector_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_id
+msgid "Corrector"
+msgstr "Người sửa"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_department_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_department_id
+msgid "Corrector Department"
+msgstr "Phòng ban sửa"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "The department's queue"
+msgstr "Hàng đợi phòng ban"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
+msgid "Tick every result to correct, say what to change in each and who corrects it once the request is approved."
+msgstr "Đánh dấu từng kết quả cần sửa, ghi nội dung cần thay đổi và người sửa của mỗi kết quả khi yêu cầu được duyệt."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "%(person)s is not in %(department)s, which corrects the result."
+msgstr "%(person)s không thuộc %(department)s, phòng ban sửa kết quả này."
 
 #~ msgid ""
 #~ "%(value)s is outside the regulation limit, so it cannot pass; assess it as "

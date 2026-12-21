@@ -2,7 +2,13 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .change_request_case import ChangeRequestCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
+    MODEL_CHANGE_REQUEST_RAISE,
+    MODEL_DEPARTMENT,
+    MODEL_PERSON,
+    MODEL_TEST_RESULT,
+)
 
 
 @tagged("post_install", "-at_install")
@@ -28,6 +34,59 @@ class TestChangeRequestResult(ChangeRequestCase):
         message = self.messages(request)
         self.assertEqual(message.subtype_id, self.env.ref("sol_laboratory.event_change_request_approved"))
         self.assertEqual(message.notification_ids.res_partner_id, self.tester.user_id.partner_id)
+
+    def test_an_approved_correction_goes_to_the_tester_who_held_the_test(self):
+        result = self.complete()
+        request = self.raise_on(result)
+
+        self.assertEqual(request.corrector_id, self.tester)
+        self.sign(request)
+
+        task = self.test._testing_task()
+        self.assertEqual((task.assignee_id, task.status), (self.tester, "assigned"))
+        self.assertEqual(task.assigned_by_id, self.tester)
+
+    def test_the_person_raising_a_correction_chooses_who_corrects_it(self):
+        result = self.complete()
+        wizard = (
+            self.env[MODEL_CHANGE_REQUEST_RAISE]
+            .with_user(self.tester.user_id)
+            .with_context(default_document_model=result._name, default_document_id=result.id)
+            .create({"requested_change": "Change the lead value to 0.006.", "reason": "The dilution was 4."})
+        )
+        self.assertEqual(wizard.corrector_id, self.tester)
+        self.assertEqual(wizard.corrector_department_id, self.department)
+        wizard.corrector_id = self.other_tester
+
+        request = self.env[MODEL_CHANGE_REQUEST].browse(wizard.action_raise()["res_id"])
+        self.sign(request)
+
+        task = self.test._testing_task()
+        self.assertEqual((task.assignee_id, task.status), (self.other_tester, "assigned"))
+
+    def test_a_correction_is_assigned_only_within_the_department_testing_the_result(self):
+        result = self.complete()
+        outsider = self.create_person("Vo Van Phuc", self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"}))
+
+        with self.assertRaises(UserError):
+            self.env[MODEL_CHANGE_REQUEST].with_user(self.tester.user_id)._raise(
+                result._name, result.id, "Change the lead value to 0.006.", "The dilution was 4.", corrector=outsider
+            )
+
+    def test_a_correction_nobody_held_waits_in_the_department_queue(self):
+        result = self.complete()
+        held = self.test._latest_testing_task()
+        self.env.cr.execute("UPDATE medilab_task SET assignee_id = NULL WHERE id = %s", [held.id])
+        held.invalidate_recordset(["assignee_id"])
+        request = self.raise_on(result)
+
+        self.assertFalse(request.corrector_id)
+        self.sign(request)
+
+        task = self.test._testing_task()
+        self.assertEqual(
+            (task.assignee_id, task.status, task.department_id), (self.env[MODEL_PERSON], "open", self.department)
+        )
 
     def test_the_new_version_is_signed_again_and_reported_in_place_of_the_old_one(self):
         result = self.complete()

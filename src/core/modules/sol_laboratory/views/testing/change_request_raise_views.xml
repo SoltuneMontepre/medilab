@@ -10,6 +10,14 @@
                     <field name="document_id" invisible="1" />
                     <field name="can_raise" invisible="1" />
                     <field name="document_name" string="Document" />
+                    <field name="corrector_department_id" invisible="1" />
+                    <field
+                        name="corrector_id"
+                        invisible="document_model != 'medilab.test.result'"
+                        domain="[('department_id', '=', corrector_department_id)]"
+                        placeholder="The department's queue"
+                        options="{'no_create': True, 'no_open': True}"
+                    />
                 </group>
                 <div invisible="document_model != 'medilab.test.report'" groups="sol_laboratory.group_permission_test_result_edit_all">
                     <div class="d-flex align-items-center gap-2 mb-2">
@@ -25,9 +33,17 @@
                             <field name="parameter_name" />
                             <field name="value_text" />
                             <field name="change" placeholder="Same as the details below" readonly="not selected" />
+                            <field name="corrector_department_id" column_invisible="1" />
+                            <field
+                                name="corrector_id"
+                                readonly="not selected"
+                                domain="[('department_id', '=', corrector_department_id)]"
+                                placeholder="The department's queue"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
                         </list>
                     </field>
-                    <p class="text-muted small">Tick every result to correct and say what to change in each.</p>
+                    <p class="text-muted small">Tick every result to correct, say what to change in each and who corrects it once the request is approved.</p>
                 </div>
                 <group>
                     <field name="requested_change" placeholder="What to change, such as the value or the conclusion" />

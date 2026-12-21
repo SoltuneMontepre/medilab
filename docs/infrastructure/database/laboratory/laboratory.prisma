@@ -1574,6 +1574,8 @@ model Person {
   handover_records   HandoverRecord[] @relation("HandoverRecordReceiver")
   /// Change requests the person asked for.
   change_requests ChangeRequest[] @relation("ChangeRequester")
+  /// Result corrections the person is to make once approved.
+  corrected_change_requests ChangeRequest[] @relation("ChangeCorrector")
   /// Signatures the person gave.
   signatures    Signature[]
   /// Wizards that assign tasks to the person.
@@ -3029,8 +3031,12 @@ model ChangeRequest {
   new_document_id  Int?
   /// For a correction of a result printed on an issued report: the change request of that report, which replaces it once the corrected results are approved.
   report_change_request_id Int?
+  /// For a correction of a result: the person of the department testing it whom the testing task of the new version is assigned to; empty leaves it in the department's queue.
+  corrector_id     Int?
   /// Person who asked for the change.
   requested_by     Person    @relation("ChangeRequester", fields: [requested_by_id], references: [id], onDelete: Restrict)
+  /// Person who corrects the result once the request is approved.
+  corrector        Person?   @relation("ChangeCorrector", fields: [corrector_id], references: [id], onDelete: Restrict)
   /// The report change request the result correction joined.
   report_change_request    ChangeRequest?  @relation("ReportCorrections", fields: [report_change_request_id], references: [id], onDelete: Restrict)
   /// The result corrections that joined the report change request.
