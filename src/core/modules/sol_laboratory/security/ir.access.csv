@@ -78,6 +78,7 @@ access_medilab_department_handover_line_user,medilab.department.handover.line us
 access_medilab_handover_record_signing_user,medilab.handover.record.signing user,medilab.handover.record.signing,base.group_user,crud,
 access_medilab_machine_booking_person,medilab.machine.booking person,medilab.machine.booking,base.group_user,ru,"[('person_id.user_id', '=', user.id)]"
 access_medilab_change_request_requester,medilab.change.request requester,medilab.change.request,base.group_user,r,"[('requested_by_id.user_id', '=', user.id)]"
+access_medilab_change_request_corrector_user,medilab.change.request.corrector user,medilab.change.request.corrector,base.group_user,crud,"[('create_uid', '=', user.id)]"
 access_medilab_change_request_raise_user,medilab.change.request.raise user,medilab.change.request.raise,base.group_user,crud,
 access_medilab_change_request_raise_line_user,medilab.change.request.raise.line user,medilab.change.request.raise.line,base.group_user,crud,
 access_medilab_change_request_reject_user,medilab.change.request.reject user,medilab.change.request.reject,base.group_user,crud,

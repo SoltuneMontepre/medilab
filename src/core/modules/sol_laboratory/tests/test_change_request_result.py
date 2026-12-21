@@ -1,9 +1,10 @@
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .change_request_case import ChangeRequestCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
+    MODEL_CHANGE_REQUEST_CORRECTOR,
     MODEL_CHANGE_REQUEST_RAISE,
     MODEL_DEPARTMENT,
     MODEL_PERSON,
@@ -56,13 +57,44 @@ class TestChangeRequestResult(ChangeRequestCase):
         )
         self.assertEqual(wizard.corrector_id, self.tester)
         self.assertEqual(wizard.corrector_department_id, self.department)
-        wizard.corrector_id = self.other_tester
+        wizard.corrector_choice_id = self.choice_of(self.other_tester, self.tester)
 
         request = self.env[MODEL_CHANGE_REQUEST].browse(wizard.action_raise()["res_id"])
         self.sign(request)
 
         task = self.test._testing_task()
         self.assertEqual((task.assignee_id, task.status), (self.other_tester, "assigned"))
+
+    def test_a_tester_who_may_not_read_people_chooses_the_corrector_among_the_departments(self):
+        result = self.complete()
+        self.open_dialog(result, self.other_tester)
+        wizard = self.open_dialog(result, self.tester)
+        with self.assertRaises(AccessError):
+            self.env[MODEL_PERSON].with_user(self.tester.user_id).name_search("")
+
+        offered = (
+            self.env[MODEL_CHANGE_REQUEST_CORRECTOR]
+            .with_user(self.tester.user_id)
+            .name_search("", [("department_id", "=", wizard.corrector_department_id.id)])
+        )
+
+        people = self.env[MODEL_PERSON].search([("department_id", "=", self.department.id)])
+        self.assertCountEqual([name for _id, name in offered], people.mapped("name"))
+        self.assertEqual(wizard.corrector_choice_id.person_id, self.tester)
+
+    def open_dialog(self, result, person):
+        return (
+            self.env[MODEL_CHANGE_REQUEST_RAISE]
+            .with_user(person.user_id)
+            .with_context(default_document_model=result._name, default_document_id=result.id)
+            .create({"requested_change": "Change the lead value to 0.006.", "reason": "The dilution was 4."})
+        )
+
+    def choice_of(self, person, chooser):
+        """The choice of the person the chooser sees in the Corrector field."""
+        return (
+            self.env[MODEL_CHANGE_REQUEST_CORRECTOR].with_user(chooser.user_id).search([("person_id", "=", person.id)])
+        )
 
     def test_a_correction_is_assigned_only_within_the_department_testing_the_result(self):
         result = self.complete()
