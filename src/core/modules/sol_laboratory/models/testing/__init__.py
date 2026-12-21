@@ -91,6 +91,7 @@ from . import (
     test_report_scheduled_job,
     test_report_sending,
     test_report_sending_lapse,
+    test_report_signing_fallback,
     test_report_template_change,
     test_report_verification,
     test_result,

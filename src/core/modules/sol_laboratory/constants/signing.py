@@ -1,8 +1,12 @@
 """Digital signing: its jobs, the statuses of the laboratory's certificate, the states of a signing confirmed in the VNPT
-SmartCA app, the context that prints without it and the address of the verification page."""
+SmartCA app, the lab head role signing through VNPT SmartCA first, the context that prints without it and the address of the verification page."""
 
 DIGITAL_SIGNING_JOB = "digital_signing.sign"
 SIGNING_CERTIFICATES_JOB = "digital_signing.certificates"
+
+# Code of the role whose signature at the last level of a test report goes to VNPT SmartCA without a signing code, and
+# falls back to one when VNPT SmartCA cannot sign.
+LAB_HEAD_ROLE = "lab_head"
 
 CERTIFICATE_VALID = "valid"
 CERTIFICATE_EXPIRED = "expired"

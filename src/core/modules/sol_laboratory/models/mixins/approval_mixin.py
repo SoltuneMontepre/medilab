@@ -83,9 +83,9 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
             return self.action_sign()
         return self.env[MODEL_SIGNING_CONFIRMATION]._open(self)
 
-    def _approval_check_signing(self):
-        """Refuse a signature of a person without a signature image, a signing authenticator or an open signing
-        window."""
+    def _approval_check_signing(self, level):
+        """Refuse a signature at the level of a person without a signature image, a signing authenticator or an open
+        signing window."""
         person = self.env[MODEL_PERSON]._current()
         person._signing_check_ready()
         if not person._signing_window_open():
@@ -93,7 +93,7 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
 
     def _approval_sign(self):
         level = self._approval_check_actor()
-        self._approval_check_signing()
+        self._approval_check_signing(level)
         self._approval_record(level, DECISION_SIGNED)
         self._audit("sign", level.name)
         is_last = not self._approval_levels().filtered(lambda other: other.sequence > level.sequence)

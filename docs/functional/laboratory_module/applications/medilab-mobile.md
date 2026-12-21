@@ -125,7 +125,7 @@ Sample delivery staff hand over the dispatches they carry and record the reports
 | Rule            | Description |
 | --------------- | ----------- |
 | Reports         | The Lab Head sees the test reports waiting for their signature from the apps of the Tasks tab, reads each report's printed results and views its PDF, following [Test reports](../features/lab-head.md#1-test-reports-us-lh01-to-us-lh03). |
-| Signing         | Signing a report takes a deliberate action and a confirmation ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)), and issues the report as on the web. |
+| Signing         | Signing a report takes a deliberate action and issues the report as on the web ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)): with digital signing on it asks for no authenticator code and goes to VNPT SmartCA, and asks for one only when VNPT SmartCA fails, which issues the report without a digital signature. |
 | VNPT SmartCA    | When the signing must be confirmed in the VNPT SmartCA app, the phone opens that app on the signing, where the Lab Head confirms with their PIN or Face ID, then switches back. The report shows **Confirm in VNPT SmartCA**, with **Open SmartCA** until the signing expires and **Check again**. Coming back to the app, and **Check again**, ask MediLab to check the signing, and the report shows it issued, still waiting, refused or expired, with MediLab's message; refused and expired leave the report pending digital signing. A phone without VNPT SmartCA says so and opens its store page, and the report keeps waiting. |
 | Rejecting       | Rejecting a report requires a reason and choosing the printed results to check again, which return to their department's approval as on the web. |
 | Change requests | A person on a change request's approval chain sees the change requests waiting for their approval from the apps of the Tasks tab, reads what is to change and why, and approves one with a confirmation or rejects it with a reason ([Reports and change requests](../overview.md#reports-and-change-requests)). |
@@ -192,6 +192,7 @@ Shown only while the Assistant module is installed.
 - A person without the permission to deliver reports sees no **Record Delivery**, and recording as them is refused.
 - The Lab Head views a draft report's PDF and signs the report from the phone with a confirmation; the report shows as issued on the web.
 - Signing a report that must be confirmed in the VNPT SmartCA app opens VNPT SmartCA on the signing; confirming there and coming back shows the report issued, and a phone without VNPT SmartCA opens its store page while the report keeps waiting.
+- With digital signing on, the Lab Head signs a report on the phone without an authenticator code; when VNPT SmartCA cannot be reached, the app asks for their code and the report shows as issued without a digital signature.
 - Rejecting a report on the phone requires a reason and at least one printed result to check again, and sends the chosen results back to their department.
 - Approving or rejecting a change request on the phone applies or refuses it as on the web, and rejecting without a reason is refused.
 - Opening a test request on the phone shows its samples, tests and reports read-only, and hides the customer and the customer's sample names from testers; orders, invoices and payments open on the web.

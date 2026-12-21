@@ -16,20 +16,20 @@ from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAME
 from odoo.addons.sol_laboratory.services.vnpt_smartca_client import (
     DEFAULT_EXPIRY,
     SmartcaTransaction,
-    VnptSmartcaError,
+    VnptSmartcaExpired,
 )
 
 LABORATORY = "Phòng Thử Nghiệm MediLab"
 CERTIFICATE_AUTHORITY = "VNPT-CA (demo)"
 DAYS_LEFT = 15
-# Why the demo's VNPT SmartCA fails.
-UNREACHABLE = "VNPT SmartCA could not be reached: ConnectionError"
+# Why the demo's VNPT SmartCA did not sign.
+NOT_CONFIRMED = "The certificate holder did not confirm the signing in the VNPT SmartCA app"
 
 
 def seed_signing(env):
     """The laboratory's certificate at VNPT SmartCA, 15 days from its expiry, the report sent by post issued with its
-    PDF digitally signed with it, and a report pending digital signing because VNPT SmartCA failed when the lab head
-    signed it. A key made for the demo stands in for VNPT SmartCA, which the demo cannot call."""
+    PDF digitally signed with it, and a report pending digital signing because its certificate holder did not confirm
+    the signing in the VNPT SmartCA app when the lab head signed it. A key made for the demo stands in for VNPT SmartCA, which the demo cannot call."""
     if env.ref("sol_demo.demo_signing_certificate_laboratory", raise_if_not_found=False):
         return
     key, chain = _chain()
@@ -55,7 +55,7 @@ def seed_signing(env):
         # The signing job gave up after its attempts, so it waits for someone to retry it rather than for the job, which
         # would issue the report unsigned while digital signing is off.
         item = env[MODEL_JOB_ITEM].search([("item_key", "=", pending._digital_signing_key())])
-        item.write({"status": "failed", "attempts": item.job_id.max_attempts, "last_error": UNREACHABLE})
+        item.write({"status": "failed", "attempts": item.job_id.max_attempts, "last_error": NOT_CONFIRMED})
         records.append(("demo_digital_signature_by_post", by_post.digital_signature_id))
 
     env["ir.model.data"]._update_xmlids(
@@ -65,8 +65,8 @@ def seed_signing(env):
 
 @contextmanager
 def _smartca_sign(env, sign):
-    """Digital signing on, with VNPT SmartCA signing hashes through sign, or unreachable when sign is None. A signing
-    sent to the app is confirmed at once."""
+    """Digital signing on, with VNPT SmartCA signing hashes through sign, or never confirmed by the certificate holder
+    when sign is None. A signing sent to the app is confirmed at once."""
 
     # The signatures of the signings sent to the app, by transaction, kept across the clients the signing makes.
     signatures = {}
@@ -76,7 +76,7 @@ def _smartca_sign(env, sign):
 
         def sign_hash(self, credential_id, digest, name, description=None):
             if sign is None:
-                raise VnptSmartcaError(UNREACHABLE)
+                raise VnptSmartcaExpired(NOT_CONFIRMED)
             return sign(digest)
 
         def send_hash(self, credential_id, digest, name, description=None):

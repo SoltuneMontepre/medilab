@@ -8,6 +8,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
     MODEL_PERSON,
     MODEL_SIGNING_CONFIRMATION,
+    MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import model_as
 
@@ -37,6 +38,8 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
         review_warning = fields.Text(readonly=True)
         # When the reviewed record was last changed.
         reviewed_write_date = fields.Char(readonly=True)
+        # True when the code issues a test report whose digital signing VNPT SmartCA failed with its MediLab signatures.
+        issue_with_signing_code = fields.Boolean(readonly=True)
         # True while the signer needs to enter a fresh code for this review.
         review_needs_code = fields.Boolean(compute="_compute_review_needs_code")
 
@@ -49,10 +52,17 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
             step.review_needs_code = not step.review_summary or needs_code
 
     @api.model
-    def _open(self, document):
+    def _open(self, document, warning: str | Literal[False] = False, issue_with_signing_code=False):
         """The code step that signs the document once the person enters a good code, or for a handover record opens
-        the customer's signing screen."""
-        step = self.create({"document_model": document._name, "document_id": document.id})
+        the customer's signing screen; for a test report VNPT SmartCA could not sign, it issues the report."""
+        step = self.create(
+            {
+                "document_model": document._name,
+                "document_id": document.id,
+                "review_warning": warning,
+                "issue_with_signing_code": issue_with_signing_code,
+            }
+        )
         return step._action()
 
     @api.model
@@ -101,6 +111,12 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
             return {"type": "ir.actions.act_window_close"}
         if not self.document_id:
             raise UserError(self.env._("This action does not sign."))
+        if self.issue_with_signing_code:
+            report = self.env[MODEL_TEST_REPORT].browse(self.document_id).exists()
+            if self.document_model != MODEL_TEST_REPORT or not report:
+                raise UserError(self.env._("This action does not sign."))
+            report.action_issue_with_signing_code()
+            return {"type": "ir.actions.act_window_close"}
         if self.document_model == MODEL_HANDOVER_RECORD:
             # The staff member confirmed before the customer signs, so the customer's signing screen opens next.
             record = self.env[MODEL_HANDOVER_RECORD].browse(self.document_id).exists()

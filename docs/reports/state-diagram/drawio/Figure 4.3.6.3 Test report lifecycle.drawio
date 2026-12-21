@@ -57,9 +57,14 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4-root" edge="1" parent="1" source="Pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.498;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="Issued" value="Signed PDF is stored">
+        <mxCell id="e4-root" edge="1" parent="1" source="Pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.355;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="Issued" value="Signed PDF is&lt;br&gt;stored">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" />
+            <mxPoint x="-52" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11-root" edge="1" parent="1" source="Pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.6404;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="Issued" value="Lab head issues it with&lt;br&gt;their signing code">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="84" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5-root" edge="1" parent="1" source="Issued" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="Sent" value="Delivery is recorded">

@@ -791,6 +791,12 @@ msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid "%s cannot be issued with a signing code now."
+msgstr "Hiện không thể phát hành %s bằng mã ký."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
 msgid "%s cannot be scheduled for now:"
 msgstr "%s chưa thể lên lịch lúc này:"
@@ -3386,6 +3392,11 @@ msgid "Administrator"
 msgstr "Quản Trị Viên"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_issue_with_signing_code
+msgid "Can Issue With Signing Code"
+msgstr "Có thể phát hành bằng mã ký"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__change_request_raisable
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__change_request_raisable
 msgid "Change Request Raisable"
@@ -3418,6 +3429,26 @@ msgstr "Chỉ tải tệp lên cho mẫu thuộc phiếu gửi này."
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "Files to upload"
 msgstr "Tệp cần tải lên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__issue_with_signing_code
+msgid "Issue With Signing Code"
+msgstr "Phát hành bằng mã ký"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Issue with Signing Code"
+msgstr "Phát hành bằng mã ký"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid ""
+"Issued with the MediLab signature of %(person)s because VNPT SmartCA could "
+"not sign the PDF: %(error)s"
+msgstr ""
+"Phát hành với chữ ký MediLab của %(person)s vì VNPT SmartCA không ký được "
+"PDF: %(error)s"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
@@ -27524,6 +27555,32 @@ msgstr "Dùng Mẫu Phiếu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__usual_range
 msgid "Usual Range"
 msgstr "Khoảng thường gặp"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid ""
+"VNPT SmartCA could not sign %(report)s: %(error)s. Enter a code of your "
+"signing authenticator to issue it with your MediLab signature instead."
+msgstr ""
+"VNPT SmartCA không ký được %(report)s: %(error)s. Nhập mã từ ứng dụng xác "
+"thực ký của bạn để phát hành phiếu với chữ ký MediLab của bạn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid ""
+"VNPT SmartCA could not sign %s, so it is issued with your MediLab signature "
+"and no digital signature."
+msgstr ""
+"VNPT SmartCA không ký được %s, nên phiếu được phát hành với chữ ký MediLab "
+"của bạn, không có chữ ký số."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_signing_fallback.py:0
+msgid "VNPT SmartCA did not sign the PDF"
+msgstr "VNPT SmartCA không ký PDF"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_signing_certificate__status__valid

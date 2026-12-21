@@ -15,8 +15,12 @@ A mismatch with the approved data blocks signing. If a regulation expired during
 
 When you reject a report, the named results go back to their head of department's approval: their approvals are withdrawn while the signatures that sent them stand, the head is told your reason, and the samples and request wait for approval again. The head approves each again or rejects it to the tester. Once they are approved again, you review the new PDF in the same signing task. Rejecting without a reason or without naming a result is refused.
 
-After the final approval, the prepared PDF is digitally signed when signing is on, stored, and the report is issued with its official number. If digital signing fails, the approvals are kept and the report stays unissued until signing is retried.
+After the final approval, the prepared PDF is digitally signed when signing is on, stored, and the report is issued with its official number.
 
-On Medilab Mobile you can view the PDF, sign with a confirmation, and reject with a reason and the results to check again.
+With digital signing on, signing asks for no authenticator code: the PDF goes straight to VNPT SmartCA, and on Medilab Mobile the VNPT SmartCA app opens on the signing. Only when VNPT SmartCA fails, because it cannot be reached, does not answer in time, answers an error or the laboratory has no valid certificate, are you asked for a code of your signing authenticator, unless you gave one in the last minutes. The report is then issued at once with your signature in MediLab and no digital signature, and it is not digitally signed later; the audit trail records VNPT SmartCA's error. A signing the certificate holder refused in the VNPT SmartCA app, or did not confirm there in time, asks for no code: the approvals are kept and the report stays Pending Digital Signing until signing is retried.
 
-Source: docs/functional/laboratory_module/features/lab-head.md
+A report already Pending Digital Signing can be issued the same way on the web with **Issue with Signing Code**, beside **Retry Digital Signing**, unless its signing waits in the VNPT SmartCA app or the holder refused it there.
+
+On Medilab Mobile you can view the PDF, sign, and reject with a reason and the results to check again.
+
+Source: docs/functional/laboratory_module/features/lab-head.md, docs/specs/digital-signing.md

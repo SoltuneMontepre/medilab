@@ -25,6 +25,7 @@ A person keeps their handwritten signature in their account once. Signing a docu
 
 - Signing needs a confirmation: a current code of the person's signing authenticator whose 30-second step is newer than the last accepted step (`signing_totp_last_counter` on the person), so a used code cannot be replayed. A good code opens a confirmation window of `sol_laboratory.signing_confirmation_minutes` minutes, 10 by default, from 1 to 60. Within it, the person signs again on the same web session or the same phone without another code; on another browser or phone they give a code again. The web keeps the window in the session; a phone keeps it on its `medilab.laboratory.device` (`signing_confirmed_until`); signing without either, such as from a script, keeps it on the person (`signing_confirmed_until`). Signing out, revoking the phone, resetting or replacing the authenticator and the window's end close it.
 - Every way of signing asks for it: the **Sign**, **Approve** and **Send for Approval** buttons of documents with an approval chain, which open a code step when the window is closed, and the phone's sign routes. Rejecting and withdrawing a signature need only the deliberate action they need now.
+- One signature asks for no code first: the Lab Head's signature at the last level of a test report's chain while digital signing is on, which VNPT SmartCA confirms by digitally signing the report's PDF. A code is asked only when VNPT SmartCA fails, and the report is then issued with the Lab Head's signature in MediLab, as [Digital signing](digital-signing.md#signing-code-fallback) specifies.
 - Wrong codes are counted on the person (`signing_code_failures`): after 5 in a row, codes are refused for 15 minutes (`signing_codes_refused_until`). Confirming without a code asks for one and is not counted. A good code, a wrong code and the refusal are audit entries on the person, without the code.
 
 ### What a signature keeps
@@ -48,6 +49,7 @@ The person's own signature is part of their profile and needs no permission; a p
 - A person without a signature image, or without a signing authenticator, is refused when they sign and told what to do.
 - Setting up the signing authenticator changes nothing at sign-in.
 - Signing asks for an authenticator code once; further signatures on the same session or phone within the configured minutes need none. Another browser or phone asks again.
+- With digital signing on, the Lab Head signs a test report without a code; a code is asked only when VNPT SmartCA fails to sign its PDF.
 - Five wrong codes in a row refuse codes for 15 minutes.
 - Replacing a signature image leaves the images printed on documents signed before unchanged.
 - An administrator cannot set, replace or see a person's signature image; they can remove it and reset the signing authenticator.

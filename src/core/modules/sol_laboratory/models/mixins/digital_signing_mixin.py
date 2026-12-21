@@ -218,18 +218,23 @@ class DigitalSigningMixin(models.AbstractModel, DigitalSigningMixinBase):
                     },
                 )
             except VnptSmartcaError as error:
-                document._digital_signing_queue(error)
-                self.env.user._bus_send(
-                    "simple_notification",
-                    {
-                        "type": "warning",
-                        "sticky": True,
-                        "message": self.env._(
-                            "%s is approved, but VNPT SmartCA could not sign its PDF. It is retried automatically.",
-                            document.display_name,
-                        ),
-                    },
-                )
+                document._digital_signing_failed(error)
+
+    def _digital_signing_failed(self, error):
+        """Queue the signing VNPT SmartCA failed when the document became fully signed, and tell the user."""
+        self.ensure_one()
+        self._digital_signing_queue(error)
+        self.env.user._bus_send(
+            "simple_notification",
+            {
+                "type": "warning",
+                "sticky": True,
+                "message": self.env._(
+                    "%s is approved, but VNPT SmartCA could not sign its PDF. It is retried automatically.",
+                    self.display_name,
+                ),
+            },
+        )
 
     def _digital_signing_send(self):
         """Send the signing of the document's PDF to the certificate holder's VNPT SmartCA app and keep it waiting for

@@ -347,7 +347,7 @@ jobs:
       - name: Maestro flows
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 36
           arch: x86_64
           target: google_apis
           working-directory: ${{ env.MOBILE_APP_DIR }}
