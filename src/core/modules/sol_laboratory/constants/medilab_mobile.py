@@ -20,6 +20,8 @@ TOO_MANY_CODES = "too_many_codes"
 WEB_SCREEN = "web"
 # The screen of a conversation, an Odoo Discuss channel.
 CONVERSATION_SCREEN = "conversation"
+# The screen of a report's delivery to the customer, which only the report's delivery tasks open.
+REPORT_DELIVERY_SCREEN = "report_delivery"
 # How many notifications a page gives when the app names no limit.
 NOTIFICATION_PAGE_SIZE = 50
 # How many tasks a page gives when the app names no limit.

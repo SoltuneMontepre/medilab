@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError
 from odoo.fields import Command, Domain
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import IDEMPOTENCY_CONFLICT, PERMISSION_DENIED
-from odoo.addons.sol_laboratory.constants.medilab_mobile import ASSIGNEE_LIMIT
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ASSIGNEE_LIMIT, REPORT_DELIVERY_SCREEN
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
     MODEL_LABORATORY_DEVICE,
@@ -14,8 +14,9 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_TASK,
     MODEL_TASK_REASSIGN,
+    MODEL_TEST_REPORT,
 )
-from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES
+from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES, POST_ACTION, START_DELIVERY_ACTION
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_documents import not_found, opened_document
@@ -40,6 +41,8 @@ MOBILE_LIST_ORDERS = {
     "queue": "create_date desc, id desc",
 }
 GENERAL_TASK_TYPE = "sol_laboratory.task_type_general"
+# The tasks that open their report's delivery: Sales' task to start it and the posting task of sample delivery staff.
+REPORT_DELIVERY_ACTIONS = (START_DELIVERY_ACTION, POST_ACTION)
 
 
 # Nhiệm Vụ: what Medilab Mobile reads and does with tasks, with the person's rights; a phone creates a task once per
@@ -118,7 +121,8 @@ class TaskMobile(models.Model, TaskMobileBase):
 
     def _mobile_documents(self):
         """The document each task opens, by task id, with its code and the app's screen for it, looked up once per
-        model; the app reads a document with the person's rights when they open it."""
+        model; the app reads a document with the person's rights when they open it. A report's delivery tasks open the
+        report's delivery."""
         documents = {}
         by_model = {}
         for task in self:
@@ -129,7 +133,10 @@ class TaskMobile(models.Model, TaskMobileBase):
             existing = set(records.browse([task.document_id for task in tasks]).exists().ids)
             for task in tasks:
                 if task.document_id in existing:
-                    documents[task.id] = opened_document(records.browse(task.document_id))
+                    document = opened_document(records.browse(task.document_id))
+                    if model == MODEL_TEST_REPORT and task.action in REPORT_DELIVERY_ACTIONS:
+                        document["screen"] = REPORT_DELIVERY_SCREEN
+                    documents[task.id] = document
         return documents
 
     def _mobile_detail(self):

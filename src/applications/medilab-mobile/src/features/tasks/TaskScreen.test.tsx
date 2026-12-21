@@ -128,6 +128,30 @@ describe("TaskScreen", () => {
     expect(screen.getByRole("header", { name: "PTN.26.12.0013" })).toBeTruthy();
   });
 
+  it("opens the report of a delivery task on its delivery screen", async () => {
+    const posting = detail({
+      name: "Gửi bưu điện phiếu kết quả PKQ.2026.0004",
+      document: { model: "medilab.test.report", id: 12, code: "PKQ.2026.0004", screen: "report_delivery" },
+    });
+    fakeMediLab({ status: 200, body: posting });
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Mở PKQ.2026.0004" }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/report-deliveries/[id]", params: { id: "12" } });
+  });
+
+  it("opens the dispatch of a carry task on its dispatch screen", async () => {
+    const carry = detail({
+      name: "Mang phiếu gửi thầu phụ GTP.2026.0003",
+      document: { model: "medilab.subcontract.dispatch", id: 7, code: "GTP.2026.0003", screen: "subcontract_dispatch" },
+    });
+    fakeMediLab({ status: 200, body: carry });
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Mở GTP.2026.0003" }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/subcontract-dispatches/[id]", params: { id: "7" } });
+  });
+
   it("opens the result entry of the testing task the person works on", async () => {
     fakeMediLab(
       { status: 200, body: { ...QUEUED, status: "in_progress", actions: { ...NO_ACTIONS, done: false } } },

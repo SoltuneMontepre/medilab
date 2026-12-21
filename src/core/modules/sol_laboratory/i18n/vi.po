@@ -25929,6 +25929,12 @@ msgstr "Phiếu đã thay đổi kể từ khi chuẩn bị PDF."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_mobile.py:0
+msgid "The report goes to the customer or one of its contacts."
+msgstr "Phiếu được gửi tới khách hàng hoặc một người liên hệ của khách hàng."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "The report has no PDF waiting for review."
 msgstr "Phiếu không có bản PDF nào đang chờ duyệt."
@@ -28590,6 +28596,12 @@ msgstr "Bạn không có quyền ghi Làm Thêm Giờ dự kiến."
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "You may not record samples on handover record %s."
 msgstr "Bạn không được ghi mẫu vào biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_mobile.py:0
+msgid "You may not record the delivery of reports."
+msgstr "Bạn không được ghi nhận việc giao phiếu kết quả."
 
 #. module: sol_laboratory
 #. odoo-python

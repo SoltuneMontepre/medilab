@@ -52,6 +52,7 @@ function draftReport(overrides: Partial<TestReport> = {}): TestReport {
       },
     ],
     actions: { sign: true, reject: true },
+    delivery: null,
     ...overrides,
   };
 }
@@ -314,6 +315,43 @@ describe("TestReportScreen", () => {
       body: { reason: "Kiểm tra lại mẫu trắng.", result_ids: [41] },
     });
     expect(await screen.findByTestId("report-read-only")).toBeOnTheScreen();
+  });
+
+  it("shows the delivery of an issued report and opens it", async () => {
+    const issued = draftReport({
+      status: "delivered",
+      status_label: "Đã gửi khách hàng",
+      actions: { sign: false, reject: false },
+      delivery: {
+        report_id: 12,
+        code: "PKQ.2026.0004",
+        request: "YC.26.11.0004",
+        customer: "Công ty Nước Uống Sạch",
+        stage: "sent",
+        stage_label: "Đã gửi",
+        method: "email",
+        method_label: "Qua email",
+        note: "",
+        recipient: null,
+        pickup_at: null,
+        started_at: "2026-12-20T02:00:00+00:00",
+        started_by: "Nguyễn Văn An",
+        posting_by: "",
+        delivered_at: null,
+        delivered_by: "",
+        received_by: "",
+        waiting_days: 0,
+        late: false,
+        start_refusal: "",
+        actions: { start_delivery: false, record_delivery: false, revoke_delivery: false },
+      },
+    });
+    fakeMediLab({ status: 200, body: issued });
+    await renderSignedIn(<TestReportScreen />);
+
+    expect(await screen.findByTestId("report-open-delivery")).toHaveTextContent(/Đã gửi · Qua email/);
+    await fireEvent.press(screen.getByTestId("report-open-delivery"));
+    expect(router.push).toHaveBeenCalledWith({ pathname: "/report-deliveries/[id]", params: { id: "12" } });
   });
 
   it("opens the linked test request and printed result", async () => {

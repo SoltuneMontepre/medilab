@@ -90,7 +90,8 @@ class TestReportMobile(models.Model, TestReportMobileBase):
         ]
 
     def _mobile_detail(self):
-        """The test report with its printed results and what the person may do with it, as the web's form shows them."""
+        """The test report with its printed results, its delivery once issued and what the person may do with it, as the
+        web's form shows them."""
         self.ensure_one()
         can_read_results = self.env[MODEL_TEST_RESULT]._has_permission("read")
         can_read_candidates = self.env[MODEL_TEST_REPORT_CANDIDATE]._has_permission("read")
@@ -121,6 +122,7 @@ class TestReportMobile(models.Model, TestReportMobileBase):
                 }
                 for result in results
             ],
+            "delivery": self._mobile_delivery_or_none(),
             "actions": {
                 "sign": self.status in OPEN_STATUSES and self.approval_can_sign,
                 "reject": self.status in OPEN_STATUSES and self.approval_can_reject,

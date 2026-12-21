@@ -28249,6 +28249,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_mobile.py:0
+msgid "The report goes to the customer or one of its contacts."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "The report has no PDF waiting for review."
 msgstr ""
@@ -31122,6 +31128,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "You may not record samples on handover record %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_mobile.py:0
+msgid "You may not record the delivery of reports."
 msgstr ""
 
 #. module: sol_laboratory

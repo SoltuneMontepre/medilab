@@ -40,6 +40,7 @@ from . import (
     subcontract_dispatch_failure,
     subcontract_dispatch_files,
     subcontract_dispatch_handover,
+    subcontract_dispatch_mobile,
     subcontract_dispatch_notice,
     subcontract_dispatch_overview,
     subcontract_dispatch_report,
