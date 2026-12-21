@@ -8673,6 +8673,11 @@ msgid "Document free to edit"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Document viewer"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_documents
 msgid "Documents"
 msgstr ""
@@ -16180,11 +16185,6 @@ msgid "PDF to Sign"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
-msgid "PDF viewer"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__pin
 msgid "PIN"
 msgstr ""
@@ -19080,7 +19080,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__preview_attachment_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_version_form
-#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Preview"
 msgstr ""
 

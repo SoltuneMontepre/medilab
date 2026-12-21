@@ -1,4 +1,5 @@
 import { Component, onWillStart, proxy, signal, useEffect, useProps } from "@odoo/owl";
+import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -25,7 +26,7 @@ const POLL_TRIES = 120;
 const WAITING = ["prepared", "verifying"];
 
 // A file browser of the sample's raw-data and result folders on a result's form, like a drive: folders, the files and
-// subfolders inside them in a grid or a list, a preview, downloads, linking files to the result, and uploads chosen or
+// subfolders inside them in a grid or a list, a viewer or a preview, downloads, linking files to the result, and uploads chosen or
 // dropped. The browser hashes each file, puts its parts straight into the bucket through presigned addresses, and
 // waits until the server stores it.
 export class ResultFileUpload extends Component {
@@ -224,12 +225,15 @@ export class ResultFileUpload extends Component {
     link.click();
   }
 
+  // A file the viewer shows opens there, read-only, in a new tab; an image is previewed here; anything else downloads.
   async show(file) {
-    const kind = this.kindOf(file);
-    if (kind !== "image" && kind !== "pdf") {
-      return this.download(file);
+    if (file.view_url) {
+      browser.open(file.view_url, "_blank", "noopener");
+    } else if (this.kindOf(file) === "image") {
+      this.state.preview = { file, url: await this.address(file) };
+    } else {
+      await this.download(file);
     }
-    this.state.preview = { file, kind, url: await this.address(file) };
   }
 
   closePreview() {

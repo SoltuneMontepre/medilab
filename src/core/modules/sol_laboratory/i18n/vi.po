@@ -8988,6 +8988,11 @@ msgid "Document free to edit"
 msgstr "Chứng từ đã có thể chỉnh sửa"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
+msgid "Document viewer"
+msgstr "Trình xem tài liệu"
+
+#. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_documents
 msgid "Documents"
 msgstr "Tài liệu"
@@ -16670,11 +16675,6 @@ msgid "PDF to Sign"
 msgstr "Bản PDF Cần Ký"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
-msgid "PDF viewer"
-msgstr "Trình xem PDF"
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__pin
 msgid "PIN"
 msgstr "MÃ SỐ"
@@ -19578,7 +19578,6 @@ msgstr "Gấp"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__preview_attachment_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_version_form
-#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Preview"
 msgstr "Xem Trước"
 

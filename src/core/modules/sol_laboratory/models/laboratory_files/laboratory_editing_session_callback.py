@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_editing import (
     CALLBACK_FORCE_SAVED,
     CALLBACK_READY_TO_SAVE,
     CALLBACK_SAVE_FAILED,
+    EDITED_DOCUMENT_TYPES,
     EDITING_UNAVAILABLE,
     SAVED_STATUSES,
 )
@@ -38,8 +39,6 @@ if TYPE_CHECKING:
 else:
     LaboratoryEditingSessionBase = object
 
-# The editor of each Office extension.
-DOCUMENT_TYPES = {"docx": "word", "xlsx": "cell", "pptx": "slide"}
 # Statuses that are only activity: someone is editing, or the editing service could not make a save while editing.
 ACTIVITY_STATUSES = (CALLBACK_EDITING, CALLBACK_FORCE_SAVE_FAILED)
 
@@ -81,7 +80,7 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
                 "url": document_url,
                 "permissions": {"edit": True},
             },
-            "documentType": DOCUMENT_TYPES[extension],
+            "documentType": EDITED_DOCUMENT_TYPES[extension],
             "editorConfig": {
                 "callbackUrl": callback_url,
                 "mode": "edit",
