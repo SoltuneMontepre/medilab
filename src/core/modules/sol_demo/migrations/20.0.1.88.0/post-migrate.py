@@ -1,3 +1,4 @@
+import hashlib
 import io
 
 from lxml import etree
@@ -46,12 +47,18 @@ OTHERS = (
     "demo_onboarding_staged_record_parameter_method_gross_alpha",
     "demo_job_item_onboarding_crawl_pending",
 )
-# The illustrative pages the demo gave its records of real organisations, by file name; their documents come from the
-# private store instead.
-ILLUSTRATIVE_FILES = {
-    "demo_accreditation_certificate_valid": "accreditation_certificate_valid.pdf",
-    "demo_accreditation_certificate_designation": "accreditation_certificate_designation.pdf",
-    "demo_accreditation_certificate_environmental_monitoring": "accreditation_certificate_environmental_monitoring.pdf",
+# The SHA-256 of each illustrative page the demo gave its records of real organisations, under their names now and
+# before; their documents come from the private store instead.
+ILLUSTRATIVE_PAGES = {
+    "demo_accreditation_certificate_valid": {"61286499bf8f7c2dc78f9b4ebe6b2e05d83d65b045a0081e5573a07a9ba56409"},
+    "demo_accreditation_certificate_designation": {
+        "1ed6e942987a8981fc401e336b9562f2a65fd83573b15f76227a55cc40fe8b5f",
+        "2392192b0786cb62e93a954f63c6e54cb3f744ca8098f8e32276d33aca06e4e5",
+    },
+    "demo_accreditation_certificate_environmental_monitoring": {
+        "05d0530ed1cd76c888bc8d0f7f4055837b860983ce376a9014f841c93b533baf",
+        "e108e505015af3f3acd0b250c00eeda11247a89951745811e07121d421e06526",
+    },
 }
 # The addresses the demo runs' logs name, as they are now.
 LOG_ADDRESSES = {
@@ -110,9 +117,13 @@ def migrate(cr, _version):
     if organisation and organisation.tax_id == "0109990123":
         organisation.tax_id = False
     certificates = env[MODEL_ACCREDITATION_CERTIFICATE]
-    for name, filename in ILLUSTRATIVE_FILES.items():
+    for name, pages in ILLUSTRATIVE_PAGES.items():
         certificate = reference_as(certificates, f"sol_demo.{name}", raise_if_not_found=False)
-        if certificate and certificate.document_filename == filename:
+        if (
+            certificate
+            and certificate.document_file
+            and hashlib.sha256(certificate.document_file.content).hexdigest() in pages
+        ):
             certificate.write({"document_file": False, "document_filename": False})
     seed_method_texts(env)
     regulation = reference_as(

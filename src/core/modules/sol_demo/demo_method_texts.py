@@ -113,7 +113,8 @@ def seed_method_texts(env):
 
 
 def _records(env, text):
-    """The demo methods and certificates the text belongs to that the database still has."""
+    """The demo methods and certificates the text belongs to that the database still has; a certificate only while it
+    keeps the number of the document."""
     methods, certificates = env[MODEL_TESTING_METHOD], env[MODEL_ACCREDITATION_CERTIFICATE]
     found = [
         reference_as(methods, f"sol_demo.{xml_id}", raise_if_not_found=False) for xml_id in text.get("methods", ())
@@ -122,7 +123,11 @@ def _records(env, text):
         reference_as(certificates, f"sol_demo.{xml_id}", raise_if_not_found=False)
         for xml_id in text.get("certificates", ())
     ]
-    return [record for record in found if record]
+    return [
+        record
+        for record in found
+        if record and (record._name != MODEL_ACCREDITATION_CERTIFICATE or record.code == text.get("code"))
+    ]
 
 
 def _code(error):

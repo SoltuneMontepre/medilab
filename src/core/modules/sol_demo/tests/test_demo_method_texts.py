@@ -124,7 +124,11 @@ class TestDemoMethodTexts(TransactionCase):
         accreditation = reference_as(certificates, "sol_demo.demo_accreditation_certificate_valid")
         accreditation.write({"document_file": False, "document_filename": False})
         scope = _pdf("VILAS 677")
-        text = {**_text("VILAS-677-scope.pdf", scope), "certificates": ["demo_accreditation_certificate_valid"]}
+        text = {
+            **_text("VILAS-677-scope.pdf", scope),
+            "code": "VILAS 677",
+            "certificates": ["demo_accreditation_certificate_valid"],
+        }
         store = FakeStore({PREFIX + "VILAS-677-scope.pdf": scope})
 
         with (
