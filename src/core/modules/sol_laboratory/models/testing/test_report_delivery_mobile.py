@@ -4,7 +4,11 @@ from odoo import api, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import PERMISSION_DENIED
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT, MODEL_TEST_REPORT_DELIVERY_START
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_SAMPLE,
+    MODEL_TEST_REPORT,
+    MODEL_TEST_REPORT_DELIVERY_START,
+)
 from odoo.addons.sol_laboratory.models.tasks.task_mobile import utc_datetime
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
@@ -27,21 +31,32 @@ class TestReportDeliveryMobile(models.Model, TestReportDeliveryMobileBase):
 
     @api.model
     def _mobile_delivery_report(self, report_id):
-        """The report whose delivery the person may read: one they read, or an issued or delivered one whose delivery
-        they may start, as Sales start it from the order without reading reports. Any other is not found."""
+        """The report whose delivery the person may read: one they read when they see its delivery, or an issued or
+        delivered one whose delivery they may start, as Sales start it from the order without reading reports. Any other
+        is not found."""
         report = self.browse(report_id).exists()
         if not report:
             raise not_found(self.env)
-        if report.has_access("read"):
+        if report.has_access("read") and report._mobile_delivery_visible():
             return report
         if report.sudo().status in DELIVERY_STATUSES and report._may_start_delivery():
             return report
         raise not_found(self.env)
 
-    def _mobile_delivery_or_none(self):
-        """The report's delivery once it is issued or sent; None before."""
+    def _mobile_delivery_visible(self):
+        """Whether the person sees the report's delivery, which names the customer and the recipient: they read every
+        test request, deliver reports or may start the report's delivery. A tester never sees it."""
         self.ensure_one()
-        return self._mobile_delivery() if self.sudo().status in DELIVERY_STATUSES else None
+        return (
+            self.env[MODEL_SAMPLE]._customer_visible() or self._has_permission("deliver") or self._may_start_delivery()
+        )
+
+    def _mobile_delivery_or_none(self):
+        """The report's delivery once it is issued or sent, for a person who sees it; None otherwise."""
+        self.ensure_one()
+        if self.sudo().status not in DELIVERY_STATUSES or not self._mobile_delivery_visible():
+            return None
+        return self._mobile_delivery()
 
     def _mobile_delivery(self):
         """The delivery of the report to the customer, as the Delivery group of the web's report form shows it, and the

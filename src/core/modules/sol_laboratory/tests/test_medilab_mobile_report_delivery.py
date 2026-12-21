@@ -19,7 +19,7 @@ RECEIVER = "Mai Thi Lan"
 class TestMedilabMobileReportDelivery(ReportCase, PhoneCalls):
     """The delivery of the lead request's report on Medilab Mobile: Dang Van Hai, who delivers reports, starts it
     without Sales, claims its posting task and records it; Bui Van Tam also delivers reports; the lab head reads the
-    report but does not deliver it, and the tester reads neither."""
+    report but does not deliver it; Ho Van Phuc reads reports but not test requests, and the tester reads neither."""
 
     @classmethod
     def setUpClass(cls):
@@ -39,7 +39,17 @@ class TestMedilabMobileReportDelivery(ReportCase, PhoneCalls):
             permissions=("test_report.read.all", "test_report.deliver.all"),
             roles=cls.posting_role,
         )
-        for person in (cls.lab_head, cls.courier, cls.second_courier, cls.tester):
+        cls.report_reader = cls.create_person(
+            "Ho Van Phuc",
+            login="phuc.ho",
+            permissions=(
+                "test_report.read.all",
+                "test_result.read.all",
+                "report_template_version.read.all",
+                "test_report_candidate.read.all",
+            ),
+        )
+        for person in (cls.lab_head, cls.courier, cls.second_courier, cls.tester, cls.report_reader):
             person.user_id.password = PASSWORD
 
     def setUp(self):
@@ -92,6 +102,15 @@ class TestMedilabMobileReportDelivery(ReportCase, PhoneCalls):
         )
         self.assertIsNone(delivery["started_at"])
         self.assertApiRefused(NOT_FOUND, self.delivery(self.tester, report))
+
+    def test_a_reader_who_does_not_see_the_customer_gets_no_delivery(self):
+        report = self.issue()
+
+        detail = self.answered(self.on_phone(self.report_reader, "GET", f"/test-reports/{report.id}"))
+
+        self.assertIsNone(detail["customer"])
+        self.assertIsNone(detail["delivery"])
+        self.assertApiRefused(NOT_FOUND, self.delivery(self.report_reader, report))
 
     def test_the_start_form_proposes_the_request_values_and_the_customer_contacts(self):
         report = self.issue()

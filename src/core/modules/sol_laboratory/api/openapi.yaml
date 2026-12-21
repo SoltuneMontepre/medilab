@@ -3322,9 +3322,11 @@ paths:
       tags: [Report deliveries]
       summary: Gives the delivery of the report to the customer and what the person may do with it.
       description: |
-        Readable by a person who reads the report, and, for an issued or delivered report, by a person who may start
-        its delivery (`_may_start_delivery()`), as Sales start it from the order without reading reports. Anyone else,
-        and a report not issued or delivered that the person may not read, answers `not_found`.
+        Readable by a person who reads the report and also reads every test request, delivers reports or may start its
+        delivery, as the delivery names the customer and a tester never sees it; and, for an issued or delivered
+        report, by a person who may start its delivery (`_may_start_delivery()`), as Sales start it from the order
+        without reading reports. Anyone else, and a report not issued or delivered that the person may not read,
+        answers `not_found`.
       responses:
         "200":
           description: The report's delivery.
@@ -6881,7 +6883,7 @@ components:
           items:
             $ref: "#/components/schemas/TestReportResult"
         delivery:
-          description: The report's delivery to the customer once it is issued; null before.
+          description: The report's delivery to the customer once it is issued, for a person who sees it; null otherwise.
           oneOf:
             - $ref: "#/components/schemas/ReportDelivery"
             - type: "null"
