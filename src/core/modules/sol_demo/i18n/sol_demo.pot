@@ -1833,12 +1833,12 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_designation
-msgid "Designation as a food testing laboratory serving state management"
+msgid "Designation of Trung tâm Kiểm nghiệm Thuốc, Mỹ phẩm, Thực phẩm Thành phố Hồ Chí Minh as a food testing laboratory serving state management"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_environmental_monitoring
-msgid "Certificate of eligibility for environmental monitoring services"
+msgid "Certificate of eligibility for environmental monitoring services of Chi nhánh Viện Dầu khí Việt Nam - Trung tâm Nghiên cứu và Phát triển An toàn và Môi trường Dầu khí"
 msgstr ""
 
 #. module: sol_demo
@@ -2623,7 +2623,7 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_valid
-msgid "Accreditation of the testing laboratory to ISO/IEC 17025:2017"
+msgid "Accreditation of Công ty Cổ phần Dịch vụ Khoa học Công nghệ Chấn Nam to ISO/IEC 17025:2017"
 msgstr ""
 
 #. module: sol_demo

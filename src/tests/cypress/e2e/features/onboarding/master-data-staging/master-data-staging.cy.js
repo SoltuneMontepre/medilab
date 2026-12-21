@@ -2,9 +2,12 @@
 import { newRecord } from "../../../../support/form";
 import { call } from "../../../../support/odoo";
 
-const CERTIFICATE = "VILAS 9901";
+// The demo's offline organisation and the certificate of another laboratory's page its runs staged for review.
+const ORGANISATION_CODE = "VILAS 677";
 // An organisation shows under its accreditation number.
-const ORGANISATION = `${CERTIFICATE} - Phòng Thí nghiệm Kiểm nghiệm Medilab`;
+const ORGANISATION = `${ORGANISATION_CODE} - Công ty Cổ phần Dịch vụ Khoa học Công nghệ Chấn Nam`;
+const CERTIFICATE = "VILAS 1257";
+const CERTIFICATE_PAGE = "https://www.boa.gov.vn/vi/cong-ty-tnhh-moi-truong-khoa-hoc-cong-nghe-giang-son";
 
 // The demo keeps a run running, which would refuse starting another.
 function cancelRunningRuns() {
@@ -25,9 +28,8 @@ describe("Onboarding", () => {
     cancelRunningRuns();
 
     newRecord("/odoo/onboarding-runs");
-    cy.intercept("POST", "/web/dataset/call_kw/medilab.onboarding.organisation/web_name_search").as("organisations");
-    cy.get(".o_field_widget[name=organisation_id] input").click();
-    cy.wait("@organisations").its("response.body.result.0.display_name").should("eq", ORGANISATION);
+    // A database that refreshed BoA lists the same laboratory under the live source too, after the demo's own.
+    cy.get(".o_field_widget[name=organisation_id] input").type(ORGANISATION_CODE);
     cy.contains(".o-autocomplete--dropdown-item", ORGANISATION).click();
     cy.get("button[name=action_start]").click();
     // The demo organisation's source is turned off, so the run has nothing to fetch.
@@ -51,7 +53,7 @@ describe("Onboarding", () => {
     cy.contains(".o_data_row", CERTIFICATE).click();
     cy.get(".o_field_widget[name=scope_line_ids] .o_data_row").should("not.exist");
     cy.get("button[name=action_open_onboarding_origin]").click();
-    cy.contains(".o_data_row", "https://www.boa.gov.vn/vi/timkiem/tochuc/9901").click();
+    cy.contains(".o_data_row", CERTIFICATE_PAGE).click();
 
     cy.get(".o_field_widget[name=external_key]").should("have.text", CERTIFICATE);
   });

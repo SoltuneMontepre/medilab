@@ -1,27 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Checksums are the SHA-256 of the source values, as staging computes them. -->
 <odoo noupdate="1">
-    <!-- The certificate the organisation's page listed before its renewal, superseded by the renewed one below. -->
-    <record id="demo_onboarding_staged_record_certificate_vilas_9901_earlier" model="medilab.onboarding.staged.record">
+    <!-- The certificate as the organisation's page lists it, with its last valid day only, while its scope could not be
+         fetched; the next run read the first valid day from the scope and staged the record below, which supersedes it. -->
+    <record id="demo_onboarding_staged_record_certificate_vilas_677_earlier" model="medilab.onboarding.staged.record">
         <field name="kind">certificate</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_failed" />
         <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation_earlier" />
-        <field name="external_key">VILAS 9901</field>
-        <field name="checksum">ce93638f30625674276f4940c3062c961b85ef4100b0934c4d5dcb3f38cdadab</field>
-        <field name="source_values" eval="{'code': 'VILAS 9901', 'issuing_body': 'BoA', 'valid_from': '2021-06-15', 'valid_until': '2026-06-14'}" />
+        <field name="external_key">VILAS 677</field>
+        <field name="checksum">a60a6a63382888177e982a2dfab8aec38c8b0acb409838596bbb716a300beb0d</field>
+        <field name="source_values" eval="{'code': 'VILAS 677', 'issuing_body': 'BoA', 'valid_from': '', 'valid_until': '2030-11-03'}" />
         <field name="lang">vi_VN</field>
         <field name="action">create</field>
         <field name="state">superseded</field>
     </record>
-    <record id="demo_onboarding_staged_record_certificate_vilas_9001" model="medilab.onboarding.staged.record">
+    <record id="demo_onboarding_staged_record_certificate_vilas_677" model="medilab.onboarding.staged.record">
         <field name="kind">certificate</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
         <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">VILAS 9001</field>
-        <field name="checksum">ce61f2eb322875afb5f2176e2a244e9aa1821fb670c1d2dc8bee3631d4c2aab1</field>
-        <field name="source_values" eval="{'code': 'VILAS 9001', 'issuing_body': 'BoA', 'valid_from': '2025-11-03', 'valid_until': '2030-11-03'}" />
+        <field name="external_key">VILAS 677</field>
+        <field name="checksum">abf3bdca3f5942df544c71117e65ab8440633f06f4a7b3c04ef54db7e0911e84</field>
+        <field name="source_values" eval="{'code': 'VILAS 677', 'issuing_body': 'BoA', 'valid_from': '2025-11-03', 'valid_until': '2030-11-03'}" />
         <field name="lang">vi_VN</field>
         <field name="action">link</field>
         <field name="record_model">medilab.accreditation.certificate</field>
@@ -30,44 +31,44 @@
         <field name="reviewed_by_id" ref="demo_res_users_administrator" />
         <field name="reviewed_at" eval="(DateTime.now() - timedelta(days=4)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
-    <record id="demo_onboarding_staged_record_certificate_vilas_9000" model="medilab.onboarding.staged.record">
+    <record id="demo_onboarding_staged_record_certificate_vilas_238" model="medilab.onboarding.staged.record">
         <field name="kind">certificate</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
-        <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">VILAS 9000</field>
-        <field name="checksum">01fd62a1038b8da09646763238370b22d8fe2f824813eb395a802a2cc9b7f0d0</field>
-        <field name="source_values" eval="{'code': 'VILAS 9000', 'issuing_body': 'BoA', 'valid_from': '2020-11-03', 'valid_until': '2025-11-02'}" />
+        <field name="snapshot_id" ref="demo_onboarding_snapshot_food" />
+        <field name="external_key">VILAS 238</field>
+        <field name="checksum">fa34f0c2f813b4a3aa1a89d0ad809386578154668506cb21e491ffd9d413c12d</field>
+        <field name="source_values" eval="{'code': 'VILAS 238', 'issuing_body': 'BoA', 'valid_from': '', 'valid_until': '2029-11-15'}" />
         <field name="lang">vi_VN</field>
         <field name="action">create</field>
         <field name="state">rejected</field>
-        <field name="reject_reason">Giấy chứng nhận đã hết hiệu lực từ 02/11/2025.</field>
+        <field name="reject_reason">Đây là giấy chứng nhận của nhà thầu phụ Công ty TNHH Eurofins Sắc Ký Hải Đăng, không phải của phòng thí nghiệm.</field>
         <field name="reviewed_by_id" ref="demo_res_users_administrator" />
         <field name="reviewed_at" eval="(DateTime.now() - timedelta(days=4)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
-    <record id="demo_onboarding_staged_record_certificate_vilas_9901" model="medilab.onboarding.staged.record">
+    <record id="demo_onboarding_staged_record_certificate_vilas_1257" model="medilab.onboarding.staged.record">
         <field name="kind">certificate</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
-        <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">VILAS 9901</field>
-        <field name="checksum">8e750e481d8a20e2c02d4e90241c1998605f34b45fa18a17c596ad420bdf1778</field>
-        <field name="source_values" eval="{'code': 'VILAS 9901', 'issuing_body': 'BoA', 'valid_from': '2021-06-15', 'valid_until': '2031-06-14'}" />
+        <field name="snapshot_id" ref="demo_onboarding_snapshot_environment" />
+        <field name="external_key">VILAS 1257</field>
+        <field name="checksum">c1e6dbe7ea2cf59c956ae035b96d9f0324e84aa7ebb695eb3cdd93b87c557122</field>
+        <field name="source_values" eval="{'code': 'VILAS 1257', 'issuing_body': 'BoA', 'valid_from': '', 'valid_until': '2030-12-19'}" />
         <field name="lang">vi_VN</field>
         <field name="action">create</field>
         <field name="state">to_review</field>
     </record>
-    <!-- The scope of the renewed certificate: an existing method written differently, and two new ones without a field. -->
+    <!-- The scope of VILAS 1257: an existing method written differently, and two new ones without a field. -->
     <record id="demo_onboarding_staged_record_testing_method_tcvn_6492" model="medilab.onboarding.staged.record">
         <field name="kind">testing_method</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
-        <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">VILAS 9901: tcvn 6492 : 2011</field>
+        <field name="snapshot_id" ref="demo_onboarding_snapshot_environment" />
+        <field name="external_key">VILAS 1257: tcvn 6492 : 2011</field>
         <field name="checksum">b4434efe0cf4ab67240d95124712e488e564503a352fbb2e2adcf43c67d39fff</field>
         <field name="source_values" eval="{'code': 'tcvn 6492 : 2011', 'name': 'Chất lượng nước — Xác định pH', 'field_key': ''}" />
         <field name="lang">vi_VN</field>
-        <field name="parent_id" ref="demo_onboarding_staged_record_certificate_vilas_9901" />
+        <field name="parent_id" ref="demo_onboarding_staged_record_certificate_vilas_1257" />
         <field name="action">link</field>
         <field name="record_model">medilab.testing.method</field>
         <field name="record_id" eval="ref('demo_testing_method_tcvn_6492')" />
@@ -77,12 +78,12 @@
         <field name="kind">testing_method</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
-        <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">VILAS 9901: TCVN 8126:2009</field>
+        <field name="snapshot_id" ref="demo_onboarding_snapshot_environment" />
+        <field name="external_key">VILAS 1257: TCVN 8126:2009</field>
         <field name="checksum">43d28f71f11e98d00834b0870a5c7dcf46b8d151fb587a47c13b5f7b640e8701</field>
         <field name="source_values" eval="{'code': 'TCVN 8126:2009', 'name': 'Thực phẩm — Xác định hàm lượng chì, cadimi, kẽm, đồng và sắt — Phương pháp quang phổ hấp thụ nguyên tử sau khi đã phân hủy bằng vi sóng', 'field_key': ''}" />
         <field name="lang">vi_VN</field>
-        <field name="parent_id" ref="demo_onboarding_staged_record_certificate_vilas_9901" />
+        <field name="parent_id" ref="demo_onboarding_staged_record_certificate_vilas_1257" />
         <field name="action">create</field>
         <field name="state">to_review</field>
     </record>
@@ -90,12 +91,12 @@
         <field name="kind">testing_method</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
-        <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">VILAS 9901: TCVN 6658:2000</field>
+        <field name="snapshot_id" ref="demo_onboarding_snapshot_environment" />
+        <field name="external_key">VILAS 1257: TCVN 6658:2000</field>
         <field name="checksum">3ff158b41d82eafc3d723273e3f173ccaf31d4510e4e06aae08e353dfdb204bf</field>
         <field name="source_values" eval="{'code': 'TCVN 6658:2000', 'name': 'Chất lượng nước — Xác định crom hóa trị sáu — Phương pháp đo phổ dùng 1,5-diphenylcacbazid', 'field_key': ''}" />
         <field name="lang">vi_VN</field>
-        <field name="parent_id" ref="demo_onboarding_staged_record_certificate_vilas_9901" />
+        <field name="parent_id" ref="demo_onboarding_staged_record_certificate_vilas_1257" />
         <field name="action">create</field>
         <field name="state">to_review</field>
     </record>
@@ -226,7 +227,7 @@
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
         <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">9901#1</field>
+        <field name="external_key">677#1</field>
         <field name="checksum">b2a8304355d50fbb4a7d620bb04b4030b8d794d9f0a99c8004623aaac62e1a6e</field>
         <field name="source_values" eval="{'parameter_key': 'chì (pb)', 'method_key': 'AOAC 999.11'}" />
         <field name="lang">vi_VN</field>
@@ -243,7 +244,7 @@
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_failed" />
         <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation_earlier" />
-        <field name="external_key">9901#3</field>
+        <field name="external_key">677#3</field>
         <field name="checksum">4484ee3750bfa220e0224b19f0671feddaf99d789ec6ec71d158ea79527b277a</field>
         <field name="source_values" eval="{'parameter_key': 'chì (pb)', 'method_key': 'ISO 17294-2:2016'}" />
         <field name="lang">vi_VN</field>
@@ -255,9 +256,9 @@
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
         <field name="snapshot_id" ref="demo_onboarding_snapshot_organisation" />
-        <field name="external_key">9901#3</field>
-        <field name="checksum">34cb3cc478a93224a01a6d7b7e65d462375ea332652722fcaad0a0eb96ceaaf9</field>
-        <field name="source_values" eval="{'parameter_key': 'chì (pb)', 'method_key': 'VILAS 9901: TCVN 8126:2009'}" />
+        <field name="external_key">677#3</field>
+        <field name="checksum">5a241413dcc9bc174e580a2eb38dee1463f3a1885a8aafbfa1f82c99e76e5768</field>
+        <field name="source_values" eval="{'parameter_key': 'chì (pb)', 'method_key': 'VILAS 1257: TCVN 8126:2009'}" />
         <field name="lang">vi_VN</field>
         <field name="action">create</field>
         <field name="state">to_review</field>
@@ -321,7 +322,7 @@
         <field name="match_suggested" eval="True" />
         <field name="state">to_review</field>
     </record>
-    <!-- The environment sector, in English; the laboratory does not test radioactivity. -->
+    <!-- The environment sector of the VILAS 1257 page, in English; the laboratory does not test radioactivity. -->
     <record id="demo_onboarding_staged_record_testing_field_radiation" model="medilab.onboarding.staged.record">
         <field name="kind">testing_field</field>
         <field name="source_id" ref="demo_onboarding_source_boa" />
@@ -387,7 +388,7 @@
         <field name="source_id" ref="demo_onboarding_source_boa" />
         <field name="run_id" ref="demo_onboarding_run_done" />
         <field name="snapshot_id" ref="demo_onboarding_snapshot_environment" />
-        <field name="external_key">environment#4</field>
+        <field name="external_key">1257#4</field>
         <field name="checksum">7a86f8697f9379fe5c8542d0fac901de72651d4732437c84293ad62e1e5d04e4</field>
         <field name="source_values" eval="{'parameter_key': 'gross alpha activity', 'method_key': 'ISO 9696:2017'}" />
         <field name="lang">en_US</field>

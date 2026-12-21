@@ -443,6 +443,7 @@ from . import (
     test_unit_wf05_portal,
     test_unit_wf06,
     test_user_timezone,
+    test_validity_date_display,
     test_view_widgets,
     test_vnpt_smartca_client,
     test_way_setup,

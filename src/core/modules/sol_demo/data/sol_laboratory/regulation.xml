@@ -24,8 +24,10 @@
             eval="[Command.set([ref('demo_sample_type_food'), ref('demo_sample_type_bottled_water')])]"
         />
     </record>
-    <!-- In force from 1 July 2025. No copy of the Official Gazette is kept yet, so it shows the missing-file warning. -->
+    <!-- In force from 1 July 2025. -->
     <record id="demo_regulation_qcvn_01_1_2024" model="medilab.regulation">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_regulation_qcvn_01_1_2024.pdf" />
+        <field name="document_filename">regulation_qcvn_01_1_2024.pdf</field>
         <field name="code">QCVN 01-1:2024/BYT</field>
         <field name="name">National technical regulation on domestic water quality</field>
         <field name="issuing_authority">Ministry of Health</field>

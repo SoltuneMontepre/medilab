@@ -1,5 +1,5 @@
 """method-texts:upload, method-texts:check and method-texts:attach: the private store of the demo methods' paid
-standard texts.
+standard texts and of the documents of the demo's accreditations, registrations and designations.
 
 Runs on the host through Doppler, which supplies METHOD_TEXTS_ADDRESS, METHOD_TEXTS_BUCKET, METHOD_TEXTS_ACCESS_KEY and
 METHOD_TEXTS_SECRET_KEY. It uploads only the files `sol_demo/data/method_texts.json` lists, each checked against the
@@ -35,12 +35,14 @@ DEFAULT_REGION = "us-east-1"
 REFUSED = (401, 403)
 # The store's codes of an object that does not exist.
 NOT_FOUND = ("404", "NoSuchKey", "NotFound")
-# The code the Odoo shell runs: the demo's seeding of the texts, then the number of testing methods with a file.
+# The code the Odoo shell runs: the demo's seeding of the texts, then the number of testing methods and certificates
+# with a file.
 SHELL_CODE = (
     "from odoo.addons.sol_demo.demo_method_texts import seed_method_texts\n"
     "seed_method_texts(env)\n"
     "env.cr.commit()\n"
     "print('Testing methods with a file:', env['medilab.testing.method'].search_count([('document_missing', '=', False)]))\n"
+    "print('Certificates with a file:', env['medilab.accreditation.certificate'].search_count([('document_missing', '=', False)]))\n"
 )
 
 

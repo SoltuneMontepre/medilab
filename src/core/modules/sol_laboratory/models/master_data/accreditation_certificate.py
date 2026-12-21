@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_LEGAL_RECORD_FILE_MIXIN,
     MODEL_LOCK_MIXIN,
+    MODEL_OFFICIAL_TEXT_MIXIN,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE_TEST,
@@ -45,6 +46,7 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         MODEL_LOCK_MIXIN,
         MODEL_ARCHIVE_MIXIN,
         MODEL_LEGAL_RECORD_FILE_MIXIN,
+        MODEL_OFFICIAL_TEXT_MIXIN,
         MODEL_AUDIT_MIXIN,
     ]
     # The file is left out of the trail, which notes its replacement by the file's checksum.
