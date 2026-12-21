@@ -99,7 +99,7 @@ class TestSupportPortal(HttpCase, SupportCase):
 
         self.assertIn(f"/support/{request.id}", page.text)
         self.assertIn("Change the sample name", page.text)
-        self.assertIn(f"/support/new?order_id={self.order.id}", page.text)
+        self.assertNotIn(f"/support/new?order_id={self.order.id}", page.text)
 
     def test_customer_message_through_the_chatter_opens_an_answered_request_again(self):
         request = self.open_request(order=self.order)

@@ -184,7 +184,7 @@
                     string="Revise quotation"
                     confirm="Start a new draft revision? The customer will receive the revision only after you send it."
                     class="btn-secondary"
-                    invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent' or pending_amount &gt; 0"
+                    invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent'"
                 />
                 <button
                     name="action_print_quotation"
@@ -288,7 +288,7 @@
                             string="Revise quotation"
                             confirm="Start a new draft revision? The customer will receive the revision only after you send it."
                             class="btn-secondary btn-sm"
-                            invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent' or pending_amount &gt; 0"
+                            invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent'"
                         />
                         <button
                             name="action_change_committed_date"

@@ -474,7 +474,13 @@ class Task(models.Model, TaskBase):
             if not task._claimable_by(person):
                 raise UserError(self.env._("%s waits in a queue you do not belong to.", task.name))
         tasks.write(
-            {"assignee_id": person.id, "assigned_by_id": person.id, "status": "assigned", "reassign_reason": False}
+            {
+                "assignee_id": person.id,
+                "assigned_by_id": person.id,
+                "status": "assigned",
+                "reassign_reason": False,
+                "claimed_at": fields.Datetime.now(),
+            }
         )
         return self._claimed_action()
 
