@@ -82,8 +82,8 @@ class TestReportSigningFallback(FallbackCase):
 
         self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
         step = self.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
-        self.assertIn("VNPT SmartCA could not sign", step.review_warning)
-        self.assertIn("could not be reached", step.review_warning)
+        self.assertIn("VNPT SmartCA could not sign", str(step.review_warning))
+        self.assertIn("could not be reached", str(step.review_warning))
         self.assertEqual(report.status, "signing")
         self.assertFalse(self.standing_signatures(report))
         self.assertFalse(self.signing_items(report))
@@ -99,8 +99,8 @@ class TestReportSigningFallback(FallbackCase):
         self.assertEqual(len(self.issued_messages(report)), 1)
         entry = self.fallback_entries(report)
         self.assertEqual(len(entry), 1)
-        self.assertIn("could not be reached", entry.note)
-        self.assertIn(self.lab_head.name, entry.note)
+        self.assertIn("could not be reached", str(entry.note))
+        self.assertIn(self.lab_head.name, str(entry.note))
 
     def test_an_outage_with_an_open_signing_window_issues_the_report_at_once(self):
         self.smartca.down = True
@@ -175,7 +175,7 @@ class TestReportSigningFallback(FallbackCase):
         self.assertEqual(report.status, "issued")
         self.assertFalse(self.digital_signature(report))
         self.assertEqual(self.signing_items(report).status, "cancelled")
-        self.assertIn("did not confirm", self.fallback_entries(report).note)
+        self.assertIn("did not confirm", str(self.fallback_entries(report).note))
         signings = len(self.smartca.signings())
         self.env.ref("sol_laboratory.scheduled_job_digital_signing_sign")._run_batch()
         self.assertEqual(len(self.smartca.signings()), signings)
