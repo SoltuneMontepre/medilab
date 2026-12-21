@@ -31572,3 +31572,9 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid "%(person)s is not in %(department)s, which corrects the result."
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
+msgid "The signed PDF no longer matches the report's sources; it is prepared and signed again."
+msgstr ""

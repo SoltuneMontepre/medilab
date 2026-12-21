@@ -271,6 +271,20 @@ class TestReport(models.Model, TestReportBase):
             self.env[MODEL_TASK]._cancel_for_document(report, SIGNING_ACTION)
 
     @api.model
+    def _restart_stale_signing(self):
+        """An unissued report whose signed PDF no longer matches its sources, such as after the printed text of a result
+        changed, cannot be issued: its signatures are withdrawn and its PDF becomes obsolete, so a new PDF is prepared
+        and the lab head signs it in a fresh signing task."""
+        reason = self.env._("The signed PDF no longer matches the report's sources; it is prepared and signed again.")
+        for report in self.sudo().search([("status", "in", ("signing", PENDING_SIGNING))]):
+            candidate = report._candidate()
+            if candidate and candidate._is_current():
+                continue
+            report._approval_restart()
+            candidate._invalidate(reason)
+            report._open_signing_task(reason)
+
+    @api.model
     def _follow_corrections(self, requests):
         """Once results of the requests are approved: create the replacements whose change requests waited for them,
         and give an unissued replacement whose results are all approved again a fresh signing task."""
