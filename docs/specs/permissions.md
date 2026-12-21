@@ -162,6 +162,7 @@ The permission groups below gate fields in the interface. Field names are the te
 | `sample_return.create.all` | `code`, `customer_sample_name`, `returnable`, `sample_ids`, `sample_type_id`, `status` |
 | `sample_return.read.all` | `description`, `kind`, `return_ids`, `returned_at`, `returned_by_id`, `returned_to_name` |
 | `signature.read.all` | `signature_ids` |
+| `subcontract_dispatch.edit.all` | `report_file`, `report_filename` |
 | `subcontract_dispatch.read.all` | `code`, `dispatch_ids`, `expected_date`, `sent_date`, `status`, `subcontractor_id` |
 | `task.read.all` | `department_id` |
 | `test_report_candidate.read.all` | `candidate_ids`, `create_date`, `create_uid`, `invalidated_reason`, `report_date`, `report_number`, `sha256`, `status`, `template_version_id` |

@@ -17,8 +17,9 @@ BOOKING_READER_GROUPS = (
 MACHINE_LIVE_GROUPS = f"{BOOKING_READER_GROUPS},sol_laboratory.group_permission_test_result_create_all"
 # Only people who can read results see the results a test report prints.
 TEST_RESULT_READER_GROUP = "sol_laboratory.group_permission_test_result_read_all"
-# Only people who can read dispatches see the report a subcontractor returned; sample delivery staff do not.
-DISPATCH_READER_GROUP = "sol_laboratory.group_permission_subcontract_dispatch_read_all"
+# Only people who manage dispatches see the report a subcontractor returned; sample delivery staff, who may read every
+# dispatch to carry it, do not.
+DISPATCH_MANAGER_GROUP = "sol_laboratory.group_permission_subcontract_dispatch_edit_all"
 # Only people who can read test reports see the reports of a test request.
 TEST_REPORT_READER_GROUP = "sol_laboratory.group_permission_test_report_read_all"
 # Only people who can read handover records see what a sample's handovers listed.

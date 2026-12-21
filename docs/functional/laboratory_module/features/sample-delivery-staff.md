@@ -143,7 +143,7 @@ Acceptance criteria:
 
 Acceptance criteria:
 
-- A dispatch assigned to sample delivery staff appears in their list of dispatches to carry, with the subcontractor and the date sent.
+- A dispatch assigned to sample delivery staff appears in their list of dispatches to carry, with the subcontractor and the date sent; they never read the subcontractor's report and see neither the Subcontract Dispatches nor the Outsourcing Schedule menu.
 - A draft dispatch shows the day it was made as its date sent and the date the results are expected back, the date sent plus the longest turnaround of its ways of testing; both can be changed until it is sent, and the expected date follows a change of the date sent or of the sample tests unless it was entered.
 - Only people holding the role named in the Laboratory settings are offered to take a dispatch, and choosing anyone else is refused; with no role named, nobody is.
 - Only the sample delivery staff of a draft dispatch see the action to hand it over, once nothing but its carrier stops it being sent; handing it to a delivery service without a tracking number is refused.

@@ -21,7 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.portal import DISPATCHES_PAGE
 from odoo.addons.sol_laboratory.constants.results import NATURE_DESCRIPTIVE, QUANTITATIVE_KINDS
 from odoo.addons.sol_laboratory.constants.settings import SAMPLE_DELIVERY_ROLE_PARAMETER
-from odoo.addons.sol_laboratory.constants.xml_ids import DISPATCH_READER_GROUP
+from odoo.addons.sol_laboratory.constants.xml_ids import DISPATCH_MANAGER_GROUP
 from odoo.addons.sol_laboratory.services.number_text import plain_digits
 
 if TYPE_CHECKING:
@@ -85,10 +85,10 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         note = fields.Text()
         # The report the subcontractor returned with the results.
         report_file = fields.Binary(
-            string="Subcontractor's Report", attachment=True, copy=False, groups=DISPATCH_READER_GROUP
+            string="Subcontractor's Report", attachment=True, copy=False, groups=DISPATCH_MANAGER_GROUP
         )
         # File name of the subcontractor's report.
-        report_filename = fields.Char(copy=False, groups=DISPATCH_READER_GROUP)
+        report_filename = fields.Char(copy=False, groups=DISPATCH_MANAGER_GROUP)
         # Sample tests in the dispatch.
         sample_test_ids = fields.Many2many(
             MODEL_SAMPLE_TEST,
