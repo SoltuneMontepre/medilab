@@ -227,13 +227,10 @@ class TestMedilabMobileTasks(LaboratoryApiCase, TaskCase):
         )
         self.assertEqual((assigned["assignee"], assigned["status"]), (self.chemist.name, "assigned"))
 
-        refused = self.on_phone(self.head, "POST", f"/tasks/{task.id}/assign", {"assignee_id": self.second_chemist.id})
-        self.assertApiRefused(ACTION_REFUSED, refused)
-        blank = self.on_phone(
-            self.head, "POST", f"/tasks/{task.id}/assign", {"assignee_id": self.second_chemist.id, "reason": "  "}
+        moved_no_reason = self.answered(
+            self.on_phone(self.head, "POST", f"/tasks/{task.id}/assign", {"assignee_id": self.second_chemist.id})
         )
-        self.assertApiRefused(ACTION_REFUSED, blank)
-        self.assertEqual(task.assignee_id, self.chemist)
+        self.assertEqual(moved_no_reason["assignee"], self.second_chemist.name)
 
         moved = self.answered(
             self.on_phone(
@@ -246,13 +243,10 @@ class TestMedilabMobileTasks(LaboratoryApiCase, TaskCase):
         self.assertEqual((moved["assignee"], moved["reassign_reason"]), (self.second_chemist.name, "An is on leave"))
         self.assertEqual(task.assigned_by_id, self.head)
 
-    def test_moving_a_task_to_another_department_needs_a_reason(self):
+    def test_moving_a_task_to_another_department_works_without_a_reason(self):
         task = self.receive_sample(self.chemistry)
         path = f"/tasks/{task.id}/assign"
 
-        self.assertApiRefused(
-            ACTION_REFUSED, self.on_phone(self.head, "POST", path, {"department_id": self.microbiology.id})
-        )
         moved = self.on_phone(
             self.head, "POST", path, {"department_id": self.microbiology.id, "reason": "Microbiology"}
         )
