@@ -29,6 +29,7 @@ export function PhotoScreen() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Load<never> | null>(null);
   const camera = useRef<CameraView>(null);
+  const shooting = useRef(false);
 
   // The camera runs only while the screen is shown.
   useFocusEffect(
@@ -38,10 +39,19 @@ export function PhotoScreen() {
     }, []),
   );
 
+  // A second press while the camera is still taking the first photo takes none.
   async function shoot() {
-    const picture = await camera.current?.takePictureAsync({ quality: PHOTO_QUALITY });
-    if (picture) {
-      setTaken(picture.uri);
+    if (shooting.current) {
+      return;
+    }
+    shooting.current = true;
+    try {
+      const picture = await camera.current?.takePictureAsync({ quality: PHOTO_QUALITY });
+      if (picture) {
+        setTaken(picture.uri);
+      }
+    } finally {
+      shooting.current = false;
     }
   }
 
