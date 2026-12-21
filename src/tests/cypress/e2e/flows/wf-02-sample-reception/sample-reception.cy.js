@@ -200,8 +200,8 @@ describe("WF-02 Sample reception and handover", () => {
         cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
       }
       cy.get(".modal button[name=action_confirm]").click();
-      cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
-      cy.contains(".o_statusbar_buttons button", "Handover Record").should("be.visible");
+      cy.contains(".o_statusbar_buttons button", "Record Handover").should("be.visible");
+      cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
       for (const each of request.samples) {
         cy.readRecord(each, ["status"]).its("status").should("eq", "collecting");
       }
@@ -226,17 +226,8 @@ describe("WF-02 Sample reception and handover", () => {
           });
           callAs(STAFF, "medilab.sample", "action_attach_photo", [[sample.id], PNG, "collection.png"]);
 
-          step("Confirming the arrival before the customer signs is refused");
-          cy.expectRefusal({
-            read: () => cy.readRecord(sample, ["status", "write_date"]),
-            action: () => {
-              cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
-              cy.get(".modal button[name=action_confirm]").click();
-            },
-            message: "Have the customer sign the handover record",
-          });
-          cy.get(".o_error_dialog .modal-footer .btn-primary").click();
-          cy.contains(".modal .modal-footer button", "Discard").click();
+          step("Samples Arrived waits until the customer signs the handover record");
+          cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
 
           step("The customer reads the handover record and signs it on the phone");
           confirmSigningOnPhone(key);
@@ -313,7 +304,7 @@ describe("WF-02 Sample reception and handover", () => {
     }
   });
 
-  it("Sales sees the expected samples before scheduling collection and their statuses before cancelling the test request", () => {
+  it("Sales sees the expected samples before scheduling collection and the lab head their statuses before cancelling the test request", () => {
     orderAt("paid").then((order) => {
       cy.viewport(960, 720);
       cy.signInAs("sales");
@@ -324,6 +315,7 @@ describe("WF-02 Sample reception and handover", () => {
 
       cy.readRecord(order, ["test_request_id"]).then(({ test_request_id: [id] }) => {
         const request = { model: "medilab.test.request", id };
+        cy.signInAs("lab_head");
         cy.openRecord(request);
         cy.get(".o_statusbar_buttons button[name=action_open_request_cancellation]").click();
         cy.contains(".modal .o_data_row", "Đang chờ mẫu").should("be.visible");
