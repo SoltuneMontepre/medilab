@@ -70,6 +70,6 @@
         <field name="name">Sample Returns</field>
         <field name="res_model">medilab.sample.return</field>
         <field name="path">sample-returns</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list</field>
     </record>
 </odoo>
