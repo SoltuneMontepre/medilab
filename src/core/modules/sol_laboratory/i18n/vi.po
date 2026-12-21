@@ -19922,8 +19922,10 @@ msgstr "Đăng Ký Và Chỉ Định"
 
 #. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_certificate_expiry
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_certificate_expiry_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_certificate_expiry
 msgid "Registration and designation expiry"
-msgstr "Đăng ký và chỉ định hết hạn"
+msgstr "Hết hạn đăng ký và chỉ định"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__quantity
@@ -32687,6 +32689,46 @@ msgstr "−1 ngày"
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.xml:0
 msgid "−30m"
 msgstr "−30 phút"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+msgid "Optional note"
+msgstr "Ghi chú tùy chọn"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
+msgid "Permission: assistant.action.read.all"
+msgstr "Quyền: assistant.action.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_edit_all
+msgid "Permission: assistant.limit.request.edit.all"
+msgstr "Quyền: assistant.limit.request.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_limit_request_read_all
+msgid "Permission: assistant.limit.request.read.all"
+msgstr "Quyền: assistant.limit.request.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_archive_all
+msgid "Permission: assistant.starter.archive.all"
+msgstr "Quyền: assistant.starter.archive.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_create_all
+msgid "Permission: assistant.starter.create.all"
+msgstr "Quyền: assistant.starter.create.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_delete_all
+msgid "Permission: assistant.starter.delete.all"
+msgstr "Quyền: assistant.starter.delete.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_starter_edit_all
+msgid "Permission: assistant.starter.edit.all"
+msgstr "Quyền: assistant.starter.edit.all"
 
 #~ msgid ""
 #~ "%(value)s is outside the regulation limit, so it cannot pass; assess it as "
