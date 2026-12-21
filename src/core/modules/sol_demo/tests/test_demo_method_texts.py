@@ -14,7 +14,7 @@ from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.sol_demo import demo_method_texts
 from odoo.addons.sol_demo.demo_method_texts import PREFIX, seed_method_texts
-from odoo.addons.sol_laboratory.constants.models import MODEL_TESTING_METHOD
+from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE, MODEL_TESTING_METHOD
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 LOGGER = "odoo.addons.sol_demo.demo_method_texts"
@@ -119,6 +119,25 @@ class TestDemoMethodTexts(TransactionCase):
         self.assertEqual(self.metals_supplements.document_filename, "own.pdf")
         self.assertIn(("texts", PREFIX + "absent.pdf"), store.requests)
 
+    def test_a_certificates_document_is_attached_like_a_method_text(self):
+        certificates = self.env[MODEL_ACCREDITATION_CERTIFICATE]
+        accreditation = reference_as(certificates, "sol_demo.demo_accreditation_certificate_valid")
+        accreditation.write({"document_file": False, "document_filename": False})
+        scope = _pdf("VILAS 677")
+        text = {**_text("VILAS-677-scope.pdf", scope), "certificates": ["demo_accreditation_certificate_valid"]}
+        store = FakeStore({PREFIX + "VILAS-677-scope.pdf": scope})
+
+        with (
+            patch.dict(os.environ, STORE),
+            patch.object(demo_method_texts, "method_texts", return_value=[text]),
+            patch.object(demo_method_texts, "store_client", return_value=store),
+            self.assertNoLogs(LOGGER),
+        ):
+            seed_method_texts(self.env)
+
+        self.assertEqual(accreditation.document_file.content, scope)
+        self.assertEqual(accreditation.document_filename, "VILAS-677-scope.pdf")
+
     def test_a_text_that_differs_from_the_manifest_is_not_attached(self):
         expected = _pdf("TCVN 9333")
         store = FakeStore({PREFIX + "pesticides.pdf": _pdf("Something else")})
@@ -190,7 +209,7 @@ class TestDemoMethodTexts(TransactionCase):
             if record.find("field[@name='document_file']") is not None
         }
         texts = demo_method_texts.method_texts()
-        listed = [method for text in texts for method in text["methods"]]
+        listed = [method for text in texts for method in text.get("methods", ())]
 
         self.assertEqual(len(listed), len(set(listed)))
         # The only copy of ISO 16649-2 found is licensed to a company and stamped not for redistribution.
@@ -201,3 +220,12 @@ class TestDemoMethodTexts(TransactionCase):
             with self.subTest(text=text["filename"]):
                 self.assertRegex(text["filename"], r"^[A-Za-z0-9.-]+\.pdf$")
                 self.assertRegex(text["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_the_manifest_lists_the_demo_certificates_of_real_organisations_without_a_bundled_file(self):
+        xml = etree.parse(Path(__file__).resolve().parents[1] / "data/sol_laboratory/accreditation_certificate.xml")
+        unbundled = {
+            record.get("id") for record in xml.iterfind("record") if record.find("field[@name='document_file']") is None
+        }
+        listed = [record for text in demo_method_texts.method_texts() for record in text.get("certificates", ())]
+
+        self.assertEqual(sorted(listed), sorted(unbundled))

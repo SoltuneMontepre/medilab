@@ -10,8 +10,9 @@
                 <field name="name" />
                 <field name="kind" />
                 <field name="issuing_body" />
-                <field name="valid_from" />
-                <field name="valid_until" />
+                <field name="official_url" widget="url" optional="hide" />
+                <field name="valid_from" options="{'numeric': true}" />
+                <field name="valid_until" options="{'numeric': true}" />
                 <field name="report_mark" optional="show" />
                 <field name="renewal_pending" column_invisible="1" />
                 <field
@@ -76,13 +77,14 @@
                         <group>
                             <field name="kind" />
                             <field name="issuing_body" />
+                            <field name="official_url" widget="url" placeholder="https://" />
                         </group>
                         <group>
                             <label for="valid_from" />
                             <div class="d-flex align-items-center gap-2">
-                                <field name="valid_from" nolabel="1" class="flex-fill" />
+                                <field name="valid_from" options="{'numeric': true}" nolabel="1" class="flex-fill" />
                                 <i class="oi text-muted flex-shrink-0" data-icon="arrow_forward" aria-hidden="true" />
-                                <field name="valid_until" nolabel="1" class="flex-fill" />
+                                <field name="valid_until" options="{'numeric': true}" nolabel="1" class="flex-fill" />
                             </div>
                             <field name="report_mark" placeholder="(*)" />
                         </group>

@@ -1,10 +1,11 @@
-"""The texts of the demo testing methods whose standards the public repository may not carry.
+"""The texts of the demo testing methods whose standards the public repository may not carry, and the documents of the
+demo's accreditation, registration and designation records, which belong to real organisations.
 
 They are kept in a private store, an S3-compatible bucket reached with a key of its own, and listed in
-`data/method_texts.json` with the methods each one belongs to. Seeding downloads each text a method still lacks and
-attaches it, so a database installed with the store's settings in its environment shows them like the bundled ones.
-Without the settings, as on a contributor's machine or in CI, seeding leaves those methods without a file and says
-nothing."""
+`data/method_texts.json` with the methods and certificates each one belongs to. Seeding downloads each text a record
+still lacks and attaches it, so a database installed with the store's settings in its environment shows them like the
+bundled ones. Without the settings, as on a contributor's machine or in CI, seeding leaves those records without a file
+and says nothing."""
 
 import hashlib
 import json
@@ -18,7 +19,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from odoo.tools import file_open
 from odoo.tools.binary import BinaryBytes
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_TESTING_METHOD
+from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE, MODEL_TESTING_METHOD
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 _logger = logging.getLogger(__name__)
@@ -74,24 +75,19 @@ def store_client(settings):
 
 
 def method_texts():
-    """The manifest's texts: file name, size, SHA-256 and the XML ids of the methods each belongs to."""
+    """The manifest's texts: file name, size, SHA-256 and the XML ids of the methods and certificates each belongs to."""
     with file_open(MANIFEST, "rb") as file:
         return json.loads(file.read())["texts"]
 
 
 def seed_method_texts(env):
-    """Attach each text in the store to its demo methods that have no file yet."""
+    """Attach each text in the store to its demo methods and certificates that have no file yet."""
     settings = store_settings()
     if settings is None:
         return
     client = store_client(settings)
-    methods = env[MODEL_TESTING_METHOD]
     for text in method_texts():
-        missing = methods.browse()
-        for method_id in text["methods"]:
-            method = reference_as(methods, f"sol_demo.{method_id}", raise_if_not_found=False)
-            if method and method.document_missing:
-                missing |= method
+        missing = [record for record in _records(env, text) if record.document_missing]
         if not missing:
             continue
         try:
@@ -110,9 +106,23 @@ def seed_method_texts(env):
                 "The method text %s in the store differs from the manifest; it is not attached.", text["filename"]
             )
             continue
-        missing.write(
-            {"document_file": BinaryBytes(data, filename=text["filename"]), "document_filename": text["filename"]}
-        )
+        for record in missing:
+            record.write(
+                {"document_file": BinaryBytes(data, filename=text["filename"]), "document_filename": text["filename"]}
+            )
+
+
+def _records(env, text):
+    """The demo methods and certificates the text belongs to that the database still has."""
+    methods, certificates = env[MODEL_TESTING_METHOD], env[MODEL_ACCREDITATION_CERTIFICATE]
+    found = [
+        reference_as(methods, f"sol_demo.{xml_id}", raise_if_not_found=False) for xml_id in text.get("methods", ())
+    ]
+    found += [
+        reference_as(certificates, f"sol_demo.{xml_id}", raise_if_not_found=False)
+        for xml_id in text.get("certificates", ())
+    ]
+    return [record for record in found if record]
 
 
 def _code(error):

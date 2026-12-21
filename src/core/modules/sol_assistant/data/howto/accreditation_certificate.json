@@ -45,6 +45,42 @@
       "operation": ""
     },
     {
+      "id": "accreditation_certificate.set_official_text",
+      "phrasings": {
+        "en": [
+          "add the link to the accreditation on BoA's site",
+          "where is the certificate published",
+          "set the official text of a registration"
+        ],
+        "vi": [
+          "thêm đường dẫn trang công nhận trên BoA",
+          "them duong dan trang cong nhan tren BoA",
+          "giấy chứng nhận được công bố ở đâu",
+          "giay chung nhan duoc cong bo o dau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "official_url"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit accreditations, registrations and designations",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Official Text keeps the address of the page where the issuer publishes the record, such as the laboratory's page on BoA's site; an address not starting with http:// or https:// is refused.",
+      "source": [
+        "sol_laboratory/views/master_data/accreditation_certificate_views.xml",
+        "sol_laboratory/models/mixins/official_text_mixin.py:_check_official_url"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "accreditation_certificate.upload_file",
       "phrasings": {
         "en": [

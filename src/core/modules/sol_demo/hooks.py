@@ -24,6 +24,11 @@ def post_init_hook(env):
     seed_demo(env)
 
 
+def uninstall_hook(env):
+    # Without the demo, the laboratory's prints are its own and carry no demo watermark.
+    env["res.company"].with_context(active_test=False).search([("demo_watermark", "=", True)]).demo_watermark = False
+
+
 def seed_demo(env):
     password = os.environ.get(DEMO_PASSWORD_VARIABLE) or DEFAULT_DEMO_PASSWORD
     user_ids = env["ir.model.data"].search([("module", "=", "sol_demo"), ("model", "=", "res.users")]).mapped("res_id")

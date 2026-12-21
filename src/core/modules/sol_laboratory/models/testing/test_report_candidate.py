@@ -127,17 +127,19 @@ class TestReportCandidate(models.Model, TestReportCandidateBase):
 
     @api.model
     def _convert(self, content, title):
-        """The PDF of the stored DOCX content, which ONLYOFFICE converts from a presigned address of its object. Refuses
-        while ONLYOFFICE or the bucket is unavailable, so nothing older is used instead."""
+        """The PDF of the stored DOCX content, which ONLYOFFICE converts from a presigned address of its object, with the
+        demo watermark on demo data. Refuses while ONLYOFFICE or the bucket is unavailable, so nothing older is used
+        instead."""
         content = content.sudo()
         try:
             seconds = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("laboratory_file_url_minutes") * 60
             url = laboratory_bucket.read_address(content.object_key, seconds, title)
-            return convert_to_pdf(url, content.sha256, title)
+            pdf = convert_to_pdf(url, content.sha256, title)
         except (ConversionUnavailable, laboratory_bucket.BucketUnavailable):
             raise UserError(
                 self.env._("ONLYOFFICE could not convert the document to PDF right now; prepare it again later.")
             ) from None
+        return self.env.company._demo_watermarked(pdf)
 
     @api.model
     def _store(self, report, docx_version, pdf, snapshot, report_number, report_date):

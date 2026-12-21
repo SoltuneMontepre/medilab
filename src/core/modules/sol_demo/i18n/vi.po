@@ -1419,14 +1419,13 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_designation
-msgid "Designation as a food testing laboratory serving state management"
-msgstr ""
-"Quyết định chỉ định cơ sở kiểm nghiệm thực phẩm phục vụ quản lý nhà nước"
+msgid "Designation of Trung tâm Kiểm nghiệm Thuốc, Mỹ phẩm, Thực phẩm Thành phố Hồ Chí Minh as a food testing laboratory serving state management"
+msgstr "Quyết định chỉ định Trung tâm Kiểm nghiệm Thuốc, Mỹ phẩm, Thực phẩm Thành phố Hồ Chí Minh là cơ sở kiểm nghiệm thực phẩm phục vụ quản lý nhà nước"
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_environmental_monitoring
-msgid "Certificate of eligibility for environmental monitoring services"
-msgstr "Giấy chứng nhận đủ điều kiện hoạt động dịch vụ quan trắc môi trường"
+msgid "Certificate of eligibility for environmental monitoring services of Chi nhánh Viện Dầu khí Việt Nam - Trung tâm Nghiên cứu và Phát triển An toàn và Môi trường Dầu khí"
+msgstr "Giấy chứng nhận đủ điều kiện hoạt động dịch vụ quan trắc môi trường của Chi nhánh Viện Dầu khí Việt Nam - Trung tâm Nghiên cứu và Phát triển An toàn và Môi trường Dầu khí"
 
 #. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_nitric_acid
@@ -2685,8 +2684,8 @@ msgstr "Đo lại dung dịch đệm hiệu chuẩn khi kết thúc; nếu chên
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_valid
-msgid "Accreditation of the testing laboratory to ISO/IEC 17025:2017"
-msgstr "Công nhận phòng thử nghiệm phù hợp ISO/IEC 17025:2017"
+msgid "Accreditation of Công ty Cổ phần Dịch vụ Khoa học Công nghệ Chấn Nam to ISO/IEC 17025:2017"
+msgstr "Công nhận Công ty Cổ phần Dịch vụ Khoa học Công nghệ Chấn Nam phù hợp ISO/IEC 17025:2017"
 
 #. module: sol_demo
 #: model:medilab.accreditation.certificate,name:sol_demo.demo_accreditation_certificate_testing_registration
