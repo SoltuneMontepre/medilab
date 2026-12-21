@@ -32519,6 +32519,12 @@ msgid "%(person)s is not in %(department)s, which corrects the result."
 msgstr "%(person)s không thuộc %(department)s, phòng ban sửa kết quả này."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
+msgid "The signed PDF no longer matches the report's sources; it is prepared and signed again."
+msgstr "Bản PDF đã ký không còn khớp với dữ liệu của phiếu; hệ thống chuẩn bị lại PDF để ký lại."
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_change_request_corrector
 msgid "Person Who May Correct"
 msgstr "Người có thể sửa"

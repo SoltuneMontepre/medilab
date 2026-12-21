@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .change_request_case import ChangeRequestCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT, MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB, MODEL_TEST_REPORT, MODEL_TEST_RESULT
 from odoo.addons.sol_laboratory.constants.report_templates import REVIEWED_CANDIDATE_CONTEXT
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 
@@ -207,6 +207,31 @@ class TestTestReportIssuance(ChangeRequestCase):
         self.assertEqual(reports.search(reports._portal_domain(portal)), report)
         self.assertNotIn(replacement, self.waiting_for("to_deliver"))
         self.assertNotIn(replacement, self.waiting_for("to_sign"))
+
+    def test_a_signed_report_whose_pdf_went_out_of_date_is_prepared_and_signed_again(self):
+        self.complete()
+        report = self.report()
+        signed = self.prepare(report)
+        # VNPT SmartCA has no subscriber in tests, so the signed report waits for its digital signature.
+        self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, True)
+        self.sign(report)
+        jobs = self.env[MODEL_SCHEDULED_JOB]
+
+        jobs._queue_test_report_prepare()
+        self.assertEqual((report.status, signed.status), ("pending_signing", "review"))
+
+        self.customer.name = "An Phu Water Joint Stock Company"
+        jobs._queue_test_report_prepare()
+
+        self.assertEqual((report.status, signed.status), ("draft", "obsolete"))
+        self.assertFalse(self.standing_signatures(report))
+        self.assertEqual(len(self.signing_tasks(report)), 1)
+        self.assertTrue(report._pdf_needed())
+        self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)
+        self.sign(report)
+        self.assertEqual(report.status, "issued")
+        issued = report.sudo().candidate_ids.filtered(lambda candidate: candidate.status == "issued")
+        self.assertNotEqual(issued, signed)
 
     def test_a_rejected_replacement_keeps_its_signing_task_until_its_results_are_approved_again(self):
         lead = self.complete()

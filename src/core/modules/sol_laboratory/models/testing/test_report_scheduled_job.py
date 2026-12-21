@@ -27,7 +27,9 @@ class ScheduledJob(models.Model, ScheduledJobBase):
 
     def _queue_test_report_prepare(self):
         # The item key holds how many PDFs were prepared, so a report is queued again after its PDF was prepared and
-        # went out of date, or was rejected, while an item that keeps failing is not queued again.
+        # went out of date, or was rejected, while an item that keeps failing is not queued again. A signed report whose
+        # PDF went out of date is reopened first, so its PDF is prepared again.
+        self.env[MODEL_TEST_REPORT].sudo()._restart_stale_signing()
         for report in self.env[MODEL_TEST_REPORT].sudo().search([("status", "=", "draft")]):
             if report._pdf_needed():
                 self.queue(TEST_REPORT_PREPARE_JOB, f"report:{report.id}:{len(report.candidate_ids)}", report)
