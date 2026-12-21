@@ -14,6 +14,7 @@ const REPORT_TONES: Record<TestReportStatus, BadgeTone> = {
 const DELIVERY_TONES: Record<ReportDeliveryStage, BadgeTone> = {
   waiting: "warning",
   held: "warning",
+  held_accreditation: "warning",
   pickup: "info",
   posting: "info",
   sent: "success",

@@ -648,7 +648,7 @@ export interface TestReportPage {
 }
 
 /** Where the delivery of an issued report stands; `held` only with E-commerce. */
-export type ReportDeliveryStage = "waiting" | "held" | "pickup" | "posting" | "sent";
+export type ReportDeliveryStage = "waiting" | "held" | "held_accreditation" | "pickup" | "posting" | "sent";
 
 export type ReportDeliveryMethod = "in_person" | "post" | "email" | "other";
 
