@@ -185,7 +185,7 @@
                             <field name="version" invisible="version == 1" />
                             <field name="replaces_id" invisible="not replaces_id" />
                             <field name="issued_at" invisible="not issued_at" />
-                            <field name="attachment_id" invisible="1" />
+                            <field name="attachment_id" options="{'no_open': True}" invisible="not attachment_id" />
                             <field name="digital_signature_id" invisible="1" />
                             <field name="template_version_id" invisible="1" />
                         </group>

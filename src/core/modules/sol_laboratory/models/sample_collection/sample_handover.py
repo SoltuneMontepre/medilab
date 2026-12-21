@@ -9,7 +9,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
     MODEL_LOCK_MIXIN,
     MODEL_MACHINE_BOOKING,
-    MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_SAMPLE,
@@ -104,12 +103,10 @@ class SampleHandover(models.Model, SampleHandoverBase):
         return result
 
     def _queue_testing(self):
-        """A sample its department received creates a testing task for each of its tests in that department,
-        assigned straight to the receiver when they are authorized for the parameter or left in the queue otherwise."""
+        """A sample its department received puts a testing task for each of its sample tests the department does in the
+        department's queue, once, and brings the work to the department's plan."""
         tasks = self.env[MODEL_TASK].sudo()
-        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION].sudo()
         for handover in self.sudo():
-            receiver = handover.received_by_id
             for test, department in handover.sample_id._department_by_test().items():
                 if department != handover.department_id or tasks.search_count(
                     [
@@ -119,16 +116,7 @@ class SampleHandover(models.Model, SampleHandoverBase):
                     ]
                 ):
                     continue
-                task = test.with_context(**{PLAN_DEFERRED_CONTEXT: PLAN_DEFERRED_TOKEN})._open_testing_task(department)
-                if task and receiver and authorizations._authorized(receiver, test.parameter_id):
-                    task.sudo().write(
-                        {
-                            "assignee_id": receiver.id,
-                            "assigned_by_id": receiver.id,
-                            "status": "assigned",
-                            "claimed_at": fields.Datetime.now(),
-                        }
-                    )
+                test.with_context(**{PLAN_DEFERRED_CONTEXT: PLAN_DEFERRED_TOKEN})._open_testing_task(department)
         self.env[MODEL_MACHINE_BOOKING]._plan(self.sudo().department_id)
 
     @api.model

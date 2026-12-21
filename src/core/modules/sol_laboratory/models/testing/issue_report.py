@@ -95,10 +95,14 @@ class IssueReport(models.TransientModel, IssueReportBase):
         now = fields.Datetime.now()
         request = self.request_id.sudo()
         samples = self.sample_ids.sudo()
-        reason_text = self.reason.strip()
-        issue_label = dict(self._fields["issue_type"]._description_selection(self.env)).get(self.issue_type, "")
-        resolution_label = dict(self._fields["resolution"]._description_selection(self.env)).get(self.resolution, "")
-        sample_codes = ", ".join(samples.mapped("code"))
+        reason_text = (self.reason or "").strip()
+        issue_label = dict(self._fields["issue_type"]._description_selection(self.env)).get(
+            str(self.issue_type or ""), ""
+        )
+        resolution_label = dict(self._fields["resolution"]._description_selection(self.env)).get(
+            str(self.resolution or ""), ""
+        )
+        sample_codes = ", ".join(str(code) for code in samples.mapped("code") if code)
 
         created_count = 0
         if self.resolution == "recollect":

@@ -7,9 +7,13 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_SAMP
 from odoo.addons.sol_laboratory.constants.tasks import RECEIVE_ACTION, SAMPLE_HANDED_OVER_TRIGGER
 
 if TYPE_CHECKING:
-    from medilab_model_types import Model_medilab_sample_handover as SampleHandoverTaskBase
+    from medilab_model_types import (
+        Model_medilab_sample_handover as SampleHandoverTaskBase,
+        Model_medilab_task as TaskBase,
+    )
 else:
     SampleHandoverTaskBase = object
+    TaskBase = object
 
 
 # Bàn Giao Tới Phòng Ban: a handover waits in its department's queue as a receipt task until a person of the department
@@ -69,7 +73,7 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
 
 
 # Nhiệm Vụ: lets a department user confirm receipt of a handed-over sample straight from the task list.
-class TaskSampleHandoverReceipt(models.Model):
+class TaskSampleHandoverReceipt(models.Model, TaskBase):
     _inherit = MODEL_TASK
 
     if not TYPE_CHECKING:

@@ -1,7 +1,8 @@
 from typing import TYPE_CHECKING
 
-from odoo import Command, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Command
 
 from odoo.addons.sol_laboratory.constants.departments import DEPARTMENT_DOMAIN
 from odoo.addons.sol_laboratory.constants.models import (
@@ -218,7 +219,8 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
                     ],
                     order="ends_at desc",
                 )
-                packed = bool(upcoming and task.deadline and upcoming[:1].ends_at > task.deadline)
+                ends_at = upcoming[:1].ends_at
+                packed = bool(ends_at and task.deadline and ends_at > task.deadline)
                 open_count = tasks_env.search_count(
                     [("assignee_id", "=", person.id), ("status", "in", ("assigned", "in_progress"))]
                 )
@@ -306,11 +308,16 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
         self.ensure_one()
         self._check_fixed_department()
         current_person = self.env[MODEL_PERSON]._current()
-        if self.line_ids:
+        changed_lines = self.line_ids.filtered(
+            lambda line: line.assignee_id != (line.task_id._origin or line.task_id).assignee_id
+        )
+        if changed_lines and (
+            not self.assignee_id or any(line.assignee_id != self.assignee_id for line in self.line_ids)
+        ):
             moved = 0
             for line in self.line_ids:
                 task = line.task_id._origin or line.task_id
-                target_assignee = line.assignee_id or self.assignee_id
+                target_assignee = line.assignee_id
                 if target_assignee and self.department_id and target_assignee.department_id != self.department_id:
                     raise ValidationError(
                         self.env._(
@@ -410,7 +417,8 @@ class TaskReassignLine(models.TransientModel):
     @api.depends("task_id", "task_id.sample_test_id")
     def _compute_can_outsource(self):
         for line in self:
-            test = line.task_id._origin.sample_test_id if line.task_id._origin else line.task_id.sample_test_id
+            task = line.task_id._origin or line.task_id
+            test = getattr(task, "sample_test_id", False)
             eligible = bool(test and test.can_outsource)
             line.can_outsource = eligible
             line.outsource_state = "eligible" if eligible else ("in_house" if test else False)
@@ -418,7 +426,8 @@ class TaskReassignLine(models.TransientModel):
     def action_open_outsource(self):
         """Open the Outsource wizard for this specific row's testing task."""
         self.ensure_one()
-        test = self.task_id._origin.sample_test_id if self.task_id._origin else self.task_id.sample_test_id
+        task = self.task_id._origin or self.task_id
+        test = getattr(task, "sample_test_id", False)
         return test.action_open_outsource()
 
 

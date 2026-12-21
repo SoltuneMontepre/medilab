@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
-from odoo import Command, api, fields, models
+from odoo import api, fields, models
+from odoo.fields import Command
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
@@ -97,12 +98,14 @@ class SampleTestOutsource(models.TransientModel, SampleTestOutsourceBase):
         self.ensure_one()
         # A test without a suggestion needs the reason; a reason given is never dropped.
         dispatches = self.env["medilab.subcontract.dispatch"]
-        if self.line_ids:
+        if self.is_bulk and self.line_ids:
             pairs = [
                 (line.sample_test_id._origin or line.sample_test_id, line.parameter_method_id)
                 for line in self.line_ids
                 if line.sample_test_id
             ]
+        elif not self.is_bulk:
+            pairs = [(self.sample_test_id, self.parameter_method_id)]
         else:
             tests = self.sample_test_id | self.extra_sample_test_ids
             pairs = [

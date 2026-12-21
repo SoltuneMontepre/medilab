@@ -98,7 +98,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         appointment: datetime | bool = False,
         address: str | bool = False,
         duration_minutes: int = 60,
-        assignee=False,
+        assignee: object = False,
     ):
         result = super().action_start_sample_collection(appointment, address, duration_minutes, assignee)
         self.invalidate_recordset(["has_open_collection"])

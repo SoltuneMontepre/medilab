@@ -597,7 +597,7 @@ class Task(models.Model, TaskBase):
         for task_type in task_types:
             task_role = (role or task_type.role_id) if task_type.route == "role" else None
             sole_assignee = False
-            if task_role:
+            if task_role and task_role.code == "lab_head":
                 holders = person_env.search([("role_ids", "in", task_role.ids), ("active", "=", True)], limit=2)
                 if len(holders) == 1:
                     sole_assignee = holders.id

@@ -106,7 +106,7 @@ class MachineBookingBook(models.TransientModel, MachineBookingBookBase):
                 wizard.line_ids.write({"assignee_id": self.person_id.id})
                 wizard.action_confirm()
         booking._book(self.starts_at, self.machine_id, self.move_reason)
-        local_start = fields.Datetime.context_timestamp(self, self.starts_at)
+        local_start = fields.Datetime.context_timestamp(self, self.starts_at) if self.starts_at else False
         time_text = local_start.strftime("%H:%M %d/%m") if local_start else ""
         return {
             "type": "ir.actions.client",

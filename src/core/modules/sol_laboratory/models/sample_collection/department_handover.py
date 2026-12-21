@@ -1,9 +1,10 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from markupsafe import Markup
 
-from odoo import Command, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
@@ -100,7 +101,7 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         """The samples each chosen department receives: those selected per row, or across all rows by department."""
         self.ensure_one()
         if self.line_ids:
-            plan: dict[object, object] = {}
+            plan: dict[Any, Any] = {}
             for line in self.line_ids:
                 sample = line.sample_id._origin or line.sample_id
                 allowed = sample._departments_to_hand_over()
@@ -257,5 +258,5 @@ class DepartmentHandoverLine(models.TransientModel):
     @api.depends("sample_id")
     def _compute_available_department_ids(self):
         for line in self:
-            sample = line.sample_id._origin or line.sample_id
+            sample: Any = line.sample_id._origin or line.sample_id
             line.available_department_ids = sample._departments_to_hand_over() if sample else self.env[MODEL_DEPARTMENT]

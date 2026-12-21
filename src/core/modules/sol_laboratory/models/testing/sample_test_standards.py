@@ -91,7 +91,6 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
         limit = test._limit(result)
         comparison = bool(result.comparison_requested) if result else test._comparison_requested()
         return {
-            "method_id": method.id or False,
             "method_code": method.code or "",
             "method_name": method.name or "",
             "has_steps": bool(method.step_ids) if method else True,
@@ -322,9 +321,10 @@ class SampleTestStandards(models.Model, SampleTestStandardsBase):
             return Markup("<a href='/odoo/%s/%s' target='_blank'>%s</a>") % (path, record_id, text)
 
         if standards["method_code"]:
+            method_record = self._method()
             method = (
-                link("testing-methods", standards["method_id"], standards["method_code"])
-                if standards.get("method_id")
+                link("testing-methods", method_record.id, standards["method_code"])
+                if method_record
                 else escape(standards["method_code"])
             )
             if standards["method_name"] and standards["method_name"] != standards["method_code"]:

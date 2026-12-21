@@ -546,7 +546,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         appointment: datetime | bool = False,
         address: str | bool = False,
         duration_minutes: int = 60,
-        assignee=False,
+        assignee: object = False,
     ):
         """Queue one sample collection task of the confirmed order's test request for sample delivery staff, due at the
         appointment Sales agreed with the customer, at the address given or else the customer's. It waits unassigned
