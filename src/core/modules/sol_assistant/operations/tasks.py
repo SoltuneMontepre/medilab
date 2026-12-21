@@ -89,6 +89,9 @@ def due_domain(env, due):
     return Domain("deadline", ">=", now) & Domain("deadline", "<", day_end + timedelta(days=COMING_DAYS))
 
 
+# The order of the lists of tasks: nearest deadline first, and finished tasks latest done first.
+LIST_ORDERS = {"open": "deadline, id", "finished": "done_at desc, id desc", "queue": "deadline, id"}
+
 # The list that answers "what is waiting": the person's own open tasks and, apart, those they may claim.
 WAITING = "waiting"
 
@@ -96,9 +99,8 @@ WAITING = "waiting"
 def task_page(env, name, due, offset):
     """A page of one of the lists of tasks, with the count of all in it."""
     tasks = env[MODEL_TASK]
-    domain, order = TASK_LISTS[name]
-    domain &= due_domain(env, due)
-    found = tasks.search(domain, order=order, offset=offset, limit=LIST_LIMIT)
+    domain = TASK_LISTS[name] & due_domain(env, due)
+    found = tasks.search(domain, order=LIST_ORDERS[name], offset=offset, limit=LIST_LIMIT)
     return tasks.search_count(domain), with_ownership(env, found._mobile_values())
 
 
