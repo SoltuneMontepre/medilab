@@ -3093,6 +3093,7 @@ msgstr "Được công nhận"
 #: code:addons/sol_laboratory/models/system/audit_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__action
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__action
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__resolution
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__action
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__action
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__action
@@ -4354,6 +4355,7 @@ msgstr "Bảng giá được gán"
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__assignee_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__assignee_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__assignee_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Assignee"
 msgstr "Người thực hiện"
@@ -5111,6 +5113,7 @@ msgstr "Tích Hợp Sẵn"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__busy
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_candidate__availability__busy
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
 msgid "Busy"
 msgstr "Đang bận"
@@ -7611,6 +7614,7 @@ msgid "Customer's Confirmation"
 msgstr "Xác Nhận Của Khách Hàng"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__customer_sample_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__customer_sample_name
 msgid "Customer's Sample Name"
 msgstr "Tên mẫu của khách hàng"
@@ -8206,7 +8210,6 @@ msgstr "Thời điểm bắt đầu giao"
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model,name:sol_laboratory.model_hr_department
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
@@ -8221,6 +8224,7 @@ msgstr "Thời điểm bắt đầu giao"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__department_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__department_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_department_form_teams
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_list
@@ -10243,6 +10247,7 @@ msgid "Example sample delivery staff"
 msgstr "Nhân viên giao nhận mẫu (ví dụ)"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_amount
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__expected
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 msgid "Expected"
@@ -10773,6 +10778,7 @@ msgstr "Công thức"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__available
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_candidate__availability__free
 msgid "Free"
 msgstr "Trống"
 
@@ -14348,6 +14354,8 @@ msgstr "Tuần của tôi"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__name
@@ -14370,6 +14378,7 @@ msgstr "Tuần của tôi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__name
@@ -14387,8 +14396,6 @@ msgstr "Tuần của tôi"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_parameter_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_field_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
-#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__name
 msgid "Name"
 msgstr "Tên"
 
@@ -16436,6 +16443,7 @@ msgstr "Ngoài giờ làm việc"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Outsource"
 msgstr "Gửi thầu phụ"
@@ -16458,6 +16466,7 @@ msgid "Outsourced"
 msgstr "Gửi thầu phụ"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__outsource_state
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Outsourcing"
 msgstr "Gửi thầu phụ"
@@ -19158,6 +19167,7 @@ msgid "Photos"
 msgstr "Ảnh"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__physical_state
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__physical_state
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__physical_state
 msgid "Physical State"
@@ -20903,6 +20913,7 @@ msgstr "Số lượng đối tác liên quan"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__document_ref_code
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__document_ref_code
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Related Record"
@@ -21103,9 +21114,10 @@ msgstr "Thay cho"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__report_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__report_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_review__report_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__report_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Report"
 msgstr "Phiếu kết quả"
 
@@ -22124,25 +22136,27 @@ msgstr "Cùng Phòng Ban"
 #. module: sol_laboratory
 #. odoo-javascript
 #. odoo-python
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__sample_id
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_result_book_machine.py:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__sample_code
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__sample_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__sample_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource_line__sample_code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__sample_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
-#: code:addons/sol_laboratory/models/testing/test_result_book_machine.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__sample_code
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Sample"
 msgstr "Mẫu"
@@ -22253,9 +22267,11 @@ msgstr "Chỉ Tiêu Của Mẫu"
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_type_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__sample_type_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__sample_type_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__sample_type_id
@@ -22649,6 +22665,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_schedule
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_form_bookings
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
 msgid "Schedule"
 msgstr "Lịch"
@@ -23533,6 +23550,8 @@ msgstr "Thống kê"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__status
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__status
@@ -23552,9 +23571,12 @@ msgstr "Thống kê"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__status
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource_line__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__status
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__availability
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__status
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__status
@@ -23576,8 +23598,6 @@ msgstr "Thống kê"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__status
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -24226,6 +24246,7 @@ msgstr "Do phòng ban của tôi thử nghiệm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
@@ -30903,7 +30924,9 @@ msgid "Customer Signature"
 msgstr "Khách hàng ký"
 
 #. module: sol_laboratory
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__department_ids
 msgid "Departments"
 msgstr "Các Phòng Ban"
 
@@ -31688,6 +31711,8 @@ msgstr ""
 "%(lapsed)s."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Created"
 msgstr "Ngày tạo"
@@ -31860,13 +31885,6 @@ msgid "Test Request Due"
 msgstr "Hạn trả kết quả của yêu cầu"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_amount
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__expected
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
-msgid "Expected"
-msgstr "Dự kiến"
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 msgid "No sample is signed in good condition on the handover record yet."
 msgstr "Chưa có mẫu nào có tình trạng tốt được ký trong biên bản giao nhận."
@@ -31917,50 +31935,6 @@ msgid "Cancel test requests"
 msgstr "Hủy yêu cầu thử nghiệm"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_id
-msgid "Sample"
-msgstr "Mẫu"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__customer_sample_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__customer_sample_name
-msgid "Customer's Sample Name"
-msgstr "Tên mẫu của khách hàng"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
-#: model:ir.model,name:sol_laboratory.model_medilab_sample_type
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_type_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__sample_type_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__sample_type_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__sample_type_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__sample_type_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_type_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
-msgid "Sample Type"
-msgstr "Loại Mẫu"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__physical_state
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__physical_state
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__physical_state
-msgid "Physical State"
-msgstr "Trạng thái vật lý"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__department_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__department_ids
-msgid "Departments"
-msgstr "Các Phòng Ban"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
 msgid "Handover confirmed"
@@ -31975,13 +31949,6 @@ msgstr "Đã bàn giao %(samples)s tới %(departments)s."
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
-msgid "Created"
-msgstr "Ngày tạo"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
 msgid "Last Updated"
 msgstr "Cập nhật lần cuối"
 
@@ -31989,34 +31956,6 @@ msgstr "Cập nhật lần cuối"
 #: model:ir.model,name:sol_laboratory.model_medilab_task_reassign_candidate
 msgid "Tester Availability"
 msgstr "Khả năng nhận việc của kiểm nghiệm viên"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
-msgid "Outsource"
-msgstr "Thuê ngoài"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__person_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
-#: model:res.groups,name:sol_laboratory.group_role_tester
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
-msgid "Tester"
-msgstr "Kiểm nghiệm viên"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__open_task_count
@@ -32034,195 +31973,10 @@ msgid "Next Free"
 msgstr "Trống từ"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__availability
-msgid "Status"
-msgstr "Trạng thái"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
-#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__available
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_candidate__availability__free
-msgid "Free"
-msgstr "Rảnh"
-
-#. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__busy
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_candidate__availability__busy
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
-msgid "Busy"
-msgstr "Đang bận"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
 msgid "%(count)s task(s) updated."
 msgstr "Đã cập nhật %(count)s nhiệm vụ."
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_res_partner__name
-#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__name
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_chemical_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_customer_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_group_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_type_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_parameter_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_field_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
-msgid "Name"
-msgstr "Tên"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__document_ref_code
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__document_ref_code
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_finished_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
-msgid "Related Record"
-msgstr "Chứng từ liên quan"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
-#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
-#: model:ir.model,name:sol_laboratory.model_hr_department
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__department_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_department_form_teams
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
-msgid "Department"
-msgstr "Phòng Ban"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__assignee_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__assignee_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__assignee_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
-msgid "Assignee"
-msgstr "Người thực hiện"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
-#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_risk_assessment__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_lock__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__state
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource_line__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_candidate__availability
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__status
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__status
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_editing_session_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
-msgid "Status"
-msgstr "Trạng thái"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
@@ -32262,12 +32016,6 @@ msgstr ""
 "Không có nhiệm vụ thử nghiệm nào đã chọn có thể thuê ngoài (cần chỉ tiêu "
 "đang mở chưa có kết quả, có phương pháp thầu phụ và quyền lập phiếu gửi thầu"
 " phụ)"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__outsource_state
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-msgid "Outsourcing"
-msgstr "Thuê ngoài"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_reassign_line__outsource_state__eligible
@@ -32363,43 +32111,6 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Nhập mã 6 số từ ứng dụng xác thực."
 
 #. module: sol_laboratory
-#: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_schedule
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_form_bookings
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
-msgid "Schedule"
-msgstr "Lịch trình"
-
-#. module: sol_laboratory
-#. odoo-javascript
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
-#: code:addons/sol_laboratory/models/testing/test_result_book_machine.py:0
-#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
-#: model:ir.model,name:sol_laboratory.model_medilab_sample
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__sample_code
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover_line__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource_line__sample_code
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__sample_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Sample"
-msgstr "Mẫu"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_raw_data.py:0
 msgid "Attach the raw data file from %s before sending this result."
@@ -32426,18 +32137,6 @@ msgid "Approved — waiting for digital signature before issuing."
 msgstr "Đã duyệt — đang chờ ký số trước khi phát hành."
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__report_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__report_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__report_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__report_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_review__report_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__report_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
-msgid "Report"
-msgstr "Báo cáo"
-
-#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_issue_report
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_issue_report_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
@@ -32449,20 +32148,6 @@ msgstr "Báo sự cố"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__issue_type
 msgid "What happened"
 msgstr "Sự cố"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/system/audit_report.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__action
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__action
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_issue_report__resolution
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__action
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__action
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__action
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_entry_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_permission_search
-msgid "Action"
-msgstr "Hướng xử lý"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_issue_report__issue_type__sample_spoiled
@@ -32938,33 +32623,6 @@ msgstr "Quyền: assistant.starter.edit.all"
 #~ "sending the result."
 #~ msgstr ""
 #~ "%s bắt buộc dữ liệu thô của phép đo: hãy liên kết tệp trước khi gửi kết quả."
-
-#~ msgid "Permission: assistant.action.read.all"
-#~ msgstr "Quyền: assistant.action.read.all"
-
-#~ msgid "Permission: assistant.limit.request.edit.all"
-#~ msgstr "Quyền: assistant.limit.request.edit.all"
-
-#~ msgid "Permission: assistant.limit.request.read.all"
-#~ msgstr "Quyền: assistant.limit.request.read.all"
-
-#~ msgid "Permission: assistant.starter.archive.all"
-#~ msgstr "Quyền: assistant.starter.archive.all"
-
-#~ msgid "Permission: assistant.starter.create.all"
-#~ msgstr "Quyền: assistant.starter.create.all"
-
-#~ msgid "Permission: assistant.starter.delete.all"
-#~ msgstr "Quyền: assistant.starter.delete.all"
-
-#~ msgid "Permission: assistant.starter.edit.all"
-#~ msgstr "Quyền: assistant.starter.edit.all"
-
-#~ msgid "Permission: assistant.limit.request.edit.all"
-#~ msgstr "Quyền: assistant.limit.request.edit.all"
-
-#~ msgid "Permission: assistant.limit.request.read.all"
-#~ msgstr "Quyền: assistant.limit.request.read.all"
 
 #~ msgid ""
 #~ "<strong>Locked: outside accreditation.</strong>\n"

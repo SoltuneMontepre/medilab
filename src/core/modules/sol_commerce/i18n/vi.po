@@ -1,6 +1,4 @@
-# 	* sol_commerce
-# This file contains the translation of the following modules:
-# Translation of Odoo Server.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
@@ -1518,6 +1516,7 @@ msgstr "Đơn hàng mẫu cần ít nhất một lựa chọn."
 
 #. module: sol_commerce
 #: model:mail.message.subtype,description:sol_commerce.event_order_updated
+#: model:mail.message.subtype,name:sol_commerce.event_order_updated
 msgid "Order updated"
 msgstr "Cập nhật đơn hàng"
 
@@ -4674,7 +4673,14 @@ msgid "Note for the collection"
 msgstr "Ghi chú cho việc lấy mẫu"
 
 #. module: sol_commerce
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_badge
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__priority
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__testing_speed__priority
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Priority"
 msgstr "Ưu tiên"
 
@@ -5173,12 +5179,6 @@ msgstr "Đã gửi đơn hàng"
 #: model:ir.ui.menu,name:sol_commerce.menu_order_template
 msgid "Order templates"
 msgstr "Đơn hàng mẫu"
-
-#. module: sol_commerce
-#: model:mail.message.subtype,description:sol_commerce.event_order_updated
-#: model:mail.message.subtype,name:sol_commerce.event_order_updated
-msgid "Order updated"
-msgstr "Đơn hàng cập nhật"
 
 #. module: sol_commerce
 #. odoo-python
@@ -6037,19 +6037,6 @@ msgstr "In báo giá"
 #: code:addons/sol_commerce/models/orders/quotation_report.py:0
 msgid "Print quotations one at a time."
 msgstr "Hãy in từng báo giá một."
-
-#. module: sol_commerce
-#. odoo-javascript
-#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_badge
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__priority
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__testing_speed__priority
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
-msgid "Priority"
-msgstr "Ưu tiên"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approved_by_id
