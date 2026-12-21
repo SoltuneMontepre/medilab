@@ -139,5 +139,5 @@ def view_file(file_id):
         address, _expires_at = file._download_address(version)
     except (LaboratoryFileError, UserError):
         raise NotFound() from None
-    title = posixpath.basename(file.sudo().path)
+    title = posixpath.basename(file.sudo().path or "")
     return _viewer_page(env, lambda: (version.sha256, address), title, file_viewer_path(file_id), address, local=False)
