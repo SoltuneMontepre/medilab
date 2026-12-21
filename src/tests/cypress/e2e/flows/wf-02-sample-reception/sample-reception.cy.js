@@ -318,10 +318,10 @@ describe("WF-02 Sample reception and handover", () => {
         cy.signInAs("lab_head");
         cy.openRecord(request);
         cy.get(".o_statusbar_buttons button[name=action_open_request_cancellation]").click();
-        cy.contains(".modal .o_data_row", "Đang chờ mẫu").should("be.visible");
+        cy.contains(".modal .o_data_row", "Expected").should("be.visible");
         cy.readRecord(request, ["status"]).its("status").should("eq", "confirmed");
         cy.get(".modal button[name=action_confirm]").click();
-        cy.get(".o_form_view .o_arrow_button_current").should("contain.text", "Đã hủy");
+        cy.get(".o_form_view .o_arrow_button_current").should("contain.text", "Cancelled");
         cy.readRecord(request, ["status"]).its("status").should("eq", "cancelled");
       });
     });
