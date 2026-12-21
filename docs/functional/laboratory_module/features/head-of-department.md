@@ -129,7 +129,7 @@ Follows [Reception](../overview.md#reception), [Results](../overview.md#results)
 | ------------- | ------------------------------------------------------------------------------------------------------------ |
 | Handover | Handing a sample over to the department puts a Department receipt task (phòng ban tiếp nhận mẫu) in the department's queue, due 4 hours later by default, and notifies its people. A person of the department records when and by whom it received the sample by scanning its label, or the label of the department's own portion of a split sample, through the web interface, or with **Receive** on the handover, which the task opens and the list of handovers and the sample's handovers offer to the department's people; either ends the task. Scanning the label of a sample the department already received keeps the first receipt and warns when and by whom it was received. |
 | Collect again | Asking for an insufficient sample, or for a sample whose delivery to a subcontractor failed, to be collected again, on the web or from the sample whose label they scan in Medilab Mobile, schedules a sample collection task for sample delivery staff. The sample waits on hold with its lab code, sample tests and testing tasks. |
-| Approval | The head signs or rejects results at the result approval level, recording a rejection reason. They may approve a result they entered, including when they are the department's only result signer. The Lab Head reviews the approved results and signs the report before issue. |
+| Approval | The head signs or rejects results at the result approval level, recording a rejection reason. They may approve a result they entered, including when they are the department's only result signer. On the result's form they open the Word, Excel, PowerPoint and PDF files of the sample's folders they are a member of read-only in the browser viewer, without downloading them. The Lab Head reviews the approved results and signs the report before issue. |
 | Cancelling    | The head cancels a sample test of the department that has no approved result, with a reason. Cancelling is offered only on a test the head's department is testing. Its testing task and its own booking end, and the report leaves it out. Bookings sharing its machine interval continue unchanged. |
 
 Acceptance criteria:
@@ -142,6 +142,7 @@ Acceptance criteria:
 - Once every result of a sample is approved, the sample is completed.
 - A head can explicitly approve a result they entered; it still needs the Lab Head's report signature before issue.
 - A result sent with a sanity warning shows the warning to the head who approves it.
+- A head who opens a Word, Excel, PowerPoint or PDF file of the sample's folders from the result's form sees it in the browser viewer and cannot change it there.
 - Cancelling a sample test without a reason is refused; a cancelled test does not appear on the report.
 - A sample whose remaining tests are all approved is completed even if others were cancelled.
 

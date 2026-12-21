@@ -26,6 +26,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.xml_ids import LABORATORY_FILES_GROUP
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.laboratory_paths import normal_text, path_key
+from odoo.addons.sol_laboratory.services.pdf_viewer_page import file_viewer_path
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_result as TestResultFilesBase
@@ -144,6 +145,7 @@ class TestResultFiles(models.Model, TestResultFilesBase):
                     "saved": fields.Datetime.to_string(file.write_date),
                     "version_id": file.current_version_id.id,
                     "can_edit_online": file.can_edit_online,
+                    "view_url": file_viewer_path(file.id) if file._is_viewed_online() else False,
                 }
                 for file in folders.file_ids.filtered("current_version_id")
             ],

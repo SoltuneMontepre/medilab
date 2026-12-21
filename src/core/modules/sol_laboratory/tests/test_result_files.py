@@ -72,6 +72,23 @@ class TestResultFiles(ResultCase):
             url = self.env[MODEL_TEST_RESULT].with_user(self.tester.user_id).file_address(file.id)
         self.assertEqual(url, "https://bucket.test/download")
 
+    def test_sample_drive_names_the_viewer_of_office_and_pdf_files_only(self):
+        report = self.save(path="AAS/Pb.docx")
+        chart = self.save(text="%PDF", path="AAS/Pb.pdf")
+        data = self.save()
+
+        drive = self.env[MODEL_TEST_RESULT].with_user(self.tester.user_id).sample_drive(self.sample.id)
+
+        view_urls = {entry["id"]: entry["view_url"] for entry in drive["files"]}
+        self.assertEqual(
+            view_urls,
+            {
+                report.id: f"/medilab/laboratory-files/{report.id}/view",
+                chart.id: f"/medilab/laboratory-files/{chart.id}/view",
+                data.id: False,
+            },
+        )
+
     def test_can_create_sample_folders_and_create_sample_folders(self):
         result = self.enter()
         self.assertFalse(result.can_create_sample_folders)

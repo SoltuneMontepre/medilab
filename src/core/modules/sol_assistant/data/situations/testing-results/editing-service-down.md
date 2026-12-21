@@ -7,6 +7,7 @@ The editing service that opens Office result and working files in the browser do
 ## What MediLab does by itself
 - Syncing, downloads, version history and restoring keep working.
 - In the **Documents** menu, a click on a row of the Files list still opens the file's form with its versions and editing sessions.
+- On a result's form, a Word, Excel, PowerPoint or PDF file that would open read-only in the viewer comes from its own address instead: the browser shows a PDF and downloads an Office file.
 - An open editing session does not stop uploads of its file, but its later save becomes a conflict.
 - While changes made in the editor are not confirmed, the editor page says they are not saved to MediLab and to save in the editor before closing it.
 
@@ -22,4 +23,4 @@ The editing service that opens Office result and working files in the browser do
 ## Who decides
 The tester chooses how to keep working.
 
-Source: docs/functional/business-flows.md §WF-04-E6; docs/functional/laboratory_module/overview.md §Laboratory files; docs/functional/laboratory_module/applications/medilab-sync.md §Conflicts, history and editing; docs/specs/laboratory-files.md §Back office; docs/specs/laboratory-files.md §Browser page and session behavior; docs/specs/laboratory-files.md §The editing service; docs/specs/laboratory-files.md §Opening and joining; docs/decisions/laboratory-files-architecture.md §Availability and licensing
+Source: docs/functional/business-flows.md §WF-04-E6; docs/functional/laboratory_module/overview.md §Laboratory files; docs/functional/laboratory_module/applications/medilab-sync.md §Conflicts, history and editing; docs/specs/laboratory-files.md §Back office; docs/specs/laboratory-files.md §Viewing a file; docs/specs/laboratory-files.md §Browser page and session behavior; docs/specs/laboratory-files.md §The editing service; docs/specs/laboratory-files.md §Opening and joining; docs/decisions/laboratory-files-architecture.md §Availability and licensing

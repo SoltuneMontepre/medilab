@@ -209,8 +209,7 @@
                     <button type="button" class="btn btn-link" title="Download" t-on-click="() => this.download(this.state.preview.file)"><i class="oi" data-icon="download" aria-hidden="true"/></button>
                     <button type="button" class="btn btn-link" title="Close" t-on-click="this.closePreview"><i class="oi" data-icon="close" aria-hidden="true"/></button>
                 </div>
-                <img t-if="this.state.preview.kind === 'image'" t-att-src="this.state.preview.url" t-att-alt="this.fileName(this.state.preview.file)"/>
-                <iframe t-else="" t-att-src="this.state.preview.url" title="Preview"/>
+                <img t-att-src="this.state.preview.url" t-att-alt="this.fileName(this.state.preview.file)"/>
             </div>
         </div>
     </t>

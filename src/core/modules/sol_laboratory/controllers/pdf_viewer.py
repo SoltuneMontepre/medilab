@@ -4,7 +4,7 @@ from odoo import http
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ACTIONS_REPORT
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
-from odoo.addons.sol_laboratory.services.pdf_viewer_page import report_title, view_pdf, viewer_path
+from odoo.addons.sol_laboratory.services.pdf_viewer_page import report_title, view_file, view_pdf, viewer_path
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 
@@ -36,3 +36,12 @@ class PdfViewer(http.Controller):
             viewer_path(report, record),
             f"/report/pdf/{report.report_name}/{record.id}",
         )
+
+    @http.route(
+        "/medilab/laboratory-files/<int:file_id>/view", type="http", auth="user", methods=["GET"], readonly=False
+    )
+    def view_file(self, file_id, **kwargs):
+        """The current version of a laboratory file the person may read, shown read-only in the viewer."""
+        if not request_env().user._is_internal():
+            raise NotFound()
+        return view_file(file_id)
