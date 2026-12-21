@@ -1,7 +1,12 @@
+import io
+
+from lxml import etree
+
 from odoo import api
 from odoo.api import SUPERUSER_ID
 from odoo.tools import file_open
 from odoo.tools.binary import BinaryBytes
+from odoo.tools.convert import convert_xml_import
 
 from odoo.addons.sol_demo.demo_method_texts import seed_method_texts
 from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE, MODEL_REGULATION
@@ -9,7 +14,7 @@ from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
 from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_RUN
 
-# The records the pre-migration loads again from the data files while they hold what the demo gave.
+# The records the pre-migration marks for loading again from the data files while they hold what the demo gave.
 CERTIFICATES = (
     "demo_accreditation_certificate_valid",
     "demo_accreditation_certificate_testing_registration",
@@ -69,6 +74,15 @@ LOG_ADDRESSES = {
         "fetched https://www.boa.gov.vn/vi/phong-thi-nghiem-vinacontrol-hai-phong-chi-nhanh-cong-ty-co-phan-tap-doan-vinacontrol-hai-phong"
     ),
 }
+# The data files of those records, in the order the module loads them.
+DATA_FILES = (
+    "data/base/ir_attachment.xml",
+    "data/sol_laboratory/accreditation_certificate.xml",
+    "data/sol_onboarding/onboarding_organisation.xml",
+    "data/sol_onboarding/onboarding_snapshot.xml",
+    "data/sol_onboarding/onboarding_staged_record.xml",
+    "data/sol_laboratory/job_item.xml",
+)
 RUNS = ("demo_onboarding_run_done", "demo_onboarding_run_failed", "demo_onboarding_run_cancelled")
 
 
@@ -79,6 +93,9 @@ def migrate(cr, _version):
     names = [*CERTIFICATES, *OTHERS]
     cr.execute("SELECT name FROM ir_model_data WHERE module = 'sol_demo' AND name = ANY(%s) AND NOT noupdate", [names])
     reloaded = {name for (name,) in cr.fetchall()}
+    env = api.Environment(cr, SUPERUSER_ID, {})
+    for path in DATA_FILES:
+        _load_again(env, path, reloaded)
     reload_vietnamese(
         cr,
         "sol_demo",
@@ -86,7 +103,6 @@ def migrate(cr, _version):
     )
     cr.execute("UPDATE ir_model_data SET noupdate = TRUE WHERE module = 'sol_demo' AND name = ANY(%s)", [names])
 
-    env = api.Environment(cr, SUPERUSER_ID, {})
     certificates = env[MODEL_ACCREDITATION_CERTIFICATE]
     for name, filename in ILLUSTRATIVE_FILES.items():
         certificate = reference_as(certificates, f"sol_demo.{name}", raise_if_not_found=False)
@@ -109,3 +125,17 @@ def migrate(cr, _version):
             log = log.replace(old, new)
         if log != run.log:
             run.log = log
+
+
+def _load_again(env, path, names):
+    """Load the records of a data file that are named, as a fresh install loads them; an upgrade skips them."""
+    with file_open(f"sol_demo/{path}", "rb") as file:
+        tree = etree.parse(file)
+    records = [record for record in tree.iter("record") if record.get("id") in names]
+    if not records:
+        return
+    data = etree.Element("data", noupdate="1")
+    data.extend(records)
+    document = etree.Element("odoo")
+    document.append(data)
+    convert_xml_import(env, "sol_demo", io.BytesIO(etree.tostring(document)), mode="init", noupdate=True)
