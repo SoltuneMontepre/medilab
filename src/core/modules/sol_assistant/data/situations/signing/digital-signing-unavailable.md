@@ -11,6 +11,7 @@ The last level signed a test report while digital signing is on, and VNPT SmartC
 - The signing job retries the same stamped PDF with a growing delay, up to 8 attempts; an item that fails for good alerts the administrator.
 - A signing the certificate holder refused in the app is never retried by itself: its item fails at once, which alerts the administrator, and the person who approved, retried or printed is told the holder refused. Administrators are also alerted when the certificate nears its end, expires or is revoked.
 - Until it is issued, the report cannot be delivered or downloaded by the customer, sends no release notification and replaces no earlier report.
+- The Lab Head's signing task of the report stays open in their to-do list until the report is issued, and is done then.
 
 ## Ways out
 1. **Retry Digital Signing.** Try again now from the report; printing it also tries again. A request sent from Medilab Mobile that still waits for the holder is checked instead, and the person is told when it is not confirmed yet. Without automatic signing, the certificate holder confirms the new request in the VNPT SmartCA app within 60 seconds. After a refusal this is the only way the holder is asked again. Who: a person who opens the pending report. Consequence: the retry checks that the report is still pending, its last level still signed and its PDF still current; a failure leaves it pending. Needs first: nothing.

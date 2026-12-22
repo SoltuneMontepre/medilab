@@ -59,6 +59,10 @@ ACTION_ICONS = {
     "decide": "gavel",
     "review_priority": "flag",
     "complete_setup": "tune",
+    "decide_move": "sync_alt",
+    "review_overrun": "timer",
+    "assess_interruption": "checklist",
+    "request_recollection": "autorenew",
     "review_retention": "folder",
 }
 

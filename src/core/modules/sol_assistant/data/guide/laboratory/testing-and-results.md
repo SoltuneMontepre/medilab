@@ -19,4 +19,5 @@ Medilab Sync keeps the laboratory's files in step with the laboratory's computer
 - **Retest** (thử lại): a new result of the same sample test after a rejected or interrupted one.
 - **Result kind** (loại kết quả): **Số đo** (measured value), **Dưới ngưỡng định lượng** (below LOQ), **Không phát hiện** (not detected), printed **KPH**, or ND in English, and **Mô tả** (descriptive).
 - **Interrupted result**: the data a booking recorded before a fault ended it.
+- **Result approval** (phê duyệt kết quả): the task of a result sent for approval, held by the head of the department that tested it until the result is approved or rejected.
 - **Testing statistics** (thống kê thử nghiệm): the measures of a period by department and person: completed sample tests, the share completed on time, receipt-to-approval time, overdue sample tests, retests and booked workload.

@@ -21,8 +21,9 @@ REVIEWED_METHODS = ("bank_transfer", "cash")
 REVIEW_NAME_FIELDS = {"amount", "currency_id", "memo", "partner_id"}
 
 
-# Phiếu thu: the task that asks the accountant to confirm a cash or transfer payment someone else recorded, and the
-# note that tells the salesperson a payment of the customer is verified.
+# Phiếu thu: the task that asks the accountant to confirm a cash or transfer payment someone else recorded, or an online
+# transfer held for review, done once they confirm or reject it, and the note that tells the salesperson a payment of
+# the customer is verified.
 class AccountPaymentTask(models.Model, AccountPaymentBase):
     _inherit = MODEL_ACCOUNT_PAYMENT
 
@@ -45,6 +46,11 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
         result = super().action_post()
         self.env[MODEL_TASK]._close_for_document(self, PAYMENT_REVIEW_ACTION)
         return result
+
+    def action_reject_payment(self):
+        # Rejecting cancels the payment, which would cancel the task; the review is done.
+        self.env[MODEL_TASK]._close_for_document(self, PAYMENT_REVIEW_ACTION)
+        return super().action_reject_payment()
 
     def _finish_collection(self):
         super()._finish_collection()
@@ -85,14 +91,16 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
         return super().unlink()
 
     def _create_review_task(self):
-        """Put each pending cash or transfer payment in the accountants' queue when the person who recorded it, a
-        salesperson or the customer on the portal, cannot confirm it."""
+        """Put each pending payment the accountant must confirm in their queue, once: a cash or transfer payment the
+        person who recorded it, a salesperson or the customer on the portal, cannot confirm, and an online transfer held
+        for review because it came late or for an earlier request."""
         user = self.env.user
-        if user.has_group(BILLING_GROUP) or user.has_group(ADMINISTRATOR_GROUP):
-            return
+        reviewer = user.has_group(BILLING_GROUP) or user.has_group(ADMINISTRATOR_GROUP)
         tasks = self.env[MODEL_TASK].sudo()
-        for payment in self.sudo().filtered(lambda item: item.state == "draft" and item.method in REVIEWED_METHODS):
-            if not tasks._system_tasks_of(payment, PAYMENT_REVIEW_ACTION):
+        for payment in self.sudo().filtered(lambda item: item.state == "draft"):
+            held = bool(payment.collection_review)
+            recorded = payment.method in REVIEWED_METHODS and not reviewer
+            if (held or recorded) and not tasks._system_tasks_of(payment, PAYMENT_REVIEW_ACTION):
                 tasks._create_for_event(PAYMENT_REVIEW_TRIGGER, payment, name=payment._review_task_name())
 
     @api.depends("state", "memo", "payment_request_id", "invoice_ids")

@@ -510,8 +510,8 @@ flowchart TD
 - **Starts from:** reported samples, kept and not kept, and samples of cancelled requests.
 - **Main path:** A kept sample's retention period ends; it appears on the tester's daily to-do and the tester records its disposal.
 - **Alternative paths:**
-  - SF-04-A1: A sample that is not kept is disposed of right after its report.
-  - SF-04-A2: A sample of a cancelled request is disposed of.
+  - SF-04-A1: A sample that is not kept is disposed of right after its report; it appears on the tester's daily to-do until then.
+  - SF-04-A2: A sample of a cancelled request is disposed of; one that reached the laboratory appears on the tester's daily to-do until then.
   - SF-04-A3: The customer asks for a retained sample after its retention period; sample delivery staff return it and record what, when, by whom and to whom, and the sample ends as returned.
 - **Acceptance criteria:** See [Tester](laboratory_module/features/tester.md) and [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md). Disposing of a sample with no method on it or its sample type is refused. A disposed sample cannot be disposed of again or changed back. A retained sample cannot be returned before its retention period ends.
 

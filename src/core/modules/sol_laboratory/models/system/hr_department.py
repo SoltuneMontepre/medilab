@@ -67,9 +67,7 @@ class HrDepartment(models.Model, HrDepartmentBase):
         self.ensure_one()
         manager = self.sudo().manager_id
         head = (
-            self.env[MODEL_PERSON]
-            .sudo()
-            .search([("employee_id", "=", manager.id), ("user_id", "!=", False)], limit=1)
+            self.env[MODEL_PERSON].sudo().search([("employee_id", "=", manager.id), ("user_id", "!=", False)], limit=1)
             if manager
             else self.env[MODEL_PERSON]
         )

@@ -55,6 +55,7 @@ from . import (
     sample_test_assignment,
     sample_test_bottleneck,
     sample_test_cancel,
+    sample_test_cancelled_work,
     sample_test_checklist,
     sample_test_claim,
     sample_test_due_date,

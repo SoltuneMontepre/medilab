@@ -59,7 +59,7 @@ Administrators administer folders in the back office; each action checks `admini
 
 - An archived folder is read only, for its owner and members too: it refuses `write` and `share`, and the folder, its rules and its members cannot be changed. Administrators still remove its members in the back office, so access to it can always be withdrawn. It is no longer turned off or on, archived again or given another owner.
 - The retention period of archived folders is the system parameter `sol_laboratory.laboratory_folder_retention_days`, in the Laboratory Files block of [Settings](settings.md), at least 1 day. It remains 1825 days by default, pending confirmation in [questions/laboratory.md](../../questions/laboratory.md).
-- The daily job `laboratory_folder.retention_review` flags each due folder once and creates no deletion work. An administrator reviews the flagged folder and confirms removal in its form. The folder records who approved and when.
+- The daily job `laboratory_folder.retention_review` flags each due folder once and creates no deletion work. Flagging gives the administrators' queue one Folder retention review task (`folder_retention_review`, action `review_retention`, due 24 hours later) that opens the folder; approving the removal does it. An administrator reviews the flagged folder and confirms removal in its form. The folder records who approved and when.
 
 ### Back office
 

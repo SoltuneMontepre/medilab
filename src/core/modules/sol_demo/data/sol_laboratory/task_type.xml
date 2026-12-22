@@ -38,6 +38,13 @@
         name="write"
         eval="[[ref('sol_commerce.task_type_priority_review')], {'role_id': ref('demo_role_lab_head')}]"
     />
+    <!-- The lab head decides the moves testers ask for their reserved bookings. The type came after the demo was first
+         installed, so a function routes it on every update. -->
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_laboratory.task_type_booking_reschedule')], {'role_id': ref('demo_role_lab_head')}]"
+    />
     <!-- Sales start the delivery of each issued report, and sample delivery staff post the reports Sales send by post.
          The types came after the demo was first installed, so a function routes them on every update. -->
     <function
