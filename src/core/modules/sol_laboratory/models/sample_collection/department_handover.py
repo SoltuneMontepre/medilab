@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 else:
     DepartmentHandoverBase = object
 
+CLOSE_DIALOG = {"type": "ir.actions.act_window_close"}
+
 
 # Bàn Giao Tới Phòng Ban: the samples sample delivery staff select on the web and the departments they hand them to.
 class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
@@ -61,6 +63,8 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         printed = fields.Boolean(readonly=True)
         # Staff confirm the printed labels are attached to the samples before handing them over.
         label_attached = fields.Boolean(string="The labels are printed and attached to the samples")
+        # The handovers confirming the dialog made, which it shows until their departments receive the samples.
+        handover_ids = fields.Many2many(MODEL_SAMPLE_HANDOVER, string="Handovers", readonly=True)
 
     @api.depends("sample_ids")
     def _compute_available_department_ids(self):
@@ -126,12 +130,8 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
     @api.depends("sample_ids", "department_ids")
     def _compute_label_preview(self):
         chip = Markup("<span class='o_ml_dept_chip'>%s</span>")
-        row = Markup(
-            "<tr><td class='o_ml_preview_code'>%s</td><td>%s</td><td>%s</td></tr>"
-        )
-        header = Markup(
-            "<thead><tr><th>%s</th><th>%s</th><th>%s</th></tr></thead>"
-        )
+        row = Markup("<tr><td class='o_ml_preview_code'>%s</td><td>%s</td><td>%s</td></tr>")
+        header = Markup("<thead><tr><th>%s</th><th>%s</th><th>%s</th></tr></thead>")
         for wizard in self:
             plan = wizard._handover_plan()
             rows = Markup("").join(
@@ -139,9 +139,7 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
                 % (
                     sample.code,
                     sample.sample_type_id.display_name or "",
-                    Markup(" ").join(
-                        chip % d.display_name for d, samples in plan.items() if sample in samples
-                    )
+                    Markup(" ").join(chip % d.display_name for d, samples in plan.items() if sample in samples)
                     or Markup("<span class='text-muted'>—</span>"),
                 )
                 for sample in wizard.sample_ids
@@ -187,7 +185,8 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         return self.env.ref(SAMPLE_LABEL_REPORT).report_action(labels, config=False)
 
     def action_confirm(self):
-        """Hand each department its samples, once the labels are printed and staff confirm they are attached."""
+        """Hand each department its samples, once the labels are printed and staff confirm they are attached. The
+        dialog then stays open on the handovers that are delivering, until their departments receive the samples."""
         self.ensure_one()
         if self.labels_pending:
             raise UserError(self.env._("Print the labels before handing the samples over."))
@@ -198,30 +197,73 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
             raise UserError(self.env._("Choose the departments to hand the samples over to."))
         if self.printed:
             self.sample_ids.action_attach_label()
+        handovers = self.env[MODEL_SAMPLE_HANDOVER]
         for department, samples in plan.items():
-            self.env[MODEL_SAMPLE_HANDOVER].hand_over(samples.ids, department.id)
-        handed_samples = self.sample_ids
-        departments = list(plan.keys())
+            handovers |= self.env[MODEL_SAMPLE_HANDOVER].hand_over(samples.ids, department.id)
         message = self.env._(
             "Handed over %(samples)s to %(departments)s.",
-            samples=format_list(self.env, handed_samples.mapped("code")),
-            departments=format_list(self.env, [dept.display_name for dept in departments]),
+            samples=format_list(self.env, self.sample_ids.mapped("code")),
+            departments=format_list(self.env, [dept.display_name for dept in plan]),
         )
-        requests = handed_samples.mapped("request_id")
-        if requests and not requests._samples_to_hand_over():
-            next_action = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_task_mine")
+        # The dialog shows only the handovers the person may read, and waits only while one of them is delivering.
+        shown = handovers._filtered_access("read")
+        if any(handover.status == "delivering" for handover in shown):
+            self.handover_ids = shown
+            next_action = self._waiting_action()
         else:
-            next_action = {"type": "ir.actions.client", "tag": "soft_reload"}
+            next_action = self._next_action()
+        return self._notice(self.env._("Handover confirmed"), message, next_action)
+
+    def action_close(self):
+        """Close the dialog while it waits, leaving every handover as it is."""
+        wizard = self.exists()
+        if not wizard:
+            return dict(CLOSE_DIALOG)
+        wizard.ensure_one()
+        return wizard._next_action()
+
+    def receipt_progress(self):
+        """The status of each handover the dialog shows, which it reads again every few seconds while it waits, and the
+        action that ends it once no handover is delivering any more, or once the dialog itself is gone."""
+        wizard = self.exists()
+        if not wizard:
+            return {"statuses": [], "next": dict(CLOSE_DIALOG)}
+        wizard.ensure_one()
+        handovers = wizard.handover_ids
+        statuses = [[handover.id, handover.status] for handover in handovers]
+        if any(handover.status == "delivering" for handover in handovers):
+            next_action = None
+        elif handovers:
+            message = wizard.env._(
+                "%(departments)s received %(samples)s.",
+                departments=format_list(wizard.env, handovers.department_id.mapped("display_name")),
+                samples=format_list(wizard.env, handovers.sample_id.mapped("code")),
+            )
+            next_action = wizard._notice(wizard.env._("All samples were received"), message, wizard._next_action())
+        else:
+            next_action = wizard._next_action()
+        return {"statuses": statuses, "next": next_action}
+
+    def _waiting_action(self):
+        """The dialog again, at its step that waits for the departments to receive the samples."""
+        action = self.env["ir.actions.act_window"]._for_xml_id(DEPARTMENT_HANDOVER_ACTION)
+        action["res_id"] = self.id
+        return action
+
+    def _next_action(self):
+        """Where the dialog leads once it closes: My Tasks when the samples' test requests have no sample left to hand
+        over, else the screen it was opened from, reloaded."""
+        requests = self.sample_ids.mapped("request_id")
+        if requests and not requests._samples_to_hand_over():
+            return self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_task_mine")
+        return {"type": "ir.actions.client", "tag": "soft_reload"}
+
+    def _notice(self, title, message, next_action):
+        """A success notification, then the next action."""
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
-            "params": {
-                "title": self.env._("Handover confirmed"),
-                "message": message,
-                "type": "success",
-                "sticky": False,
-                "next": next_action,
-            },
+            "params": {"title": title, "message": message, "type": "success", "sticky": False, "next": next_action},
         }
 
 

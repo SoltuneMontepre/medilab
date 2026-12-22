@@ -13,7 +13,10 @@
                 <field name="labels_pending" invisible="1" />
                 <field name="printed" invisible="1" />
                 <div class="o_ml_wizard_steps">
-                    <div class="o_ml_wizard_step">
+                    <div class="o_ml_wizard_step o_ml_step_done" invisible="not handover_ids">
+                        <div class="o_ml_wizard_step_title">1. Review the labels</div>
+                    </div>
+                    <div class="o_ml_wizard_step" invisible="handover_ids">
                         <div class="o_ml_wizard_step_title">1. Review the labels</div>
                         <field name="line_ids" class="o_ml_wizard_lines" readonly="1">
                             <list create="0" delete="0">
@@ -42,22 +45,47 @@
                     <div class="o_ml_wizard_step o_ml_step_done" invisible="labels_pending or (printed and not label_attached)">
                         <div class="o_ml_wizard_step_title">2. Print the labels and attach them to the samples</div>
                         <div class="o_ml_wizard_checkbox" invisible="not printed">
-                            <field name="label_attached" />
+                            <field name="label_attached" readonly="handover_ids" />
                             <label for="label_attached" />
                         </div>
                     </div>
                     <div class="o_ml_wizard_step" invisible="not labels_pending and (not printed or label_attached)">
                         <div class="o_ml_wizard_step_title">3. Confirm the hand over</div>
                     </div>
-                    <div class="o_ml_wizard_step o_ml_step_ready" invisible="labels_pending or (printed and not label_attached)">
+                    <div class="o_ml_wizard_step o_ml_step_ready" invisible="handover_ids or labels_pending or (printed and not label_attached)">
                         <div class="o_ml_wizard_step_title">3. Confirm the hand over</div>
+                    </div>
+                    <div class="o_ml_wizard_step o_ml_step_done" invisible="not handover_ids">
+                        <div class="o_ml_wizard_step_title">3. Confirm the hand over</div>
+                    </div>
+                    <div class="o_ml_wizard_step" invisible="handover_ids">
+                        <div class="o_ml_wizard_step_title">4. Wait for the departments to receive the samples</div>
+                    </div>
+                    <div class="o_ml_wizard_step o_ml_step_active" invisible="not handover_ids">
+                        <div class="o_ml_wizard_step_title">4. Wait for the departments to receive the samples</div>
+                        <widget name="department_handover_receipts" />
+                        <field name="handover_ids" class="o_ml_wizard_lines" readonly="1">
+                            <list create="0" delete="0" decoration-muted="status == 'received'">
+                                <field name="sample_id" options="{'no_open': True}" />
+                                <field
+                                    name="status"
+                                    widget="badge"
+                                    decoration-warning="status == 'delivering'"
+                                    decoration-success="status == 'received'"
+                                />
+                                <field name="department_id" options="{'no_open': True}" />
+                                <field name="received_at" />
+                                <field name="received_by_id" options="{'no_open': True}" />
+                            </list>
+                        </field>
                     </div>
                 </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Confirm Handover" class="btn-success" invisible="labels_pending or (printed and not label_attached)" />
-                    <button name="action_print_label" type="object" string="Print Label" class="btn-primary" invisible="not labels_pending and not printed" />
-                    <button name="action_print_label" type="object" string="Print Label" class="btn-secondary" invisible="labels_pending or printed" />
-                    <button special="cancel" string="Discard" />
+                    <button name="action_confirm" type="object" string="Confirm Handover" class="btn-success" invisible="handover_ids or labels_pending or (printed and not label_attached)" />
+                    <button name="action_print_label" type="object" string="Print Label" class="btn-primary" invisible="handover_ids or (not labels_pending and not printed)" />
+                    <button name="action_print_label" type="object" string="Print Label" class="btn-secondary" invisible="handover_ids or labels_pending or printed" />
+                    <button special="cancel" string="Discard" invisible="handover_ids" />
+                    <button name="action_close" type="object" string="Close" invisible="not handover_ids" />
                 </footer>
             </form>
         </field>

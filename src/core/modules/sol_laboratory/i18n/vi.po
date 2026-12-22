@@ -178,6 +178,12 @@ msgstr "%(department)s không thử nghiệm chỉ tiêu nào của %(sample)s."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "%(departments)s received %(samples)s."
+msgstr "%(departments)s đã nhận %(samples)s."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/document_lock.py:0
 msgid "%(document)s is being processed by %(user)s since %(since)s."
 msgstr "%(document)s đang được %(user)s xử lý từ %(since)s."
@@ -3542,6 +3548,12 @@ msgid "All records"
 msgstr "Mọi bản ghi"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/department_handover.py:0
+msgid "All samples were received"
+msgstr "Tất cả mẫu đã được nhận"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
@@ -6262,6 +6274,7 @@ msgstr "Bấm vào bản đồ của %s tại chỗ của vị trí này."
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_review_form
 msgid "Close"
@@ -11268,6 +11281,7 @@ msgid "Handover record signed"
 msgstr "Biên bản giao nhận mẫu đã ký"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__handover_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__handover_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Handovers"
@@ -29346,6 +29360,14 @@ msgstr "Sắp tới"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/sample_collection/handover_receipts/handover_receipts.xml:0
+msgid ""
+"Updates as each department scans the labels, and closes once every sample is"
+" received."
+msgstr "Tự cập nhật khi từng phòng ban quét tem và tự đóng khi tất cả mẫu đã được nhận."
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Urgency"
 msgstr "Mức khẩn cấp"
@@ -30819,6 +30841,11 @@ msgstr "2. In tem và dán lên mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
 msgid "3. Confirm the hand over"
 msgstr "3. Xác nhận bàn giao"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+msgid "4. Wait for the departments to receive the samples"
+msgstr "4. Chờ các phòng ban nhận mẫu"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form

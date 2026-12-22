@@ -665,7 +665,7 @@
       "roles": [
         "sample-delivery-staff"
       ],
-      "result": "A delivering handover to the chosen department is created and the department gets a receipt task.",
+      "result": "A delivering handover to the chosen department is created and the department gets a receipt task. The dialog stays open on the handover, shows when the department receives the sample and closes by itself once it is received.",
       "source": [
         "sol_laboratory/views/sample_collection/sample_views.xml",
         "sol_laboratory/views/sample_collection/department_handover_views.xml",
@@ -705,7 +705,7 @@
       "roles": [
         "sample-delivery-staff"
       ],
-      "result": "Each selected sample gets a delivering handover to the chosen department.",
+      "result": "Each selected sample gets a delivering handover to the chosen department. The dialog stays open on the handovers, shows each receipt as the departments scan the labels and closes by itself once all are received.",
       "source": [
         "sol_laboratory/views/sample_collection/sample_views.xml:view_medilab_sample_list",
         "sol_laboratory/models/sample_collection/sample_portions.py:action_open_department_handover",

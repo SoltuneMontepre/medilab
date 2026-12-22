@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.DepartmentHandoverReceipts">
+        <p class="text-muted small mb-2" role="status">
+            <i class="oi me-1" data-icon="refresh" aria-hidden="true"/>Updates as each department scans the labels, and closes once every sample is received.
+        </p>
+    </t>
+
+</templates>
