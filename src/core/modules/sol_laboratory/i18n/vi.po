@@ -32569,6 +32569,69 @@ msgstr "Người có thể sửa"
 msgid "Corrector Person"
 msgstr "Người sửa được chọn"
 
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%s change requests to approve"
+msgstr "%s yêu cầu thay đổi chờ duyệt"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 change request to approve"
+msgstr "1 yêu cầu thay đổi chờ duyệt"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "; a replacement report will be issued."
+msgstr "; phiếu kết quả thay thế sẽ được phát hành."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_task.py:0
+msgid "Approve %(parameter)s result of %(sample)s"
+msgstr "Phê duyệt kết quả %(parameter)s của %(sample)s"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_change_request_approval
+msgid "Change request approval"
+msgstr "Duyệt yêu cầu thay đổi"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_folder_retention_review
+msgid "Folder retention review"
+msgstr "Rà soát hết hạn lưu thư mục"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_interruption_assessment
+msgid "Interrupted result assessment"
+msgstr "Đánh giá kết quả bị gián đoạn"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_overrun_review
+msgid "Overrun review"
+msgstr "Xem xét quá giờ"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_recollection_request
+msgid "Recollection request"
+msgstr "Yêu cầu lấy lại mẫu"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_booking_reschedule
+msgid "Reschedule request"
+msgstr "Yêu cầu dời lịch"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_result_approval
+msgid "Result approval"
+msgstr "Phê duyệt kết quả"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "This report is being corrected under change request"
+msgstr "Phiếu này đang được hiệu chỉnh theo yêu cầu thay đổi"
+
 #~ msgid ""
 #~ "%(value)s is outside the regulation limit, so it cannot pass; assess it as "
 #~ "fail or insufficient basis."

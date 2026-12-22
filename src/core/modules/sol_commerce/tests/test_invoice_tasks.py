@@ -73,7 +73,7 @@ class TestInvoiceTasks(InvoicingCase):
         payment.rejection_reason = "No money arrived."
         payment.action_reject_payment()
 
-        self.assertEqual(task.status, "cancelled")
+        self.assertEqual(task.status, "done")
 
     def test_the_payment_task_reads_in_each_language_with_the_amount_now(self):
         self.env[MODEL_RES_LANG]._activate_lang("vi_VN")

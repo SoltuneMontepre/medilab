@@ -214,7 +214,7 @@ class AccountPayment(models.Model, AccountPaymentBase):
         self.payment_request_id = request
 
     def action_reject_payment(self):
-        """Cancel a draft payment and leave the reason as an activity for the salesperson."""
+        """Cancel a draft payment with the reason, which the customer is told."""
         self.ensure_one()
         self._check_billing()
         self.payment_request_id.order_id._lock_payment_orders()
@@ -237,7 +237,6 @@ class AccountPayment(models.Model, AccountPaymentBase):
         for invoice in invoices:
             if invoice.payment_state != previous[invoice.id]:
                 raise UserError(self.env._("Rejecting a payment must leave the invoice as it was."))
-        self._notify_salesperson(reason)
         self._queue_customer_notice(EVENT_PAYMENT_REJECTED, "rejected")
         return True
 
@@ -293,21 +292,6 @@ class AccountPayment(models.Model, AccountPaymentBase):
         lines = counterpart + receivable
         if lines:
             lines.reconcile()
-
-    def _notify_salesperson(self, reason):
-        salesperson = self.payment_request_id.order_id.user_id or self.invoice_ids.invoice_user_id[:1]
-        if not salesperson:
-            return
-        self.env["mail.activity"].sudo().create(
-            {
-                "res_model_id": self.env["ir.model"]._get(self._name).id,
-                "res_id": self.id,
-                "user_id": salesperson.id,
-                "summary": self.env._("Payment rejected"),
-                "note": reason,
-                "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
-            }
-        )
 
     def _email_facts(self):
         """The amount, the date and the reference of the payment, as a customer's email sums them up."""

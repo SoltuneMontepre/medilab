@@ -3,7 +3,12 @@ from typing import TYPE_CHECKING
 from odoo import models
 
 from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_MOVE
-from odoo.addons.sol_commerce.constants.tasks import AUTO_POST_CONTEXT, POSTING_ACTION, POSTING_TRIGGER
+from odoo.addons.sol_commerce.constants.tasks import (
+    AUTO_POST_CONTEXT,
+    FINAL_INVOICE_ACTION,
+    POSTING_ACTION,
+    POSTING_TRIGGER,
+)
 from odoo.addons.sol_commerce.models.invoicing.account_move import ADMINISTRATOR_GROUP, BILLING_GROUP
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 
@@ -15,12 +20,15 @@ else:
 POSTED_KINDS = ("advance", "final")
 
 
-# Hóa đơn: the posting task of an invoice drafted by someone who cannot post it.
+# Hóa đơn: the posting task of an invoice drafted by someone who cannot post it; drafting an order's final invoice
+# finishes the task to draft it.
 class AccountMove(models.Model, AccountMoveBase):
     _inherit = MODEL_ACCOUNT_MOVE
 
     def write(self, vals):
         result = super().write(vals)
+        if vals.get("invoice_kind") == "final":
+            self.env[MODEL_TASK]._close_for_document(self.sudo().order_id, FINAL_INVOICE_ACTION)
         if vals.get("invoice_kind") in POSTED_KINDS and not self.env.context.get(AUTO_POST_CONTEXT):
             self._create_posting_task()
         return result

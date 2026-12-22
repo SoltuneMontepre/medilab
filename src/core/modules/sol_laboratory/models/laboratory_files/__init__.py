@@ -32,6 +32,7 @@ from . import (
     laboratory_folder_feed,
     laboratory_folder_member,
     laboratory_folder_member_sample,
+    laboratory_folder_retention_task,
     laboratory_folder_sample,
     laboratory_sign_in_attempt,
     laboratory_sync_rule,

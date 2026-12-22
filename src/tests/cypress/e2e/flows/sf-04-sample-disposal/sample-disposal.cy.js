@@ -89,15 +89,21 @@ describe("SF-04 Sample retention, return and disposal", () => {
     });
   });
 
-  it("TC-SF04-A1 disposes of a sample that is not kept right after its report, by its sample type's method", () => {
+  it("TC-SF04-A1 puts a sample that is not kept on the to-do after its report and disposes of it by its sample type's method", () => {
     reportedSample(SAMPLE_TYPES.cabbage).then((sample) => {
+      remindRetention();
+      retentionTasks(sample).should((tasks) => {
+        expect(tasks, "retention tasks").to.have.length(1);
+        expect(tasks[0].status).to.equal("open");
+      });
+
       cy.signInAs("tester");
       cy.openRecord(sample);
       cy.get(".o_field_widget[name=retained_until]").should("have.text", "");
 
       dispose();
       expectDisposed(sample, "Dispose of as organic waste.");
-      retentionTasks(sample).should("be.empty");
+      retentionTasks(sample).its("0.status").should("eq", "done");
     });
   });
 

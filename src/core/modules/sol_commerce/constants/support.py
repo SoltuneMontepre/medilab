@@ -1,4 +1,4 @@
-"""Statuses of a support request, its task, its messages and Medilab Mobile's lists of it, and the bounds and context of
+"""Statuses of a support request, its tasks, its messages and Medilab Mobile's lists of it, and the bounds and context of
 an order's feedback."""
 
 SUPPORT_OPEN = "open"
@@ -7,6 +7,9 @@ SUPPORT_CLOSED = "closed"
 
 SUPPORT_TRIGGER = "support_request_opened"
 SUPPORT_ACTION = "answer"
+# A request nobody handles waits in the Sales queue until a salesperson takes it.
+SUPPORT_WAITING_TRIGGER = "support_request_waiting"
+SUPPORT_TAKE_ACTION = "take"
 
 COMMENT = "comment"
 # Messages people write: on the portal or in the back office, and by e-mail reply.

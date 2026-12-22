@@ -31,7 +31,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
 )
 from odoo.addons.sol_laboratory.constants.results import KIND_DESCRIPTIVE, KIND_NOT_DETECTED
 from odoo.addons.sol_laboratory.constants.signing import VERIFY_PATH
-from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER
+from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER, SIGNING_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT, TEST_RESULT_READER_GROUP
 from odoo.addons.sol_laboratory.services.public_url import public_base_url
 
@@ -42,8 +42,6 @@ else:
 
 # The languages a report prints in, by the request's report language; a bilingual report puts them side by side.
 PRINT_LANGS = {"vi": ("vi_VN",), "en": ("en_US",), "bilingual": ("vi_VN", "en_US")}
-# The action of the lab head's signing task.
-SIGNING_ACTION = "sign"
 # The statuses of a report the lab head can still sign.
 OPEN_STATUSES = ("draft", "signing")
 # The statuses of a report that was issued; its PDF never changes.

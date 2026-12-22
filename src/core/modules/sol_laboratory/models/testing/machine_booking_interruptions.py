@@ -127,6 +127,7 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
                     vals["entered_by_id"] = booking.person_id.user_id.id
                 result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
             booking._set({"status": "done"})
+            result._open_assessment_task()
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_TEST_RESULT_INTERRUPTED,
                 result,

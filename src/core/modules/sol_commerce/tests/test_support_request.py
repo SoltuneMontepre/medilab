@@ -41,14 +41,16 @@ class TestSupportRequest(AuditLookup, SupportCase):
         requests = self.env[MODEL_SUPPORT_REQUEST]
 
         self.assertFalse(request.handled_by_id)
-        self.assertFalse(self.tasks_of(request))
+        waiting = self.tasks_of(request)
+        self.assertEqual((waiting.type_id.code, waiting.status), ("support_request_waiting", "open"))
         self.assertIn(request, requests.with_user(self.sales).search([]))
         self.assertIn(request, requests.with_user(self.other_sales).search([]))
 
         request.with_user(self.other_sales).action_take()
 
         self.assertEqual(request.handled_by_id, self.other_sales)
-        self.assertIn(self.tasks_of(request), self.todo(self.other_sales))
+        self.assertEqual(waiting.status, "done")
+        self.assertIn(self.tasks_of(request) - waiting, self.todo(self.other_sales))
         self.assertNotIn(request, requests.with_user(self.sales).search([]))
         self.assertIn(request, requests.with_user(self.head).search([]))
         with self.assertRaises(UserError):
@@ -80,7 +82,8 @@ class TestSupportRequest(AuditLookup, SupportCase):
         self.write_on(request, reader.user_id, "I only read requests.")
 
         self.assertEqual((request.status, request.handled_by_id), ("open", self.env["res.users"]))
-        self.assertFalse(self.tasks_of(request))
+        self.assertEqual(self.tasks_of(request).mapped("type_id.code"), ["support_request_waiting"])
+        self.assertEqual(self.tasks_of(request).status, "open")
 
     def test_a_reply_from_the_head_of_sales_answers_a_taken_request_and_keeps_its_handler(self):
         order = self.make_order([(self.lead_product, 1)], status="confirmed", user_id=self.sales.id)

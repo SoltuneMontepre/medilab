@@ -226,3 +226,30 @@ class TestHandoverTasks(RequestCase):
         task = self.tasks_of(SAMPLE_TEST_CODE, self.sample.test_ids)
         self.assertTrue(task)
         self.assertEqual(self.queue_notices(task, self.chemist), 0)
+
+    def test_cancelling_the_request_cancels_the_receipt_task(self):
+        self.receive()
+        task = self.tasks_of(DEPARTMENT_RECEIPT_CODE, self.hand_over_as_staff())
+
+        self.request.action_cancel()
+
+        self.assertEqual(task.status, "cancelled")
+
+    def test_cancelling_the_tests_the_department_does_cancels_its_receipt_task(self):
+        self.receive()
+        task = self.tasks_of(DEPARTMENT_RECEIPT_CODE, self.hand_over_as_staff())
+
+        self.sample.test_ids._cancel()
+
+        self.assertEqual(task.status, "cancelled")
+
+    def test_a_receipt_task_left_open_for_cancelled_tests_is_cancelled(self):
+        self.receive()
+        handover = self.hand_over_as_staff()
+        task = self.tasks_of(DEPARTMENT_RECEIPT_CODE, handover)
+        self.sample.test_ids.status = "cancelled"
+        self.assertEqual(task.status, "open")
+
+        self.env[MODEL_SAMPLE_HANDOVER]._cancel_stuck_receipt_tasks()
+
+        self.assertEqual(task.status, "cancelled")

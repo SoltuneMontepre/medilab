@@ -14,8 +14,8 @@ else:
     TestRequestBase = object
 
 
-# Yêu Cầu Thử Nghiệm: receiving a test request's samples ends the start of their collection, and issuing its report
-# completes its sale order.
+# Yêu Cầu Thử Nghiệm: receiving a test request's samples ends the start of their collection, completing its testing
+# asks the accountant to invoice an order on credit, and issuing its report completes its sale order.
 class TestRequest(models.Model, TestRequestBase):
     _inherit = MODEL_TEST_REQUEST
 
@@ -37,6 +37,12 @@ class TestRequest(models.Model, TestRequestBase):
             # The samples arrived, collected or brought by the customer: no collection is left to start.
             for request in self:
                 request._sale_order()._close_collection_start_task()
+        if status == "completed":
+            for request in self:
+                request._sale_order()._create_final_invoice_task()
+        elif status in ("testing", "awaiting_approval"):
+            for request in self:
+                request._sale_order()._cancel_final_invoice_task()
         if status == "reported":
             for request in self:
                 order = request._sale_order()

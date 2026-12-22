@@ -7,6 +7,7 @@
         <field name="document_model">medilab.cancellation.request</field>
         <field name="action">decide</field>
         <field name="route">person</field>
+        <field name="deadline_hours">24</field>
     </record>
     <record id="task_type_support_request" model="medilab.task.type">
         <field name="code">support_request</field>
@@ -15,6 +16,26 @@
         <field name="document_model">medilab.support.request</field>
         <field name="action">answer</field>
         <field name="route">person</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_support_request_waiting" model="medilab.task.type">
+        <field name="code">support_request_waiting</field>
+        <field name="name">Support request to take</field>
+        <field name="trigger">support_request_waiting</field>
+        <field name="document_model">medilab.support.request</field>
+        <field name="action">take</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="sol_laboratory.role_administrator" />
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_duplicate_customer_review" model="medilab.task.type">
+        <field name="code">duplicate_customer_review</field>
+        <field name="name">Duplicate customer review</field>
+        <field name="trigger">customer_duplicate_flagged</field>
+        <field name="document_model">medilab.customer</field>
+        <field name="action">review_duplicate</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="sol_laboratory.role_administrator" />
         <field name="deadline_hours">24</field>
     </record>
     <record id="task_type_order_quotation" model="medilab.task.type">
@@ -101,5 +122,25 @@
         <field name="route">role</field>
         <field name="role_id" ref="sol_laboratory.role_administrator" />
         <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_payment_follow_up" model="medilab.task.type">
+        <field name="code">payment_follow_up</field>
+        <field name="name">Payment follow-up</field>
+        <field name="trigger">payment_rejected</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">record_payment</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="sol_laboratory.role_administrator" />
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_final_invoice" model="medilab.task.type">
+        <field name="code">final_invoice</field>
+        <field name="name">Final invoice</field>
+        <field name="trigger">credit_order_tested</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">invoice</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="sol_laboratory.role_administrator" />
+        <field name="deadline_hours">48</field>
     </record>
 </odoo>

@@ -5,8 +5,11 @@ from odoo import api, fields, models
 from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
     MODEL_TASK,
+    MODEL_TEST_REPORT,
     MODEL_TEST_REQUEST,
+    MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.models.tasks.task import OPEN_STATUSES
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
@@ -14,6 +17,8 @@ from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 REQUEST_GROUPBY = "test_request_id"
 # Paths from a task's document to its test request, tried in turn.
 REQUEST_PATHS = (("request_id",), ("sample_test_id", "sample_id", "request_id"), ("sample_id", "request_id"))
+# The documents whose change requests belong to their test request.
+CHANGED_DOCUMENTS = (MODEL_TEST_RESULT, MODEL_TEST_REPORT)
 # The context key the task list sends with the order option the person chose for its test requests.
 REQUEST_GROUP_ORDER_KEY = "request_group_order"
 REQUEST_GROUP_DEFAULT = "recent"
@@ -53,7 +58,8 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
     _inherit = MODEL_TASK
 
     if not TYPE_CHECKING:
-        # The test request of the task's sample test, sample or request; empty for a task on anything else.
+        # The test request of the task's sample test, sample, result, report or request, or of the result or report its
+        # change request changes; empty for a task on anything else.
         test_request_id = fields.Many2one(
             MODEL_TEST_REQUEST,
             compute="_compute_test_request_id",
@@ -176,11 +182,17 @@ class TaskTestRequest(models.Model, TaskTestRequestBase):
     def _document_test_request(self):
         """The test request the task's document belongs to: the request itself, or the request its document names
         directly or through its sample test or sample, such as a result to approve, a report to sign or a sample to
-        receive."""
+        receive. A change request belongs to the request of the result or report it changes."""
         requests = self.env[MODEL_TEST_REQUEST]
         if not self.document_model or not self.document_id or self.document_model not in self.env:
             return requests
         document = dynamic_model(self.env, self.document_model).browse(self.document_id).exists()
+        if document and document._name == MODEL_CHANGE_REQUEST:
+            change_request = self.env[MODEL_CHANGE_REQUEST].browse(document.ids)
+            if change_request.document_model not in CHANGED_DOCUMENTS:
+                return requests
+            changed = dynamic_model(self.env, change_request.document_model)
+            document = changed.browse(change_request.document_id).exists()
         if not document:
             return requests
         if document._name == MODEL_TEST_REQUEST:

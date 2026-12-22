@@ -66,6 +66,7 @@
         <field name="route">department</field>
         <field name="document_model">medilab.sample</field>
         <field name="action">dispose</field>
+        <field name="deadline_hours">24</field>
     </record>
     <record id="task_type_report_signing" model="medilab.task.type">
         <field name="code">report_signing</field>
@@ -114,6 +115,71 @@
         <field name="route">department</field>
         <field name="document_model">medilab.test.result</field>
         <field name="action">approve</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_booking_reschedule" model="medilab.task.type">
+        <field name="code">booking_reschedule</field>
+        <field name="name">Reschedule request</field>
+        <field name="trigger">booking_move_requested</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.machine.booking</field>
+        <field name="action">decide_move</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_overrun_review" model="medilab.task.type">
+        <field name="code">overrun_review</field>
+        <field name="name">Overrun review</field>
+        <field name="trigger">booking_overrun_reported</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.machine.booking</field>
+        <field name="action">review_overrun</field>
+        <field name="deadline_hours">2</field>
+    </record>
+    <record id="task_type_interruption_assessment" model="medilab.task.type">
+        <field name="code">interruption_assessment</field>
+        <field name="name">Interrupted result assessment</field>
+        <field name="trigger">result_interrupted</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.test.result</field>
+        <field name="action">assess_interruption</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_recollection_request" model="medilab.task.type">
+        <field name="code">recollection_request</field>
+        <field name="name">Recollection request</field>
+        <field name="trigger">recollection_needed</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.sample</field>
+        <field name="action">request_recollection</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_result_approval" model="medilab.task.type">
+        <field name="code">result_approval</field>
+        <field name="name">Result approval</field>
+        <field name="trigger">result_sent</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.test.result</field>
+        <field name="action">approve</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_change_request_approval" model="medilab.task.type">
+        <field name="code">change_request_approval</field>
+        <field name="name">Change request approval</field>
+        <field name="trigger">change_request_approval_requested</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.change.request</field>
+        <field name="action">sign</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_folder_retention_review" model="medilab.task.type">
+        <field name="code">folder_retention_review</field>
+        <field name="name">Folder retention review</field>
+        <field name="trigger">folder_retention_due</field>
+        <field name="route">administrator</field>
+        <field name="document_model">medilab.laboratory.folder</field>
+        <field name="action">review_retention</field>
         <field name="deadline_hours">24</field>
     </record>
 </odoo>

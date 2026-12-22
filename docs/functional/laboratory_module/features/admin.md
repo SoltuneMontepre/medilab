@@ -243,7 +243,7 @@ Follows [Laboratory files](../overview.md#laboratory-files).
 | Turning off | A folder that is turned off refuses uploads from everyone and still lets its members read and download. |
 | Ownership   | Changing a folder's owner keeps the previous owner as a member. |
 | Retention   | Archiving a folder sets its retention date from the retention period system parameter and keeps every version. |
-| Review      | After that date, a daily job flags the folder for an administrator. No stored bytes are removed without explicit administrator approval. |
+| Review      | After that date, a daily job flags the folder for an administrator and gives the administrators' queue a Folder retention review task that opens the folder, due 24 hours later and done once an administrator approves the removal of its content. No stored bytes are removed without explicit administrator approval. |
 | Removal     | Approval keeps version metadata and audit history, detaches eligible unsigned versions from their bytes, preserves signed content and content referenced by another version, then deletes only unreferenced bucket objects. |
 | File signing | Versions of laboratory files are signed through the chain for signing laboratory file versions, which the administrator sets up with its levels before anyone signs a version; until then signing one is refused. |
 
@@ -254,6 +254,7 @@ Acceptance criteria:
 - Changing a folder's owner keeps the previous owner as a member.
 - Archiving a folder sets its retention date and keeps every version.
 - The daily retention job flags only archived folders whose retention date passed; it never removes content.
+- Flagging a folder gives the administrators one review task, however often the job runs; approving the removal does it.
 - Only a folder administrator can approve eligible content removal, and approval is recorded on the folder and in its audit trail.
 - Approval preserves version numbers, hashes, sizes, authors, timestamps and signing history; signed versions remain downloadable.
 - A version whose bytes were removed remains in file history, is marked unavailable, cannot be downloaded or restored, and retains its SHA-256 and size.

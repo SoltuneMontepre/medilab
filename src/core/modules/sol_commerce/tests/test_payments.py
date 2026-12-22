@@ -12,7 +12,7 @@ from odoo.tests import HttpCase, tagged
 
 from .invoicing_case import InvoicingCase, post_legacy_advance_invoice
 from odoo.addons.sol_commerce.services.payos_client import PayosClient
-from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_SCHEDULED_JOB, MODEL_TASK
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.audit_case import AuditLookup
@@ -110,16 +110,95 @@ class TestPayments(InvoicingCase):
         with self.assertRaises(UserError):
             second.action_post()
 
-    def test_rejecting_a_draft_tells_the_salesperson_and_leaves_the_invoice(self):
+    def test_rejecting_a_draft_gives_the_salesperson_a_follow_up_and_leaves_the_invoice(self):
+        salesperson = self.env[MODEL_PERSON].create({"name": "Nguyen Thi Thu", "login": "payments.sales"})
+        order = self.invoice.order_id
+        order.user_id = salesperson.user_id
         payment = self.pay(1_000_000)
         payment.rejection_reason = "The transfer never arrived"
         payment.action_reject_payment()
 
         self.assertEqual(payment.state, "canceled")
         self.assertEqual(self.invoice.payment_state, "not_paid")
-        activity = self.env["mail.activity"].search([("res_model", "=", payment._name), ("res_id", "=", payment.id)])
-        self.assertEqual(activity.user_id, self.invoice.invoice_user_id)
-        self.assertIn("never arrived", (activity.note or ""))
+        self.assertFalse(
+            self.env["mail.activity"].search([("res_model", "=", payment._name), ("res_id", "=", payment.id)])
+        )
+        task = self.env[MODEL_TASK].search(
+            [("document_model", "=", order._name), ("document_id", "=", order.id), ("action", "=", "record_payment")]
+        )
+        self.assertEqual((task.assignee_id, task.status), (salesperson, "assigned"))
+        self.assertIn("never arrived", str(task.note or ""))
+        told = self.env["mail.message"].search([("notification_key", "=like", f"task:{task.id}:assigned:%")])
+        self.assertIn(salesperson.user_id.partner_id, told.notification_ids.res_partner_id)
+
+        self.pay(1_000_000)
+
+        self.assertEqual(task.status, "done")
+
+    def test_rejecting_a_payment_of_a_paid_invoice_gives_no_follow_up(self):
+        paid = self.pay(self.invoice.amount_residual)
+        duplicate = self.pay(self.invoice.amount_residual)
+        paid.action_post()
+        duplicate.rejection_reason = "The first transfer already paid it"
+        duplicate.action_reject_payment()
+
+        order = self.invoice.order_id
+        self.assertFalse(
+            self.env[MODEL_TASK].search(
+                [
+                    ("document_model", "=", order._name),
+                    ("document_id", "=", order.id),
+                    ("action", "=", "record_payment"),
+                ]
+            )
+        )
+
+    def test_a_rejection_that_left_an_activity_gets_its_follow_up_once(self):
+        payment = self.pay(1_000_000)
+        payment.rejection_reason = "Not received"
+        payment.action_reject_payment()
+        order = self.invoice.order_id
+        follow_ups = [
+            ("document_model", "=", order._name),
+            ("document_id", "=", order.id),
+            ("action", "=", "record_payment"),
+        ]
+        self.env[MODEL_TASK].search(follow_ups).status = "cancelled"
+        activity = self.env["mail.activity"].create(
+            {
+                "res_model_id": self.env["ir.model"]._get(payment._name).id,
+                "res_id": payment.id,
+                "user_id": self.env.user.id,
+                "summary": "Payment rejected",
+                "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
+            }
+        )
+
+        payments = self.env["account.payment"]
+        payments._follow_up_rejected_payments()
+        payments._follow_up_rejected_payments()
+
+        self.assertFalse(activity.exists())
+        self.assertEqual(len(self.env[MODEL_TASK].search([*follow_ups, ("status", "!=", "cancelled")])), 1)
+
+    def test_a_rejection_followed_by_a_new_payment_needs_no_follow_up(self):
+        payment = self.pay(1_000_000)
+        payment.rejection_reason = "Not received"
+        payment.action_reject_payment()
+        # The records of a test share the time of its transaction, so the rejection is moved before the new payment.
+        payment.reviewed_at = fields.Datetime.now() - timedelta(hours=1)
+        order = self.invoice.order_id
+        follow_ups = [
+            ("document_model", "=", order._name),
+            ("document_id", "=", order.id),
+            ("action", "=", "record_payment"),
+        ]
+        self.env[MODEL_TASK].search(follow_ups).status = "cancelled"
+        self.pay(1_000_000)
+
+        self.env["account.payment"]._follow_up_rejected_payments()
+
+        self.assertFalse(self.env[MODEL_TASK].search([*follow_ups, ("status", "!=", "cancelled")]))
 
     def test_a_clerk_cannot_confirm_a_payment(self):
         payment = self.pay(1_000_000)

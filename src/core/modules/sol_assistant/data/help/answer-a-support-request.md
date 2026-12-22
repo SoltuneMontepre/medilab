@@ -2,7 +2,7 @@
 Keywords: support request, Take, Request Correction, wrong result, report correction, reply to customer, close request, customer question, Medilab Mobile, yêu cầu hỗ trợ, hỗ trợ khách hàng, kết quả sai, sửa phiếu kết quả, trả lời khách hàng, đóng yêu cầu, cuộc trò chuyện
 Customers open support requests from the portal's Support page, optionally linked to one of their orders. A request has a subject, and files can be attached to its messages. Its details are read-only when the customer opened it, and its statuses remain Open (Mở), Answered (Đã trả lời) and Closed (Đã đóng).
 
-**Who gets it.** A request about an order goes to the order's salesperson and appears on their to-do list. Any other request waits, visible to every salesperson, until one takes it.
+**Who gets it.** A request about an order goes to the order's salesperson and appears on their to-do list. Any other request waits, visible to every salesperson and as a task in the Sales queue, until one takes it; claiming the task takes the request.
 
 1. Take a waiting request with **Take**, or simply reply to it. From then on only you and the Head of Sales see it.
 2. If no order is linked yet, you can link one on the request.

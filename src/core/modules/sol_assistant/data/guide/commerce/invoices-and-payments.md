@@ -12,7 +12,7 @@
 4. The issued report reaches the customer only once the order is paid in full, or at once for a customer on credit.
 5. The accountant reconciles each day's PayOS payments.
 
-Their task types are invoice posting and payment confirmation.
+Their task types are invoice posting, final invoice, payment confirmation and payment follow-up.
 
 ## Roles
 

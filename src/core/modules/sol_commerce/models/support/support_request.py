@@ -11,7 +11,9 @@ from odoo.addons.sol_commerce.constants.support import (
     SUPPORT_ANSWERED,
     SUPPORT_CLOSED,
     SUPPORT_OPEN,
+    SUPPORT_TAKE_ACTION,
     SUPPORT_TRIGGER,
+    SUPPORT_WAITING_TRIGGER,
     WRITTEN_TYPES,
 )
 from odoo.addons.sol_commerce.constants.xml_ids import SUPPORT_EDIT_ACCESS, SUPPORT_READ_ACCESS
@@ -119,6 +121,7 @@ class SupportRequest(models.Model, SupportRequestBase):
             request.sudo().message_subscribe(partner_ids=request._customer_partner().ids)
             if request.handled_by_id:
                 request._handler_assigned()
+        requests._create_waiting_task()
         return requests
 
     def _customer_partner(self):
@@ -130,6 +133,7 @@ class SupportRequest(models.Model, SupportRequestBase):
     def _handler_assigned(self):
         self.ensure_one()
         self.sudo().message_subscribe(partner_ids=self.handled_by_id.partner_id.ids)
+        self.env[MODEL_TASK]._close_for_document(self, SUPPORT_TAKE_ACTION)
         self._create_task()
 
     def _create_task(self):
@@ -139,6 +143,14 @@ class SupportRequest(models.Model, SupportRequestBase):
             person = people.search([("user_id", "=", request.handled_by_id.id)], limit=1)
             if person:
                 self.env[MODEL_TASK]._create_for_event(SUPPORT_TRIGGER, request, assignee=person, note=request.subject)
+
+    def _create_waiting_task(self):
+        """Put each open request nobody handles in the Sales queue as a task, once; taking, answering or closing the
+        request marks it done."""
+        tasks = self.env[MODEL_TASK]
+        for request in self.sudo().filtered(lambda item: item.status == SUPPORT_OPEN and not item.handled_by_id):
+            if not tasks._system_tasks_of(request, SUPPORT_TAKE_ACTION):
+                tasks._create_for_event(SUPPORT_WAITING_TRIGGER, request, note=request.subject)
 
     def action_take(self):
         """Give a request nobody handles to the current salesperson."""
@@ -159,7 +171,9 @@ class SupportRequest(models.Model, SupportRequestBase):
             if request.status == SUPPORT_CLOSED:
                 raise UserError(self.env._("%s is already closed.", request.display_name))
         self.write({"status": SUPPORT_CLOSED, "closed_at": fields.Datetime.now()})
-        self.env[MODEL_TASK]._close_for_document(self, SUPPORT_ACTION)
+        tasks = self.env[MODEL_TASK]
+        tasks._close_for_document(self, SUPPORT_ACTION)
+        tasks._close_for_document(self, SUPPORT_TAKE_ACTION)
         return True
 
     def action_reopen(self):
@@ -170,6 +184,7 @@ class SupportRequest(models.Model, SupportRequestBase):
         self.write({"status": SUPPORT_OPEN, "closed_at": False})
         for request in self.filtered("handled_by_id"):
             request._create_task()
+        self._create_waiting_task()
         return True
 
     def _mail_get_operation_for_mail_message_operation(self, message_operation):
@@ -227,12 +242,14 @@ class SupportRequest(models.Model, SupportRequestBase):
     def _sales_replied(self, user):
         """A reply from sales answers the request; a salesperson who replies to an untaken request takes it."""
         request = self.sudo()
+        tasks = self.env[MODEL_TASK]
         if not request.handled_by_id:
             request.write({"handled_by_id": user.id})
             request.message_subscribe(partner_ids=user.partner_id.ids)
+            tasks._close_for_document(request, SUPPORT_TAKE_ACTION)
         if request.status == SUPPORT_OPEN:
             request.write({"status": SUPPORT_ANSWERED})
-        self.env[MODEL_TASK]._close_for_document(request, SUPPORT_ACTION)
+        tasks._close_for_document(request, SUPPORT_ACTION)
 
     @api.model
     def _scope_permission_accesses(self):

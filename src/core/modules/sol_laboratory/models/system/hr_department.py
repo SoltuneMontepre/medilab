@@ -61,6 +61,18 @@ class HrDepartment(models.Model, HrDepartmentBase):
                     )
                 )
 
+    def _head_assignment(self):
+        """The values that give a task of the department's queue straight to its head, its manager, when they sign in,
+        as only the head does it; none without such a head, so the task waits in the queue."""
+        self.ensure_one()
+        manager = self.sudo().manager_id
+        head = (
+            self.env[MODEL_PERSON].sudo().search([("employee_id", "=", manager.id), ("user_id", "!=", False)], limit=1)
+            if manager
+            else self.env[MODEL_PERSON]
+        )
+        return {"assignee_id": head.id} if head else {}
+
     def _named_as_department(self):
         self.ensure_one()
         return any(

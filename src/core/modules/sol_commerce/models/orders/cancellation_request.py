@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.api import SUPERUSER_ID
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_commerce.constants.models import MODEL_CANCELLATION_REQUEST, MODEL_SALE_ORDER
@@ -148,6 +149,36 @@ class CancellationRequest(models.Model, CancellationRequestBase):
         for request in self:
             request._notify_customer()
         self.env[MODEL_TASK]._close_for_document(self, CANCELLATION_ACTION)
+
+    @api.model
+    def _settle_for_cancelled_orders(self, orders):
+        """Accept the open requests of orders Sales cancelled without deciding them, which marks their tasks done; the
+        order's cancellation tells the customer."""
+        requests = self.sudo().search([("order_id", "in", orders.ids), ("status", "=", REQUESTED)])
+        if not requests:
+            return
+        decided_by = self.env.uid if self.env.uid != SUPERUSER_ID else False
+        requests.write({"status": ACCEPTED, "decided_by_id": decided_by, "decided_at": fields.Datetime.now()})
+        self.env[MODEL_TASK]._close_for_document(requests, CANCELLATION_ACTION)
+
+    @api.model
+    def _settle_for_completed_orders(self, orders, notify=True):
+        """Decline the open requests of orders completed before Sales decided them, with a reply in the customer's
+        language that says why, and cancel their tasks. The customer is told unless notify is false."""
+        requests = self.sudo().search([("order_id", "in", orders.ids), ("status", "=", REQUESTED)])
+        for request in requests:
+            lang = request.order_id.partner_id.lang
+            customer = request.with_context(lang=lang) if lang else request
+            request.write(
+                {
+                    "status": DECLINED,
+                    "reply": customer.env._("The order is completed, so it can no longer be cancelled."),
+                    "decided_at": fields.Datetime.now(),
+                }
+            )
+            if notify:
+                customer._notify_customer()
+        self.env[MODEL_TASK]._cancel_for_document(requests, CANCELLATION_ACTION)
 
     def _notify_customer(self):
         self.ensure_one()
