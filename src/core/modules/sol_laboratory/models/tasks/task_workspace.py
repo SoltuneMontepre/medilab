@@ -581,7 +581,14 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     }
                 )
         else:
-            public_fields = {"status", "assignee_id", "assigned_by_id", "department_id", "claimed_at", "reassign_reason"}
+            public_fields = {
+                "status",
+                "assignee_id",
+                "assigned_by_id",
+                "department_id",
+                "claimed_at",
+                "reassign_reason",
+            }
             audit_model = self.env[MODEL_AUDIT_ENTRY]
             action_labels = dict(audit_model._fields["action"]._description_selection(self.env))
             entries = (
