@@ -14,6 +14,23 @@ function userId(login) {
   return callAs(SALES, "res.users", "search", [[["login", "=", login]]]).then(([id]) => id);
 }
 
+// The task in which the request waits for a salesperson to take it, as a salesperson reads it.
+function waitingTask(login, request) {
+  return callAs(
+    login,
+    "medilab.task",
+    "search_read",
+    [
+      [
+        ["document_model", "=", request.model],
+        ["document_id", "=", request.id],
+        ["action", "=", "take"],
+      ],
+    ],
+    { fields: ["status"] },
+  );
+}
+
 // Whether a salesperson's list of support requests holds the request.
 function salesSees(login, request) {
   return callAs(login, request.model, "search", [[["id", "=", request.id]]]).then((ids) => ids.length === 1);
@@ -123,6 +140,7 @@ describe("SF-09 Customer support and feedback", () => {
       salesSees(SALES, request).should("be.true");
       salesSees("demo.sales_2", request).should("be.true");
       readRequest(request).its("handled_by_id").should("be.false");
+      waitingTask(SALES, request).should("have.length", 1).its("0.status").should("eq", "open");
 
       cy.signInAs("sales_2");
       cy.visit("/odoo/support-requests");
@@ -133,6 +151,7 @@ describe("SF-09 Customer support and feedback", () => {
       });
 
       userId("demo.sales_2").then((id) => readRequest(request).its("handled_by_id.0").should("eq", id));
+      waitingTask("demo.sales_2", request).its("0.status").should("eq", "done");
       salesSees("demo.sales_2", request).should("be.true");
       salesSees(SALES, request).should("be.false");
     });

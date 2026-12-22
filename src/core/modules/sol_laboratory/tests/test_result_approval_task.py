@@ -53,17 +53,14 @@ class TestResultApprovalTask(ResultCase):
         )
         self.assertFalse(queued)
 
-    def test_a_department_without_a_head_queues_the_task_for_whoever_approves_it(self):
+    def test_a_department_without_a_head_gives_the_task_to_the_only_person_who_may_approve_it(self):
         self.department.manager_id = False
         result = self.enter()
+
         self.send(result)
+
         task = approval_tasks(self.env, result)
-        self.assertEqual((task.department_id, task.status), (self.department, "open"))
-        self.assertFalse(task.assignee_id)
-
-        self.approve(result)
-
-        self.assertEqual((task.status, task.assignee_id), ("done", self.head))
+        self.assertEqual((task.department_id, task.assignee_id), (self.department, self.head))
 
     def test_approving_or_rejecting_the_result_finishes_its_task(self):
         arsenic = self.add_test()

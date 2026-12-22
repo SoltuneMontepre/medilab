@@ -4,7 +4,7 @@ Stories: US-A06, US-A07, US-A08, US-A09, US-A10, US-A13
 
 ## Goal
 
-Money received against a [payment request](payment-requests.md), or against a final invoice of a customer on credit, is an Odoo payment. Sales can record cash and bank transfers as drafts. The accountant confirms them, which posts the invoice for a payment request and reconciles it, or rejects them. Confirmed PayOS transactions post payments automatically, while transfers after the deadline or against a superseded request wait for the accountant's decision. Each Vietnam day of PayOS transactions can be locked.
+Money received against a [payment request](payment-requests.md), or against a final invoice of a customer on credit, is an Odoo payment. Sales can record cash and bank transfers as drafts. The accountant confirms them, which posts the invoice for a payment request and reconciles it, or rejects them. Confirmed PayOS transactions post payments automatically, while transfers after the deadline or against a superseded request wait for the accountant's decision as a Payment confirmation task. Each Vietnam day of PayOS transactions can be locked.
 
 ## Design
 
@@ -12,7 +12,7 @@ Money received against a [payment request](payment-requests.md), or against a fi
 - A draft changes neither the request nor any invoice. Confirming posts the payment, posts the advance or final invoice for its amount when it was paid against a payment request, and reconciles them, so the invoice status stays Odoo's: not paid, partial, in payment or paid.
 - While a draft payment of the order exists, sending a revision, declining the quotation and cancelling the order are refused with a message; confirming or rejecting the draft allows them again.
 - Cash and bank transfers cannot be more than what the request still needs, or than the residual of a final invoice of a customer on credit. The request or invoice row is locked before that check. Two payments that would together pass it fail when the second is confirmed.
-- Rejecting a draft cancels it, leaves the request or invoice as it was, creates an activity for the salesperson with the reason, and queues `payment.rejected` for the customer.
+- Rejecting a draft cancels it, leaves the request or invoice as it was, marks its Payment confirmation task done, and queues `payment.rejected` for the customer. The order's salesperson gets a Payment follow-up task (`payment_rejected`, action `record_payment` on the order) with the reason and is told it was assigned; an order without a salesperson leaves it in the Sales queue. The next payment recorded for the order marks it done, and cancelling the order cancels it.
 - A verified payment against a payment request stays posted once its funding has been recorded. The accountant records corrections as adjustments.
 - Confirming a payment queues `payment.receipt` for the customer. Neither notice is sent inside the payment transaction: the mail job sends it afterwards, and a failure there does not undo the payment.
 - The receipt is Odoo's payment receipt. Its number is the payment journal sequence, assigned when the payment is posted. A customer opens only a receipt of their own order.

@@ -7,10 +7,8 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_SAMP
 from odoo.addons.sol_laboratory.constants.tasks import RECEIVE_ACTION, SAMPLE_HANDED_OVER_TRIGGER
 
 if TYPE_CHECKING:
-    from medilab_model_types import (
-        Model_medilab_sample_handover as SampleHandoverTaskBase,
-        Model_medilab_task as TaskBase,
-    )
+    from medilab_model_types import Model_medilab_sample_handover as SampleHandoverTaskBase
+    from medilab_model_types import Model_medilab_task as TaskBase
 else:
     SampleHandoverTaskBase = object
     TaskBase = object

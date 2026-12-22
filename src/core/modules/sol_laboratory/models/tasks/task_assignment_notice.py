@@ -104,6 +104,8 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
         )
 
     def _notify_unstaffed_role(self):
+        if self.env.context.get("install_mode"):
+            return
         for task in self.sudo().filtered(lambda item: item.type_id.route == "role"):
             role = task.role_id
             if role.sudo().person_ids.filtered(lambda person: person.active):

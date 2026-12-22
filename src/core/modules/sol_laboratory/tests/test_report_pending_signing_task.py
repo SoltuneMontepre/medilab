@@ -40,6 +40,19 @@ class TestReportPendingSigningTask(SigningCase):
         self.assertEqual((report.status, task.status), ("issued", "done"))
         self.assertTrue(task.done_at)
 
+    def test_a_report_pending_digital_signing_waits_in_the_to_do_list_of_its_signer(self):
+        self.complete()
+        report = self.report()
+        task = self.open_signing_task(report)
+        task.assignee_id = False
+        self.smartca.down = True
+
+        self.sign(report)
+
+        self.assertEqual(report.status, "pending_signing")
+        self.assertEqual(self.open_signing_task(report), task)
+        self.assertEqual(task.assignee_id, self.lab_head)
+
     def test_a_withdrawn_approval_keeps_the_signing_task_for_the_next_signature(self):
         report = self.pending_report()
         task = self.open_signing_task(report)

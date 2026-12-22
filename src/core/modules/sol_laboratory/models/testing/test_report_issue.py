@@ -93,7 +93,8 @@ class TestReport(models.Model, TestReportBase):
     def _approval_set_state(self, state):
         if state == STATE_APPROVED:
             # The signing task stays open until the report is issued, so a report left pending digital signing waits in
-            # the lab head's to-do list for their signing code or a retry.
+            # the to-do list of the lab head who signed it for their signing code or a retry.
+            self.env[MODEL_TASK]._hand_to_actor(self, SIGNING_ACTION)
             self._release()
             return
         # A withdrawn signature makes the stamped PDF obsolete; signing again stamps it again.

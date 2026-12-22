@@ -17,6 +17,7 @@ from . import (
     test_expected_sampling,
     test_feedback_access,
     test_feedback_portal,
+    test_final_invoice_task,
     test_finance_reports,
     test_in_person_order,
     test_invoice_adjustment_currency,
@@ -124,4 +125,5 @@ from . import (
     test_unit_wf01,
     test_unit_wf06,
     test_vietnamese_accounting,
+    test_waiting_sales_tasks,
 )

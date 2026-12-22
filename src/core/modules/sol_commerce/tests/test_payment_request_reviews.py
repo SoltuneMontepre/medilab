@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB
+from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB, MODEL_TASK
 
 
 @tagged("post_install", "-at_install")
@@ -37,6 +37,29 @@ class TestPaymentRequestReviews(OrderCase):
         link = self.env["payment.transaction"]._portal_start_request_payos(request)
         order.payment_deadline = fields.Datetime.now() - timedelta(hours=1)
         return self._record_payos_transfer(link, 1000, "FT-REVIEW-LATE")
+
+    def tasks_on(self, record, task_type):
+        return self.env[MODEL_TASK].search(
+            [
+                ("document_model", "=", record._name),
+                ("document_id", "=", record.id),
+                ("type_id", "=", self.env.ref(task_type).id),
+            ]
+        )
+
+    def test_a_late_transfer_waits_for_the_accountant_and_its_rejection_for_the_salesperson(self):
+        order = self.sent_order()
+        payment = self._late_payos_payment(order)
+        review = self.tasks_on(payment, "sol_commerce.task_type_payment_review")
+        self.assertEqual(review.status, "open")
+
+        payment.rejection_reason = "The transfer came after the deadline."
+        payment.action_reject_payment()
+
+        self.assertEqual(review.status, "done")
+        follow_up = self.tasks_on(order, "sol_commerce.task_type_payment_follow_up")
+        self.assertEqual((follow_up.assignee_id, follow_up.status), (self.sales_person, "assigned"))
+        self.assertIn("after the deadline", str(follow_up.note))
 
     def test_portal_rejects_another_transfer_report_until_review(self):
         order = self.sent_order()
