@@ -142,7 +142,7 @@ Acceptance criteria:
 - Asking for a sample to be collected again creates a sample collection task and records who asked and when.
 - The head of the department that tested a result is notified when its tester submits it for approval, and finds its approval task in their to-do list without claiming it.
 - Approving or rejecting a result marks its approval task done; withdrawing the sent result cancels it, and sending it again opens a new one.
-- Rejecting a result sends its sample test back to testing, opens a new testing task for it assigned to the same tester, or in the department's queue when that tester left the department, tells them the reason and proposes a new booking for the retest in the department's plan.
+- Rejecting a result sends its sample test back to testing, opens a new testing task for it assigned to the same tester, or in the department's queue when that tester left the department or is no longer authorized for its parameter, tells them the reason and proposes a new booking for the retest in the department's plan.
 - Once every result of a sample is approved, the sample is completed.
 - A head can explicitly approve a result they entered; it still needs the Lab Head's report signature before issue.
 - A result sent with a sanity warning shows the warning to the head who approves it.

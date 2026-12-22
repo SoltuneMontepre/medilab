@@ -9,7 +9,7 @@ To decide a result:
 
 What follows:
 
-- Rejecting sends the sample test back to testing. A new testing task is opened for it, assigned to the same tester, or in the queue when that tester left the department, the tester is told the reason, and the department's plan proposes a new booking for the retest.
+- Rejecting sends the sample test back to testing. A new testing task is opened for it, assigned to the same tester, or in the queue when that tester left the department or is no longer authorized for its parameter, the tester is told the reason, and the department's plan proposes a new booking for the retest.
 - Once every result of a sample is approved, the sample is completed, even if some of its other tests were cancelled.
 - When every sample test of a request is approved or cancelled, the draft report is created for the Lab Head to review and sign before issue.
 
