@@ -163,7 +163,9 @@ class SaleOrder(models.Model, SaleOrderBase):
     def _create_revision_task(self):
         """Give the salesperson of each claimed order sent back to draft for a revision the task to send it, once."""
         for order in self.sudo().filtered(
-            lambda item: item.state == "draft" and item.order_status == STATUS_CLAIMED and bool(item._latest_quotation())
+            lambda item: (
+                item.state == "draft" and item.order_status == STATUS_CLAIMED and bool(item._latest_quotation())
+            )
         ):
             order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
 

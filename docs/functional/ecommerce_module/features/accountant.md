@@ -42,6 +42,7 @@ The accountant is the laboratory's financial user. The accountant issues and tra
 
 - Advance and balance invoices are posted automatically when each payment is verified; a payment request is never an invoice ([Payment requests](../../../specs/payment-requests.md)).
 - **Posting task.** A draft advance or final invoice drafted by someone who cannot post it, such as a salesperson, puts a posting task in the queue of the Accountant role ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)); the administrator chooses the role on the task type. The task opens the invoice. It is done when the invoice is posted, and cancelled when the invoice is cancelled or deleted. It is due 24 elapsed hours after the invoice is drafted; the administrator changes this default on the task type.
+- **Final invoice task.** Completing the testing of an order on credit puts a Final invoice task in the queue of the Accountant role; the administrator chooses the role on the task type. The task opens the order. It is done when the order's final invoice is drafted, whose posting task follows, and cancelled when testing resumes or the order is cancelled. It is due 48 elapsed hours after testing is completed.
 - The closing invoice deducts all advance invoices and earlier balance installments to avoid billing those amounts twice.
 - Invoices are sent by email with the PDF attached, and can be downloaded at any time. Customers see their posted invoices on the portal.
 - Tax follows the tax of each quotation line: the parameter's or package's tax, or the one sales set on the quotation. Prices in the catalog exclude VAT; the invoice shows net, tax and total separately.
@@ -51,6 +52,7 @@ Acceptance criteria:
 
 - Sending a quotation with an advance request posts no invoice; verifying each payment against it posts one advance invoice for that amount.
 - A draft invoice a salesperson creates is a task in the accountants' queue; posting the invoice marks the task done.
+- An order on credit whose testing is completed is a task in the accountants' queue until its final invoice is drafted.
 - The balance invoices together total the order total minus the advance invoices. When the balance is paid in installments, the closing invoice covers only the last installment.
 - An adjustment invoice of −500,000 VND on a 5,000,000 VND invoice leaves 4,500,000 VND owed, and the original invoice is unchanged.
 - A posted invoice cannot be edited; only an adjustment invoice changes what is owed.
@@ -69,15 +71,15 @@ stateDiagram-v2
 
 | Source                                            | How it is recorded                                                                                                                                                                                                                                        |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Online payment                                    | The gateway confirms the payment with a signed notification; the system records it against its payment request and posts its invoice. Returning to the website without that confirmation does not count as payment. A repeated notification does not create a second payment. |
+| Online payment                                    | The gateway confirms the payment with a signed notification; the system records it against its payment request and posts its invoice. Returning to the website without that confirmation does not count as payment. A repeated notification does not create a second payment. A transfer that came after the payment deadline or for an earlier request waits instead for the accountant's confirmation, as a Payment confirmation task. |
 | Cash or bank transfer, recorded by the accountant | The accountant selects the payment request, or the final invoice of a customer on credit, the amount, date and method.                                                                                                                                                                                              |
-| Cash or bank transfer, recorded by sales          | Sales creates a pending record; it counts only after the accountant confirms it. A Payment confirmation task waits in the accountants' queue until they confirm or reject it; a bank transfer the customer reports on the portal gets the same task. |
+| Cash or bank transfer, recorded by sales          | Sales creates a pending record; it counts only after the accountant confirms it. A Payment confirmation task waits in the accountants' queue until they confirm or reject it, which marks it done; a bank transfer the customer reports on the portal gets the same task. |
 | Bank transfer by QR code                          | Each invoice, on its PDF and in the portal, shows a VietQR code for the laboratory's bank account with the amount and invoice number, from Odoo's Vietnamese localisation. The customer pays by bank transfer; the accountant confirms the payment once it reaches the account. |
 
 Rules:
 
 - **Incoming only.** A payment is money received from a customer, against one payment request or the final invoice of a customer on credit. A payment for neither cannot be confirmed. Choosing the request or invoice fills in the customer and the amount still owed; the method picks the cash or bank journal.
-- **Rejection.** The accountant rejects a pending payment from a dialog that identifies the payment, explains that the amount owed stays the same and asks for the reason. A reported payment can be rejected before its receipt time is verified. The payment shows the reason once rejected.
+- **Rejection.** The accountant rejects a pending payment from a dialog that identifies the payment, explains that the amount owed stays the same and asks for the reason. A reported payment can be rejected before its receipt time is verified. The payment shows the reason once rejected. Rejecting it gives the order's salesperson a Payment follow-up task with the reason, due 24 elapsed hours later, to follow up with the customer, or leaves the task in the queue of the Sales role when the order has no salesperson. The task is done once a new payment of the order is recorded, and cancelled when the order is cancelled.
 - **Reference.** A pending payment shows its reference as Reference, beside the payment method, and in the Payments list. For a bank transfer it is the reference sales entered; for cash it is the quotation code.
 - **Partial payments.** A payment can be less than the amount due; the invoice is then partially paid and the remaining amount stays open. A payment cannot exceed the remaining amount.
 - **Payment status.** Every order shows not paid, partially paid or paid, calculated from its confirmed payments against the order total.
@@ -89,7 +91,7 @@ Rules:
 Acceptance criteria:
 
 - A payment recorded by sales does not change the payment status until the accountant confirms it.
-- A rejected payment leaves the payment request or invoice as it was and notifies the salesperson with the reason.
+- A rejected payment leaves the payment request or invoice as it was and gives the salesperson a Payment follow-up task with the reason.
 - A repeated gateway notification for the same payment is ignored.
 - A payment larger than the remaining amount is refused.
 
@@ -102,7 +104,7 @@ The accountant reconciles each day's PayOS transactions with the payments in the
 | Overview    | The list of days shows, for each day, its completed transfers, transfer and payment totals, difference, the number of transfers needing attention and whether it needs attention, is ready to lock or is locked. For a chosen day, the accountant sees the same totals. |
 | Day view    | Every PayOS transaction of the day is listed with its time, customer, bank reference, transfer amount, payment and payment amount, and one state: matched, missing payment, awaiting confirmation, difference, difference accepted or not completed. |
 | Attention   | The day says what stops it from being locked: transfers with no payment, payments awaiting confirmation and differences not accepted. Each state opens the list of its transfers.                                                                  |
-| Missing     | The accountant creates the missing payments in one step. A transfer to the order's current payment request is posted at once; a late transfer or one for an earlier request waits for the accountant's confirmation.                               |
+| Missing     | The accountant creates the missing payments in one step. A transfer to the order's current payment request is posted at once; a late transfer or one for an earlier request waits for the accountant's confirmation, as a Payment confirmation task.                               |
 | Differences | A rejected payment, an overpayment or a payment whose amount differs from its transfer is a difference. The accountant accepts the open differences of a day with a reason; each transfer keeps who accepted it, when and why.                      |
 | Lock        | Once nothing stops it, the accountant locks the day, and its online payments can no longer be changed. A locked day is not reopened. The day's PayOS total can be printed.                                                                         |
 

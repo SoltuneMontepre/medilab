@@ -11,6 +11,7 @@ from . import (
     task_approvals,
     task_assignment_notice,
     task_authorization,
+    task_backfill,
     task_booking,
     task_bulk,
     task_collection_failure,

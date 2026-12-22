@@ -62,9 +62,7 @@ class TestBookingRescheduleTask(SchedulingCase):
 
         task = self.move_tasks(booking)
         self.assertEqual(len(task), 1)
-        self.assertEqual(
-            (task.assignee_id, task.status, task.action), (self.lab_head, "assigned", DECIDE_MOVE_ACTION)
-        )
+        self.assertEqual((task.assignee_id, task.status, task.action), (self.lab_head, "assigned", DECIDE_MOVE_ACTION))
         self.assertEqual(task.deadline, MONDAY + timedelta(hours=24))
         action = task.with_user(self.lab_head.user_id).action_open_document()
         self.assertEqual((action["res_model"], action["res_id"]), (MODEL_MACHINE_BOOKING, booking.id))

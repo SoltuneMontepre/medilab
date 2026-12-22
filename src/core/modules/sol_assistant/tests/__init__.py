@@ -2,6 +2,7 @@ from . import (
     test_assistant_answer,
     test_assistant_phone,
     test_assistant_settings,
+    test_limit_request_task,
     test_operation_registry,
     test_operation_values,
     test_plan,

@@ -87,7 +87,7 @@ class TestQuotationApproval(OrderCase):
 
         order.with_user(self.head).action_request_sign()
         second = self.approval_tasks(order) - first
-        self.assertEqual(first.status, "cancelled")
+        self.assertEqual((first.status, first.assignee_id), ("done", self.head_person))
         self.assertEqual(second.role_id, directors)
         self.assertEqual(second.status, "open")
         self.assertTrue(second.with_user(director.user_id).in_my_queue)
@@ -97,6 +97,16 @@ class TestQuotationApproval(OrderCase):
         order.with_user(self.head).action_withdraw()
         self.assertEqual(order.quotation_approval, "needed")
         self.assertEqual(second.status, "cancelled")
+
+    def test_a_quotation_sent_without_the_approval_it_asked_for_cancels_the_approval_task(self):
+        order = self.discounted_order()
+        order.with_user(self.sales).action_request_approval()
+        task = self.approval_tasks(order)
+        order._catalog_lines().discount = 0
+
+        self.send(order)
+
+        self.assertEqual(task.status, "cancelled")
 
     def test_cancelling_the_order_cancels_its_approval_task(self):
         order = self.discounted_order()

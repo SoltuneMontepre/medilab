@@ -44,7 +44,9 @@ class AccountPaymentFollowUp(models.Model, AccountPaymentBase):
                 continue
             person = order._salesperson_person()
             assigned = {"assignee_id": person.id, "assigned_by_id": person.id, "status": "assigned"} if person else {}
-            created = tasks._create_for_event(PAYMENT_FOLLOW_UP_TRIGGER, order, note=payment.rejection_reason, **assigned)
+            created = tasks._create_for_event(
+                PAYMENT_FOLLOW_UP_TRIGGER, order, note=payment.rejection_reason, **assigned
+            )
             if person and person != actor and not self.env.context.get("install_mode"):
                 for task in created:
                     tasks._tell_assignee(task)
@@ -58,7 +60,9 @@ class AccountPaymentFollowUp(models.Model, AccountPaymentBase):
             [("state", "=", "canceled"), ("rejection_reason", "!=", False), ("reviewed_at", "!=", False)],
             order="reviewed_at desc",
         )
-        self.env["mail.activity"].sudo().search([("res_model", "=", self._name), ("res_id", "in", rejected.ids)]).unlink()
+        self.env["mail.activity"].sudo().search(
+            [("res_model", "=", self._name), ("res_id", "in", rejected.ids)]
+        ).unlink()
         latest = {}
         for payment in rejected:
             if payment.order_id:

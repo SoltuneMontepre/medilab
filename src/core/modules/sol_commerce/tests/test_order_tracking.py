@@ -69,6 +69,7 @@ class TestOrderTracking(ChangeRequestCase):
         with self.assertRaises(UserError):
             cancellation.action_accept()
         self.assertEqual(self.order.order_status, "completed")
+        self.assertEqual(cancellation.status, "declined")
 
     def test_the_orders_contact_is_told_once_on_the_order_when_the_results_are_released(self):
         self.complete()
