@@ -1,7 +1,7 @@
 # Tasks
 
 - **Task** (nhiệm vụ): work waiting for a department, a role or a person, with a deadline. Statuses: open, assigned, in progress, then done or cancelled.
-- **Task type** (loại nhiệm vụ): says what creates a task and where it goes. Task types include sample collection, sample collection start, department handover, sample receipt, testing, report signing, report delivery, report posting and contacting a customer whose e-mail bounced.
+- **Task type** (loại nhiệm vụ): says what creates a task and where it goes. Task types include sample collection, sample collection start, department handover, sample receipt, testing, result approval, report signing, report delivery, report posting and contacting a customer whose e-mail bounced.
 
 ## Flow
 

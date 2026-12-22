@@ -5,6 +5,7 @@ from odoo import api, fields, models
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
     MODEL_MAIL_NOTIFICATION,
+    MODEL_PERSON,
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.notifications import (
@@ -19,7 +20,8 @@ else:
     TaskAssignmentNoticeBase = object
 
 
-# Nhiệm Vụ: a person is told when someone else assigns them a task; claiming a task tells nobody.
+# Nhiệm Vụ: a person is told when someone else assigns them a task, or the system gives them a task of a role they alone
+# hold; claiming a task tells nobody.
 class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
     _inherit = MODEL_TASK
 
@@ -37,6 +39,12 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
         moved._notify_assignee(with_reason="reassign_reason" in vals)
         return result
 
+    @api.model
+    def _create_for_event(self, trigger, document=None, **values):
+        tasks = super()._create_for_event(trigger, document, **values)
+        tasks._notify_sole_holder()
+        return tasks
+
     def _notify_assignee(self, with_reason=False):
         """Tell the assignee of each task that another person assigned it to them, and why when the write moved it with a
         reason. Loading data tells nobody."""
@@ -44,43 +52,56 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
             return
         for task in self.sudo():
             assignee = task.assignee_id
-            if not assignee.user_id or not task.assigned_by_id or task.assigned_by_id == assignee:
-                continue
-            # Writes to this task serialize on its row, so a competing assignment sees the prior open notice.
-            already_notified = (
-                self.env[MODEL_MAIL_NOTIFICATION]
-                .sudo()
-                .search_count(
-                    [
-                        ("mail_message_id.model", "=", MODEL_TASK),
-                        ("mail_message_id.res_id", "=", task.id),
-                        ("mail_message_id.subtype_id.code", "=", EVENT_TASK_ASSIGNED),
-                        ("res_partner_id", "=", assignee.user_id.partner_id.id),
-                        ("is_read", "=", False),
-                    ]
-                )
+            if assignee.user_id and task.assigned_by_id and task.assigned_by_id != assignee:
+                self._tell_assignee(task, with_reason and task.reassign_reason)
+
+    def _notify_sole_holder(self):
+        """Tell the sole holder of a role whom the system gave a new task of the role that it was assigned to them,
+        unless their own action created it. Loading data tells nobody."""
+        if self.env.context.get("install_mode"):
+            return
+        actor = self.env[MODEL_PERSON]._current()
+        for task in self.sudo().filtered(lambda item: item.type_id.route == "role" and not item.assigned_by_id):
+            if task.assignee_id.user_id and task.assignee_id != actor:
+                self._tell_assignee(task)
+
+    @api.model
+    def _tell_assignee(self, task, reason=False):
+        """Tell the task's assignee that it was assigned to them, with the reason of a move, unless an unread notice
+        already does."""
+        assignee = task.assignee_id
+        # Writes to this task serialize on its row, so a competing assignment sees the prior open notice.
+        already_notified = (
+            self.env[MODEL_MAIL_NOTIFICATION]
+            .sudo()
+            .search_count(
+                [
+                    ("mail_message_id.model", "=", MODEL_TASK),
+                    ("mail_message_id.res_id", "=", task.id),
+                    ("mail_message_id.subtype_id.code", "=", EVENT_TASK_ASSIGNED),
+                    ("res_partner_id", "=", assignee.user_id.partner_id.id),
+                    ("is_read", "=", False),
+                ]
             )
-            if already_notified:
-                continue
-            stamp = fields.Datetime.to_string(fields.Datetime.now())
-            env = staff_env(task.env, assignee.user_id)
-            name = task.with_env(env).name
-            reason = with_reason and task.reassign_reason
-            # The person who assigned the task is the notice's author, which Discuss shows before its text.
-            self.env[MODEL_MAIL_MESSAGE].raise_event(
-                EVENT_TASK_ASSIGNED,
-                task,
-                f"task:{task.id}:assigned:{assignee.id}:{stamp}",
-                lambda env, task=task, reason=reason: (
-                    env._(
-                        "%(task)s was assigned to you. Reason: %(reason)s", task=task.with_env(env).name, reason=reason
-                    )
-                    if reason
-                    else env._("%(task)s was assigned to you.", task=task.with_env(env).name)
-                ),
-                subject=name,
-                partners=assignee.user_id.partner_id,
-            )
+        )
+        if already_notified:
+            return
+        stamp = fields.Datetime.to_string(fields.Datetime.now())
+        env = staff_env(task.env, assignee.user_id)
+        name = task.with_env(env).name
+        # The person whose action assigned the task is the notice's author, which Discuss shows before its text.
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_TASK_ASSIGNED,
+            task,
+            f"task:{task.id}:assigned:{assignee.id}:{stamp}",
+            lambda env, task=task, reason=reason: (
+                env._("%(task)s was assigned to you. Reason: %(reason)s", task=task.with_env(env).name, reason=reason)
+                if reason
+                else env._("%(task)s was assigned to you.", task=task.with_env(env).name)
+            ),
+            subject=name,
+            partners=assignee.user_id.partner_id,
+        )
 
     def _notify_unstaffed_role(self):
         for task in self.sudo().filtered(lambda item: item.type_id.route == "role"):

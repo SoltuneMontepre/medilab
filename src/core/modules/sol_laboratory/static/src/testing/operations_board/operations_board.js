@@ -24,6 +24,7 @@ const APPROVALS = {
     model: "medilab.machine.booking",
     waiting: ["|", ["status", "=", "proposed"], "&", ["status", "=", "scheduled"], ["requested_start", "!=", false]],
   },
+  change_requests: { model: "medilab.change.request", waiting: [["status", "=", "requested"]] },
 };
 const REFRESH_MILLISECONDS = 60000;
 const CLOCK_MILLISECONDS = 30000;
@@ -929,6 +930,7 @@ export class OperationsBoard extends Component {
       results: (count) => (count === 1 ? _t("1 result to approve") : _t("%s results to approve", count)),
       versions: (count) => (count === 1 ? _t("1 file version to sign") : _t("%s file versions to sign", count)),
       bookings: (count) => (count === 1 ? _t("1 booking to approve") : _t("%s bookings to approve", count)),
+      change_requests: (count) => (count === 1 ? _t("1 change request to approve") : _t("%s change requests to approve", count)),
     };
     for (const [key, { model, waiting }] of Object.entries(APPROVALS)) {
       const ids = work.approvals[key];

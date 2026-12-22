@@ -308,7 +308,7 @@ flowchart TD
   - WF-06-A3: A request with a cancelled test issues a report without it.
   - WF-06-A4: With digital signing disabled, MediLab stores the reviewed PDF without a digital signature and issues it after final internal approval.
   - WF-06-A5: The Lab Head chooses a different available template; MediLab prepares a new PDF, which needs fresh review. A draft with signatures must first follow the permitted withdrawal order.
-  - WF-06-A7: Anyone holding the report scans its QR code and opens its verification page, which shows the issued PDF as stored, or that the report was replaced and by which number.
+  - WF-06-A7: Anyone holding the report scans its QR code and opens its verification page, which shows the issued PDF as stored, with a warning naming the approved change request that is correcting it, or that the report was replaced and by which number.
   - WF-06-A6: A customer collecting the report in person asks for the extra samples back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
 - **Exceptions:**
   - WF-06-E1: VNPT SmartCA is unavailable or cannot complete signing: keep the internal approvals and the reviewed PDF, leave the report unissued and retry that same PDF; a signing the certificate holder refused in the VNPT SmartCA app is retried only when a person asks for it. Issue and notify only after the signed PDF is stored; a replacement leaves the previous report current until then. When VNPT SmartCA fails as the Lab Head signs, or a report already waits pending digital signing and its signing was not refused in the VNPT SmartCA app, the Lab Head may confirm with a code of their signing authenticator, and MediLab issues the reviewed PDF at once with their signature in MediLab and no digital signature, as in WF-06-A4, never signs it digitally later, and records VNPT SmartCA's error in the audit trail.
@@ -457,9 +457,9 @@ flowchart TD
 - **Features:** [F-46](../reports/feature-list/readme.md#f-46-change-requests).
 - **States:** change request requested → approved → applied, or → rejected; document version → replaced.
 - **Starts from:** completed results and issued reports, and signed documents still in process.
-- **Main path:** A tester raises a change request on a completed result; the change-request chain signs it; a new version replaces the old one, which stays readable.
+- **Main path:** A tester raises a change request on a completed result; the change-request chain signs it, each level from the task that waits in the to-do list or queue of its role; a new version replaces the old one, which stays readable.
 - **Alternative paths:**
-  - SF-03-A1: A change request on an issued report is approved by the lab head and creates a new report version.
+  - SF-03-A1: A change request on an issued report is approved by the lab head and creates a new report version; until the replacement is issued, the report's verification page warns that it is being corrected under that change request.
   - SF-03-A2: On a change request for a report, a person who may edit results ticks the results to correct in a table, with select all, and may say what to change in each and who corrects it, by default the tester who held it; each becomes a change request of its own that joins the report's, and Raise stays unavailable until one is ticked. Other people ask for a change of the report itself. The request names the document it is about.
   - SF-03-A2: Before the process is completed, signers withdraw in the reverse order they signed and the document can be edited again.
   - SF-03-A3: Correcting a result in an issued report automatically creates or links that report's open change request. Wait for its required approvals and all corrected results to be approved, then prepare a replacement draft and fresh signing task. Complete WF-06, including required digital signing and PDF storage, before issuing the replacement, marking the previous report replaced and notifying the customer.

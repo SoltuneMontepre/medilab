@@ -1,7 +1,8 @@
 from odoo.fields import Command
 from odoo.tests import TransactionCase
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERMISSION, MODEL_PERSON
+from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERMISSION, MODEL_PERSON, MODEL_ROLE
+from odoo.addons.sol_laboratory.constants.signing import LAB_HEAD_ROLE
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id, persisted_ids
 from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
@@ -46,6 +47,19 @@ class PeopleCase(TransactionCase):
     @classmethod
     def grant(cls, person, *codes):
         person.permission_ids = [Command.link(persisted_id(permission)) for permission in cls.permissions(*codes)]
+
+    @classmethod
+    def sole_lab_head(cls, person):
+        """The lab head role, found or made as a role keeps its code, held by the person alone, so the system gives them
+        each new task of the role."""
+        roles = cls.env[MODEL_ROLE]
+        role = roles.search([("code", "=", LAB_HEAD_ROLE)], limit=1) or roles.create(
+            {"code": LAB_HEAD_ROLE, "name": "Head of the laboratory"}
+        )
+        for holder in role.person_ids - person:
+            holder.role_ids = [Command.unlink(persisted_id(role))]
+        person.role_ids = [Command.link(persisted_id(role))]
+        return role
 
     @staticmethod
     def as_person(records, person):

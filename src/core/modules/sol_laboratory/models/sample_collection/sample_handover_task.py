@@ -60,6 +60,29 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
         self.env[MODEL_TASK]._cancel_for_document(self, RECEIVE_ACTION)
         return super().unlink()
 
+    def _cancel_unneeded_receipts(self):
+        """Cancel the receipt tasks of the handovers still delivering whose department no longer needs the sample: it
+        is cancelled, or none of its tests the department does is still open."""
+        unneeded = self.sudo().filtered(lambda handover: not handover.received_at and not handover._sample_needed())
+        if unneeded:
+            self.env[MODEL_TASK]._cancel_for_document(unneeded, RECEIVE_ACTION)
+
+    def _sample_needed(self):
+        self.ensure_one()
+        sample = self.sample_id
+        return sample.status != "cancelled" and any(
+            department == self.department_id and test.status != "cancelled"
+            for test, department in sample._department_by_test().items()
+        )
+
+    @api.model
+    def _cancel_stuck_receipt_tasks(self):
+        """Cancel the open receipt tasks of the handovers whose department no longer needs the sample."""
+        tasks = self.env[MODEL_TASK].sudo().search(
+            self.env[MODEL_TASK]._system_tasks_domain(MODEL_SAMPLE_HANDOVER, RECEIVE_ACTION)
+        )
+        self.sudo().browse(set(tasks.mapped("document_id"))).exists()._cancel_unneeded_receipts()
+
     def _mobile_opened(self):
         """Medilab Mobile opens a handover, such as its receipt task's document, on its sample, where the department
         records the receipt; the hop to the sample runs with full rights, and the app reads the sample with the person's
