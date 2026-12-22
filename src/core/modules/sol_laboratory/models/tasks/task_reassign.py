@@ -18,8 +18,10 @@ from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task_reassign as TaskReassignBase
+    from medilab_model_types import Model_medilab_task_reassign_line as TaskReassignLineBase
 else:
     TaskReassignBase = object
+    TaskReassignLineBase = object
 
 
 # Assigns tasks to a person or moves them to another department's queue, with the reason for a move.
@@ -283,8 +285,17 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
 
     @api.onchange("department_id")
     def _onchange_department_id(self):
-        if self.assignee_id and self.department_id and self.assignee_id.department_id != self.department_id:
+        if not self.department_id:
+            return
+        if self.assignee_id and self.assignee_id.department_id != self.department_id:
             self.assignee_id = False
+        # A task moving to another department leaves the person of its row who is not of that department.
+        self.line_ids.filtered(
+            lambda line: (
+                line.task_id.department_id != self.department_id
+                and line.assignee_id.department_id != self.department_id
+            )
+        ).assignee_id = False
 
     @api.onchange("assignee_id")
     def _onchange_assignee_id(self):
@@ -313,15 +324,19 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
             lambda line: line.assignee_id != (line.task_id._origin or line.task_id).assignee_id
         )
         # The dialog's rows say who takes each task, also when none changed; other callers may give only one assignee.
-        by_row = self.line_ids and self.env.context.get("assign_by_row")
-        if by_row or (
-            changed_lines
+        by_row = changed_lines or self.env.context.get("assign_by_row")
+        if (
+            self.line_ids
+            and by_row
             and (not self.assignee_id or any(line.assignee_id != self.assignee_id for line in self.line_ids))
         ):
             moved = 0
             for line in self.line_ids:
                 task = line.task_id._origin or line.task_id
                 target_assignee = line.assignee_id
+                # A row left as it is keeps its person, such as the Lab Head who claimed it from another department.
+                if task.assignee_id == target_assignee and task.department_id == self.department_id:
+                    continue
                 if target_assignee and self.department_id and target_assignee.department_id != self.department_id:
                     raise ValidationError(
                         self.env._(
@@ -330,8 +345,6 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
                             department=self.department_id.name,
                         )
                     )
-                if task.assignee_id == target_assignee and task.department_id == self.department_id:
-                    continue
                 task.write(
                     {
                         "department_id": self.department_id.id,
@@ -387,47 +400,48 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
 
 
 # Dòng Giao Việc: one task row with its own assignee selector inside the assignment dialog.
-class TaskReassignLine(models.TransientModel):
+class TaskReassignLine(models.TransientModel, TaskReassignLineBase):
     _name = "medilab.task.reassign.line"
     _description = "Task Assignment Line"
 
-    # The assignment dialog owning this line.
-    wizard_id = fields.Many2one(MODEL_TASK_REASSIGN, required=True, ondelete="cascade")
-    # The task being assigned.
-    task_id = fields.Many2one(MODEL_TASK, string="Task", required=True, ondelete="cascade")
-    # Compact task code.
-    task_code = fields.Char(related="task_id.task_code", readonly=True)
-    # Task title, without the code the Related Record column shows.
-    name = fields.Char(string="Name", related="task_id.display_title", readonly=True)
-    # Related record code (sample, request, etc.).
-    document_ref_code = fields.Char(related="task_id.document_ref_code", readonly=True)
-    # Current department of the task.
-    department_id = fields.Many2one(related="task_id.department_id", readonly=True)
-    # Current status of the task.
-    status = fields.Selection(related="task_id.status", readonly=True)
-    # Person assigned to this specific task (empty = return to queue).
-    assignee_id = fields.Many2one(MODEL_PERSON, string="Assignee")
-    # Related sample test when this row is a testing task.
-    sample_test_id = fields.Many2one(related="task_id.sample_test_id", readonly=True)
-    # True when this row's testing task may be outsourced now.
-    can_outsource = fields.Boolean(compute="_compute_can_outsource")
-    # True when the row is a testing task, so only people authorized to test its parameter are offered.
-    authorization_required = fields.Boolean(compute="_compute_authorized_person_ids")
-    # People authorized to test the parameter of this row's testing task.
-    authorized_person_ids = fields.Many2many(MODEL_PERSON, compute="_compute_authorized_person_ids")
-    # Badge label showing whether this testing task is outsourceable.
-    outsource_state = fields.Selection(
-        [("eligible", "Outsourceable"), ("in_house", "In-house")],
-        compute="_compute_can_outsource",
-        string="Outsourcing",
-    )
+    if not TYPE_CHECKING:
+        # The assignment dialog owning this line.
+        wizard_id = fields.Many2one(MODEL_TASK_REASSIGN, required=True, ondelete="cascade")
+        # The task being assigned.
+        task_id = fields.Many2one(MODEL_TASK, string="Task", required=True, ondelete="cascade")
+        # Compact task code.
+        task_code = fields.Char(related="task_id.task_code", readonly=True)
+        # Task title, without the code the Related Record column shows.
+        name = fields.Char(string="Name", related="task_id.display_title", readonly=True)
+        # Related record code (sample, request, etc.).
+        document_ref_code = fields.Char(related="task_id.document_ref_code", readonly=True)
+        # Current department of the task.
+        department_id = fields.Many2one(related="task_id.department_id", readonly=True)
+        # Current status of the task.
+        status = fields.Selection(related="task_id.status", readonly=True)
+        # Person assigned to this specific task (empty = return to queue).
+        assignee_id = fields.Many2one(MODEL_PERSON, string="Assignee")
+        # Related sample test when this row is a testing task.
+        sample_test_id = fields.Many2one(related="task_id.sample_test_id", readonly=True)
+        # True when this row's testing task may be outsourced now.
+        can_outsource = fields.Boolean(compute="_compute_can_outsource")
+        # True when the row is a testing task, so only people authorized to test its parameter are offered.
+        authorization_required = fields.Boolean(compute="_compute_authorized_person_ids")
+        # People authorized to test the parameter of this row's testing task.
+        authorized_person_ids = fields.Many2many(MODEL_PERSON, compute="_compute_authorized_person_ids")
+        # Badge label showing whether this testing task is outsourceable.
+        outsource_state = fields.Selection(
+            [("eligible", "Outsourceable"), ("in_house", "In-house")],
+            compute="_compute_can_outsource",
+            string="Outsourcing",
+        )
 
     @api.depends("task_id")
     def _compute_authorized_person_ids(self):
         authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION].sudo()
         # As superuser: the people offered are read by the row's domain, not shown.
         for line in self.sudo():
-            task: Any = line.task_id._origin or line.task_id
+            task = line.task_id._origin or line.task_id
             parameter = task._parameter() if task else self.env[MODEL_TEST_PARAMETER]
             line.authorization_required = bool(parameter)
             line.authorized_person_ids = authorizations.search([("parameter_id", "in", parameter.ids)]).person_id
