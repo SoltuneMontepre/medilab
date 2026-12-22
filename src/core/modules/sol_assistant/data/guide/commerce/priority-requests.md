@@ -5,7 +5,7 @@
 
 ## Feasibility answers
 
-While an order is a draft or its quotation is sent, it shows two answers from the laboratory's feasibility check: **Can be performed** and **In time**. Each is yes, no or not yet assessable.
+While an order is a draft or its quotation is sent, the laboratory's feasibility check answers two questions: **Can be performed** and **In time**. Each is yes, no or not yet assessable. The order shows them as one **Standard schedule** answer: In time once it is known, Can be performed until then. A priority request also shows its **Priority date** answer with the earliest date the laboratory can meet.
 
 ## Flow
 
