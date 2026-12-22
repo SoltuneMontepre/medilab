@@ -17,13 +17,15 @@
                 <field name="line_ids" class="mb-3">
                     <list editable="bottom" create="0" delete="0">
                         <field name="task_id" column_invisible="1" force_save="1" />
-                        <field name="task_code" readonly="1" />
+                        <field name="task_code" readonly="1" width="90px" />
                         <field name="name" readonly="1" />
-                        <field name="document_ref_code" readonly="1" />
+                        <field name="document_ref_code" readonly="1" width="150px" />
                         <field name="department_id" readonly="1" optional="show" />
+                        <field name="authorization_required" column_invisible="1" />
+                        <field name="authorized_person_ids" column_invisible="1" />
                         <field
                             name="assignee_id"
-                            domain="([('department_id', '=', parent.department_id)] if parent.department_id else []) + ([('id', 'in', parent.authorized_person_ids)] if parent.authorization_required else [])"
+                            domain="([('department_id', '=', parent.department_id)] if parent.department_id else []) + ([('id', 'in', authorized_person_ids)] if authorization_required else [])"
                             options="{'no_create': True, 'no_open': True}"
                         />
                         <field
@@ -84,7 +86,7 @@
                     <field name="reason" placeholder="Optional note" />
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object" string="Assign" class="btn-success" invisible="not all_assigned" />
+                    <button name="action_confirm" type="object" string="Assign" class="btn-success" invisible="not all_assigned" context="{'assign_by_row': True}" />
                     <button string="Assign" class="btn-success" disabled="1" invisible="all_assigned" title="Assign every task to a person first" />
                     <button
                         name="action_view_schedule"

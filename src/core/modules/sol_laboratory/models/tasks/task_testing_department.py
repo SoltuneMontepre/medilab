@@ -12,7 +12,7 @@ else:
     TaskTestingDepartmentBase = object
 
 
-# Nhiệm Vụ: a testing task stays in the department of its test's way of testing.
+# Nhiệm Vụ: a testing task stays in the department of its test's way of testing and goes to a person of it.
 class TaskTestingDepartment(models.Model, TaskTestingDepartmentBase):
     _inherit = MODEL_TASK
 
@@ -40,5 +40,20 @@ class TaskTestingDepartment(models.Model, TaskTestingDepartmentBase):
                         "%(task)s is tested by %(department)s and cannot move to another department.",
                         task=task.name,
                         department=department.name,
+                    )
+                )
+
+    @api.constrains("assignee_id", "department_id")
+    def _check_assignee_department(self):
+        """A testing task goes to a person of its department, or to one who may claim the testing tasks of every
+        department, such as the Lab Head."""
+        testing = self.sudo().filtered_domain(self._testing_domain())
+        for task in testing.filtered(lambda task: task.assignee_id and task.status not in FINAL_STATUSES):
+            if task.department_id and not task._claimable_by(task.assignee_id):
+                raise ValidationError(
+                    self.env._(
+                        "%(person)s is not in %(department)s.",
+                        person=task.assignee_id.name,
+                        department=task.department_id.name,
                     )
                 )

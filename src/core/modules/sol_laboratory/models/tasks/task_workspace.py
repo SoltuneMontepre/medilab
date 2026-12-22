@@ -15,6 +15,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_MAIL_MESSAGE,
     MODEL_SAMPLE,
+    MODEL_SAMPLE_PORTION,
+    MODEL_SAMPLE_TEST,
     MODEL_TASK,
     MODEL_TEST_RESULT,
 )
@@ -152,7 +154,8 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
         display_category = fields.Char(string="Task Type", compute="_compute_workspace_display")
         # Compact inline metadata summarizing booked equipment, schedule window or location.
         display_context = fields.Char(string="Schedule & Context", compute="_compute_workspace_display")
-        # Compact identifier of the related business record, such as a sample code or order number.
+        # Compact identifier of the related business record, such as a sample code, the code of the portion a sample
+        # test uses or an order number.
         document_ref_code = fields.Char(string="Related Record", compute="_compute_workspace_display")
         # Translated model label of the related business record.
         document_ref_type = fields.Char(string="Record Type", compute="_compute_workspace_display")
@@ -225,7 +228,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
             task.display_title = title
             task.display_category = category if show_category else False
             task.display_context = " · ".join(part for part in context_parts if part) or False
-            task.document_ref_code = doc_code or False
+            task.document_ref_code = doc["reference"] if doc else False
             task.document_ref_type = doc["model_label"] if doc else False
             task.document_ref_icon = doc["icon"] if doc else False
             task.has_document = bool(doc)
@@ -312,6 +315,11 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                 else set()
             )
             model_icon = getattr(model_env, "_task_document_icon", None)
+            portion_codes = (
+                self.env[MODEL_SAMPLE_PORTION]._codes_by_test(list(existing_by_id))
+                if model_name == MODEL_SAMPLE_TEST
+                else {}
+            )
 
             for task in model_tasks:
                 sudo_doc = existing_by_id.get(task.document_id)
@@ -327,6 +335,7 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     "model": model_name,
                     "id": sudo_doc.id,
                     "identifier": identifier,
+                    "reference": portion_codes.get(sudo_doc.id, identifier),
                     "display_name": readable_display or identifier,
                     "model_label": model_labels.get(model_name, model_name),
                     "icon": icon,

@@ -6,7 +6,7 @@ The head of department rejected a result sent for approval, with a reason. This 
 
 ## What MediLab does by itself
 - The rejected result stays on record with its review and shows who its retest is assigned to.
-- The sample test goes back to testing, and a new testing task opens for it, assigned to the same tester, who is told the reason and does not claim it again.
+- The sample test goes back to testing, and a new testing task opens for it, assigned to the same tester, who is told the reason and does not claim it again. When that tester left the department, it waits in the department's queue.
 - The department's plan proposes a new booking for the retest.
 - The system does not count or limit retests.
 

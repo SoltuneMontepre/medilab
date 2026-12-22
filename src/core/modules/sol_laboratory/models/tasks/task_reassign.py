@@ -288,8 +288,9 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
 
     @api.onchange("assignee_id")
     def _onchange_assignee_id(self):
-        for line in self.line_ids:
-            line.assignee_id = self.assignee_id
+        # Opening the dialog runs this too: without a person for all tasks, each row keeps its own.
+        if self.assignee_id:
+            self.line_ids.assignee_id = self.assignee_id
 
     def _check_fixed_department(self):
         if not self.department_fixed:
@@ -311,8 +312,11 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
         changed_lines = self.line_ids.filtered(
             lambda line: line.assignee_id != (line.task_id._origin or line.task_id).assignee_id
         )
-        if changed_lines and (
-            not self.assignee_id or any(line.assignee_id != self.assignee_id for line in self.line_ids)
+        # The dialog's rows say who takes each task, also when none changed; other callers may give only one assignee.
+        by_row = self.line_ids and self.env.context.get("assign_by_row")
+        if by_row or (
+            changed_lines
+            and (not self.assignee_id or any(line.assignee_id != self.assignee_id for line in self.line_ids))
         ):
             moved = 0
             for line in self.line_ids:
@@ -393,8 +397,8 @@ class TaskReassignLine(models.TransientModel):
     task_id = fields.Many2one(MODEL_TASK, string="Task", required=True, ondelete="cascade")
     # Compact task code.
     task_code = fields.Char(related="task_id.task_code", readonly=True)
-    # Task title.
-    name = fields.Char(related="task_id.name", readonly=True)
+    # Task title, without the code the Related Record column shows.
+    name = fields.Char(string="Name", related="task_id.display_title", readonly=True)
     # Related record code (sample, request, etc.).
     document_ref_code = fields.Char(related="task_id.document_ref_code", readonly=True)
     # Current department of the task.
@@ -407,12 +411,26 @@ class TaskReassignLine(models.TransientModel):
     sample_test_id = fields.Many2one(related="task_id.sample_test_id", readonly=True)
     # True when this row's testing task may be outsourced now.
     can_outsource = fields.Boolean(compute="_compute_can_outsource")
+    # True when the row is a testing task, so only people authorized to test its parameter are offered.
+    authorization_required = fields.Boolean(compute="_compute_authorized_person_ids")
+    # People authorized to test the parameter of this row's testing task.
+    authorized_person_ids = fields.Many2many(MODEL_PERSON, compute="_compute_authorized_person_ids")
     # Badge label showing whether this testing task is outsourceable.
     outsource_state = fields.Selection(
         [("eligible", "Outsourceable"), ("in_house", "In-house")],
         compute="_compute_can_outsource",
         string="Outsourcing",
     )
+
+    @api.depends("task_id")
+    def _compute_authorized_person_ids(self):
+        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION].sudo()
+        # As superuser: the people offered are read by the row's domain, not shown.
+        for line in self.sudo():
+            task = line.task_id._origin or line.task_id
+            parameter = task._parameter() if task else self.env[MODEL_TEST_PARAMETER]
+            line.authorization_required = bool(parameter)
+            line.authorized_person_ids = authorizations.search([("parameter_id", "in", parameter.ids)]).person_id
 
     @api.depends("task_id", "task_id.sample_test_id")
     def _compute_can_outsource(self):

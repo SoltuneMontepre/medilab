@@ -4,7 +4,7 @@ When the head of department rejects your result:
 
 - The rejected result stays on record with its review.
 - The sample test goes back to testing.
-- A new testing task opens for the same sample test, assigned to you; you do not claim it again.
+- A new testing task opens for the same sample test, assigned to you; you do not claim it again. If you have left the department, it waits in the department's queue instead.
 - The sample test returns to the department's plan, which proposes a new booking for the head to approve.
 
 A retest is a new result with a new booking. A booking an earlier result was measured in is never taken by a later one. The rejected result shows who its retest is assigned to. The system does not count or limit retests.

@@ -282,7 +282,7 @@
         "states": ["open", "assigned", "in_progress"],
         "permission": "edit",
         "who": "A head of the task's department or the Lab Head",
-        "other": "Each task row has its own Assignee selector and an Outsourceable / In-house badge for testing tasks (with per-row and bulk Outsource buttons). A schedule warning banner and View Schedule button appear if a chosen tester is packed before the deadline. The reason is optional and all changes are audit-logged; the Assign button lights up once every row has an assignee."
+        "other": "Each task row has its own Assignee selector, which offers a testing task only the people of its department authorized for its parameter, the code of the sample's portion when the sample is split, and an Outsourceable / In-house badge for testing tasks (with per-row and bulk Outsource buttons). A schedule warning banner and View Schedule button appear if a chosen tester is packed before the deadline. The reason is optional and all changes are audit-logged; the Assign button lights up once every row has an assignee."
       },
       "roles": ["head-of-department", "lab-head"],
       "result": "The Assign dialog assigns each task to its chosen person and closes with a confirmation notice.",
