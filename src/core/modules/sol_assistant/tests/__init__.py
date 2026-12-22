@@ -11,6 +11,7 @@ from . import (
     test_service_values,
     test_starters,
     test_task_many,
+    test_today_waiting,
     test_turn_permissions,
     test_turn_retry,
 )

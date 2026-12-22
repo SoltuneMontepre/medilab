@@ -24,7 +24,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
     MODEL_TESTING_METHOD_STEP,
 )
-from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
+from odoo.addons.sol_laboratory.constants.tasks import APPROVE_ACTION, SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_TEST_ACTION
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
@@ -794,6 +794,8 @@ class SampleTest(models.Model, SampleTestBase):
         tests.status = "cancelled"
         tests._active_dispatches()._notify_tests_cancelled(tests)
         self.env[MODEL_TASK]._cancel_for_document(tests, TESTING_ACTION)
+        # A result of a cancelled test no longer waits for approval.
+        self.env[MODEL_TASK]._cancel_for_document(tests.sudo().result_ids, APPROVE_ACTION)
         tests._release_bookings()
         tests.sample_id._follow_tests()
 

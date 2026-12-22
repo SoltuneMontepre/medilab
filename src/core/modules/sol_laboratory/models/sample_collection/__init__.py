@@ -18,6 +18,7 @@ from . import (
     sample,
     sample_arrival,
     sample_collection_trip,
+    sample_disposal_task,
     sample_handover,
     sample_handover_progress,
     sample_handover_shortfall,

@@ -39,6 +39,7 @@
         {"name": "results", "label": "Results to approve", "section": "", "runs": "openList", "shows": "When results wait for the person's approval"},
         {"name": "versions", "label": "File versions to sign", "section": "", "runs": "openList", "shows": "When file versions wait for the person's signature"},
         {"name": "bookings", "label": "Bookings to approve", "section": "", "runs": "openList", "shows": "When machine bookings wait for the person's approval"},
+        {"name": "change_requests", "label": "Change requests to approve", "section": "", "runs": "openList", "shows": "When change requests wait for the person's approval"},
         {"name": "openSchedule", "label": "Machine schedule", "section": "o_ops_area_center", "runs": "sol_laboratory.action_medilab_machine_booking", "shows": "Always"},
         {"name": "openPlanningBoard", "label": "Planning Board", "section": "", "runs": "sol_laboratory.action_medilab_planning_board", "shows": "In the department and laboratory board"},
         {"name": "reviewProposal", "label": "Review Proposal", "section": "o_ops_section_handling", "runs": "select", "shows": "On a scheduling decision waiting for a decision; its moves show in the details"},
@@ -279,18 +280,18 @@
     {
       "id": "operations_board.open_approvals",
       "phrasings": {
-        "en": ["which results wait for my approval", "what do I have to approve", "file versions to sign", "bookings to approve"],
-        "vi": ["kết quả chờ duyệt", "việc cần duyệt", "ket qua cho duyet", "viec can duyet"]
+        "en": ["which results wait for my approval", "what do I have to approve", "file versions to sign", "bookings to approve", "change requests to approve"],
+        "vi": ["kết quả chờ duyệt", "việc cần duyệt", "yêu cầu thay đổi cần duyệt", "ket qua cho duyet", "viec can duyet", "yeu cau thay doi can duyet"]
       },
       "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_operations_board", "name": "results"},
       "conditions": {
         "states": [],
         "permission": "",
-        "who": "A person who approves results, signs file versions or approves bookings",
-        "other": "The link shows only when something waits; versions and bookings have their own links."
+        "who": "A person who approves results, signs file versions, approves bookings or approves change requests",
+        "other": "The link shows only when something waits; versions, bookings and change requests have their own links."
       },
       "roles": ["head-of-department", "lab-head"],
-      "result": "The list of the waiting results, file versions or bookings opens.",
+      "result": "The list of the waiting results, file versions, bookings or change requests opens.",
       "source": ["sol_laboratory/static/src/testing/operations_board/operations_board.js:workLinks", "sol_laboratory/static/src/testing/operations_board/operations_board.js:openList"],
       "verified": false,
       "operation": ""

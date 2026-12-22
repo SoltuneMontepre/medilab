@@ -4,7 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_TASK, MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.tasks import ASSESS_INTERRUPTION_ACTION, RESULT_INTERRUPTED_TRIGGER
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_result as TestResultInterruptionBase
@@ -77,8 +78,33 @@ class TestResultInterruption(models.Model, TestResultInterruptionBase):
                     )
                 )
         self.sudo().interruption_assessment = assessment
+        self.env[MODEL_TASK]._close_for_document(self, ASSESS_INTERRUPTION_ACTION)
         # A retest awaits the plan of the department that measured the test.
         self.env[MODEL_MACHINE_BOOKING]._plan(self.sudo().sample_test_id.booking_ids.department_id)
+
+    def _open_assessment_task(self):
+        """Give the head of the department that tested each interrupted result, not assessed yet, a task to assess it,
+        unless one is open."""
+        tasks = self.env[MODEL_TASK]
+        waiting = self.sudo().filtered(
+            lambda result: result.is_interrupted
+            and not result.interruption_assessment
+            and result.status == STATE_NONE
+            and result.sample_test_id.status != "cancelled"
+        )
+        for result in waiting:
+            department = result.sample_test_id._testing_department()
+            if department and not tasks._system_tasks_of(result, ASSESS_INTERRUPTION_ACTION):
+                tasks._create_for_event(
+                    RESULT_INTERRUPTED_TRIGGER, document=result, department=department, **department._head_assignment()
+                )
+
+    @api.model
+    def _open_missing_assessment_tasks(self):
+        """Give the heads the tasks of the interrupted results already waiting for their assessment without one."""
+        self.sudo().search(
+            [("is_interrupted", "=", True), ("interruption_assessment", "=", False), ("status", "=", STATE_NONE)]
+        )._open_assessment_task()
 
     def action_sign(self):
         self.ensure_one()

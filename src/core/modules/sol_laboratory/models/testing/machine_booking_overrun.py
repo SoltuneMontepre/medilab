@@ -8,8 +8,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_MACHINE_BOOKING_OVERRUN_ESTIMATE,
     MODEL_MAIL_MESSAGE,
+    MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_OVERRUN
+from odoo.addons.sol_laboratory.constants.tasks import OVERRUN_REPORTED_TRIGGER, REVIEW_OVERRUN_ACTION
 from odoo.addons.sol_laboratory.models.testing.machine_booking import HELD_INDEFINITELY, HOLDING_OVERRUN_STATES
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
@@ -51,6 +53,18 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
             overrun = booking._is_overrun()
             booking.can_review_overrun = overrun and can_review
             booking.can_report_overrun = overrun and (is_tester or can_review)
+
+    def write(self, vals):
+        # A measurement that ends, by its result, being marked finished or cancelled, has nothing left to review.
+        ending = (
+            self.filtered(lambda booking: booking.overrun_state == "awaiting_review")
+            if vals.get("status", "in_progress") != "in_progress"
+            else self.browse()
+        )
+        result = super().write(vals)
+        if ending:
+            self.env[MODEL_TASK]._cancel_for_document(ending, REVIEW_OVERRUN_ACTION)
+        return result
 
     def _held_until(self, now):
         """Until when each measurement past its end holds its machine, as its tester or head asked: the end reported or
@@ -136,6 +150,7 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
             return
         self._check_estimate(estimated_end)
         self._set({"overrun_state": "awaiting_review", "estimated_end": estimated_end or False, "overrun_note": note})
+        self._open_review_task()
         self._notify_overrun_reported()
 
     def _set_overrun_estimate(self, estimated_end, note):
@@ -148,6 +163,7 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
         self._check_estimate(estimated_end)
         state = "extended" if estimated_end else "unknown"
         self._set({"overrun_state": state, "estimated_end": estimated_end or False, "overrun_note": note})
+        self.env[MODEL_TASK]._close_for_document(self, REVIEW_OVERRUN_ACTION)
         self._plan(self.sudo().department_id)
 
     def _check_estimate(self, estimated_end):
@@ -166,6 +182,21 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
         that need it are not yet assessable."""
         for booking in self:
             booking._set_overrun_estimate(False, booking.overrun_note)
+
+    def _open_review_task(self):
+        """Give the head of each booking's department a task to review what its tester reported, unless one is open."""
+        tasks = self.env[MODEL_TASK]
+        for booking in self.sudo().filtered(lambda booking: booking.overrun_state == "awaiting_review"):
+            department = booking.department_id
+            if department and not tasks._system_tasks_of(booking, REVIEW_OVERRUN_ACTION):
+                tasks._create_for_event(
+                    OVERRUN_REPORTED_TRIGGER, document=booking, department=department, **department._head_assignment()
+                )
+
+    @api.model
+    def _open_missing_review_tasks(self):
+        """Give the heads the tasks of the overruns already waiting for their review without one."""
+        self.sudo().search([("overrun_state", "=", "awaiting_review"), ("status", "=", "in_progress")])._open_review_task()
 
     def _notify_overrun_reported(self):
         """Tell the head of the department what the tester reported, for review."""

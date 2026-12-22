@@ -9,7 +9,7 @@ Deadline colours:
 
 Clicking a task opens its document at the action to take, such as entering a result or signing.
 
-**Where to find it.** The Tasks app opens on the operations board for the people of the laboratory. The board links to your open and overdue tasks, the tasks you can claim and what waits for your approval or signature: results to approve, laboratory file versions to sign and bookings to approve. Anyone else opens on their tasks. Your tasks, your finished tasks and all the tasks you can see open as a list, a calendar or a timeline.
+**Where to find it.** The Tasks app opens on the operations board for the people of the laboratory. The board links to your open and overdue tasks, the tasks you can claim and what waits for your approval or signature: results to approve, laboratory file versions to sign, bookings to approve and change requests to approve. Anyone else opens on their tasks. Your tasks, your finished tasks and all the tasks you can see open as a list, a calendar or a timeline.
 
 **Activities menu.** The activities menu in the top bar lists your open tasks as one group beside Odoo's own activities, counting the tasks late before today and due today, with those due later. Choosing the group opens your tasks. Waiting work is always a task, never an Odoo activity; the menu only shows it.
 

@@ -4,6 +4,7 @@ from . import (
     change_request_mobile,
     change_request_raise,
     change_request_reject,
+    change_request_task,
     issue_report,
     machine_booking,
     machine_booking_approval,

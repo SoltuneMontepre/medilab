@@ -1,6 +1,6 @@
 from odoo.tests import tagged
 
-from .task_case import TaskCase
+from .task_case import SIGNATURE_REQUESTED, TaskCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_TASK, MODEL_TASK_REASSIGN
 
 ASSIGNED_EVENT = "sol_laboratory.event_task_assigned"
@@ -118,4 +118,20 @@ class TestTaskAssignmentNotice(TaskCase):
     def test_a_task_nobody_assigned_by_hand_tells_nobody(self):
         task = self.create_by_hand(self.chemist, department_id=self.chemistry.id)
 
+        self.assertFalse(self.told(task))
+
+    def test_a_task_the_system_gives_the_sole_lab_head_tells_them(self):
+        role = self.sole_lab_head(self.chemist)
+
+        task = self.tasks._create_for_event(SIGNATURE_REQUESTED, role=role)
+
+        self.assertEqual((task.assignee_id, task.status), (self.chemist, "assigned"))
+        self.assertEqual(self.told(task), self.chemist.user_id.partner_id)
+
+    def test_a_task_the_sole_lab_head_brings_on_themselves_tells_nobody(self):
+        role = self.sole_lab_head(self.chemist)
+
+        task = self.as_person(self.tasks, self.chemist)._create_for_event(SIGNATURE_REQUESTED, role=role)
+
+        self.assertEqual(task.assignee_id, self.chemist)
         self.assertFalse(self.told(task))

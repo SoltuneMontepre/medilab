@@ -42,3 +42,4 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         today = fields.Date.context_today(self)
         if folder.archived_at and folder.retention_until and folder.retention_until <= today:
             folder.sudo().with_context(**{RETENTION_METADATA_CONTEXT: True}).write({"retention_review_required": True})
+            folder._open_retention_review_tasks()
