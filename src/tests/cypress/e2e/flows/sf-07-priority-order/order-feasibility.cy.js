@@ -67,9 +67,10 @@ describe("Order answers", () => {
       step("Sales opens the claimed order");
       cy.signInAs("sales");
       cy.openRecord(order);
-      step("Sales reads yes to both answers");
-      cy.get(".o_field_widget[name=can_perform] .badge").should("be.visible");
+      // The standard schedule shows the In Time answer once it is known, which a yes to Can Be Performed precedes.
+      step("Sales reads yes under the standard schedule");
       cy.get(".o_field_widget[name=in_time] .badge").should("be.visible");
+      cy.get(".o_field_widget[name=can_perform]").should("not.exist");
       cy.readRecord(order, ANSWERS).should("deep.include", {
         can_perform: "yes",
         can_perform_reason: false,
@@ -84,13 +85,19 @@ describe("Order answers", () => {
       callAs(SALES, "sale.order", "write", [[order.id], { requested_date: inDays(1) }]);
       cy.signInAs("sales");
       cy.openRecord(order);
+      // A date earlier than the standard return date makes the order a priority request, whose card answers.
       step("Sales reads that the order is not in time, with the earliest date");
-      cy.get(".o_field_widget[name=in_time_reason]").should("be.visible");
-      cy.readRecord(order, ANSWERS).then((answers) => {
+      cy.get(".o_medilab_priority_card .o_field_widget[name=priority_outcome]").should("not.be.empty");
+      cy.get(".o_field_widget[name=priority_earliest_date]").should("be.visible");
+      cy.get(".o_field_widget[name=in_time] .badge").should("be.visible");
+      cy.readRecord(order, [...ANSWERS, "priority_impact", "priority_outcome"]).then((answers) => {
+        expect(answers.priority_impact).to.equal("infeasible");
         expect(answers.in_time).to.equal("no");
-        expect(answers.in_time_reason).to.be.a("string").and.not.be.empty;
-        expect(answers.in_time_reason).not.to.match(TIME_OF_DAY);
-        hiddenNames().then((names) => names.filter(Boolean).forEach((name) => expect(answers.in_time_reason).not.to.contain(name)));
+        for (const text of [answers.in_time_reason, answers.priority_outcome]) {
+          expect(text).to.be.a("string").and.not.be.empty;
+          expect(text).not.to.match(TIME_OF_DAY);
+          hiddenNames().then((names) => names.filter(Boolean).forEach((name) => expect(text).not.to.contain(name)));
+        }
       });
     });
   });

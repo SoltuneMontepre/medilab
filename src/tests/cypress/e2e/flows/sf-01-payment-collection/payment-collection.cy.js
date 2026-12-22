@@ -1,5 +1,5 @@
 import { choose, save } from "../../../support/form";
-import { call, callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { call, callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import {
   ACCOUNTANT,
   ADMINISTRATOR,
@@ -22,6 +22,29 @@ const PAID = ["paid", "in_payment"];
 
 // The order's payment status, as sales reads it.
 const orderPaymentStatus = (orderId) => callAs(SALES, "sale.order", "read", [[orderId], ["payment_status"]]).then(([read]) => read.payment_status);
+
+// Sales records `amount` in cash against the order's payment request and the accountant verifies it.
+function recordedPayment(order, amount) {
+  callAs(SALES, "medilab.payment.collection", "create", [{ order_id: order.id, amount, method: "cash" }]).then((wizard) =>
+    callAs(SALES, "medilab.payment.collection", "action_record", [[wizard]]),
+  );
+  return callAs(ACCOUNTANT, "account.payment", "search", [
+    [
+      ["payment_request_id", "=", order.request.id],
+      ["state", "=", "draft"],
+    ],
+  ]).then((payments) => {
+    expect(payments, "recorded payment").to.have.length(1);
+    return callAs(ACCOUNTANT, "account.payment", "action_post", [payments]);
+  });
+}
+
+// Clicks a button of the open form's header that asks for confirmation, and confirms.
+function confirmButton(name) {
+  cy.get(`.o_form_view .o_statusbar_buttons button[name=${name}]:visible`).click();
+  cy.get(".modal:visible .modal-footer .btn-primary").click();
+  cy.get(".modal").should("not.exist");
+}
 
 // Clicks a button of the open form's header and waits for its dialog.
 function openDialog(button) {
@@ -121,32 +144,26 @@ describe("SF-01 Invoicing and payment collection", () => {
 
   it("TC-SF01-A1 invoices each verified installment and funds the balance once the rest arrives", () => {
     balanceOrder().then((order) => {
-      const page = `/orders/${order.id}`;
       const part = Math.floor(order.request.amount / 2);
-      cy.signInAs("customer");
-      cy.visit(page);
-      cy.get("#medilab_payment_amount").clear().type(String(part));
-      cy.get("button[name=method][value=payos]").click();
-      cy.get("#payos-pending").should("be.visible");
-      openRequestPayosLink(order.request).then((link) => {
-        expect(link.amount).to.equal(part);
-        notifyPayos(transfer(link));
-      });
+      const rest = order.request.amount - part;
+      // The customer agreed the installments with Sales, who records the first one for the accountant to verify.
+      recordedPayment(order, part);
       requestInvoices(order.request).then((invoices) => {
         expect(invoices).to.have.length(1);
         expect(invoices[0].amount_total).to.equal(part);
       });
       orderPaymentStatus(order.id).should("eq", "partial");
-      cy.visit(page);
-      cy.get("#medilab_payment_amount")
-        .invoke("val")
-        .then(Number)
-        .should("eq", order.request.amount - part);
+      // The portal asks the customer for the rest, which they pay online.
+      cy.signInAs("customer");
+      cy.visit(`/orders/${order.id}`);
       cy.get("button[name=method][value=payos]").click();
       cy.get("#payos-pending").should("be.visible");
-      openRequestPayosLink(order.request).then((link) => notifyPayos(transfer(link)));
+      openRequestPayosLink(order.request).then((link) => {
+        expect(link.amount).to.equal(rest);
+        notifyPayos(transfer(link));
+      });
       requestInvoices(order.request).should((invoices) => {
-        expect(invoices.map((invoice) => invoice.amount_total)).to.have.members([part, order.request.amount - part]);
+        expect(invoices.map((invoice) => invoice.amount_total)).to.have.members([part, rest]);
         expect(invoices.every((invoice) => invoice.amount_residual === 0)).to.equal(true);
       });
       orderPaymentStatus(order.id).should("eq", "paid");
@@ -279,11 +296,12 @@ describe("SF-01 Invoicing and payment collection", () => {
           const [year, month, date] = day.split("-");
           cy.get(".o_field_widget[name=day] input").clear().type(`${month}/${date}/${year}{enter}`);
           save();
-          cy.get(".o_field_widget[name=missing_payment_count]").should("have.text", "1");
+          cy.get(".o_field_widget[name=missing_payment_count] .o_stat_value").should("have.text", "1");
           cy.get(".o_field_widget[name=transaction_ids] .o_data_row").should("have.length", 1);
-          cy.get(".o_statusbar_buttons button[name=action_post_missing_payments]:visible").click();
-          cy.get(".o_field_widget[name=missing_payment_count]").should("have.text", "0");
-          cy.get(".o_statusbar_buttons button[name=action_lock]:visible").click();
+          confirmButton("action_post_missing_payments");
+          // The day counts no missing payment any more, so it no longer shows the count.
+          cy.get(".o_field_widget[name=missing_payment_count]").should("not.exist");
+          confirmButton("action_lock");
           cy.get(".o_statusbar_buttons button[name=action_lock]").should("not.exist");
           callAs(ACCOUNTANT, "payment.transaction", "read", [[transactionId], ["payment_id"]])
             .its("0.payment_id")
@@ -297,7 +315,7 @@ describe("SF-01 Invoicing and payment collection", () => {
     });
   });
 
-  it("TC-SF01-A7 offers Sales a PayOS QR for a bank transfer without saying PayOS is not configured", () => {
+  it("TC-SF01-A7 shows Sales the laboratory's bank transfer QR without saying PayOS is not configured", () => {
     refAs(ADMINISTRATOR, "sol_commerce.payment_provider_payos").then(({ model, id }) =>
       callAs(ADMINISTRATOR, model, "read", [[id], ["is_published"]])
         .its("0.is_published")
@@ -311,7 +329,9 @@ describe("SF-01 Invoicing and payment collection", () => {
         call("medilab.payment.collection", "fields_get", [["method"]], { attributes: ["selection"] }).then(({ method }) =>
           choose("method", new Map(method.selection).get("bank_transfer")),
         );
-        cy.get(".modal:visible button[name=action_generate_payos_qr]").should("be.visible");
+        // The laboratory has a bank account, so Sales shows its transfer QR instead of generating one with PayOS.
+        cy.get(".modal:visible .o_field_widget[name=qr_html] img[alt='Bank QR']").should("be.visible");
+        cy.get(".modal:visible button[name=action_generate_payos_qr]").should("not.exist");
         cy.get(".modal:visible .alert").should("not.exist");
       });
     });
@@ -344,10 +364,14 @@ describe("SF-01 Invoicing and payment collection", () => {
       readInvoice(invoice, ["state"]).its("state").should("eq", "posted");
       cy.signInAs("accountant");
       cy.openRecord(invoice);
-      cy.expectRefusal({
-        action: () => cy.get(".o_statusbar_buttons button[name=button_draft]:visible").click(),
-        message: "A posted invoice cannot be edited. Correct it with an adjustment invoice.",
-        read: () => readInvoice(invoice, ["state", "amount_total", "write_date"]),
+      // The posted invoice offers no Reset to Draft, and the server refuses it.
+      cy.get(".o_statusbar_buttons button[name=button_draft]").should("not.exist");
+      readInvoice(invoice, ["state", "amount_total", "write_date"]).then((before) => {
+        callRefused(invoice.model, "button_draft", [[invoice.id]]).should(
+          "eq",
+          "A posted invoice cannot be edited. Correct it with an adjustment invoice.",
+        );
+        readInvoice(invoice, ["state", "amount_total", "write_date"]).should("deep.equal", before);
       });
     });
   });

@@ -7,6 +7,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST_CORRECTOR,
     MODEL_CHANGE_REQUEST_RAISE,
     MODEL_DEPARTMENT,
+    MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERSON,
     MODEL_TEST_RESULT,
 )
@@ -56,7 +57,6 @@ class TestChangeRequestResult(ChangeRequestCase):
             .create({"requested_change": "Change the lead value to 0.006.", "reason": "The dilution was 4."})
         )
         self.assertEqual(wizard.corrector_id, self.tester)
-        self.assertEqual(wizard.corrector_department_id, self.department)
         wizard.corrector_choice_id = self.choice_of(self.other_tester, self.tester)
 
         request = self.env[MODEL_CHANGE_REQUEST].browse(wizard.action_raise()["res_id"])
@@ -64,8 +64,10 @@ class TestChangeRequestResult(ChangeRequestCase):
 
         task = self.test._testing_task()
         self.assertEqual((task.assignee_id, task.status), (self.other_tester, "assigned"))
+        version = self.env[MODEL_TEST_RESULT].browse(request.new_document_id)
+        self.assertEqual(version.entered_by_id, self.other_tester.user_id)
 
-    def test_a_tester_who_may_not_read_people_chooses_the_corrector_among_the_departments(self):
+    def test_a_tester_who_may_not_read_people_chooses_the_corrector_among_those_who_may_correct(self):
         result = self.complete()
         self.open_dialog(result, self.other_tester)
         wizard = self.open_dialog(result, self.tester)
@@ -75,12 +77,35 @@ class TestChangeRequestResult(ChangeRequestCase):
         offered = (
             self.env[MODEL_CHANGE_REQUEST_CORRECTOR]
             .with_user(self.tester.user_id)
-            .name_search("", [("department_id", "=", wizard.corrector_department_id.id)])
+            .name_search("", [("result_id", "=", result.id)])
         )
 
-        people = self.env[MODEL_PERSON].search([("department_id", "=", self.department.id)])
-        self.assertCountEqual([name for _id, name in offered], people.mapped("name"))
+        self.assertCountEqual([name for _id, name in offered], self.correctors().mapped("name"))
         self.assertEqual(wizard.corrector_choice_id.person_id, self.tester)
+
+    def test_only_people_authorized_for_the_parameter_are_offered_and_accepted_as_corrector(self):
+        result = self.complete()
+        unauthorized = self.create_person("Ta Van Khai", self.department, login="ta.van.khai")
+
+        self.open_dialog(result, self.tester)
+
+        offered = self.env[MODEL_CHANGE_REQUEST_CORRECTOR].with_user(self.tester.user_id).search([])
+        self.assertNotIn(unauthorized, offered.person_id)
+        self.assertIn(self.other_tester, offered.person_id)
+        with self.assertRaises(UserError):
+            self.env[MODEL_CHANGE_REQUEST].with_user(self.tester.user_id)._raise(
+                result._name,
+                result.id,
+                "Change the lead value to 0.006.",
+                "The dilution was 4.",
+                corrector=unauthorized,
+            )
+
+    def correctors(self):
+        """The people of the department testing the lead result who are authorized to test lead."""
+        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION]
+        people = self.env[MODEL_PERSON].search([("department_id", "=", self.department.id)])
+        return people.filtered(lambda person: authorizations._authorized(person, self.parameter))
 
     def open_dialog(self, result, person):
         return (
@@ -120,7 +145,22 @@ class TestChangeRequestResult(ChangeRequestCase):
             (task.assignee_id, task.status, task.department_id), (self.env[MODEL_PERSON], "open", self.department)
         )
 
-    def test_a_result_nobody_held_still_offers_the_departments_people(self):
+    def test_a_corrected_version_is_entered_by_whoever_takes_its_testing_task(self):
+        result = self.complete()
+        held = self.test._latest_testing_task()
+        self.env.cr.execute("UPDATE medilab_task SET assignee_id = NULL WHERE id = %s", [held.id])
+        held.invalidate_recordset(["assignee_id"])
+        request = self.raise_on(result)
+        self.sign(request)
+        version = self.env[MODEL_TEST_RESULT].browse(request.new_document_id)
+        self.assertEqual(version.entered_by_id, result.entered_by_id)
+
+        self.test._testing_task().with_user(self.other_tester.user_id).action_claim()
+
+        self.assertEqual(version.entered_by_id, self.other_tester.user_id)
+        self.assertEqual(result.entered_by_id, self.tester.user_id)
+
+    def test_a_result_nobody_held_still_offers_everyone_who_may_correct_it(self):
         result = self.complete()
         held = self.test._latest_testing_task()
         self.env.cr.execute("UPDATE medilab_task SET assignee_id = NULL WHERE id = %s", [held.id])
@@ -130,8 +170,7 @@ class TestChangeRequestResult(ChangeRequestCase):
 
         self.assertFalse(wizard.corrector_choice_id)
         offered = self.env[MODEL_CHANGE_REQUEST_CORRECTOR].with_user(self.tester.user_id).search([])
-        people = self.env[MODEL_PERSON].search([("department_id", "=", self.department.id)])
-        self.assertEqual(offered.person_id, people)
+        self.assertEqual(offered.person_id, self.correctors())
 
     def test_the_new_version_is_signed_again_and_reported_in_place_of_the_old_one(self):
         result = self.complete()

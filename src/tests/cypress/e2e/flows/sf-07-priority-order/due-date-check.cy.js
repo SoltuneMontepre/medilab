@@ -44,7 +44,7 @@ describe("Due date check", () => {
       });
       cy.wait("@kept").its("response.body.error").should("not.exist");
       cy.get(".modal").should("not.exist");
-      cy.contains(".o_form_view .alert-danger", "at risk of missing its internal due date").should("be.visible");
+      cy.contains(".o_form_view .alert", "at risk of missing its internal due date").should("be.visible");
       cy.contains(".o_field_widget[name=due_date_reason]", REASON);
       cy.readRecord(test, ["due_date_reason", "at_risk"]).should("deep.include", { due_date_reason: REASON, at_risk: true });
     });
@@ -60,7 +60,7 @@ describe("Due date check", () => {
         });
         cy.signInAs("tester");
         call("medilab.sample.test.due.date.change", "create", [values]).then((wizard) => {
-          callRefused("medilab.sample.test.due.date.change", "action_keep_at_risk", [[wizard]]).should("contain", "Only the head of the department testing");
+          callRefused("medilab.sample.test.due.date.change", "action_keep_at_risk", [[wizard]]).should("contain", "Only the Lab Head or the head of the department testing");
         });
         cy.readRecord(test, ["due_date", "due_date_reason"]).should("deep.include", { due_date: before, due_date_reason: false });
       });

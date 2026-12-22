@@ -63,7 +63,7 @@ function expectDisposed(sample, method) {
 
 describe("SF-04 Sample retention, return and disposal", () => {
   it("TC-SF04-M puts a kept sample whose retention has ended on the tester's to-do, where the tester records its disposal", () => {
-    reportedSample(SAMPLE_TYPES.domesticWater, { retainedFor: -1 }).then((sample) => {
+    reportedSample(SAMPLE_TYPES.bottledWater, { retainedFor: -1 }).then((sample) => {
       remindRetention();
       retentionTasks(sample).should((tasks) => {
         expect(tasks, "retention tasks").to.have.length(1);
@@ -146,7 +146,7 @@ describe("SF-04 Sample retention, return and disposal", () => {
   });
 
   it("TC-SF04-A3 returns a retained sample the customer asks for after its retention period, which ends as returned", () => {
-    reportedSample(SAMPLE_TYPES.domesticWater, { retainedFor: -1 }).then((sample) => {
+    reportedSample(SAMPLE_TYPES.bottledWater, { retainedFor: -1 }).then((sample) => {
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
       cy.get(RETURN).click();
@@ -174,7 +174,7 @@ describe("SF-04 Sample retention, return and disposal", () => {
   });
 
   it("TC-SF04-E3 refuses to return a retained sample before its retention period ends", () => {
-    reportedSample(SAMPLE_TYPES.domesticWater, { retainedFor: 5 }).then((sample) => {
+    reportedSample(SAMPLE_TYPES.bottledWater, { retainedFor: 5 }).then((sample) => {
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
       cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Retained");

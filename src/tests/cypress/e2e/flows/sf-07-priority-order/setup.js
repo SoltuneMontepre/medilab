@@ -1,4 +1,5 @@
-import { callAs, refAs } from "../../../support/odoo";
+import { callAs } from "../../../support/odoo";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 export const HEAD = "demo.head_of_chemistry";
@@ -9,35 +10,21 @@ function inTwoWeeks() {
   return new Date(Date.now() + 14 * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 
-// A new request whose domestic water sample is tested for lead, which Chemistry tests; its due date comes from the
-// safety margin.
+// A new request, ordered and confirmed as WF-01 does with a return date two weeks away, whose domestic water sample is
+// tested for lead, which Chemistry tests; its due date comes from the safety margin.
 export function leadTest() {
-  const ids = {};
-  refAs(RECEPTION, "sol_demo.demo_customer_an_phu").then(({ id }) => (ids.customer = id));
-  refAs(RECEPTION, "sol_demo.demo_sample_type_domestic_water").then(({ id }) => (ids.sampleType = id));
-  refAs(RECEPTION, "sol_demo.demo_test_parameter_lead").then(({ id }) => (ids.parameter = id));
-  return cy
-    .then(() =>
-      callAs(RECEPTION, "medilab.test.request", "create", [
-        {
-          customer_id: ids.customer,
-          committed_date: inTwoWeeks(),
-          sample_ids: [
-            [
-              0,
-              0,
-              {
-                customer_sample_name: `Nước khoáng đổi hạn ${Date.now()}`,
-                sample_type_id: ids.sampleType,
-                physical_state: "liquid",
-                test_ids: [[0, 0, { parameter_id: ids.parameter }]],
-              },
-            ],
-          ],
-        },
-      ]),
-    )
-    .then((requestId) => callAs(RECEPTION, "medilab.sample.test", "search", [[["sample_id.request_id", "=", requestId]]]))
+  return confirmedRequest({
+    customer: "sol_demo.demo_customer_an_phu",
+    samples: [
+      {
+        name: `Nước khoáng đổi hạn ${Date.now()}`,
+        sampleType: "sol_demo.demo_sample_type_domestic_water",
+        tests: [{ parameter: "sol_demo.demo_test_parameter_lead" }],
+      },
+    ],
+    returnDate: inTwoWeeks(),
+  })
+    .then((request) => callAs(RECEPTION, "medilab.sample.test", "search", [[["sample_id.request_id", "=", request.id]]]))
     .then(([id]) => ({ model: "medilab.sample.test", id }));
 }
 

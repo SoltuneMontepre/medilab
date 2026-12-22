@@ -2487,6 +2487,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/change_request.py:0
+msgid "A correction of a printed result is requested."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "A delivery cannot be recorded for a time still to come."
 msgstr ""
@@ -2997,6 +3003,12 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
 msgid ""
 "A retained sample is returned only once its retention period is over: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
+msgid "A result the report prints is being corrected; the report is signed once it is decided."
 msgstr ""
 
 #. module: sol_laboratory
@@ -9006,7 +9018,6 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model,name:sol_laboratory.model_hr_department
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__department_id
@@ -23516,6 +23527,7 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: code:addons/sol_laboratory/models/testing/test_result_conclusion.py:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_corrector__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__value_text
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
@@ -31558,12 +31570,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_choice_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_choice_id
 msgid "Corrector"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__corrector_department_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_department_id
-msgid "Corrector Department"
 msgstr ""
 
 #. module: sol_laboratory

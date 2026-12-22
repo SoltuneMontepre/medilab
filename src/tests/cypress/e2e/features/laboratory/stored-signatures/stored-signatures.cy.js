@@ -90,9 +90,10 @@ describe("Stored signatures", () => {
     cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
 
     cy.get("@second").then((result) => cy.openRecord(result));
-    cy.intercept("POST", "/web/dataset/call_button/**").as("again");
     cy.get(`${ACTIONS} button[name=action_request_sign]:visible`).click();
-    cy.wait("@again").its("response.body.result").should("eq", false);
+    // The tester still confirms what they send, without another code.
+    cy.contains(".modal:visible", "Confirm Your Signature").find('[name="code"]').should("not.exist");
+    cy.get('.modal:visible button[name="action_confirm"]').click();
     cy.get(".modal").should("not.exist");
     cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
   });

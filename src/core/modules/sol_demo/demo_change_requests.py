@@ -16,7 +16,8 @@ def seed_change_requests(env):
     lead = env.ref("sol_demo.demo_test_parameter_lead")
     ph = env.ref("sol_demo.demo_test_parameter_ph")
     completed = env.ref("sol_demo.demo_test_request_results").sample_ids.sorted("id")[0]
-    by_post = env.ref("sol_demo.demo_test_report_by_post").request_id.sample_ids
+    by_post_report = env.ref("sol_demo.demo_test_report_by_post")
+    by_post = by_post_report.request_id.sample_ids
     in_person = env.ref("sol_demo.demo_test_report_in_person")
 
     def raise_on(user, document, change, reason):
@@ -44,6 +45,9 @@ def seed_change_requests(env):
     rejected.with_user(lab_head).action_reject(
         "0.004 mg/L is above the method's limit of quantification of 0.002 mg/L, so the measured value stands."
     )
+    # Raising the correction made the report's prepared PDF obsolete; once it is rejected, a new one is prepared.
+    if by_post_report.candidate_ids:
+        prepare_report(env, by_post_report)
     records = [
         ("demo_change_request_requested", requested),
         ("demo_change_request_applied", applied),

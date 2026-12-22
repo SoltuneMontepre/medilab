@@ -112,13 +112,13 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
       step("The administrator adds a contact person to the subcontractor");
       cy.signInAs("administrator");
       cy.openRecord(subcontractor);
-      cy.contains(".o_form_view .o_form_statusbar button:visible", "Add a Contact Person").click();
+      cy.contains(".o_notebook .nav-link", "Contact People").click();
+      cy.contains(".o_form_view .tab-pane.active button:visible", "Add a Contact Person").click();
       cy.get(".modal:visible").within(() => {
         cy.get(".o_field_widget[name=name] input").type(name);
         cy.get("button[name=action_add]").click();
       });
       cy.get(".modal").should("not.exist");
-      cy.contains(".o_notebook .nav-link", "Contact People").click();
       cy.contains(".o_field_widget[name=contact_ids] .o_data_row", name).should("be.visible");
     });
   });

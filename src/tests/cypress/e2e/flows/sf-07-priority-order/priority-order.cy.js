@@ -1,3 +1,4 @@
+import { openTab } from "../../../support/form";
 import { call, callAs, callRefused } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { HEAD, TESTER, inEnglish, leadTest } from "./setup";
@@ -42,7 +43,7 @@ describe("Result dates and priority orders", () => {
         { sample_test_id: test.id, due_date: "2027-01-04 03:00:00", reason: "Sớm hơn một ngày" },
       ])
         .then((wizard) => callRefused("medilab.sample.test.due.date.change", "action_change", [[wizard]]))
-        .should("contain", "Only the head of the department testing");
+        .should("contain", "Only the Lab Head or the head of the department testing");
       cy.readRecord(test, ["due_date_reason"]).its("due_date_reason").should("eq", false);
     });
   });
@@ -52,8 +53,11 @@ describe("Result dates and priority orders", () => {
       cy.signInAs("sales");
       callAs("demo.sales", "sale.order", "write", [[order.id], { requested_date: inDays(60) }]);
       cy.openRecord(order);
-      cy.get(".o_field_widget[name=turnaround_days]").invoke("text").should("match", /[1-9]/);
-      cy.get(".o_field_widget[name=committed_date] input").should("not.have.value", "");
+      cy.readRecord(order, ["turnaround_days"]).its("turnaround_days").should("be.gte", 1);
+      // The timeline shows the way to the expected return date, through the standard turnaround when it decides it.
+      openTab("timeline");
+      cy.get(".o_field_widget[name=return_timeline]").should("be.visible");
+      cy.get(".o_field_widget[name=committed_date]").invoke("text").should("match", /\d/);
       callAs("demo.sales", "sale.order", "write", [[order.id], { advance_method: "cash", advance_mode: "full" }]);
       callAs("demo.sales", "sale.order", "action_send_quotation", [[order.id]]);
       cy.readRecord(order, ["requested_date", "committed_date"]).then((read) => {
@@ -73,7 +77,7 @@ describe("Result dates and priority orders", () => {
       callRefused("sale.order", "action_send_quotation", [[order.id]]).should("match", /priority|ưu tiên/i);
       cy.openRecord(order);
       cy.intercept("POST", "**/web/dataset/call_button/sale.order/action_decline_priority*").as("declinePriority");
-      cy.get(".o_statusbar_buttons button[name=action_decline_priority]:visible").click();
+      cy.get(".o_medilab_priority_card button[name=action_decline_priority]:visible").click();
       cy.wait("@declinePriority").its("response.body").should("not.have.property", "error");
       cy.readRecord(order, ["priority_request", "priority"]).should("deep.include", {
         priority_request: "declined",

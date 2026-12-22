@@ -30,6 +30,22 @@ function raiseChange(change, reason) {
   });
 }
 
+// Closes the refusal of the Request a Change dialog, then the dialog.
+function discardRefusedChange() {
+  cy.get(".o_error_dialog .btn-close").click();
+  cy.get(".o_error_dialog").should("not.exist");
+  cy.get(".modal:visible .modal-footer button.btn-secondary").click();
+  cy.get(".modal").should("not.exist");
+}
+
+// Withdraws the signed-in signer's signature from the open result, confirming what it reopens.
+function withdraw() {
+  cy.get(WITHDRAW).click();
+  cy.get(".modal:visible button[name=action_confirm]").click();
+  cy.get(".modal").should("not.exist");
+  cy.get(WITHDRAW).should("not.exist");
+}
+
 // Raises the change request on the open document and yields it, opened as Odoo opens it after raising.
 function raiseRequest(change, reason) {
   raiseChange(change, reason);
@@ -202,14 +218,12 @@ describe("SF-03 Change request on a signed document", () => {
     signedResult().then((result) => {
       cy.signInAs("head_of_chemistry");
       cy.openRecord(result);
-      cy.get(WITHDRAW).click();
-      cy.get(WITHDRAW).should("not.exist");
+      withdraw();
       cy.readRecord(result, ["status"]).its("status").should("eq", "requested");
 
       cy.signInAs("tester");
       cy.openRecord(result);
-      cy.get(WITHDRAW).click();
-      cy.get(WITHDRAW).should("not.exist");
+      withdraw();
       cy.readRecord(result, ["status", "document_version"]).should("deep.equal", {
         id: result.id,
         status: "none",
@@ -238,10 +252,9 @@ describe("SF-03 Change request on a signed document", () => {
       cy.expectRefusal({
         read,
         action: () => raiseChange(CHANGE, ""),
-        message: "Missing required fields",
+        message: "Say what to change and why.",
       });
-      cy.get(".modal:visible .o_field_widget[name=reason]").should("have.class", "o_field_invalid");
-      cy.get(".modal:visible .modal-footer button.btn-secondary").click();
+      discardRefusedChange();
 
       cy.expectRefusal({
         read,

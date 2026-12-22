@@ -10,12 +10,11 @@
                     <field name="document_id" invisible="1" />
                     <field name="can_raise" invisible="1" />
                     <field name="document_name" string="Document" />
-                    <field name="corrector_department_id" invisible="1" />
                     <field
                         name="corrector_choice_id"
                         widget="selection"
                         invisible="document_model != 'medilab.test.result'"
-                        domain="[('department_id', '=', corrector_department_id)]"
+                        domain="[('result_id', '=', document_id)]"
                         placeholder="The department's queue"
                     />
                 </group>
@@ -33,12 +32,11 @@
                             <field name="parameter_name" />
                             <field name="value_text" />
                             <field name="change" placeholder="Same as the details below" readonly="not selected" />
-                            <field name="corrector_department_id" column_invisible="1" />
                             <field
                                 name="corrector_choice_id"
                                 widget="selection"
                                 readonly="not selected"
-                                domain="[('department_id', '=', corrector_department_id)]"
+                                domain="[('result_id', '=', result_id)]"
                                 placeholder="The department's queue"
                                 width="200px"
                             />

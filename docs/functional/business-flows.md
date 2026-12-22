@@ -368,7 +368,7 @@ flowchart TD
 - **Starts from:** confirmed orders: those of customers who may not order on credit, once confirmed, and those of customers on credit whose testing is completed.
 - **Main path:** When sales confirms an order, MediLab sends the balance payment request; the customer pays it, at once or in installments, while sample collection and testing go ahead without waiting for it, and each verified payment posts its invoice and issues a receipt. The issued report reaches the customer only once the order is paid in full. For a customer allowed to order on credit, the accountant creates and e-mails the final invoice once testing is completed.
 - **Alternative paths:**
-  - SF-01-A1: The customer pays part online, then the rest; each verified part posts its invoice, and the request is funded when the parts reach its amount.
+  - SF-01-A1: The customer agrees with Sales to pay in installments; Sales records a part and the customer pays the rest online; each verified part posts its invoice, and the request is funded when the parts reach its amount.
   - SF-01-A2: Sales records a cash payment; the accountant confirms it.
   - SF-01-A3: An adjustment invoice lowers or raises what is owed; the original invoice is unchanged.
 - **Exceptions:**
@@ -463,7 +463,7 @@ flowchart TD
   - SF-03-A2: On a change request for a report, a person who may edit results ticks the results to correct in a table, with select all, and may say what to change in each and who corrects it, by default the tester who held it; each becomes a change request of its own that joins the report's, and Raise stays unavailable until one is ticked. Other people ask for a change of the report itself. The request names the document it is about.
   - SF-03-A2: Before the process is completed, signers withdraw in the reverse order they signed and the document can be edited again.
   - SF-03-A3: Correcting a result in an issued report automatically creates or links that report's open change request. Wait for its required approvals and all corrected results to be approved, then prepare a replacement draft and fresh signing task. Complete WF-06, including required digital signing and PDF storage, before issuing the replacement, marking the previous report replaced and notifying the customer.
-  - SF-03-A4: A result correction may be proposed while an initial or replacement report awaits internal or digital signing. Before applying it, stop pending signing and return the report to draft through the permitted signature withdrawals. Completed results retain their own change requests. After correction approval, create a fresh report signing task even if the request is already reported; old tasks cannot sign stale content.
+  - SF-03-A4: A result correction may be proposed while an initial or replacement report awaits internal or digital signing. Proposing it stops pending signing and returns the report to draft through the permitted signature withdrawals; the report is not signed or issued until the correction is decided, and a rejected correction gives it a fresh signing task. Completed results retain their own change requests. After correction approval, create a fresh report signing task even if the request is already reported; old tasks cannot sign stale content.
   - SF-03-A5: Quotations and orders use change requests once their process is completed.
 - **Exceptions:**
   - SF-03-E1: The chain rejects a change request; the signed document stays unchanged and the reason is kept.

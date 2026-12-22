@@ -1,6 +1,6 @@
 import { choose, save, search } from "../../../support/form";
 import { callAs, callRefused } from "../../../support/odoo";
-import { ADMIN, TESTER, approve, bookingsOf, inDays, machineFixture, notified, odooTime, release, testsOf, typed } from "./setup";
+import { ADMIN, TESTER, approve, assign, bookingsOf, inDays, machineFixture, notified, odooTime, release, testsOf, typed } from "./setup";
 
 const NO_MACHINE = "No machine can finish";
 
@@ -81,8 +81,9 @@ describe("SF-05 Machine calibration and unavailability", () => {
       setStatus(machineA, "Under repair");
       bookingsOf(fixture).should((after) => {
         expect(after, "the bookings of the three tests").to.have.length(3);
+        // The tests with a tester take their new slots at once; the other waits in the plan.
+        expect(after.map((booking) => booking.status)).to.deep.equal(["scheduled", "scheduled", "proposed"]);
         after.forEach((booking) => {
-          expect(booking.status, "back in the plan").to.equal("proposed");
           expect(booking.machine_id[0], "on the other machine").to.equal(machineB);
           expect(booking.method_id[0], "by the same method").to.equal(fixture.method);
           expect(booking.starts_at, "with a slot").to.be.a("string");
@@ -100,9 +101,8 @@ describe("SF-05 Machine calibration and unavailability", () => {
       bookingsOf(fixture).then(([replanned]) => {
         cy.signInAs("head_of_chemistry");
         openBooking(replanned.id);
-        cy.get(".o_statusbar_status .o_arrow_button_current").should("contain", "Proposed");
+        cy.get(".o_statusbar_status .o_arrow_button_current").should("contain", "Scheduled");
         cy.get(".o_field_widget[name=machine_id]").should("contain", "-B");
-        cy.get('.o_statusbar_buttons button[name="action_approve"]').should("be.visible");
       });
 
       // The repair is recorded, and putting the machine back in use is refused until a calibration or maintenance
@@ -135,6 +135,8 @@ describe("SF-05 Machine calibration and unavailability", () => {
   it("TC-SF05-A1 gives a machine without valid calibration no booking until valid calibration is recorded, and returns a booking that would end after the calibration to the plan", () => {
     machineFixture({ tests: 1, book: 0, calibrated: false }, (created) => (fixture = created)).then(() => {
       const [test] = fixture.tests;
+      // The head assigns the test to the tester, and the plan finds no slot to reserve.
+      assign(fixture, 0);
       cy.signInAs("head_of_chemistry");
       openTest(test);
       cy.get(".o_form_view .alert.alert-warning").should("contain", NO_MACHINE);
@@ -154,23 +156,16 @@ describe("SF-05 Machine calibration and unavailability", () => {
         expect(read.recommended_start).to.equal(false);
       });
 
+      // A valid calibration lets the plan reserve the test's slot on the machine.
       addService("Calibration", { date: inDays(0), due: inDays(365) });
-      callAs(TESTER, "medilab.sample.test", "read", [[test], ["outsourcing_suggested", "recommended_start"]]).then(
-        ([read]) => {
-          expect(read.outsourcing_suggested).to.equal(false);
-          expect(read.recommended_start).to.be.a("string");
-        },
-      );
-      cy.signInAs("head_of_chemistry");
-      openTest(test);
-      cy.contains(".o_form_view .alert.alert-warning", NO_MACHINE).should("not.exist");
-      cy.intercept("POST", "**/medilab.sample.test/action_approve_booking").as("approved");
-      cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("be.visible").and("be.enabled").click();
-      cy.wait("@approved").its("response.body.error").should("not.exist");
+      callAs(TESTER, "medilab.sample.test", "read", [[test], ["outsourcing_suggested"]]).its("0.outsourcing_suggested").should("eq", false);
       bookingsOf(fixture).then(([booking]) => {
         expect(booking.status).to.equal("scheduled");
         expect(booking.machine_id[0]).to.equal(fixture.machine);
       });
+      cy.signInAs("head_of_chemistry");
+      openTest(test);
+      cy.contains(".o_form_view .alert.alert-warning", NO_MACHINE).should("not.exist");
 
       // A calibration that ends before the booking returns it to the plan, still without a slot.
       cy.signInAs("administrator");
@@ -222,6 +217,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
       cy.signInAs("administrator");
       openMachine(fixture.machine);
       setMaintenanceInterval(5);
+      assign(fixture, 1);
       callRefused("medilab.sample.test", "action_approve_booking", [[waiting]]).should("contain", NO_MACHINE);
       warningLines(booking).should((lines) => {
         expect(lines.join("\n")).to.contain("calibration").and.contain("maintenance").and.contain("was repaired on");
@@ -252,26 +248,27 @@ describe("SF-05 Machine calibration and unavailability", () => {
         openMachine(fixture.machine);
         cy.get(".o_data_row").should("contain", "Maintenance");
 
-        // The bookings that overlapped the downtime are back in the plan, after it.
+        // The bookings that overlapped the downtime are planned again after it, reserved for the tests with a tester.
         bookingsOf(fixture).should((after) => {
-          expect(after).to.have.length(3);
+          expect(after.map((booking) => booking.status)).to.deep.equal(["scheduled", "scheduled", "proposed"]);
           after.forEach((booking) => {
-            expect(booking.status).to.equal("proposed");
             expect(booking.starts_at >= downtimeEnd, `${booking.starts_at} is after the downtime`).to.equal(true);
           });
         });
 
-        // The maintenance falls overdue: the plan's proposals cannot be approved.
+        // The maintenance falls overdue: the reserved bookings stay, and the waiting test gets no new booking once
+        // the head assigns it.
         setMaintenanceInterval(30);
         addService("Maintenance", { date: inDays(-100) });
-        callRefused("medilab.sample.test", "action_approve_booking", [[fixture.tests[0]]]).should("contain", NO_MACHINE);
+        assign(fixture, 2);
+        callRefused("medilab.sample.test", "action_approve_booking", [[fixture.tests[2]]]).should("contain", NO_MACHINE);
         bookingsOf(fixture).then((after) => {
-          expect(after.filter((booking) => booking.status === "scheduled")).to.be.empty;
+          expect(after.map((booking) => booking.status)).to.deep.equal(["scheduled", "scheduled", "proposed"]);
         });
 
-        // Recording its completion lifts the block, and the booking keeps clear of the downtime.
+        // Recording its completion lifts the block, and the new booking keeps clear of the downtime.
         addService("Maintenance", { date: inDays(0) });
-        approve(fixture, fixture.tests[0]).then((booking) =>
+        approve(fixture, fixture.tests[2]).then((booking) =>
           callAs(ADMIN, "medilab.machine.booking", "read", [[booking], ["starts_at"]]).then(([read]) => {
             expect(read.starts_at >= downtimeEnd, `${read.starts_at} is after the downtime`).to.equal(true);
           }),
@@ -306,7 +303,7 @@ describe("SF-05 Machine calibration and unavailability", () => {
         cy.signInAs(role);
         openTest(fixture.tests[0]);
         cy.get(".o_form_view .alert.alert-warning").should("contain", NO_MACHINE);
-        cy.get(".o_form_view .alert.alert-danger").should("contain", "at risk");
+        cy.get(".o_form_view .alert").should("contain", "at risk");
         cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
       });
       callRefused("medilab.sample.test", "action_approve_booking", [[fixture.tests[0]]]).should("contain", NO_MACHINE);
