@@ -189,6 +189,7 @@
             "sol_laboratory/static/src/master_data/location_map/*",
             "sol_laboratory/static/src/notifications/*",
             "sol_laboratory/static/src/sample_collection/handover_preview/*",
+            "sol_laboratory/static/src/sample_collection/handover_receipts/*",
             "sol_laboratory/static/src/views/control_panel/*",
             "sol_laboratory/static/src/views/form/*",
             "sol_laboratory/static/src/views/list/*",

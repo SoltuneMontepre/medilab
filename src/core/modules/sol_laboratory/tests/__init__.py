@@ -67,6 +67,7 @@ from . import (
     test_customer_profile,
     test_customer_signup,
     test_department_handover,
+    test_department_handover_receipts,
     test_department_plan,
     test_department_queue_reader,
     test_digital_signing,
