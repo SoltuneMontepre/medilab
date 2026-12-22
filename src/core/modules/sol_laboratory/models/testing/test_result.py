@@ -881,6 +881,14 @@ class TestResult(models.Model, TestResultBase):
         holder = self.sudo().sample_test_id._latest_testing_task().assignee_id
         return holder if holder in self._correctors() else holder.browse()
 
+    def _follow_corrector(self, person):
+        """A corrected version not sent yet is entered by the person who corrects it, so they book its machine, are told
+        of its rejection and are kept from approving what they entered."""
+        user = person.sudo().user_id
+        drafts = self.sudo().filtered(lambda result: result.replaces_id and result.status == STATE_NONE)
+        if user and drafts:
+            drafts.entered_by_id = user
+
     def _correctors(self):
         """The people who may correct the result: those of the department testing it who are authorized to test its
         parameter."""

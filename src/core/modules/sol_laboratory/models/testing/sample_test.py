@@ -493,11 +493,13 @@ class SampleTest(models.Model, SampleTestBase):
 
     @api.model
     def _follow_assignment(self, tasks):
-        """A test not started yet is assigned while its testing task has a person, and waits while it is in a queue."""
+        """A test not started yet is assigned while its testing task has a person, and waits while it is in a queue. A
+        corrected result not sent yet is entered by the person its testing task goes to."""
         for task in tasks.sudo().filtered_domain(self.env[MODEL_TASK]._testing_domain()):
             test = self.sudo().browse(task.document_id)
             if test.status in ("waiting", "assigned"):
                 test.status = "assigned" if task.assignee_id else "waiting"
+            test.result_ids._follow_corrector(task.assignee_id)
 
     def _latest_testing_task(self):
         """The test's latest testing task, finished or not."""
