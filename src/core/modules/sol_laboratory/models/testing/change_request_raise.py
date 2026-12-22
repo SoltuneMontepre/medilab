@@ -43,6 +43,8 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
         requested_change = fields.Text(string="Details")
         # Why the change is needed.
         reason = fields.Text()
+        # For a result: the result to change, whose people who may correct it the dialog offers.
+        result_id = fields.Many2one(MODEL_TEST_RESULT, compute="_compute_result")
         # For a result: the person chosen in the dialog to correct it, among the people who may.
         corrector_choice_id = fields.Many2one(MODEL_CHANGE_REQUEST_CORRECTOR, string="Corrector", ondelete="set null")
         # For a result: who corrects it once the request is approved; empty leaves it in the department's queue.
@@ -54,6 +56,12 @@ class ChangeRequestRaise(models.TransientModel, ChangeRequestRaiseBase):
     def _compute_corrector(self):
         for wizard in self:
             wizard.corrector_id = wizard.corrector_choice_id.person_id
+
+    @api.depends("document_model", "document_id")
+    def _compute_result(self):
+        for wizard in self:
+            is_result = wizard.document_model == MODEL_TEST_RESULT
+            wizard.result_id = self.env[MODEL_TEST_RESULT].browse(wizard.document_id if is_result else [])
 
     @api.depends("document_model", "document_id")
     def _compute_document_name(self):

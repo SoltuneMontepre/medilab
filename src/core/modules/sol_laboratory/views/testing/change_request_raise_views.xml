@@ -8,13 +8,14 @@
                 <group>
                     <field name="document_model" invisible="1" />
                     <field name="document_id" invisible="1" />
+                    <field name="result_id" invisible="1" />
                     <field name="can_raise" invisible="1" />
                     <field name="document_name" string="Document" />
                     <field
                         name="corrector_choice_id"
                         widget="selection"
                         invisible="document_model != 'medilab.test.result'"
-                        domain="[('result_id', '=', document_id)]"
+                        domain="[('result_id', '=', result_id)]"
                         placeholder="The department's queue"
                     />
                 </group>
