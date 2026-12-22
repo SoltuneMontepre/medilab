@@ -14,7 +14,7 @@ else:
 
 
 # Phiếu thu: a payment the accountant rejected gives the salesperson of its order a task to follow up with the customer,
-# with the reason, done once a new payment of the order is recorded.
+# with the reason, while the order still waits for money, done once a new payment of the order is recorded.
 class AccountPaymentFollowUp(models.Model, AccountPaymentBase):
     _inherit = MODEL_ACCOUNT_PAYMENT
 
@@ -32,13 +32,14 @@ class AccountPaymentFollowUp(models.Model, AccountPaymentBase):
 
     def _create_follow_up_task(self):
         """Give the salesperson of each rejected payment's order a task to follow up with the customer, with the reason,
-        and tell them, once. An order without a salesperson leaves the task in the Sales queue. Loading data tells
-        nobody."""
+        and tell them, once. An order without a salesperson leaves the task in the Sales queue. An order that no longer
+        waits for money, such as one that another payment already paid, gets none: no new payment would finish it.
+        Loading data tells nobody."""
         tasks = self.env[MODEL_TASK]
         actor = self.env[MODEL_PERSON]._current()
         for payment in self.sudo():
             order = payment.order_id
-            if not order or order.order_status == STATUS_CANCELLED:
+            if not order or order.order_status == STATUS_CANCELLED or not payment._leaves_money_owed():
                 continue
             if tasks._system_tasks_of(order, PAYMENT_FOLLOW_UP_ACTION):
                 continue
@@ -50,6 +51,19 @@ class AccountPaymentFollowUp(models.Model, AccountPaymentBase):
             if person and person != actor and not self.env.context.get("install_mode"):
                 for task in created:
                     tasks._tell_assignee(task)
+
+    def _leaves_money_owed(self):
+        """Whether the order of the rejected payment still has money to collect that no pending payment covers: on its
+        payment request or the final invoice of an order on credit, as Sales records a collection, or on the invoices
+        a payment outside payment requests was for."""
+        self.ensure_one()
+        payment = self.sudo()
+        if payment.order_id.can_record_collection:
+            return True
+        return not payment.payment_request_id and any(
+            move.state == "posted" and not move.currency_id.is_zero(move.amount_residual)
+            for move in payment.invoice_ids
+        )
 
     @api.model
     def _follow_up_rejected_payments(self):
