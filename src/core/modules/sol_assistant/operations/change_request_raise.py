@@ -130,9 +130,9 @@ def raised_request(env, arguments, data):
     "result.request_change",
     "Raise a change request on an approved result, with what to change and why in the person's own words; ask for "
     "both when one is missing, and never word a corrected value for them. Once approved, a new version of the result "
-    "goes to the tester who held its last testing task, or waits in its department's queue when nobody there held it, "
-    "to be corrected and sent again. A result printed on an issued report joins the report's "
-    "change request. Find the result with sample_test.read first.",
+    "goes to the tester who held its last testing task, or waits in its department's queue when nobody who may still "
+    "test it held it, to be corrected and sent again. A result printed on an issued report joins the report's change "
+    "request. Find the result with sample_test.read first.",
     {
         "type": "object",
         "properties": {

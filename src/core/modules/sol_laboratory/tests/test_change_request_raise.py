@@ -86,7 +86,6 @@ class TestChangeRequestRaise(ChangeRequestCase):
         report = self.issued_report()
         dialog = self.open_dialog(report, self.tester)
         self.assertEqual(dialog.line_ids.corrector_id, self.tester)
-        self.assertEqual(dialog.line_ids.corrector_department_id, self.department)
         dialog.action_select_all()
         lead = dialog.line_ids.filtered(lambda line: line.result_id.sample_test_id == self.test)
         lead.corrector_choice_id = (

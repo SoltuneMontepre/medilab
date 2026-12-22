@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_MAIL_MESSAGE,
     MODEL_MEASUREMENT_UNIT,
+    MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PARAMETER_METHOD,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
@@ -874,12 +875,23 @@ class TestResult(models.Model, TestResultBase):
         return version
 
     def _default_corrector(self):
-        """The tester who held the last testing task of the result's test, while they still belong to the department
-        testing it; nobody otherwise, so the correction waits in the department's queue."""
+        """The tester who held the last testing task of the result's test, while they may still correct it; nobody
+        otherwise, so the correction waits in the department's queue."""
+        self.ensure_one()
+        holder = self.sudo().sample_test_id._latest_testing_task().assignee_id
+        return holder if holder in self._correctors() else holder.browse()
+
+    def _correctors(self):
+        """The people who may correct the result: those of the department testing it who are authorized to test its
+        parameter."""
         self.ensure_one()
         test = self.sudo().sample_test_id
-        holder = test._latest_testing_task().assignee_id
-        return holder if holder and holder.department_id == test._testing_department() else holder.browse()
+        department = test._testing_department()
+        if not department:
+            return self.env[MODEL_PERSON].sudo()
+        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION]
+        people = self.env[MODEL_PERSON].sudo().search([("department_id", "=", department.id)])
+        return people.filtered(lambda person: authorizations._authorized(person, test.parameter_id))
 
     def _checked_corrector(self, corrector):
         """The person a correction of the result is assigned to: the one chosen, who belongs to the department testing
@@ -896,6 +908,7 @@ class TestResult(models.Model, TestResultBase):
                     department=department.name,
                 )
             )
+        self.env[MODEL_PARAMETER_AUTHORIZATION]._check_authorized(corrector, self.sudo().sample_test_id.parameter_id)
         return corrector
 
     def _approval_set_state(self, state):
