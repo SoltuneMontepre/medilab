@@ -10,11 +10,12 @@ from odoo.addons.sol_assistant.operations.orders import period_domain
 from odoo.addons.sol_assistant.operations.planning_changes import free_instead
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.document_reads import list_domain, value_of
-from odoo.addons.sol_assistant.services.gates.verify import RULE_BUTTON, Facts, broken_rules
+from odoo.addons.sol_assistant.services.gates.verify import RULE_BUTTON, Facts, broken_rules, checked
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of
 from odoo.addons.sol_assistant.services.lookup import TELEX_TONE
 from odoo.addons.sol_assistant.services.operations import OperationRefused, find_readable
 from odoo.addons.sol_assistant.services.parts.amounts import figures
+from odoo.addons.sol_assistant.services.parts.understand import names_a_record
 from odoo.addons.sol_assistant.services.read_specs import BY_USER
 from odoo.addons.sol_assistant.services.times import required_date, required_datetime
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
@@ -46,6 +47,22 @@ class ServiceValuesTest(TransactionCase):
         for sentence in ("Bạn chọn ngày để thực hiện kiểm tra.", "I can't do it today."):
             with self.subTest(sentence=sentence):
                 self.assertNotIn(RULE_BUTTON, broken_rules(sentence, Facts(request="")))
+
+    def test_words_pointing_at_a_record_and_ways_of_paying_name_no_record(self):
+        for text in ("đơn này", "Đơn hàng này", "báo giá này", "this order", "PayOS", "chuyển khoản", "của tôi"):
+            with self.subTest(text=text):
+                self.assertFalse(names_a_record(text))
+        for text in ("S00136", "Phạm Thị Hoa", "mẫu nước", "Công ty TNHH Nước Uống Sạch"):
+            with self.subTest(text=text):
+                self.assertTrue(names_a_record(text))
+
+    def test_a_lead_in_goes_with_the_lines_it_opens(self):
+        facts = Facts(request="")
+
+        self.assertEqual(
+            checked("Đơn còn thiếu ngày.\nTôi cần bạn chọn:\n- Ngày nào?\n- Mấy giờ?", facts)[1], "Đơn còn thiếu ngày."
+        )
+        self.assertEqual(checked("Đơn có:\n- Một dòng.\n- Ngày nào?", facts)[1], "Đơn có:\n- Một dòng.")
 
     def test_a_date_is_required_as_yyyy_mm_dd(self):
         self.assertEqual(required_date("2026-12-10"), date(2026, 12, 10))

@@ -304,6 +304,18 @@ msgstr "Thay đổi"
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Checked the schedule for the earliest pickup"
+msgstr "Đã kiểm tra lịch để tìm ngày lấy mẫu sớm nhất"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Checking the schedule for the earliest pickup"
+msgstr "Đang kiểm tra lịch để tìm ngày lấy mẫu sớm nhất"
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Claimed a task"
 msgstr "Đã nhận nhiệm vụ"
@@ -1035,6 +1047,12 @@ msgstr "Hạn chót phải được viết theo dạng YYYY-MM-DD HH:MM."
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "The laboratory used %s of its daily limit of the assistant."
 msgstr "Phòng thí nghiệm đã dùng %s giới hạn trợ lý trong ngày."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "The laboratory's schedule gives no result day for this order yet."
+msgstr "Lịch của phòng thí nghiệm chưa cho ngày trả kết quả của đơn này."
 
 #. module: sol_assistant
 #. odoo-python

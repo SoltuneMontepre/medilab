@@ -178,6 +178,9 @@ MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", 
 DAY_MONTH = re.compile(r"\b(\d{1,2})/(\d{1,2})/\d{2,4}\b|\b(\d{2})/(\d{2})\b|\bngay (\d{1,2}) thang (\d{1,2})\b")
 DAY_NAMED = re.compile(rf"\b(\d{{1,2}}) ({'|'.join(MONTHS)})[a-z]*\b|\b({'|'.join(MONTHS)})[a-z]* (\d{{1,2}})\b")
 STORED_DAY = re.compile(r"\b\d{4}-(\d{2})-(\d{2})(t)?")
+# A sentence wholly in brackets, and one that opens what follows it.
+ASIDE = re.compile(r"^\(.*\)[.!]?$")
+LEAD = re.compile(r":[\s*_]*$")
 LIST_MARK = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 
 
@@ -390,13 +393,56 @@ def sentences(text):
     return lines
 
 
+def indent_of(mark):
+    return len(mark) - len(mark.lstrip())
+
+
+def opened_by(lines, index):
+    """The lines a lead-in ending the line opens: the list under it, or else the next line with text."""
+    mark = lines[index][0]
+    opened = []
+    for following in range(index + 1, len(lines)):
+        next_mark, parts, _kept = lines[following]
+        if not parts:
+            continue
+        if not next_mark or (mark and indent_of(next_mark) <= indent_of(mark)):
+            return opened or ([] if next_mark else [following])
+        opened.append(following)
+    return opened
+
+
+def without_scraps(lines):
+    """The lines, each as its list mark, its sentences and those kept, without what a left-out sentence leaves
+    hanging: an aside in brackets right after it, and a lead-in whose every line is left out."""
+    lines = [
+        (
+            mark,
+            parts,
+            [
+                part
+                for index, part in enumerate(parts)
+                if part in kept and not (index and parts[index - 1] not in kept and ASIDE.match(part))
+            ],
+        )
+        for mark, parts, kept in lines
+    ]
+    for index in reversed(range(len(lines))):
+        mark, parts, kept = lines[index]
+        if not kept or not LEAD.search(kept[-1]):
+            continue
+        opened = opened_by(lines, index)
+        if opened and not any(lines[following][2] for following in opened):
+            lines[index] = (mark, parts, kept[:-1])
+    return lines
+
+
 def checked(text, facts, kept_rules=()):
-    """The rules the text breaks, and the text without MediLab's working notes and the sentences that break one,
-    other than `kept_rules`."""
+    """The rules the text breaks, and the text without MediLab's working notes, the sentences that break one, other
+    than `kept_rules`, and what they leave hanging."""
     lines = sentences(WORKING_NOTES.sub("", text))
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
-    kept_lines = []
+    checked_lines = []
     for mark, parts in lines:
         kept = []
         for sentence in parts:
@@ -404,8 +450,8 @@ def checked(text, facts, kept_rules=()):
             broken.update(rules)
             if not set(rules) - set(kept_rules):
                 kept.append(sentence)
-        if kept or not parts:
-            kept_lines.append(mark + " ".join(kept))
+        checked_lines.append((mark, parts, kept))
+    kept_lines = [mark + " ".join(kept) for mark, parts, kept in without_scraps(checked_lines) if kept or not parts]
     return sorted(broken), "\n".join(kept_lines).strip()
 
 
