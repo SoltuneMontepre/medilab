@@ -91,11 +91,14 @@ class SaleOrder(models.Model, SaleOrderBase):
     @api.model
     def _get_view(self, view_id=None, view_type="form", **options):
         """Make the order form read-only, and hide its actions but Claim and Create Invoice, on an order the user may
-        not change. A field the model makes read-only, such as a computed answer, stays read-only."""
+        not change. A field the model makes read-only, such as a computed answer, stays read-only. A required field asks
+        only the users who may fill it in, as an empty one would stop the others from claiming the order."""
         arch, view = super()._get_view(view_id, view_type, **options)
         if view_type != "form":
             return arch, view
         for node in arch.xpath("//sheet//field[not(ancestor::field)]"):
+            if node.get("required"):
+                node.set("required", f"({node.get('required')}) and order_can_edit")
             field = self._fields.get(node.get("name"))
             if node.get("readonly") is None and field is not None and field.readonly:
                 continue

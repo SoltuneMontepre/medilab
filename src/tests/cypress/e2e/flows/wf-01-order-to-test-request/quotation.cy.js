@@ -198,6 +198,24 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
     });
   });
 
+  it("lets sales claim an order without a pickup day and then choose one when no results date is requested", () => {
+    orderAt("submitted").then((order) => {
+      callAs("demo.head_of_sales", "sale.order", "write", [[order.id], { expected_collection_date: false, requested_date: false }]);
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      cy.get(".o_statusbar_buttons button[name=action_claim]:visible").click();
+      cy.get(".o_statusbar_buttons button[name=action_send_quotation]").should("be.visible");
+      cy.readRecord(order, ["order_status"]).its("order_status").should("equal", "claimed");
+
+      cy.get(".o_field_widget[name=expected_collection_date]").find("input, button").first().click();
+      cy.get(".o_datetime_picker .o_next").click();
+      // The Wednesday of the month's second week.
+      cy.get(".o_datetime_picker .o_date_item_cell").eq(9).should("be.enabled").click();
+      save();
+      cy.readRecord(order, ["expected_collection_date"]).its("expected_collection_date").should("be.a", "string");
+    });
+  });
+
   it("TC-F07-01 saves an order as a template", () => {
     const name = `Kiểm tra nước định kỳ ${Date.now()}`;
     orderAt("claimed").then((order) => {
