@@ -3,12 +3,15 @@ from typing import TYPE_CHECKING
 
 from odoo import api, models
 
-from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.models import MODEL_CANCELLATION_REQUEST, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     QUOTATION_ACCEPTED,
     QUOTATION_DECLINED,
+    QUOTATION_EXPIRED,
     QUOTATION_SENT,
     STATUS_CANCELLED,
+    STATUS_CLAIMED,
+    STATUS_COMPLETED,
     STATUS_CONFIRMED,
     STATUS_SUBMITTED,
 )
@@ -17,8 +20,10 @@ from odoo.addons.sol_commerce.constants.tasks import (
     COLLECTION_START_TRIGGER,
     CONFIRMATION_ACTION,
     CONFIRMATION_TRIGGER,
+    FINAL_INVOICE_ACTION,
     FOLLOW_UP_ACTION,
     FOLLOW_UP_TRIGGER,
+    PAYMENT_FOLLOW_UP_ACTION,
     QUOTATION_ACTION,
     QUOTATION_APPROVAL_ACTION,
     QUOTATION_TRIGGER,
@@ -38,14 +43,16 @@ SALESPERSON_ACTIONS = (
     REVISION_ACTION,
     CONFIRMATION_ACTION,
     COLLECTION_START_ACTION,
+    PAYMENT_FOLLOW_UP_ACTION,
 )
 # Set while Sales confirms orders.
 CONFIRMING_CONTEXT = "medilab_confirming_order"
 
 
 # Đơn Hàng: the tasks that keep an order on its salesperson's to-do list from the sales queue until its sample collection
-# starts: the quotation, its follow-up while the customer answers, its revision after a decline, the confirmation of the
-# accepted order and the start of its sample collection.
+# starts: the quotation, its follow-up while the customer answers or after it runs out, its revision after a decline or
+# when Sales revises it, the confirmation of the accepted order, the start of its sample collection and the follow-up of
+# a rejected payment. Cancelling or completing the order settles its open cancellation request.
 class SaleOrder(models.Model, SaleOrderBase):
     _inherit = MODEL_SALE_ORDER
 
@@ -70,8 +77,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         elif status == STATUS_CONFIRMED:
             self.env[MODEL_TASK]._close_for_document(self, CONFIRMATION_ACTION)
         elif status == STATUS_CANCELLED:
-            for action in (*SALESPERSON_ACTIONS, QUOTATION_APPROVAL_ACTION):
+            for action in (*SALESPERSON_ACTIONS, QUOTATION_APPROVAL_ACTION, FINAL_INVOICE_ACTION):
                 self.env[MODEL_TASK]._cancel_for_document(self, action)
+            self.env[MODEL_CANCELLATION_REQUEST]._settle_for_cancelled_orders(self)
+        elif status == STATUS_COMPLETED:
+            self.env[MODEL_CANCELLATION_REQUEST]._settle_for_completed_orders(self)
         return result
 
     def _send_quotation(self):
@@ -79,12 +89,19 @@ class SaleOrder(models.Model, SaleOrderBase):
         tasks = self.env[MODEL_TASK]
         tasks._close_for_document(self, QUOTATION_ACTION)
         tasks._close_for_document(self, REVISION_ACTION)
+        # A quotation sent without the approval it was asked for no longer waits on it.
+        tasks._cancel_for_document(self, QUOTATION_APPROVAL_ACTION)
         self._create_follow_up_task()
         return quotation
 
     def action_revise_quotation(self):
+        """Sales revising a quotation on their own, also one accepted but not feasible to confirm, gives them the task to
+        send the revision in place of the follow-up and the confirmation."""
         result = super().action_revise_quotation()
-        self.env[MODEL_TASK]._close_for_document(self, FOLLOW_UP_ACTION)
+        tasks = self.env[MODEL_TASK]
+        tasks._close_for_document(self, FOLLOW_UP_ACTION)
+        tasks._cancel_for_document(self, CONFIRMATION_ACTION)
+        self._create_revision_task()
         return result
 
     def action_confirm_order(self):
@@ -124,11 +141,11 @@ class SaleOrder(models.Model, SaleOrderBase):
                 tasks._create_for_event(QUOTATION_TRIGGER, order)
 
     def _create_follow_up_task(self):
-        """Give the salesperson of each order whose quotation waits for the customer a task due at its payment
-        deadline, once."""
+        """Give the salesperson of each order whose quotation waits for the customer, or ran out unanswered, a task due
+        at its payment deadline, once."""
         for order in self.sudo():
             quotation = order._latest_quotation()
-            if quotation.status != QUOTATION_SENT or order.state != "sent":
+            if quotation.status not in (QUOTATION_SENT, QUOTATION_EXPIRED) or order.state != "sent":
                 continue
             order._create_salesperson_task(FOLLOW_UP_TRIGGER, FOLLOW_UP_ACTION, deadline=order.payment_deadline)
 
@@ -143,12 +160,19 @@ class SaleOrder(models.Model, SaleOrderBase):
             elif status == QUOTATION_DECLINED:
                 order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
 
+    def _create_revision_task(self):
+        """Give the salesperson of each claimed order sent back to draft for a revision the task to send it, once."""
+        for order in self.sudo().filtered(
+            lambda item: item.state == "draft" and item.order_status == STATUS_CLAIMED and bool(item._latest_quotation())
+        ):
+            order._create_salesperson_task(REVISION_TRIGGER, REVISION_ACTION)
+
     def _hand_off_funded_advance(self):
         """Keep each order whose advance the accountant verified on its salesperson's to-do list.
 
         Accepting the quotation normally hands the order over, but it does nothing for an order that was sent back to
-        draft for a revision, and the order is left with no open task. Such an order gets the task its state calls for:
-        to send the revised quotation, or to confirm the order."""
+        draft for a revision. Such an order without an open task gets the task its state calls for: to send the revised
+        quotation, or to confirm the order."""
         for order in self.sudo().filtered(lambda item: item.order_status not in (STATUS_CONFIRMED, STATUS_CANCELLED)):
             tasks = self.env[MODEL_TASK]
             if any(tasks._system_tasks_of(order, action) for action in SALESPERSON_ACTIONS):

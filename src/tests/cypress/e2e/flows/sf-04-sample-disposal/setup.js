@@ -94,7 +94,8 @@ export function extraHandedOver() {
     .then(() => receiveAs(STAFF, [sample.id], "good", { count: 2 }))
     .then(() => sample);
 }
-// The daily job that puts the samples whose retention ends soon or has ended on their department's to-do.
+// The daily job that puts the samples waiting for disposal on their department's to-do: kept samples whose retention
+// ends soon or has ended, reported samples that are not kept and cancelled samples that reached the laboratory.
 export function remindRetention() {
   return refAs(ADMINISTRATOR, "sol_laboratory.ir_cron_sample_retention_reminders").then(({ id }) =>
     callAs(ADMINISTRATOR, "ir.cron", "method_direct_trigger", [[id]]),

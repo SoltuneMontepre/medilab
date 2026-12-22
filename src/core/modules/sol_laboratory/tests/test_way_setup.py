@@ -1,11 +1,13 @@
 from odoo.tests import tagged
 
 from .common import WAY_DURATION, MasterDataCase
+from odoo.addons.sol_laboratory.constants.catalog import DEFAULTS_CHECKED, DEFAULTS_CHECKED_BY_PARAMETER
 from odoo.addons.sol_laboratory.constants.feasibility import CAUSE_NO_DURATION, CAUSE_NOBODY_AUTHORIZED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_METHOD,
     MODEL_PARAMETER_AUTHORIZATION,
+    MODEL_PARAMETER_METHOD,
     MODEL_PERSON,
     MODEL_SAMPLE_TYPE,
     MODEL_TASK,
@@ -90,3 +92,21 @@ class TestWaySetup(MasterDataCase):
 
         self.assertFalse(self.pair._ask_setup("S00001"))
         self.assertFalse(self.open_tasks())
+
+    def test_archiving_the_way_cancels_its_setup_task(self):
+        self.pair._ask_setup("S00001")
+        task = self.open_tasks()
+
+        # Archived from its parameter, which checks the defaults of the sample types the way is offered on.
+        self.pair.with_context({DEFAULTS_CHECKED_BY_PARAMETER: DEFAULTS_CHECKED}).action_archive()
+
+        self.assertEqual(task.status, "cancelled")
+
+    def test_a_setup_task_left_open_for_an_archived_way_is_cancelled(self):
+        self.pair._ask_setup("S00001")
+        task = self.open_tasks()
+        self.archive_in_use(self.pair)
+
+        self.env[MODEL_PARAMETER_METHOD]._cancel_archived_setup()
+
+        self.assertEqual(task.status, "cancelled")

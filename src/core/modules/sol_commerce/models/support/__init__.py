@@ -6,4 +6,5 @@ from . import (
     support_request,
     support_request_mobile,
     support_request_report,
+    task,
 )

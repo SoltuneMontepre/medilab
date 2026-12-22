@@ -19,7 +19,7 @@ After the final approval, the prepared PDF is digitally signed when signing is o
 
 With digital signing on, signing asks for no authenticator code: the PDF goes straight to VNPT SmartCA, and on Medilab Mobile the VNPT SmartCA app opens on the signing. Only when VNPT SmartCA fails, because it cannot be reached, does not answer in time, answers an error or the laboratory has no valid certificate, are you asked for a code of your signing authenticator, unless you gave one in the last minutes. The report is then issued at once with your signature in MediLab and no digital signature, and it is not digitally signed later; the audit trail records VNPT SmartCA's error. A signing the certificate holder refused in the VNPT SmartCA app, or did not confirm there in time, asks for no code: the approvals are kept and the report stays Pending Digital Signing until signing is retried.
 
-A report already Pending Digital Signing can be issued the same way on the web with **Issue with Signing Code**, beside **Retry Digital Signing**, unless its signing waits in the VNPT SmartCA app or the holder refused it there.
+A report already Pending Digital Signing can be issued the same way on the web with **Issue with Signing Code**, beside **Retry Digital Signing**, unless its signing waits in the VNPT SmartCA app or the holder refused it there. Its signing task stays in your to-do list until the report is issued.
 
 On Medilab Mobile you can view the PDF, sign, and reject with a reason and the results to check again.
 

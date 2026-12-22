@@ -1,6 +1,7 @@
 from . import (
     cancellation_request,
     committed_date_change,
+    customer,
     customer_sales_terms,
     machine_booking_replan,
     operations_board,

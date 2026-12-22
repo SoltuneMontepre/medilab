@@ -62,7 +62,7 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
 
     def _cancel_unneeded_receipts(self):
         """Cancel the receipt tasks of the handovers still delivering whose department no longer needs the sample: it
-        is cancelled, or none of its tests the department does is still open."""
+        is cancelled, or so is every test of it the department does."""
         unneeded = self.sudo().filtered(lambda handover: not handover.received_at and not handover._sample_needed())
         if unneeded:
             self.env[MODEL_TASK]._cancel_for_document(unneeded, RECEIVE_ACTION)
@@ -78,10 +78,9 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
     @api.model
     def _cancel_stuck_receipt_tasks(self):
         """Cancel the open receipt tasks of the handovers whose department no longer needs the sample."""
-        tasks = self.env[MODEL_TASK].sudo().search(
-            self.env[MODEL_TASK]._system_tasks_domain(MODEL_SAMPLE_HANDOVER, RECEIVE_ACTION)
-        )
-        self.sudo().browse(set(tasks.mapped("document_id"))).exists()._cancel_unneeded_receipts()
+        tasks = self.env[MODEL_TASK]
+        open_tasks = tasks.sudo().search(tasks._system_tasks_domain(MODEL_SAMPLE_HANDOVER, RECEIVE_ACTION))
+        self.sudo().browse(set(open_tasks.mapped("document_id"))).exists()._cancel_unneeded_receipts()
 
     def _mobile_opened(self):
         """Medilab Mobile opens a handover, such as its receipt task's document, on its sample, where the department

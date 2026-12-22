@@ -87,10 +87,12 @@ class TestResultInterruption(models.Model, TestResultInterruptionBase):
         unless one is open."""
         tasks = self.env[MODEL_TASK]
         waiting = self.sudo().filtered(
-            lambda result: result.is_interrupted
-            and not result.interruption_assessment
-            and result.status == STATE_NONE
-            and result.sample_test_id.status != "cancelled"
+            lambda result: (
+                result.is_interrupted
+                and not result.interruption_assessment
+                and result.status == STATE_NONE
+                and result.sample_test_id.status != "cancelled"
+            )
         )
         for result in waiting:
             department = result.sample_test_id._testing_department()

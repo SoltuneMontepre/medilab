@@ -196,7 +196,9 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
     @api.model
     def _open_missing_review_tasks(self):
         """Give the heads the tasks of the overruns already waiting for their review without one."""
-        self.sudo().search([("overrun_state", "=", "awaiting_review"), ("status", "=", "in_progress")])._open_review_task()
+        self.sudo().search(
+            [("overrun_state", "=", "awaiting_review"), ("status", "=", "in_progress")]
+        )._open_review_task()
 
     def _notify_overrun_reported(self):
         """Tell the head of the department what the tester reported, for review."""
