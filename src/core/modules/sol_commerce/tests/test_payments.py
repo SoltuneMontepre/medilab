@@ -135,6 +135,24 @@ class TestPayments(InvoicingCase):
 
         self.assertEqual(task.status, "done")
 
+    def test_rejecting_a_payment_of_a_paid_invoice_gives_no_follow_up(self):
+        paid = self.pay(self.invoice.amount_residual)
+        duplicate = self.pay(self.invoice.amount_residual)
+        paid.action_post()
+        duplicate.rejection_reason = "The first transfer already paid it"
+        duplicate.action_reject_payment()
+
+        order = self.invoice.order_id
+        self.assertFalse(
+            self.env[MODEL_TASK].search(
+                [
+                    ("document_model", "=", order._name),
+                    ("document_id", "=", order.id),
+                    ("action", "=", "record_payment"),
+                ]
+            )
+        )
+
     def test_a_rejection_that_left_an_activity_gets_its_follow_up_once(self):
         payment = self.pay(1_000_000)
         payment.rejection_reason = "Not received"

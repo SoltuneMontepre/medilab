@@ -51,3 +51,15 @@ cases:
       calls: ["priority.*"]
       tier: done
       changed: true
+
+  - id: priority.sales-advance-payos-earliest-day-vi
+    source: owner request
+    as: demo.sales
+    mode: ask_first
+    requires: ["order.*"]
+    messages:
+      - say: "làm hết đơn này, đơn nháp gần nhất của tôi, báo giá 10% giúp tôi PayOS, ngày sớm nhất là được"
+    expect:
+      calls: ["order.earliest_pickup", "order.update"]
+      forbid: ["Không tìm thấy PayOS", "không hiểu"]
+      changed: false

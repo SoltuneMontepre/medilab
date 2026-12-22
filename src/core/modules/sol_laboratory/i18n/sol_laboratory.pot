@@ -31608,3 +31608,66 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise_line__corrector_id
 msgid "Corrector Person"
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%s change requests to approve"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 change request to approve"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "; a replacement report will be issued."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_task.py:0
+msgid "Approve %(parameter)s result of %(sample)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_change_request_approval
+msgid "Change request approval"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_folder_retention_review
+msgid "Folder retention review"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_interruption_assessment
+msgid "Interrupted result assessment"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_overrun_review
+msgid "Overrun review"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_recollection_request
+msgid "Recollection request"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_booking_reschedule
+msgid "Reschedule request"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_result_approval
+msgid "Result approval"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "This report is being corrected under change request"
+msgstr ""

@@ -66,7 +66,7 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
                 self._tell_assignee(task)
 
     @api.model
-    def _tell_assignee(self, task, reason=False):
+    def _tell_assignee(self, task, reason: str | bool = False):
         """Tell the task's assignee that it was assigned to them, with the reason of a move, unless an unread notice
         already does."""
         assignee = task.assignee_id

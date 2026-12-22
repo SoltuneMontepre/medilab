@@ -127,6 +127,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/task.py:0
+#: code:addons/sol_commerce/models/support/task.py:0
 msgid "%s is already claimed."
 msgstr "%s đã có người nhận."
 
@@ -185,6 +186,7 @@ msgstr "%s được thử tại phòng thí nghiệm nên không có chi phí th
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/task.py:0
+#: code:addons/sol_commerce/models/support/task.py:0
 msgid "%s waits in a queue you do not belong to."
 msgstr "%s đang chờ trong hàng đợi mà bạn không thuộc về."
 
@@ -2665,6 +2667,7 @@ msgstr "Tiền tệ"
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
 #: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+#: model:ir.model,name:sol_commerce.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__customer_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__partner_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__customer_id
@@ -3105,6 +3108,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__display_name
@@ -3784,6 +3788,7 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__id
@@ -5724,8 +5729,6 @@ msgid "Payment recorded; pending accounting confirmation."
 msgstr "Đã ghi nhận thanh toán; đang chờ kế toán xác nhận."
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: model:mail.message.subtype,name:sol_commerce.event_payment_rejected
 msgid "Payment rejected"
 msgstr "Thanh toán bị từ chối"
@@ -10647,6 +10650,32 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Report Issue"
 msgstr "Báo sự cố"
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_duplicate_customer_review
+msgid "Duplicate customer review"
+msgstr "Rà soát khách hàng trùng lặp"
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_final_invoice
+msgid "Final invoice"
+msgstr "Hóa đơn cuối"
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_payment_follow_up
+msgid "Payment follow-up"
+msgstr "Theo dõi thanh toán"
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_support_request_waiting
+msgid "Support request to take"
+msgstr "Yêu cầu hỗ trợ chờ nhận xử lý"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/cancellation_request.py:0
+msgid "The order is completed, so it can no longer be cancelled."
+msgstr "Đơn hàng đã hoàn thành nên không hủy được nữa."
 
 #~ msgid "%s working days"
 #~ msgstr "%s ngày làm việc"

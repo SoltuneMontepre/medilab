@@ -191,6 +191,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/task.py:0
+#: code:addons/sol_commerce/models/support/task.py:0
 msgid "%s is already claimed."
 msgstr ""
 
@@ -277,6 +278,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/task.py:0
+#: code:addons/sol_commerce/models/support/task.py:0
 msgid "%s waits in a queue you do not belong to."
 msgstr ""
 
@@ -3021,6 +3023,7 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: code:addons/sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml:0
 #: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+#: model:ir.model,name:sol_commerce.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__customer_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__partner_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__customer_id
@@ -3537,6 +3540,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__display_name
@@ -4275,6 +4279,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_change_request_raise__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__id
@@ -6374,8 +6379,6 @@ msgid "Payment recorded; pending accounting confirmation."
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: model:mail.message.subtype,name:sol_commerce.event_payment_rejected
 msgid "Payment rejected"
 msgstr ""
@@ -10324,4 +10327,30 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_duplicate_customer_review
+msgid "Duplicate customer review"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_final_invoice
+msgid "Final invoice"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_payment_follow_up
+msgid "Payment follow-up"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_support_request_waiting
+msgid "Support request to take"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/cancellation_request.py:0
+msgid "The order is completed, so it can no longer be cancelled."
 msgstr ""

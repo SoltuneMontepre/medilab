@@ -79,7 +79,7 @@ stateDiagram-v2
 Rules:
 
 - **Incoming only.** A payment is money received from a customer, against one payment request or the final invoice of a customer on credit. A payment for neither cannot be confirmed. Choosing the request or invoice fills in the customer and the amount still owed; the method picks the cash or bank journal.
-- **Rejection.** The accountant rejects a pending payment from a dialog that identifies the payment, explains that the amount owed stays the same and asks for the reason. A reported payment can be rejected before its receipt time is verified. The payment shows the reason once rejected. Rejecting it gives the order's salesperson a Payment follow-up task with the reason, due 24 elapsed hours later, to follow up with the customer, or leaves the task in the queue of the Sales role when the order has no salesperson. The task is done once a new payment of the order is recorded, and cancelled when the order is cancelled.
+- **Rejection.** The accountant rejects a pending payment from a dialog that identifies the payment, explains that the amount owed stays the same and asks for the reason. A reported payment can be rejected before its receipt time is verified. The payment shows the reason once rejected. Rejecting it, while the order still has money to collect that no other pending payment covers, gives the order's salesperson a Payment follow-up task with the reason, due 24 elapsed hours later, to follow up with the customer, or leaves the task in the queue of the Sales role when the order has no salesperson; a payment rejected because another one already paid the order gives none. The task is done once a new payment of the order is recorded, and cancelled when the order is cancelled.
 - **Reference.** A pending payment shows its reference as Reference, beside the payment method, and in the Payments list. For a bank transfer it is the reference sales entered; for cash it is the quotation code.
 - **Partial payments.** A payment can be less than the amount due; the invoice is then partially paid and the remaining amount stays open. A payment cannot exceed the remaining amount.
 - **Payment status.** Every order shows not paid, partially paid or paid, calculated from its confirmed payments against the order total.
@@ -91,7 +91,7 @@ Rules:
 Acceptance criteria:
 
 - A payment recorded by sales does not change the payment status until the accountant confirms it.
-- A rejected payment leaves the payment request or invoice as it was and gives the salesperson a Payment follow-up task with the reason.
+- A rejected payment leaves the payment request or invoice as it was and gives the salesperson a Payment follow-up task with the reason, unless nothing is left to collect.
 - A repeated gateway notification for the same payment is ignored.
 - A payment larger than the remaining amount is refused.
 

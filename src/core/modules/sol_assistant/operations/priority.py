@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.services.operations import assistant_operation, f
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
 from odoo.addons.sol_assistant.services.times import localized
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_REQUEST
 
 # E-commerce's models, named by their model since the assistant does not depend on E-commerce.
 MODEL_SALE_ORDER = "sale.order"
@@ -87,6 +88,9 @@ _lt = LazyTranslate(__name__)
 # The model methods and fields the handlers rely on, which the assistant's self-check looks for.
 USES = [
     *((MODEL_SALE_ORDER, name) for name in (*FEASIBILITY_FIELDS, *PRIORITY_FIELDS)),
+    *((MODEL_SALE_ORDER, name) for name in ("turnaround_days", "_test_items", "_test_ways", "_collection_start")),
+    *((MODEL_TEST_REQUEST, name) for name in ("_date_after_working_days", "_earliest_return")),
+    (MODEL_SAMPLE_TEST, "_local_day"),
     *((MODEL_PRIORITY_REVIEW, name) for name in (*REVIEW_FIELDS, "move_ids")),
     *((MODEL_PRIORITY_REVIEW_MOVE, name) for name in CHANGE_FIELDS),
 ]
@@ -159,6 +163,41 @@ def order_feasibility(env, arguments):
             "earliest_return_date": day(values["preempted_earliest_date"]),
             "note": values["preempted_no_date_note"] or "",
         },
+    }
+
+
+@assistant_operation(
+    "order.earliest_pickup",
+    "The earliest day the samples of an order can be picked up or brought in, and the day its results would be ready: "
+    "the schedule is simulated for every test of the order from that day, with the testers, machines and rooms the "
+    "work needs. Call it when the person leaves the pickup or drop-off day to you, such as 'the earliest day is fine', "
+    "then set that day with order.update in the same turn. It changes and reserves nothing.",
+    ORDER_ARGUMENTS,
+    TIER_READ,
+    category="priority-orders",
+    label=_lt("Checking the schedule for the earliest pickup"),
+    done_label=_lt("Checked the schedule for the earliest pickup"),
+    available=commerce,
+    records=lambda env, arguments, data: [env[MODEL_SALE_ORDER].browse(data["id"])],
+)
+def earliest_pickup(env, arguments):
+    order = find_readable(env, MODEL_SALE_ORDER, arguments["order_id"])
+    # sudo: the working calendar and the laboratory's bookings, of which only the two days are answered.
+    planned = order.sudo()
+    requests = planned.env[MODEL_TEST_REQUEST]
+    today = planned.env[MODEL_SAMPLE_TEST]._local_day(fields.Datetime.now())
+    pickup = requests._date_after_working_days(today, 1)
+    items = [(key, way) for key, way, _sample_type in planned._test_items()]
+    estimate = requests._earliest_return(
+        planned._test_ways(), planned._collection_start(pickup), planned.turnaround_days, strict=True, items=items
+    )
+    ready = estimate["date"] if items else False
+    return {
+        "id": order.id,
+        "name": order.name,
+        "earliest_pickup_day": day(pickup),
+        "results_ready_on": day(ready),
+        "note": "" if ready else env._("The laboratory's schedule gives no result day for this order yet."),
     }
 
 
