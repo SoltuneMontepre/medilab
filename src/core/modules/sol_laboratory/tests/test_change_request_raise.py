@@ -132,7 +132,9 @@ class TestChangeRequestRaise(ChangeRequestCase):
         dialog = self.open_dialog(result, self.tester)
         arch = etree.fromstring(dialog.get_view()["arch"])
         # The web client sends a many2one reference as an object, so the list cannot be filtered by the document.
-        domain = arch.xpath("//form/group/field[@name='corrector_choice_id']")[0].get("domain")
+        field = arch.find("group/field[@name='corrector_choice_id']")
+        self.assertIsNotNone(field)
+        domain = field.get("domain") if field is not None else None
 
         self.assertEqual(dialog.result_id, result)
         self.assertEqual(domain, "[('result_id', '=', result_id)]")
