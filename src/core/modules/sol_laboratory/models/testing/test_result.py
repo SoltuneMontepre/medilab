@@ -885,7 +885,7 @@ class TestResult(models.Model, TestResultBase):
         """A corrected version not sent yet is entered by the person who corrects it, so they book its machine, are told
         of its rejection and are kept from approving what they entered."""
         user = person.sudo().user_id
-        drafts = self.sudo().filtered(lambda result: result.replaces_id and result.status == STATE_NONE)
+        drafts = self.sudo().filtered(lambda result: bool(result.replaces_id) and result.status == STATE_NONE)
         if user and drafts:
             drafts.entered_by_id = user
 
