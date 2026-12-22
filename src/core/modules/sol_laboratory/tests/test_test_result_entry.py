@@ -157,8 +157,8 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         views = self.as_person(self.env[MODEL_TEST_RESULT], self.tester).get_views([(False, "form")])
         form = etree.fromstring(views["views"]["form"]["arch"])
 
-        self.assertEqual({node.get("invisible") for node in form.xpath("//field[@name='value_decimals']")}, {"1"})
-        self.assertFalse(form.xpath("//label[@for='value_decimals']"))
+        self.assertEqual({node.get("invisible") for node in form.iterfind(".//field[@name='value_decimals']")}, {"1"})
+        self.assertIsNone(form.find(".//label[@for='value_decimals']"))
 
     def test_a_result_not_detected_shows_the_text_the_system_writes(self):
         result = self.enter(value=False, result_kind="not_detected")
