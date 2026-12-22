@@ -157,7 +157,8 @@ class TestResult(models.Model, TestResultBase):
         # Number the tester read in the unit, stored exactly, also below the LOQ or LOD; empty until the tester enters it,
         # which is not zero, and for a descriptive result or a result reported below a limit without a reading.
         value = NullableFloat(min_display_digits=1)
-        # Decimals the value shows, such as 3 for 0.010; copied from the way of testing and correctable by the tester.
+        # Decimals the value shows at least, such as 3 for 0.010: copied from the way of testing, or the decimals the
+        # number was typed with on Medilab Mobile, through the assistant or, when more, on the subcontractor portal.
         value_decimals = fields.Integer(
             string="Decimals", compute="_compute_value_decimals", store=True, readonly=False
         )

@@ -126,16 +126,16 @@
         "en": ["change the decimals of the result", "show more decimal places", "the result shows too few digits"],
         "vi": ["đổi số chữ số thập phân", "doi so chu so thap phan", "thêm chữ số thập phân cho kết quả", "them chu so thap phan cho ket qua"]
       },
-      "target": {"kind": "field", "name": "value_decimals"},
+      "target": {"kind": "field", "name": "value"},
       "conditions": {
         "states": ["none"],
         "permission": "edit",
         "who": "Whoever may edit results, on a draft result",
-        "other": "Between 0 and 15; it starts from the way of testing on the sample type."
+        "other": "Type the value with every decimal read. It shows at least the decimals of the way of testing on the sample type, up to 15."
       },
       "roles": ["tester", "head-of-department"],
-      "result": "The result is shown and printed with that many decimals.",
-      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py"],
+      "result": "The result is shown and printed with the decimals of its way of testing, or with every decimal typed when the value has more.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py:_shown_decimals"],
       "verified": false,
       "operation": ""
     },
