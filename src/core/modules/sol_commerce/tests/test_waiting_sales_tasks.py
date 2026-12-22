@@ -142,6 +142,6 @@ class TestWaitingSalesTasks(SupportCase):
         order.sudo()._set_status("completed")
 
         self.assertEqual(request.status, "declined")
-        self.assertIn("completed", request.reply)
+        self.assertIn("completed", request.reply or "")
         self.assertEqual(task.status, "cancelled")
         self.assertTrue(order.message_ids.filtered(lambda message: "declined" in (message.body or "")))

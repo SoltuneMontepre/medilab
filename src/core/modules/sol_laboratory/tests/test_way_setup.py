@@ -98,7 +98,7 @@ class TestWaySetup(MasterDataCase):
         task = self.open_tasks()
 
         # Archived from its parameter, which checks the defaults of the sample types the way is offered on.
-        self.pair.with_context({DEFAULTS_CHECKED_BY_PARAMETER: DEFAULTS_CHECKED}).action_archive()
+        self.pair.with_context(**{DEFAULTS_CHECKED_BY_PARAMETER: DEFAULTS_CHECKED}).action_archive()
 
         self.assertEqual(task.status, "cancelled")
 

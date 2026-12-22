@@ -5,6 +5,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_TASK, MODEL_TEST_R
 from odoo.addons.sol_laboratory.constants.tasks import SIGNING_ACTION
 
 SIGNING_JOB = "sol_laboratory.scheduled_job_digital_signing_sign"
+SIGNING_TYPE = "sol_laboratory.task_type_report_signing"
 
 
 @tagged("post_install", "-at_install")
@@ -41,6 +42,8 @@ class TestReportPendingSigningTask(SigningCase):
         self.assertTrue(task.done_at)
 
     def test_a_report_pending_digital_signing_waits_in_the_to_do_list_of_its_signer(self):
+        # Signing tasks go to the lab head role, which the signer holds.
+        self.env.ref(SIGNING_TYPE).role_id = self.sole_lab_head(self.lab_head)
         self.complete()
         report = self.report()
         task = self.open_signing_task(report)
