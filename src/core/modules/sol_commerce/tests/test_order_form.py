@@ -329,10 +329,40 @@ class TestOrderForm(OrderCase):
 
     def test_customer_is_required_and_locked_after_confirmation(self):
         customer = self._nodes("//sheet//field[@name='customer_id']")[0]
-        self.assertEqual(customer.get("required"), "1")
+        self.assertEqual(customer.get("required"), "(1) and order_can_edit")
         readonly = customer.get("readonly") or ""
         self.assertIn("state in ['cancel', 'sale']", readonly)
         self.assertIn("not order_can_edit", readonly)
+
+    def _required_fields(self, order):
+        """The order's own fields its form asks the user of the record to fill in."""
+        arch = etree.fromstring(order.get_view(view_type="form")["arch"])
+        nodes = arch.xpath("//sheet//field[@required][not(ancestor::field)]")
+        assert isinstance(nodes, list)
+        required = set()
+        for node in nodes:
+            assert isinstance(node, etree._Element)
+            condition = node.get("required") or ""
+            names = compile(condition, "required", "eval").co_names
+            if safe_eval(condition, {name: order[name] for name in names}):
+                required.add(node.get("name"))
+        return required
+
+    def test_an_order_waiting_for_a_salesperson_asks_for_nothing_before_it_is_claimed(self):
+        order = self.make_order([(self.lead_product, 1)], status="submitted", delivery_method="email")
+        self.assertFalse(order.expected_collection_date)
+        self.assertFalse(order.delivery_address)
+
+        self.assertFalse(self._required_fields(order.with_user(self.sales)))
+
+    def test_a_claimed_order_can_be_worked_on_before_its_pickup_day_is_agreed(self):
+        order = self.make_order([(self.lead_product, 1)], status="submitted")
+        order.with_user(self.sales).action_claim()
+
+        required = self._required_fields(order.with_user(self.sales))
+
+        self.assertIn("customer_id", required)
+        self.assertNotIn("expected_collection_date", required)
 
     def test_the_laboratory_answers_read_as_text_and_not_as_inputs(self):
         for name in ("can_perform_reason", "in_time_reason", "turnaround_missing", "unmarked_tests"):

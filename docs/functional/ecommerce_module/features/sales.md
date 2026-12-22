@@ -157,6 +157,8 @@ Acceptance criteria:
 - A revised quotation cannot be sent or confirmed in its old version.
 - Sales sees at a glance whether a sent quotation is unpaid, paid, accepted without an advance, declined, expired or being revised.
 - Send quotation on an order without a pickup day names it and opens no dialog.
+- Sales claims and saves an order whose pickup day is not agreed yet; only sending the quotation needs the day.
+- Without a requested date, Sales can choose any pickup day from today; with one, none after it.
 - Sending a revision proposes the default payment deadline from that day, not the deadline of the quotation it replaces.
 - Adding a parameter with a longer standard turnaround to a quotation updates its turnaround and estimated return date.
 - A quotation whose ways of testing lack a standard turnaround cannot be sent, and names the ways.

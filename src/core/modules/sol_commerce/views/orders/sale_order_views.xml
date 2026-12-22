@@ -522,7 +522,7 @@
                         </div>
                     </div>
                 </div>
-                <field name="expected_collection_date" readonly="collection_locked" required="state == 'draft' and not collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today', 'max_date': 'requested_date'}" />
+                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today', 'max_date': 'requested_date'}" />
                 <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation mark or the mark of a registration or designation.
