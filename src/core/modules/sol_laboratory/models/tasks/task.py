@@ -456,9 +456,11 @@ class Task(models.Model, TaskBase):
         if not person:
             return False
         if self.department_id:
+            user = person.sudo().user_id
             return self.department_id == person.department_id or (
-                bool(self.filtered_domain(self._testing_domain()))
-                and any(person.sudo().user_id.has_group(group) for group in TASK_EDITOR_GROUPS)
+                bool(user)
+                and bool(self.filtered_domain(self._testing_domain()))
+                and any(user.has_group(group) for group in TASK_EDITOR_GROUPS)
             )
         if self.type_id.route == "role":
             return self.role_id in person.role_ids
