@@ -427,7 +427,7 @@ class TaskReassignLine(models.TransientModel):
         authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION].sudo()
         # As superuser: the people offered are read by the row's domain, not shown.
         for line in self.sudo():
-            task = line.task_id._origin or line.task_id
+            task: Any = line.task_id._origin or line.task_id
             parameter = task._parameter() if task else self.env[MODEL_TEST_PARAMETER]
             line.authorization_required = bool(parameter)
             line.authorized_person_ids = authorizations.search([("parameter_id", "in", parameter.ids)]).person_id

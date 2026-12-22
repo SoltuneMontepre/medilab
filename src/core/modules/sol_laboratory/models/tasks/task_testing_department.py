@@ -48,7 +48,7 @@ class TaskTestingDepartment(models.Model, TaskTestingDepartmentBase):
         """A testing task goes to a person of its department, or to one who may claim the testing tasks of every
         department, such as the Lab Head."""
         testing = self.sudo().filtered_domain(self._testing_domain())
-        for task in testing.filtered(lambda task: task.assignee_id and task.status not in FINAL_STATUSES):
+        for task in testing.filtered(lambda task: bool(task.assignee_id) and task.status not in FINAL_STATUSES):
             if task.department_id and not task._claimable_by(task.assignee_id):
                 raise ValidationError(
                     self.env._(
