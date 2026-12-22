@@ -228,24 +228,28 @@ describe("SF-01 Invoicing and payment collection", () => {
           expect(read.state).to.equal("canceled");
           expect(read.reviewed_by_id[1]).to.be.a("string").and.not.be.empty;
         });
-        readInvoice(invoice, ["payment_state"]).its("payment_state").should("eq", "not_paid");
-        refAs(SALES, "sol_demo.demo_res_users_sales").then(({ id: salesId }) =>
-          callAs(
-            ACCOUNTANT,
-            "mail.activity",
-            "search_read",
-            [
+        readInvoice(invoice, ["payment_state", "order_id"]).then((read) => {
+          expect(read.payment_state).to.equal("not_paid");
+          refAs(SALES, "sol_demo.demo_person_sales").then(({ id: salespersonId }) =>
+            callAs(
+              SALES,
+              "medilab.task",
+              "search_read",
               [
-                ["res_model", "=", "account.payment"],
-                ["res_id", "=", paymentId],
+                [
+                  ["document_model", "=", "sale.order"],
+                  ["document_id", "=", read.order_id[0]],
+                  ["action", "=", "record_payment"],
+                ],
               ],
-            ],
-            { fields: ["user_id", "note"] },
-          ).then(([activity]) => {
-            expect(activity.user_id[0], "the salesperson").to.equal(salesId);
-            expect(activity.note).to.contain(reason);
-          }),
-        );
+              { fields: ["assignee_id", "status", "note"] },
+            ).then(([task]) => {
+              expect(task.assignee_id[0], "the salesperson").to.equal(salespersonId);
+              expect(task.status).to.equal("assigned");
+              expect(task.note).to.contain(reason);
+            }),
+          );
+        });
       });
     });
   });

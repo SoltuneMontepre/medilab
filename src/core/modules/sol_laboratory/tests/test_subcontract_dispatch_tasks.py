@@ -196,3 +196,12 @@ class TestSubcontractDispatchTasks(DispatchCase):
         self.dispatch_task_type.write({"role_id": others.id})
         self.env[MODEL_RES_CONFIG_SETTINGS].create({"sample_delivery_role_id": carriers.id}).execute()
         self.assertEqual(self.dispatch_task_type.role_id, others)
+
+    def test_cancelling_the_request_cancels_the_draft_dispatch_it_empties_and_its_task(self):
+        dispatch = self.outsource()
+        task = self.dispatch_tasks(dispatch)
+
+        self.request.sudo().action_cancel()
+
+        self.assertFalse(dispatch.sample_test_ids)
+        self.assertEqual((dispatch.status, task.status), ("cancelled", "cancelled"))

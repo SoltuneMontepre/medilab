@@ -8,6 +8,8 @@ from odoo.addons.sol_assistant.constants.limits import (
     DECISION_RESET,
     EVENT_LIMIT_DECIDED,
     EVENT_LIMIT_REQUESTED,
+    LIMIT_REQUEST_ACTION,
+    LIMIT_REQUEST_TRIGGER,
     REQUEST_DECLINED,
     REQUEST_GRANTED,
     REQUEST_REQUESTED,
@@ -20,6 +22,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_RES_USERS,
+    MODEL_TASK,
 )
 
 if TYPE_CHECKING:
@@ -76,7 +79,8 @@ class AssistantLimitRequest(models.Model, AssistantLimitRequestBase):
 
     @api.model
     def _request(self, reason):
-        """The person's open request for more of today, or a new one, which administrators are notified of."""
+        """The person's open request for more of today, or a new one, which administrators are notified of and given as
+        a task."""
         today = limits.daily_limits(self.env)
         open_request = self.search(
             [("user_id", "=", self.env.uid), ("day", "=", today.day), ("state", "=", REQUEST_REQUESTED)], limit=1
@@ -93,6 +97,7 @@ class AssistantLimitRequest(models.Model, AssistantLimitRequestBase):
                 "reason": (reason or "").strip() or False,
             }
         )
+        request._create_task()
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_LIMIT_REQUESTED,
             request,
@@ -105,6 +110,14 @@ class AssistantLimitRequest(models.Model, AssistantLimitRequestBase):
             subject=lambda env: env._("More of the assistant asked for"),
         )
         return request
+
+    def _create_task(self):
+        """Put each open request in the administrators' queue as a task, once; granting or declining it marks it
+        done."""
+        tasks = self.env[MODEL_TASK]
+        for request in self.sudo().filtered(lambda item: item.state == REQUEST_REQUESTED):
+            if not tasks._system_tasks_of(request, LIMIT_REQUEST_ACTION):
+                tasks._create_for_event(LIMIT_REQUEST_TRIGGER, request, note=request.reason or False)
 
     def _values(self):
         """The request as the panel is given it."""
@@ -127,8 +140,9 @@ class AssistantLimitRequest(models.Model, AssistantLimitRequestBase):
         return self
 
     def _decide(self, values):
-        """Write the decision, notify the person and give their panel a new reading of their use."""
+        """Write the decision, mark its task done, notify the person and give their panel a new reading of their use."""
         self.write({**values, "decided_by_id": self.env.uid, "decided_at": fields.Datetime.now()})
+        self.env[MODEL_TASK]._close_for_document(self, LIMIT_REQUEST_ACTION)
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_LIMIT_DECIDED,
             self,

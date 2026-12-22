@@ -18,12 +18,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_ISSUED, REVIEWED_CANDIDATE_CONTEXT
-from odoo.addons.sol_laboratory.models.testing.test_report import (
-    CURRENT_STATUSES,
-    ISSUED_STATUSES,
-    SIGNING_ACTION,
-    file_stem,
-)
+from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER, SIGNING_ACTION
+from odoo.addons.sol_laboratory.models.testing.test_report import CURRENT_STATUSES, ISSUED_STATUSES, file_stem
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -96,8 +92,10 @@ class TestReport(models.Model, TestReportBase):
 
     def _approval_set_state(self, state):
         if state == STATE_APPROVED:
+            # The signing task stays open until the report is issued, so a report left pending digital signing waits in
+            # the to-do list of the lab head who signed it for their signing code or a retry.
+            self.env[MODEL_TASK]._hand_to_actor(self, SIGNING_ACTION)
             self._release()
-            self.env[MODEL_TASK]._close_for_document(self, SIGNING_ACTION)
             return
         # A withdrawn signature makes the stamped PDF obsolete; signing again stamps it again.
         self._candidate()._clear_stamp()
@@ -161,14 +159,15 @@ class TestReport(models.Model, TestReportBase):
         )
 
     def _issue(self, attachment):
-        """Issue the report with its stored PDF: mark its prepared PDF issued, the report it replaces replaced and its
-        request and samples reported, retain the kept samples and tell the customer, once."""
+        """Issue the report with its stored PDF: mark its prepared PDF issued, its signing task done, the report it
+        replaces replaced and its request and samples reported, retain the kept samples and tell the customer, once."""
         self.ensure_one()
         report = self.sudo()
         if report.status in ISSUED_STATUSES:
             return
         candidate = report._candidate()
         report.write({"issued_at": fields.Datetime.now(), "status": "issued", "attachment_id": attachment.id})
+        self.env[MODEL_TASK]._close_for_document(report, SIGNING_ACTION)
         candidate.status = CANDIDATE_ISSUED
         report.replaces_id.status = "replaced"
         request = report.request_id
@@ -299,14 +298,25 @@ class TestReport(models.Model, TestReportBase):
         changed, cannot be issued: its signatures are withdrawn and its PDF becomes obsolete, so a new PDF is prepared
         and the lab head signs it in a fresh signing task."""
         reason = self.env._("The signed PDF no longer matches the report's sources; it is prepared and signed again.")
+        tasks = self.env[MODEL_TASK]
         for report in self.sudo().search([("status", "in", ("signing", PENDING_SIGNING))]):
             candidate = report._candidate()
             if candidate and candidate._is_current():
                 continue
             report._approval_restart()
             candidate._invalidate(reason)
+            tasks._cancel_for_document(report, SIGNING_ACTION)
             if not report._corrections_open():
                 report._open_signing_task(reason)
+
+    @api.model
+    def _open_pending_signing_tasks(self):
+        """Give each report pending digital signing that has no open signing task one, so it waits in the lab head's
+        to-do list until it is issued."""
+        tasks = self.env[MODEL_TASK]
+        for report in self.sudo().search([("status", "=", PENDING_SIGNING)]):
+            if not tasks._system_tasks_of(report, SIGNING_ACTION):
+                tasks._create_for_event(REPORT_DRAFTED_TRIGGER, document=report)
 
     @api.model
     def _follow_corrections(self, requests):

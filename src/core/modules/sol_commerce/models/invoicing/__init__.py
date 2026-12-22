@@ -4,6 +4,7 @@ from . import (
     account_move_task,
     account_payment,
     account_payment_entry,
+    account_payment_follow_up,
     account_payment_portal,
     account_payment_register,
     account_payment_task,
@@ -34,5 +35,6 @@ from . import (
     revenue_report,
     sale_advance_payment_inv,
     sale_order,
+    sale_order_invoice_task,
     scheduled_job,
 )

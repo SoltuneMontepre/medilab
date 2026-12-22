@@ -109,6 +109,9 @@
                         This report was replaced by report <strong t-out="replacement" />, which is the one in force.
                     </div>
                     <div t-else="" class="alert alert-success" role="status">The laboratory issued this report.</div>
+                    <div t-if="correction" class="alert alert-warning" role="status" data-verification="correction">
+                        This report is being corrected under change request <strong t-out="correction" />; a replacement report will be issued.
+                    </div>
                     <table class="table">
                         <tbody>
                             <tr>

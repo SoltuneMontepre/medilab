@@ -9343,3 +9343,8 @@ msgstr "Đã dừng."
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__stop_requested
 msgid "Stop Requested"
 msgstr "Yêu cầu dừng"
+
+#. module: sol_assistant
+#: model:medilab.task.type,name:sol_assistant.task_type_assistant_limit_request
+msgid "Assistant limit request"
+msgstr "Yêu cầu thêm giới hạn trợ lý"

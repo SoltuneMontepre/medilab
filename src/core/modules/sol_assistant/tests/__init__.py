@@ -2,6 +2,7 @@ from . import (
     test_assistant_answer,
     test_assistant_phone,
     test_assistant_settings,
+    test_limit_request_task,
     test_operation_registry,
     test_operation_values,
     test_plan,
@@ -11,6 +12,7 @@ from . import (
     test_service_values,
     test_starters,
     test_task_many,
+    test_today_waiting,
     test_turn_permissions,
     test_turn_retry,
 )

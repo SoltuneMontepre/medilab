@@ -41,6 +41,7 @@ function receipts(sample) {
 function collectionTasks(sample) {
   return callAs(ADMIN, "medilab.task", "search_read", [
     [
+      ["type_id.code", "=", "sample_collection"],
       ["document_model", "=", "medilab.sample"],
       ["document_id", "=", sample.id],
     ],

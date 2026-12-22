@@ -5,6 +5,7 @@ from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
     MODEL_LABORATORY_FILE_VERSION,
     MODEL_MACHINE_BOOKING,
     MODEL_TASK,
@@ -29,8 +30,10 @@ class TaskApprovals(models.Model, TaskApprovalsBase):
 
     @api.model
     def _dashboard_approvals(self):
-        """The ids of the results, file versions and bookings the current person may approve or sign now."""
+        """The ids of the results, file versions, bookings and change requests the current person may approve or sign
+        now."""
         results = self._readable_search(MODEL_TEST_RESULT, Domain("status", "=", STATE_REQUESTED))
+        change_requests = self._readable_search(MODEL_CHANGE_REQUEST, Domain("status", "=", STATE_REQUESTED))
         # ponytail: signing rights are checked per record; index the candidates if their number grows into thousands.
         versions = self._readable_search(
             MODEL_LABORATORY_FILE_VERSION, Domain("approval_state", "in", (STATE_NONE, STATE_REQUESTED))
@@ -46,6 +49,7 @@ class TaskApprovals(models.Model, TaskApprovalsBase):
             "results": results.filtered("approval_can_sign").ids,
             "versions": versions.filtered("approval_can_sign").ids,
             "bookings": self._readable_search(MODEL_MACHINE_BOOKING, proposed).ids,
+            "change_requests": change_requests.filtered("approval_can_sign").ids,
         }
 
     @api.model

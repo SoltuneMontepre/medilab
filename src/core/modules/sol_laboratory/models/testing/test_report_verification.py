@@ -5,7 +5,9 @@ from odoo import api, fields, models
 from odoo.tools import format_date
 from odoo.tools.binary import BinaryBytes
 
+from odoo.addons.sol_laboratory.constants.approvals import STATE_APPLIED, STATE_APPROVED
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_CHANGE_REQUEST,
     MODEL_DIGITAL_SIGNATURE,
     MODEL_IR_ACTIONS_REPORT,
     MODEL_TEST_REPORT,
@@ -66,7 +68,7 @@ class TestReport(models.Model, TestReportBase):
     def _verification_values(self):
         """What the report's verification page shows a visitor in their language: nothing but that it is not issued
         until it is, then its number, issue date and status, the checks of its stored PDF when that is digitally signed,
-        and the number of the report that replaced it."""
+        the code of the approved change request correcting it, and the number of the report that replaced it."""
         report = self.sudo()
         if not report:
             return {"found": False}
@@ -84,9 +86,29 @@ class TestReport(models.Model, TestReportBase):
                 "issued" if report.status in CURRENT_STATUSES else report.status
             ],
             "replacement": replacement.code if replacement else "",
+            "correction": report._verification_correction(),
             "checks": checks if checks["signed"] else None,
             "pdf_url": f"{VERIFY_PATH}/{report.verification_token}/pdf",
         }
+
+    def _verification_correction(self):
+        """The code of the change request approved on the report while the report is current, which is until the
+        replacement the request makes is issued; empty when no approved request corrects it."""
+        if self.status not in CURRENT_STATUSES:
+            return ""
+        request = (
+            self.env[MODEL_CHANGE_REQUEST]
+            .sudo()
+            .search(
+                [
+                    ("document_model", "=", self._name),
+                    ("document_id", "=", self.id),
+                    ("status", "in", (STATE_APPROVED, STATE_APPLIED)),
+                ],
+                limit=1,
+            )
+        )
+        return request.code or ""
 
     def _verification_pdf(self):
         """The stored PDF the verification page offers, with its file name; None until the report is issued."""

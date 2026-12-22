@@ -11,11 +11,13 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
     MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERSON,
+    MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_MACHINE_BOOKING_MOVE_DECIDED,
     EVENT_MACHINE_BOOKING_PROPOSED,
 )
+from odoo.addons.sol_laboratory.constants.tasks import DECIDE_MOVE_ACTION, MOVE_REQUESTED_TRIGGER
 from odoo.addons.sol_laboratory.constants.xml_ids import BOOKING_EDITOR_ALL_GROUP
 from odoo.addons.sol_laboratory.models.testing.machine_booking import _rooms_end
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
@@ -72,6 +74,7 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
         result = super().write(vals)
         if leaving:
             super(MachineBookingMoveRequest, leaving).write({**NO_MOVE_REQUEST, "move_reason": False})
+            self.env[MODEL_TASK]._cancel_for_document(leaving, DECIDE_MOVE_ACTION)
         return result
 
     def _leaves_slot(self, vals):
@@ -127,7 +130,21 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
                 "move_refusal_reason": False,
             }
         )
+        self._open_move_task()
         self._notify_move_requested()
+
+    def _open_move_task(self):
+        """Give the Lab Head a task to decide each booking's waiting move, unless one is open; a new request replaces
+        the waiting one in the same task."""
+        tasks = self.env[MODEL_TASK]
+        for booking in self.sudo().filtered("has_move_request"):
+            if not tasks._system_tasks_of(booking, DECIDE_MOVE_ACTION):
+                tasks._create_for_event(MOVE_REQUESTED_TRIGGER, document=booking)
+
+    @api.model
+    def _open_missing_move_tasks(self):
+        """Give the Lab Head the tasks of the moves already waiting without one."""
+        self.sudo().search([("requested_start", "!=", False), ("status", "=", "scheduled")])._open_move_task()
 
     def _check_decides_move(self):
         if not self._is_lab_head():
@@ -160,6 +177,7 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
                 }
             )
             booking._plan(booking.sudo().department_id)
+            self.env[MODEL_TASK]._close_for_document(booking, DECIDE_MOVE_ACTION)
             booking._notify_move_decided()
         return True
 
@@ -183,6 +201,7 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
         if not (reason or "").strip():
             raise UserError(self.env._("Give the reason to refuse the move."))
         self._set({**NO_MOVE_REQUEST, "move_refusal_reason": reason})
+        self.env[MODEL_TASK]._close_for_document(self, DECIDE_MOVE_ACTION)
         for booking in self:
             booking._notify_move_decided(refusal=reason)
 
@@ -195,6 +214,7 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
             if not person or booking.person_id != person:
                 raise AccessError(self.env._("Only the tester of %s takes back its move.", booking.display_name))
         self._set({**NO_MOVE_REQUEST, "move_reason": False})
+        self.env[MODEL_TASK]._cancel_for_document(self, DECIDE_MOVE_ACTION)
         return True
 
     def _notify_move_requested(self):

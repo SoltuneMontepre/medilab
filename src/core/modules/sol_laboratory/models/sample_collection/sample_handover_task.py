@@ -7,10 +7,8 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_SAMP
 from odoo.addons.sol_laboratory.constants.tasks import RECEIVE_ACTION, SAMPLE_HANDED_OVER_TRIGGER
 
 if TYPE_CHECKING:
-    from medilab_model_types import (
-        Model_medilab_sample_handover as SampleHandoverTaskBase,
-        Model_medilab_task as TaskBase,
-    )
+    from medilab_model_types import Model_medilab_sample_handover as SampleHandoverTaskBase
+    from medilab_model_types import Model_medilab_task as TaskBase
 else:
     SampleHandoverTaskBase = object
     TaskBase = object
@@ -59,6 +57,28 @@ class SampleHandoverTask(models.Model, SampleHandoverTaskBase):
     def unlink(self):
         self.env[MODEL_TASK]._cancel_for_document(self, RECEIVE_ACTION)
         return super().unlink()
+
+    def _cancel_unneeded_receipts(self):
+        """Cancel the receipt tasks of the handovers still delivering whose department no longer needs the sample: it
+        is cancelled, or so is every test of it the department does."""
+        unneeded = self.sudo().filtered(lambda handover: not handover.received_at and not handover._sample_needed())
+        if unneeded:
+            self.env[MODEL_TASK]._cancel_for_document(unneeded, RECEIVE_ACTION)
+
+    def _sample_needed(self):
+        self.ensure_one()
+        sample = self.sample_id
+        return sample.status != "cancelled" and any(
+            department == self.department_id and test.status != "cancelled"
+            for test, department in sample._department_by_test().items()
+        )
+
+    @api.model
+    def _cancel_stuck_receipt_tasks(self):
+        """Cancel the open receipt tasks of the handovers whose department no longer needs the sample."""
+        tasks = self.env[MODEL_TASK]
+        open_tasks = tasks.sudo().search(tasks._system_tasks_domain(MODEL_SAMPLE_HANDOVER, RECEIVE_ACTION))
+        self.sudo().browse(set(open_tasks.mapped("document_id"))).exists()._cancel_unneeded_receipts()
 
     def _mobile_opened(self):
         """Medilab Mobile opens a handover, such as its receipt task's document, on its sample, where the department

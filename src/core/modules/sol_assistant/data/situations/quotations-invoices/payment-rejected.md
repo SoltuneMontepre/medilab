@@ -5,7 +5,7 @@ Keywords: payment rejected, reject a payment, rejection reason, recorded payment
 The accountant rejects a pending payment, either a cash or bank-transfer payment Sales recorded or a bank transfer the customer reported on the portal, from a dialog that asks for the reason.
 
 ## What MediLab does by itself
-The payment is cancelled and shows the reason. The payment request or invoice stays as it was, and the payment leaves the order's pending amount. The salesperson is told the reason, and the customer is sent a notice of the rejection. The Payment confirmation task ends. Sending a revision, declining the quotation and cancelling the order are allowed again, and the portal takes a new transfer report.
+The payment is cancelled and shows the reason. The payment request or invoice stays as it was, and the payment leaves the order's pending amount. The customer is sent a notice of the rejection. The Payment confirmation task is done, and, unless nothing is left to collect, the order's salesperson gets a Payment follow-up task with the reason, due 24 hours later, or it waits in the Sales queue when the order has no salesperson; the next payment recorded for the order marks it done. Sending a revision, declining the quotation and cancelling the order are allowed again, and the portal takes a new transfer report.
 
 ## Ways out
 1. **Record the payment again.** Who: Sales. Consequence: a new pending payment waits for the accountant. Needs first: nothing.

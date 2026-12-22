@@ -645,6 +645,16 @@ class Task(models.Model, TaskBase):
         (tasks - unclaimed).write(done)
 
     @api.model
+    def _hand_to_actor(self, document, action=None):
+        """Give the open tasks the system created for the document that nobody claimed to the person whose action took
+        them on, when they could have claimed them, so they wait in that person's to-do list."""
+        person = self.env[MODEL_PERSON]._current()
+        tasks = self._system_tasks_of(document, action)
+        tasks.filtered(lambda task: not task.assignee_id and task._claimable_by(person)).write(
+            {"assignee_id": person.id, "assigned_by_id": person.id}
+        )
+
+    @api.model
     def _cancel_for_document(self, document, action=None):
         """Cancel the tasks the system created for the document, when its work is cancelled."""
         self._system_tasks_of(document, action).write({"status": "cancelled"})

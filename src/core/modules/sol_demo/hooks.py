@@ -147,3 +147,5 @@ def seed_demo(env):
     # Seeded results have no raw data file, and the planner books whichever machine is free, so the requirement comes
     # after every seed that sends a result.
     require_raw_data(env)
+    # Records the data files load wait for someone without the task their waiting step opens.
+    env["medilab.task"]._open_missing_waiting_tasks()

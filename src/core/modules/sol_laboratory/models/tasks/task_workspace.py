@@ -57,6 +57,11 @@ ACTION_ICONS = {
     "decide": "gavel",
     "review_priority": "flag",
     "complete_setup": "tune",
+    "decide_move": "sync_alt",
+    "review_overrun": "timer",
+    "assess_interruption": "checklist",
+    "request_recollection": "autorenew",
+    "review_retention": "folder",
 }
 
 SEQUENCE_CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9./_-]{0,31}$")
@@ -576,7 +581,14 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     }
                 )
         else:
-            public_fields = {"status", "assignee_id", "assigned_by_id", "department_id", "claimed_at", "reassign_reason"}
+            public_fields = {
+                "status",
+                "assignee_id",
+                "assigned_by_id",
+                "department_id",
+                "claimed_at",
+                "reassign_reason",
+            }
             audit_model = self.env[MODEL_AUDIT_ENTRY]
             action_labels = dict(audit_model._fields["action"]._description_selection(self.env))
             entries = (

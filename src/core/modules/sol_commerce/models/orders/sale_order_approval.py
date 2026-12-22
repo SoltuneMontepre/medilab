@@ -199,6 +199,12 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
     def _approval_process_completed(self):
         return self.state != "draft"
 
+    def _approval_record(self, level, decision, reason=False):
+        # A signature does the work of its level's task, so the task is done for the signer before the next level's opens.
+        super()._approval_record(level, decision, reason)
+        if decision == DECISION_SIGNED:
+            self.env[MODEL_TASK]._close_for_document(self, QUOTATION_APPROVAL_ACTION)
+
     def _approval_set_state(self, state):
         values = {"approval_status": state}
         if state == STATE_APPROVED:

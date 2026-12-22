@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Assistant",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "summary": "Ask about your work in your own words",
     "category": "Services/Laboratory",
     "icon": "/sol_assistant/static/description/icon.svg",
@@ -12,6 +12,7 @@
         "data/permission_data.xml",
         "security/ir.access.csv",
         "data/notification_event_data.xml",
+        "data/task_type_data.xml",
         "data/assistant_starter_data.xml",
         "views/system/res_config_settings_views.xml",
         "views/system/person_views.xml",

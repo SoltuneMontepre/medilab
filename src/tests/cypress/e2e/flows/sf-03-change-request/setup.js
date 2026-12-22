@@ -4,7 +4,7 @@ import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const HEAD = "demo.head_of_chemistry";
-const LAB_HEAD = "demo.lab_head";
+export const LAB_HEAD = "demo.lab_head";
 export const ADMINISTRATOR = "demo.administrator";
 export const TESTER = "demo.tester";
 
@@ -13,7 +13,9 @@ export const LEAD_VALUE = 0.008;
 
 // The chain that signs results: the tester, then the head of department.
 export const RESULT_CHAIN = "sol_demo.demo_approval_chain_test_result_signing";
-// The level a test adds after the head of department's, so a result both signed is still in its process.
+// The chain that signs the change requests of results: the lab head alone.
+export const CHANGE_CHAIN = "sol_demo.demo_approval_chain_test_result_change_request";
+// The level a test adds after the last level of a chain, so a document that level signed is still in its process.
 export const FINAL_LEVEL = "Final approval";
 
 // A confirmed request of Nước Uống Sạch with one domestic water sample tested for the parameter, ordered and confirmed
@@ -100,10 +102,11 @@ export function signedResult() {
   return headSigned("requested");
 }
 
-// Adds a last level, held by the role with the XML ID `role`, to the chain of results.
-export function addFinalLevel(role = "sol_demo.demo_role_lab_head") {
+// Adds a last level, held by the role with the XML ID `role`, to the chain with the XML ID `chain`, by default the chain
+// of results.
+export function addFinalLevel(role = "sol_demo.demo_role_lab_head", chain = RESULT_CHAIN) {
   const ids = {};
-  refAs(ADMINISTRATOR, RESULT_CHAIN).then(({ id }) => (ids.chain = id));
+  refAs(ADMINISTRATOR, chain).then(({ id }) => (ids.chain = id));
   refAs(ADMINISTRATOR, role).then(({ id }) => (ids.role = id));
   return cy.then(() =>
     callAs(ADMINISTRATOR, "medilab.approval.level", "create", [
@@ -112,10 +115,10 @@ export function addFinalLevel(role = "sol_demo.demo_role_lab_head") {
   );
 }
 
-// Removes the level a test added to the chain of results, which every other result is signed without; a level that
-// results signed at is archived.
-export function removeFinalLevel() {
-  return refAs(ADMINISTRATOR, RESULT_CHAIN)
+// Removes the level a test added to the chain with the XML ID `chain`, by default the chain of results, which every
+// other document is signed without; a level that documents signed at is archived.
+export function removeFinalLevel(chain = RESULT_CHAIN) {
+  return refAs(ADMINISTRATOR, chain)
     .then(({ id }) =>
       callAs(ADMINISTRATOR, "medilab.approval.level", "search", [
         [
@@ -161,4 +164,37 @@ export function signatures(document) {
     ],
     { fields: ["level_name", "decision", "withdrawn_at", "document_version"], order: "id" },
   );
+}
+
+// The code of a record, such as YCTD.2026.0001 for a change request, as the administrator reads it.
+export function codeOf(record) {
+  return callAs(ADMINISTRATOR, record.model, "read", [[record.id], ["code"]]).its("0.code");
+}
+
+// The tasks that ask for a change request's signatures, oldest first, as the administrator reads them.
+export function approvalTasks(request) {
+  return callAs(
+    ADMINISTRATOR,
+    "medilab.task",
+    "search_read",
+    [
+      [
+        ["document_model", "=", request.model],
+        ["document_id", "=", request.id],
+      ],
+    ],
+    { fields: ["name", "status", "role_id", "assignee_id", "test_request_id", "create_date", "deadline"], order: "id" },
+  );
+}
+
+// The ids of the requested change requests the login may sign now, which their operations board links to.
+export function changeRequestsToSign(login) {
+  return callAs(login, "medilab.change.request", "search_read", [[["status", "=", "requested"]]], { fields: ["approval_can_sign"] }).then(
+    (requests) => requests.filter((request) => request.approval_can_sign).map((request) => request.id),
+  );
+}
+
+// The address of a report's verification page, which the QR code on its PDF opens.
+export function verificationPath(report) {
+  return callAs(ADMINISTRATOR, report.model, "read", [[report.id], ["verification_token"]]).then(([read]) => `/verify/${read.verification_token}`);
 }

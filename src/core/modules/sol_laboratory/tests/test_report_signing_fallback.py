@@ -11,10 +11,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_JOB_ITEM,
     MODEL_ROLE,
     MODEL_SIGNING_CONFIRMATION,
+    MODEL_TASK,
     MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 from odoo.addons.sol_laboratory.constants.signing import DIGITAL_SIGNING_JOB, LAB_HEAD_ROLE
+from odoo.addons.sol_laboratory.constants.tasks import SIGNING_ACTION
 from odoo.addons.sol_laboratory.services import vnpt_smartca_client
 from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 
@@ -204,6 +206,19 @@ class TestReportSigningFallback(FallbackCase):
 
         self.assertEqual(report.status, "issued")
         self.assertFalse(self.as_person(report, self.lab_head).can_issue_with_signing_code)
+
+    def test_a_stuck_report_keeps_its_signing_task_until_the_signing_code_issues_it(self):
+        self.smartca.waiting = True
+        self.patch(vnpt_smartca_client, "CONFIRMATION_WAIT", 0)
+        report = self.ready_report()
+        self.as_person(report, self.lab_head).action_request_sign()
+        task = self.env[MODEL_TASK]._system_tasks_of(report, SIGNING_ACTION)
+
+        self.assertEqual((report.status, len(task)), ("pending_signing", 1))
+        self.lab_head.sudo().signing_confirmed_until = "2999-01-01 00:00:00"
+        self.as_person(report, self.lab_head).action_issue_with_signing_code()
+
+        self.assertEqual((report.status, task.status), ("issued", "done"))
 
 
 @tagged("post_install", "-at_install")

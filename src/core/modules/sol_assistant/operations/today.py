@@ -59,6 +59,8 @@ TEST_FIELDS = (
     "rejection_reason",
 )
 TIME_FIELDS = ("start", "end", "estimated_end", "due", "booking_start", "booking_end")
+# The board's approvals that the documents waiting for the person's signature already count, so they are read once.
+COUNTED_AS_SIGNATURES = frozenset({"change_requests"})
 
 _lt = LazyTranslate(__name__)
 
@@ -145,6 +147,8 @@ def read_today(env, arguments):
         "bookings_running": rows(running, (*BOOKING_FIELDS, "ends_today"), zone),
         "tests_past_due_or_at_risk": rows(pressing, TEST_FIELDS, zone),
         "waiting_for_signature": env[MODEL_PERSON]._mobile_waiting(),
-        "waiting_for_approval": {name: len(ids) for name, ids in work["approvals"].items()},
+        "waiting_for_approval": {
+            name: len(ids) for name, ids in work["approvals"].items() if name not in COUNTED_AS_SIGNATURES
+        },
         "overview": overview_counts(env),
     }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="task_type_assistant_limit_request" model="medilab.task.type">
+        <field name="code">assistant_limit_request</field>
+        <field name="name">Assistant limit request</field>
+        <field name="trigger">assistant_limit_requested</field>
+        <field name="document_model">medilab.assistant.limit.request</field>
+        <field name="action">decide</field>
+        <field name="route">administrator</field>
+        <field name="deadline_hours">4</field>
+    </record>
+</odoo>
