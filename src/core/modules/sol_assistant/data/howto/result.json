@@ -134,7 +134,7 @@
         "other": "Type the value with every decimal read. It shows at least the decimals of the way of testing on the sample type, up to 15."
       },
       "roles": ["tester", "head-of-department"],
-      "result": "The result is shown and printed with every decimal typed.",
+      "result": "The result is shown and printed with the decimals of its way of testing, or with every decimal typed when the value has more.",
       "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py:_shown_decimals"],
       "verified": false,
       "operation": ""

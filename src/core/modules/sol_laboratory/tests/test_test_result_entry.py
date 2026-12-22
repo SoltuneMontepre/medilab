@@ -141,7 +141,7 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertEqual(result.value_decimals, 3)
         self.assertEqual(result.value_display, "0.010")
 
-    def test_a_value_typed_with_trailing_zeros_keeps_them_and_the_unit_of_its_way(self):
+    def test_a_value_sent_with_the_decimals_typed_keeps_its_trailing_zeros_and_unit(self):
         result = self.enter(value=0.01, value_decimals=4)
 
         self.assertEqual(result.unit_id, self.unit)
