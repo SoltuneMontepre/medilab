@@ -929,13 +929,20 @@ class TestResult(models.Model, TestResultBase):
                 self.env[MODEL_TEST_REPORT]._follow_corrections(test.sample_id.request_id)
             if state == STATE_REJECTED and not self.replaces_id:
                 # The rejected result stays on record, and a new testing task with the reason goes back to the tester
-                # who held the last one, or waits in the queue of the department that tested it when nobody did,
-                # unless one is still open. A rejected correction is redone by a change request.
+                # who held the last one, or waits in the queue of the department that tested it when nobody did or that
+                # tester may no longer take it, unless one is still open. A rejected correction is redone by a change
+                # request.
                 task = test._latest_testing_task()
                 if task.status == "done":
                     retest = test._open_testing_task(task.department_id, self._approval_rejection_reason())
-                    if task.assignee_id:
-                        retest.write({"assignee_id": task.assignee_id.id, "status": "assigned"})
+                    tester = task.assignee_id
+                    if (
+                        tester
+                        and retest
+                        and retest._claimable_by(tester)
+                        and self.env[MODEL_PARAMETER_AUTHORIZATION]._authorized(tester, test.parameter_id)
+                    ):
+                        retest.write({"assignee_id": tester.id, "status": "assigned"})
                     # The retest is measured in a new booking, which the department's plan proposes to the head.
                     self.env[MODEL_MACHINE_BOOKING]._plan(task.department_id)
 

@@ -173,7 +173,7 @@
                             </span>
                             <div class="o_ml_tw_doc_info">
                                 <span class="o_ml_tw_doc_type" t-out="d.document.model_label"/>
-                                <strong class="o_ml_tw_doc_code" t-out="d.document.identifier"/>
+                                <strong class="o_ml_tw_doc_code" t-out="d.document.reference"/>
                                 <span t-if="d.document.display_name and d.document.display_name !== d.document.identifier"
                                       class="o_ml_tw_doc_sub text-truncate" t-out="d.document.display_name"/>
                             </div>

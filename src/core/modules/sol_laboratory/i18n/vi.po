@@ -386,6 +386,7 @@ msgstr "%(person)s không được phép thử %(parameter)s."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
+#: code:addons/sol_laboratory/models/tasks/task_testing_department.py:0
 msgid "%(person)s is not in %(department)s."
 msgstr "%(person)s không thuộc %(department)s."
 
@@ -4573,12 +4574,14 @@ msgstr "Khóa xác thực"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__authorization_required
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__authorization_required
 msgid "Authorization Required"
 msgstr "Cần Quyền Thử Chỉ Tiêu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__authorized_person_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__authorized_person_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign_line__authorized_person_ids
 msgid "Authorized Person"
 msgstr "Nhân Sự Được Phép"
 

@@ -181,7 +181,7 @@ Acceptance criteria:
 - A step with a location shows that location's code and name to the tester.
 - A testing task whose sample names a location shows that location on the task, the schedule, the to-do list and the timeline, and opening it shows it marked on its parent location's map.
 - A tester cannot change a step.
-- A rejected result stays on record, the sample test goes back to testing and a new testing task assigned to the same tester opens for it.
+- A rejected result stays on record, the sample test goes back to testing and a new testing task opens for it, assigned to the same tester, or in the department's queue when that tester left the department or is no longer authorized for its parameter.
 - Submitting the result closes the tester's testing task and tells the head of the department that tested it.
 - Submitting a result again after withdrawing it tells the head again; approving it tells the head nothing more.
 - No result is entered for a sample test whose testing task is unassigned or assigned to someone else, and Enter Result is not shown.

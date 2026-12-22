@@ -53,6 +53,16 @@ class SamplePortion(models.Model, SamplePortionBase):
             portion.parameter_ids = portion.test_ids.parameter_id
 
     @api.model
+    def _codes_by_test(self, test_ids):
+        """The codes of the portions each of the sample tests uses, by the test's id; a test of a sample that was not
+        split has none. Read with full rights: a portion's code tells no more than its sample's lab code."""
+        codes = {}
+        for portion in self.sudo().search([("test_ids", "in", test_ids)]):
+            for test in portion.test_ids:
+                codes.setdefault(test.id, []).append(portion.code)
+        return {test_id: ", ".join(portion_codes) for test_id, portion_codes in codes.items()}
+
+    @api.model
     def _split_samples(self, sample_ids):
         """Split each sample whose tests need more than one portion, once: one portion for each department that tests
         it and each sampling group its testing methods form there, sized by their sampling requirements as they stand
