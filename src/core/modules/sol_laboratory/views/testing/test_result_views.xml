@@ -158,6 +158,7 @@
                     <div class="o_test_result_card o_test_result_entry">
                         <h2 class="o_test_result_card_title">Result</h2>
                         <field name="result_nature" invisible="1" />
+                        <field name="value_decimals" invisible="1" />
                         <div class="o_test_result_inputs" invisible="status != 'none' or result_kind == 'descriptive'">
                             <div class="o_test_result_value">
                                 <label for="value" />
@@ -174,10 +175,6 @@
                             <div class="o_test_result_unit">
                                 <label for="unit_id" />
                                 <field name="unit_id" options="{'no_open': True}" />
-                            </div>
-                            <div class="o_test_result_decimals" invisible="result_kind == 'not_detected'">
-                                <label for="value_decimals" />
-                                <field name="value_decimals" readonly="status != 'none'" />
                             </div>
                         </div>
                         <div class="o_test_result_kind" invisible="status != 'none' or result_nature == 'descriptive'">
