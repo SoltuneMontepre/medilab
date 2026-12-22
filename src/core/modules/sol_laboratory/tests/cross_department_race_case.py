@@ -173,8 +173,10 @@ class CrossDepartmentRaceCase(ScheduleRaceCase):
         self.assertEqual((len(task), task.department_id), (1, department))
         self.task_ids.append(task.id)
         self.owned.setdefault(MODEL_TASK, []).extend(task.ids)
-        # The first person holds the first test's task and the second department's.
+        # The first person holds the first test's task and the second department's, which only a person who may claim
+        # the testing tasks of every department may hold.
         tester = self.person_ids[0]
+        self.grant(env, 0, ("task_edit_all",))
         env[MODEL_TASK].browse([self.task_ids[0], task.id]).write({"assignee_id": tester, "status": "assigned"})
 
     def booking_of(self, env, number):
