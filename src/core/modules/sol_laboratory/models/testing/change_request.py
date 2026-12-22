@@ -160,6 +160,11 @@ class ChangeRequest(models.Model, ChangeRequestBase):
                 "corrector_id": corrector_id,
             }
         )
+        if document_model == MODEL_TEST_RESULT:
+            # The unissued report that prints the result is not signed until the correction is decided.
+            self.env[MODEL_TEST_REPORT]._stop_signing(
+                document.sudo().sample_id.request_id, self.env._("A correction of a printed result is requested.")
+            )
         return request.with_env(self.env)
 
     @api.model
@@ -257,6 +262,9 @@ class ChangeRequest(models.Model, ChangeRequestBase):
         waiting = self.report_change_request_id.filtered(lambda request: request.status == STATE_APPROVED)
         if state == STATE_REJECTED and waiting:
             waiting._apply()
+        if state == STATE_REJECTED and self.document_model == MODEL_TEST_RESULT:
+            # The report the rejected correction held back is signed again.
+            self.env[MODEL_TEST_REPORT]._follow_corrections(self.sudo()._document().sample_id.request_id)
 
     def _approval_notify_rejected(self, reason):
         self.ensure_one()

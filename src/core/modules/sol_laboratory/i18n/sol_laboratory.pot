@@ -2487,6 +2487,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/change_request.py:0
+msgid "A correction of a printed result is requested."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "A delivery cannot be recorded for a time still to come."
 msgstr ""
@@ -2997,6 +3003,12 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
 msgid ""
 "A retained sample is returned only once its retention period is over: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
+msgid "A result the report prints is being corrected; the report is signed once it is decided."
 msgstr ""
 
 #. module: sol_laboratory

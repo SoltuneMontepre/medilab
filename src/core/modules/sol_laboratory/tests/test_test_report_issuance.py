@@ -187,6 +187,31 @@ class TestTestReportIssuance(ChangeRequestCase):
         self.sign(replacement)
         self.assertEqual((replacement.status, replacement.result_ids, report.status), ("issued", version, "replaced"))
 
+    def test_a_replacement_is_not_signed_while_a_correction_of_its_result_waits_for_its_decision(self):
+        lead = self.complete()
+        self.sign()
+        report = self.report()
+        report_change = self.raise_on(report, person=self.courier)
+        self.sign(report_change)
+        replacement = self.env[MODEL_TEST_REPORT].browse(report_change.new_document_id)
+        candidate = self.prepare(replacement)
+
+        correction = self.raise_on(lead)
+
+        self.assertEqual(candidate.status, "obsolete")
+        self.assertFalse(self.signing_tasks(replacement))
+        self.prepare(replacement)
+        self.assertFalse(self.as_person(replacement, self.lab_head).approval_can_sign)
+        with self.assertRaisesRegex(UserError, "being corrected"):
+            self.sign(replacement)
+        self.assertEqual((replacement.status, report.status), ("draft", "issued"))
+
+        self.as_person(correction, self.lab_head).action_reject("The worksheet confirms the value.")
+
+        self.assertEqual(len(self.signing_tasks(replacement)), 1)
+        self.sign(replacement)
+        self.assertEqual((replacement.status, report.status), ("issued", "replaced"))
+
     def test_a_replacement_pending_digital_signing_does_not_replace_the_issued_report(self):
         portal = self.portal_user()
         self.complete()

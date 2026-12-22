@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ATTACHMENT,
     MODEL_TASK,
     MODEL_TEST_REPORT,
+    MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_ISSUED, REVIEWED_CANDIDATE_CONTEXT
 from odoo.addons.sol_laboratory.models.testing.test_report import (
@@ -54,6 +55,12 @@ class TestReport(models.Model, TestReportBase):
     def _approval_check_actor(self, rejecting=False):
         level = super()._approval_check_actor(rejecting)
         if not rejecting:
+            if self._corrections_open():
+                raise UserError(
+                    self.env._(
+                        "A result the report prints is being corrected; the report is signed once it is decided."
+                    )
+                )
             self._check_signable_candidate()
         return level
 
@@ -218,6 +225,22 @@ class TestReport(models.Model, TestReportBase):
             lambda correction: correction.status == STATE_REQUESTED
         ) and all(result.status == STATE_APPROVED for result in report.result_ids)
 
+    def _corrections_open(self):
+        """True while a change request on a result the report prints is not decided yet."""
+        report = self.sudo()
+        return bool(
+            self.env[MODEL_CHANGE_REQUEST]
+            .sudo()
+            .search_count(
+                [
+                    ("document_model", "=", MODEL_TEST_RESULT),
+                    ("document_id", "in", report.result_ids.ids),
+                    ("status", "=", STATE_REQUESTED),
+                ],
+                limit=1,
+            )
+        )
+
     @api.model
     def _correction_request(self, result, requested_change, reason, person):
         """The change request of the current report that prints the result, which a correction of the result joins:
@@ -282,12 +305,14 @@ class TestReport(models.Model, TestReportBase):
                 continue
             report._approval_restart()
             candidate._invalidate(reason)
-            report._open_signing_task(reason)
+            if not report._corrections_open():
+                report._open_signing_task(reason)
 
     @api.model
     def _follow_corrections(self, requests):
-        """Once results of the requests are approved: create the replacements whose change requests waited for them,
-        and give an unissued replacement whose results are all approved again a fresh signing task."""
+        """Once results of the requests are approved, or a correction of one is rejected: create the replacements whose
+        change requests waited for them, and give an unsigned report whose results are all approved and none is being
+        corrected a fresh signing task."""
         reports = self.sudo().search([("request_id", "in", requests.ids)])
         current = reports.filtered(lambda report: report._change_request_open())
         waiting = (
@@ -303,10 +328,8 @@ class TestReport(models.Model, TestReportBase):
         )
         for change_request in waiting:
             change_request._apply()
-        for report in reports.filtered(
-            lambda report: bool(report.replaces_id) and report.status in ("draft", "signing")
-        ):
-            if any(result.status != STATE_APPROVED for result in report.result_ids):
+        for report in reports.filtered(lambda report: report.status in ("draft", "signing")):
+            if not report._results_approved() or report._corrections_open():
                 continue
             # The lab head's rejection stays on record; the replacement is signed again from the first level.
             if any(row.decision == DECISION_REJECTED for row in report._approval_open_rows()):
