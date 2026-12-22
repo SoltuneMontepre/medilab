@@ -87,7 +87,8 @@ DETAILS = {
     "pickup_day": {
         "type": "string",
         "description": "YYYY-MM-DD, the day agreed for the samples to be picked up or brought in; the expected return "
-        "date counts from it",
+        "date counts from it. When the person leaves the day to MediLab, such as 'the earliest is fine', pass the "
+        "day order.earliest_pickup answers",
     },
     "collection_time": {
         "type": "string",
@@ -114,7 +115,10 @@ PAYMENT_ARGUMENTS = {
 }
 PAYMENT_NOT_GUESSED = (
     " Pass only the payment terms the person gives, such as 50% in advance; one they did not say, such as "
-    "when the rest is due, is left out and stays as the order has it."
+    "when the rest is due, is left out and stays as the order has it. A percentage given with the quotation or the "
+    "payment, such as 'báo giá 10%' or '10% PayOS', is the advance; it is a discount only when the person says so, "
+    "such as 'giảm 10%' or '10% off'. A way of paying the person names, such as PayOS or a bank transfer, needs no "
+    "argument and no question: the customer chooses it when paying the quotation's payment request."
 )
 # The order's payment fields the Send quotation dialog sets, by argument.
 PAYMENT_FIELDS = {

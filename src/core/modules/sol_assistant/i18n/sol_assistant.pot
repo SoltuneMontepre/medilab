@@ -311,6 +311,18 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Checked the schedule for the earliest pickup"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Checking the schedule for the earliest pickup"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0
 msgid "Claimed a task"
 msgstr ""
@@ -1173,6 +1185,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "The laboratory used %s of its daily limit of the assistant."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "The laboratory's schedule gives no result day for this order yet."
 msgstr ""
 
 #. module: sol_assistant
