@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -124,3 +126,19 @@ class TestChangeRequestRaise(ChangeRequestCase):
 
         request = self.env[MODEL_CHANGE_REQUEST].browse(action["res_id"])
         self.assertEqual((request.document_model, request.document_id), (MODEL_TEST_RESULT, result.id))
+
+    def test_the_corrector_list_of_a_result_is_filtered_by_a_plain_link_to_the_result(self):
+        result = self.complete()
+        dialog = self.open_dialog(result, self.tester)
+        arch = etree.fromstring(dialog.get_view()["arch"])
+        # The web client sends a many2one reference as an object, so the list cannot be filtered by the document.
+        field = arch.find("group/field[@name='corrector_choice_id']")
+        self.assertIsNotNone(field)
+        domain = field.get("domain") if field is not None else None
+
+        self.assertEqual(dialog.result_id, result)
+        self.assertEqual(domain, "[('result_id', '=', result_id)]")
+        offered = dialog.env[MODEL_CHANGE_REQUEST_CORRECTOR].name_search(
+            domain=[("result_id", "=", dialog.result_id.id)]
+        )
+        self.assertIn(dialog.corrector_choice_id.id, [choice_id for choice_id, _name in offered])
