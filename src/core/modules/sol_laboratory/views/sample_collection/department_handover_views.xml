@@ -67,13 +67,13 @@
                         <field name="handover_ids" class="o_ml_wizard_lines" readonly="1">
                             <list create="0" delete="0" decoration-muted="status == 'received'">
                                 <field name="sample_id" options="{'no_open': True}" />
-                                <field name="department_id" options="{'no_open': True}" />
                                 <field
                                     name="status"
                                     widget="badge"
                                     decoration-warning="status == 'delivering'"
                                     decoration-success="status == 'received'"
                                 />
+                                <field name="department_id" options="{'no_open': True}" />
                                 <field name="received_at" />
                                 <field name="received_by_id" options="{'no_open': True}" />
                             </list>
