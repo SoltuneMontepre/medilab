@@ -40,7 +40,7 @@ class TestInvoiceNotices(InvoicingCase):
         )
         self.assertEqual(len(messages), 1)
 
-    def test_confirming_and_rejecting_queue_a_notice_and_keep_the_activity(self):
+    def test_confirming_and_rejecting_queue_a_notice_and_leave_no_activity(self):
         self.partner.email = "an@example.com"
         invoice = post_legacy_advance_invoice(self.order)
         confirmed = self.env["account.payment"].create_pending_payment(invoice, 100_000, "cash")
@@ -53,6 +53,6 @@ class TestInvoiceNotices(InvoicingCase):
         rejected.action_reject_payment()
         activity = self.env["mail.activity"].search([("res_model", "=", rejected._name), ("res_id", "=", rejected.id)])
         notice = self.env["mail.message"].search([("notification_key", "=", f"payment:{rejected.id}:rejected")])
-        self.assertTrue(activity)
+        self.assertFalse(activity)
         self.assertTrue(notice)
         self.assertEqual(invoice.amount_residual, invoice.amount_total - 100_000)

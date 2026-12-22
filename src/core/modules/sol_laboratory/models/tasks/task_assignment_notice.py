@@ -66,7 +66,7 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
                 self._tell_assignee(task)
 
     @api.model
-    def _tell_assignee(self, task, reason=False):
+    def _tell_assignee(self, task, reason: str | bool = False):
         """Tell the task's assignee that it was assigned to them, with the reason of a move, unless an unread notice
         already does."""
         assignee = task.assignee_id
@@ -104,6 +104,8 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
         )
 
     def _notify_unstaffed_role(self):
+        if self.env.context.get("install_mode"):
+            return
         for task in self.sudo().filtered(lambda item: item.type_id.route == "role"):
             role = task.role_id
             if role.sudo().person_ids.filtered(lambda person: person.active):

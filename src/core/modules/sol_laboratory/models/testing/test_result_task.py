@@ -101,11 +101,17 @@ class TestResultTask(models.Model, TestResultTaskBase):
         )
 
     def _approving_head(self, department):
-        """The head of the department when they may approve the result now; nobody otherwise."""
+        """The head of the department when they may approve the result now, else the only person of the department who
+        may; nobody otherwise, and the task waits in the department's queue."""
         people = self.env[MODEL_PERSON].sudo()
         head = (
             people.search([("employee_id", "=", department.manager_id.id)], limit=1)
             if department.manager_id
             else people
         )
-        return head if head.user_id and self.with_user(head.user_id).approval_can_sign else people
+        if head.user_id and self.with_user(head.user_id).approval_can_sign:
+            return head
+        approvers = people.search([("department_id", "=", department.id), ("user_id", "!=", False)]).filtered(
+            lambda person: person.active and self.with_user(person.user_id).approval_can_sign
+        )
+        return approvers if len(approvers) == 1 else people

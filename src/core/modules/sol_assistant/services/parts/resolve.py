@@ -164,6 +164,8 @@ END_LAST = re.compile(rf"(?:^|\s)(?:{END_WORDS})$")
 START_LAST = re.compile(rf"(?:^|\s)(?:{START_WORDS})$")
 # A start and an end in one text, such as from 2pm to 4pm or từ 14h đến 16h.
 RANGE = re.compile(r"^(?:(?:from|between|starting|tu) )?(?P<first>.+?) (?:to|until|till|and|den|toi|-|–) (?P<last>.+)$")
+# The words that leave a day to MediLab, folded: the earliest there is.
+EARLIEST = re.compile(r"\b(?:earliest|soonest|as soon as possible|asap|som nhat|cang som cang tot)\b")
 # How many days on the next working day is looked for.
 WORKING_DAY_SEARCH = 31
 # What the Act model is told to do with a date of each role.
@@ -406,6 +408,13 @@ def facts_for_model(resolution, dates, figures=()):
     if dates:
         lines.append("Dates as understood, in the person's time zone:")
         for found in dates:
+            if found["understood"] is None and EARLIEST.search(lookup.fold(found["text"])):
+                lines.append(
+                    f'- "{found["text"]}": the person leaves the day to you. Take it from the operation that checks the '
+                    "schedule for it, such as the earliest pickup of an order, go on with it and say which day you "
+                    "chose; never ask for it."
+                )
+                continue
             if found["understood"] is None:
                 lines.append(f'- "{found["text"]}": not understood; ask the person.')
                 continue

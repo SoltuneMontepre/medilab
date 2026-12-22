@@ -376,7 +376,7 @@
       "roles": [
         "accountant"
       ],
-      "result": "The payment is cancelled, the salesperson gets the reason as an activity and the customer is told.",
+      "result": "The payment is cancelled, the salesperson gets a Payment follow-up task with the reason and the customer is told.",
       "source": [
         "sol_commerce/views/invoicing/account_payment_views.xml",
         "sol_commerce/models/invoicing/account_payment_entry.py:action_open_payment_rejection",

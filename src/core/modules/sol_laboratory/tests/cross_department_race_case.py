@@ -83,6 +83,7 @@ class CrossDepartmentRaceCase(ScheduleRaceCase):
         self.owned.setdefault(MODEL_RESOURCE, []).extend(head.employee_id.resource_id.ids)
         self.owned.setdefault(MODEL_RES_PARTNER, []).extend((user.partner_id | head.work_contact_id).ids)
 
+        self.grant(env, 0, ("task_edit_any_department",))
         first_test = env[MODEL_SAMPLE_TEST].browse(self.test_ids[0])
         parameter = first_test.parameter_id
         sample_type = first_test.sample_id.sample_type_id

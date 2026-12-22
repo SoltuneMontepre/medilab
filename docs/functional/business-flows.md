@@ -372,7 +372,7 @@ flowchart TD
   - SF-01-A2: Sales records a cash payment; the accountant confirms it.
   - SF-01-A3: An adjustment invoice lowers or raises what is owed; the original invoice is unchanged.
 - **Exceptions:**
-  - SF-01-E1: The accountant rejects a payment sales recorded; the salesperson is told the reason and the invoice returns to its previous status.
+  - SF-01-E1: The accountant rejects a payment sales recorded; the salesperson gets a Payment follow-up task with the reason and the invoice returns to its previous status.
   - SF-01-E2: A posted invoice unpaid after its due date, such as the final invoice of a customer on credit, reminds the customer at each interval. An expired payment request sends no reminder.
   - SF-01-E3: A PayOS transaction with no payment is flagged; the accountant creates its payment, the flag clears and the day is locked.
 - **Acceptance criteria:** See [Accountant](ecommerce_module/features/accountant.md) and [Customer](ecommerce_module/features/customer.md). A payment above the amount still owed is refused. A posted invoice cannot be edited. An online payment of a locked day cannot be changed. A repeated PayOS notification records no second payment.
@@ -706,7 +706,7 @@ flowchart TD
 - **Starts from:** registered customers with completed and open orders, one of them with an e-mail address that bounces.
 - **Main path:** A customer opens a support request about an order; the order's salesperson answers; the request is answered and the customer notified.
 - **Alternative paths:**
-  - SF-09-A1: A support request about no order is visible to every salesperson until one takes it.
+  - SF-09-A1: A support request about no order is visible to every salesperson, and a task in the Sales queue, until one takes it.
   - SF-09-A2: A customer registers, keeps their profile and contacts, and uploads a logo.
   - SF-09-A3: Sales invites a customer to the portal and merges a duplicate profile.
   - SF-09-A4: The customer rates a completed order.
