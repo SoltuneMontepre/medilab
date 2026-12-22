@@ -264,7 +264,8 @@ class ChangeRequest(models.Model, ChangeRequestBase):
             waiting._apply()
         if state == STATE_REJECTED and self.document_model == MODEL_TEST_RESULT:
             # The report the rejected correction held back is signed again.
-            self.env[MODEL_TEST_REPORT]._follow_corrections(self.sudo()._document().sample_id.request_id)
+            result = self.env[MODEL_TEST_RESULT].sudo().browse(self.document_id)
+            self.env[MODEL_TEST_REPORT]._follow_corrections(result.sample_id.request_id)
 
     def _approval_notify_rejected(self, reason):
         self.ensure_one()
